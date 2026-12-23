@@ -51,7 +51,7 @@ spec:
       impact: Each container's memory limit bills alongside the CPU -- $0.0000025 per GiB-second active (request-based) or $0.000002 per GiB-second (instance-based) in Tier 1 -- and multiplies the idle floor when min instances are set.
     - field_path: containers.resources.cpu_idle
       sku_meter: active vCPU
-      impact: The billing-model switch. True is request-based billing -- CPU billed only while requests are in flight, plus the idle rate on min instances and a fee per request. False is instance-based billing -- every instance bills its full lifetime, with no separate idle rate and no per-request fee. A container that states resources and leaves cpu_idle out is billed by Google per instance, so set it to true to pay by request.
+      impact: The billing-model switch. True is request-based billing -- CPU billed only while requests are in flight, plus the idle rate on min instances and a fee per request. False is instance-based billing -- every instance bills its full lifetime, with no separate idle rate and no per-request fee. Left out, it is true, except on a GPU service or beside a container that says false, where it is false.
     - field_path: node_selector.accelerator
       sku_meter: GPU seconds
       pricing_unit: GPU-seconds

@@ -38,7 +38,7 @@ spec:
         containerPort: 8080
       resources:
         cpu: "1"
-        memory: 512Mi
+        memory: 256Mi # Google refuses under 512Mi when a service bills per instance, so this deploys only if leaving cpuIdle out means billed by request
         startupCpuBoost: true
       readinessProbe:
         periodSeconds: 10

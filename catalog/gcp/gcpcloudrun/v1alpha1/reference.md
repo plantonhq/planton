@@ -556,7 +556,8 @@ some features). GPU services need at least "4".
 Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
 with CPU (1 CPU >= 128Mi, 4 CPU >= 2Gi, GPU >= 16Gi).
 
-- rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$"}}
+- rule: memory must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)
+- rule: {"ignore":"IGNORE_IF_ZERO_VALUE"}
 
 ### spec.containers[].resources.cpuIdle
 
@@ -565,7 +566,10 @@ with CPU (1 CPU >= 128Mi, 4 CPU >= 2Gi, GPU >= 16Gi).
 Keep CPU allocated only while requests are in flight (true — the
 default, request-based billing) or allocate it for the instance's
 whole lifetime (false — instance-based billing, required for real
-background work between requests).
+background work between requests). A service is billed one way, so
+leaving this out follows the rest of the service: it means false when
+another container says false, and on a GPU service, which Google only
+bills per instance.
 
 - default: `true`
 
@@ -1084,7 +1088,8 @@ Capacity limit with unit suffix, e.g. "512Mi", "2Gi". For MEMORY
 volumes, leave unset to let GCP cap it sensibly relative to instance
 memory.
 
-- rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$"}}
+- rule: size_limit must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)
+- rule: {"ignore":"IGNORE_IF_ZERO_VALUE"}
 
 ### spec.volumes[].gcs
 

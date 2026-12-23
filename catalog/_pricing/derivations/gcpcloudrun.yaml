@@ -1,7 +1,8 @@
 # Cost derivation: a Cloud Run service bills in one of two ways. By request
 # (CPU only while serving): warm instances bill the idle rate, and traffic
-# bills rates. Per instance: every running instance bills in full. Google
-# bills a container per instance when it states resources without cpu_idle.
+# bills rates. Per instance: every running instance bills in full. A
+# service that leaves cpu_idle out is billed by request, or per instance with a
+# GPU.
 # Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
@@ -19,6 +20,18 @@ spec:
           op: is_set
       reason: the service runs in several regions, each with instances and rates of its own
     - when:
+        - field_path: node_selector.accelerator
+          op: is_unset
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: is_set
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: is_unset
+      reason: some containers set cpu_idle and others do not, so how the instance is billed is not certain -- set resources.cpu_idle the same on every container
+    - when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
           field_path: resources.cpu_idle
           op: equals
@@ -27,15 +40,7 @@ spec:
           field_path: resources.cpu_idle
           op: not_equals
           value: 'true'
-      reason: some containers set cpu_idle and others do not, so how the instance is billed is not certain -- set resources.cpu_idle the same on every container
-    - when:
-        - any_element_of: containers
-          field_path: resources
-          op: is_unset
-        - any_element_of: containers
-          field_path: resources
-          op: is_set
-      reason: some containers state resources and others do not, so how the instance is billed is not certain -- set resources.cpu_idle the same on every container
+      reason: some containers set cpu_idle to true and others to false, so how the instance is billed is not certain -- set resources.cpu_idle the same on every container
     - when:
         - field_path: service_scaling.scaling_mode
           op: equals
@@ -98,20 +103,15 @@ spec:
         - field_path: node_selector.accelerator
           op: is_set
         - any_element_of: containers
-          field_path: resources
-          op: is_unset
-      reason: a GPU service must be billed per instance, and this one is billed by request -- set resources.cpu_idle to false
-    - when:
-        - field_path: node_selector.accelerator
-          op: is_set
-        - any_element_of: containers
           field_path: resources.cpu_idle
           op: equals
           value: 'true'
-      reason: a GPU service must be billed per instance, and this one is billed by request -- set resources.cpu_idle to false
+      reason: a GPU service must be billed per instance, and this one says by request -- set resources.cpu_idle to false, or leave it out
   lines:
     - sku_meter: min-instance idle vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -120,7 +120,7 @@ spec:
           value: '0'
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_unset
       quantity:
         - field_value:
@@ -135,6 +135,8 @@ spec:
       basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -143,7 +145,7 @@ spec:
           value: '0'
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_unset
       quantity:
         - field_value:
@@ -158,12 +160,14 @@ spec:
       basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: equals
           value: MANUAL
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_unset
       quantity:
         - field_value:
@@ -178,6 +182,8 @@ spec:
       basis: manual_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -186,8 +192,6 @@ spec:
           value: '0'
       expand_over: containers
       element_applies_when:
-        - field_path: resources
-          op: is_set
         - field_path: resources.cpu_idle
           op: equals
           value: 'true'
@@ -204,6 +208,8 @@ spec:
       basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -212,8 +218,6 @@ spec:
           value: '0'
       expand_over: containers
       element_applies_when:
-        - field_path: resources
-          op: is_set
         - field_path: resources.cpu_idle
           op: equals
           value: 'true'
@@ -230,13 +234,13 @@ spec:
       basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: equals
           value: MANUAL
       expand_over: containers
       element_applies_when:
-        - field_path: resources
-          op: is_set
         - field_path: resources.cpu_idle
           op: equals
           value: 'true'
@@ -253,6 +257,8 @@ spec:
       basis: manual_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -261,7 +267,7 @@ spec:
           value: '0'
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_unset
       quantity:
         - field_value:
@@ -276,6 +282,8 @@ spec:
       basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -284,7 +292,7 @@ spec:
           value: '0'
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_unset
       quantity:
         - field_value:
@@ -299,12 +307,14 @@ spec:
       basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: equals
           value: MANUAL
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_unset
       quantity:
         - field_value:
@@ -319,6 +329,8 @@ spec:
       basis: manual_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -327,8 +339,6 @@ spec:
           value: '0'
       expand_over: containers
       element_applies_when:
-        - field_path: resources
-          op: is_set
         - field_path: resources.cpu_idle
           op: equals
           value: 'true'
@@ -345,6 +355,8 @@ spec:
       basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -353,8 +365,6 @@ spec:
           value: '0'
       expand_over: containers
       element_applies_when:
-        - field_path: resources
-          op: is_set
         - field_path: resources.cpu_idle
           op: equals
           value: 'true'
@@ -371,13 +381,13 @@ spec:
       basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: min-instance idle memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: equals
           value: MANUAL
       expand_over: containers
       element_applies_when:
-        - field_path: resources
-          op: is_set
         - field_path: resources.cpu_idle
           op: equals
           value: 'true'
@@ -394,6 +404,8 @@ spec:
       basis: manual_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
     - sku_meter: instance vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -404,7 +416,7 @@ spec:
           op: is_set
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -432,6 +444,8 @@ spec:
       at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
     - sku_meter: instance vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -442,7 +456,7 @@ spec:
           op: is_unset
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -470,6 +484,8 @@ spec:
       at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
     - sku_meter: instance vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -480,7 +496,7 @@ spec:
           op: is_set
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -508,6 +524,8 @@ spec:
       at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
     - sku_meter: instance vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -518,7 +536,7 @@ spec:
           op: is_unset
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -546,12 +564,14 @@ spec:
       at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
     - sku_meter: instance vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: equals
           value: MANUAL
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -567,8 +587,165 @@ spec:
         - hours_in_month: true
       price_slug: cloudrun-instance-vcpu
       basis: manual_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.service_scaling.max_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.scaling.max_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.service_scaling.max_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.scaling.max_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.manual_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: manual_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
     - sku_meter: instance memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -579,7 +756,7 @@ spec:
           op: is_set
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -607,6 +784,8 @@ spec:
       at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
     - sku_meter: instance memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -617,7 +796,7 @@ spec:
           op: is_unset
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -645,6 +824,8 @@ spec:
       at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
     - sku_meter: instance memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -655,7 +836,7 @@ spec:
           op: is_set
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -683,6 +864,8 @@ spec:
       at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
     - sku_meter: instance memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: not_equals
           value: MANUAL
@@ -693,7 +876,7 @@ spec:
           op: is_unset
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
@@ -721,16 +904,173 @@ spec:
       at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
     - sku_meter: instance memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - field_path: service_scaling.scaling_mode
           op: equals
           value: MANUAL
       expand_over: containers
       element_applies_when:
-        - field_path: resources
+        - field_path: resources.cpu_idle
           op: is_set
         - field_path: resources.cpu_idle
           op: not_equals
           value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.manual_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: manual_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.service_scaling.max_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.scaling.max_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.service_scaling.max_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.scaling.max_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      expand_over: containers
       quantity:
         - field_value:
             field_path: $root.service_scaling.manual_instance_count
@@ -1012,11 +1352,15 @@ spec:
       basis: manual_instance_count x one L4 GPU with zonal redundancy x 2,628,000 seconds a month (730 hours)
   at_most_refusals:
     - when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
-          field_path: resources
+          field_path: resources.cpu_idle
           op: is_unset
       reason: the service is billed by request, so its cost follows the traffic it serves
     - when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
           field_path: resources.cpu_idle
           op: equals
@@ -1044,27 +1388,35 @@ spec:
   rates:
     - sku_meter: active vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
-          field_path: resources
+          field_path: resources.cpu_idle
           op: is_unset
       price_slug: cloudrun-active-vcpu
       basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
     - sku_meter: active memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
-          field_path: resources
+          field_path: resources.cpu_idle
           op: is_unset
       price_slug: cloudrun-active-memory
       basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
     - sku_meter: requests
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
-          field_path: resources
+          field_path: resources.cpu_idle
           op: is_unset
       price_slug: cloudrun-requests
       basis: every request the service serves
     - sku_meter: active vCPU
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
           field_path: resources.cpu_idle
           op: equals
@@ -1073,6 +1425,8 @@ spec:
       basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
     - sku_meter: active memory
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
           field_path: resources.cpu_idle
           op: equals
@@ -1081,6 +1435,8 @@ spec:
       basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
     - sku_meter: requests
       applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
           field_path: resources.cpu_idle
           op: equals
@@ -1089,19 +1445,29 @@ spec:
       basis: every request the service serves
   exclusions:
     - applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
-          field_path: resources
+          field_path: resources.cpu_idle
           op: is_unset
       text: Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
     - applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
           field_path: resources.cpu_idle
           op: equals
           value: 'true'
       text: Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
     - applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+      text: Google's monthly free allowance per billing account (240,000 vCPU-seconds and 450,000 GiB-seconds) is not taken off
+    - applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
-          field_path: resources
+          field_path: resources.cpu_idle
           op: is_set
         - any_element_of: containers
           field_path: resources.cpu_idle
@@ -1125,20 +1491,30 @@ spec:
     - text: network egress to the internet and to other regions follows traffic
   notes:
     - applies_when:
+        - field_path: node_selector.accelerator
+          op: is_set
+      text: 'Billed per instance: the CPU stays on for as long as an instance runs, so every running instance bills in full, busy or idle, and requests are free.'
+    - applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
-          field_path: resources
+          field_path: resources.cpu_idle
           op: is_set
         - any_element_of: containers
           field_path: resources.cpu_idle
           op: not_equals
           value: 'true'
-      text: 'Billed per instance: a container that states resources without cpu_idle set to true keeps its CPU for as long as the instance runs, so every running instance bills in full, busy or idle, and requests are free.'
+      text: 'Billed per instance: the CPU stays on for as long as an instance runs, so every running instance bills in full, busy or idle, and requests are free.'
     - applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
-          field_path: resources
+          field_path: resources.cpu_idle
           op: is_unset
       text: 'Billed by request: an instance kept warm bills the idle rate, and serving traffic bills the rates listed.'
     - applies_when:
+        - field_path: node_selector.accelerator
+          op: is_unset
         - any_element_of: containers
           field_path: resources.cpu_idle
           op: equals

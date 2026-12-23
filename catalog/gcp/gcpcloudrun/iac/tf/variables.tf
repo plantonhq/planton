@@ -151,7 +151,10 @@ variable "spec" {
         # Keep CPU allocated only while requests are in flight (true — the
         # default, request-based billing) or allocate it for the instance's
         # whole lifetime (false — instance-based billing, required for real
-        # background work between requests).
+        # background work between requests). A service is billed one way, so
+        # leaving this out follows the rest of the service: it means false when
+        # another container says false, and on a GPU service, which Google only
+        # bills per instance.
         cpu_idle = optional(bool)
 
         # Temporarily boost CPU during instance startup, cutting cold-start

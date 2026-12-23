@@ -501,10 +501,27 @@ func buildTemplate(spec *gcpcloudrunv1alpha1.GcpCloudRunSpec, secretRefs map[env
 	return template
 }
 
+// billedPerInstance reports how a service that leaves cpu_idle out is
+// billed. Google bills a whole service one way: by request, unless it has a
+// GPU or any container says false, and then the containers that say nothing
+// follow.
+func billedPerInstance(spec *gcpcloudrunv1alpha1.GcpCloudRunSpec) bool {
+	if spec.GetNodeSelector().GetAccelerator() != "" {
+		return true
+	}
+	for _, container := range spec.Containers {
+		if container.Resources != nil && container.Resources.CpuIdle != nil && !container.Resources.GetCpuIdle() {
+			return true
+		}
+	}
+	return false
+}
+
 // buildContainers maps the spec's containers — the serving container plus
 // any sidecars sharing localhost and volumes, ordered by depends_on.
 func buildContainers(spec *gcpcloudrunv1alpha1.GcpCloudRunSpec, secretRefs map[envsecrets.Key]envsecrets.Ref) cloudrunv2.ServiceTemplateContainerArray {
 	containers := cloudrunv2.ServiceTemplateContainerArray{}
+	perInstance := billedPerInstance(spec)
 
 	for containerIndex, container := range spec.Containers {
 		containerArgs := &cloudrunv2.ServiceTemplateContainerArgs{
@@ -586,23 +603,28 @@ func buildContainers(spec *gcpcloudrunv1alpha1.GcpCloudRunSpec, secretRefs map[e
 		}
 
 		// CPU/memory land in the API's limits map; the allocation levers
-		// (cpu_idle, startup_cpu_boost) ride alongside.
-		if container.Resources != nil {
-			resources := &cloudrunv2.ServiceTemplateContainerResourcesArgs{}
-			limits := pulumi.StringMap{}
-			if container.Resources.Cpu != "" {
-				limits["cpu"] = pulumi.String(container.Resources.Cpu)
+		// (cpu_idle, startup_cpu_boost) ride alongside. Google reads a
+		// resources block without cpu_idle as billed per instance, so it is
+		// always sent. A container that states no resources is billed by
+		// request, so in a service billed per instance it gets a block too.
+		if container.Resources != nil || perInstance {
+			resources := &cloudrunv2.ServiceTemplateContainerResourcesArgs{
+				CpuIdle: pulumi.Bool(!perInstance),
 			}
-			if container.Resources.Memory != "" {
-				limits["memory"] = pulumi.String(container.Resources.Memory)
+			limits := pulumi.StringMap{}
+			if container.Resources.GetCpu() != "" {
+				limits["cpu"] = pulumi.String(container.Resources.GetCpu())
+			}
+			if container.Resources.GetMemory() != "" {
+				limits["memory"] = pulumi.String(container.Resources.GetMemory())
 			}
 			if len(limits) > 0 {
 				resources.Limits = limits
 			}
-			if container.Resources.CpuIdle != nil {
+			if container.Resources != nil && container.Resources.CpuIdle != nil {
 				resources.CpuIdle = pulumi.Bool(container.Resources.GetCpuIdle())
 			}
-			if container.Resources.StartupCpuBoost {
+			if container.Resources.GetStartupCpuBoost() {
 				resources.StartupCpuBoost = pulumi.Bool(true)
 			}
 			containerArgs.Resources = resources

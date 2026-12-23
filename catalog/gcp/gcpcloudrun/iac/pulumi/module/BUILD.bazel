@@ -28,12 +28,16 @@ go_library(
 
 go_test(
     name = "module_test",
-    srcs = ["env_secrets_test.go"],
+    srcs = [
+        "cpu_idle_test.go",
+        "env_secrets_test.go",
+    ],
     embed = [":module"],
     deps = [
         "//catalog/gcp/gcpcloudrun/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/gcp/envsecrets",
         "@com_github_pulumi_pulumi_gcp_sdk_v9//go/gcp/cloudrunv2",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+        "@org_golang_google_protobuf//proto",
     ],
 )

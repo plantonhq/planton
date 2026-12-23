@@ -1288,7 +1288,10 @@ type GcpCloudRunContainerResources struct {
 	// Keep CPU allocated only while requests are in flight (true — the
 	// default, request-based billing) or allocate it for the instance's
 	// whole lifetime (false — instance-based billing, required for real
-	// background work between requests).
+	// background work between requests). A service is billed one way, so
+	// leaving this out follows the rest of the service: it means false when
+	// another container says false, and on a GPU service, which Google only
+	// bills per instance.
 	CpuIdle *bool `protobuf:"varint,3,opt,name=cpu_idle,json=cpuIdle,proto3,oneof" json:"cpu_idle,omitempty"`
 	// Temporarily boost CPU during instance startup, cutting cold-start
 	// latency for JIT-heavy runtimes (JVM, .NET) at no idle cost.
@@ -3406,10 +3409,11 @@ const file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc = "" +
 	"\x18GcpCloudRunContainerPort\x12?\n" +
 	"\x0econtainer_port\x18\x01 \x01(\x05B\x13\xbaH\b\x1a\x06\x18\xff\xff\x03(\x01\x8a\xa6\x1d\x048080H\x00R\rcontainerPort\x88\x01\x01\x12*\n" +
 	"\x04name\x18\x02 \x01(\tB\x16\xbaH\x13\xd8\x01\x01r\x0eR\x00R\x05http1R\x03h2cR\x04nameB\x11\n" +
-	"\x0f_container_port\"\xfe\x01\n" +
+	"\x0f_container_port\"\xa2\x03\n" +
 	"\x1dGcpCloudRunContainerResources\x129\n" +
-	"\x03cpu\x18\x01 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^([0-9]+m|[0-9]+(\\.[0-9]+)?)$R\x03cpu\x12?\n" +
-	"\x06memory\x18\x02 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$R\x06memory\x12(\n" +
+	"\x03cpu\x18\x01 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^([0-9]+m|[0-9]+(\\.[0-9]+)?)$R\x03cpu\x12\xe2\x01\n" +
+	"\x06memory\x18\x02 \x01(\tB\xc9\x01\xbaH\xc5\x01\xba\x01\xbe\x01\n" +
+	"\x0fmemory.quantity\x12pmemory must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)\x1a9this.matches('^[0-9]+([.][0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)$')\xd8\x01\x01R\x06memory\x12(\n" +
 	"\bcpu_idle\x18\x03 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\acpuIdle\x88\x01\x01\x12*\n" +
 	"\x11startup_cpu_boost\x18\x04 \x01(\bR\x0fstartupCpuBoostB\v\n" +
 	"\t_cpu_idle\"\xc9\b\n" +
@@ -3504,11 +3508,12 @@ const file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc = "" +
 	"\x92\xa6\x1d\x06latestR\aversion\x12#\n" +
 	"\x04mode\x18\x03 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xff\x03(\x00H\x00R\x04mode\x88\x01\x01B\a\n" +
-	"\x05_mode\"\x95\x01\n" +
+	"\x05_mode\"\xc1\x02\n" +
 	"\x19GcpCloudRunVolumeEmptyDir\x120\n" +
-	"\x06medium\x18\x01 \x01(\tB\x18\xbaH\x15\xd8\x01\x01r\x10R\x00R\x06MEMORYR\x04DISKR\x06medium\x12F\n" +
+	"\x06medium\x18\x01 \x01(\tB\x18\xbaH\x15\xd8\x01\x01r\x10R\x00R\x06MEMORYR\x04DISKR\x06medium\x12\xf1\x01\n" +
 	"\n" +
-	"size_limit\x18\x02 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$R\tsizeLimit\"\xd5\x01\n" +
+	"size_limit\x18\x02 \x01(\tB\xd1\x01\xbaH\xcd\x01\xba\x01\xc6\x01\n" +
+	"\x13size_limit.quantity\x12tsize_limit must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)\x1a9this.matches('^[0-9]+([.][0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)$')\xd8\x01\x01R\tsizeLimit\"\xd5\x01\n" +
 	"\x14GcpCloudRunVolumeGcs\x12s\n" +
 	"\x06bucket\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB'\xbaH\x03\xc8\x01\x01\x88\xd4a\xbe\x17\x92\xd4a\x18status.outputs.bucket_idR\x06bucket\x12\x1b\n" +
 	"\tread_only\x18\x02 \x01(\bR\breadOnly\x12+\n" +

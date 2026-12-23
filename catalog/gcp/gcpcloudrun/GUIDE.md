@@ -93,6 +93,12 @@ slow downstream becomes a fleet-wide restart storm.
 `resources.cpuIdle` (default true) is request-based billing — CPU only
 while serving; set it false and every instance bills for its lifetime,
 which is what real background work needs and what idle services waste.
+Google bills a whole service one way, so set it on one container and the
+ones that leave it out follow. A GPU service is always billed per
+instance. Before you bring an existing service under Planton, check how
+it bills today: if its CPU is always allocated and the manifest leaves
+`cpuIdle` out, the first deploy switches it to billing by request, and
+background work between requests stops. Set `cpuIdle: false` to keep it.
 `scaling.minInstanceCount` buys away cold starts at idle cost.
 `serviceScaling.maxInstanceCount` is the service-WIDE bill cap across
 revisions — during a rollout two revisions serve at once, and

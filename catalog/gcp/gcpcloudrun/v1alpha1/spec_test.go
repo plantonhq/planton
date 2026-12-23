@@ -218,11 +218,17 @@ var _ = Describe("GcpCloudRunSpec validations", func() {
 		})
 
 		It("accepts unit-suffixed memory", func() {
-			for _, mem := range []string{"512Mi", "2Gi", "128M"} {
+			for _, mem := range []string{"512Mi", "2Gi", "128M", "1.5Gi", "512000k", "524288Ki"} {
 				spec := makeValidSpec()
 				spec.Containers[0].Resources = &GcpCloudRunContainerResources{Memory: mem}
 				Expect(protovalidate.Validate(spec)).To(BeNil(), "memory=%s", mem)
 			}
+		})
+
+		It("rejects a capital K, which Google can't read, and names the units it can", func() {
+			spec := makeValidSpec()
+			spec.Containers[0].Resources = &GcpCloudRunContainerResources{Memory: "512000K"}
+			Expect(protovalidate.Validate(spec)).To(MatchError(ContainSubstring("units: k, M, G, T, Ki, Mi, Gi, Ti")))
 		})
 
 		It("rejects memory without a unit", func() {

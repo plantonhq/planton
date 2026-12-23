@@ -525,7 +525,11 @@ message GcpCloudRunJobContainerResources {
   // Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi".
   string memory = 2 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
-    (buf.validate.field).string = {pattern: "^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$"}
+    (buf.validate.field).cel = {
+      id: "memory.quantity"
+      message: "memory must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)"
+      expression: "this.matches('^[0-9]+([.][0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)$')"
+    }
   ];
 }
 
@@ -626,7 +630,11 @@ message GcpCloudRunJobVolumeEmptyDir {
   // Capacity limit with unit suffix, e.g. "512Mi", "2Gi".
   string size_limit = 2 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
-    (buf.validate.field).string = {pattern: "^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$"}
+    (buf.validate.field).cel = {
+      id: "size_limit.quantity"
+      message: "size_limit must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)"
+      expression: "this.matches('^[0-9]+([.][0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)$')"
+    }
   ];
 }
 

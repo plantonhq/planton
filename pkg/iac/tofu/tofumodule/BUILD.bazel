@@ -51,6 +51,7 @@ go_test(
         "capture_outputs_test.go",
         "cloudflareworker_isolated_plan_test.go",
         "engine_refusal_test.go",
+        "gcpcloudrun_cpu_idle_plan_test.go",
         "lock_file_args_test.go",
         "module_directory_test.go",
         "stderr_tail_test.go",
@@ -59,6 +60,7 @@ go_test(
     embed = [":tofumodule"],
     deps = [
         "//catalog/cloudflare/cloudflareworker/v1alpha1",
+        "//catalog/gcp/gcpcloudrun/v1alpha1",
         "//catalog/openfga/openfgastore/v1alpha1",
         "//internal/manifest",
         "//pkg/fileutil",

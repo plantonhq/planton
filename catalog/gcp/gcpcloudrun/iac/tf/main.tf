@@ -282,18 +282,21 @@ resource "google_cloud_run_v2_service" "main" {
         }
 
         # CPU/memory limits land in the API's limits map; the allocation
-        # levers (cpu_idle, startup_cpu_boost) ride alongside.
+        # levers (cpu_idle, startup_cpu_boost) ride alongside. Google reads a
+        # resources block without cpu_idle as billed per instance, so it is
+        # always sent. A container that states no resources is billed by
+        # request, so in a service billed per instance it gets a block too.
         dynamic "resources" {
-          for_each = containers.value.resources != null ? [containers.value.resources] : []
+          for_each = containers.value.resources != null || local.billed_per_instance ? [containers.value.resources] : []
           content {
             # Null (not an empty map) when neither limit is set, so the
             # provider computes defaults instead of diffing on {}.
-            limits = (resources.value.cpu != "" || resources.value.memory != "") ? merge(
+            limits = (try(resources.value.cpu, "") != "" || try(resources.value.memory, "") != "") ? merge(
               resources.value.cpu != "" ? { cpu = resources.value.cpu } : {},
               resources.value.memory != "" ? { memory = resources.value.memory } : {},
             ) : null
-            cpu_idle          = resources.value.cpu_idle
-            startup_cpu_boost = resources.value.startup_cpu_boost
+            cpu_idle          = coalesce(try(resources.value.cpu_idle, null), !local.billed_per_instance)
+            startup_cpu_boost = try(resources.value.startup_cpu_boost, null)
           }
         }
 

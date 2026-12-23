@@ -427,7 +427,8 @@ more need 4Gi. GPU workers need at least "4".
 Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
 with CPU; GPU workers need at least "16Gi".
 
-- rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$"}}
+- rule: memory must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)
+- rule: {"ignore":"IGNORE_IF_ZERO_VALUE"}
 
 ### spec.containers[].volumeMounts
 
@@ -838,7 +839,8 @@ containers' memory limits) or DISK.
 
 Capacity limit with unit suffix, e.g. "512Mi", "2Gi".
 
-- rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$"}}
+- rule: size_limit must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)
+- rule: {"ignore":"IGNORE_IF_ZERO_VALUE"}
 
 ### spec.volumes[].gcs
 

@@ -2204,10 +2204,11 @@ const file_catalog_gcp_gcpcloudrunjob_v1alpha1_spec_proto_rawDesc = "" +
 	"\x06secret\x18\x01 \x01(\tBq\xbaH\a\xc8\x01\x01r\x02\x10\x01\xaa\xa6\x1dcSecret Manager secret NAME/identifier only — the secret material itself never appears in the specR\x06secret\x12$\n" +
 	"\aversion\x18\x02 \x01(\tB\n" +
 	"\x92\xa6\x1d\x06latestR\aversion\x120\n" +
-	"\x14grant_runtime_access\x18\x03 \x01(\bR\x12grantRuntimeAccess\"\x9e\x01\n" +
+	"\x14grant_runtime_access\x18\x03 \x01(\bR\x12grantRuntimeAccess\"\xc2\x02\n" +
 	" GcpCloudRunJobContainerResources\x129\n" +
-	"\x03cpu\x18\x01 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^([0-9]+m|[0-9]+(\\.[0-9]+)?)$R\x03cpu\x12?\n" +
-	"\x06memory\x18\x02 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$R\x06memory\"\xd0\x04\n" +
+	"\x03cpu\x18\x01 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^([0-9]+m|[0-9]+(\\.[0-9]+)?)$R\x03cpu\x12\xe2\x01\n" +
+	"\x06memory\x18\x02 \x01(\tB\xc9\x01\xbaH\xc5\x01\xba\x01\xbe\x01\n" +
+	"\x0fmemory.quantity\x12pmemory must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)\x1a9this.matches('^[0-9]+([.][0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)$')\xd8\x01\x01R\x06memory\"\xd0\x04\n" +
 	"\x14GcpCloudRunJobVolume\x12?\n" +
 	"\x04name\x18\x01 \x01(\tB+\xbaH(\xc8\x01\x01r#\x18?2\x1f^[a-z0-9]([-a-z0-9]*[a-z0-9])?$R\x04name\x12u\n" +
 	"\x12cloud_sql_instance\x18\x02 \x01(\v2E.dev.planton.gcp.gcpcloudrunjob.v1alpha1.GcpCloudRunJobVolumeCloudSqlH\x00R\x10cloudSqlInstance\x12]\n" +
@@ -2231,11 +2232,12 @@ const file_catalog_gcp_gcpcloudrunjob_v1alpha1_spec_proto_rawDesc = "" +
 	"\x92\xa6\x1d\x06latestR\aversion\x12#\n" +
 	"\x04mode\x18\x03 \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xff\x03(\x00H\x00R\x04mode\x88\x01\x01B\a\n" +
-	"\x05_mode\"\x98\x01\n" +
+	"\x05_mode\"\xc4\x02\n" +
 	"\x1cGcpCloudRunJobVolumeEmptyDir\x120\n" +
-	"\x06medium\x18\x01 \x01(\tB\x18\xbaH\x15\xd8\x01\x01r\x10R\x00R\x06MEMORYR\x04DISKR\x06medium\x12F\n" +
+	"\x06medium\x18\x01 \x01(\tB\x18\xbaH\x15\xd8\x01\x01r\x10R\x00R\x06MEMORYR\x04DISKR\x06medium\x12\xf1\x01\n" +
 	"\n" +
-	"size_limit\x18\x02 \x01(\tB'\xbaH$\xd8\x01\x01r\x1f2\x1d^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$R\tsizeLimit\"\xd8\x01\n" +
+	"size_limit\x18\x02 \x01(\tB\xd1\x01\xbaH\xcd\x01\xba\x01\xc6\x01\n" +
+	"\x13size_limit.quantity\x12tsize_limit must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)\x1a9this.matches('^[0-9]+([.][0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)$')\xd8\x01\x01R\tsizeLimit\"\xd8\x01\n" +
 	"\x17GcpCloudRunJobVolumeGcs\x12s\n" +
 	"\x06bucket\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB'\xbaH\x03\xc8\x01\x01\x88\xd4a\xbe\x17\x92\xd4a\x18status.outputs.bucket_idR\x06bucket\x12\x1b\n" +
 	"\tread_only\x18\x02 \x01(\bR\breadOnly\x12+\n" +

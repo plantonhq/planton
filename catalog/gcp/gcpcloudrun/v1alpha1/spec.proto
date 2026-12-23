@@ -652,13 +652,20 @@ message GcpCloudRunContainerResources {
   // with CPU (1 CPU >= 128Mi, 4 CPU >= 2Gi, GPU >= 16Gi).
   string memory = 2 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
-    (buf.validate.field).string = {pattern: "^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$"}
+    (buf.validate.field).cel = {
+      id: "memory.quantity"
+      message: "memory must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)"
+      expression: "this.matches('^[0-9]+([.][0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)$')"
+    }
   ];
 
   // Keep CPU allocated only while requests are in flight (true — the
   // default, request-based billing) or allocate it for the instance's
   // whole lifetime (false — instance-based billing, required for real
-  // background work between requests).
+  // background work between requests). A service is billed one way, so
+  // leaving this out follows the rest of the service: it means false when
+  // another container says false, and on a GPU service, which Google only
+  // bills per instance.
   optional bool cpu_idle = 3 [(dev.planton.shared.options.default) = "true"];
 
   // Temporarily boost CPU during instance startup, cutting cold-start
@@ -1004,7 +1011,11 @@ message GcpCloudRunVolumeEmptyDir {
   // memory.
   string size_limit = 2 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
-    (buf.validate.field).string = {pattern: "^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)$"}
+    (buf.validate.field).cel = {
+      id: "size_limit.quantity"
+      message: "size_limit must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)"
+      expression: "this.matches('^[0-9]+([.][0-9]+)?(k|M|G|T|Ki|Mi|Gi|Ti)$')"
+    }
   ];
 }
 

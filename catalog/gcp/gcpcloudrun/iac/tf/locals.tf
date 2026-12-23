@@ -63,6 +63,14 @@ locals {
     local.id_label,
   )
 
+  # Google bills a whole service one way. Left out, cpu_idle means billed by
+  # request; a GPU, or any container that says false, means every running
+  # instance bills in full, and the containers that say nothing follow.
+  billed_per_instance = (
+    try(var.spec.node_selector.accelerator, "") != "" ||
+    anytrue([for c in var.spec.containers : try(c.resources.cpu_idle, null) == false])
+  )
+
   # vpc_access is optional end to end; these locals let the resource block
   # stay null-safe without repeating try() guards.
   vpc_connector  = try(var.spec.vpc_access.connector, "") != "" ? var.spec.vpc_access.connector : null

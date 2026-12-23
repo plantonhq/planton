@@ -1099,7 +1099,7 @@
   - cloudrun-active-memory
   - cloudrun-requests
   maximum_unknown: true
-- name: a Cloud Run service that states resources without cpu_idle is billed per instance
+- name: a Cloud Run service that states resources without cpu_idle is billed by request
   kind: gcpcloudrun
   spec:
     region: us-central1
@@ -1113,8 +1113,13 @@
       max_instance_count: 5
   region: us-central1
   lines:
-  - cloudrun-instance-vcpu x 2628000 up to 13140000
-  - cloudrun-instance-memory x 2628000 up to 13140000
+  - cloudrun-idle-min-instance-vcpu x 2628000
+  - cloudrun-idle-min-instance-memory x 2628000
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+  maximum_unknown: true
 - name: a Cloud Run service with cpu_idle off
   kind: gcpcloudrun
   spec:
@@ -1141,6 +1146,7 @@
       resources:
         cpu: '1'
         memory: 1Gi
+        cpu_idle: false
     scaling:
       min_instance_count: 1
   region: us-central1
@@ -1157,6 +1163,7 @@
       resources:
         cpu: '1'
         memory: 1Gi
+        cpu_idle: false
     service_scaling:
       min_instance_count: 1
       max_instance_count: 3
@@ -1173,6 +1180,7 @@
       resources:
         cpu: '1'
         memory: 1Gi
+        cpu_idle: false
     scaling:
       min_instance_count: 1
       max_instance_count: 9
@@ -1191,10 +1199,12 @@
       resources:
         cpu: '1'
         memory: 1Gi
+        cpu_idle: false
     - image: x
       resources:
         cpu: '2'
         memory: 512Mi
+        cpu_idle: false
     scaling:
       min_instance_count: 1
       max_instance_count: 1
@@ -1263,7 +1273,80 @@
     scaling:
       min_instance_count: 1
   refused: set resources.cpu_idle the same
-- name: a Cloud Run service with one container that states no resources
+- name: a Cloud Run service that says per instance on one container only
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+        cpu_idle: false
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 5
+  refused: set resources.cpu_idle the same
+- name: a Cloud Run service with an empty resources block is billed by request
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        startup_cpu_boost: true
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 5
+  region: us-central1
+  lines:
+  - cloudrun-idle-min-instance-vcpu x 2628000
+  - cloudrun-idle-min-instance-memory x 1314000
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+  maximum_unknown: true
+- name: a Cloud Run GPU service that leaves cpu_idle out is billed per instance
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '4'
+        memory: 16Gi
+    node_selector:
+      accelerator: nvidia-l4
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 2
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 10512000 up to 21024000
+  - cloudrun-instance-memory x 42048000 up to 84096000
+  - cloudrun-l4-gpu-zonal-redundancy x 2628000 up to 5256000
+- name: a Cloud Run GPU service that asks for billing by request
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '4'
+        memory: 16Gi
+        cpu_idle: true
+    node_selector:
+      accelerator: nvidia-l4
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 5
+  refused: a GPU service must be billed per instance
+- name: a Cloud Run service with one container that states no resources is billed by request
   kind: gcpcloudrun
   spec:
     region: us-central1
@@ -1275,7 +1358,15 @@
     - image: x
     scaling:
       min_instance_count: 1
-  refused: set resources.cpu_idle the same
+  region: us-central1
+  lines:
+  - cloudrun-idle-min-instance-vcpu x 5256000
+  - cloudrun-idle-min-instance-memory x 3942000
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+  maximum_unknown: true
 - name: a fixed-size Cloud Run service billed per instance
   kind: gcpcloudrun
   spec:
@@ -1285,6 +1376,7 @@
       resources:
         cpu: '1'
         memory: 1Gi
+        cpu_idle: false
     scaling:
       min_instance_count: 5
       max_instance_count: 9
@@ -1326,6 +1418,7 @@
       resources:
         cpu: '1'
         memory: 1Gi
+        cpu_idle: false
     service_scaling:
       scaling_mode: MANUAL
       manual_instance_count: 0
@@ -1406,6 +1499,7 @@
       resources:
         cpu: '1'
         memory: 1Gi
+        cpu_idle: false
     traffic:
     - type: TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST
       percent: 100

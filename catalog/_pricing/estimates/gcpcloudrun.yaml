@@ -18,72 +18,85 @@ spec:
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
-      line_items:
-        - service_name: Cloud Run
-          sku_meter: instance vCPU
-          pricing_unit: vCPU-seconds
-          pricing_quantity: "0"
-          quantity_basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
-          list_unit_price: "0.000018"
-          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
-          retrieved_on: "2026-12-24"
-          list_cost: "0.0000"
-          at_most_quantity: "52560000"
-          at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
-          at_most_cost: "946.0800"
-        - service_name: Cloud Run
-          sku_meter: instance memory
-          pricing_unit: GiB-seconds
-          pricing_quantity: "0"
-          quantity_basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
-          list_unit_price: "0.000002"
-          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
-          retrieved_on: "2026-12-24"
-          list_cost: "0.0000"
-          at_most_quantity: "26280000"
-          at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
-          at_most_cost: "52.5600"
       total_list_cost: "0.00"
-      total_at_most_cost: "998.6400"
+      at_most_unknown_reason: the service is billed by request, so its cost follows the traffic it serves
+      rates:
+        - sku_meter: active vCPU
+          service_name: Cloud Run
+          pricing_unit: vCPU-seconds
+          list_unit_price: "0.000024"
+          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          retrieved_on: "2026-12-24"
+          basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: active memory
+          service_name: Cloud Run
+          pricing_unit: GiB-seconds
+          list_unit_price: "0.0000025"
+          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: requests
+          service_name: Cloud Run
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          retrieved_on: "2026-12-24"
+          basis: every request the service serves
       exclusions:
-        - Google's monthly free allowance per billing account (240,000 vCPU-seconds and 450,000 GiB-seconds) is not taken off
+        - Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
         - network egress to the internet and to other regions follows traffic
-      notes: "Billed per instance: a container that states resources without cpu_idle set to true keeps its CPU for as long as the instance runs, so every running instance bills in full, busy or idle, and requests are free."
+      notes: "Billed by request: an instance kept warm bills the idle rate, and serving traffic bills the rates listed."
     - preset: 02-private-vpc-service
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
       line_items:
         - service_name: Cloud Run
-          sku_meter: instance vCPU
+          sku_meter: min-instance idle vCPU
           pricing_unit: vCPU-seconds
           pricing_quantity: "2628000"
-          quantity_basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
-          list_unit_price: "0.000018"
+          quantity_basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+          list_unit_price: "0.0000025"
           price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
           retrieved_on: "2026-12-24"
-          list_cost: "47.3040"
-          at_most_quantity: "131400000"
-          at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
-          at_most_cost: "2365.2000"
+          list_cost: "6.5700"
         - service_name: Cloud Run
-          sku_meter: instance memory
+          sku_meter: min-instance idle memory
           pricing_unit: GiB-seconds
           pricing_quantity: "2628000"
-          quantity_basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
-          list_unit_price: "0.000002"
+          quantity_basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+          list_unit_price: "0.0000025"
           price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
           retrieved_on: "2026-12-24"
-          list_cost: "5.2560"
-          at_most_quantity: "131400000"
-          at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
-          at_most_cost: "262.8000"
-      total_list_cost: "52.5600"
-      total_at_most_cost: "2628.0000"
+          list_cost: "6.5700"
+      total_list_cost: "13.1400"
+      at_most_unknown_reason: the service is billed by request, so its cost follows the traffic it serves
+      rates:
+        - sku_meter: active vCPU
+          service_name: Cloud Run
+          pricing_unit: vCPU-seconds
+          list_unit_price: "0.000024"
+          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          retrieved_on: "2026-12-24"
+          basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: active memory
+          service_name: Cloud Run
+          pricing_unit: GiB-seconds
+          list_unit_price: "0.0000025"
+          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          retrieved_on: "2026-12-24"
+          basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
+        - sku_meter: requests
+          service_name: Cloud Run
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          retrieved_on: "2026-12-24"
+          basis: every request the service serves
       exclusions:
-        - Google's monthly free allowance per billing account (240,000 vCPU-seconds and 450,000 GiB-seconds) is not taken off
+        - Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
         - network egress to the internet and to other regions follows traffic
-      notes: "Billed per instance: a container that states resources without cpu_idle set to true keeps its CPU for as long as the instance runs, so every running instance bills in full, busy or idle, and requests are free."
+      notes: "Billed by request: an instance kept warm bills the idle rate, and serving traffic bills the rates listed."
     - preset: 03-gpu-inference
       region_assumption: us-central1
       currency: USD
@@ -130,4 +143,4 @@ spec:
       exclusions:
         - Google's monthly free allowance per billing account (240,000 vCPU-seconds and 450,000 GiB-seconds) is not taken off
         - network egress to the internet and to other regions follows traffic
-      notes: "Billed per instance: a container that states resources without cpu_idle set to true keeps its CPU for as long as the instance runs, so every running instance bills in full, busy or idle, and requests are free."
+      notes: "Billed per instance: the CPU stays on for as long as an instance runs, so every running instance bills in full, busy or idle, and requests are free."
