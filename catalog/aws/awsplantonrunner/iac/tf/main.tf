@@ -105,7 +105,7 @@ resource "aws_iam_role" "runtime" {
 # retention is explicit, never CloudWatch's never-expire default.
 resource "aws_cloudwatch_log_group" "runner" {
   name              = local.log_group_name
-  retention_in_days = var.spec.log_retention_days
+  retention_in_days = local.log_retention_days
   tags              = local.aws_tags
 }
 
@@ -158,8 +158,8 @@ resource "aws_ecs_task_definition" "runner" {
 
   # Fargate takes task-level sizing as strings (they predate typed
   # sizes); the spec's CEL already guarantees a valid cpu/memory pairing.
-  cpu    = tostring(var.spec.cpu)
-  memory = tostring(var.spec.memory)
+  cpu    = tostring(local.cpu)
+  memory = tostring(local.memory)
 
   execution_role_arn = aws_iam_role.execution.arn
   task_role_arn      = local.task_role_arn
@@ -167,7 +167,7 @@ resource "aws_ecs_task_definition" "runner" {
   container_definitions = jsonencode([
     {
       name      = "planton-runner"
-      image     = "${var.spec.image_repository}:${var.spec.runner_version}"
+      image     = local.image
       command   = ["start"]
       essential = true
 

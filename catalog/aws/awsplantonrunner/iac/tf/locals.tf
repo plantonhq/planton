@@ -1,6 +1,12 @@
 locals {
   runner_name = var.metadata.name
 
+  # A field left out arrives as null: the documented defaults fill it in.
+  cpu                = coalesce(var.spec.cpu, 512)
+  memory             = coalesce(var.spec.memory, 1024)
+  log_retention_days = coalesce(var.spec.log_retention_days, 30)
+  image              = "${coalesce(var.spec.image_repository, "ghcr.io/plantonhq/planton/runner")}:${coalesce(var.spec.runner_version, "latest")}"
+
   # Resource-identity tags, matching the Pulumi module key-for-key.
   # DELIBERATELY five keys, no Name: the appliance's resources (cluster,
   # service, roles, secret, log group) each carry their own explicit resource
