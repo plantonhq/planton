@@ -71,6 +71,9 @@ fi
 # catalog's defaults live there), docs and the site are not code defaults.
 homes=(
   operator/internal/plantonregistry/plantonregistry.go
+  catalog/aws/awsplantonrunner/iac/tf/locals.tf
+  catalog/azure/azureplantonrunner/iac/tf/locals.tf
+  catalog/gcp/gcpplantonrunner/iac/tf/locals.tf
   catalog/kubernetes/kubernetesplantonoperator/iac/pulumi/module/vars.go
   catalog/kubernetes/kubernetesplantonoperator/iac/tf/locals.tf
   catalog/kubernetes/kubernetesplantonrunner/iac/pulumi/module/vars.go
