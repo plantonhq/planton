@@ -416,10 +416,14 @@ spec:
       pulumi_type: gcp:clouddeploy/target:Target
       id_format: "{location}/{target_name}"
       config_only_attributes: [deletion_policy, labels, terraform_labels, annotations]
+    # Google builds from its own copy of the source archive and reports that
+    # copy's bucket and object, so the first deploy after an import names the
+    # manifest's archive again and rebuilds the function from it.
     - terraform_type: google_cloudfunctions2_function
       pulumi_type: gcp:cloudfunctionsv2/function:Function
       id_format: "{location}/{function_name}"
       config_only_attributes: [deletion_policy, labels, terraform_labels]
+      write_normalized_attributes: [build_config.source.storage_source]
     - terraform_type: google_colab_runtime
       pulumi_type: gcp:colab/runtime:Runtime
       id_format: "{location}/{runtime_name}"
