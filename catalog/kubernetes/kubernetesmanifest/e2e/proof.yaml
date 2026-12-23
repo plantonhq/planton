@@ -27,11 +27,11 @@ spec:
             reason: The kind has no import recipe yet.
             result: not_attempted
           module_digest: bb1bdc2631fc5ca846bf2296469bfe9cf8bce152c91e1f75e07ba6170880649e
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-23"
           scenarios:
             - cluster-crd-instance
             - cluster-scoped-only
             - minimal
             - multi-doc
             - namespace-defaulting
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-23T07:48:23Z

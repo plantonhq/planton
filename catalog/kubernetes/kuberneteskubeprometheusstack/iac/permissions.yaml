@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The Grafana subchart looks up its own PersistentVolumeClaim with a Helm lookup when it renders, to keep an existing claim, and with persistence on creates, updates and deletes that claim with the release. Live runs were refused get, then create.
       - api_groups:
           - apps
@@ -30,7 +30,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.kube_prometheus_stack installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -43,7 +43,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.kube_prometheus_stack -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -61,7 +61,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The module's own remote-write auth Secret (kubernetes_secret_v1.remote_write_auth -- declared basic-auth usernames materialized as Secret keys; passwords stay in user-owned Secrets) plus the chart's large core surface -- per-component Services and ServiceAccounts, Grafana's dashboard/datasource ConfigMaps and its admin Secret, Alertmanager's configuration Secret, and the control-plane scrape Services WITH manual Endpoints the chart renders in kube-system for the controller-manager/scheduler/etcd scrapers (the runner touches kube-system even when installing elsewhere). Secrets also cover Helm's own release-state Secret.
       - api_groups:
           - apps
@@ -76,7 +76,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's Deployments -- the Prometheus Operator, kube-state-metrics (exporters.kube_state_metrics_enabled, default true), and the bundled Grafana (grafana.enabled, default true) -- and the node-exporter DaemonSet (exporters.node_exporter_enabled, default true; one pod per node). The Prometheus and Alertmanager StatefulSets are created at RUNTIME by the operator reconciling their custom resources under its own RBAC -- the runner never applies StatefulSets.
       - api_groups:
           - batch
@@ -90,7 +90,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's hook Jobs -- the admission-webhook certgen pair (creates the webhook serving certificate and patches the caBundle into the webhook configurations; skipped when operator.admission_webhooks.cert_manager or disabled takes over) and the optional CRD upgrade Job (spec.crd_upgrade_job, default off -- server-side-applies the CRD bundle on upgrades).
       - api_groups:
           - rbac.authorization.k8s.io
@@ -106,7 +106,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's per-component ClusterRoles and bindings -- the operator's custom-resource management, Prometheus' cluster-wide scrape discovery reads (broad by the monitoring function's nature), kube-state-metrics' object-state reads, and Grafana's cluster read access for its sidecars. The runner must be able to grant everything these roles contain. escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -122,7 +122,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Namespaced RBAC the chart renders in the installation namespace (Grafana and the certgen hook's Roles and bindings). escalate and bind -- the chart's roles grant more than the installer holds, and Kubernetes lets a principal create such a grant only with these verbs.
       - api_groups:
           - admissionregistration.k8s.io
@@ -136,7 +136,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The operator's admission webhooks validating PrometheusRule and AlertmanagerConfig objects at apply time -- rendered unless operator.admission_webhooks.disabled; the certgen hook Job (or cert-manager's CA injector on that arm) patches the caBundle at runtime.
       - api_groups:
           - apiextensions.k8s.io
@@ -149,7 +149,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The monitoring.coreos.com CRDs (Prometheus, Alertmanager, ServiceMonitor, PodMonitor, PrometheusRule, Probe, ScrapeConfig, ...) ship in a subchart's crds/ directory -- Helm installs them once and never upgrades or deletes them (uninstall keeps them); skip_crds is the bring-your-own-CRDs arm, and the crd_upgrade_job hook server-side-applies newer bundles under its own hook RBAC.
       - api_groups:
           - monitoring.coreos.com
@@ -166,7 +166,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart's custom resources the runner applies -- ONE Prometheus CR and ONE Alertmanager CR (the operator reconciles them into StatefulSets), the stack's self-monitoring ServiceMonitors, and the curated default_rules PrometheusRule set. User workloads' monitors belong to their own components, never this runner.
       - api_groups:
           - cert-manager.io
@@ -181,7 +181,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when operator.admission_webhooks.cert_manager is true -- the chart's Issuer + Certificates for the webhook serving certificate instead of the certgen hook. Requires cert-manager (KubernetesCertManager) on the cluster.
       - api_groups:
           - ""
@@ -190,7 +190,7 @@ spec:
         verbs:
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Secret in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing. Listing or watching Secrets returns their data, not only their names, so this grants read of every Secret in the namespace. Pulumi's delete wait cannot watch a deleted Secret without it.
       - api_groups:
           - ""
@@ -200,5 +200,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

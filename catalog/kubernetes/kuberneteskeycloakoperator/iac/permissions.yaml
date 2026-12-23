@@ -21,7 +21,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubectl_manifest.namespace -- the module-authored namespace document, applied only when spec.create_namespace is true (it applies FIRST, deletes LAST, and its delete BLOCKS until the namespace is fully gone -- the fixed-name install would otherwise race its own terminating namespace on destroy-then-apply). get is needed for refresh either way.
       - api_groups:
           - ""
@@ -36,7 +36,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Bundle documents applied by kubectl_manifest.keycloak_operator -- the keycloak-operator ServiceAccount and the metrics/health Service (ServiceAccount, Service, and Deployment all carry the same fixed upstream name; the module stamps the target namespace onto every namespaced document, the kustomize step upstream expects).
       - api_groups:
           - apps
@@ -50,7 +50,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The operator Deployment -- the one document the module patches with the spec's typed overrides (resources, images, scheduling) before applying.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -66,7 +66,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The bundle's namespaced RBAC in the installation namespace; every binding's ServiceAccount subject namespace is rewritten by the module's stamping to match the install. A live run was refused roles escalate, so escalate and bind are granted.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -82,7 +82,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The bundle's ClusterRoles (both watch-scope variants) and, in the cluster-wide variant (spec.cluster_wide true), the per-controller ClusterRoleBindings that let one operator reconcile Keycloak resources in every namespace. A live run was refused clusterroles escalate, so escalate and bind are granted.
       - api_groups:
           - apiextensions.k8s.io
@@ -95,7 +95,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "Covers kubectl_manifest.crds -- the four k8s.keycloak.org CRDs, fetched from the pinned tag and server-side-applied (REQUIRED: the keycloaks CRD document runs ~9,900 lines, past the client-side annotation cap). The delete verb is real and loaded: the CRDs delete with the resource, cascade-deleting every Keycloak CR on the cluster -- the module orders them to delete FIRST, while the operator still runs, so operator-processed finalizers can drain. Destroy KubernetesKeycloak resources before ever destroying the operator."
       - api_groups:
           - apiextensions.k8s.io
@@ -105,7 +105,7 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the CustomResourceDefinition applied by the yaml ConfigGroup in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -116,7 +116,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Role applied by the yaml ConfigGroup in main.go and the RoleBinding applied by the yaml ConfigGroup in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -127,7 +127,7 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the ClusterRole applied by the yaml ConfigGroup in main.go and the ClusterRoleBinding applied by the yaml ConfigGroup in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - ""
@@ -137,7 +137,7 @@ spec:
         verbs:
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Service applied by the yaml ConfigGroup in main.go and the ServiceAccount applied by the yaml ConfigGroup in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - ""
@@ -147,5 +147,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace applied by the yaml ConfigGroup in main.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

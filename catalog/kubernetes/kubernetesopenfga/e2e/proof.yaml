@@ -1,0 +1,105 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesopenfga
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,list,patch,update
+              reach: target
+            - key: /serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: /events,pods:get,list,watch
+              reach: target
+            - key: apps/deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: autoscaling/horizontalpodautoscalers:create,delete,get,list,patch,update
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,list,patch,update
+              reach: target
+            - key: /secrets:watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /events:get
+            - /events:list
+            - /events:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /pods:get
+            - /pods:list
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - autoscaling/horizontalpodautoscalers:create
+            - autoscaling/horizontalpodautoscalers:delete
+            - autoscaling/horizontalpodautoscalers:get
+            - autoscaling/horizontalpodautoscalers:list
+            - autoscaling/horizontalpodautoscalers:patch
+            - autoscaling/horizontalpodautoscalers:update
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            recipe_digest: 49727765c8d274e3ca5e287d60e1ebc55d02401289cdeacfea8430bdf8641019
+            result: round_tripped
+          module_digest: 03d627a8cb81d089ab20326eec193410ac38f9ad58f57c9c48563b81d9f69e16
+          proven_on: "2026-12-23"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-23T07:48:23Z

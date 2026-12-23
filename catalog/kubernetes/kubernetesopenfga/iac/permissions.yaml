@@ -24,7 +24,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders a Role and RoleBinding that let its migration Job's waiter read Job status (job-status-reader), which Helm creates, updates and deletes with the release. A live run was refused get on the Role. A live run was refused roles escalate, so escalate and bind are granted.
       - api_groups:
           - apps
@@ -33,7 +33,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.openfga installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -46,7 +46,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.openfga (Terraform namespace.tf) and namespace.go (Pulumi) -- created and owned only when spec.create_namespace is true; get is needed for refresh either way.
       - api_groups:
           - ""
@@ -60,7 +60,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_secret_v1.authn_keys (authn_secret.tf; authn_secret.go in Pulumi) -- rendered only when spec.authn.preshared declares keys inline (the managed arm); an existing_keys_secret_name is referenced by the chart, never read by the runner. Helm's own release-state Secrets in the target namespace also live here.
       - api_groups:
           - ""
@@ -75,7 +75,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered inside helm_release.openfga -- the API Service (HTTP 8080, gRPC 8081, metrics 2112) and the server ServiceAccount (annotated from spec.service_account_annotations). The spec.helm_values escape hatch is bounded by the chart's CLOSED values schema, so it can reshape but not invent chart objects.
       - api_groups:
           - ""
@@ -87,7 +87,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Read-only -- helm_release.openfga sets wait=true and atomic=true (safe because migrations run as an init container, not the chart's hook Job), so the provider tracks Deployment rollout readiness and surfaces failure events; the modules never create bare pods.
       - api_groups:
           - apps
@@ -101,7 +101,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders exactly one Deployment -- the OpenFGA server (replicas from spec.replicas, omitted when hpa is enabled so the HPA owns the count), with the idempotent `openfga migrate` init container in every pod.
       - api_groups:
           - autoscaling
@@ -115,7 +115,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.hpa.enabled is true -- one HPA on the server Deployment with the declared min/max and CPU/memory utilization targets (CEL forbids it on the memory datastore).
       - api_groups:
           - monitoring.coreos.com
@@ -129,7 +129,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.metrics.service_monitor_enabled is true -- requires the Prometheus operator CRDs on the cluster.
       - api_groups:
           - ""
@@ -138,7 +138,7 @@ spec:
         verbs:
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Secret in authn_secret.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing. Listing or watching Secrets returns their data, not only their names, so this grants read of every Secret in the namespace. Pulumi's delete wait cannot watch a deleted Secret without it.
       - api_groups:
           - ""
@@ -148,5 +148,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

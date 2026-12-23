@@ -1,0 +1,98 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesneo4j
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps,persistentvolumeclaims,pods,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apps/statefulsets:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /configmaps:watch
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /persistentvolumeclaims:watch
+            - /pods:create
+            - /pods:delete
+            - /pods:get
+            - /pods:list
+            - /pods:patch
+            - /pods:update
+            - /pods:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apps/replicasets:list
+            - apps/statefulsets:create
+            - apps/statefulsets:delete
+            - apps/statefulsets:get
+            - apps/statefulsets:list
+            - apps/statefulsets:patch
+            - apps/statefulsets:update
+            - apps/statefulsets:watch
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+          import:
+            attributes_supplied:
+                - password_value
+            recipe_digest: 22e0e93f58a7de667f095c3443e7cdb581e68ccb273d4d74c019cdc01f143042
+            result: round_tripped
+          module_digest: 1e8ca986f7725bf0579d17bfdc3a4dbcbec20a3ac8d38101d3abe183ec393e45
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-persistence
+            - minimal
+          source: e2e-prove run on 2026-12-23T07:48:23Z

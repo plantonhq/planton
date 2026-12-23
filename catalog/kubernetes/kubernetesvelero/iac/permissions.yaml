@@ -125,6 +125,23 @@ spec:
       - api_groups:
           - rbac.authorization.k8s.io
         resources:
+          - clusterroles
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+          - escalate
+          - bind
+        cluster_scoped: true
+        provenance: derived
+        notes: The chart's CRD-upgrade hook (crds.upgrade_on_install, on by default) runs under its own ClusterRole, velero-upgrade-crds, which Helm deletes before each hook and creates again; it grants CRD rights, so writing and binding it needs escalate and bind. A live run was refused delete on it.
+      - api_groups:
+          - rbac.authorization.k8s.io
+        resources:
           - clusterrolebindings
         verbs:
           - get

@@ -1,0 +1,191 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kuberneteskubeprometheusstack
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /persistentvolumeclaims:create,delete,get,patch,update
+              reach: target
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /configmaps,endpoints,secrets,serviceaccounts,services:create,delete,get,list,patch,update
+              reach: target
+            - key: apps/daemonsets,deployments:create,delete,get,list,patch,update
+              reach: target
+            - key: batch/jobs:create,delete,get,list,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings,clusterroles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: admissionregistration.k8s.io/mutatingwebhookconfigurations,validatingwebhookconfigurations:create,delete,get,patch,update
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,delete,get,patch,update
+              reach: target
+            - key: monitoring.coreos.com/alertmanagers,prometheuses,prometheusrules,servicemonitors:create,delete,get,list,patch,update
+              reach: target
+            - key: cert-manager.io/certificates,issuers:create,delete,get,list,patch,update
+              reach: target
+            - key: /secrets:watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:list
+            - /configmaps:patch
+            - /configmaps:update
+            - /endpoints:create
+            - /endpoints:delete
+            - /endpoints:get
+            - /endpoints:list
+            - /endpoints:patch
+            - /endpoints:update
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /persistentvolumeclaims:create
+            - /persistentvolumeclaims:delete
+            - /persistentvolumeclaims:get
+            - /persistentvolumeclaims:patch
+            - /persistentvolumeclaims:update
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/mutatingwebhookconfigurations:update
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:create
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:delete
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:get
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:patch
+            - admissionregistration.k8s.io/validatingwebhookconfigurations:update
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:delete
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:patch
+            - apiextensions.k8s.io/customresourcedefinitions:update
+            - apps/daemonsets:create
+            - apps/daemonsets:delete
+            - apps/daemonsets:get
+            - apps/daemonsets:list
+            - apps/daemonsets:patch
+            - apps/daemonsets:update
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/replicasets:list
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:list
+            - batch/jobs:patch
+            - batch/jobs:update
+            - cert-manager.io/certificates:create
+            - cert-manager.io/certificates:delete
+            - cert-manager.io/certificates:get
+            - cert-manager.io/certificates:list
+            - cert-manager.io/certificates:patch
+            - cert-manager.io/certificates:update
+            - cert-manager.io/issuers:create
+            - cert-manager.io/issuers:delete
+            - cert-manager.io/issuers:get
+            - cert-manager.io/issuers:list
+            - cert-manager.io/issuers:patch
+            - cert-manager.io/issuers:update
+            - monitoring.coreos.com/alertmanagers:create
+            - monitoring.coreos.com/alertmanagers:delete
+            - monitoring.coreos.com/alertmanagers:get
+            - monitoring.coreos.com/alertmanagers:list
+            - monitoring.coreos.com/alertmanagers:patch
+            - monitoring.coreos.com/alertmanagers:update
+            - monitoring.coreos.com/prometheuses:create
+            - monitoring.coreos.com/prometheuses:delete
+            - monitoring.coreos.com/prometheuses:get
+            - monitoring.coreos.com/prometheuses:list
+            - monitoring.coreos.com/prometheuses:patch
+            - monitoring.coreos.com/prometheuses:update
+            - monitoring.coreos.com/prometheusrules:create
+            - monitoring.coreos.com/prometheusrules:delete
+            - monitoring.coreos.com/prometheusrules:get
+            - monitoring.coreos.com/prometheusrules:list
+            - monitoring.coreos.com/prometheusrules:patch
+            - monitoring.coreos.com/prometheusrules:update
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - rbac.authorization.k8s.io/clusterrolebindings:bind
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:escalate
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+          import:
+            reason: 'plan after blind re-import updates kubernetes_secret_v1.alertmanager_notifications[0].data (changed: [data wait_for_service_account_token]) -- not a declared config-only/write-normalized attribute of kubernetes_secret_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-549578028/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 2a6a5332b66951815c1c4b2c3681f527540147390e96936cd95d999be32e4b8c
+            result: failed
+          module_digest: 8931fbf9039f0864d0c38a88e066f49230681a9a172b5ee8514508aec0ce75d5
+          proven_on: "2026-12-23"
+          scenarios:
+            - behavioral-alerting
+            - behavioral-notifications
+            - default-rules-tuned
+            - minimal
+            - tuned-full
+          source: e2e-prove run on 2026-12-23T07:48:23Z

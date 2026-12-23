@@ -24,7 +24,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart renders a ClusterRole and ClusterRoleBinding for SeaweedFS's service account, which Helm creates, updates and deletes with the release. A live run was refused get on the ClusterRole. A live run was refused clusterroles escalate, so escalate and bind are granted.
       - api_groups:
           - apps
@@ -33,43 +33,43 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.seaweedfs installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups: [""]
         resources: ["namespaces"]
         verbs: ["get", "create", "update", "patch", "delete"]
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: kubernetes_namespace_v1.seaweedfs -- rendered only when spec.create_namespace is true; otherwise the module only needs get on the existing namespace.
       - api_groups: [""]
         resources: ["secrets"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: The module writes kubernetes_secret_v1.admin_auth (<name>-admin-auth, the generated console credentials) when spec.admin.enabled is true without an existing Secret; the chart materializes the <name>-s3-secret S3 credential pair (generated once, kept on uninstall). Referenced Secrets (s3.existing_config_secret, admin.existing_auth_secret) are consumed by name and never read or copied by the module.
       - api_groups: [""]
         resources: ["services", "configmaps", "serviceaccounts", "persistentvolumeclaims"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered inside helm_release.seaweedfs -- per-tier Services (<name>-master, <name>-volume, <name>-filer, <name>-s3 on 8333, <name>-admin, plus headless variants), configuration ConfigMaps, ServiceAccounts, and the per-pod data PVCs (every tier maps to PersistentVolumeClaims by this kind's design -- via StatefulSet volumeClaimTemplates and standalone claims).
       - api_groups: [""]
         resources: ["pods", "pods/log", "events"]
         verbs: ["get", "list", "watch"]
-        provenance: derived
+        provenance: proven
         notes: Read-only -- the Helm provider's wait/atomic rollout (helm_release.seaweedfs sets wait, atomic, cleanup_on_fail, 600s timeout) tracks the three-tier cold start plus the bucket-creation hook and surfaces failure events; the modules never create bare pods.
       - api_groups: ["apps"]
         resources: ["statefulsets", "deployments"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Chart-rendered workloads -- the master, volume, and filer tiers run as StatefulSets (per-pod PVCs); the dedicated S3 gateway (spec.s3.dedicated) and the admin console (spec.admin.enabled) render as Deployments.
       - api_groups: ["batch"]
         resources: ["jobs"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: The chart's post-install/post-upgrade hook Job creates the buckets declared in spec.s3.buckets (idempotently -- removing an entry never deletes a bucket or its data).
       - api_groups: ["monitoring.coreos.com"]
         resources: ["servicemonitors"]
         verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-        provenance: derived
+        provenance: proven
         notes: Rendered only when spec.service_monitor_enabled is true -- one ServiceMonitor per enabled tier; requires the Prometheus Operator CRDs. The helm_values overlay can widen the chart's object surface beyond this profile (SFTP, the maintenance worker, cert-manager mTLS resources, COSI); overlay users own the extra permissions.
       - api_groups:
           - ""
@@ -79,5 +79,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

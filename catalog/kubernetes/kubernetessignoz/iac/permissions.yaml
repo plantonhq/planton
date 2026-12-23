@@ -17,7 +17,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- the module installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run was refused this list.
       - api_groups:
           - ""
@@ -30,7 +30,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.signoz (Pulumi kubernetescorev1.NewNamespace) -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - ""
@@ -45,7 +45,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The modules create no Secret of their own -- the ClickHouse password and the SMTP password are read from EXISTING Secrets the manifest references (the modules always wire existingSecret, so the chart's inline-password Secret never renders) -- but the Helm release stores its state in namespace-scoped release Secrets the runner must manage.
       - api_groups:
           - ""
@@ -64,7 +64,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers helm_release.signoz (Pulumi helmv3.NewRelease) -- the pinned chart (0.133.0) renders the server and collector Services, the collector's config ConfigMap, ServiceAccounts for the server, the collector and the schema migrator, and the server's state PVC through the StatefulSet's volumeClaimTemplate. The release installs with wait, so the runner also reads pods to confirm readiness.
       - api_groups:
           - apps
@@ -80,7 +80,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's workloads -- the single-replica SigNoz server StatefulSet and the collector Deployment (spec.otel_collector.replicas). Nothing ClickHouse-related installs -- the modules pin the chart's bundled database off as a constant of the design.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -96,7 +96,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The pinned chart renders a ClusterRole and ClusterRoleBinding for the collector UNCONDITIONALLY in this component's rendering (the chart's otelCollector.clusterRole.create default is true and the modules never change it) -- the ClusterRole grants get/list/watch on pods, namespaces and nodes plus replicasets and jobs (the k8sattributes processor's metadata enrichment), so the runner's principal must be able to create that grant (hold the granted permissions or the escalate verb, per Kubernetes RBAC escalation rules). A live run was refused escalate, so escalate and bind are granted.
       - api_groups:
           - batch
@@ -111,7 +111,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the telemetry-store schema migrator -- Jobs the chart renders by default (telemetryStoreMigrator.enabled is the chart's true default) that run the ClickHouse schema migrations on install and upgrade.
       - api_groups:
           - autoscaling
@@ -124,7 +124,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the collector's HPA -- rendered only when spec.otel_collector.autoscaling.enabled is true (the 02-production preset scales the collector between 2 and 8 replicas).
       - api_groups:
           - ""
@@ -134,5 +134,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
