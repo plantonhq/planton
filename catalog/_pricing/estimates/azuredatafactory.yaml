@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,10 +19,26 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: activity runs on Azure
+          service_name: Azure Data Factory v2
+          pricing_unit: 1K runs
+          list_unit_price: "1"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'Cloud Orchestration Activity Run' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every 1,000 activity, trigger and debug runs on Azure's own integration runtimes
+        - sku_meter: activity runs on self-hosted machines
+          service_name: Azure Data Factory v2
+          pricing_unit: 1K runs
+          list_unit_price: "1.5"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'Self Hosted Orchestration Activity Run' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every 1,000 activity runs on a self-hosted integration runtime
       exclusions:
-        - "every pipeline run bills the managed-VNET meter class this preset opts into: 1.00 USD per 1,000 activity runs, 0.25 USD per DIU-hour of data movement, 1.00 USD/hour of pipeline activity -- all following what the pipelines inside actually execute"
-        - factory operations (0.50 USD per 50,000 read/write entities, 0.25 USD per 50,000 monitoring records) and any inactive-pipeline fees (0.80 USD/month each) follow authoring and workload churn
-      notes: "Genuinely zero-committed: the factory object carries no meter, and enabling the managed virtual network alone adds none -- Azure charges nothing until pipelines run or private endpoints exist. Enabled up front deliberately: adding the managed VNet later is in-place, but managed private endpoints require it and removing it replaces the factory."
+        - how many runs there are follows the pipelines, so what they add up to is not in the total
+        - copying data and the time activities take bill by the hour on top of each run
+        - data flows bill by the vCore-hour, at the rate shown on the integration runtime they use
+        - a pipeline with no trigger and no runs for a month bills a small monthly fee
     - preset: 02-private-etl-workspace
       region_assumption: eastus
       currency: USD
@@ -29,14 +48,30 @@ spec:
           sku_meter: standard private endpoint
           pricing_unit: hours
           pricing_quantity: "730"
-          quantity_basis: the managedPrivateEndpoints list pins exactly one endpoint (datalake-blob); a private endpoint bills every hour it exists, so one endpoint is 730 endpoint-hours a month -- accruing from creation whether or not the target has approved the connection
+          quantity_basis: each managed private endpoint bills every hour it exists (730 a month), approved or not
           list_unit_price: "0.01"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
           retrieved_on: "2026-12-23"
           list_cost: "7.3000"
       total_list_cost: "7.3000"
+      rates:
+        - sku_meter: activity runs on Azure
+          service_name: Azure Data Factory v2
+          pricing_unit: 1K runs
+          list_unit_price: "1"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'Cloud Orchestration Activity Run' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every 1,000 activity, trigger and debug runs on Azure's own integration runtimes
+        - sku_meter: activity runs on self-hosted machines
+          service_name: Azure Data Factory v2
+          pricing_unit: 1K runs
+          list_unit_price: "1.5"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'Self Hosted Orchestration Activity Run' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every 1,000 activity runs on a self-hosted integration runtime
       exclusions:
-        - per-GB data processed through the endpoint (0.01 USD/GB inbound and outbound) follows ETL volume
-        - pipeline execution bills the managed-VNET meter class (1.00 USD per 1,000 activity runs, 0.25 USD per DIU-hour of movement, 1.00 USD/hour of pipeline activity) on the pipeline components and their runs
-        - the target storage account, and everything else the private endpoint reaches, bills on its own component
-      notes: "The committed floor is Private Link custody: 730 hours x 0.01 USD ~ 7.30 USD/month for the one pinned endpoint. publicNetworkEnabled false closes the public path but carries no meter of its own -- the endpoints ARE the private path's cost."
+        - how many runs there are follows the pipelines, so what they add up to is not in the total
+        - copying data and the time activities take bill by the hour on top of each run
+        - data flows bill by the vCore-hour, at the rate shown on the integration runtime they use
+        - a pipeline with no trigger and no runs for a month bills a small monthly fee
+        - every GB through a managed private endpoint bills in both directions

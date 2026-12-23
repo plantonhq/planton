@@ -1,0 +1,93 @@
+# Cost derivation: a certificate has no charge for being kept. Each renewal
+# the vault performs is stated as a rate, and a hardware-protected key bills
+# a monthly fee. It lives in its vault's region. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurekeyvaultcertificate
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: $vault.region
+  links:
+    - name: vault
+      via_field: key_vault_id
+      kind: AzureKeyVault
+      preset_spec: {region: eastus}
+  lines:
+    - sku_meter: HSM-protected key fee
+      applies_when:
+        - field_path: certificate_policy.key_properties.key_type
+          op: equals
+          value: RSA_HSM
+        - field_path: certificate_policy.key_properties.key_size
+          op: not_equals
+          value: '3072'
+        - field_path: certificate_policy.key_properties.key_size
+          op: not_equals
+          value: '4096'
+      quantity:
+        - constant: '1'
+      price_slug: keyvault-premium-hsm-rsa2048-key-month
+      basis: a hardware-protected RSA 2048-bit key bills a flat monthly fee
+    - sku_meter: HSM-protected key fee
+      applies_when:
+        - field_path: certificate_policy.key_properties.key_type
+          op: equals
+          value: RSA_HSM
+        - field_path: certificate_policy.key_properties.key_size
+          op: equals
+          value: '3072'
+      quantity:
+        - constant: '1'
+      price_slug: keyvault-premium-hsm-advanced-key-month
+      basis: a hardware-protected key of this type bills a monthly fee, at the rate for a subscription's first 250 such keys
+    - sku_meter: HSM-protected key fee
+      applies_when:
+        - field_path: certificate_policy.key_properties.key_type
+          op: equals
+          value: RSA_HSM
+        - field_path: certificate_policy.key_properties.key_size
+          op: equals
+          value: '4096'
+      quantity:
+        - constant: '1'
+      price_slug: keyvault-premium-hsm-advanced-key-month
+      basis: a hardware-protected key of this type bills a monthly fee, at the rate for a subscription's first 250 such keys
+    - sku_meter: HSM-protected key fee
+      applies_when:
+        - field_path: certificate_policy.key_properties.key_type
+          op: equals
+          value: EC_HSM
+      quantity:
+        - constant: '1'
+      price_slug: keyvault-premium-hsm-advanced-key-month
+      basis: a hardware-protected key of this type bills a monthly fee, at the rate for a subscription's first 250 such keys
+  rates:
+    - sku_meter: certificate renewal requests
+      applies_when:
+        - field_path: action_type
+          op: equals
+          value: AUTO_RENEW
+          any_element_of: certificate_policy.lifetime_actions
+      price_slug: keyvault-certificate-renewal
+      basis: every renewal the vault performs when the certificate nears its expiry
+  exclusions:
+    - text: reading and using the certificate bills as operations on the vault
+    - applies_when:
+        - field_path: certificate_policy.issuer_name
+          op: is_set
+      text: a public certificate authority charges its own fee, outside Azure
+  notes:
+    - applies_when:
+        - field_path: certificate_policy.key_properties.key_type
+          op: equals
+          value: RSA_HSM
+      text: The key's monthly fee applies only when it was used in the past 30 days, and is never prorated.
+    - applies_when:
+        - field_path: certificate_policy.key_properties.key_type
+          op: equals
+          value: EC_HSM
+      text: The key's monthly fee applies only when it was used in the past 30 days, and is never prorated.

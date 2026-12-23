@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,29 +19,31 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: data flow execution vCore-hours
+          service_name: Azure Data Factory v2
+          pricing_unit: vCore-hour
+          list_unit_price: "0.27325"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'Azure Data Factory v2 Data Flow - General Purpose' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every vCore-hour a data flow cluster is up, on general purpose machines (Azure's default), including the time it stays warm
       exclusions:
-        - every data flow run on this runtime bills its full core count (the 8-vCore default here) per minute at General Purpose "0.27325" USD per vCore-hour (East US), prorated by the minute and rounded up
-        - the 10-minute time_to_live_min warm pool bills like run time AFTER each run -- zero runs means the pool never exists, but every run's tail adds 10 warm minutes of the full core count
-        - interactive authoring is not enabled in this preset; enabling it later bills a live debug cluster's vCore-hours while enabled
-        - membership in the factory's managed virtual network is free -- it changes which PATH data flows take, not what the runtime costs; activities executed through the managed network bill the factory's managed-VNet rate class
-      notes: Zero committed cost -- serverless Spark that exists only while data flows run; the meter is entirely run-driven and lands on the parent factory's Data Factory v2 service.
+        - how long data flows run follows the pipelines, so what they add up to is not in the total
+        - activity runs bill on the data factory
     - preset: 02-self-hosted-bridge
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - the registration is free on Azure's side -- the compute, OS licenses, power, and patching of the machines you install the agent on are your own infrastructure bill, outside every Azure meter
-        - activities executed through this bridge bill the factory at self-hosted rates -- orchestration "1.5" USD per 1,000 runs and data movement "0.10" USD/hour (East US)
-        - copies that move data out of an Azure datacenter add outbound data transfer at bandwidth rates
-      notes: Zero committed cost on Azure's side -- Azure allocates the registration and issues authorization keys for free; the money is your own hardware plus per-use meters on the factory when pipelines run through it.
+        - the machines a self-hosted runtime runs on are yours, and bill wherever they run
+        - activity runs bill on the data factory
     - preset: 03-ssis-runtime
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - "created stopped and unbilled: node-hours bill only from START to STOP (Microsoft's status model -- billing starts at Starting, stops at Stopped), and starting is an operational action outside this manifest; while started, this preset's single Standard_D4_v3 Standard-edition license-included node bills \"0.969\" USD/hour (East US), around 707 USD for a full month left running"
-        - on the FIRST start Azure creates the SSISDB catalog database at pricing_tier S1 on your Azure SQL server -- from then on it bills continuously on that server's own component and survives stopping (and even deleting) the runtime
-        - SSIS package executions also bill the factory's orchestration and external-activity meters per run
-      notes: "Zero committed cost at deploy -- the manifest ships a stopped engine. The honest warning is the other direction: one start without a stop turns this into a round-the-clock node-hour bill plus a permanent S1 database; Microsoft's own guidance is to schedule start/stop around package runs."
+        - an SSIS runtime bills every node by the hour from the moment it is started until it is stopped. That price is not listed here.
+        - the SSISDB catalog database bills on the SQL server that holds it
+        - activity runs bill on the data factory

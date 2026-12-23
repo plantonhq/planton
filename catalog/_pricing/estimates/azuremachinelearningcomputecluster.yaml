@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,28 +19,53 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: Azure adds a load balancer for every 50 nodes while they run, and publishes only an approximate price for it
+      rates:
+        - sku_meter: dedicated node VM hours
+          service_name: Virtual Machines
+          pricing_unit: hours
+          list_unit_price: "0.293"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every hour one node runs, including the idle time before it is removed
       exclusions:
-        - dedicated node VM hours follow the job schedule -- up to 4 Standard_DS3_v2 nodes bill the size's plain Linux rate only while scaled up, plus the 30-minute idle tail after each job before nodes release
-        - the workspace's companion resources (storage account, container registry, Key Vault, Application Insights) bill on their own components, and training jobs read and write them
-        - network egress follows what jobs move, and a cluster whose region differs from its workspace or data adds inter-region data-transfer rates
-      notes: Zero committed cost -- min_node_count 0 means the idle cluster runs no nodes; Azure Machine Learning adds no surcharge, so the whole bill is node-hours while jobs run.
+        - nodes added for jobs, up to max_node_count, bill for as long as they run
+        - Azure adds a load balancer for every 50 nodes while they run, at about 0.33 USD a day. It publishes no exact price, so it is not in the total.
+        - the workspace's storage account, registry, vault and Application Insights bill on their own components
     - preset: 02-gpu-training-cluster
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: Azure adds a load balancer for every 50 nodes while they run, and publishes only an approximate price for it
+      rates:
+        - sku_meter: dedicated node VM hours
+          service_name: Virtual Machines
+          pricing_unit: hours
+          list_unit_price: "3.06"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_NC6s_v3' and meterName eq 'NC6s v3' and productName eq 'Virtual Machines NCSv3 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every hour one node runs, including the idle time before it is removed
       exclusions:
-        - dedicated node VM hours follow the job schedule -- up to 2 Standard_NC6s_v3 (V100) nodes bill the GPU size's rate only while scaled up, plus the deliberately short 10-minute idle tail
-        - the workspace's companion resources (storage account, container registry, Key Vault, Application Insights) bill on their own components
-        - network egress and inter-region data movement follow the jobs, not the manifest -- GPU clusters often run where quota lives, away from the workspace's region
-      notes: Zero committed cost -- min_node_count 0 keeps the expensive GPU meter entirely off while idle; every billed hour is a scaled-up V100 node-hour.
+        - nodes added for jobs, up to max_node_count, bill for as long as they run
+        - Azure adds a load balancer for every 50 nodes while they run, at about 0.33 USD a day. It publishes no exact price, so it is not in the total.
+        - the workspace's storage account, registry, vault and Application Insights bill on their own components
     - preset: 03-low-priority-batch-cluster
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: Azure adds a load balancer for every 50 nodes while they run, and publishes only an approximate price for it
+      rates:
+        - sku_meter: low-priority node VM hours
+          service_name: Virtual Machines
+          pricing_unit: hours
+          list_unit_price: "0.0585"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2 Low Priority' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every hour one low-priority node runs, including the idle time before it is removed
       exclusions:
-        - low-priority node VM hours follow the job schedule -- up to 8 evictable Standard_DS3_v2 nodes bill the size's Low Priority meter (roughly 80 percent off the dedicated rate) only while scaled up, plus the 5-minute idle tail
-        - the workspace's companion resources (storage account, container registry, Key Vault, Application Insights) bill on their own components
-        - network egress follows what jobs move
-      notes: Zero committed cost -- min_node_count 0 plus the low-priority arm is the cheapest posture this kind offers; the discount's price is eviction risk, which takes running work with it.
+        - nodes added for jobs, up to max_node_count, bill for as long as they run
+        - Azure adds a load balancer for every 50 nodes while they run, at about 0.33 USD a day. It publishes no exact price, so it is not in the total.
+        - the workspace's storage account, registry, vault and Application Insights bill on their own components
+      notes: Azure can take low-priority nodes back at any time, so nodes the cluster keeps are not counted as a fixed cost.

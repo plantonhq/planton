@@ -205,8 +205,14 @@ spec:
               field_path: virtual_machine_size
           - key: os
             constant: LINUX
-      basis: one always-on VM x 730 hours at the virtual_machine_size's Linux pay-as-you-go rate -- the whole committed bill, since the Machine Learning service's own surcharge meter for standard compute is published at zero
+      basis: one always-on VM x 730 hours at the virtual_machine_size's Linux pay-as-you-go rate; Azure Machine Learning adds no fee of its own
+    - sku_meter: instance disk
+      quantity:
+        - constant: '1'
+      price_slug: managed-disk-p10
+      basis: Azure keeps one 128 GiB Premium SSD (P10) for the instance, and it bills every month, even while the instance is stopped
   exclusions:
+    - text: Azure adds a load balancer to every instance. It publishes only an approximate price for it, about 0.33 USD a day, so it is not in the total.
     - text: hours while the instance is stopped bill no VM hours -- the spec carries no schedule or idle-shutdown field, so the estimate assumes 24x7 running and stopping is the out-of-band savings lever
     - text: network egress follows what the workstation's code moves
     - text: the workspace's companion resources (storage account, container registry, Key Vault, Application Insights) bill on their own components

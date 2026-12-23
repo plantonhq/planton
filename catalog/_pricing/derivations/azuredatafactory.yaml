@@ -1,0 +1,36 @@
+# Cost derivation: a data factory has no charge for existing. Each managed
+# private endpoint bills by the hour. Pipeline runs are stated as rates.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azuredatafactory
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  lines:
+    - sku_meter: standard private endpoint
+      quantity:
+        - count_of: managed_private_endpoints
+        - hours_in_month: true
+      price_slug: private-endpoint-hour
+      basis: each managed private endpoint bills every hour it exists (730 a month), approved or not
+  rates:
+    - sku_meter: activity runs on Azure
+      price_slug: datafactory-azure-activity-runs
+      basis: every 1,000 activity, trigger and debug runs on Azure's own integration runtimes
+    - sku_meter: activity runs on self-hosted machines
+      price_slug: datafactory-self-hosted-activity-runs
+      basis: every 1,000 activity runs on a self-hosted integration runtime
+  exclusions:
+    - text: how many runs there are follows the pipelines, so what they add up to is not in the total
+    - text: copying data and the time activities take bill by the hour on top of each run
+    - text: data flows bill by the vCore-hour, at the rate shown on the integration runtime they use
+    - text: a pipeline with no trigger and no runs for a month bills a small monthly fee
+    - applies_when:
+        - field_path: managed_private_endpoints
+          op: is_set
+      text: every GB through a managed private endpoint bills in both directions

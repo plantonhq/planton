@@ -1,0 +1,79 @@
+# Cost derivation: an integration runtime has no charge for existing. An
+# Azure one bills the vCore-hours its data flows run, stated as a rate for
+# its machine class. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azuredatafactoryintegrationruntime
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: azure.region
+    else_from_fields: [azure_ssis.region, $factory.region]
+    assumption: eastus
+  links:
+    - name: factory
+      via_field: data_factory_id
+      kind: AzureDataFactory
+      preset_spec: {region: eastus}
+  rates:
+    - sku_meter: data flow execution vCore-hours
+      applies_when:
+        - field_path: azure
+          op: is_set
+        - field_path: azure.compute_type
+          op: is_unset
+      price_slug: datafactory-data-flow-general
+      basis: every vCore-hour a data flow cluster is up, on general purpose machines (Azure's default), including the time it stays warm
+    - sku_meter: data flow execution vCore-hours
+      applies_when:
+        - field_path: azure
+          op: is_set
+        - field_path: azure.compute_type
+          op: equals
+          value: General
+      price_slug: datafactory-data-flow-general
+      basis: every vCore-hour a data flow cluster is up, on general purpose machines, including the time it stays warm
+    - sku_meter: data flow execution vCore-hours
+      applies_when:
+        - field_path: azure
+          op: is_set
+        - field_path: azure.compute_type
+          op: equals
+          value: ComputeOptimized
+      price_slug: datafactory-data-flow-compute-optimized
+      basis: every vCore-hour a data flow cluster is up, on compute optimized machines, including the time it stays warm
+    - sku_meter: data flow execution vCore-hours
+      applies_when:
+        - field_path: azure
+          op: is_set
+        - field_path: azure.compute_type
+          op: equals
+          value: MemoryOptimized
+      price_slug: datafactory-data-flow-memory-optimized
+      basis: every vCore-hour a data flow cluster is up, on memory optimized machines, including the time it stays warm
+  exclusions:
+    - applies_when:
+        - field_path: azure
+          op: is_set
+      text: how long data flows run follows the pipelines, so what they add up to is not in the total
+    - applies_when:
+        - field_path: azure_ssis
+          op: is_set
+      text: an SSIS runtime bills every node by the hour from the moment it is started until it is stopped. That price is not listed here.
+    - applies_when:
+        - field_path: azure_ssis.catalog_info
+          op: is_set
+      text: the SSISDB catalog database bills on the SQL server that holds it
+    - applies_when:
+        - field_path: self_hosted
+          op: is_set
+      text: the machines a self-hosted runtime runs on are yours, and bill wherever they run
+    - text: activity runs bill on the data factory
+  notes:
+    - applies_when:
+        - field_path: azure.region
+          op: equals
+          value: AutoResolve
+      text: With its region left on AutoResolve, Azure picks where each run happens, so no single price applies.

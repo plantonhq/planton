@@ -12,7 +12,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: azurekeyvaultcertificate
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Key Vault
+      sku_meter: HSM-protected key fee
+      pricing_unit: key-months
+      description: "A certificate whose private key is hardware-protected (RSA_HSM or EC_HSM, Premium vaults only) bills a monthly fee for that key, in every month it was used. A certificate with a software-protected key has no such fee."
   cost_drivers:
     - field_path: certificate_policy.lifetime_actions
       sku_meter: certificate renewal requests
@@ -27,7 +32,8 @@ spec:
       pricing_unit: renewals
       impact: "Self and integrated-CA issuers both bill Azure's 3.00 USD per renewal request; an integrated CA (DigiCert, GlobalSign) ADDITIONALLY charges its own certificate fee on the CA's invoice -- Key Vault does not issue or resell public certificates, so the CA's price never appears on the Azure bill."
     - field_path: certificate_policy.key_properties.key_type
-      sku_meter: HSM-protected key months and advanced key operations
+      sku_meter: HSM-protected key fee
+      pricing_unit: key-months
       impact: "RSA_HSM / EC_HSM put the certificate's private key on Premium-tier HSM hardware, adding the per-key monthly HSM charge (1.00 USD for RSA 2,048-bit; advanced types tier from 5.00 USD down to 0.40 USD) for actively-used keys; EC keys and RSA above 2,048 bits also move that key's cryptographic operations to the 0.15 USD per 10,000 advanced rate."
   estimate_exclusions:
     - "certificate renewal requests bill 3.00 USD per renewal -- a separate meter from all other certificate operations, and the only recurring charge an AUTO_RENEW policy commits to, on a cadence (validity times renewal trigger) no monthly estimate can place"

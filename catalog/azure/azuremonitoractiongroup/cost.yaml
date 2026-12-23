@@ -22,23 +22,27 @@ spec:
       impact: "Each firing places a call to every voice receiver -- US calls bill \"0.013\" USD each after the first 10 free per month, and other country codes carry their own rates (UK 44 \"0.02\", India 91 \"0.05\"). Like SMS, the rate follows the phone number."
     - field_path: webhook_receivers
       sku_meter: web hook notifications
-      pricing_unit: 1,000,000 notifications
+      pricing_unit: 10 notifications
       impact: "Plain webhooks are near-free (\"0.60\" USD per million after the first 100,000 each month), but adding the aad_auth block moves the receiver to the SECURE web hook meter -- \"6.00\" USD per million after only 1,000 free -- a 10x rate and a 100x smaller grant for the Entra-authenticated posture."
+    - field_path: webhook_receivers.aad_auth
+      sku_meter: secure web hook notifications
+      pricing_unit: 10 notifications
+      impact: "Adding aad_auth moves a webhook to the secure rate, ten times the plain one, with a much smaller free monthly allowance."
     - field_path: email_receivers
       sku_meter: email notifications
-      pricing_unit: 100,000 emails
+      pricing_unit: emails
       impact: "Each firing emails every receiver; the first 1,000 emails per month are free, then \"0.00002\" USD each (\"2.00\" USD per 100,000) -- effectively noise-level until alert volume is enormous."
     - field_path: arm_role_receivers
       sku_meter: email notifications
-      pricing_unit: 100,000 emails
+      pricing_unit: emails
       impact: "Role fan-out is an email multiplier with an invisible recipient list: every member of the role gets an email per firing on the same email meter, so a 40-member Owner role turns one alert into 40 billed (or grant-consuming) emails."
     - field_path: itsm_receivers
       sku_meter: ITSM connector create/update events
-      pricing_unit: event
+      pricing_unit: events
       impact: "Each work item created or updated in the connected ITSM system bills \"0.005\" USD after the first 1,000 events per month -- the priciest per-unit automation channel."
     - field_path: azure_app_push_receivers
       sku_meter: push notifications
-      pricing_unit: 100,000 notifications
+      pricing_unit: notifications
       impact: "Azure mobile app pushes bill like emails -- first 1,000 per month free, then \"0.00002\" USD each."
   estimate_exclusions:
     - SMS notifications bill per message by the receiver's country code (US code 1 "0.00645" USD after 100 free per month; each country code is its own meter and rate)

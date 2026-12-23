@@ -1,0 +1,52 @@
+# Cost derivation: an event subscription has no charge for existing. What it
+# delivers is billed as operations, at the rate of the region its topic is
+# in. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azureeventgrideventsubscription
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: $topic.region
+    else_from_fields: [$system_topic.region]
+  links:
+    - name: topic
+      via_field: scope
+      kind: AzureEventgridTopic
+      preset_spec: {region: eastus}
+    - name: system_topic
+      via_field: system_topic_id
+      kind: AzureEventgridSystemTopic
+      preset_spec: {region: eastus}
+  rates:
+    - sku_meter: Event Grid Basic operations
+      applies_when:
+        - field_path: system_topic_id
+          op: is_unset
+      price_slug: eventgrid-basic-operations
+      basis: every delivery attempt, retries included, and every advanced filter check, counted in 64 KB units
+    - sku_meter: Event Grid Basic operations
+      applies_when:
+        - field_path: system_topic_id
+          op: is_set
+        - field_path: $system_topic.region
+          op: not_equals
+          value: Global
+      price_slug: eventgrid-basic-operations
+      basis: every delivery attempt, retries included, and every advanced filter check, counted in 64 KB units
+    - sku_meter: Event Grid Basic operations
+      applies_when:
+        - field_path: system_topic_id
+          op: is_set
+        - field_path: $system_topic.region
+          op: equals
+          value: Global
+      price_slug: eventgrid-global-source-operations
+      basis: every delivery attempt, retries included, and every advanced filter check, counted in 64 KB units
+  exclusions:
+    - text: how many operations there are follows the events, so what they add up to is not in the total
+    - text: the first 100,000 operations each month are free, and that is not taken off
+    - text: the topic bills the events published to it
+    - text: the destination bills its own work

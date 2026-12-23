@@ -16,11 +16,11 @@ spec:
   cost_drivers:
     - field_path: source_resource_id
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "The source's activity IS the publish volume: every event the bound Azure resource emits (each blob upload, each resource write) is one billed operation at 0.60 USD per million past the monthly free grant -- a chatty storage account can push millions of operations through a topic whose manifest never changed."
     - field_path: topic_type
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "Selects WHICH event stream the source emits and therefore its cadence -- storage-account blob events fire per object operation while resource-group lifecycle events fire per deployment action; the type shapes the volume, never the rate."
   free_tier: "The Event Grid Basic tier's first 100,000 operations per month are free (published on the Event Grid pricing page and visible as the zero-priced first tier of the Standard Operations meter in the Retail Prices API); beyond the grant, operations bill 0.60 USD per million."
   estimate_exclusions:

@@ -1,0 +1,39 @@
+# Cost derivation: a flow log has no charge for existing. What it collects,
+# and what Traffic Analytics processes, are stated as rates. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurenetworkwatcherflowlog
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  rates:
+    - sku_meter: virtual network flow logs collected
+      price_slug: network-watcher-vnet-flow-logs-collected
+      basis: every GB of flow logs collected
+    - sku_meter: traffic analytics processing
+      applies_when:
+        - field_path: traffic_analytics
+          op: is_set
+        - field_path: traffic_analytics.interval_in_minutes
+          op: not_equals
+          value: '10'
+      price_slug: network-watcher-traffic-analytics
+      basis: every GB of flow logs Traffic Analytics processes, every 60 minutes
+    - sku_meter: traffic analytics processing at 10-minute interval
+      applies_when:
+        - field_path: traffic_analytics
+          op: is_set
+        - field_path: traffic_analytics.interval_in_minutes
+          op: equals
+          value: '10'
+      price_slug: network-watcher-traffic-analytics-10-minute
+      basis: every GB of flow logs Traffic Analytics processes, every 10 minutes
+  exclusions:
+    - text: how much is collected follows the network's traffic, so what it adds up to is not in the total
+    - text: the first 5 GB each month are free, and that is not taken off
+    - text: the log files are stored, and billed, in the storage account that receives them

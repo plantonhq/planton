@@ -1,0 +1,52 @@
+# Cost derivation: a container app job costs nothing between runs. While it
+# runs on the Consumption profile it bills vCPU and memory by the second,
+# stated as rates. Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurecontainerappjob
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: eastus
+  rates:
+    - sku_meter: active vCPU usage
+      applies_when:
+        - field_path: workload_profile_name
+          op: is_unset
+      price_slug: containerapps-consumption-active-vcpu-second
+      basis: every second an execution runs, for each vCPU its containers ask for
+    - sku_meter: active memory usage
+      applies_when:
+        - field_path: workload_profile_name
+          op: is_unset
+      price_slug: containerapps-consumption-active-memory-gib-second
+      basis: every second an execution runs, for each GiB of memory its containers ask for
+    - sku_meter: active vCPU usage
+      applies_when:
+        - field_path: workload_profile_name
+          op: equals
+          value: Consumption
+      price_slug: containerapps-consumption-active-vcpu-second
+      basis: every second an execution runs, for each vCPU its containers ask for
+    - sku_meter: active memory usage
+      applies_when:
+        - field_path: workload_profile_name
+          op: equals
+          value: Consumption
+      price_slug: containerapps-consumption-active-memory-gib-second
+      basis: every second an execution runs, for each GiB of memory its containers ask for
+  exclusions:
+    - text: how often the job runs, and for how long, follows its trigger and its work, so what it adds up to is not in the total
+    - text: Azure's monthly free allowance (180,000 vCPU-seconds and 360,000 GiB-seconds per subscription) is not taken off
+    - text: the environment's own charges bill on the environment component
+  notes:
+    - applies_when:
+        - field_path: workload_profile_name
+          op: is_set
+        - field_path: workload_profile_name
+          op: not_equals
+          value: Consumption
+      text: This job runs on a dedicated workload profile, whose machines bill on the environment. The job adds no charge of its own.

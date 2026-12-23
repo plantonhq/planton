@@ -21,6 +21,14 @@ spec:
       sku_meter: managed VNET pipeline activity
       pricing_unit: hours
       impact: "No meter of its own, but it moves pipeline EXECUTION onto the managed-VNET meter class: activity runs stay 1.00 USD per 1,000, while Pipeline Activity jumps from 0.005 to 1.00 USD/hour and External Pipeline Activity from 0.00025 to 1.00 USD/hour (eastus) -- the price of executing inside Azure-managed private networking. Data movement stays 0.25 USD per DIU-hour."
+    - field_path: managed_virtual_network_enabled
+      sku_meter: activity runs on Azure
+      pricing_unit: 1K runs
+      impact: "Every activity, trigger and debug run on Azure's own runtimes bills per 1,000 runs, at one price with or without the managed virtual network."
+    - field_path: managed_virtual_network_enabled
+      sku_meter: activity runs on self-hosted machines
+      pricing_unit: 1K runs
+      impact: "Activities that run on a self-hosted integration runtime bill per 1,000 runs, at a higher price than runs on Azure."
     - field_path: global_parameters
       sku_meter: data factory operations read/write
       pricing_unit: 50K entities

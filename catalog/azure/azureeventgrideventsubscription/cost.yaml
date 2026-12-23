@@ -16,23 +16,23 @@ spec:
   cost_drivers:
     - field_path: destination
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "Every delivery attempt to the chosen handler is one billed operation at 0.60 USD per million past the source's monthly free grant -- and a failing webhook multiplies the count, since each retry is another attempt on the meter."
     - field_path: advanced_filter
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "Conditional: filtering on the event's data payload is one of the operations Microsoft bills -- each advanced-filter evaluation counts, even for events the filter rejects. Event-type matching (included_event_types) is the free way to narrow when types suffice."
     - field_path: subject_filter
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "Asymmetric by Microsoft's own pricing FAQ: subject-BEGINS-with filtering is free, subject-ENDS-with filtering bills as an operation per evaluation -- prefix conventions in subjects are literally cheaper than suffix ones."
     - field_path: dead_letter
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "Conditional: rejected events that require dead-lettering bill as delivery operations, and every parked event becomes a blob whose storage bills on the destination storage account's own component. Without dead_letter, exhausted events vanish free of charge -- the money saved is the data lost."
     - field_path: retry_policy
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "The cost governor for unreliable handlers: Azure's defaults retry up to 30 times over 1440 minutes, each attempt a billed operation -- capping max_delivery_attempts caps how many times one undeliverable event can re-bill before dead-lettering or dropping."
   estimate_exclusions:
     - "delivery attempts, advanced-filter evaluations, subject-ends-with evaluations, and dead-letter deliveries all bill the SOURCE topic or domain's Basic operations meter at 0.60 USD per million past its monthly 100,000-operation free grant, counted in 64 KB units -- volumes only the source's traffic determines"

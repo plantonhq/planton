@@ -107,8 +107,9 @@ spec:
       quantity:
         - field_value:
             field_path: max_size_gb
+        - constant: "1.3"
       price_slug: mssql-gp-storage
-      basis: the provisioned pool storage cap (max_size_gb) bills per GB-month at the General Purpose rate whether used or empty
+      basis: the pool storage cap (max_size_gb) plus the 30 percent Azure adds for log files bills per GB-month at the General Purpose rate whether used or empty
     - sku_meter: pool compute
       applies_when:
         - field_path: sku_name
@@ -142,8 +143,9 @@ spec:
       quantity:
         - field_value:
             field_path: max_size_gb
+        - constant: "1.3"
       price_slug: mssql-bc-storage
-      basis: the provisioned pool storage cap (max_size_gb) bills per GB-month at the Business Critical local-SSD rate whether used or empty
+      basis: the pool storage cap (max_size_gb) plus the 30 percent Azure adds for log files bills per GB-month at the Business Critical local-SSD rate whether used or empty
   exclusions:
     - text: point-in-time-restore backup storage beyond the free allowance follows the member databases' churn and retention settings
     - text: network egress follows client placement

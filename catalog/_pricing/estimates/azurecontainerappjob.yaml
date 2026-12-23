@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,30 +19,70 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: active vCPU usage
+          service_name: Azure Container Apps
+          pricing_unit: vCPU-seconds
+          list_unit_price: "0.000024"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every second an execution runs, for each vCPU its containers ask for
+        - sku_meter: active memory usage
+          service_name: Azure Container Apps
+          pricing_unit: GiB-seconds
+          list_unit_price: "0.000003"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every second an execution runs, for each GiB of memory its containers ask for
       exclusions:
-        - each nightly cron fire bills active vCPU-seconds ($0.000024/vCPU-second eastus) and memory GiB-seconds ($0.000003/GiB-second) for the execution's actual duration -- at the preset's 1 vCPU / 2 Gi allocation that is up to the 3600-second timeout per attempt, but the real duration is the workload's, not the manifest's
-        - a replica that fails and retries (replica_retry_limit 1) bills its rerun at the same active rates
-        - Key Vault secret reads bill per-transaction on the vault's component; ACR image pulls on the registry's component
-        - execution logs ingest into the parent environment's declared Log Analytics destination, billed per GB on that workspace
-      notes: Zero committed cost -- between cron fires there is no replica and no meter; the subscription's monthly free grant (180,000 vCPU-seconds, 360,000 GiB-seconds) absorbs the first slice of execution spend.
+        - how often the job runs, and for how long, follows its trigger and its work, so what it adds up to is not in the total
+        - Azure's monthly free allowance (180,000 vCPU-seconds and 360,000 GiB-seconds per subscription) is not taken off
+        - the environment's own charges bill on the environment component
     - preset: 02-queue-worker
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: active vCPU usage
+          service_name: Azure Container Apps
+          pricing_unit: vCPU-seconds
+          list_unit_price: "0.000024"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every second an execution runs, for each vCPU its containers ask for
+        - sku_meter: active memory usage
+          service_name: Azure Container Apps
+          pricing_unit: GiB-seconds
+          list_unit_price: "0.000003"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every second an execution runs, for each GiB of memory its containers ask for
       exclusions:
-        - queue pressure fans out to at most max_executions 10 concurrent executions, each billing its 0.5 vCPU / 1 Gi replica at the active rates ($0.000024/vCPU-second, $0.000003/GiB-second eastus) for up to the 600-second timeout per attempt -- total spend is a pure function of message volume no manifest predicts
-        - failed replicas retry up to replica_retry_limit 2, billing each rerun
-        - the scaled storage queue's own transactions and capacity bill on the storage account's component; ACR image pulls on the registry's component
-        - execution logs ingest into the parent environment's declared Log Analytics destination, billed per GB on that workspace
-      notes: Zero committed cost -- min_executions stays at its default 0, so an empty queue holds the job at literally zero replicas; KEDA's polling itself carries no Container Apps meter.
+        - how often the job runs, and for how long, follows its trigger and its work, so what it adds up to is not in the total
+        - Azure's monthly free allowance (180,000 vCPU-seconds and 360,000 GiB-seconds per subscription) is not taken off
+        - the environment's own charges bill on the environment component
     - preset: 03-on-demand
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: active vCPU usage
+          service_name: Azure Container Apps
+          pricing_unit: vCPU-seconds
+          list_unit_price: "0.000024"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every second an execution runs, for each vCPU its containers ask for
+        - sku_meter: active memory usage
+          service_name: Azure Container Apps
+          pricing_unit: GiB-seconds
+          list_unit_price: "0.000003"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-23"
+          basis: every second an execution runs, for each GiB of memory its containers ask for
       exclusions:
-        - each manual start bills one execution's active vCPU-seconds and GiB-seconds (0.5 vCPU / 1 Gi allocation, up to the 1800-second timeout per attempt) at $0.000024/vCPU-second and $0.000003/GiB-second eastus -- migration cadence is a human decision no manifest predicts
-        - Key Vault secret reads bill per-transaction on the vault's component; ACR image pulls on the registry's component
-        - execution logs ingest into the parent environment's declared Log Analytics destination, billed per GB on that workspace
-      notes: Zero committed cost -- an on-demand job that nobody starts bills nothing, forever; the job object itself has no meter.
+        - how often the job runs, and for how long, follows its trigger and its work, so what it adds up to is not in the total
+        - Azure's monthly free allowance (180,000 vCPU-seconds and 360,000 GiB-seconds per subscription) is not taken off
+        - the environment's own charges bill on the environment component

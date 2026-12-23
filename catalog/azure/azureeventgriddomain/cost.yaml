@@ -15,11 +15,11 @@ spec:
   cost_drivers:
     - field_path: auto_create_topic_with_first_subscription
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "A governance switch, not a meter: domain topics are free whether Azure materializes them on first subscription (true, the default) or a pinned posture declares each one -- a domain with ten thousand topics holds them for nothing, and only the operations flowing through them bill."
     - field_path: input_schema
       sku_meter: Event Grid Basic operations
-      pricing_unit: 1M operations
+      pricing_unit: 100K operations
       impact: "Shape, never price: the schema every domain topic shares changes the envelope publishers send, and operations still count in 64 KB units at 0.60 USD per million -- larger envelopes tip multi-unit events sooner, which is the only cost edge a schema choice has."
   free_tier: "The Event Grid Basic tier's first 100,000 operations per month are free (published on the Event Grid pricing page and visible as the zero-priced first tier of the Standard Operations meter in the Retail Prices API); beyond the grant, operations bill 0.60 USD per million."
   estimate_exclusions:

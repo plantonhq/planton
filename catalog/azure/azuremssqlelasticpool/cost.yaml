@@ -23,7 +23,7 @@ spec:
     - service_name: SQL Database
       sku_meter: pool storage
       pricing_unit: GB-months
-      description: vCore pools bill the provisioned pool storage cap (max_size_gb) per GB-month whether used or empty, at the tier's rate.
+      description: vCore pools bill the pool storage cap (max_size_gb), plus the 30 percent Azure adds for log files, per GB-month whether used or empty, at the tier's rate.
   cost_drivers:
     - field_path: sku_name
       sku_meter: pool compute

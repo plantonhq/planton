@@ -13,6 +13,11 @@ metadata:
   name: azureeventgridtopic
 spec:
   billing_model: usage_based
+  cost_drivers:
+    - field_path: input_schema
+      sku_meter: Event Grid Basic operations
+      pricing_unit: 100K operations
+      impact: "Every event published and every delivery attempt is an operation, counted in 64 KB units. The schema sets how much is wrapped around each event, so it changes the price only when it pushes a large event into another 64 KB."
   free_tier: "The Event Grid Basic tier's first 100,000 operations per month are free (published on the Event Grid pricing page and visible as the zero-priced first tier of the Standard Operations meter in the Retail Prices API); beyond the grant, operations bill 0.60 USD per million."
   estimate_exclusions:
     - "every event published to the topic is a billed operation at 0.60 USD per million past the monthly 100,000-operation free grant, counted in 64 KB units -- a 256 KB event bills as four operations"

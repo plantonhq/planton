@@ -40,13 +40,13 @@ spec:
         - service_name: SQL Database
           sku_meter: database storage
           pricing_unit: GB-months
-          pricing_quantity: "128"
-          quantity_basis: max_size_gb bills every month, used or empty
+          pricing_quantity: "166.4"
+          quantity_basis: max_size_gb plus the 30 percent Azure adds for the log file, billed every month, used or empty
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'General Purpose Data Stored' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Storage' and priceType eq 'Consumption'"
           retrieved_on: "2026-12-23"
-          list_cost: "14.7200"
-      total_list_cost: "382.90718"
+          list_cost: "19.1360"
+      total_list_cost: "387.32318"
       exclusions:
         - backup storage beyond the free allowance (100% of the database size) follows changes and retention
         - network egress follows client placement
@@ -64,18 +64,17 @@ spec:
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'SQL Database SingleDB/Elastic Pool Hyperscale - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
           retrieved_on: "2026-12-23"
           list_cost: "1600.1016"
-        - service_name: SQL Database
-          sku_meter: SQL Server license
-          pricing_unit: vCore-hours
-          pricing_quantity: "8760"
-          quantity_basis: the SQL license bills for the same vCores x 730 hours, unless license_type is BASE_PRICE (Azure Hybrid Benefit); each readable replica carries the same SQL license x 730 hours
-          list_unit_price: "0.099966"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and meterName eq 'vCore' and productName eq 'SQL Database SingleDB/Elastic Pool Hyperscale - SQL License' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
-          list_cost: "875.70216"
-      total_list_cost: "2475.80376"
+      total_list_cost: "1600.1016"
+      rates:
+        - sku_meter: database storage
+          service_name: SQL Database
+          pricing_unit: GB-months
+          list_unit_price: "0.25"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'Hyperscale Data Stored' and productName eq 'SQL Database Hyperscale - Storage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every GB Azure allocates as the data grows, for a month
       exclusions:
-        - Hyperscale storage bills per GB as the data grows
+        - Hyperscale storage follows how much data the database holds, so what it adds up to is not in the total
         - backup storage beyond the free allowance (100% of the database size) follows changes and retention
         - network egress follows client placement
-      notes: "Hyperscale zone redundancy adds no charge of its own: it uses the readable replicas already counted above."
+      notes: "Hyperscale has no SQL license fee, so license_type changes nothing here. Hyperscale zone redundancy adds no charge of its own: it uses the readable replicas already counted above."

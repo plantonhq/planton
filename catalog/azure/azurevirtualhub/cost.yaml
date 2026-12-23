@@ -17,6 +17,10 @@ spec:
       sku_meter: Standard hub deployment
       pricing_unit: hours
       impact: The tier decides whether the hub bills at all -- STANDARD (the default) pays the hourly deployment fee for the full-mesh router; BASIC pays no hub fee but is confined to site-to-site VPN, so its real spend lives in the VPN gateway's scale and connection units on that gateway's own component.
+    - field_path: sku
+      sku_meter: hub data processed
+      pricing_unit: GB
+      impact: "On a Standard hub, every GB between two virtual networks that passes through the hub's router bills. A Basic hub has no such charge."
     - field_path: route_maps
       sku_meter: hub deployment with route maps
       pricing_unit: hours

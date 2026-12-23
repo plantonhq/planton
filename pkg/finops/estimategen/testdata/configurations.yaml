@@ -169,7 +169,7 @@
   lines:
   - mssql-bc-compute-vcore x 5840
   - mssql-bc-sql-license-vcore x 5840
-  - mssql-bc-storage x 500
+  - mssql-bc-storage x 650
 - name: a database size nobody priced
   kind: azuremssqldatabase
   parent_region: eastus
@@ -1581,3 +1581,191 @@
     node_selector:
       accelerator: nvidia-rtx-pro-6000
   refused: only the NVIDIA L4
+- name: a Hyperscale database has no license fee and states its storage rate
+  kind: azuremssqldatabase
+  parent_region: westeurope
+  spec:
+    sku_name: HS_Gen5_4
+    read_replica_count: 2
+  region: westeurope
+  lines:
+  - mssql-hyperscale-compute-vcore x 8760
+  rates:
+  - mssql-hyperscale-storage
+- name: a General Purpose database pays for its log space
+  kind: azuremssqldatabase
+  parent_region: centralindia
+  spec:
+    sku_name: GP_Gen5_2
+    license_type: BASE_PRICE
+    max_size_gb: 100
+  region: centralindia
+  lines:
+  - mssql-gp-compute-vcore x 1460
+  - mssql-gp-storage x 130
+- name: an elastic pool pays for its log space
+  kind: azuremssqlelasticpool
+  spec:
+    region: westeurope
+    sku_name: BC_Gen5
+    capacity: 4
+    license_type: BASE_PRICE
+    max_size_gb: 200
+  region: westeurope
+  lines:
+  - mssql-bc-compute-vcore x 2920
+  - mssql-bc-storage x 260
+- name: a compute instance pays for its disk
+  kind: azuremachinelearningcomputeinstance
+  parent_region: westeurope
+  spec:
+    virtual_machine_size: STANDARD_DS3_V2
+  region: westeurope
+  lines:
+  - vm-standard-ds3-v2 x 730
+  - managed-disk-p10 x 1
+- name: a training cluster that keeps two nodes
+  kind: azuremachinelearningcomputecluster
+  spec:
+    region: westeurope
+    vm_size: STANDARD_DS3_V2
+    vm_priority: DEDICATED
+    scale_settings:
+      min_node_count: 2
+      max_node_count: 6
+  region: westeurope
+  lines:
+  - vm-standard-ds3-v2 x 1460
+  rates:
+  - vm-standard-ds3-v2
+  maximum_unknown: true
+- name: low-priority nodes have their own price and are never a fixed cost
+  kind: azuremachinelearningcomputecluster
+  spec:
+    region: centralindia
+    vm_size: Standard_DS3_v2
+    vm_priority: LOW_PRIORITY
+    scale_settings:
+      min_node_count: 1
+      max_node_count: 8
+  region: centralindia
+  rates:
+  - vm-low-priority-standard-ds3-v2
+  maximum_unknown: true
+- name: a data factory with two private endpoints
+  kind: azuredatafactory
+  spec:
+    region: westeurope
+    managed_private_endpoints:
+    - name: lake
+    - name: sql
+  region: westeurope
+  lines:
+  - private-endpoint-hour x 1460
+  rates:
+  - datafactory-azure-activity-runs
+  - datafactory-self-hosted-activity-runs
+- name: a memory optimized data flow runtime
+  kind: azuredatafactoryintegrationruntime
+  spec:
+    azure:
+      region: centralindia
+      compute_type: MemoryOptimized
+  region: centralindia
+  rates:
+  - datafactory-data-flow-memory-optimized
+- name: a self-hosted runtime is priced in its factory's region
+  kind: azuredatafactoryintegrationruntime
+  parent_region: westeurope
+  spec:
+    self_hosted: {}
+  region: westeurope
+- name: a subscription is priced in its topic's region
+  kind: azureeventgrideventsubscription
+  parent_region: centralindia
+  spec:
+    scope:
+      value_from: {name: orders}
+  region: centralindia
+  rates:
+  - eventgrid-basic-operations
+- name: a subscription whose topic is not at hand
+  kind: azureeventgrideventsubscription
+  spec:
+    scope:
+      value: /subscriptions/0/topics/orders
+  refused: topic
+- name: a certificate with a hardware-protected elliptic-curve key
+  kind: azurekeyvaultcertificate
+  parent_region: westeurope
+  spec:
+    certificate_policy:
+      key_properties:
+        key_type: EC_HSM
+      lifetime_actions:
+      - action_type: AUTO_RENEW
+  region: westeurope
+  lines:
+  - keyvault-premium-hsm-advanced-key-month x 1
+  rates:
+  - keyvault-certificate-renewal
+- name: a job on the Consumption profile by name
+  kind: azurecontainerappjob
+  spec:
+    region: westeurope
+    workload_profile_name: Consumption
+    containers:
+    - name: report
+      cpu: 1
+      memory: 2Gi
+  region: westeurope
+  rates:
+  - containerapps-consumption-active-vcpu-second
+  - containerapps-consumption-active-memory-gib-second
+- name: a flow log analysed every ten minutes
+  kind: azurenetworkwatcherflowlog
+  spec:
+    region: centralindia
+    traffic_analytics:
+      interval_in_minutes: 10
+  region: centralindia
+  rates:
+  - network-watcher-vnet-flow-logs-collected
+  - network-watcher-traffic-analytics-10-minute
+- name: a peering states the same-region price
+  kind: azurevirtualnetworkpeering
+  parent_region: westeurope
+  spec: {}
+  region: westeurope
+  rates:
+  - vnet-peering-same-region-egress
+- name: an action group that calls both kinds of webhook
+  kind: azuremonitoractiongroup
+  spec:
+    webhook_receivers:
+    - name: plain
+    - name: signed
+      aad_auth: {object_id: a}
+    itsm_receivers:
+    - name: desk
+  region: eastus
+  rates:
+  - monitor-webhook-notification
+  - monitor-secure-webhook-notification
+  - monitor-itsm-event
+- name: a system topic for a global source
+  kind: azureeventgridsystemtopic
+  spec:
+    region: Global
+  region: Global
+  rates:
+  - eventgrid-global-source-operations
+- name: a subscription to a global system topic
+  kind: azureeventgrideventsubscription
+  parent_region: Global
+  spec:
+    system_topic_id:
+      value_from: {name: deployments}
+  region: Global
+  rates:
+  - eventgrid-global-source-operations

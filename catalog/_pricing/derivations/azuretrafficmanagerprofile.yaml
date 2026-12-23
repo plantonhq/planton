@@ -1,0 +1,26 @@
+# Cost derivation: a Traffic Manager profile has no charge for existing. The
+# DNS queries it answers are stated as a rate, one price worldwide. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azuretrafficmanagerprofile
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  rates:
+    - sku_meter: DNS queries
+      price_slug: traffic-manager-dns-queries
+      basis: every million DNS queries answered, up to the first billion in a month
+  exclusions:
+    - text: how many queries there are follows the visitors, so what they add up to is not in the total
+    - text: each endpoint's monthly health check fee, and the extras for HTTPS and fast checks, bill on the endpoint components
+    - applies_when:
+        - field_path: traffic_view_enabled
+          op: equals
+          value: 'true'
+      text: Traffic View bills every query it analyses, on top of the query itself
+  notes:
+    - text: This is the price in Azure's commercial cloud. A US Government subscription pays more.

@@ -15,11 +15,11 @@ spec:
     - service_name: SQL Database
       sku_meter: SQL Server license
       pricing_unit: vCore-hours
-      description: Pay-as-you-go licensing adds a per-vCore-hour SQL license meter on top of compute unless license_type BASE_PRICE (Azure Hybrid Benefit) brings your own license.
+      description: On General Purpose and Business Critical, pay-as-you-go licensing adds a per-vCore-hour SQL license meter on top of compute unless license_type BASE_PRICE (Azure Hybrid Benefit) brings your own license. Hyperscale has no SQL license fee.
     - service_name: SQL Database
       sku_meter: database storage
       pricing_unit: GB-months
-      description: The provisioned data storage (max_size_gb) bills per GB-month whether used or empty; Hyperscale instead bills the storage actually allocated as data grows.
+      description: The data storage limit (max_size_gb) plus the 30 percent Azure adds for the log file bills per GB-month whether used or empty; Hyperscale instead bills the storage actually allocated as data grows.
   cost_drivers:
     - field_path: sku_name
       sku_meter: database compute
@@ -32,7 +32,7 @@ spec:
     - field_path: license_type
       sku_meter: SQL Server license
       pricing_unit: vCore-hours
-      impact: BASE_PRICE (Azure Hybrid Benefit) removes the per-vCore SQL license meter from the bill; unset defaults to LicenseIncluded, which pays it every hour.
+      impact: BASE_PRICE (Azure Hybrid Benefit) removes the per-vCore SQL license meter from the bill; unset defaults to LicenseIncluded, which pays it every hour. Hyperscale has no license meter to remove.
     - field_path: read_replica_count
       sku_meter: database compute
       pricing_unit: vCore-hours
@@ -68,4 +68,4 @@ spec:
   estimate_exclusions:
     - backup storage beyond the free allowance (100% of the database size) follows churn and retention settings
     - network egress follows client placement
-  notes: "Azure bills the database, not the logical server: the AzureMssqlServer it rides on is a free control-plane shell, and every dollar lands here. The bill is compute (per-vCore hour), a separate pay-as-you-go SQL license meter unless Azure Hybrid Benefit removes it, and provisioned storage per GB-month -- Microsoft's own pricing FAQ words it as provisioned compute in vCores, provisioned storage in GB/month, and consumed backup storage beyond 100% of the database size."
+  notes: "Azure bills the database, not the logical server: the AzureMssqlServer it rides on is a free control-plane shell, and every dollar lands here. The bill is compute (per-vCore hour), a separate pay-as-you-go SQL license meter on General Purpose and Business Critical unless Azure Hybrid Benefit removes it, and provisioned storage per GB-month, with 30 percent added for the log file -- Microsoft's own pricing FAQ words it as provisioned compute in vCores, provisioned storage in GB/month, and consumed backup storage beyond 100% of the database size."

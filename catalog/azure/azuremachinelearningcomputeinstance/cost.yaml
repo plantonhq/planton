@@ -12,12 +12,17 @@ spec:
       sku_meter: instance VM hours
       pricing_unit: hours
       description: The instance is a single VM billing its size's plain Linux pay-as-you-go rate around the clock from creation until stopped or deleted -- Azure Machine Learning adds no surcharge for the instance itself (the service's standard vCPU surcharge meter is published at zero).
+    - service_name: Storage
+      sku_meter: instance disk
+      pricing_unit: disk-months
+      description: "Azure keeps one 128 GiB Premium SSD (P10) for the instance. It bills until the instance is deleted, even while it is stopped."
   cost_drivers:
     - field_path: virtual_machine_size
       sku_meter: instance VM hours
       pricing_unit: hours
       impact: The entire dial -- the VM size fixes the hourly rate, and it is fixed at creation (changing it replaces the instance, like every other field on this provider resource).
   estimate_exclusions:
+    - "Azure adds a load balancer to every instance and bills it until the instance is deleted. Microsoft publishes only an approximate price, about 0.33 USD a day."
     - hours while the instance is stopped bill no VM hours -- the spec carries no schedule or idle-shutdown field, so stopping is an out-of-band operation and the committed figure assumes 24x7 running
     - network egress follows what the workstation's code moves
     - the workspace's companion resources (storage account, container registry, Key Vault, Application Insights) bill on their own components

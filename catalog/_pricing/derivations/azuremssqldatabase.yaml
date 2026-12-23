@@ -240,8 +240,9 @@ spec:
       quantity:
         - field_value:
             field_path: max_size_gb
+        - constant: '1.3'
       price_slug: mssql-gp-storage
-      basis: max_size_gb bills every month, used or empty
+      basis: max_size_gb plus the 30 percent Azure adds for the log file, billed every month, used or empty
     - sku_meter: SQL Server license
       applies_when:
         - field_path: sku_name
@@ -266,24 +267,9 @@ spec:
       quantity:
         - field_value:
             field_path: max_size_gb
+        - constant: '1.3'
       price_slug: mssql-bc-storage
-      basis: max_size_gb bills every month, used or empty
-    - sku_meter: SQL Server license
-      applies_when:
-        - field_path: sku_name
-          op: starts_with
-          value: HS_Gen5_
-        - field_path: license_type
-          op: not_equals
-          value: BASE_PRICE
-      quantity:
-        - from_table:
-            table: compute
-            column: vcores
-            field_path: sku_name
-        - hours_in_month: true
-      price_slug: mssql-hyperscale-sql-license-vcore
-      basis: the SQL license bills for the same vCores x 730 hours, unless license_type is BASE_PRICE (Azure Hybrid Benefit)
+      basis: max_size_gb plus the 30 percent Azure adds for the log file, billed every month, used or empty
     - sku_meter: database compute
       applies_when:
         - field_path: sku_name
@@ -299,24 +285,6 @@ spec:
         - hours_in_month: true
       price_slug: mssql-hyperscale-compute-vcore
       basis: each readable replica runs the same vCores as the primary x 730 hours
-    - sku_meter: SQL Server license
-      applies_when:
-        - field_path: sku_name
-          op: starts_with
-          value: HS_Gen5_
-        - field_path: license_type
-          op: not_equals
-          value: BASE_PRICE
-      quantity:
-        - field_value:
-            field_path: read_replica_count
-        - from_table:
-            table: compute
-            column: vcores
-            field_path: sku_name
-        - hours_in_month: true
-      price_slug: mssql-hyperscale-sql-license-vcore
-      basis: each readable replica carries the same SQL license x 730 hours
     - sku_meter: DTU database
       applies_when:
         - field_path: sku_name
@@ -616,15 +584,28 @@ spec:
           - key: sku_name
             from_field: sku_name
       basis: the Basic tier's daily fee x 30.416667 days a month (730 hours), with 2 GB included
+  rates:
+    - sku_meter: database storage
+      applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: HS_Gen5_
+      price_slug: mssql-hyperscale-storage
+      basis: every GB Azure allocates as the data grows, for a month
   exclusions:
     - applies_when:
         - field_path: sku_name
           op: starts_with
           value: HS_Gen5_
-      text: Hyperscale storage bills per GB as the data grows
+      text: Hyperscale storage follows how much data the database holds, so what it adds up to is not in the total
     - text: backup storage beyond the free allowance (100% of the database size) follows changes and retention
     - text: network egress follows client placement
   notes:
+    - applies_when:
+        - field_path: sku_name
+          op: starts_with
+          value: HS_Gen5_
+      text: Hyperscale has no SQL license fee, so license_type changes nothing here.
     - applies_when:
         - field_path: sku_name
           op: starts_with

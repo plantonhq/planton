@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,20 +19,32 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: Event Grid Basic operations
+          service_name: Event Grid
+          pricing_unit: 100K operations
+          list_unit_price: "0.06"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'eastus' and meterName eq 'Standard Operations' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every event published, every delivery attempt and every advanced filter check, counted in 64 KB units
       exclusions:
-        - published events bill 0.60 USD per million operations past the monthly 100,000-operation free grant, counted in 64 KB units (a 256 KB event is four operations) -- the CloudEvents input schema changes the envelope, never the meter
-        - delivery attempts by the event subscriptions attached to this topic bill the same meter, one operation per attempt including retries
-        - advanced filtering (data-payload conditions) and subject-ends-with filtering on attached subscriptions bill one operation per evaluation; event-type matching and subject-begins-with are free
-        - dead-lettered events bill as delivery operations, with blob storage charges on the destination storage account's own component
-      notes: Zero committed cost -- the topic has no meter for existing, and a workload publishing under 100,000 operations a month (publishes plus deliveries plus billable filters) rides entirely inside the free grant.
+        - how many operations there are follows the events, so what they add up to is not in the total
+        - the first 100,000 operations each month are free, and that is not taken off
+        - dead-lettered events are stored, and billed, in the storage account that receives them
     - preset: 02-locked-down-topic
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: Event Grid Basic operations
+          service_name: Event Grid
+          pricing_unit: 100K operations
+          list_unit_price: "0.06"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'eastus' and meterName eq 'Standard Operations' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every event published, every delivery attempt and every advanced filter check, counted in 64 KB units
       exclusions:
-        - published events bill 0.60 USD per million operations past the monthly 100,000-operation free grant, counted in 64 KB units -- Entra-only auth, the IP allowlist, and the system-assigned identity are free posture that moves no meter
-        - delivery attempts by the event subscriptions attached to this topic bill the same meter, one operation per attempt including retries
-        - advanced filtering (data-payload conditions) and subject-ends-with filtering on attached subscriptions bill one operation per evaluation; event-type matching and subject-begins-with are free
-        - dead-lettered events bill as delivery operations, with blob storage charges on the destination storage account's own component
-      notes: "Zero committed cost -- locking the topic down costs exactly as much as leaving it open: security here decides WHO can make operations happen, and the bill stays pure traffic arithmetic."
+        - how many operations there are follows the events, so what they add up to is not in the total
+        - the first 100,000 operations each month are free, and that is not taken off
+        - dead-lettered events are stored, and billed, in the storage account that receives them

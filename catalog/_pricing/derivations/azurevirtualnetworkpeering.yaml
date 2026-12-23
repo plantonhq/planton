@@ -1,0 +1,26 @@
+# Cost derivation: a peering has no charge for existing. Traffic across it
+# bills by the GB at both ends. Only the same-region price is stated: across
+# regions Azure's price depends on where both networks are. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azurevirtualnetworkpeering
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: $network.region
+  links:
+    - name: network
+      via_field: virtual_network_id
+      kind: AzureVirtualNetwork
+      preset_spec: {region: eastus}
+  rates:
+    - sku_meter: same-region peering data transfer
+      price_slug: vnet-peering-same-region-egress
+      basis: every GB that leaves this network for one in the same region, and again for every GB that comes back
+  exclusions:
+    - text: how much crosses the peering follows the workloads, so what it adds up to is not in the total
+    - text: a peering between two regions costs more per GB, at a price set by both regions
+    - text: the other network pays for its own end

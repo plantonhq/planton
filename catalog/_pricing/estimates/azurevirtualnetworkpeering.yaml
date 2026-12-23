@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,26 +19,49 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: same-region peering data transfer
+          service_name: Virtual Network
+          pricing_unit: GB
+          list_unit_price: "0.01"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Intra-Region Egress' and productName eq 'Virtual Network Peering' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every GB that leaves this network for one in the same region, and again for every GB that comes back
       exclusions:
-        - traffic crossing the peering bills per GB at both ends -- same-region $0.01 ingress plus $0.01 egress per GB; a cross-region (global) pair instead bills zonal per-direction rates ($0.035 Zone 1, $0.09 Zone 2, $0.16 Zone 3, $0.044 US Gov per GB)
-        - "this direction admits forwarded traffic and offers gateway transit, the hub-inspection posture: spoke-to-spoke flows steered through the hub cross TWO peerings (billing each one's ingress and egress) plus the hub firewall or NVA's own per-GB processing on its component"
-        - spokes riding the hub's VPN/ExpressRoute gateway bill the gateway's hourly and data-processing meters on the gateway's own component
-      notes: Zero committed cost -- the flags that make this the hub side (forwarded traffic, gateway transit) are free routing posture; they move WHERE traffic flows and therefore where its per-GB charges land, not what the peering costs.
+        - how much crosses the peering follows the workloads, so what it adds up to is not in the total
+        - a peering between two regions costs more per GB, at a price set by both regions
+        - the other network pays for its own end
     - preset: 02-spoke-to-hub
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: same-region peering data transfer
+          service_name: Virtual Network
+          pricing_unit: GB
+          list_unit_price: "0.01"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Intra-Region Egress' and productName eq 'Virtual Network Peering' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every GB that leaves this network for one in the same region, and again for every GB that comes back
       exclusions:
-        - traffic crossing the peering bills per GB at both ends -- same-region $0.01 ingress plus $0.01 egress per GB; a cross-region (global) pair instead bills zonal per-direction rates ($0.035 Zone 1, $0.09 Zone 2, $0.16 Zone 3, $0.044 US Gov per GB) -- note use_remote_gateways cannot be combined with global peering, so this preset's shape is same-region by construction
-        - use_remote_gateways routes this spoke's on-premises traffic through the hub's gateway -- the gateway's hourly and per-GB data-processing meters bill on the gateway's component, and the spoke-to-hub hop bills standard peering data rates
-      notes: Zero committed cost -- riding the hub's gateway commits nothing on the peering itself; the gateway was already billing hourly on its own component, which is the economy of the hub-and-spoke pattern.
+        - how much crosses the peering follows the workloads, so what it adds up to is not in the total
+        - a peering between two regions costs more per GB, at a price set by both regions
+        - the other network pays for its own end
     - preset: 03-subnet-scoped-peering
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: same-region peering data transfer
+          service_name: Virtual Network
+          pricing_unit: GB
+          list_unit_price: "0.01"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Intra-Region Egress' and productName eq 'Virtual Network Peering' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every GB that leaves this network for one in the same region, and again for every GB that comes back
       exclusions:
-        - traffic between the listed subnets bills per GB at both ends -- same-region $0.01 ingress plus $0.01 egress per GB; cross-region (global) pairs at zonal per-direction rates ($0.035 Zone 1, $0.09 Zone 2, $0.16 Zone 3, $0.044 US Gov per GB)
-        - subnet scoping narrows WHICH addresses can generate billable traffic but changes no rate -- the same per-GB meters apply to what does flow
-      notes: Zero committed cost -- subnet-scoped peering is the same free object with a smaller reachable surface; the meter still starts only when data moves.
+        - how much crosses the peering follows the workloads, so what it adds up to is not in the total
+        - a peering between two regions costs more per GB, at a price set by both regions
+        - the other network pays for its own end

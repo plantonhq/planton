@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,27 +19,60 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: email notifications
+          service_name: Azure Monitor
+          pricing_unit: emails
+          list_unit_price: "0.00002"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Emails' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every email sent
+        - sku_meter: push notifications
+          service_name: Azure Monitor
+          pricing_unit: notifications
+          list_unit_price: "0.00002"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Notifications Push Notification' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every push notification to the Azure mobile app
       exclusions:
-        - each alert firing emails the on-call address ("0.00002" USD per email after the first 1,000 free per month), texts the US number (SMS country code 1 -- "0.00645" USD per message after the first 100 free), and pushes to the Azure app ("0.00002" USD per push after the first 1,000 free)
-        - firing volume belongs to the alert RULES that reference this group -- an alert storm multiplies all three channels at once, with SMS the first meter to matter
-        - the alert rules themselves bill their own Azure Monitor meters on their own components
-      notes: Zero committed cost -- an action group nothing fires into sends nothing and bills nothing; at healthy paging volume all three channels sit inside their free grants.
+        - how many notifications there are follows the alerts, so what they add up to is not in the total
+        - Azure gives each channel a free monthly allowance, and that is not taken off
+        - text messages bill at a price set by the phone's country
+        - functions, logic apps, runbooks and event hubs this group calls bill on their own components
+      notes: This is the price in Azure's commercial cloud. A US Government subscription pays more.
     - preset: 02-automation-hooks
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: secure web hook notifications
+          service_name: Azure Monitor
+          pricing_unit: 10 notifications
+          list_unit_price: "0.00006"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Notifications Secure web hook' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every 10 calls to a webhook that signs in with Entra ID
       exclusions:
-        - the Entra-authenticated webhook bills the SECURE web hook meter -- "6.00" USD per million notifications after only 1,000 free per month (a 10x rate and 100x smaller grant than plain webhooks, the price of the keyless posture)
-        - the Azure Function receiver's delivery is free-grant webhook territory, but the FUNCTION'S executions bill on the AzureFunctionApp component per invocation
-        - firing volume belongs to the referencing alert rules; downstream automation (incident platform calls, remediation actions) bills wherever it runs
-      notes: Zero committed cost -- machine channels are the cheapest per notification; the money in an automation group is always in what the automation DOES, on those components.
+        - how many notifications there are follows the alerts, so what they add up to is not in the total
+        - Azure gives each channel a free monthly allowance, and that is not taken off
+        - functions, logic apps, runbooks and event hubs this group calls bill on their own components
+      notes: This is the price in Azure's commercial cloud. A US Government subscription pays more.
     - preset: 03-role-fanout
       region_assumption: eastus
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: email notifications
+          service_name: Azure Monitor
+          pricing_unit: emails
+          list_unit_price: "0.00002"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Emails' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-24"
+          basis: every email sent, one to each person who holds the role
       exclusions:
-        - ARM-role fan-out emails EVERY member of the Owner role per firing on the email meter ("0.00002" USD each after the first 1,000 free per month) -- the recipient count is RBAC membership, invisible to this manifest and changing as people join and leave
-        - firing volume belongs to the referencing alert rules
-      notes: Zero committed cost -- the role receiver keeps no address list and carries no meter of its own; emails-per-firing equals role membership, so governance-event volume times Owner count is the whole cost story.
+        - how many notifications there are follows the alerts, so what they add up to is not in the total
+        - Azure gives each channel a free monthly allowance, and that is not taken off
+        - functions, logic apps, runbooks and event hubs this group calls bill on their own components
+      notes: This is the price in Azure's commercial cloud. A US Government subscription pays more.

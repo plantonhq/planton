@@ -1,0 +1,68 @@
+# Cost derivation: an action group has no charge for existing. Each channel
+# it notifies is stated as a rate. It is a global resource with no region of
+# its own, and Azure sells its notifications at one commercial price. Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: azuremonitoractiongroup
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: eastus
+  rates:
+    - sku_meter: email notifications
+      applies_when:
+        - field_path: email_receivers
+          op: is_set
+      price_slug: monitor-email-notification
+      basis: every email sent
+    - sku_meter: email notifications
+      applies_when:
+        - field_path: email_receivers
+          op: is_unset
+        - field_path: arm_role_receivers
+          op: is_set
+      price_slug: monitor-email-notification
+      basis: every email sent, one to each person who holds the role
+    - sku_meter: push notifications
+      applies_when:
+        - field_path: azure_app_push_receivers
+          op: is_set
+      price_slug: monitor-push-notification
+      basis: every push notification to the Azure mobile app
+    - sku_meter: web hook notifications
+      applies_when:
+        - field_path: aad_auth
+          op: is_unset
+          any_element_of: webhook_receivers
+      price_slug: monitor-webhook-notification
+      basis: every 10 calls to a webhook
+    - sku_meter: secure web hook notifications
+      applies_when:
+        - field_path: aad_auth
+          op: is_set
+          any_element_of: webhook_receivers
+      price_slug: monitor-secure-webhook-notification
+      basis: every 10 calls to a webhook that signs in with Entra ID
+    - sku_meter: ITSM connector create/update events
+      applies_when:
+        - field_path: itsm_receivers
+          op: is_set
+      price_slug: monitor-itsm-event
+      basis: every work item created or updated
+  exclusions:
+    - text: how many notifications there are follows the alerts, so what they add up to is not in the total
+    - text: Azure gives each channel a free monthly allowance, and that is not taken off
+    - applies_when:
+        - field_path: sms_receivers
+          op: is_set
+      text: text messages bill at a price set by the phone's country
+    - applies_when:
+        - field_path: voice_receivers
+          op: is_set
+      text: voice calls bill at a price set by the phone's country
+    - text: functions, logic apps, runbooks and event hubs this group calls bill on their own components
+  notes:
+    - text: This is the price in Azure's commercial cloud. A US Government subscription pays more.

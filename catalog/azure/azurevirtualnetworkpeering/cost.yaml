@@ -14,6 +14,10 @@ spec:
   billing_model: usage_based
   cost_drivers:
     - field_path: remote_virtual_network_id
+      sku_meter: same-region peering data transfer
+      pricing_unit: GB
+      impact: "Between two networks in the same region, every GB bills when it leaves one network and again when it enters the other."
+    - field_path: remote_virtual_network_id
       sku_meter: VNet peering data transfer
       pricing_unit: GB
       impact: "Where the remote network sits decides the rate class. Same region: intra-region peering bills $0.01 per GB ingress and $0.01 per GB egress (Global meters), so a GB crossing the pair costs $0.02 combined. Another region: global peering bills zonal per-direction rates at each end -- $0.035 per GB in Zone 1 regions (eastus, westeurope...), $0.09 in Zone 2 (japaneast, southeastasia...), $0.16 in Zone 3 (brazilsouth, UAE, South Africa), $0.044 in US Gov (Retail Prices API, retrieved 2026-08-18)."
