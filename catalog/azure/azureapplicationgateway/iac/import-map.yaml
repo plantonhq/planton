@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureapplicationgateway
+spec:
+  # The gateway's identity is its full ARM resource ID.
+  values:
+    - name: application_gateway_id
+      derivations:
+        - from_output: application_gateway_id
+      where_to_find: >-
+        Portal -> Application gateways -> the gateway -> Overview -> JSON
+        View -> Resource ID, or `az network application-gateway show -g
+        <rg> -n <name> --query id`.

@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremachinelearningdatastore
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDatastore
+              reach: target
+            - key: StoreCredential
+              reach: target
+            - key: ReadStorageAccount
+              reach: target
+          granted_permissions:
+            - Microsoft.MachineLearningServices/workspaces/datastores/delete
+            - Microsoft.MachineLearningServices/workspaces/datastores/read
+            - Microsoft.MachineLearningServices/workspaces/datastores/write
+            - Microsoft.MachineLearningServices/workspaces/metadata/secrets/read
+            - Microsoft.MachineLearningServices/workspaces/metadata/secrets/write
+            - Microsoft.Storage/storageAccounts/read
+          import:
+            attributes_supplied:
+                - datastore_id
+            recipe_digest: 9e8c54065b651be2bf2cdafb423ad77bc50b789d6aa778c534aa56e9e95edd48
+            result: round_tripped
+          module_digest: 42506983d6d36481a6890439d8772717ed79feb0ccd15700cd3d597775540f43
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T11:02:43Z

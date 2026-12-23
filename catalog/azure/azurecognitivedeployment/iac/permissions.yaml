@@ -15,13 +15,13 @@ spec:
           - Microsoft.CognitiveServices/accounts/deployments/read
           - Microsoft.CognitiveServices/accounts/deployments/write
           - Microsoft.CognitiveServices/accounts/deployments/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_cognitive_deployment / cognitive.NewDeployment -- create, read/refresh (the assigned rai_policy_name and resolved model version are read back; the OpenTofu module also reads the running version before planning when the spec sets none), the in-place updates (model version, sku capacity, rai_policy_name, version_upgrade_option, dynamic throttling), and destroy; everything else is delete-and-recreate under these same actions. The parent account is addressed by the ARM ID in cognitive_account_id; the rai_policy_name is a by-name reference validated by the service at write time on the same account, adding no extra grant. Regional model availability and subscription quota gate what actually deploys -- capacity concerns, not RBAC actions. Held via Cognitive Services Contributor on the account's resource group or an equivalent custom role.
       - purpose: ReadModelDefaultVersion
         actions:
           - Microsoft.CognitiveServices/accounts/read
           - Microsoft.CognitiveServices/accounts/models/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Covers the OpenTofu module's two reads before a first deploy whose spec sets no model version (data.azapi_resource.account and data.azapi_resource_list.models): the account must still exist, and its model list names the default version Azure would pick, so the plan can say it. Not used once the deployment exists, nor with a version in the spec. The Pulumi module makes neither read. Held via the same Cognitive Services Contributor role."

@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecontainerappjob
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageContainerAppJob
+              reach: target
+            - key: ReadJobSecrets
+              reach: target
+            - key: JoinManagedEnvironment
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.App/jobs/delete
+            - Microsoft.App/jobs/listsecrets/action
+            - Microsoft.App/jobs/read
+            - Microsoft.App/jobs/write
+            - Microsoft.App/managedEnvironments/join/action
+            - Microsoft.App/managedEnvironments/read
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+          import:
+            attributes_supplied:
+                - job_id
+            recipe_digest: a546e6c2811694e3539be0ca661d86755c34c4a2bc300f86cfcaf6c3313ac816
+            result: round_tripped
+          module_digest: f3806288e5f249240fa7a6059b635010afffd92fd88c20015482ede9fb443ff9
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T11:02:43Z

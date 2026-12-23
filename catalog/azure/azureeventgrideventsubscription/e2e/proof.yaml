@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventgrideventsubscription
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageScopedSubscription
+              reach: target
+            - key: ManageSystemTopicSubscription
+              reach: target
+            - key: DeliverToStorage
+              reach: target
+            - key: ReadDestinationContext
+              reach: target
+          granted_permissions:
+            - Microsoft.EventGrid/eventSubscriptions/delete
+            - Microsoft.EventGrid/eventSubscriptions/getDeliveryAttributes/action
+            - Microsoft.EventGrid/eventSubscriptions/getFullUrl/action
+            - Microsoft.EventGrid/eventSubscriptions/read
+            - Microsoft.EventGrid/eventSubscriptions/write
+            - Microsoft.EventGrid/systemTopics/eventSubscriptions/delete
+            - Microsoft.EventGrid/systemTopics/eventSubscriptions/getDeliveryAttributes/action
+            - Microsoft.EventGrid/systemTopics/eventSubscriptions/getFullUrl/action
+            - Microsoft.EventGrid/systemTopics/eventSubscriptions/read
+            - Microsoft.EventGrid/systemTopics/eventSubscriptions/write
+            - Microsoft.Storage/storageAccounts/read
+            - Microsoft.Storage/storageAccounts/write
+          import:
+            attributes_supplied:
+                - event_subscription_id
+                - event_subscription_id
+            recipe_digest: 477f4f2c4c5637fa61e52be3eeaa31cba8670dc95780448524c5d9b797b8be66
+            result: round_tripped
+          module_digest: 558f99c94d2016024850e9e612f2c88b6d3ef0b8d12ec3bb5ac06261d17fc1b8
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+            - system-topic
+          source: e2e-prove run on 2026-12-23T11:02:43Z

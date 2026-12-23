@@ -16,18 +16,18 @@ spec:
           - Microsoft.MachineLearningServices/workspaces/datastores/write
           - Microsoft.MachineLearningServices/workspaces/datastores/delete
           - Microsoft.MachineLearningServices/workspaces/metadata/secrets/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers all three variant resources -- azurerm_machine_learning_datastore_blobstorage, ..._datalake_gen2, and ..._fileshare -- which write the same .../workspaces/{ws}/dataStores/{name} ARM collection (exactly one exists per deployment). Create/update via write (only credentials and the identity mode update in place; everything else replaces), read/refresh, and destroy. Credentials are write-only -- ARM never returns account keys, SAS tokens, or client secrets, and the provider echoes them from configuration -- so nothing reads them back. The DELETE needs metadata/secrets/read, even for a datastore that stores no credential. Without it Azure answers 401 and blames the workspace identity's key vault access, but the principal it refuses is the deploying one. The parent workspace and storage targets are addressed by resolved literal ARM IDs; the module itself reads neither (see ReadStorageAccount for the account behind a container). Migrated from the module README's summary ("workspaces/datastores/* on the workspace's resource group; AzureML Data Scientist covers writes, Contributor covers all"), tightened here to the verbs the module actually exercises.
       - purpose: StoreCredential
         actions:
           - Microsoft.MachineLearningServices/workspaces/metadata/secrets/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when the datastore stores a credential (an account key, a SAS token or a client secret) -- Azure saves it in the workspace's key vault under this action. Without it the create fails with a 401 that blames the workspace identity. Checked by hand with an account key on 2026-12-23; the live test stores no credential, so it does not exercise this.
       - purpose: ReadStorageAccount
         actions:
           - Microsoft.Storage/storageAccounts/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The blob datastore names a storage container, and the provider reads the container's storage account to resolve it before it registers the datastore. Held on that account.

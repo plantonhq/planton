@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecontainerapp
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageContainerApp
+              reach: target
+            - key: ReadRevisions
+              reach: target
+            - key: ReadAppSecrets
+              reach: target
+            - key: JoinManagedEnvironment
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.App/containerApps/delete
+            - Microsoft.App/containerApps/listsecrets/action
+            - Microsoft.App/containerApps/read
+            - Microsoft.App/containerApps/revisions/read
+            - Microsoft.App/containerApps/write
+            - Microsoft.App/managedEnvironments/join/action
+            - Microsoft.App/managedEnvironments/read
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+          import:
+            attributes_supplied:
+                - container_app_id
+            recipe_digest: d5689b3b661936f2f0b9f6de3b344f941de61a8f1eace64e3a68876139ca3f97
+            result: round_tripped
+          module_digest: 53ce3f1c330656afe4311c835526b49cd31e5aac1b928364377ab83c1fb9be65
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T11:02:43Z

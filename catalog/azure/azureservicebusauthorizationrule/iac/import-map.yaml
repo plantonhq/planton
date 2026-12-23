@@ -1,0 +1,17 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureservicebusauthorizationrule
+spec:
+  # A rule on the namespace, a queue or a topic is a different resource
+  # type; all three import by the rule's full ARM resource ID.
+  values:
+    - name: authorization_rule_id
+      derivations:
+        - from_output: authorization_rule_id
+      where_to_find: >-
+        `az servicebus namespace authorization-rule show -g <rg>
+        --namespace-name <namespace> -n <name> --query id` for a rule on
+        the namespace; `az servicebus queue authorization-rule show` with
+        --queue-name, or `az servicebus topic authorization-rule show`
+        with --topic-name, for a rule on one queue or topic.

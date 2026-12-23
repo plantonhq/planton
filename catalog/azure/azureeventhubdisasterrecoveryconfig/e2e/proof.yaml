@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureeventhubdisasterrecoveryconfig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ChangePartnerNamespace
+              reach: target
+            - key: ManageDisasterRecoveryConfig
+              reach: target
+            - key: BreakAndReleasePairing
+              reach: target
+          granted_permissions:
+            - Microsoft.EventHub/namespaces/disasterRecoveryConfigs/action
+            - Microsoft.EventHub/namespaces/disasterRecoveryConfigs/breakPairing/action
+            - Microsoft.EventHub/namespaces/disasterRecoveryConfigs/delete
+            - Microsoft.EventHub/namespaces/disasterRecoveryConfigs/read
+            - Microsoft.EventHub/namespaces/disasterRecoveryConfigs/write
+            - Microsoft.EventHub/namespaces/disasterrecoveryconfigs/checkNameAvailability/action
+            - Microsoft.EventHub/namespaces/write
+          import:
+            attributes_supplied:
+                - disaster_recovery_config_id
+            recipe_digest: daa33ae701c43e57760b6d1830860b03780d6f3a5e8b63f0ca5ef10679168cfc
+            result: round_tripped
+          module_digest: 7c5839649cfe16f7e426e9929cdeb0054752b6d743c530760f999ab64e200c2d
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T11:02:43Z

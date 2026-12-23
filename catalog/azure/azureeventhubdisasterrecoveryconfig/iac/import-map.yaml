@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureeventhubdisasterrecoveryconfig
+spec:
+  # The pairing's identity is its full ARM resource ID.
+  values:
+    - name: disaster_recovery_config_id
+      derivations:
+        - from_output: disaster_recovery_config_id
+      where_to_find: >-
+        `az eventhubs georecovery-alias show -g <rg> --namespace-name
+        <namespace> --alias <alias> --query id`.

@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecontainerappjob
+spec:
+  # The job's identity is its full ARM resource ID.
+  values:
+    - name: job_id
+      derivations:
+        - from_output: job_id
+      where_to_find: >-
+        Portal -> Container App Jobs -> the job -> Overview -> JSON View
+        -> Resource ID, or `az containerapp job show -g <rg> -n <name>
+        --query id`.

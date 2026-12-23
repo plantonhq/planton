@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurerecoveryservicesvault
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVault
+              reach: target
+            - key: ManageResourceGuardAssociation
+              reach: target
+          granted_permissions:
+            - Microsoft.RecoveryServices/Vaults/backupResourceGuardProxies/delete
+            - Microsoft.RecoveryServices/Vaults/backupResourceGuardProxies/read
+            - Microsoft.RecoveryServices/Vaults/backupResourceGuardProxies/unlockDelete/action
+            - Microsoft.RecoveryServices/Vaults/backupResourceGuardProxies/write
+            - Microsoft.RecoveryServices/Vaults/backupconfig/read
+            - Microsoft.RecoveryServices/Vaults/backupconfig/write
+            - Microsoft.RecoveryServices/Vaults/delete
+            - Microsoft.RecoveryServices/Vaults/operationStatus/read
+            - Microsoft.RecoveryServices/Vaults/read
+            - Microsoft.RecoveryServices/Vaults/write
+            - Microsoft.RecoveryServices/vaults/replicationVaultSettings/read
+            - Microsoft.RecoveryServices/vaults/replicationVaultSettings/write
+          import:
+            attributes_supplied:
+                - recovery_services_vault_id
+            recipe_digest: e17c9cc4dc1bfb837fb89cc366457a7c66e3e807ad1a8f938b79e6e3adbaec90
+            result: round_tripped
+          module_digest: 9cb0b61c143c9bf12c062bcd517dc7ce4e8f1fe9c3a54b82969247f64ada5a7e
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T11:02:43Z

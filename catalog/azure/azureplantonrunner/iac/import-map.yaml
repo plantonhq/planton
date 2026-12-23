@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureplantonrunner
+spec:
+  # The runner is one container app, imported by that app's full ARM
+  # resource ID.
+  values:
+    - name: container_app_id
+      derivations:
+        - from_output: container_app_id
+      where_to_find: >-
+        Portal -> Container Apps -> the runner's app -> Overview -> JSON
+        View -> Resource ID, or `az containerapp show -g <rg> -n <name>
+        --query id`.

@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurefrontdoorprofile
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFrontDoorProfile
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.Cdn/profiles/delete
+            - Microsoft.Cdn/profiles/read
+            - Microsoft.Cdn/profiles/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+          import:
+            attributes_supplied:
+                - profile_id
+            recipe_digest: fa1136656cd87713a7a75744c37fc6ad060852970d830ae8695c2f75e6b4a939
+            result: round_tripped
+          module_digest: 01a202487ad6a830d34419c54e57b35aa1f3d53fe9b74b725bb4874e4763790e
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T18:20:23Z

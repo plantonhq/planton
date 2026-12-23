@@ -10,6 +10,12 @@ metadata:
 spec:
   azure:
     groups:
+      - purpose: ReadFirewallPolicy
+        actions:
+          - Microsoft.Network/frontDoorWebApplicationFirewallPolicies/read
+        provenance: derived
+        privilege: ordinary
+        notes: Azure checks this action on the firewall policy's own scope when the security policy is written (service-side). A policy in another resource group needs it there.
       - purpose: ManageSecurityPolicy
         actions:
           - Microsoft.Cdn/profiles/securitypolicies/read

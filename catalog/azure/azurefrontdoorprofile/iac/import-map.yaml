@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefrontdoorprofile
+spec:
+  # The profile's identity is its full ARM resource ID.
+  values:
+    - name: profile_id
+      derivations:
+        - from_output: profile_id
+      where_to_find: >-
+        Portal -> Front Door and CDN profiles -> the profile -> Overview
+        -> JSON View -> Resource ID, or `az afd profile show -g <rg>
+        --profile-name <name> --query id`.

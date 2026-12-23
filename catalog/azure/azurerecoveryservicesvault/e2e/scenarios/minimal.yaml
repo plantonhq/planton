@@ -23,6 +23,10 @@ metadata:
     e2e-catalog-kind: azurerecoveryservicesvault
   annotations:
     planton.dev/e2e: "true"
+    # Azure deletes the vault in about a minute, but the provider can miss the
+    # answer and wait out its 30 minutes. GUIDE.md tells a person to destroy
+    # again; so does this lane.
+    planton.dev/e2e-destroy-retry: "the provider can miss Azure's answer that the vault is deleted; a second destroy finds nothing left"
   tags:
     - planton-e2e
 spec:

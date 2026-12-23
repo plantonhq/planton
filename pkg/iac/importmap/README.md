@@ -570,6 +570,21 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpartifactregistryrepo` | 2026-12-23, `docker-standard`, `remote-docker-hub` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpbackendservice` | 2026-12-23, `internal-passthrough-nlb`, `minimal`, `neg-backend`, `regional-external-managed` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpnetworkfirewallpolicy` | 2026-12-23, `goto-next-and-logging`, `regional`, `secure-tags` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azureapplicationgateway` | 2026-12-23, minimal, waf-attach (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecognitivedeployment` | 2026-12-23, minimal, pinned (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecontainerapp` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecontainerappjob` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventgrideventsubscription` | 2026-12-23, minimal, system-topic (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureeventhubdisasterrecoveryconfig` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoorprofile` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoorruleset` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremachinelearningbatchendpoint` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremachinelearningcomputeinstance` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremachinelearningdatastore` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureplantonrunner` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurerecoveryservicesvault` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuresearchservice` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureservicebusauthorizationrule` | 2026-12-23, namespace-scope, queue-scope, topic-scope (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

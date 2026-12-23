@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurefrontdoorruleset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRuleSet
+              reach: target
+            - key: ManageRules
+              reach: target
+          granted_permissions:
+            - Microsoft.Cdn/profiles/rulesets/delete
+            - Microsoft.Cdn/profiles/rulesets/read
+            - Microsoft.Cdn/profiles/rulesets/rules/delete
+            - Microsoft.Cdn/profiles/rulesets/rules/read
+            - Microsoft.Cdn/profiles/rulesets/rules/write
+            - Microsoft.Cdn/profiles/rulesets/write
+          import:
+            attributes_supplied:
+                - rule_set_id
+            recipe_digest: b048f5a54da3ab94b185947ba3190568d2dc014f27fea4e9b3db5a5ce6d402d9
+            result: round_tripped
+          module_digest: 31e2a60a8e6857f08498a593170f06dd84772ca970c0c202a0b6fe323a9a5e4a
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T18:20:23Z

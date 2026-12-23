@@ -1,0 +1,45 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureservicebusauthorizationrule
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNamespaceScopedRule
+              reach: target
+            - key: ManageQueueScopedRule
+              reach: target
+            - key: ManageTopicScopedRule
+              reach: target
+            - key: WaitForGeoDrReplication
+              reach: target
+          granted_permissions:
+            - Microsoft.ServiceBus/namespaces/authorizationRules/delete
+            - Microsoft.ServiceBus/namespaces/authorizationRules/listkeys/action
+            - Microsoft.ServiceBus/namespaces/authorizationRules/read
+            - Microsoft.ServiceBus/namespaces/authorizationRules/write
+            - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/read
+            - Microsoft.ServiceBus/namespaces/queues/authorizationRules/delete
+            - Microsoft.ServiceBus/namespaces/queues/authorizationRules/listkeys/action
+            - Microsoft.ServiceBus/namespaces/queues/authorizationRules/read
+            - Microsoft.ServiceBus/namespaces/queues/authorizationRules/write
+            - Microsoft.ServiceBus/namespaces/read
+            - Microsoft.ServiceBus/namespaces/topics/authorizationRules/delete
+            - Microsoft.ServiceBus/namespaces/topics/authorizationRules/listkeys/action
+            - Microsoft.ServiceBus/namespaces/topics/authorizationRules/read
+            - Microsoft.ServiceBus/namespaces/topics/authorizationRules/write
+          import:
+            attributes_supplied:
+                - authorization_rule_id
+                - authorization_rule_id
+                - authorization_rule_id
+            recipe_digest: 72b22b30a54bfee6f7c32dce636dde31d910b5f87e3efe1cde5f70a722432022
+            result: round_tripped
+          module_digest: fc294e36eee6d4b19f035d733db7f4c55541e1b3ebb54a6193fbd6ec9608eba4
+          proven_on: "2026-12-23"
+          scenarios:
+            - namespace-scope
+            - queue-scope
+            - topic-scope
+          source: e2e-prove run on 2026-12-23T18:20:23Z
