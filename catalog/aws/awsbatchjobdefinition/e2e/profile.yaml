@@ -16,14 +16,11 @@ spec:
   # Fargate-only fields are proven by CEL spec tests and the serializer
   # unit tests), secrets/EFS volumes (need Secrets Manager / EFS
   # fixtures; serialization locked by the container-properties unit
-  # tests), and the Batch-on-EKS pod arm -- registration itself is free,
-  # but honest live proof of an EKS job needs the cluster to schedule it
-  # on, and a live EKS cluster is the catalog's most expensive fixture
-  # (the same recorded deferral as the compute environment's
-  # eks_configuration arm; unblock: a shared EKS fixture chain). The EKS
-  # arm is offline-proven: spec/CEL suites, both engines' renderings
-  # plan/preview arm-for-arm identical on the 03-eks-pod-job preset
-  # shape.
+  # tests), and RUNNING a job on EKS -- a live EKS cluster is the
+  # catalog's most expensive fixture (the same recorded deferral as the
+  # compute environment's eks_configuration arm; unblock: a shared EKS
+  # fixture chain). The EKS scenario registers and edits the definition,
+  # which is free and needs no cluster.
   # Prior live dual-engine run 2026-07-08: Terraform 36s; both lanes
   # green (the combined scheduling-policy + job-definition four-lane run
   # took 2m01s).

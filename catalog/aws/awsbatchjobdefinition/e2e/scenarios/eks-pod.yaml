@@ -1,0 +1,40 @@
+# A job definition for Batch on EKS, registered only: registering needs no
+# cluster, so nothing is provisioned. It guards the outputs. The provider sees
+# a job on EKS as changed in a place that hides the new revision from the plan,
+# so an edit is where the ARN and revision outputs can fall one behind.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsBatchJobDefinition
+metadata:
+  name: planton-oss-e2e-awsbatjd-eks
+  id: planton-oss-e2e-awsbatjd-eks
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsbatchjobdefinition
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: eks-pod.to.yaml # the in-place update
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  eks:
+    containers:
+      - name: main
+        image: public.ecr.aws/amazonlinux/amazonlinux:2023
+        command:
+          - "true"
+        env:
+          STAGE: e2e
+        resources:
+          requests:
+            cpu: "1"
+            memory: 1024Mi
+          limits:
+            cpu: "1"
+            memory: 1024Mi
+  retryStrategy:
+    attempts: 2
+  timeout:
+    attemptDurationSeconds: 600

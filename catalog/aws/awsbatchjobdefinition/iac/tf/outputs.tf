@@ -1,6 +1,6 @@
 output "job_definition_arn" {
   description = "The full ARN of the registered revision (name:revision) -- changes on every revision, rolling referencing consumers."
-  value       = aws_batch_job_definition.this.arn
+  value       = local.registered_arn
 }
 
 output "arn_without_revision" {
@@ -15,5 +15,6 @@ output "job_definition_name" {
 
 output "revision" {
   description = "The revision number this deployment registered."
-  value       = aws_batch_job_definition.this.revision
+  # Read from the ARN, so it waits for the same lookup (registered_revision.tf).
+  value = local.registered_arn == null ? null : tonumber(regex("[0-9]+$", local.registered_arn))
 }

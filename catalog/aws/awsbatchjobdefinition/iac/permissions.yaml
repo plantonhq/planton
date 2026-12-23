@@ -31,7 +31,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Read-side of aws_batch_job_definition during plan/refresh. Batch Describe APIs support no resource-level scoping (empty Resources list in the service reference), so the wildcard is the narrowest possible scope.
+        notes: Read-side of aws_batch_job_definition during plan/refresh, and of the lookup the OpenTofu module makes so its outputs name the revision just registered. Batch Describe APIs support no resource-level scoping (empty Resources list in the service reference), so the wildcard is the narrowest possible scope.
       - sid: PassRolesToBatchJobs
         actions:
           - iam:PassRole
