@@ -1,10 +1,13 @@
 # The version has one owner. A version in the spec is the spec's: it is sent as
 # written, and changing it upgrades the deployment in place. Without one, Azure
-# picks and upgrades the version, and the azurerm provider would plan to clear
-# whatever version it reads back (its schema makes the field optional but not
-# computed). So the module first reads the version that is running and plans
-# with it, which leaves nothing to change. Delete the read once azurerm marks
-# the version computed (hashicorp/terraform-provider-azurerm#33537).
+# owns the version, but azurerm can't say so: its schema makes the field
+# optional and not computed, so a create records it as empty whatever Azure
+# picked, and a later plan proposes to clear the version it reads back. So the
+# module always names Azure's version itself: the one that is running, or, before
+# the first deploy, the model's current default, which is what Azure would pick.
+# The plan then says which version will deploy, and nothing is left to change or
+# to report as drift after it. Delete the reads once azurerm marks the version
+# computed (hashicorp/terraform-provider-azurerm#33537).
 data "azapi_resource" "running" {
   count = var.spec.model.version == "" ? 1 : 0
 
@@ -17,6 +20,26 @@ data "azapi_resource" "running" {
   # account is gone.
   ignore_not_found       = true
   response_export_values = ["properties.model.version"]
+}
+
+# The models are listed only before a first deploy. The account is read first
+# because listing the models of an account that is gone fails, which would stop
+# a destroy that has nothing left to delete.
+data "azapi_resource" "account" {
+  count = var.spec.model.version == "" && local.running_version == null ? 1 : 0
+
+  type                   = "Microsoft.CognitiveServices/accounts@2026-03-01"
+  resource_id            = var.spec.cognitive_account_id
+  ignore_not_found       = true
+  response_export_values = []
+}
+
+data "azapi_resource_list" "models" {
+  count = try(data.azapi_resource.account[0].exists, false) ? 1 : 0
+
+  type                   = "Microsoft.CognitiveServices/accounts/models@2026-03-01"
+  parent_id              = var.spec.cognitive_account_id
+  response_export_values = ["value"]
 }
 
 # Create the model deployment on its Azure AI services account --
@@ -43,7 +66,7 @@ resource "azurerm_cognitive_deployment" "main" {
   model {
     format  = var.spec.model.format
     name    = var.spec.model.name
-    version = var.spec.model.version != "" ? var.spec.model.version : local.running_version
+    version = var.spec.model.version != "" ? var.spec.model.version : local.azure_version
   }
 
   sku {

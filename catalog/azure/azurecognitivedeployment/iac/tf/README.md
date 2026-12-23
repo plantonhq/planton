@@ -8,7 +8,7 @@ Provisions a model deployment (`azurerm_cognitive_deployment`) on an Azure AI se
 
 - `azurerm_cognitive_deployment` -- one deployment; an ARM child of the referenced account
 
-When the spec sets no version, the module also reads the running deployment (`data.azapi_resource.running`) and plans with the version it finds, so a version Azure picked or upgraded never shows as a change.
+When the spec sets no version, the module reads which one Azure runs (`data.azapi_resource.running`) and plans with it, so a version Azure picked or upgraded never shows as a change. Before the first deploy it reads the model's default from the account's model list instead (`data.azapi_resource_list.models`), so the plan names the version that will deploy.
 
 ## Variables
 
