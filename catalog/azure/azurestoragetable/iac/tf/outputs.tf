@@ -1,10 +1,10 @@
-# The resource_manager_id attribute (rather than the resource id) keeps
-# this output byte-identical across engines regardless of which
-# addressing path the provider used -- role assignments (Storage Table
-# Data Reader/Contributor) scope to it for table-level access.
+# The resource's id is the Azure Resource Manager ID, the one role
+# assignments (Storage Table Data Reader/Contributor) scope to. The
+# resource_manager_id attribute is declared by this provider line but never
+# set, so it is not used here.
 output "table_id" {
   description = "The Azure Resource Manager ID of the table"
-  value       = azurerm_storage_table.main.resource_manager_id
+  value       = azurerm_storage_table.main.id
 }
 
 output "table_name" {
