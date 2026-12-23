@@ -8480,6 +8480,7 @@ services:
       - "DeleteResourcePolicy"
       - "DeleteSecret"
       - "DescribeSecret"
+      - "GetRandomPassword"
       - "GetResourcePolicy"
       - "GetSecretValue"
       - "PutResourcePolicy"

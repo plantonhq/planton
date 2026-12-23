@@ -22,6 +22,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_redshiftserverless_workgroup / redshiftserverless.Workgroup. GetWorkgroup serves every plan/refresh and the provider's wait-for-available; UpdateWorkgroup reconciles capacity, the price-performance dial, network settings, config parameters, and the release track in place (AWS serializes capacity changes, so the provider issues one per update call). All four actions scope to the workgroup ARN per the redshift-serverless service reference -- the ARN carries an AWS-generated workgroup ID, hence the wildcard.
+      - sid: CreateWorkgroupInNamespace
+        actions:
+          - redshift-serverless:CreateWorkgroup
+        resources:
+          - arn:aws:redshift-serverless:*:*:namespace/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AWS checks the create against the namespace the workgroup joins as well as the workgroup. Its published reference names only the workgroup; a live create was refused on the namespace."
       - sid: TagWorkgroup
         actions:
           - redshift-serverless:TagResource

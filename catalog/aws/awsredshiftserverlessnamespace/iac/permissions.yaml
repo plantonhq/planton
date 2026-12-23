@@ -33,6 +33,48 @@ spec:
         reach: target
         privilege: ordinary
         notes: Tag-on-create with the platform's standard tags plus tag reconciliation and the read-back every refresh performs. All three actions scope to the namespace ARN per the service reference.
+      - sid: ManageAdminSecret
+        actions:
+          - secretsmanager:CreateSecret
+          - secretsmanager:DescribeSecret
+          - secretsmanager:UpdateSecret
+          - secretsmanager:DeleteSecret
+          - secretsmanager:RotateSecret
+          - secretsmanager:TagResource
+        resources:
+          - 'arn:aws:secretsmanager:*:*:secret:redshift!*'
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: manage_admin_password
+        notes: "With manage_admin_password on, Redshift keeps the admin password in a secret it creates, rotates and deletes with the permissions of the identity that deploys. This is AWS's published list, limited to the secrets AWS names redshift!."
+      - sid: GenerateAdminPassword
+        actions:
+          - secretsmanager:GetRandomPassword
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: manage_admin_password
+        notes: "Redshift asks Secrets Manager for the password it stores. AWS lets this action be scoped to no resource."
+      - sid: UseAdminSecretKey
+        actions:
+          - kms:DescribeKey
+          - kms:Decrypt
+          - kms:GenerateDataKey
+          - kms:CreateGrant
+          - kms:RetireGrant
+        resources:
+          - arn:aws:kms:*:*:key/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: admin_password_secret_kms_key_id
+        notes: "Needed only when a customer-managed key encrypts the admin password's secret. AWS publishes this list for that case."
       - sid: PassEngineRoles
         actions:
           - iam:PassRole

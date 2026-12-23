@@ -142,6 +142,48 @@ spec:
         reach: target
         privilege: uses_identity
         notes: Associating spec.iam_roles / default_iam_role_arn with the cluster and giving scheduled actions their scheduler role (iam_role_arn) passes those roles to the Redshift service. Narrow the role ARN in a hardened deployment.
+      - sid: ManageAdminSecret
+        actions:
+          - secretsmanager:CreateSecret
+          - secretsmanager:DescribeSecret
+          - secretsmanager:UpdateSecret
+          - secretsmanager:DeleteSecret
+          - secretsmanager:RotateSecret
+          - secretsmanager:TagResource
+        resources:
+          - 'arn:aws:secretsmanager:*:*:secret:redshift!*'
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: manage_master_password
+        notes: "With manage_master_password on, Redshift keeps the admin password in a secret it creates, rotates and deletes with the permissions of the identity that deploys. This is AWS's published list, limited to the secrets AWS names redshift!."
+      - sid: GenerateAdminPassword
+        actions:
+          - secretsmanager:GetRandomPassword
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: manage_master_password
+        notes: "Redshift asks Secrets Manager for the password it stores. AWS lets this action be scoped to no resource."
+      - sid: UseAdminSecretKey
+        actions:
+          - kms:DescribeKey
+          - kms:Decrypt
+          - kms:GenerateDataKey
+          - kms:CreateGrant
+          - kms:RetireGrant
+        resources:
+          - arn:aws:kms:*:*:key/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: master_password_secret_kms_key_id
+        notes: "Needed only when a customer-managed key encrypts the admin password's secret. AWS publishes this list for that case."
       - sid: UseCustomerManagedKeys
         actions:
           - kms:DescribeKey
