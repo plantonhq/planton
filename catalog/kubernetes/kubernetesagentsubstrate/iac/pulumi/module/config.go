@@ -263,15 +263,40 @@ func configHash(names []string, configMaps map[string]map[string]string) string 
 	return hex.EncodeToString(sum[:])
 }
 
-// configReaders names, per workload, the spec-derived ConfigMaps it reads
-// only at start (envFrom or a mounted file the binary never re-reads).
-// A composition test holds each entry to the workload's own references.
-var configReaders = map[string][]string{
-	vars.APIServerName:          {configMapAuthentication, configMapAPIConfig, configMapOtel},
-	vars.ControllerName:         {configMapOtel},
-	vars.NodeAgentName:          {configMapOtel},
-	vars.RouterName:             {configMapOtel},
-	vars.EgressName:             {configMapOtel},
-	vars.CredentialProviderName: {configMapPolicy},
-	vars.PostgresName:           {configMapPostgres, vars.PostgresSetupConfigMap},
+// configRead names the spec-derived ConfigMaps a workload's pods read, sorted:
+// in a container's environment or as a mounted file. It is read from the
+// workload itself, because which component reads what is upstream's to change
+// from one release to the next. Terraform twin: documents.tf config_readers.
+func configRead(workload document, configMaps map[string]map[string]string) []string {
+	spec := podSpec(workload)
+	seen := map[string]bool{}
+	read := func(object document, path ...string) {
+		if name := str(object, path...); configMaps[name] != nil {
+			seen[name] = true
+		}
+	}
+	each := func(list interface{}, visit func(document)) {
+		items, _ := list.([]interface{})
+		for _, item := range items {
+			if m, ok := item.(map[string]interface{}); ok {
+				visit(m)
+			}
+		}
+	}
+	for _, field := range []string{"initContainers", "containers"} {
+		each(spec[field], func(container document) {
+			each(container["envFrom"], func(source document) { read(source, "configMapRef", "name") })
+			each(container["env"], func(entry document) { read(entry, "valueFrom", "configMapKeyRef", "name") })
+		})
+	}
+	each(spec["volumes"], func(volume document) {
+		read(volume, "configMap", "name")
+		each(lookup(volume, "projected", "sources"), func(source document) { read(source, "configMap", "name") })
+	})
+	names := make([]string, 0, len(seen))
+	for name := range seen {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
 }

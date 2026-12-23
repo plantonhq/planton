@@ -37,8 +37,9 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// The composition is pinned here against upstream's own files of the default
-// release (testdata/<Release>, held equal to upstream's tag by a gated test),
+// The composition is pinned here against upstream's own files of each release
+// in provenReleases (testdata/<release>, held equal to upstream's tag by a
+// gated test),
 // with images pinned by a stand-in registry (fakeDigest): an empty settings
 // section installs upstream as its installer writes it; every typed setting
 // lands where upstream's installer puts it; upstream's own components
@@ -56,11 +57,21 @@ func literal(v string) *foreignkeyv1.StringValueOrRef {
 
 func i32(v int32) *int32 { return &v }
 
-// fixtures are upstream's own files of vars.Release, verbatim, at their
-// paths in upstream's tree.
+// provenReleases are the releases whose files testdata holds: the one an empty
+// spec.version installs, and the next minor, which it moves to in place.
+var provenReleases = []string{vars.Release, "v1.1.0"}
+
+// fixtures are upstream's own files of vars.Release.
 func fixtures(t *testing.T) releaseFileSet {
 	t.Helper()
-	root := filepath.Join("testdata", vars.Release)
+	return fixturesOf(t, vars.Release)
+}
+
+// fixturesOf are upstream's own files of a proven release, verbatim, at their
+// paths in upstream's tree.
+func fixturesOf(t *testing.T, release string) releaseFileSet {
+	t.Helper()
+	root := filepath.Join("testdata", release)
 	set := releaseFileSet{files: map[string]string{}}
 	for _, path := range releaseFiles {
 		raw, err := os.ReadFile(filepath.Join(root, path))
@@ -135,11 +146,17 @@ func gkeSpec() *v1.KubernetesAgentSubstrateSpec {
 	return spec
 }
 
+// composeSpec composes the release spec.version names from that release's own
+// files; a release testdata does not hold composes from vars.Release's.
 func composeSpec(t *testing.T, spec *v1.KubernetesAgentSubstrateSpec) (*settings, *composition) {
 	t.Helper()
 	s := resolveSettings(spec)
 	s.identityLabels = identityLabels(&shared.CatalogObjectMetadata{Name: "agent-substrate"})
-	files := fixtures(t)
+	release := vars.Release
+	if slices.Contains(provenReleases, s.version) {
+		release = s.version
+	}
+	files := fixturesOf(t, release)
 	c, err := compose(s, files, pinnedFixtures(t, files, s.version))
 	if err != nil {
 		t.Fatalf("compose: %v", err)
@@ -346,14 +363,20 @@ func TestGkeKeepsItsPiecesAndWiresCloudSQLAndGcs(t *testing.T) {
 	if find(c, "StatefulSet", vars.PostgresName) != nil {
 		t.Error("Cloud SQL installs no bundled database")
 	}
+	if c.volumeStamp != nil {
+		t.Error("no volume is stamped without the bundled database")
+	}
 }
 
 func TestBundledDatabase(t *testing.T) {
 	s, c := composeSpec(t, minimalSpec())
 	postgres := find(c, "StatefulSet", vars.PostgresName)
 	claim := namedItemInMeta(postgres["spec"].(map[string]interface{})["volumeClaimTemplates"].([]interface{}), "data")
-	if str(claim, "metadata", "labels", vars.MinorLabel) != "1.0" {
-		t.Error("the volume claim template carries the minor that writes the data, so the claim carries it past a destroy")
+	if str(claim, "metadata", "labels", vars.MinorLabel) != "" {
+		t.Error("a claim template cannot change once applied, so one that names the release blocks the next minor")
+	}
+	if str(c.volumeStamp, "metadata", "name") != vars.PostgresVolumeClaim || str(c.volumeStamp, "metadata", "labels", vars.MinorLabel) != "1.0" {
+		t.Errorf("the database's volume records the minor that writes it, got %v", c.volumeStamp)
 	}
 	if got := lookup(claim, "spec", "resources", "requests", "storage"); got != "500Gi" {
 		t.Errorf("the volume defaults to upstream's 500Gi, got %v", got)
@@ -552,9 +575,17 @@ func TestEveryPodTemplateNamesEachVolumeContainerAndMountOnce(t *testing.T) {
 	agentgateway := fullSurfaceSpec()
 	agentgateway.Router.Dataplane = v1.KubernetesAgentSubstrateRouter_agentgateway
 	agentgateway.Egress.AdditionalExtProcService = nil
+	specs := map[string]*v1.KubernetesAgentSubstrateSpec{}
 	for name, spec := range map[string]*v1.KubernetesAgentSubstrateSpec{
 		"minimal": minimalSpec(), "gke": gkeSpec(), "full surface": fullSurfaceSpec(), "agentgateway": agentgateway,
 	} {
+		for _, release := range provenReleases {
+			at := proto.Clone(spec).(*v1.KubernetesAgentSubstrateSpec)
+			at.Version = strPtr(release)
+			specs[name+" at "+release] = at
+		}
+	}
+	for name, spec := range specs {
 		_, c := composeSpec(t, spec)
 		for _, d := range c.all() {
 			if d["kind"] != "Deployment" && d["kind"] != "DaemonSet" && d["kind"] != "StatefulSet" {
@@ -647,40 +678,53 @@ func TestImagesMoveToTheMirrorKeepingPathAndDigest(t *testing.T) {
 	}
 }
 
+// Each workload rolls when a ConfigMap it reads changes, and only then. What a
+// component reads is upstream's to change: v1.1's credential provider pushes
+// its telemetry, so it reads ate-otel-config too.
 func TestRolloutHashesCoverWhatEachWorkloadReads(t *testing.T) {
-	derived := map[string]bool{configMapAuthentication: true, configMapOtel: true, configMapPolicy: true, configMapPostgres: true, vars.PostgresSetupConfigMap: true}
-	spec := minimalSpec()
-	spec.Egress.CredentialProvider = &v1.KubernetesAgentSubstrateCredentialProvider{Kind: &v1.KubernetesAgentSubstrateCredentialProvider_KubernetesSecrets{
-		KubernetesSecrets: &v1.KubernetesAgentSubstrateKubernetesSecretsProvider{},
-	}}
-	_, c := composeSpec(t, spec)
-	for _, d := range c.all() {
-		if !isWorkload(d) {
-			continue
-		}
-		raw, _ := json.Marshal(podSpec(d))
-		var read []string
-		for name := range derived {
-			if strings.Contains(string(raw), `"name":"`+name+`"`) {
-				read = append(read, name)
+	for _, release := range provenReleases {
+		t.Run(release, func(t *testing.T) {
+			want := map[string][]string{
+				vars.APIServerName:          {configMapAuthentication, configMapAPIConfig, configMapOtel},
+				vars.ControllerName:         {configMapOtel},
+				vars.NodeAgentName:          {configMapOtel},
+				vars.RouterName:             {configMapOtel},
+				vars.EgressName:             {configMapOtel},
+				vars.CredentialProviderName: {configMapPolicy},
+				vars.PostgresName:           {configMapPostgres, vars.PostgresSetupConfigMap},
 			}
-		}
-		listed := map[string]bool{}
-		for _, name := range configReaders[str(d, "metadata", "name")] {
-			listed[name] = true
-			if !strings.Contains(string(raw), `"name":"`+name+`"`) {
-				t.Errorf("%s is hashed over %s, which it does not read", str(d, "metadata", "name"), name)
+			if release != vars.Release {
+				want[vars.CredentialProviderName] = []string{configMapOtel, configMapPolicy}
 			}
-		}
-		for _, name := range read {
-			if !listed[name] {
-				t.Errorf("%s reads %s at start but no change to it would roll the workload", str(d, "metadata", "name"), name)
+			spec := minimalSpec()
+			spec.Version = strPtr(release)
+			spec.Egress.CredentialProvider = &v1.KubernetesAgentSubstrateCredentialProvider{Kind: &v1.KubernetesAgentSubstrateCredentialProvider_KubernetesSecrets{
+				KubernetesSecrets: &v1.KubernetesAgentSubstrateKubernetesSecretsProvider{},
+			}}
+			_, c := composeSpec(t, spec)
+			configMaps := map[string]map[string]string{}
+			for _, d := range c.all() {
+				// The API server's environment has upstream's own hash.
+				if name := str(d, "metadata", "name"); str(d, "kind") == "ConfigMap" && name != configMapAPIEnv {
+					configMaps[name] = stringMap(d["data"])
+				}
 			}
-		}
-		if len(listed) > 0 && str(d, "spec", "template", "metadata", "annotations", vars.ConfigHashAnnotation) == "" {
-			t.Errorf("%s lacks its configuration hash", str(d, "metadata", "name"))
-		}
+			for _, d := range c.all() {
+				if !isWorkload(d) {
+					continue
+				}
+				name := str(d, "metadata", "name")
+				got := str(d, "spec", "template", "metadata", "annotations", vars.ConfigHashAnnotation)
+				if want[name] == nil && got != "" {
+					t.Errorf("%s reads no configuration the spec derives, so it carries no hash", name)
+				}
+				if want[name] != nil && got != configHash(want[name], configMaps) {
+					t.Errorf("%s must roll exactly when one of %v changes", name, want[name])
+				}
+			}
+		})
 	}
+	_, c := composeSpec(t, minimalSpec())
 	api := find(c, "Deployment", vars.APIServerName)
 	if str(api, "spec", "template", "metadata", "annotations", vars.EnvHashAnnotation) == "" || str(api, "metadata", "annotations", vars.VersionAnnotation) != vars.Release {
 		t.Error("the API server carries upstream's env hash and the installed-version stamp")
@@ -776,30 +820,88 @@ func TestPoolsHaveUpstreamsWireShape(t *testing.T) {
 
 func TestFixturesAreTheUpstreamRelease(t *testing.T) {
 	if os.Getenv("AGENT_SUBSTRATE_UPSTREAM_PIN") != "1" {
-		t.Skip("set AGENT_SUBSTRATE_UPSTREAM_PIN=1 to compare the fixtures with upstream's tree at " + vars.Release)
+		t.Skip("set AGENT_SUBSTRATE_UPSTREAM_PIN=1 to compare the fixtures with upstream's tree")
 	}
-	upstream, err := fetchRelease(vars.Release)
-	if err != nil {
-		t.Fatal(err)
+	for _, release := range provenReleases {
+		t.Run(release, func(t *testing.T) {
+			upstream, err := fetchRelease(release)
+			if err != nil {
+				t.Fatal(err)
+			}
+			local := fixturesOf(t, release)
+			for _, path := range releaseFiles {
+				if upstream.files[path] != local.files[path] {
+					t.Errorf("testdata %s differs from upstream's file at %s", path, release)
+				}
+			}
+			for _, path := range crdFiles(release) {
+				raw, err := os.ReadFile(filepath.Join("testdata", release, path))
+				if err != nil {
+					t.Fatal(err)
+				}
+				served, err := fetchText(UpstreamFileURL(release, path), absent{meaning: "upstream moved the definitions", next: "update definitions"})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if served != string(raw) {
+					t.Errorf("testdata %s differs from upstream's file at %s", path, release)
+				}
+			}
+		})
 	}
-	local := fixtures(t)
-	for _, path := range releaseFiles {
-		if upstream.files[path] != local.files[path] {
-			t.Errorf("testdata %s differs from upstream's file at %s", path, vars.Release)
-		}
-	}
-	for _, path := range crdFiles {
-		raw, err := os.ReadFile(filepath.Join("testdata", vars.Release, path))
+}
+
+// Each release installs exactly the definitions it carries: the files in its
+// own generated/ folder, no more (a missing file refuses the deploy) and no
+// fewer (upstream's components would wait for the resource).
+func TestEachReleaseInstallsTheDefinitionsItCarries(t *testing.T) {
+	for _, release := range provenReleases {
+		carried, err := filepath.Glob(filepath.Join("testdata", release, "manifests", "ate-install", "generated", "ate.dev_*.yaml"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		served, err := fetchText(UpstreamFileURL(vars.Release, path), absent{meaning: "upstream moved the definitions", next: "update crdFiles"})
-		if err != nil {
-			t.Fatal(err)
+		var want []string
+		for _, path := range carried {
+			relative, err := filepath.Rel(filepath.Join("testdata", release), path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want = append(want, filepath.ToSlash(relative))
 		}
-		if served != string(raw) {
-			t.Errorf("testdata %s differs from upstream's file at %s", path, vars.Release)
+		if got := crdFiles(release); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s installs %v; upstream publishes %v", release, got, want)
 		}
+	}
+	for release, carries := range map[string]bool{"v1.0.0": true, "v1.0.9": true, "v1.1.0-rc.2": false, "v1.1.0": false, "v1.2.0": false, "v2.0.0": false} {
+		if got := strings.Contains(strings.Join(CRDBundleURLTemplates(release), " "), "csidriverconfigs"); got != carries {
+			t.Errorf("%s reads the CSIDriverConfig definition: %t, want %t", release, got, carries)
+		}
+	}
+}
+
+// A release that adds a definition is refused by name, before anything
+// applies; every proven release passes, v1.1 while its rules still name the
+// definition it dropped.
+func TestAnUnknownDefinitionIsRefused(t *testing.T) {
+	for _, release := range provenReleases {
+		if err := refuseUnknownDefinitions(release, fixturesOf(t, release)); err != nil {
+			t.Errorf("%s installs: %v", release, err)
+		}
+	}
+	files := fixturesOf(t, "v1.1.0")
+	files.files[fileControllerRole] += "\n---\nkind: ClusterRole\nrules:\n- apiGroups: [ate.dev]\n  resources: [actorclasses, actorclasses/status, workerpools]\n"
+	err := refuseUnknownDefinitions("v1.2.0", files)
+	if err == nil || !strings.Contains(err.Error(), "Agent Substrate v1.2.0's access rules name actorclasses.ate.dev, a definition") {
+		t.Errorf("a definition this module does not know is refused by name: %v", err)
+	}
+	// Both engines refuse in the same words.
+	raw, readErr := os.ReadFile(filepath.Join("..", "..", "tf", "preflight.tf"))
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	var refusal *failure.Failure
+	if !errors.As(err, &refusal) || !strings.Contains(string(raw), refusal.Meaning) || !strings.Contains(string(raw), "a definition this module does not install") {
+		t.Error("the Terraform module refuses an unknown definition in the Pulumi module's words")
 	}
 }
 
@@ -808,15 +910,21 @@ func TestFixturesAreTheUpstreamRelease(t *testing.T) {
 // container runtime on either architecture needs.
 func TestDigestsResolveFromUpstream(t *testing.T) {
 	if os.Getenv("AGENT_SUBSTRATE_UPSTREAM_PIN") != "1" {
-		t.Skip("set AGENT_SUBSTRATE_UPSTREAM_PIN=1 to resolve " + vars.Release + "'s images at " + UpstreamRegistry)
+		t.Skip("set AGENT_SUBSTRATE_UPSTREAM_PIN=1 to resolve each proven release's images at " + UpstreamRegistry)
 	}
-	images, err := releaseImages(fixtures(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	pinned, err := resolveImages(vars.Release, images, registryDigest)
-	if err != nil {
-		t.Fatal(err)
+	pinned := map[string]string{}
+	for _, release := range provenReleases {
+		images, err := releaseImages(fixturesOf(t, release))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resolved, err := resolveImages(release, images, registryDigest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for image, reference := range resolved {
+			pinned[image+" "+release] = reference
+		}
 	}
 	for image, reference := range pinned {
 		ref, err := name.ParseReference(reference)
@@ -976,8 +1084,7 @@ func TestVersionPicksTheRelease(t *testing.T) {
 	if str(find(c, "Deployment", vars.APIServerName), "metadata", "annotations", vars.VersionAnnotation) != "v1.0.3" {
 		t.Error("the API server records the release installed")
 	}
-	claim := namedItemInMeta(find(c, "StatefulSet", vars.PostgresName)["spec"].(map[string]interface{})["volumeClaimTemplates"].([]interface{}), "data")
-	if str(claim, "metadata", "labels", vars.MinorLabel) != "1.0" {
+	if str(c.volumeStamp, "metadata", "labels", vars.MinorLabel) != "1.0" {
 		t.Error("the database volume records the minor that writes it")
 	}
 	if outputValues(s, c.images)[OpVersion] != "v1.0.3" || resolveSettings(minimalSpec()).version != vars.Release {
@@ -1234,10 +1341,22 @@ func TestTerraformTwinPinsTheSameRelease(t *testing.T) {
 			t.Errorf("the Terraform module's local %s must equal the Pulumi module's %q", name, value)
 		}
 	}
-	for _, path := range append(append([]string{}, releaseFiles...), crdFiles...) {
+	for _, path := range releaseFiles {
 		if !strings.Contains(locals, `"`+path+`"`) {
 			t.Errorf("the Terraform module does not read %s, which the Pulumi module does", path)
 		}
+	}
+	for _, d := range definitions {
+		goneFrom := "null"
+		if d.goneFrom != nil {
+			goneFrom = fmt.Sprintf("[%d, %d]", d.goneFrom.major, d.goneFrom.minor)
+		}
+		if line := fmt.Sprintf(`{ resource = %q, gone_from = %s }`, d.resource, goneFrom); !strings.Contains(locals, line) {
+			t.Errorf("the Terraform module's definitions lack %s", line)
+		}
+	}
+	if got := strings.Count(locals, "gone_from = "); got != len(definitions) {
+		t.Errorf("the Terraform module knows %d definitions, the Pulumi module %d", got, len(definitions))
 	}
 	for _, image := range workerImages {
 		if !strings.Contains(locals, `"`+image+`"`) {
@@ -1265,5 +1384,23 @@ func TestTrustBundleAPIFollowsTheCluster(t *testing.T) {
 	}
 	if bundles != 3 {
 		t.Errorf("the three pod-certificate pools publish a bundle each; %d do", bundles)
+	}
+}
+
+// A minor move changes nothing in the claim templates, which Kubernetes
+// refuses to update, and moves the volume's stamp.
+func TestAMinorMoveLeavesTheDatabaseTemplateAlone(t *testing.T) {
+	templates := map[string]interface{}{}
+	for release, minor := range map[string]string{vars.Release: "1.0", "v1.1.0": "1.1"} {
+		spec := minimalSpec()
+		spec.Version = strPtr(release)
+		_, c := composeSpec(t, spec)
+		templates[release] = lookup(find(c, "StatefulSet", vars.PostgresName), "spec", "volumeClaimTemplates")
+		if got := str(c.volumeStamp, "metadata", "labels", vars.MinorLabel); got != minor {
+			t.Errorf("%s stamps the volume %q, want %q", release, got, minor)
+		}
+	}
+	if !reflect.DeepEqual(templates[vars.Release], templates["v1.1.0"]) {
+		t.Errorf("the claim templates differ between the releases:\n%v\n%v", templates[vars.Release], templates["v1.1.0"])
 	}
 }

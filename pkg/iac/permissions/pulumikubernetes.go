@@ -208,6 +208,15 @@ var PulumiKubernetesKinds = []PulumiKubernetesKind{
 			Source:             "awaiters.go:326-349, pvcBindMode",
 		},
 		warningEvents),
+	// The patch form relabels a claim another controller owns, and is awaited
+	// like the claim itself.
+	sdkKind("core/v1", "PersistentVolumeClaimPatch", "", "persistentvolumeclaims", false,
+		KubernetesRead{
+			KubernetesResource: KubernetesResource{APIGroup: "storage.k8s.io", Resource: "storageclasses", ClusterScoped: true},
+			Verbs:              []string{"get"},
+			Source:             "awaiters.go:326-349, pvcBindMode",
+		},
+		warningEvents),
 	// awaiters.go:400-423 polls the quota with get for up to a minute;
 	// get on the kind itself is already a Self read.
 	sdkKind("core/v1", "ResourceQuota", "", "resourcequotas", false, warningEvents),

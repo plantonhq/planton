@@ -33,10 +33,18 @@ func TestAgentSubstrateVerifierReadsTheScenarios(t *testing.T) {
 		create, bundled, agentgateway, keep, refused, policy, gcs bool
 		provider, installed, release                              string
 		grants                                                    []agentSubstrateGrant
-		crds                                                      []string
+		crds, dropped                                             []string
 	}
-	kind := lane{bundled: true, policy: true, provider: "disabled", release: agentSubstrateRelease, crds: agentSubstrateCrds}
+	kind := lane{bundled: true, policy: true, provider: "disabled", release: agentSubstrateRelease, crds: agentSubstrateCrds(agentSubstrateRelease)}
 	with := func(edit func(*lane)) lane { l := kind; edit(&l); return l }
+	// The next minor carries no CSIDriverConfig definition.
+	next := with(func(l *lane) {
+		l.release, l.crds = "v1.1.0", []string{"sandboxconfigs.ate.dev", "workerpools.ate.dev"}
+	})
+	moved := next
+	moved.dropped = []string{"csidriverconfigs.ate.dev"}
+	movedKept := moved
+	movedKept.keep = true
 	cases := map[string]lane{
 		"minimal.yaml":                     with(func(l *lane) { l.keep = true }),
 		"agentgateway.yaml":                with(func(l *lane) { l.agentgateway = true }),
@@ -55,6 +63,11 @@ func TestAgentSubstrateVerifierReadsTheScenarios(t *testing.T) {
 		"volume-upgrade-refused.yaml": with(func(l *lane) { l.keep, l.refused, l.installed = true, true, "v0.6" }),
 		"release-move.yaml":           with(func(l *lane) { l.release = "v1.0.0" }),
 		"release-move.to.yaml":        kind,
+		"next-minor.yaml":             next,
+		"minor-move.yaml":             kind,
+		"minor-move.to.yaml":          moved,
+		"minor-move-kept.yaml":        with(func(l *lane) { l.keep = true }),
+		"minor-move-kept.to.yaml":     movedKept,
 	}
 	files, err := filepath.Glob(filepath.Join(agentSubstrateScenarios, "*.yaml"))
 	if err != nil || len(files) != len(cases) {
@@ -66,7 +79,7 @@ func TestAgentSubstrateVerifierReadsTheScenarios(t *testing.T) {
 			got := lane{
 				create: v.CreateNamespace, bundled: v.BundledDatabase, agentgateway: v.Agentgateway,
 				keep: v.KeepOnUninstall, refused: v.DeployRefused, policy: v.EnforcesNetworkPolicy, gcs: v.GcsBucket != "",
-				provider: v.CredentialProvider, installed: v.ExpectedVersion, release: v.ChartVersion, grants: v.Grants, crds: v.CRDs,
+				provider: v.CredentialProvider, installed: v.ExpectedVersion, release: v.ChartVersion, grants: v.Grants, crds: v.CRDs, dropped: v.DroppedCRDs,
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("read %+v, want %+v", got, want)

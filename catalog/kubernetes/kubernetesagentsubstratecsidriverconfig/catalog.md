@@ -20,7 +20,7 @@ The config registers a driver; it does not install one.
 
 ### Kubernetes Cluster
 
-- **Agent Substrate installed** — it installs the CSIDriverConfig definition and runs the API server and node agents that call the driver.
+- **Agent Substrate v1.0 installed** — v1.1 dropped CSIDriverConfig and keeps CSI drivers in its own database instead. v1.0 installs the CSIDriverConfig definition and runs the API server and node agents that call the driver.
 - **The CSI driver running** — its Controller service reachable from the API server over TCP (usually a small bridge in front of its unix socket), and its node plugin bind-mounting `/var/lib/ate` with bidirectional propagation.
 - **A StorageClass** whose provisioner is the driver's name, for actor templates to name.
 

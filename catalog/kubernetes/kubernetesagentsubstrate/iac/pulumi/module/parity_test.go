@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"google.golang.org/protobuf/proto"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -68,6 +69,11 @@ func TestEnginesApplyTheSameDocuments(t *testing.T) {
 		"agentgateway, external provider and database":           agentgateway,
 		"envoy with size10, cordon, mirror, provider and filter": envoyEverything,
 		"every setting": fullSurfaceSpec(),
+	}
+	for name, spec := range maps.Clone(cases) {
+		next := proto.Clone(spec).(*v1.KubernetesAgentSubstrateSpec)
+		next.Version = proto.String(provenReleases[1])
+		cases[name+" at "+provenReleases[1]] = next
 	}
 	names := make([]string, 0, len(cases))
 	for name := range cases {

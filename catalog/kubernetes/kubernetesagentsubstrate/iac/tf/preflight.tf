@@ -137,6 +137,21 @@ locals {
   }
 }
 
+locals {
+  # The definitions the release's access rules name that this module does not
+  # know (release.go refuseUnknownDefinitions).
+  unknown_definitions = sort(distinct(flatten([
+    for role, documents in local.documents_by_file : [
+      for d in documents : [
+        for rule in try(d.rules, []) : [
+          for resource in try(rule.resources, []) : "${split("/", resource)[0]}.${local.definition_group}"
+          if !contains(concat(["*"], [for known in local.definitions : known.resource]), split("/", resource)[0])
+        ] if contains(try(rule.apiGroups, []), local.definition_group)
+      ] if contains(["Role", "ClusterRole"], d.kind)
+    ]
+  ])))
+}
+
 resource "terraform_data" "preflight" {
   lifecycle {
     precondition {
@@ -150,6 +165,10 @@ resource "terraform_data" "preflight" {
     precondition {
       condition     = length(local.files_missing) == 0
       error_message = length(local.files_missing) == 0 ? "" : "observed: Agent Substrate ${local.version} has no ${join(", ", local.files_missing)} at ${local.version_url}\nmeaning: ${local.version} is not a release upstream published, or upstream moved a file this module's composition reads\nnext step: set spec.version to a published release (https://github.com/agent-substrate/substrate/releases), or leave it empty for ${local.release}; a published release that moved this file needs a catalog update"
+    }
+    precondition {
+      condition     = length(local.unknown_definitions) == 0
+      error_message = length(local.unknown_definitions) == 0 ? "" : "observed: Agent Substrate ${local.version}'s access rules name ${join(", ", local.unknown_definitions)}, a definition this module does not install\nmeaning: upstream added a definition its components read, so the release would run without it\nnext step: set spec.version to a release this module installs (${local.release} installs), or update the module to install the definition (needs a catalog fix)"
     }
     precondition {
       condition     = length(local.unknown_placeholders) == 0

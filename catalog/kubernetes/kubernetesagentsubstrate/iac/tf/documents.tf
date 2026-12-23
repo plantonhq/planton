@@ -147,7 +147,6 @@ locals {
   postgres_doc = merge(local.postgres_upstream, {
     spec = merge(local.postgres_upstream.spec, {
       volumeClaimTemplates = [for claim in local.postgres_upstream.spec.volumeClaimTemplates : merge(claim, { for k, v in {
-        metadata = merge(try(claim.metadata, {}), { labels = merge(try(claim.metadata.labels, {}), { (local.minor_label) = join(".", slice(split(".", trimprefix(local.version, "v")), 0, 2)) }) })
         spec = merge(try(claim.spec, {}),
           { for k2, v2 in { storageClassName = local.db.storage_class } : k2 => v2 if local.db.storage_class != "" },
           { resources = merge(try(claim.spec.resources, {}), { requests = merge(try(claim.spec.resources.requests, {}), { storage = local.db.volume_size }) }) },
@@ -395,19 +394,23 @@ locals {
   # those plaintext ports. components/agentgateway-egress: [0] drop the minter
   # and the Envoy pod identity, [1] the egress configuration, [2] mount the
   # egress interception CA.
-  agw             = local.documents_by_file.agentgateway[0].patches
-  agw_egress      = local.documents_by_file.agentgateway_egress[0].patches
-  agw_router_ops  = yamldecode(local.agw[1].patch)
-  agw_router_smp  = yamldecode(local.agw[2].patch).spec.template
-  agw_egress_ops  = yamldecode(local.agw[3].patch)
-  agw_service_ops = yamldecode(local.agw[4].patch)
-  agw_policy_ops  = yamldecode(local.agw[5].patch)
-  agw_egress_smp  = yamldecode(local.agw_egress[0].patch).spec.template.spec
-  agw_egress_cfg  = yamldecode(local.agw_egress[1].patch).data
-  agw_egress_ops2 = yamldecode(local.agw_egress[2].patch)
+  agw            = local.documents_by_file.agentgateway[0].patches
+  agw_egress     = local.documents_by_file.agentgateway_egress[0].patches
+  agw_router_ops = yamldecode(local.agw[1].patch)
+  agw_router_smp = yamldecode(local.agw[2].patch).spec.template
+  # The labels each gateway's patch puts on its Deployment, from v1.1.
+  agw_router_labels = try(yamldecode(local.agw[2].patch).metadata.labels, {})
+  agw_egress_labels = try(yamldecode(local.agw_egress[0].patch).metadata.labels, {})
+  agw_egress_ops    = yamldecode(local.agw[3].patch)
+  agw_service_ops   = yamldecode(local.agw[4].patch)
+  agw_policy_ops    = yamldecode(local.agw[5].patch)
+  agw_egress_smp    = yamldecode(local.agw_egress[0].patch).spec.template.spec
+  agw_egress_cfg    = yamldecode(local.agw_egress[1].patch).data
+  agw_egress_ops2   = yamldecode(local.agw_egress[2].patch)
 
   router_agw_containers = concat([local.agw_router_ops[0].value], slice(local.router_upstream.spec.template.spec.containers, 2, length(local.router_upstream.spec.template.spec.containers)))
   router_agw_doc = merge(local.router_upstream, {
+    metadata = merge(local.router_upstream.metadata, { for k, v in { labels = merge(try(local.router_upstream.metadata.labels, {}), local.agw_router_labels) } : k => v if length(local.agw_router_labels) > 0 })
     spec = merge(local.router_upstream.spec, {
       replicas = local.router.replicas
       template = merge(local.router_upstream.spec.template, {
@@ -452,6 +455,7 @@ locals {
     [local.agw_egress_ops[3].value, local.agw_egress_ops2[1].value],
   )
   egress_agw_doc = merge(local.egress_upstream, {
+    metadata = merge(local.egress_upstream.metadata, { for k, v in { labels = merge(try(local.egress_upstream.metadata.labels, {}), local.agw_egress_labels) } : k => v if length(local.agw_egress_labels) > 0 })
     spec = merge(local.egress_upstream.spec, {
       replicas = local.egress.replicas
       template = merge(local.egress_upstream.spec.template, {
@@ -547,6 +551,22 @@ locals {
     ) : id => d if local.db_kind == "bundled" },
   )
 
+  # The bundled database's volume with the minor that writes it, and nothing
+  # else. The volume belongs to the StatefulSet controller, and a claim
+  # template cannot change once applied, so the stamp goes on the volume
+  # itself, where a move to the next minor updates it.
+  volume_stamp_docs = { for id, d in {
+    "v1//PersistentVolumeClaim//${local.postgres_volume_claim}//${local.namespace}" = {
+      apiVersion = "v1"
+      kind       = "PersistentVolumeClaim"
+      metadata = {
+        name      = local.postgres_volume_claim
+        namespace = local.namespace
+        labels    = { (local.minor_label) = join(".", slice(split(".", trimprefix(local.version, "v")), 0, 2)) }
+      }
+    }
+  } : id => d if local.db_kind == "bundled" }
+
   # Upstream's system files, minus the namespace ate-controller.yaml repeats,
   # with the patched objects swapped in by identity.
   system_roles = concat(
@@ -602,6 +622,27 @@ locals {
   cordon_database    = yamldecode(local.cordon_patches[1].patch).spec.template.spec
 
   workload_kinds = ["Deployment", "DaemonSet", "StatefulSet"]
+
+  # The spec-derived ConfigMaps each workload's pods read, sorted: in a
+  # container's environment or as a mounted file (config.go configRead). Read
+  # from the workload itself, because which component reads what is upstream's
+  # to change from one release to the next.
+  config_references = {
+    for d in values(merge(local.prerequisite_docs_raw, local.database_docs_raw, local.system_docs_raw)) : d.metadata.name => flatten([
+      [for c in concat(try(d.spec.template.spec.initContainers, []), try(d.spec.template.spec.containers, [])) : [
+        [for source in try(c.envFrom, []) : try(source.configMapRef.name, "")],
+        [for entry in try(c.env, []) : try(entry.valueFrom.configMapKeyRef.name, "")],
+      ]],
+      [for volume in try(d.spec.template.spec.volumes, []) : [
+        try(volume.configMap.name, ""),
+        [for source in try(volume.projected.sources, []) : try(source.configMap.name, "")],
+      ]],
+    ]) if contains(local.workload_kinds, d.kind)
+  }
+  config_readers = {
+    for workload, names in local.config_references : workload => sort(distinct([for name in names : name if contains(keys(local.config_maps), name)]))
+    if length([for name in names : name if contains(keys(local.config_maps), name)]) > 0
+  }
 
   # The mirror registry over every image a document runs (mirrorImages),
   # each placeholder first pinned at the release (images.tf), and the

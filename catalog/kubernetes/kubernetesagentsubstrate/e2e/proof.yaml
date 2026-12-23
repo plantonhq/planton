@@ -16,7 +16,7 @@ spec:
               reach: target
             - key: /secrets:create,delete,get,list,patch,update,watch
               reach: target
-            - key: /persistentvolumeclaims:get,list
+            - key: /persistentvolumeclaims:get,list,patch
               reach: target
             - key: /persistentvolumeclaims:watch
               reach: target
@@ -67,6 +67,7 @@ spec:
             - /namespaces:watch
             - /persistentvolumeclaims:get
             - /persistentvolumeclaims:list
+            - /persistentvolumeclaims:patch
             - /persistentvolumeclaims:watch
             - /pods:list
             - /pods:watch
@@ -215,16 +216,22 @@ spec:
             - scheduling.k8s.io/priorityclasses:list
             - scheduling.k8s.io/priorityclasses:watch
           import:
-            reason: "\e[31m│\e[0m \e[0mcheck the APIVersion and Kind fields are valid\n\e[31m╵\e[0m\e[0m\n}"
-            recipe_digest: fc6bc440e5306ffb6b9f7487ce797a4a206a9248240194bfe7258655235adbaf
+            reason: |-
+                Error: kubectl_manifest Import: discovery failed
+                failed to create kubernetes rest client for import of
+                pod-identity-ca-pool/ClusterTrustBundle/podidentity.podcert.ate.dev:identity:primary-bundle:
+            recipe_digest: 17a24ef4eac3e92c8075860008f52c83b1730f63223777d006746af4d1a3844f
             result: failed
-          module_digest: d48b5459227a535440734ad82b34c3600ddf591e0d32df7ddd06b63b02538883
-          proven_on: "2026-12-22"
+          module_digest: 6e03ceb6f9301f68ab03b0d8f517f74a768d597bc84facf5537ad19862f8a2ed
+          proven_on: "2026-12-23"
           scenarios:
             - agentgateway
             - credential-policy-change
             - external-database
             - full-surface
             - minimal
+            - minor-move
+            - minor-move-kept
+            - next-minor
             - release-move
-          source: e2e-prove run on 2026-12-22T14:32:17Z
+          source: e2e-prove run on 2026-12-23T21:39:31Z

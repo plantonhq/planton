@@ -95,13 +95,13 @@ The API server reads its authentication file once, the credential provider reads
 
 The modules install straight from what upstream publishes: the tag's own manifests (`manifests/ate-install/`), resource definitions (`manifests/ate-install/generated/`) and database setup script (`pkg/postgressetup/setup.sql`), read from `raw.githubusercontent.com` at deploy time, and every image upstream's manifests name pinned by the digest `ghcr.io` serves for the tag, as upstream's own installer pins them. Nothing is copied or republished.
 
-**A new upstream release needs nothing from Planton:** set `version` to it. The catalog changes only when upstream changes what the modules read or edit: a file moves, an object, container or patch target the modules edit is renamed, or a flag they set is removed. A release that moved a file, named an image by a placeholder the modules do not know, or does not publish an image is refused at plan time, before anything is applied, for example:
+**Most new upstream releases need nothing from Planton:** set `version` to one. Both v1.0.1 and v1.1.0 are proven, fresh and moving from one to the other. The catalog changes only when upstream changes what the modules read or edit: a file moves, a resource definition is added or dropped, an object, container or patch target the modules edit is renamed, or a flag they set is removed. A release that moved a file, added a definition the modules do not know, named an image by a placeholder they do not know, or does not publish an image is refused before this resource changes anything. The refusal comes when this resource deploys: `planton infra stack plan` compares declarations and does not run the module, so resources ahead of it in a stack have already applied. For example:
 
 - **Observed:** Agent Substrate v1.2.0 has no manifests/ate-install/components/cordon-system-infra-components/kustomization.yaml.
 - **Meaning:** v1.2.0 is not a release upstream published, or upstream moved a file this module's composition reads.
 - **Next step:** set spec.version to a published release, or leave it empty for v1.0.1; a published release that moved this file needs a catalog update.
 
-A release that removes a flag the modules set fails the component's rollout instead, since nothing short of running it shows that. The resource definitions are the release's own, so a release that changes them installs its changes; a rollback one minor back restores that release's definitions, as upstream's rollback does (`docs/guides/upgrade.md`).
+A release that removes a flag the modules set fails the component's rollout instead, since nothing short of running it shows that. The resource definitions are the release's own, so a release that changes them installs its changes, and one that drops a definition installs without it (v1.1 dropped CSIDriverConfig); a rollback one minor back restores that release's definitions, as upstream's rollback does (`docs/guides/upgrade.md`).
 
 **Adopting a new release:**
 1. Set `version` and apply: the control plane moves in place, either way between releases of a minor.
@@ -113,9 +113,9 @@ A release that removes a flag the modules set fails the component's rollout inst
 Upstream's policy: the API server migrates its database schema irreversibly on its first start, so from 1.0 a release moves one minor at a time, and a rollback goes back at most one; a new major is a reinstall, and so was every minor before 1.0 (upstream squashed its migrations up to v0.6.0, so a v0.x database cannot be upgraded to v1.0). Patch releases are always free. Upstream writes no version marker and checks nothing, so the module stamps two:
 
 - the installed release, on the API server Deployment;
-- the minor that wrote the bundled database, on its volume claim template, so the volume carries it past a destroy.
+- the minor that wrote the bundled database, on its volume, which carries it past a destroy.
 
-An apply that breaks the policy stops at plan time, before anything changes:
+An apply that breaks the policy stops before this resource changes anything:
 
 - **Observed:** Deployment ate-system/ate-api-server records Agent Substrate v0.6.0 on this cluster, and this KubernetesAgentSubstrate installs v1.0.1.
 - **Meaning:** Agent Substrate does not move from v0.6.0 to v1.0.1 in place: before 1.0 every minor release is a reinstall.
@@ -124,6 +124,16 @@ An apply that breaks the policy stops at plan time, before anything changes:
 When this catalog later composes a new shape, an installation of the old one is re-applied from it only when the upgrade rule allows the move: the next minor from 1.0 moves in place, while a skipped minor, a new major or a release before 1.0 is a reinstall.
 
 **The kept definitions move too.** From v1.0.0 Substrate serves WorkerPool, SandboxConfig and CSIDriverConfig at `ate.dev/v1` only, and Kubernetes refuses a definition that drops a version objects are stored at. So a reinstall from a release before 1.0 also deletes the definitions it kept (`kubectl delete crd workerpools.ate.dev sandboxconfigs.ate.dev csidriverconfigs.ate.dev`, which deletes every worker pool and sandbox config), and redeploys its worker pools, sandbox configs and CSI driver configs after; the deploy refuses with that step, by name, while one is still stored at the old version.
+
+**Moving to v1.1 leaves CSIDriverConfig behind.** v1.1 keeps CSI drivers in Substrate's own database and no longer carries the CSIDriverConfig definition. The move leaves the old definition and its objects on the cluster, unused, because a rollback to v1.0 reads them. Once you no longer plan to roll back, delete it:
+
+```shell
+kubectl delete crd csidriverconfigs.ate.dev
+```
+
+With `crds.keepOnUninstall: false` the move deletes the definition and every CSIDriverConfig itself. The engines act on the setting as it stood after the last apply, so to change it, apply that change alone before you move. If your agents use external volumes, a preview feature, read upstream's upgrade guide first: it asks you to delete the agents that hold them before the move and to register each driver again after it.
+
+**Workers restart twice on the move to v1.1.** The new controller changes the worker's pod, so every pool rolls when the control plane moves, and rolls again when you redeploy the pool for the new worker image.
 
 **Nodes keep state of their own.** Each node agent keeps its image cache, its sandbox runtime files and its actors' working state under `/var/lib/ate` on the node's disk, and that outlives a destroy. A new minor can change its layout: v0.6.0's node agent refused v0.5.0's image cache. Clearing `/var/lib/ate` brings the node agent back but is not enough, since the sandbox runtime can still fail to start the template sandbox on that node. So a reinstall across minors replaces every node the old release ran on: cordon it, drain it, and delete it from its node pool, which brings up fresh nodes. A patch keeps the layout, so a patch never needs it.
 
@@ -139,7 +149,7 @@ Destroy runs in reverse: the default SandboxConfig first, while the controller t
 
 ## Parity accounting
 
-Built for 100% parity with every setting upstream's installer and its components offer at v1.0.1. A setting left unset keeps upstream's value: the module writes a flag only when it differs from upstream's default, except the three upstream's installer always writes (the API server's bootstrap owners, the identity server's issuer, the Envoy router's allowed clients).
+Built for 100% parity with every setting upstream's installer and its components offer at v1.0.1. The settings v1.1 added are not here yet; a v1.1 install runs them at upstream's defaults. A setting left unset keeps upstream's value: the module writes a flag only when it differs from upstream's default, except the three upstream's installer always writes (the API server's bootstrap owners, the identity server's issuer, the Envoy router's allowed clients).
 
 ### Installer settings
 

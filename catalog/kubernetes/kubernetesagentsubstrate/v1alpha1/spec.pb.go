@@ -297,9 +297,9 @@ func (KubernetesAgentSubstrateRouter_Dataplane) EnumDescriptor() ([]byte, []int)
 //   - the pod-certificate controller (in `podcertificate-controller-system`),
 //     which signs the certificates every component's mTLS uses, through
 //     Kubernetes' PodCertificateRequest and ClusterTrustBundle APIs;
-//   - the three resource definitions (WorkerPool, SandboxConfig,
-//     CSIDriverConfig) and the default gVisor runtime (SandboxConfig
-//     `gvisor-default`).
+//   - the release's resource definitions (WorkerPool, SandboxConfig and,
+//     before v1.1, CSIDriverConfig) and the default gVisor runtime
+//     (SandboxConfig `gvisor-default`).
 //
 // Worker pools, extra runtimes and storage drivers are their own catalog
 // resources. Atespaces, actor templates, actors and egress policies are records
@@ -362,9 +362,9 @@ type KubernetesAgentSubstrateSpec struct {
 	// resource's.
 	CreateNamespace bool `protobuf:"varint,2,opt,name=create_namespace,json=createNamespace,proto3" json:"create_namespace,omitempty"`
 	// *
-	// The lifecycle of the three resource definitions (WorkerPool,
-	// SandboxConfig, CSIDriverConfig). Empty = install them from the pinned
-	// release and keep them on destroy.
+	// The lifecycle of the release's resource definitions (WorkerPool,
+	// SandboxConfig and, before v1.1, CSIDriverConfig). Empty = install them
+	// from the release and keep them on destroy.
 	Crds *KubernetesAgentSubstrateCrds `protobuf:"bytes,3,opt,name=crds,proto3" json:"crds,omitempty"`
 	// *
 	// The cluster this runs on: GKE, or any other conformant cluster. Decides
@@ -453,7 +453,8 @@ type KubernetesAgentSubstrateSpec struct {
 	// reads, is refused before anything is applied. A patch release moves in
 	// place, up or down; the next minor moves in place too, and a rollback one
 	// minor back, restoring that release's definitions as upstream's rollback
-	// does; a skipped minor, a new major, or a move from a release before 1.0
+	// does; a definition the new release dropped (v1.1 dropped CSIDriverConfig)
+	// stays on the cluster, unused, while `crds.keep_on_uninstall` is true; a skipped minor, a new major, or a move from a release before 1.0
 	// is a reinstall, refused over an existing installation. Redeploy worker
 	// pools after a move, so their workers run the new release's worker
 	// image.
