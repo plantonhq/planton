@@ -585,6 +585,10 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azurerecoveryservicesvault` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuresearchservice` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azureservicebusauthorizationrule` | 2026-12-23, namespace-scope, queue-scope, topic-scope (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpmanagedkafkacluster` | 2026-12-24, `broker-capacity-and-rebalance`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmemorystoreinstance` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpgkefleetmembership` | 2026-12-24, `register-gke-cluster` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpgkefleetscope` | 2026-12-24, `bind-fleet-registered-cluster`, `team-namespaces-and-access` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

@@ -23,13 +23,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 1428a32ba59bae8b2d1f0a4fd10e27fbb9c0478682f6d424a9b4c4a86a13b045
+            result: round_tripped
           module_digest: dd8fa11bcfed829dc14cb4ac3771aff6423da1cc23ddb589e3647124d47a0bf1
-          proven_on: "2026-11-20"
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: backfill from commit 19274725cf
+          source: e2e-prove run on 2026-12-23T17:34:24Z
         - engine: pulumi
           granted:
             - key: EnableMemorystoreApis

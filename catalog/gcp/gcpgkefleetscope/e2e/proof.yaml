@@ -39,14 +39,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 2c3908f6dc6842f52fee4da8ba1d5ca6a042e7c62bfc67bc0cf10a92112e17c8
+            result: round_tripped
           module_digest: 0ff22829dfb530c7ccd7ac02705d7d4e44c157c8dd3fed6d69278218346c37f2
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-23"
           scenarios:
             - bind-fleet-registered-cluster
             - team-namespaces-and-access
-          source: backfill from commit b6793db7c3
+          source: e2e-prove run on 2026-12-23T17:34:23Z
         - engine: pulumi
           granted:
             - key: EnableFleetApi

@@ -20,10 +20,6 @@ spec:
               reach: target
             - key: ResolveDefaultRuntimeIdentity
               reach: target
-            - key: ManageEnvSecrets
-              reach: target
-            - key: ResolveDefaultRuntimeIdentity
-              reach: target
           granted_permissions:
             - cloudfunctions.functions.create
             - cloudfunctions.functions.delete
@@ -50,15 +46,16 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: 'plan after blind re-import updates google_cloudfunctions2_function.function.build_config (changed: [build_config labels terraform_labels]) -- not a declared config-only/write-normalized attribute of google_cloudfunctions2_function nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3799443143/terraform.tfstate.pre-roundtrip'
+            recipe_digest: af3e461f954d615ccb526758d033240dff36b531a381bf2b0698f2209c4868b6
+            result: failed
           module_digest: d9e76fed765aa361512e6990b722a327fed36a38b580b29b6108ff720bb6f2ab
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-23"
           scenarios:
             - http-minimal
             - vpc-connector-egress
             - with-secret-env
-          source: backfill from commit db01281c30
+          source: e2e-prove run on 2026-12-23T17:34:23Z
         - engine: pulumi
           granted:
             - key: EnableServerlessApis

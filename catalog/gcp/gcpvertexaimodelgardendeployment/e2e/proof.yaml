@@ -24,14 +24,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: 'google_vertex_ai_endpoint_with_model_garden_deployment.this cannot be adopted: Google''s provider ships no importer for a Model Garden deployment (8.7.0), and Google assigns the endpoint''s ID, so an apply would deploy the model a second time. Deploy it here, move the callers to the new endpoint, then delete the old one.'
+            recipe_digest: 0314e8d7c6c7e0b05fb996ba6a350dc5832a6026a08d09496ec5978aa109fb10
+            result: skipped
           module_digest: 313f859fe554daf7cecfafbb376cbb54637d04d7d598d9e5ed772ebee6b58b14
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-23"
           scenarios:
             - dedicated-replicas
             - minimal
-          source: backfill from commit 088052d03b
+          source: e2e-prove run on 2026-12-23T17:34:24Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

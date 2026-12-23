@@ -21,14 +21,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 8302495c82aa2cf99d2483490f88ebd02e2a1d8ce8595a8f18bf72a546ba77d6
+            result: round_tripped
           module_digest: 1377daf8384e0f1d1a328ff36295722b99fe241161264c4761efebd96c5e3e72
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-23"
           scenarios:
             - broker-capacity-and-rebalance
             - minimal
-          source: backfill from commit cc7131a931
+          source: e2e-prove run on 2026-12-23T17:34:24Z
         - engine: pulumi
           granted:
             - key: EnableApi

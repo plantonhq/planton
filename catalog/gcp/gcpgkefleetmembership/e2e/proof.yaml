@@ -24,13 +24,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 54d3cccf6f4368b6e8e3a1ba9f09eeb8fad1c909d9f204c51d7600e7fc802f95
+            result: round_tripped
           module_digest: 28faa2a8fcb7f96c91b2ccbabd4c089c159fdde753b0272d2030ae2cb223b0aa
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-23"
           scenarios:
             - register-gke-cluster
-          source: backfill from commit b6793db7c3
+          source: e2e-prove run on 2026-12-23T17:34:23Z
         - engine: pulumi
           granted:
             - key: EnableFleetApi
