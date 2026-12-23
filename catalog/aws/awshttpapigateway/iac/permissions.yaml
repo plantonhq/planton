@@ -17,6 +17,7 @@ spec:
           - apigateway:PUT
           - apigateway:PATCH
           - apigateway:DELETE
+          - apigateway:TagResource
         resources:
           - arn:aws:apigateway:*::/apis
           - arn:aws:apigateway:*::/apis/*
@@ -24,7 +25,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: API Gateway v2 authorizes by HTTP verb against resource paths, not per-entity action names -- these five verbs cover every module resource (aws_apigatewayv2_api, stage, integration, authorizer, route) and tagging. The /apis collection path is required for creation; the /apis/* subtree covers all child entities.
+        notes: AWS refuses creating a stage with tags unless the caller also holds apigateway:TagResource, an action its service reference does not list. API Gateway v2 authorizes by HTTP verb against resource paths, not per-entity action names -- these five verbs cover every module resource (aws_apigatewayv2_api, stage, integration, authorizer, route) and tagging. The /apis collection path is required for creation; the /apis/* subtree covers all child entities.
       - sid: PassIntegrationCredentials
         actions:
           - iam:PassRole

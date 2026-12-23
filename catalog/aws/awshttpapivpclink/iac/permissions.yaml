@@ -17,6 +17,7 @@ spec:
           - apigateway:PATCH
           - apigateway:PUT
           - apigateway:DELETE
+          - apigateway:TagResource
         resources:
           - arn:aws:apigateway:*::/vpclinks
           - arn:aws:apigateway:*::/vpclinks/*
@@ -24,7 +25,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Covers aws_apigatewayv2_vpc_link (tf) / apigatewayv2.VpcLink (pulumi). API Gateway authorizes by HTTP verb against resource paths -- POST on the /vpclinks collection creates, GET reads, PATCH renames (name is the only mutable field), DELETE destroys. The Tags resource authorizes GET/PUT/DELETE per the service reference; PUT serves only tagging here. The ENIs in the target subnets are created by the API Gateway service through its service-linked role, not by the caller, so no ec2 permissions are needed.
+        notes: AWS refuses creating a link with tags unless the caller also holds apigateway:TagResource, an action its service reference does not list. Covers aws_apigatewayv2_vpc_link (tf) / apigatewayv2.VpcLink (pulumi). API Gateway authorizes by HTTP verb against resource paths -- POST on the /vpclinks collection creates, GET reads, PATCH renames (name is the only mutable field), DELETE destroys. The Tags resource authorizes GET/PUT/DELETE per the service reference; PUT serves only tagging here. The ENIs in the target subnets are created by the API Gateway service through its service-linked role, not by the caller, so no ec2 permissions are needed.
       - sid: CreateApiGatewayServiceLinkedRole
         actions:
           - iam:CreateServiceLinkedRole

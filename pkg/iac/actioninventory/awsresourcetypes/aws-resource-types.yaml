@@ -216,6 +216,7 @@ services:
       - "PATCH"
       - "POST"
       - "PUT"
+      - "TagResource"
       - "UpdateRestApiPolicy"
       - "UpdateRoutingRule"
     resource_types:
@@ -606,6 +607,7 @@ services:
         actions:
           - "GET"
           - "POST"
+          - "TagResource"
       - name: "Tags"
         arn_formats:
           - "arn:${Partition}:apigateway:${Region}::/tags/${UrlEncodedResourceARN}"
@@ -658,6 +660,7 @@ services:
         actions:
           - "GET"
           - "POST"
+          - "TagResource"
   - prefix: application-autoscaling
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/application-autoscaling/application-autoscaling.json
     source_modified: "2026-10-21"
