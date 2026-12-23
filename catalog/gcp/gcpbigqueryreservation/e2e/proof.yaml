@@ -25,14 +25,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: 'Error: Import id "US/e2e-bqrs-1cddb180-t/locations/US/reservations/e2e-bqrs-1cddb180-t/assignments/16891916477844102950" doesn''t match any of the accepted formats: [^projects/(?P<project>[^/]+)/locations/(?P<location>[^/]+)/reservations/(?P<reservation>[^/]+)/assignments/(?P<name>[^/]+)$ ^(?P<project>[^/]+)/(?P<location>[^/]+)/(?P<reservation>[^/]+)/(?P<name>[^/]+)$ ^(?P<location>[^/]+)/(?P<reservation>[^/]+)/(?P<name>[^/]+)$]'
+            recipe_digest: 8e551a82b18a8962e32bb3b7a0c6cdbac5ddfb5bda9ad044301a49c791c54679
+            result: failed
           module_digest: ab9fb0a9d1cb10a429e906ea25bfce506c854aac163aec9b35e790a673be5876
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-23"
           scenarios:
             - autoscale-with-assignment
             - in-group
-          source: backfill from commit 088052d03b
+          source: e2e-prove run on 2026-12-23T12:26:45Z
         - engine: pulumi
           granted:
             - key: EnableApi

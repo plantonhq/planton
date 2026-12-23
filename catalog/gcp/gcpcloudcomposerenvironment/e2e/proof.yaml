@@ -16,10 +16,6 @@ spec:
               reach: target
             - key: ResolveDefaultRuntimeIdentity
               reach: target
-            - key: ManageEnvSecrets
-              reach: target
-            - key: ResolveDefaultRuntimeIdentity
-              reach: target
           granted_permissions:
             - composer.environments.create
             - composer.environments.delete
@@ -44,13 +40,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: plan after blind re-import proposes [create delete] on google_secret_manager_secret_version.env["E2E_TOKEN"] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-1723629796/terraform.tfstate.pre-roundtrip
+            recipe_digest: b31b1b68e24d81e279b219ea57bf2437936c9669e6a5c5d2a017c24978dff452
+            result: failed
           module_digest: 54026f81c0e6d78466793377771a8e8d19ce1acb7926e6a05382082533575ad9
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-23"
           scenarios:
             - small
-          source: backfill from commit db01281c30
+          source: e2e-prove run on 2026-12-23T12:26:45Z
         - engine: pulumi
           granted:
             - key: EnableComposerApi

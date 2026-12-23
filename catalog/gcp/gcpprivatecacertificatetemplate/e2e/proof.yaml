@@ -21,14 +21,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 6b94baecf9d0ba9c13dbba207d0acd90e2f36ccebce7d2ebd57daa9d3d4ecc65
-          proven_on: "2026-11-20"
+            recipe_digest: 26270009e6f496fd21c2dba0377049c437fc69c6d4df00474f3ecff307d1a829
+            result: round_tripped
+          module_digest: 7aca0a97cbc68422ee208138d01072773488d6e5bc09125f01ee761951f1e2e3
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - tls-server
-          source: backfill from commit 19274725cf
+          source: e2e-prove run on 2026-12-23T10:18:46Z
         - engine: pulumi
           granted:
             - key: EnableApi

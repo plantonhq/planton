@@ -559,6 +559,11 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azuremssqldatabase` | 2026-12-23, minimal, pool-attach (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuremssqlfailovergroup` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevirtualmachinescaleset` | 2026-12-23, flexible, uniform (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcphavpngateway` | 2026-12-23, `custom-advertisement` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpprivatecacertificatetemplate` | 2026-12-23, `minimal`, `tls-server` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpsubnetwork` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmanagedkafkaconnectcluster` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmanagedkafkaacl` | 2026-12-23, `topic-read-write` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):
