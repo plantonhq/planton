@@ -43,6 +43,7 @@ spec:
       - sid: DescribeSecurityGroups
         actions:
           - ec2:DescribeSecurityGroups
+          - ec2:DescribeSecurityGroupRules
           - ec2:DescribeSecurityGroupVpcAssociations
           - ec2:DescribeNetworkInterfaces
         resources:
@@ -50,7 +51,7 @@ spec:
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: DescribeNetworkInterfaces is needed to destroy any group, because the provider lists what still uses it first. Read-side during plan/refresh for the group with its inline rules and for the multi-VPC association state. EC2 Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.
+        notes: DescribeNetworkInterfaces is needed to destroy any group, because the provider lists what still uses it first. DescribeSecurityGroupRules is needed to destroy a group whose revoke_rules_on_delete is on, because the provider lists the rules it is about to revoke. Read-side during plan/refresh for the group with its inline rules and for the multi-VPC association state. EC2 Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.
       - sid: DeleteLeftoverNetworkInterfaces
         actions:
           - ec2:DetachNetworkInterface
