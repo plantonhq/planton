@@ -787,16 +787,15 @@ spec:
         Same composite as the method response.
     - terraform_type: aws_api_gateway_deployment
       pulumi_type: aws:apigateway/deployment:Deployment
+      cloud_assigns_id: true
       not_importable_upstream_reason: >-
-        The upstream importer exists but cannot recover the `triggers`
-        argument (upstream-documented), and the module's
-        redeploy-on-change contract lives in that trigger hash -- a
-        blind import always replans a replace (triggers forces
-        replacement). The adopter's contract is skip-and-recreate: the
-        first apply mints a fresh deployment from the adopted
-        definition and repoints the stage, a behavioral no-op when the
-        definition matches (the prior deployment remains as API
-        deployment history until the API is deleted).
+        AWS gives every deployment an ID of its own, and an import cannot
+        recover the trigger hash that tells the module when to deploy again.
+        So the first apply after an adoption makes a new deployment and
+        points the stage at it: whatever the API's definition holds then goes
+        live, edits nobody deployed included. Before that apply, compare the
+        API with what its stage serves. The earlier deployment stays in the
+        API's history, and the stage can be pointed back to it.
     - terraform_type: aws_api_gateway_stage
       pulumi_type: aws:apigateway/stage:Stage
       id_format: "{rest_api_id}/{stage_name}"
@@ -1859,20 +1858,20 @@ spec:
       id_format: "{snapshot_id}"
     - terraform_type: aws_ebs_snapshot_copy
       pulumi_type: aws:ebs/snapshotCopy:SnapshotCopy
+      cloud_assigns_id: true
       not_importable_upstream_reason: >-
-        The upstream resource ships no importer at v6.58.0 (its plain
-        snapshot sibling carries one; the copy does not) -- the copy
-        lineage (source_snapshot_id/source_region) is create-time-only
-        and not recoverable from EC2. Adopt existing copies as plain
-        snapshots through the volume arm's import path.
+        No importer at v6.69.1 (a plain snapshot has one; a copy does not), and
+        AWS gives every copy an ID of its own, so creating it again would make
+        and bill a second copy. Adopt an existing copy as a plain snapshot:
+        write volume_id as AWS shows it for the copy, and import by snapshot ID.
     - terraform_type: aws_ebs_snapshot_import
       pulumi_type: aws:ebs/snapshotImport:SnapshotImport
+      cloud_assigns_id: true
       not_importable_upstream_reason: >-
-        The upstream resource ships no importer at v6.58.0 -- the VM
-        Import/Export task inputs (disk_container, role_name) are
-        create-time-only and not recoverable from EC2. Adopt imported
-        snapshots as plain snapshots through the volume arm's import
-        path.
+        No importer at v6.69.1, and AWS gives every imported snapshot an ID of
+        its own, so creating it again would import the disk image a second
+        time and bill a second snapshot. Adopt the existing snapshot as a
+        plain one: write volume_id as AWS shows it, and import by snapshot ID.
     - terraform_type: aws_ebs_fast_snapshot_restore
       pulumi_type: aws:ebs/fastSnapshotRestore:FastSnapshotRestore
       id_format: "{availability_zone},{snapshot_id}"

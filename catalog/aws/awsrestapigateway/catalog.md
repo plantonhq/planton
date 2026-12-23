@@ -101,7 +101,7 @@ These are the most important decisions when configuring a REST API. Explore the 
 
 **Typed routes or OpenAPI, never both** — AWS would accept both and silently overwrite; the spec enforces exactly one. Prefer typed routes when Planton is the source of truth; import `openapi` when the contract already lives in a document. With an OpenAPI body, expect a reconciliation pass in the apply log: AWS's import wipes settings configured outside the document and the apply re-applies them — it is not drift.
 
-**Every spec change redeploys** — REST APIs deploy by explicit snapshot, not auto-deploy, and the module hashes the full definition into the deployment trigger. Adopting an existing API re-deploys it once on the first reconcile (the trigger is engine-side metadata AWS never stores) — a behavioral no-op when the definitions match.
+**Every spec change redeploys** — REST APIs deploy by explicit snapshot, not auto-deploy, and the module hashes the full definition into the deployment trigger. Adopting an existing API re-deploys it once on the first reconcile (the trigger is engine-side metadata AWS never stores), and that puts live any edit someone made in AWS and never deployed. Compare the API with what its stage serves before that first apply.
 
 **Endpoint type is the exposure decision** — REGIONAL is right for almost every new API; EDGE provisions a managed CloudFront distribution; PRIVATE is reachable only through interface VPC endpoints and is an API nobody can call until the resource `policy` admits those endpoints. When a custom domain fronts the API, set `disableExecuteApiEndpoint` so callers cannot bypass the domain's TLS policy and WAF via the default endpoint.
 
