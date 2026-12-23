@@ -21,6 +21,9 @@ spec:
   #     is what the configuration asked for, so both are empty after an import.
   #     effective_labels holds every label Google reports and stays checked, so
   #     a real label difference still fails the round trip.
+  #   - annotations, a GKE cluster's resource_labels and a node pool's
+  #     node_config.taint work the same way: effective_annotations,
+  #     effective_labels and effective_taints stay checked.
   resource_types:
     # --- IAM -----------------------------------------------------------------
     - terraform_type: google_project_iam_custom_role
@@ -249,7 +252,7 @@ spec:
     - terraform_type: google_alloydb_cluster
       pulumi_type: gcp:alloydb/cluster:Cluster
       id_format: "{location}/{cluster_id}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, skip_await_major_version_upgrade]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, skip_await_major_version_upgrade, annotations]
     - terraform_type: google_alloydb_instance
       pulumi_type: gcp:alloydb/instance:Instance
       id_format: "{cluster}/instances/{instance_id}"
@@ -361,18 +364,18 @@ spec:
     - terraform_type: google_cloud_run_v2_job
       pulumi_type: gcp:cloudrunv2/job:Job
       id_format: "{location}/{job_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, annotations]
     - terraform_type: google_cloud_run_v2_service
       pulumi_type: gcp:cloudrunv2/service:Service
       id_format: "{location}/{service_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, annotations]
     - terraform_type: google_cloud_run_v2_service_iam_member
       pulumi_type: gcp:cloudrunv2/serviceIamMember:ServiceIamMember
       id_format: "{location}/{service_name} {role} {member}[ {condition_title}]"
     - terraform_type: google_cloud_run_v2_worker_pool
       pulumi_type: gcp:cloudrunv2/workerPool:WorkerPool
       id_format: "{location}/{worker_pool_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, annotations]
     - terraform_type: google_cloud_scheduler_job
       pulumi_type: gcp:cloudscheduler/job:Job
       id_format: "{region}/{job_name}"
@@ -388,31 +391,31 @@ spec:
     - terraform_type: google_cloudbuild_worker_pool
       pulumi_type: gcp:cloudbuild/workerPool:WorkerPool
       id_format: "{location}/{worker_pool_name}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, annotations]
     - terraform_type: google_cloudbuildv2_connection
       pulumi_type: gcp:cloudbuildv2/connection:Connection
       id_format: "{location}/{connection_name}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, annotations]
     - terraform_type: google_clouddeploy_automation
       pulumi_type: gcp:clouddeploy/automation:Automation
       id_format: "{location}/{delivery_pipeline}/{automation_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, annotations]
     - terraform_type: google_clouddeploy_custom_target_type
       pulumi_type: gcp:clouddeploy/customTargetType:CustomTargetType
       id_format: "{location}/{custom_target_type_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, annotations]
     - terraform_type: google_clouddeploy_delivery_pipeline
       pulumi_type: gcp:clouddeploy/deliveryPipeline:DeliveryPipeline
       id_format: "{location}/{delivery_pipeline_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, annotations]
     - terraform_type: google_clouddeploy_deploy_policy
       pulumi_type: gcp:clouddeploy/deployPolicy:DeployPolicy
       id_format: "{location}/{deploy_policy_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, annotations]
     - terraform_type: google_clouddeploy_target
       pulumi_type: gcp:clouddeploy/target:Target
       id_format: "{location}/{target_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, annotations]
     - terraform_type: google_cloudfunctions2_function
       pulumi_type: gcp:cloudfunctionsv2/function:Function
       id_format: "{location}/{function_name}"
@@ -657,11 +660,11 @@ spec:
     - terraform_type: google_container_cluster
       pulumi_type: gcp:container/cluster:Cluster
       id_format: "{location}/{cluster_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, resource_labels, remove_default_node_pool]
     - terraform_type: google_container_node_pool
       pulumi_type: gcp:container/nodePool:NodePool
       id_format: "{location}/{cluster}/{node_pool_name}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, ignore_node_count_changes, node_config.taint]
     - terraform_type: google_dataproc_autoscaling_policy
       pulumi_type: gcp:dataproc/autoscalingPolicy:AutoscalingPolicy
       id_format: "{location}/{policy_id}"
@@ -1088,7 +1091,7 @@ spec:
     - terraform_type: google_redis_cluster
       pulumi_type: gcp:redis/cluster:Cluster
       id_format: "{region}/{cluster_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, psc_configs]
     - terraform_type: google_redis_instance
       pulumi_type: gcp:redis/instance:Instance
       id_format: "{region}/{instance_name}"
@@ -1143,7 +1146,7 @@ spec:
     - terraform_type: google_secret_manager_secret
       pulumi_type: gcp:secretmanager/secret:Secret
       id_format: "{secret_id}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, annotations]
     - terraform_type: google_secret_manager_secret_iam_member
       pulumi_type: gcp:secretmanager/secretIamMember:SecretIamMember
       id_format: "{secret_id} {role} {member}[ {condition_title}]"
