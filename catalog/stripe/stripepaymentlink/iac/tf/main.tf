@@ -26,8 +26,8 @@
 
 # The tracker holds nothing in Stripe and has no useful import: an imported tracker has no input, so
 # the first apply would see the line items change. OpenTofu also replaces the link when the tracker
-# is missing from state (measured live). Either way the first apply after an import replaces the
-# link, so a link made elsewhere can't be adopted.
+# is missing from state (measured live). So an import must create the tracker before the next plan.
+# An import through Planton does; by hand, run `tofu apply -target=terraform_data.line_items`.
 resource "terraform_data" "line_items" {
   input = local.line_items_tracked
 }

@@ -17,10 +17,10 @@
 # other currencies, which Stripe refuses: an existing currency's amount can't be changed, only new
 # currencies added (verified live). The coupon therefore ignores both after create, and this
 # tracker carries them instead: a change to either replaces the coupon (replace_triggered_by), the
-# one change Stripe accepts for an existing currency. The tracker holds nothing in Stripe and is
-# never imported. OpenTofu replaces the coupon when the tracker is missing from state as well as when
-# it changes, so the first apply after an import deletes the imported coupon and makes a new one
-# (measured live): a coupon made elsewhere can't be adopted.
+# one change Stripe accepts for an existing currency. The tracker holds nothing in Stripe and
+# has no import of its own. OpenTofu replaces the coupon when the tracker is missing from state as
+# well as when it changes (measured live), so an import must create it before the next plan. An
+# import through Planton does; by hand, run `tofu apply -target=terraform_data.replace_triggers`.
 resource "terraform_data" "replace_triggers" {
   input = {
     applies_to_products = local.applies_to_products
