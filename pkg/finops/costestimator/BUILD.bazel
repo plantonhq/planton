@@ -24,6 +24,7 @@ go_test(
     srcs = [
         "atmost_test.go",
         "costestimator_test.go",
+        "counts_and_sizes_test.go",
         "links_test.go",
         "names_and_lists_test.go",
     ],
@@ -31,6 +32,7 @@ go_test(
     deps = [
         "//catalog/aws/awsalb/v1alpha1",
         "//catalog/aws/awsebsvolume/v1alpha1",
+        "//catalog/aws/awsecstaskdefinition/v1alpha1",
         "//catalog/aws/awseksnodegroup/v1alpha1",
         "//catalog/aws/awselasticip/v1alpha1",
         "//catalog/aws/awsrdscluster/v1alpha1",

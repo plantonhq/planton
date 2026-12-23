@@ -657,7 +657,7 @@ func factorValue(
 		}
 		rat, ok := parseSize(text, f.FieldValue.GetSizeUnit())
 		if !ok && text != "" {
-			return nil, fmt.Errorf("line %q: field %q reads %q, not a number", rule.GetSkuMeter(), f.FieldValue.GetFieldPath(), text)
+			return nil, unreadableSize(f.FieldValue.GetFieldPath(), text)
 		}
 		if (text == "" || rat.Sign() == 0) && f.FieldValue.GetDefaultWhenUnset() != "" {
 			rat, ok = parseDecimal(f.FieldValue.GetDefaultWhenUnset())
@@ -673,16 +673,9 @@ func factorValue(
 		return rat, nil
 
 	case *derivationv1.QuantityFactor_CountOf:
-		resolved, err := sc.resolve(f.CountOf)
+		count, err := sc.count(f.CountOf)
 		if err != nil {
-			return nil, fmt.Errorf("line %q: %w", rule.GetSkuMeter(), err)
-		}
-		if !resolved.Field.IsList() {
-			return nil, fmt.Errorf("line %q: count_of %q is not a repeated field", rule.GetSkuMeter(), f.CountOf)
-		}
-		count := 0
-		if resolved.Value.IsValid() {
-			count = resolved.Value.List().Len()
+			return nil, fmt.Errorf("line %q: count_of: %w", rule.GetSkuMeter(), err)
 		}
 		return big.NewRat(int64(count), 1), nil
 
@@ -721,7 +714,7 @@ func factorValue(
 			var ok bool
 			value, ok = parseDecimal(text)
 			if !ok {
-				return nil, fmt.Errorf("line %q: field %q reads %q, not a number", rule.GetSkuMeter(), sb.GetFieldPath(), text)
+				return nil, unreadableSize(sb.GetFieldPath(), text)
 			}
 		}
 		baseline, ok := parseDecimal(sb.GetBaseline())

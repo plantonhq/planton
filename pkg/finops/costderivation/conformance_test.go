@@ -273,12 +273,7 @@ func checkLineRule(
 				t.Errorf("line %q: default_when_unset %q is not a plain decimal string", meter, d)
 			}
 		case *derivationv1.QuantityFactor_CountOf:
-			terminal, err := scopeDescriptor.terminal(f.CountOf)
-			if err != nil {
-				t.Errorf("line %q: count_of: %v", meter, err)
-			} else if !terminal.IsList() {
-				t.Errorf("line %q: count_of %q is not a repeated field", meter, f.CountOf)
-			}
+			checkCountable(t, meter, scopeDescriptor, f.CountOf)
 		case *derivationv1.QuantityFactor_HoursInMonth:
 			if !f.HoursInMonth {
 				t.Errorf("line %q: hours_in_month must be true when used", meter)
@@ -322,7 +317,7 @@ func checkLineRule(
 				t.Errorf("line %q: sum_of_counts names no lists", meter)
 			}
 			for _, path := range f.SumOfCounts.GetCountOf() {
-				checkList(t, meter, scopeDescriptor, path)
+				checkCountable(t, meter, scopeDescriptor, path)
 			}
 			if included := f.SumOfCounts.GetIncluded(); included != "" && !decimalPattern.MatchString(included) {
 				t.Errorf("line %q: sum_of_counts included %q is not a plain decimal string", meter, included)
@@ -557,6 +552,17 @@ func checkMessageList(t *testing.T, where string, scope paths, list, field strin
 		if _, err := scope.at(terminal.Message()).terminal(field); err != nil {
 			t.Errorf("%s: %v", where, err)
 		}
+	}
+}
+
+// checkCountable verifies a path names something with a number of entries.
+func checkCountable(t *testing.T, meter string, scope paths, path string) {
+	t.Helper()
+	terminal, err := scope.terminal(path)
+	if err != nil {
+		t.Errorf("line %q: %v", meter, err)
+	} else if !terminal.IsList() && !terminal.IsMap() {
+		t.Errorf("line %q: %q is not a list or a map", meter, path)
 	}
 }
 

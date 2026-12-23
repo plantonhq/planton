@@ -83,32 +83,51 @@ func (s scope) resolve(path string) (specpath.Resolved, error) {
 	return specpath.Resolved{}, fmt.Errorf("path %q names no declared link", path)
 }
 
-// list reads a path to a repeated field and returns its element count and,
-// for a list of names, the names.
-func (s scope) list(path string) (int, []string, error) {
+// unreadableSize refuses a size typed in a manifest that is no number. The
+// rules are fine; only this configuration can't be priced.
+func unreadableSize(path, text string) error {
+	return refuse("%q is set to %q, which can't be read as a size", path, text)
+}
+
+// count is how many elements a list, or entries a map, holds.
+func (s scope) count(path string) (int, error) {
 	resolved, err := s.resolve(path)
 	if err != nil {
-		return 0, nil, err
+		return 0, err
+	}
+	switch {
+	case !resolved.Field.IsList() && !resolved.Field.IsMap():
+		return 0, fmt.Errorf("%q is not a list or a map", path)
+	case !resolved.Value.IsValid():
+		return 0, nil
+	case resolved.Field.IsMap():
+		return resolved.Value.Map().Len(), nil
+	}
+	return resolved.Value.List().Len(), nil
+}
+
+// names reads a path to a list of scalars.
+func (s scope) names(path string) ([]string, error) {
+	resolved, err := s.resolve(path)
+	if err != nil {
+		return nil, err
 	}
 	if !resolved.Field.IsList() {
-		return 0, nil, fmt.Errorf("%q is not a repeated field", path)
+		return nil, fmt.Errorf("%q is not a repeated field", path)
 	}
 	if !resolved.Value.IsValid() {
-		return 0, nil, nil
+		return nil, nil
 	}
 	list := resolved.Value.List()
-	if resolved.Field.Kind() == protoreflect.MessageKind {
-		return list.Len(), nil, nil
-	}
 	var names []string
 	for i := 0; i < list.Len(); i++ {
 		text, err := renderScalar(resolved.Field, list.Get(i))
 		if err != nil {
-			return 0, nil, err
+			return nil, err
 		}
 		names = append(names, text)
 	}
-	return list.Len(), names, nil
+	return names, nil
 }
 
 // text reads a path to a single value.
@@ -157,7 +176,7 @@ func (s scope) tableValue(read *derivationv1.TableValue) (string, error) {
 		if table.GetName() != read.GetTable() {
 			continue
 		}
-		row, err := tableRow(table, text, read.GetSizeUnit())
+		row, err := tableRow(table, text, read)
 		if err != nil {
 			return "", err
 		}
@@ -173,7 +192,7 @@ func (s scope) tableValue(read *derivationv1.TableValue) (string, error) {
 	return "", fmt.Errorf("no table is named %q", read.GetTable())
 }
 
-func tableRow(table *derivationv1.ValueTable, text string, unit derivationv1.SizeUnit) (*derivationv1.ValueRow, error) {
+func tableRow(table *derivationv1.ValueTable, text string, read *derivationv1.TableValue) (*derivationv1.ValueRow, error) {
 	var size *big.Rat
 	for _, row := range table.GetRows() {
 		if row.GetUpTo() == "" {
@@ -186,8 +205,8 @@ func tableRow(table *derivationv1.ValueTable, text string, unit derivationv1.Siz
 		}
 		if size == nil {
 			var ok bool
-			if size, ok = parseSize(text, unit); !ok {
-				return nil, fmt.Errorf("table %q: %q is not a number", table.GetName(), text)
+			if size, ok = parseSize(text, read.GetSizeUnit()); !ok {
+				return nil, unreadableSize(read.GetFieldPath(), text)
 			}
 		}
 		limit, ok := parseDecimal(row.GetUpTo())
@@ -240,7 +259,7 @@ func parseSize(text string, unit derivationv1.SizeUnit) (*big.Rat, bool) {
 // zoneCount counts the zones a per-zone size is multiplied by.
 func (s scope) zoneCount(count *derivationv1.ZoneCount) (*big.Rat, error) {
 	for _, zones := range count.GetLists() {
-		_, names, err := s.list(zones.GetFieldPath())
+		names, err := s.names(zones.GetFieldPath())
 		if err != nil {
 			return nil, err
 		}
@@ -339,7 +358,7 @@ func (s scope) regionFromList(read *derivationv1.RegionFromList, zoneNames bool)
 func (s scope) sumOfCounts(sum *derivationv1.SumOfCounts) (*big.Rat, error) {
 	total := new(big.Rat)
 	for _, path := range sum.GetCountOf() {
-		count, _, err := s.list(path)
+		count, err := s.count(path)
 		if err != nil {
 			return nil, err
 		}
