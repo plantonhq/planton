@@ -21,7 +21,7 @@ metadata:
 spec:
   region: us-west-2
   description: Planton E2E serverless collection, updated
-  type: SEARCH
+  type: TIMESERIES
   standbyReplicas: DISABLED
   network:
     allowFromPublic: true

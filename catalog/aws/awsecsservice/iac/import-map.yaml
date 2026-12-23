@@ -4,8 +4,8 @@ metadata:
   name: awsecsservice
 spec:
   # The service is named after the Planton resource. Its scaling target and
-  # policies carry names this module fixes, except the scaling resource id,
-  # which joins the cluster's name to the service's.
+  # policies carry names this module fixes, under the cluster's name and the
+  # service's.
   values:
     - name: ecs_cluster_name
       derivations:
@@ -30,12 +30,15 @@ spec:
       where_to_find: >-
         The Application Auto Scaling namespace, "ecs" for an ECS
         service.
-    - name: scaling_resource_id
+    - name: scaling_resource_type
+      derivations:
+        - literal: service
+    - name: scaling_resource_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: service_name
       where_to_find: >-
-        "service/", the ECS cluster's name, "/" and the service's
-        name, e.g. "service/main/checkout" (`aws
-        application-autoscaling describe-scalable-targets
-        --service-namespace ecs` shows ResourceId).
+        The service's name (ECS console -> <cluster> -> Services).
     - name: scalable_dimension
       derivations:
         - literal: "ecs:service:DesiredCount"

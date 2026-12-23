@@ -52,8 +52,8 @@ spec:
     # registers one Application Auto Scaling target per dimension, and real
     # autoscaling adds the tracking policies. Their composed import IDs are
     # config-time facts of THIS module: the namespace is the DynamoDB
-    # constant, the scaling resource id prefixes the table name (which is
-    # metadata.name), and each dimension/policy-name pair is pinned by the
+    # constant, the scaling resource is "table" and the table's name (which
+    # is metadata.name), and each dimension/policy-name pair is pinned by the
     # logical resource ("read"/"write" -- targets and policies share those
     # names, so one scoped declaration serves both types). The scheduled
     # action needs no values: it is not importable upstream (see the
@@ -61,14 +61,20 @@ spec:
     - name: service_namespace
       derivations:
         - literal: dynamodb
-    - name: scaling_resource_id
+    - name: scaling_resource_type
       derivations:
-        - from_metadata_name_prefix: "table/"
+        - literal: table
+    # Only an ECS service scales inside a cluster. These scalers are never keyed,
+    # so this stays empty and the ID leaves the part out.
+    - name: ecs_cluster_name
+      derivations:
+        - from_address_key: true
+    - name: scaling_resource_name
+      derivations:
+        - from_metadata_name: true
+        - from_output: table_name
       where_to_find: >-
-        "table/" followed by the table name, e.g. "table/orders" --
-        Application Auto Scaling's resource-id shape for DynamoDB
-        (`aws application-autoscaling describe-scalable-targets
-        --service-namespace dynamodb` shows it as ResourceId).
+        The table's name (DynamoDB console -> Tables).
     - name: scalable_dimension
       tofu_resource_name: read
       derivations:

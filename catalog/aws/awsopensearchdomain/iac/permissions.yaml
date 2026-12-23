@@ -20,6 +20,7 @@ spec:
           - es:DescribeDomainChangeProgress
           - es:UpgradeDomain
           - es:GetUpgradeStatus
+          - es:GetCompatibleVersions
           - es:AddTags
           - es:RemoveTags
           - es:ListTags

@@ -252,21 +252,18 @@ spec:
     # --- Application Auto Scaling (the DynamoDB capacity fold's scalers) ------
     - terraform_type: aws_appautoscaling_target
       pulumi_type: aws:appautoscaling/target:Target
-      id_format: "{service_namespace}/{scaling_resource_id}/{scalable_dimension}"
+      id_format: "{service_namespace}/{scaling_resource_type}[/{ecs_cluster_name}]/{scaling_resource_name}/{scalable_dimension}"
       notes: >-
         The provider's documented format is
-        service-namespace/resource-id/scalable-dimension. The resource-id may
-        itself contain slashes (DynamoDB's "table/<table_name>") -- the
-        provider's parser re-joins the middle segments, so the composed ID
-        stays unambiguous.
+        service-namespace/resource-id/scalable-dimension. The resource-id
+        holds slashes itself: "table/<table>" for DynamoDB and
+        "service/<cluster>/<service>" for ECS. It is given here in its parts,
+        and only ECS has the cluster.
     - terraform_type: aws_appautoscaling_policy
       pulumi_type: aws:appautoscaling/policy:Policy
-      id_format: "{service_namespace}/{scaling_resource_id}/{scalable_dimension}/{policy_name}"
+      id_format: "{service_namespace}/{scaling_resource_type}[/{ecs_cluster_name}]/{scaling_resource_name}/{scalable_dimension}/{policy_name}"
       notes: >-
-        The target's composed identity plus the policy name. For DynamoDB the
-        parser special-cases the resource-id's known "table/<name>" (and
-        "table/<name>/index/<name>") shapes, so the slash inside
-        {scaling_resource_id} is safe here too.
+        The target's ID, in the same parts, plus the policy name.
     - terraform_type: aws_appautoscaling_scheduled_action
       pulumi_type: aws:appautoscaling/scheduledAction:ScheduledAction
       not_importable_upstream_reason: >-

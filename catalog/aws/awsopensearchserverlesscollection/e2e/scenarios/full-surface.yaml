@@ -1,6 +1,6 @@
-# AwsOpenSearchServerlessCollection full-surface scenario: a SEARCH
-# collection with standby replicas DISABLED (the 0.5+0.5 OCU dev floor --
-# the cheapest honest lane) and all four collection-scoped policies live:
+# AwsOpenSearchServerlessCollection full-surface scenario: a TIMESERIES
+# collection (AWS lets only this type carry a retention rule) with standby
+# replicas DISABLED (the 0.5+0.5 OCU dev floor -- the cheapest honest lane) and all four collection-scoped policies live:
 # encryption (AWS-owned key), network (public posture -- reachability only;
 # every request still needs SigV4 auth plus a data-access rule), data
 # access (a full grant to the composed IAM-role fixture -- proving the
@@ -29,7 +29,7 @@ metadata:
 spec:
   region: us-west-2
   description: Planton E2E full-surface serverless collection
-  type: SEARCH
+  type: TIMESERIES
   standbyReplicas: DISABLED
   network:
     allowFromPublic: true

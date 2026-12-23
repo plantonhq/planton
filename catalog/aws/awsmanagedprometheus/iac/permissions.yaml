@@ -88,12 +88,13 @@ spec:
           - aps:ListTagsForResource
         resources:
           - arn:aws:aps:*:*:workspace/*
+          - arn:aws:aps:*:*:/workspaces
           - arn:aws:aps:*:*:rulegroupsnamespace/*
           - arn:aws:aps:*:*:anomalydetector/*
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: The modules tag three taggable resource types (workspace, rule-group namespaces, anomaly detectors -- tags = local.aws_tags), so tag reconciliation and the tag read on every refresh need all three ARN formats, each listed for the tagging trio in the service reference. The other satellites (configuration, alertmanager, query logging, resource policy) are untaggable.
+        notes: Creating a workspace with tags is checked against the address /workspaces, because the workspace has no ID yet. The modules tag three taggable resource types (workspace, rule-group namespaces, anomaly detectors -- tags = local.aws_tags), so tag reconciliation and the tag read on every refresh need all three ARN formats, each listed for the tagging trio in the service reference. The other satellites (configuration, alertmanager, query logging, resource policy) are untaggable.
       - sid: LogGroupDeliveryPolicy
         actions:
           - logs:PutResourcePolicy

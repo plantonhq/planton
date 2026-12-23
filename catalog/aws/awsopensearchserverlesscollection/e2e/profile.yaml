@@ -4,7 +4,7 @@ metadata:
   name: awsopensearchserverlesscollection
 spec:
   # An OpenSearch Serverless collection under live E2E: one full-surface
-  # lane -- the collection (SEARCH, standby DISABLED for the 0.5+0.5 OCU
+  # lane -- the collection (TIMESERIES, standby DISABLED for the 0.5+0.5 OCU
   # dev floor) plus all four module-rendered collection-scoped policies:
   # encryption (AWS-owned key -- the policy that must exist BEFORE the
   # collection; its create/destroy ordering is the module's own dependency
