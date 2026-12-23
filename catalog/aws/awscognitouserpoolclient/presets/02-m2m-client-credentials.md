@@ -9,7 +9,7 @@
 
 ## What It Provides
 
-- The `client_credentials` grant with a generated client secret (confidential client; ForceNew)
+- The `client_credentials` grant with a generated client secret (confidential client; decided at creation)
 - Custom scopes from an `AwsCognitoResourceServer` -- the ONLY scopes this grant can request (built-in OIDC scopes describe a user, and there is none)
 - Short-lived 30-minute access tokens
 

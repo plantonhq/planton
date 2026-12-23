@@ -35,9 +35,10 @@ const (
 // Gateway JWT authorizer's audience, an ALB authenticate-cognito action).
 //
 // Key design notes:
-//   - `generate_secret` is **ForceNew**: whether a client is confidential
-//     (server-side, holds a secret) or public (SPA/mobile, no secret) is decided
-//     at creation. Public clients rely on PKCE instead of a secret.
+//   - `generate_secret` is decided at creation: whether a client is confidential
+//     (server-side, holds a secret) or public (SPA/mobile, no secret). A deploy
+//     that disagrees with the live client is refused, never a replacement.
+//     Public clients rely on PKCE instead of a secret.
 //   - Token lifetimes pair a value with a unit (`token_validity_units`). AWS
 //     bounds them: access/ID tokens 5 minutes to 24 hours, refresh tokens
 //     60 minutes to 10 years.
@@ -57,10 +58,15 @@ type AwsCognitoUserPoolClientSpec struct {
 	// ForceNew -- a client cannot be moved between pools.
 	// Accepts a direct pool ID or a reference to an AwsCognitoUserPool resource.
 	UserPoolId *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=user_pool_id,json=userPoolId,proto3" json:"user_pool_id,omitempty"`
-	// Whether AWS generates a client secret. ForceNew -- cannot be changed after
-	// creation. Set true for confidential clients (server-side applications that
-	// can protect the secret, machine-to-machine clients); leave false for
-	// public clients (SPAs, mobile apps), which authenticate with PKCE instead.
+	// Whether AWS generates a client secret. Set true for confidential clients
+	// (server-side applications that can protect the secret, machine-to-machine
+	// clients); leave false for public clients (SPAs, mobile apps), which
+	// authenticate with PKCE instead.
+	//
+	// AWS decides this when it creates the client and it can't be changed later.
+	// Editing it on a live client, or adopting a client with the wrong value, is
+	// refused with a message and the client is left alone. To switch, create a
+	// new app client and move your apps to it.
 	GenerateSecret bool `protobuf:"varint,3,opt,name=generate_secret,json=generateSecret,proto3" json:"generate_secret,omitempty"`
 	// Enable OAuth 2.0 flows for this client. Must be true for
 	// `allowed_oauth_flows` and `allowed_oauth_scopes` to take effect.

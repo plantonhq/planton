@@ -8,8 +8,9 @@ resource "aws_cognito_user_pool_client" "this" {
   name         = local.resource_name
   user_pool_id = var.spec.user_pool_id
 
-  # ForceNew: confidential (secret-holding) vs public (PKCE) is decided at
-  # creation.
+  # Read only when the client is created: confidential (secret-holding) vs
+  # public (PKCE) is decided there. The lifecycle block below says what a
+  # later disagreement does.
   generate_secret = var.spec.generate_secret
 
   # ---------------------------------------------------------------------------
@@ -92,6 +93,23 @@ resource "aws_cognito_user_pool_client" "this" {
       external_id      = analytics_configuration.value.application_id != "" ? analytics_configuration.value.external_id : null
       role_arn         = analytics_configuration.value.application_id != "" ? analytics_configuration.value.role_arn : null
       user_data_shared = analytics_configuration.value.user_data_shared
+    }
+  }
+
+  lifecycle {
+    # AWS never reports generate_secret, and the provider replaces the client
+    # when it changes: an adopted client would be replaced on its first plan,
+    # and every app signing in with it would stop working. What AWS does
+    # report is the secret itself, so a manifest that disagrees with the
+    # client is refused instead.
+    ignore_changes = [generate_secret]
+
+    postcondition {
+      condition = var.spec.generate_secret == (try(length(self.client_secret), 0) > 0)
+      error_message = (var.spec.generate_secret ?
+        "This app client has no secret, but the manifest sets generate_secret to true. AWS decides whether an app client has a secret when it creates the client, and it can't be changed later. Set generate_secret back to false, or create a new app client with a secret and move your apps to it." :
+        "This app client has a secret, but the manifest leaves generate_secret off. AWS decides whether an app client has a secret when it creates the client, and it can't be changed later. Set generate_secret to true, or create a new app client without a secret and move your apps to it."
+      )
     }
   }
 }

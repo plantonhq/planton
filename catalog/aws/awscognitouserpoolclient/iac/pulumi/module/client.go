@@ -2,6 +2,7 @@ package module
 
 import (
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/iacinput"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/cognito"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -18,8 +19,9 @@ func client(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*cogni
 		Name:       pulumi.String(locals.Target.Metadata.Name),
 		UserPoolId: pulumi.String(spec.UserPoolId.GetValue()),
 
-		// ForceNew: confidential (secret-holding) vs public (PKCE) is decided
-		// at creation.
+		// Read only when the client is created: confidential (secret-holding)
+		// vs public (PKCE) is decided there. checkedClientSecret says what a
+		// later disagreement does.
 		GenerateSecret: pulumi.BoolPtr(spec.GenerateSecret),
 
 		AllowedOauthFlowsUserPoolClient: pulumi.BoolPtr(spec.AllowedOauthFlowsUserPoolClient),
@@ -162,7 +164,11 @@ func client(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*cogni
 	// Create app client
 	// ---------------------------------------------------------------------------
 
-	created, err := cognito.NewUserPoolClient(ctx, locals.Target.Metadata.Name, args, pulumi.Provider(provider))
+	created, err := cognito.NewUserPoolClient(ctx, locals.Target.Metadata.Name, args, pulumi.Provider(provider),
+		// AWS never reports generate_secret, and the provider replaces the
+		// client when it changes: an adopted client would be replaced on its
+		// first deploy, and every app signing in with it would stop working.
+		pulumi.IgnoreChanges([]string{"generateSecret"}))
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create Cognito user pool client")
 	}
@@ -173,10 +179,43 @@ func client(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*cogni
 	// ---------------------------------------------------------------------------
 
 	ctx.Export(OpClientId, created.ID())
-	ctx.Export(OpClientSecret, pulumi.ToSecret(created.ClientSecret))
+	ctx.Export(OpClientSecret, pulumi.ToSecret(checkedClientSecret(created.ClientSecret, spec.GenerateSecret)))
 	// Echo the resolved pool id: AWS keys clients by (pool id, client id), and
 	// application configs typically need the pair together.
 	ctx.Export(OpUserPoolId, created.UserPoolId)
 
 	return created, nil
+}
+
+// checkedClientSecret passes the client's secret through, and fails the deploy
+// when the client and the manifest disagree about having one. AWS never reports
+// generate_secret, but it does report the secret itself.
+//
+// Only the client_secret export goes through the check: an output derived from
+// a secret is a secret, and the client ID is public. A destroy runs this
+// program too, and is never held back by a manifest that is wrong.
+func checkedClientSecret(clientSecret pulumi.StringOutput, generateSecret bool) pulumi.StringOutput {
+	if iacinput.IsDestroy() {
+		return clientSecret
+	}
+	return clientSecret.ApplyT(func(secret string) (string, error) {
+		return secret, secretMismatch(generateSecret, secret != "")
+	}).(pulumi.StringOutput)
+}
+
+// secretMismatch says what to do when the manifest and the live client disagree
+// about the client having a secret. It never carries the secret.
+func secretMismatch(generateSecret, hasSecret bool) error {
+	switch {
+	case generateSecret && !hasSecret:
+		return errors.New("this app client has no secret, but the manifest sets generate_secret to true. " +
+			"AWS decides whether an app client has a secret when it creates the client, and it can't be changed later. " +
+			"Set generate_secret back to false, or create a new app client with a secret and move your apps to it")
+	case !generateSecret && hasSecret:
+		return errors.New("this app client has a secret, but the manifest leaves generate_secret off. " +
+			"AWS decides whether an app client has a secret when it creates the client, and it can't be changed later. " +
+			"Set generate_secret to true, or create a new app client without a secret and move your apps to it")
+	default:
+		return nil
+	}
 }

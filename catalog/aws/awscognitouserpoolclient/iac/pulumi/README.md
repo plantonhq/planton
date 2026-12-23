@@ -27,4 +27,5 @@ make destroy
 
 - The client's cloud name is `metadata.name` — the cross-engine naming basis.
 - `client_secret` is only minted when `generate_secret` is true; treat the output as a credential.
+- `generate_secret` is read only at creation. AWS never reports it, so the program ignores later changes to it and fails a deploy whose manifest disagrees with whether the live client has a secret. A destroy is never held back.
 - Supported identity providers resolve from references (an `AwsCognitoIdentityProvider`'s `provider_name` output) or literals ("COGNITO", "Google") — references also give the deployment graph the right ordering.

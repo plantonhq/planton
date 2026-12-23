@@ -17,9 +17,10 @@ client ID -- and that client ID is what downstream systems reference (an API
 Gateway JWT authorizer's audience, an ALB authenticate-cognito action).
 
 Key design notes:
-- `generate_secret` is **ForceNew**: whether a client is confidential
-  (server-side, holds a secret) or public (SPA/mobile, no secret) is decided
-  at creation. Public clients rely on PKCE instead of a secret.
+- `generate_secret` is decided at creation: whether a client is confidential
+  (server-side, holds a secret) or public (SPA/mobile, no secret). A deploy
+  that disagrees with the live client is refused, never a replacement.
+  Public clients rely on PKCE instead of a secret.
 - Token lifetimes pair a value with a unit (`token_validity_units`). AWS
   bounds them: access/ID tokens 5 minutes to 24 hours, refresh tokens
   60 minutes to 10 years.
@@ -168,10 +169,15 @@ Accepts a direct pool ID or a reference to an AwsCognitoUserPool resource.
 
 `bool`
 
-Whether AWS generates a client secret. ForceNew -- cannot be changed after
-creation. Set true for confidential clients (server-side applications that
-can protect the secret, machine-to-machine clients); leave false for
-public clients (SPAs, mobile apps), which authenticate with PKCE instead.
+Whether AWS generates a client secret. Set true for confidential clients
+(server-side applications that can protect the secret, machine-to-machine
+clients); leave false for public clients (SPAs, mobile apps), which
+authenticate with PKCE instead.
+
+AWS decides this when it creates the client and it can't be changed later.
+Editing it on a live client, or adopting a client with the wrong value, is
+refused with a message and the client is left alone. To switch, create a
+new app client and move your apps to it.
 
 ### spec.allowedOauthFlowsUserPoolClient
 

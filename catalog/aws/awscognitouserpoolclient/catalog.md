@@ -106,7 +106,7 @@ The InfraPipeline resolves the dependency graph — pool, then provider, then cl
 
 These are the most important decisions when configuring an app client. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Confidential or public is decided at birth** — `generateSecret` is create-only. On for server-side and M2M clients that can protect a secret; off for SPAs and mobile apps, which authenticate with PKCE. Changing your mind later means a new client and a new client ID everywhere downstream.
+**Confidential or public is decided at birth** — `generateSecret` is create-only. On for server-side and M2M clients that can protect a secret; off for SPAs and mobile apps, which authenticate with PKCE. AWS can't change it later, so a deploy that disagrees with the live client is refused and the client is left alone. The same check protects a client you adopt: set the value to match it. Changing your mind means creating a new client and moving your apps to its client ID.
 
 **One client per application surface, and M2M stands alone** — Authorization Code (`code`) is the modern default for anything user-facing; `implicit` is legacy (tokens leak into browser history). The `client_credentials` grant cannot share a client with user-facing grants — AWS rejects the mix — and it can request ONLY custom resource-server scopes, since the built-in OIDC scopes describe a user that doesn't exist in a machine flow.
 

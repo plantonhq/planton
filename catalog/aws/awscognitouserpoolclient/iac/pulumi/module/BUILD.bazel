@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
@@ -13,10 +13,17 @@ go_library(
     visibility = ["//visibility:public"],
     deps = [
         "//catalog/aws/awscognitouserpoolclient/v1alpha1",
+        "//pkg/iac/pulumi/pulumimodule/iacinput",
         "//pkg/iac/pulumi/pulumimodule/provider/aws/pulumiawsprovider",
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_aws_sdk_v7//go/aws",
         "@com_github_pulumi_pulumi_aws_sdk_v7//go/aws/cognito",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["client_test.go"],
+    embed = [":module"],
 )

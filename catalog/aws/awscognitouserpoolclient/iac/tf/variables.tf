@@ -25,10 +25,15 @@ variable "spec" {
     # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
     user_pool_id = string
 
-    # Whether AWS generates a client secret. ForceNew -- cannot be changed after
-    # creation. Set true for confidential clients (server-side applications that
-    # can protect the secret, machine-to-machine clients); leave false for
-    # public clients (SPAs, mobile apps), which authenticate with PKCE instead.
+    # Whether AWS generates a client secret. Set true for confidential clients
+    # (server-side applications that can protect the secret, machine-to-machine
+    # clients); leave false for public clients (SPAs, mobile apps), which
+    # authenticate with PKCE instead.
+    #
+    # AWS decides this when it creates the client and it can't be changed later.
+    # Editing it on a live client, or adopting a client with the wrong value, is
+    # refused with a message and the client is left alone. To switch, create a
+    # new app client and move your apps to it.
     generate_secret = optional(bool, false)
 
     # Enable OAuth 2.0 flows for this client. Must be true for

@@ -23,10 +23,10 @@ An app client is deliberately its own resource rather than a field on the pool:
 - (Optional) `AwsCognitoIdentityProvider` resources if the client offers federated sign-in.
 - (Optional) An `AwsCognitoResourceServer` if the client requests custom scopes.
 
-## ForceNew Fields (Cannot Change After Creation)
+## Decided at Creation
 
-- `userPoolId` -- a client cannot move between pools.
-- `generateSecret` -- confidential vs public is decided at creation.
+- `userPoolId` -- a client cannot move between pools; changing it replaces the client.
+- `generateSecret` -- AWS decides whether a client has a secret when it creates it. Changing this later, or adopting a client with the wrong value, is refused with a message, and the client keeps its ID and secret. To switch, create a new client and move your apps to it.
 
 ## Minimal Example
 
@@ -59,7 +59,7 @@ spec:
 |-------|------|----------|-------------|
 | `region` | `string` | Yes | AWS region. |
 | `userPoolId` | `StringValueOrRef` | Yes | The pool this client authenticates against. ForceNew. |
-| `generateSecret` | `bool` | No | Generate a client secret (confidential clients). ForceNew. |
+| `generateSecret` | `bool` | No | Generate a client secret (confidential clients). Decided when the client is created; a later disagreement is refused. |
 
 ### OAuth 2.0 / OIDC
 

@@ -44,6 +44,6 @@ module "web_client" {
 
 ## Notes
 
-- `generate_secret` is ForceNew: confidential (server-side, secret-holding) vs public (SPA/mobile, PKCE) is decided at creation.
+- `generate_secret` is read only at creation: confidential (server-side, secret-holding) vs public (SPA/mobile, PKCE). AWS never reports it, so the module ignores later changes to it and refuses a plan whose manifest disagrees with whether the live client has a secret.
 - Token lifetimes pair with `token_validity_units` (defaults: hours/hours/days); AWS bounds access/ID tokens to 5 minutes – 24 hours and refresh tokens to 60 minutes – 10 years.
 - `enable_token_revocation` is presence-aware: leaving it unset keeps AWS's default (enabled) instead of silently flipping it off.
