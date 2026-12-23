@@ -161,8 +161,8 @@ func Resources(ctx *pulumi.Context, iacInput *azureaksnodepoolv1alpha1.AzureAksN
 	if spec.NodeNetworkProfile != nil {
 		poolArgs.NodeNetworkProfile = buildNodeNetworkProfile(spec.NodeNetworkProfile)
 	}
-	if spec.UpgradeSettings != nil {
-		poolArgs.UpgradeSettings = buildUpgradeSettings(spec.UpgradeSettings)
+	if upgradeSettings := buildUpgradeSettings(spec); upgradeSettings != nil {
+		poolArgs.UpgradeSettings = upgradeSettings
 	}
 	if spec.WindowsProfile != nil {
 		poolArgs.WindowsProfile = buildWindowsProfile(spec.WindowsProfile)
@@ -214,11 +214,25 @@ func evictionPolicyToArm(v azureaksnodepoolv1alpha1.AzureAksNodePoolEvictionPoli
 	}
 }
 
-// buildUpgradeSettings passes the spec's rollout settings straight through:
-// spec-level CEL already forbids surge/unavailable values on spot pools, so
-// both engines send identical payloads without module-side filtering.
-func buildUpgradeSettings(cfg *azureaksnodepoolv1alpha1.AzureAksNodePoolUpgradeSettings) *containerservice.KubernetesClusterNodePoolUpgradeSettingsArgs {
+// buildUpgradeSettings sends the spec's rollout settings. A pool that isn't
+// spot and sets neither a surge nor an unavailability gets AKS's own 10%
+// surge, sent because AKS reports it back and the plan would otherwise show a
+// change every time. Spec-level CEL already forbids both sizes on spot pools,
+// so a spot pool's settings pass through untouched.
+func buildUpgradeSettings(spec *azureaksnodepoolv1alpha1.AzureAksNodePoolSpec) *containerservice.KubernetesClusterNodePoolUpgradeSettingsArgs {
+	cfg := spec.UpgradeSettings
+	spot := spec.Priority == azureaksnodepoolv1alpha1.AzureAksNodePoolPriority_SPOT
+	if cfg == nil && spot {
+		return nil
+	}
+
 	args := &containerservice.KubernetesClusterNodePoolUpgradeSettingsArgs{}
+	if !spot && cfg.GetMaxSurge() == "" && cfg.GetMaxUnavailable() == "" {
+		args.MaxSurge = pulumi.String("10%")
+	}
+	if cfg == nil {
+		return args
+	}
 	if cfg.MaxSurge != "" {
 		args.MaxSurge = pulumi.String(cfg.MaxSurge)
 	}

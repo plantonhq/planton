@@ -135,4 +135,10 @@ locals {
     "TCP" = "TCP"
     "UDP" = "UDP"
   }
+
+  # AKS's own surge for a pool that sets no size; a spot pool has none.
+  default_max_surge = (
+    var.spec.priority != "SPOT"
+    && try(coalesce(var.spec.upgrade_settings.max_surge, var.spec.upgrade_settings.max_unavailable), "") == ""
+  ) ? "10%" : null
 }

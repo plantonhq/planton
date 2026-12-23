@@ -2965,7 +2965,8 @@ type AzureAksClusterDefaultNodePool struct {
 	// security groups for nodes, and tags on node public IPs.
 	NodeNetworkProfile *AzureAksClusterNodeNetworkProfile `protobuf:"bytes,34,opt,name=node_network_profile,json=nodeNetworkProfile,proto3" json:"node_network_profile,omitempty"`
 	// How node upgrades roll through the pool: surge sizing, drain
-	// behavior, and soak time between nodes.
+	// behavior, and soak time between nodes. Left out, the pool gets AKS's
+	// own default, a 10% surge.
 	UpgradeSettings *AzureAksClusterDefaultNodePoolUpgradeSettings `protobuf:"bytes,35,opt,name=upgrade_settings,json=upgradeSettings,proto3" json:"upgrade_settings,omitempty"`
 	// Free-form tags applied to the pool's VM scale set, merged over the
 	// Planton-derived resource tags; a user tag with the same key wins.
@@ -3922,7 +3923,8 @@ type AzureAksClusterDefaultNodePoolUpgradeSettings struct {
 	// more temporary cost.
 	MaxSurge string `protobuf:"bytes,1,opt,name=max_surge,json=maxSurge,proto3" json:"max_surge,omitempty"`
 	// Minutes to wait for a node to drain before giving up (honoring pod
-	// disruption budgets). Unset keeps Azure's default (30).
+	// disruption budgets). Unset keeps Azure's default (30). Removing it
+	// once it is set replaces the whole cluster; set it to 30 instead.
 	DrainTimeoutInMinutes int32 `protobuf:"varint,2,opt,name=drain_timeout_in_minutes,json=drainTimeoutInMinutes,proto3" json:"drain_timeout_in_minutes,omitempty"`
 	// Minutes to soak (wait) after each upgraded node before the next
 	// (0-30). Unset upgrades continuously.

@@ -200,14 +200,14 @@ resource "azurerm_kubernetes_cluster" "main" {
       }
     }
 
-    dynamic "upgrade_settings" {
-      for_each = var.spec.default_node_pool.upgrade_settings != null ? [var.spec.default_node_pool.upgrade_settings] : []
-      content {
-        max_surge                     = upgrade_settings.value.max_surge
-        drain_timeout_in_minutes      = upgrade_settings.value.drain_timeout_in_minutes
-        node_soak_duration_in_minutes = upgrade_settings.value.node_soak_duration_in_minutes
-        undrainable_node_behavior     = lookup(local.undrainable_node_behavior_map, coalesce(upgrade_settings.value.undrainable_node_behavior, "_"), null)
-      }
+    # Always sent. AKS gives the pool a 10% surge when none is set and
+    # reports it back, so leaving the block out would show a change on every
+    # plan.
+    upgrade_settings {
+      max_surge                     = try(var.spec.default_node_pool.upgrade_settings.max_surge, "10%")
+      drain_timeout_in_minutes      = try(var.spec.default_node_pool.upgrade_settings.drain_timeout_in_minutes, null)
+      node_soak_duration_in_minutes = try(var.spec.default_node_pool.upgrade_settings.node_soak_duration_in_minutes, null)
+      undrainable_node_behavior     = lookup(local.undrainable_node_behavior_map, try(coalesce(var.spec.default_node_pool.upgrade_settings.undrainable_node_behavior, "_"), "_"), null)
     }
 
     tags = length(var.spec.default_node_pool.tags) > 0 ? merge(local.final_tags, var.spec.default_node_pool.tags) : local.final_tags

@@ -77,15 +77,17 @@ resource "azurerm_kubernetes_cluster_node_pool" "main" {
   temporary_name_for_rotation = var.spec.temporary_name_for_rotation
 
   # Upgrade rollout: surge (extra nodes, faster) XOR unavailability
-  # (in-place, no surge cost); spot pools set neither.
+  # (in-place, no surge cost); spot pools set neither. A pool that isn't spot
+  # and sets neither gets AKS's own 10% surge, sent here because AKS reports
+  # it back and the plan would otherwise show a change every time.
   dynamic "upgrade_settings" {
-    for_each = var.spec.upgrade_settings != null ? [var.spec.upgrade_settings] : []
+    for_each = var.spec.upgrade_settings != null || local.default_max_surge != null ? [1] : []
     content {
-      max_surge                     = upgrade_settings.value.max_surge
-      max_unavailable               = upgrade_settings.value.max_unavailable
-      drain_timeout_in_minutes      = upgrade_settings.value.drain_timeout_in_minutes
-      node_soak_duration_in_minutes = upgrade_settings.value.node_soak_duration_in_minutes
-      undrainable_node_behavior     = lookup(local.undrainable_node_behavior_map, coalesce(upgrade_settings.value.undrainable_node_behavior, "_"), null)
+      max_surge                     = try(coalesce(var.spec.upgrade_settings.max_surge, local.default_max_surge), local.default_max_surge)
+      max_unavailable               = try(var.spec.upgrade_settings.max_unavailable, null)
+      drain_timeout_in_minutes      = try(var.spec.upgrade_settings.drain_timeout_in_minutes, null)
+      node_soak_duration_in_minutes = try(var.spec.upgrade_settings.node_soak_duration_in_minutes, null)
+      undrainable_node_behavior     = lookup(local.undrainable_node_behavior_map, try(coalesce(var.spec.upgrade_settings.undrainable_node_behavior, "_"), "_"), null)
     }
   }
 

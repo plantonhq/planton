@@ -1184,7 +1184,8 @@ type AzureAksNodePoolSpec struct {
 	// production pools.
 	TemporaryNameForRotation string `protobuf:"bytes,37,opt,name=temporary_name_for_rotation,json=temporaryNameForRotation,proto3" json:"temporary_name_for_rotation,omitempty"`
 	// How node upgrades roll through the pool: surge or unavailability
-	// sizing, drain behavior, and soak time between nodes.
+	// sizing, drain behavior, and soak time between nodes. A pool that isn't
+	// spot and sets neither size gets AKS's own default, a 10% surge.
 	UpgradeSettings *AzureAksNodePoolUpgradeSettings `protobuf:"bytes,38,opt,name=upgrade_settings,json=upgradeSettings,proto3" json:"upgrade_settings,omitempty"`
 	// Kubelet tuning for this pool's nodes -- CPU manager policy, image GC
 	// thresholds, container log rotation, pid limits. Unset fields keep
@@ -1554,7 +1555,8 @@ type AzureAksNodePoolUpgradeSettings struct {
 	// capacity. Mutually exclusive with max_surge.
 	MaxUnavailable string `protobuf:"bytes,2,opt,name=max_unavailable,json=maxUnavailable,proto3" json:"max_unavailable,omitempty"`
 	// Minutes to wait for a node to drain before giving up (honoring pod
-	// disruption budgets). Unset keeps Azure's default (30).
+	// disruption budgets). Unset keeps Azure's default (30). Removing it
+	// once it is set replaces the pool; set it to 30 instead.
 	DrainTimeoutInMinutes int32 `protobuf:"varint,3,opt,name=drain_timeout_in_minutes,json=drainTimeoutInMinutes,proto3" json:"drain_timeout_in_minutes,omitempty"`
 	// Minutes to soak (wait) after each upgraded node before the next
 	// (0-30). Unset upgrades continuously.

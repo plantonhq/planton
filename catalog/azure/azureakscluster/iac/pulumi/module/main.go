@@ -363,10 +363,14 @@ func buildDefaultNodePool(spec *azureaksclusterv1alpha1.AzureAksClusterSpec, loc
 	if pool.NodeNetworkProfile != nil {
 		poolArgs.NodeNetworkProfile = buildDefaultPoolNodeNetworkProfile(pool.NodeNetworkProfile)
 	}
+	// Always sent. AKS gives the pool a 10% surge when none is set and
+	// reports it back, so leaving the block out would show a change on every
+	// plan.
+	upgradeArgs := &containerservice.KubernetesClusterDefaultNodePoolUpgradeSettingsArgs{
+		MaxSurge: pulumi.String("10%"),
+	}
 	if pool.UpgradeSettings != nil {
-		upgradeArgs := &containerservice.KubernetesClusterDefaultNodePoolUpgradeSettingsArgs{
-			MaxSurge: pulumi.String(pool.UpgradeSettings.MaxSurge),
-		}
+		upgradeArgs.MaxSurge = pulumi.String(pool.UpgradeSettings.MaxSurge)
 		if pool.UpgradeSettings.DrainTimeoutInMinutes > 0 {
 			upgradeArgs.DrainTimeoutInMinutes = pulumi.Int(int(pool.UpgradeSettings.DrainTimeoutInMinutes))
 		}
@@ -376,8 +380,8 @@ func buildDefaultNodePool(spec *azureaksclusterv1alpha1.AzureAksClusterSpec, loc
 		if v := undrainableNodeBehaviorToArm(pool.UpgradeSettings.UndrainableNodeBehavior); v != "" {
 			upgradeArgs.UndrainableNodeBehavior = pulumi.String(v)
 		}
-		poolArgs.UpgradeSettings = upgradeArgs
 	}
+	poolArgs.UpgradeSettings = upgradeArgs
 
 	// Pool tags: the cluster-wide merged tags, with the pool's own user
 	// tags merged over them (pool tags win) -- mirroring the Terraform

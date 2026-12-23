@@ -1271,7 +1271,8 @@ creation.
 `AzureAksClusterDefaultNodePoolUpgradeSettings`
 
 How node upgrades roll through the pool: surge sizing, drain
-behavior, and soak time between nodes.
+behavior, and soak time between nodes. Left out, the pool gets AKS's
+own default, a 10% surge.
 
 ### spec.defaultNodePool.upgradeSettings.maxSurge
 
@@ -1288,7 +1289,8 @@ more temporary cost.
 `int32`
 
 Minutes to wait for a node to drain before giving up (honoring pod
-disruption budgets). Unset keeps Azure's default (30).
+disruption budgets). Unset keeps Azure's default (30). Removing it
+once it is set replaces the whole cluster; set it to 30 instead.
 
 ### spec.defaultNodePool.upgradeSettings.nodeSoakDurationInMinutes
 
