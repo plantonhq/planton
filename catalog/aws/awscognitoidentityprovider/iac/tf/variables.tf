@@ -123,7 +123,7 @@ variable "spec" {
       client_secret = optional(string, "")
 
       # HTTP method for the userinfo endpoint: "GET" or "POST".
-      # When omitted, Cognito defaults to "GET".
+      # Defaults to "GET".
       attributes_request_method = optional(string, "")
 
       # Override the auto-discovered authorization endpoint URL.
@@ -176,6 +176,9 @@ variable "spec" {
     # (e.g., "sub", "email").
     #
     # When omitted, AWS applies default mappings based on the provider type.
+    # "username" can be left out: every type but SAML has one fixed source for
+    # it (Google, Apple and OIDC "sub", Facebook "id", Amazon "user_id"), and AWS
+    # refuses any other.
     attribute_mapping = optional(map(string), {})
 
     # Alternative identifiers for this identity provider. These can be used

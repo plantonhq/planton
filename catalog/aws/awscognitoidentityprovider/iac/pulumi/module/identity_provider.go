@@ -20,16 +20,11 @@ func identityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Provide
 	}
 
 	createdIdp, err := cognito.NewIdentityProvider(ctx, locals.Target.Metadata.Name, &cognito.IdentityProviderArgs{
-		UserPoolId:      pulumi.String(spec.UserPoolId.GetValue()),
-		ProviderName:    pulumi.String(spec.ProviderName),
-		ProviderType:    pulumi.String(spec.ProviderType),
-		ProviderDetails: pulumi.ToStringMap(providerDetails),
-		AttributeMapping: func() pulumi.StringMap {
-			if len(spec.AttributeMapping) == 0 {
-				return nil
-			}
-			return pulumi.ToStringMap(spec.AttributeMapping)
-		}(),
+		UserPoolId:       pulumi.String(spec.UserPoolId.GetValue()),
+		ProviderName:     pulumi.String(spec.ProviderName),
+		ProviderType:     pulumi.String(spec.ProviderType),
+		ProviderDetails:  pulumi.ToStringMap(providerDetails),
+		AttributeMapping: attributeMapping(spec),
 		IdpIdentifiers: func() pulumi.StringArrayInput {
 			if len(spec.IdpIdentifiers) == 0 {
 				return nil
@@ -37,10 +32,7 @@ func identityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Provide
 			return pulumi.ToStringArray(spec.IdpIdentifiers)
 		}(),
 	}, pulumi.Provider(provider),
-		// AWS auto-populates ActiveEncryptionCertificate for SAML providers.
-		// Ignore it to prevent perpetual drift (mirrors the Terraform
-		// module's lifecycle.ignore_changes on the same key).
-		pulumi.IgnoreChanges([]string{`providerDetails["ActiveEncryptionCertificate"]`}))
+		pulumi.IgnoreChanges(valuesFilledInByAws(spec.ProviderType)))
 	if err != nil {
 		return errors.Wrap(err, "failed to create cognito identity provider")
 	}
@@ -51,6 +43,64 @@ func identityProvider(ctx *pulumi.Context, locals *Locals, provider *aws.Provide
 	ctx.Export(OpUserPoolId, createdIdp.UserPoolId)
 
 	return nil
+}
+
+// usernameSources is where each type's username comes from. AWS allows no other
+// source, adds this entry to a mapping that lacks it, and reports it back, so
+// the module sends it too. SAML has none: AWS adds nothing there.
+var usernameSources = map[string]string{
+	"Google":          "sub",
+	"Facebook":        "id",
+	"LoginWithAmazon": "user_id",
+	"SignInWithApple": "sub",
+	"OIDC":            "sub",
+}
+
+// attributeMapping returns the spec's mapping with the username entry AWS would
+// add. Empty means AWS applies its per-provider-type default mappings.
+func attributeMapping(spec *cogidpv1.AwsCognitoIdentityProviderSpec) pulumi.StringMap {
+	if len(spec.AttributeMapping) == 0 {
+		return nil
+	}
+	mapping := pulumi.ToStringMap(spec.AttributeMapping)
+	if source := usernameSources[spec.ProviderType]; source != "" && spec.AttributeMapping["username"] == "" {
+		mapping["username"] = pulumi.String(source)
+	}
+	return mapping
+}
+
+// valuesFilledInByAws lists the provider details AWS adds on its own and reports
+// back; each has to be ignored or every deploy proposes removing it.
+//
+// The list depends on the type because OIDC has spec fields for the very
+// endpoints AWS fills in for the social types, and ignoring them there would
+// hide a real edit. An ignored value is still sent back on the next real edit;
+// AWS recomputes it from what changed (checked 2026-12-23 with new SAML metadata
+// and a new Facebook version), so the old value never sticks.
+//
+// The keys are written with a dot, never as providerDetails["token_url"]: the
+// AWS plugin compares these paths as text, and the dot is how it spells them.
+func valuesFilledInByAws(providerType string) []string {
+	switch providerType {
+	case "Google", "Facebook", "LoginWithAmazon", "SignInWithApple":
+		return []string{
+			"providerDetails.attributes_url",
+			"providerDetails.attributes_url_add_attributes",
+			"providerDetails.authorize_url",
+			"providerDetails.oidc_issuer",
+			"providerDetails.token_request_method",
+			"providerDetails.token_url",
+		}
+	case "SAML":
+		return []string{
+			"providerDetails.ActiveEncryptionCertificate",
+			"providerDetails.SLORedirectBindingURI",
+			"providerDetails.SSORedirectBindingURI",
+		}
+	default:
+		// For OIDC, AWS adds nothing the module does not send.
+		return nil
+	}
 }
 
 // buildProviderDetails converts the typed oneof provider configuration into
@@ -102,9 +152,13 @@ func buildProviderDetails(spec *cogidpv1.AwsCognitoIdentityProviderSpec) (map[st
 		if cfg.ClientSecret != "" {
 			details["client_secret"] = cfg.ClientSecret
 		}
+		// Always sent: AWS requires a request method, and it reports "false"
+		// for the add-attributes switch when that is left out.
+		details["attributes_request_method"] = "GET"
 		if cfg.AttributesRequestMethod != "" {
 			details["attributes_request_method"] = cfg.AttributesRequestMethod
 		}
+		details["attributes_url_add_attributes"] = strconv.FormatBool(cfg.AttributesUrlAddAttributes)
 		if cfg.AuthorizeUrl != "" {
 			details["authorize_url"] = cfg.AuthorizeUrl
 		}
@@ -116,9 +170,6 @@ func buildProviderDetails(spec *cogidpv1.AwsCognitoIdentityProviderSpec) (map[st
 		}
 		if cfg.JwksUri != "" {
 			details["jwks_uri"] = cfg.JwksUri
-		}
-		if cfg.AttributesUrlAddAttributes {
-			details["attributes_url_add_attributes"] = strconv.FormatBool(cfg.AttributesUrlAddAttributes)
 		}
 
 	case "SAML":

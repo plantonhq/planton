@@ -1,0 +1,36 @@
+# Generic OIDC sign-in written the short way: no request method and no endpoint
+# overrides. AWS requires a request method and reports the add-attributes switch
+# as "false" when it is left out, so the plan after the deploy is empty only if
+# the module sent both. The issuer is Google's public one; the client credentials
+# are placeholders.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCognitoIdentityProvider
+metadata:
+  name: planton-oss-e2e-awscogidp-oidc
+  id: planton-oss-e2e-awscogidp-oidc
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscognitoidentityprovider
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: oidc-login.to.yaml # the in-place update
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  userPoolId:
+    valueFrom:
+      kind: AwsCognitoUserPool
+      name: planton-oss-e2e-awscog-prereq
+      fieldPath: status.outputs.user_pool_id
+  providerName: PlantonE2eOidc
+  providerType: OIDC
+  oidc:
+    clientId: 000000000000-e2eplaceholder.apps.example.com
+    clientSecret: e2e-placeholder-secret
+    oidcIssuer: https://accounts.google.com
+    authorizeScopes: openid email
+  attributeMapping:
+    email: email

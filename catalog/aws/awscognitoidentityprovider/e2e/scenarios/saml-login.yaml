@@ -1,0 +1,30 @@
+# SAML sign-in with inline metadata. AWS derives the sign-in and sign-out
+# addresses and an encryption certificate from it and reports all three back;
+# the module ignores them, so the plan after the deploy is empty. The
+# certificate is a throwaway made for this file; nothing holds its key.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCognitoIdentityProvider
+metadata:
+  name: planton-oss-e2e-awscogidp-saml
+  id: planton-oss-e2e-awscogidp-saml
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscognitoidentityprovider
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: saml-login.to.yaml # the in-place update
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  userPoolId:
+    valueFrom:
+      kind: AwsCognitoUserPool
+      name: planton-oss-e2e-awscog-prereq
+      fieldPath: status.outputs.user_pool_id
+  providerName: PlantonE2eSaml
+  providerType: SAML
+  saml:
+    metadataFile: '<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://idp.example.com/entity"><IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol"><KeyDescriptor use="signing"><KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#"><X509Data><X509Certificate>MIIC9jCCAd6gAwIBAgIUVKeXFNnCShqIqWEpjvModkv+tHAwDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPcGxhbnRvbi1lMmUtaWRwMCAXDTI2MTIyMjIzNDkzMVoYDzIxMjYxMTI4MjM0OTMxWjAaMRgwFgYDVQQDDA9wbGFudG9uLWUyZS1pZHAwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCu57SFmI2JUgT/NfoVGtHD1cxD5LP6U65IIY2Q+M/3uAOsSsTMf//oRNEksMXGArsKNNc/lav9gjlgfMpIxTzBeo7bWgrlqdmGixFZnmWhmRBoZom3i7HqdpUIsfDiZXf9XLCrw3o49TW4lOrqC/82kyeJHtOJ5SiD4xemd3+Gt/ZVzgfY08PbES8BMq4nYuTpn9r6hb7mk+W7VljpEa+FeflJwwXROK796V3NqdBzPbrF7vrRQdMw18OdPhd1nm86oe7NVCMkizxhALXhAoQ0dDHC++041rPMC8386tkqjF1BoCwURWjgTermg4rEO04DOb71gc7u7GKUYIB38IYPAgMBAAGjMjAwMB0GA1UdDgQWBBQmFY62YDeTW9XRdM/1DuE/iQbcTzAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQCoby+/N5qj2FFGgg60o9X95WO/8d0Zm7qOLhp/T66l60wFZdwLJ/ZdI5g/6qiLpJ4elIOD0NQAIPfYnDRDfz9c9/wrxF5w3dawCGHe8LcRoPg33r7HKNIQv+K4yk87/Xx6ppXW89q6vp7XCbaL7Slm01VCxNq3OFm0fyKCPdS0qxcDFRQ8W73+9hzU4Xn6/M4pjaSreavbBGYZPo47kbdrII/E3OjL08dffEAT8cZkQkJezD5/P1HvCYiyXJBLvUnuERvR4AiSPvMIHlacFc1RLUFuGtwiUfn01aP9jIqmzc/JvRYdItV031+jRdHdWfuwo6bec7yK4s14bPEls9yz</X509Certificate></X509Data></KeyInfo></KeyDescriptor><SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.com/slo"/><SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.com/sso"/></IDPSSODescriptor></EntityDescriptor>'

@@ -332,7 +332,7 @@ type AwsCognitoIdpOidcConfig struct {
 	// OIDC client secret. Optional for public clients that use PKCE.
 	ClientSecret string `protobuf:"bytes,4,opt,name=client_secret,json=clientSecret,proto3" json:"client_secret,omitempty"`
 	// HTTP method for the userinfo endpoint: "GET" or "POST".
-	// When omitted, Cognito defaults to "GET".
+	// Defaults to "GET".
 	AttributesRequestMethod string `protobuf:"bytes,5,opt,name=attributes_request_method,json=attributesRequestMethod,proto3" json:"attributes_request_method,omitempty"`
 	// Override the auto-discovered authorization endpoint URL.
 	AuthorizeUrl string `protobuf:"bytes,6,opt,name=authorize_url,json=authorizeUrl,proto3" json:"authorize_url,omitempty"`
@@ -615,6 +615,9 @@ type AwsCognitoIdentityProviderSpec struct {
 	// (e.g., "sub", "email").
 	//
 	// When omitted, AWS applies default mappings based on the provider type.
+	// "username" can be left out: every type but SAML has one fixed source for
+	// it (Google, Apple and OIDC "sub", Facebook "id", Amazon "user_id"), and AWS
+	// refuses any other.
 	AttributeMapping map[string]string `protobuf:"bytes,11,rep,name=attribute_mapping,json=attributeMapping,proto3" json:"attribute_mapping,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Alternative identifiers for this identity provider. These can be used
 	// in the login endpoint's `idp_identifier` parameter to redirect to this

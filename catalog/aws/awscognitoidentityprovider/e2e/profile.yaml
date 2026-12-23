@@ -8,22 +8,14 @@ spec:
   # provider proves create (AWS accepts placeholder credentials -- it never
   # calls Google at create time), verify (DescribeIdentityProvider on the
   # composite pool-id/provider-name identity), destroy, and verify-destroyed
-  # on both provisioners. The OIDC arm is excluded from the live lane (AWS
-  # performs live discovery against oidc_issuer at create, which needs a real
-  # issuer); its wiring is proven by the offline gate and the SAML/OIDC CEL
-  # spec tests.
+  # on both provisioners. The OIDC lane names Google's public issuer, and the
+  # SAML lane carries its metadata inline with a throwaway certificate, so
+  # neither needs an account anywhere. Between them the three lanes hold every
+  # list of values AWS fills in on its own. Facebook, Login with Amazon and
+  # Sign in with Apple have no lane: they share the Google one's resource.
   #
-  # Proven live 2026-08-12, both engines. The Google lane's provider_name
-  # also exercises the new social-name CEL, and the Pulumi ignoreChanges
-  # map-key option ran its first live pass cleanly — which proves the option
-  # does not break the engine, NOT the SAML drift guard itself (the Google
-  # lane never populates ActiveEncryptionCertificate; the guard stays
-  # offline-observed until a SAML lane exists).
+  # The Google lane's provider_name also exercises the social-name CEL.
   tier: 1
-  status: deferred
-  deferred_reason: >-
-    A Google provider deploys, but every later plan wants to remove six
-    settings AWS filled in, such as the token URL (measured live on
-    OpenTofu on 2026-12-22). It runs again once the module is fixed.
+  status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 20

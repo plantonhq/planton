@@ -1,0 +1,40 @@
+# The second act of oidc-login.yaml: the same object with one change in place:
+# the endpoints are written out instead of discovered. Not a scenario of its own: the second-act
+# annotation keeps discovery from running it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCognitoIdentityProvider
+metadata:
+  name: planton-oss-e2e-awscogidp-oidc
+  id: planton-oss-e2e-awscogidp-oidc
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscognitoidentityprovider
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: oidc-login.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  userPoolId:
+    valueFrom:
+      kind: AwsCognitoUserPool
+      name: planton-oss-e2e-awscog-prereq
+      fieldPath: status.outputs.user_pool_id
+  providerName: PlantonE2eOidc
+  providerType: OIDC
+  oidc:
+    clientId: 000000000000-e2eplaceholder.apps.example.com
+    clientSecret: e2e-placeholder-secret
+    oidcIssuer: https://accounts.google.com
+    authorizeScopes: openid email
+    attributesRequestMethod: POST
+    authorizeUrl: https://idp.example.com/authorize
+    tokenUrl: https://idp.example.com/token
+    attributesUrl: https://idp.example.com/userinfo
+    jwksUri: https://idp.example.com/jwks
+  attributeMapping:
+    email: email

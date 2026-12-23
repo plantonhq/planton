@@ -103,7 +103,7 @@ message AwsCognitoIdpOidcConfig {
   string client_secret = 4 [(dev.planton.shared.options.sensitive) = true];
 
   // HTTP method for the userinfo endpoint: "GET" or "POST".
-  // When omitted, Cognito defaults to "GET".
+  // Defaults to "GET".
   string attributes_request_method = 5;
 
   // Override the auto-discovered authorization endpoint URL.
@@ -256,6 +256,9 @@ message AwsCognitoIdentityProviderSpec {
   // (e.g., "sub", "email").
   //
   // When omitted, AWS applies default mappings based on the provider type.
+  // "username" can be left out: every type but SAML has one fixed source for
+  // it (Google, Apple and OIDC "sub", Facebook "id", Amazon "user_id"), and AWS
+  // refuses any other.
   map<string, string> attribute_mapping = 11;
 
   // Alternative identifiers for this identity provider. These can be used

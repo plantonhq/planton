@@ -344,7 +344,7 @@ OIDC client secret. Optional for public clients that use PKCE.
 `string`
 
 HTTP method for the userinfo endpoint: "GET" or "POST".
-When omitted, Cognito defaults to "GET".
+Defaults to "GET".
 
 ### spec.oidc.authorizeUrl
 
@@ -435,6 +435,9 @@ Keys are Cognito user pool attribute names (e.g., "email", "username",
 (e.g., "sub", "email").
 
 When omitted, AWS applies default mappings based on the provider type.
+"username" can be left out: every type but SAML has one fixed source for
+it (Google, Apple and OIDC "sub", Facebook "id", Amazon "user_id"), and AWS
+refuses any other.
 
 ### spec.idpIdentifiers
 
