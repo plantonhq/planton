@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,27 +19,55 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: publish requests
+          service_name: Amazon Simple Notification Service
+          pricing_unit: requests
+          list_unit_price: "0.0000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/20261215164132/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every message published, one request for each 64 KB
       exclusions:
-        - publishes bill per million requests after the always-free first million
-        - per-protocol delivery cost (HTTP, email, SMS, mobile push) bills on the AwsSnsSubscription components that attach endpoints
+        - publish and delivery volume is entirely workload-driven -- an idle topic bills nothing
+        - per-protocol delivery rates (HTTP, email, SMS, mobile push) bill on the AwsSnsSubscription components that attach endpoints to this topic
+        - archive storage grows with published traffic and the retention window -- unknowable from the manifest
         - data transfer out of the region bills per GB
-      notes: Zero committed cost -- an idle standard topic bills nothing.
+      notes: An idle topic bills nothing.
     - preset: 02-fifo-with-deduplication
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: publish requests
+          service_name: Amazon Simple Notification Service
+          pricing_unit: requests
+          list_unit_price: "0.0000003"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/20261215164132/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every message published to the FIFO topic
       exclusions:
-        - FIFO publishes and deliveries bill per message and per payload GB -- a different pricing shape from standard topics, entirely traffic-driven
-        - subscriber-side delivery cost bills on the subscription components
-      notes: Zero committed cost -- FIFO ordering changes the usage rates, never the (zero) baseline.
+        - publish and delivery volume is entirely workload-driven -- an idle topic bills nothing
+        - per-protocol delivery rates (HTTP, email, SMS, mobile push) bill on the AwsSnsSubscription components that attach endpoints to this topic
+        - archive storage grows with published traffic and the retention window -- unknowable from the manifest
+        - data transfer out of the region bills per GB
+      notes: An idle topic bills nothing.
     - preset: 03-fifo-with-archive
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: publish requests
+          service_name: Amazon Simple Notification Service
+          pricing_unit: requests
+          list_unit_price: "0.0000003"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSNS/20261215164132/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every message published to the FIFO topic
       exclusions:
-        - the 30-day archive (archive_policy MessageRetentionPeriod) bills per GB-month as published messages accrue -- an empty topic archives nothing, and volume is unknowable from the manifest
-        - replaying archived messages bills again per GB retrieved
-        - FIFO publishes and deliveries bill per message and per payload GB as traffic flows
-      notes: Zero committed cost at creation -- the archive meter starts charging with the first published message and grows with traffic times retention.
+        - publish and delivery volume is entirely workload-driven -- an idle topic bills nothing
+        - per-protocol delivery rates (HTTP, email, SMS, mobile push) bill on the AwsSnsSubscription components that attach endpoints to this topic
+        - archive storage grows with published traffic and the retention window -- unknowable from the manifest
+        - data transfer out of the region bills per GB
+      notes: An idle topic bills nothing.

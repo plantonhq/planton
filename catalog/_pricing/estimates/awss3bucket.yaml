@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,38 +19,126 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: object storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
+        - sku_meter: write requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every PUT, COPY, POST or LIST request
+        - sku_meter: read requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GET and other request
       exclusions:
-        - object storage bills per GB-month as data arrives; versioned storage growth is bounded by the preset's 30-day noncurrent-version expiry
-        - requests and data transfer are traffic-dependent
-        - SSE-KMS bills per KMS request once objects flow (bucket_key_enabled cuts those calls by up to 99%)
-      notes: An empty bucket costs nothing -- every charge starts with the first objects.
+        - storage bills per GB-month by storage class and grows with the data written
+        - requests and data transfer are entirely traffic-dependent
+        - configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+      notes: An empty bucket bills nothing.
     - preset: 02-public-static-website
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: object storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
+        - sku_meter: write requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every PUT, COPY, POST or LIST request
+        - sku_meter: read requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GET and other request
       exclusions:
-        - object storage bills per GB-month as site content arrives
-        - GET requests and data transfer out follow site traffic -- the dominant cost for a busy site
-      notes: An empty bucket costs nothing. Fronting the site with a CDN moves most transfer cost to the distribution.
+        - storage bills per GB-month by storage class and grows with the data written
+        - requests and data transfer are entirely traffic-dependent
+        - configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+      notes: An empty bucket bills nothing.
     - preset: 03-log-archive-lifecycle
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: object storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
+        - sku_meter: write requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every PUT, COPY, POST or LIST request
+        - sku_meter: read requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GET and other request
       exclusions:
-        - log storage bills per GB-month, stepping down through STANDARD_IA at 30 days and GLACIER at 90 before deletion at 365 -- the lifecycle bounds the steady-state footprint
-        - lifecycle transitions bill a small per-object request charge at each step
-        - retrievals from GLACIER bill per GB when old logs are actually read
-      notes: An empty bucket costs nothing; steady-state cost tracks log volume times the tiered retention window.
+        - storage bills per GB-month by storage class and grows with the data written
+        - requests and data transfer are entirely traffic-dependent
+        - configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+      notes: An empty bucket bills nothing.
     - preset: 04-governed-data-lake
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: object storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
+        - sku_meter: write requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every PUT, COPY, POST or LIST request
+        - sku_meter: read requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GET and other request
       exclusions:
-        - object storage bills per GB-month; raw/ objects tier into INTELLIGENT_TIERING on day zero, which adds a small monthly monitoring fee per object
-        - storage class analysis and the weekly inventory bill per million objects once data exists
-        - request metrics bill at CloudWatch's standard per-metric rate
-        - S3 Metadata journal and inventory tables bill table storage at S3 Tables pricing, bounded by the 90-day journal expiry
-      notes: An empty bucket costs nothing -- this preset's governance features attach fees to objects, not to the manifest.
+        - storage bills per GB-month by storage class and grows with the data written
+        - requests and data transfer are entirely traffic-dependent
+        - configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+      notes: An empty bucket bills nothing.

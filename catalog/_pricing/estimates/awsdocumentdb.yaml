@@ -29,6 +29,21 @@ spec:
           retrieved_on: "2026-08-16"
           list_cost: "384.1990"
       total_list_cost: "384.1990"
+      rates:
+        - sku_meter: cluster storage
+          service_name: Amazon DocumentDB (with MongoDB compatibility)
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the cluster stores
+        - sku_meter: storage I/O
+          service_name: Amazon DocumentDB (with MongoDB compatibility)
+          pricing_unit: I/O requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read or write request the database makes to its storage
       exclusions:
         - cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
@@ -45,16 +60,35 @@ spec:
           sku_meter: serverless capacity
           pricing_unit: DCU-hours
           pricing_quantity: "365"
-          quantity_basis: the scaling floor's DCUs (min_capacity; 0.5 is the service minimum when unset) x 730 hours -- the capacity that always bills; DocumentDB Serverless does not pause to zero
+          quantity_basis: every serverless instance at the scaling floor's DCUs (min_capacity; 0.5 is the service minimum when unset) x 730 hours -- the capacity that always bills; DocumentDB Serverless does not pause to zero
           list_unit_price: "0.0822"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20260710172257/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "30.0030"
+          at_most_quantity: "11680"
+          at_most_basis: every serverless instance at the scaling ceiling's DCUs (max_capacity) x 730 hours
+          at_most_cost: "960.0960"
       total_list_cost: "30.0030"
+      total_at_most_cost: "960.0960"
+      rates:
+        - sku_meter: cluster storage
+          service_name: Amazon DocumentDB (with MongoDB compatibility)
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the cluster stores
+        - sku_meter: storage I/O
+          service_name: Amazon DocumentDB (with MongoDB compatibility)
+          pricing_unit: I/O requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read or write request the database makes to its storage
       exclusions:
-        - DCU-hours above the scaling floor are demand-driven, up to the configured max_capacity ceiling per hour
+        - DCU-hours above the scaling floor are demand-driven, up to the configured max_capacity ceiling per instance per hour
         - cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
         - backup storage beyond the free allowance grows with churn across the configured retention window
         - data transfer between AZs and out of the region
-      notes: Estimated at the scaling floor -- the committed always-on spend; demand may bill up to the configured max_capacity ceiling.
+      notes: Estimated at the scaling floor -- the committed always-on spend; demand may bill up to the configured max_capacity ceiling on every instance.

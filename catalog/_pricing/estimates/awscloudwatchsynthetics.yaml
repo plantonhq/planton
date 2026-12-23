@@ -22,8 +22,8 @@ spec:
           pricing_quantity: "8760"
           quantity_basis: schedule.expression rate(5 minutes) with start_canary true runs the canary 12 times an hour x 730 hours -- every scheduled run bills whether the checkout endpoint answers or not
           list_unit_price: "0.0012"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "10.5120"
       total_list_cost: "10.5120"
       exclusions:

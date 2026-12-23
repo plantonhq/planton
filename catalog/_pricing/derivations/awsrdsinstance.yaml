@@ -26,6 +26,20 @@ spec:
           op: equals
           value: "true"
       reason: Multi-AZ read replicas are not yet priced -- the replica inherits engine and storage from its source instance, and the Multi-AZ replica rates are not in the price book
+    - when:
+        - field_path: engine
+          op: is_unset
+        - field_path: iops
+          op: not_equals
+          value: "0"
+      reason: the amount of performance gp3 includes depends on the engine, which a replica takes from its source and this manifest does not state
+    - when:
+        - field_path: engine
+          op: is_unset
+        - field_path: storage_throughput
+          op: not_equals
+          value: "0"
+      reason: the amount of performance gp3 includes depends on the engine, which a replica takes from its source and this manifest does not state
   lines:
     - sku_meter: instance hours
       applies_when:
@@ -157,6 +171,10 @@ spec:
           - key: deployment
             constant: multi-az
       basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
+      at_most_quantity:
+        - field_value:
+            field_path: max_allocated_storage_gb
+      at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
     - sku_meter: provisioned storage
       applies_when:
         - field_path: replicate_source_db
@@ -177,6 +195,10 @@ spec:
           - key: deployment
             constant: single-az
       basis: allocated_storage_gb at the single-AZ storage rate
+      at_most_quantity:
+        - field_value:
+            field_path: max_allocated_storage_gb
+      at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
     - sku_meter: provisioned storage
       applies_when:
         - field_path: replicate_source_db
@@ -195,6 +217,666 @@ spec:
           - key: deployment
             constant: single-az
       basis: the replica provisions its own volume matching the source's allocation -- assumed 50 GB on gp3 at the single-AZ storage rate when the manifest does not state it
+      at_most_quantity:
+        - field_value:
+            field_path: max_allocated_storage_gb
+      at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: io1
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - field_value:
+            field_path: iops
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: every provisioned IOPS on io1 bills monthly, used or not
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: io2
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - field_value:
+            field_path: iops
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: every provisioned IOPS on io2 bills monthly, used or not
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: postgres
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: postgres
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: mysql
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: mysql
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: mariadb
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: mariadb
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: oracle
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: oracle
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: db2
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: db2
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: sqlserver
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "3000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: gp3 includes 3,000 IOPS free -- only the excess over it (iops minus 3,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: sqlserver
+        - field_path: multi_az
+          op: equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "125"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: multi-az
+      basis: gp3 includes 125 MiB/s free -- only the excess over it (storage_throughput minus 125) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: io1
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - field_value:
+            field_path: iops
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: every provisioned IOPS on io1 bills monthly, used or not
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: io2
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - field_value:
+            field_path: iops
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: every provisioned IOPS on io2 bills monthly, used or not
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: postgres
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: postgres
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: mysql
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: mysql
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: mariadb
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: mariadb
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: oracle
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: oracle
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: db2
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "12000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 12,000 IOPS free -- only the excess over it (iops minus 12,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: db2
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "500"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: a volume large enough to take extra performance includes 500 MiB/s free -- only the excess over it (storage_throughput minus 500) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: sqlserver
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "3000"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: IOPS-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: gp3 includes 3,000 IOPS free -- only the excess over it (iops minus 3,000) bills monthly
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: gp3
+        - field_path: engine
+          op: starts_with
+          value: sqlserver
+        - field_path: multi_az
+          op: not_equals
+          value: "true"
+      quantity:
+        - subtract_baseline:
+            field_path: storage_throughput
+            baseline: "125"
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: MiBps-months
+        attributes:
+          - key: storage_type
+            from_field: storage_type
+          - key: deployment
+            constant: single-az
+      basis: gp3 includes 125 MiB/s free -- only the excess over it (storage_throughput minus 125) bills monthly
   exclusions:
     - applies_when:
         - field_path: max_allocated_storage_gb

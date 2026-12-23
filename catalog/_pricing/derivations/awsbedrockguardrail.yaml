@@ -1,0 +1,55 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsBedrockGuardrail manifest's spec values into metered quantities,
+# price choices and usage rates. No configuration of this kind bills for
+# existing, so it has no lines, only rates. The estimate generator replays
+# the catalog presets through these rules to emit
+# ../estimates/awsbedrockguardrail.yaml; a server-side estimator evaluates
+# the same rules against live manifests. Prices live in the provider's
+# price book (../pricebook/). Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsbedrockguardrail
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: content filter text units evaluated
+      applies_when:
+        - field_path: content_policy
+          op: is_set
+      price_slug: bedrock-guardrail-content
+      basis: every 1,000 characters checked by the content filters
+    - sku_meter: content filter images processed
+      applies_when:
+        - field_path: input_modalities
+          op: is_set
+          any_element_of: content_policy.filters
+      price_slug: bedrock-guardrail-content-image
+      basis: every image checked by the content filters
+    - sku_meter: denied topic text units evaluated
+      applies_when:
+        - field_path: topic_policy
+          op: is_set
+      price_slug: bedrock-guardrail-topic
+      basis: every 1,000 characters checked for denied topics
+    - sku_meter: sensitive information filter text units evaluated
+      applies_when:
+        - field_path: sensitive_information_policy.pii_entities
+          op: is_set
+      price_slug: bedrock-guardrail-sensitive-information
+      basis: every 1,000 characters checked for personal information
+    - sku_meter: contextual grounding text units evaluated
+      applies_when:
+        - field_path: contextual_grounding_policy
+          op: is_set
+      price_slug: bedrock-guardrail-grounding
+      basis: every 1,000 characters of source, question and answer checked for grounding
+  exclusions:
+    - text: the volume of text checked follows traffic, and each kind of check counts the same text again
+    - text: word filters and regular-expression filters are free
+  notes:
+    - text: A guardrail nobody calls bills nothing.

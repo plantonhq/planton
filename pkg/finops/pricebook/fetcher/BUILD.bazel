@@ -27,6 +27,7 @@ go_binary(
 go_test(
     name = "fetcher_test",
     srcs = [
+        "fetch_test.go",
         "gcp_test.go",
         "render_test.go",
     ],

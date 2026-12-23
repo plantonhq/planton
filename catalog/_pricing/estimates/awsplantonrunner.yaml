@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "365"
           quantity_basis: one always-on task x cpu CPU units (the spec default 512 when unset) x 1/1024 vCPU per CPU unit (0.0009765625 exactly) x 730 hours, at Linux/x86_64 Fargate rates -- the modules set no runtime platform, so the AWS default architecture applies; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.04048"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "14.7752"
         - service_name: AWS Fargate
           sku_meter: Fargate memory hours
@@ -34,8 +34,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one always-on task x memory MiB (the spec default 1024 when unset) x 1/1024 GB per MiB (0.0009765625 exactly) x 730 hours at the us-east-1 Fargate memory rate
           list_unit_price: "0.004445"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "3.24485"
         - service_name: AWS Secrets Manager
           sku_meter: runner token secret
@@ -43,8 +43,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: the modules store the runner token as exactly one Secrets Manager secret, billed the flat per-secret monthly fee for the runner's lifetime -- priced at the us-east-1 rate under the same stated region assumption as the compute lines (the per-secret fee is region-uniform on AWS's published sheet)
           list_unit_price: "0.4"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20250828153804/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.4000"
       total_list_cost: "18.42005"
       exclusions:
@@ -63,8 +63,8 @@ spec:
           pricing_quantity: "365"
           quantity_basis: one always-on task x cpu CPU units (the spec default 512 when unset) x 1/1024 vCPU per CPU unit (0.0009765625 exactly) x 730 hours, at Linux/x86_64 Fargate rates -- the modules set no runtime platform, so the AWS default architecture applies; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.04048"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "14.7752"
         - service_name: Amazon Virtual Private Cloud
           sku_meter: public IPv4 address usage
@@ -72,8 +72,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: assign_public_ip holds one public IPv4 address on the single task's network interface every hour of the month
           list_unit_price: "0.005"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "3.6500"
         - service_name: AWS Fargate
           sku_meter: Fargate memory hours
@@ -81,8 +81,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one always-on task x memory MiB (the spec default 1024 when unset) x 1/1024 GB per MiB (0.0009765625 exactly) x 730 hours at the us-east-1 Fargate memory rate
           list_unit_price: "0.004445"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "3.24485"
         - service_name: AWS Secrets Manager
           sku_meter: runner token secret
@@ -90,8 +90,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: the modules store the runner token as exactly one Secrets Manager secret, billed the flat per-secret monthly fee for the runner's lifetime -- priced at the us-east-1 rate under the same stated region assumption as the compute lines (the per-secret fee is region-uniform on AWS's published sheet)
           list_unit_price: "0.4"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20250828153804/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.4000"
       total_list_cost: "22.07005"
       exclusions:
@@ -109,8 +109,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one always-on task x cpu CPU units (the spec default 512 when unset) x 1/1024 vCPU per CPU unit (0.0009765625 exactly) x 730 hours, at Linux/x86_64 Fargate rates -- the modules set no runtime platform, so the AWS default architecture applies; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.04048"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "29.5504"
         - service_name: AWS Fargate
           sku_meter: Fargate memory hours
@@ -118,8 +118,8 @@ spec:
           pricing_quantity: "2920"
           quantity_basis: one always-on task x memory MiB (the spec default 1024 when unset) x 1/1024 GB per MiB (0.0009765625 exactly) x 730 hours at the us-east-1 Fargate memory rate
           list_unit_price: "0.004445"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "12.9794"
         - service_name: AWS Secrets Manager
           sku_meter: runner token secret
@@ -127,8 +127,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: the modules store the runner token as exactly one Secrets Manager secret, billed the flat per-secret monthly fee for the runner's lifetime -- priced at the us-east-1 rate under the same stated region assumption as the compute lines (the per-secret fee is region-uniform on AWS's published sheet)
           list_unit_price: "0.4"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20250828153804/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.4000"
       total_list_cost: "42.9298"
       exclusions:

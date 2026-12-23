@@ -29,6 +29,21 @@ spec:
           retrieved_on: "2026-08-16"
           list_cost: "379.6000"
       total_list_cost: "379.6000"
+      rates:
+        - sku_meter: cluster storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the cluster stores
+        - sku_meter: storage I/O
+          service_name: Amazon Relational Database Service
+          pricing_unit: I/O requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read or write request the database makes to its storage
       exclusions:
         - Aurora cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
@@ -51,6 +66,21 @@ spec:
           retrieved_on: "2026-08-16"
           list_cost: "379.6000"
       total_list_cost: "379.6000"
+      rates:
+        - sku_meter: cluster storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the cluster stores
+        - sku_meter: storage I/O
+          service_name: Amazon Relational Database Service
+          pricing_unit: I/O requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read or write request the database makes to its storage
       exclusions:
         - Aurora cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
@@ -64,6 +94,22 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: the serverless instances can grow to max_capacity, and Aurora capacity is not priced here yet
+      rates:
+        - sku_meter: cluster storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the cluster stores
+        - sku_meter: storage I/O
+          service_name: Amazon Relational Database Service
+          pricing_unit: I/O requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read or write request the database makes to its storage
       exclusions:
         - ACU-hours are demand-driven -- min_capacity 0 enables automatic pause, so an idle cluster's compute cost is zero and a busy one bills up to the configured max_capacity ceiling per hour
         - Aurora cluster storage bills per consumed GB-month and grows with data (it bills even while compute is paused)
@@ -87,6 +133,21 @@ spec:
           retrieved_on: "2026-08-16"
           list_cost: "189.8000"
       total_list_cost: "189.8000"
+      rates:
+        - sku_meter: cluster storage
+          service_name: Amazon Relational Database Service
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the cluster stores
+        - sku_meter: storage I/O
+          service_name: Amazon Relational Database Service
+          pricing_unit: I/O requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read or write request the database makes to its storage
       exclusions:
         - Aurora cluster storage bills per consumed GB-month -- immediately material here, since the S3 restore lands the migrated dataset on day one
         - storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent

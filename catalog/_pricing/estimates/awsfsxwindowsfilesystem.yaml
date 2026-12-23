@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "32"
           quantity_basis: throughput_capacity MB/s of provisioned single-AZ throughput, billed per MBps-month; region is assumed us-east-1 when the manifest leaves it a placeholder
           list_unit_price: "2.2"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "70.4000"
         - service_name: Amazon FSx
           sku_meter: provisioned storage
@@ -34,8 +34,8 @@ spec:
           pricing_quantity: "32"
           quantity_basis: storage_capacity_gib GiB of provisioned single-AZ storage (both single-AZ generations share the rate), billed per GB-month at the storage_type's rate -- SSD, the spec default, assumed when unset; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.13"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "4.1600"
       total_list_cost: "74.5600"
       exclusions:
@@ -53,8 +53,8 @@ spec:
           pricing_quantity: "256"
           quantity_basis: throughput_capacity MB/s of provisioned single-AZ throughput, billed per MBps-month; region is assumed us-east-1 when the manifest leaves it a placeholder
           list_unit_price: "2.2"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "563.2000"
         - service_name: Amazon FSx
           sku_meter: provisioned storage
@@ -62,8 +62,8 @@ spec:
           pricing_quantity: "500"
           quantity_basis: storage_capacity_gib GiB of provisioned single-AZ storage (both single-AZ generations share the rate), billed per GB-month at the storage_type's rate -- SSD, the spec default, assumed when unset; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.13"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "65.0000"
       total_list_cost: "628.2000"
       exclusions:

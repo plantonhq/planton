@@ -14,6 +14,10 @@ spec:
       description: Every volume bills its provisioned capacity per GB-month from creation until deletion -- full or empty, attached or not, and while the attached instance is stopped. Billing is per-second with a 60-second minimum. The rate follows the volume type (us-east-1 from the EBS pricing page -- gp3 $0.08, gp2 $0.10, io1/io2 $0.125, st1 $0.045, sc1 $0.015 per GB-month).
   cost_drivers:
     - field_path: type
+      sku_meter: I/O requests
+      pricing_unit: I/O requests
+      impact: Only previous-generation magnetic volumes (standard) bill every read and write; every current type includes its I/O.
+    - field_path: type
       sku_meter: volume storage
       pricing_unit: GB-months
       impact: "The type picks the per-GB-month rate AND the performance meters that exist at all: gp3 adds independently provisioned IOPS and throughput dials with free included baselines; io1/io2 bill EVERY provisioned IOPS (io2 in decreasing tiers above 32,000 and 64,000); gp2, st1, sc1, and standard fold all performance into the storage rate."
@@ -27,7 +31,7 @@ spec:
       impact: gp3 includes 3,000 IOPS free per volume and bills only the EXCESS above it ($0.005 per provisioned IOPS-month in us-east-1); io1/io2 have no included baseline -- every provisioned IOPS bills from the first.
     - field_path: throughput_mibps
       sku_meter: provisioned throughput
-      pricing_unit: MiBps-months
+      pricing_unit: GiBps-months
       impact: gp3-only. 125 MiB/s is included free per volume; only the excess above 125 bills ($0.04 per provisioned MiB/s-month in us-east-1, published as $40.96 per GiB/s-month).
     - field_path: snapshot_id
       sku_meter: volume storage

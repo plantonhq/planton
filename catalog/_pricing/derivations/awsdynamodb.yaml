@@ -1,0 +1,336 @@
+# Cost derivation: the machine-executable rules turning any AwsDynamodb
+# manifest's spec values into metered quantities, price choices and usage
+# rates. A PROVISIONED table bills its capacity every hour and an
+# autoscaled one between its floor and ceiling; a PAY_PER_REQUEST table
+# bills only requests, stated as rates. The estimate generator replays the
+# catalog presets through these rules to emit
+# ../estimates/awsdynamodb.yaml; a server-side estimator evaluates the
+# same rules against live manifests. Prices live in the provider's price
+# book (../pricebook/). Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsdynamodb
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: replicas
+          op: is_set
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+      reason: each replica region is a second billed copy of the table's capacity at that region's own rates, which these rules do not price yet
+  at_most_refusals:
+    - when:
+        - field_path: autoscaling.scheduled_adjustments
+          op: is_set
+      reason: scheduled adjustments change the capacity range on their own timetable, which these rules do not follow
+  lines:
+    - sku_meter: provisioned read capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+        - field_path: autoscaling.read
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput.read_capacity_units
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-rcu
+      basis: the table's provisioned read capacity x 730 hours
+    - sku_meter: provisioned read capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+        - field_path: autoscaling.read
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.read.min_capacity
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-rcu
+      basis: the table's read capacity at its autoscaling floor x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.read.max_capacity
+        - hours_in_month: true
+      at_most_basis: the table's read capacity at its autoscaling ceiling x 730 hours
+    - sku_meter: provisioned read capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+      expand_over: global_secondary_indexes
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput.read_capacity_units
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-rcu
+      basis: each global secondary index's own provisioned read capacity x 730 hours
+    - sku_meter: provisioned write capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+        - field_path: autoscaling.write
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput.write_capacity_units
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-wcu
+      basis: the table's provisioned write capacity x 730 hours
+    - sku_meter: provisioned write capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+        - field_path: autoscaling.write
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.write.min_capacity
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-wcu
+      basis: the table's write capacity at its autoscaling floor x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.write.max_capacity
+        - hours_in_month: true
+      at_most_basis: the table's write capacity at its autoscaling ceiling x 730 hours
+    - sku_meter: provisioned write capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+      expand_over: global_secondary_indexes
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput.write_capacity_units
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-wcu
+      basis: each global secondary index's own provisioned write capacity x 730 hours
+    - sku_meter: provisioned read capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+        - field_path: autoscaling.read
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput.read_capacity_units
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-rcu-infrequent-access
+      basis: the table's provisioned read capacity x 730 hours at the infrequent-access rate
+    - sku_meter: provisioned read capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+        - field_path: autoscaling.read
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.read.min_capacity
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-rcu-infrequent-access
+      basis: the table's read capacity at its autoscaling floor x 730 hours at the infrequent-access rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.read.max_capacity
+        - hours_in_month: true
+      at_most_basis: the table's read capacity at its autoscaling ceiling x 730 hours
+    - sku_meter: provisioned read capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+      expand_over: global_secondary_indexes
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput.read_capacity_units
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-rcu-infrequent-access
+      basis: each global secondary index's own provisioned read capacity x 730 hours at the infrequent-access rate
+    - sku_meter: provisioned write capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+        - field_path: autoscaling.write
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput.write_capacity_units
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-wcu-infrequent-access
+      basis: the table's provisioned write capacity x 730 hours at the infrequent-access rate
+    - sku_meter: provisioned write capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+        - field_path: autoscaling.write
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.write.min_capacity
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-wcu-infrequent-access
+      basis: the table's write capacity at its autoscaling floor x 730 hours at the infrequent-access rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.write.max_capacity
+        - hours_in_month: true
+      at_most_basis: the table's write capacity at its autoscaling ceiling x 730 hours
+    - sku_meter: provisioned write capacity
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+      expand_over: global_secondary_indexes
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput.write_capacity_units
+        - hours_in_month: true
+      price_slug: dynamodb-provisioned-wcu-infrequent-access
+      basis: each global secondary index's own provisioned write capacity x 730 hours at the infrequent-access rate
+  rates:
+    - sku_meter: on-demand read requests
+      applies_when:
+        - field_path: billing_mode
+          op: equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+      price_slug: dynamodb-on-demand-read
+      basis: every 4 KB read from the table or its indexes (half that for eventually consistent reads)
+    - sku_meter: on-demand write requests
+      applies_when:
+        - field_path: billing_mode
+          op: equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+      price_slug: dynamodb-on-demand-write
+      basis: every KB written to the table, and again for each index it updates
+    - sku_meter: table storage
+      applies_when:
+        - field_path: table_class
+          op: not_equals
+          value: STANDARD_INFREQUENT_ACCESS
+      price_slug: dynamodb-storage
+      basis: every GB the table and its indexes store
+    - sku_meter: on-demand read requests
+      applies_when:
+        - field_path: billing_mode
+          op: equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+      price_slug: dynamodb-on-demand-read-infrequent-access
+      basis: every 4 KB read from the table or its indexes (half that for eventually consistent reads)
+    - sku_meter: on-demand write requests
+      applies_when:
+        - field_path: billing_mode
+          op: equals
+          value: PAY_PER_REQUEST
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+      price_slug: dynamodb-on-demand-write-infrequent-access
+      basis: every KB written to the table, and again for each index it updates
+    - sku_meter: table storage
+      applies_when:
+        - field_path: table_class
+          op: equals
+          value: STANDARD_INFREQUENT_ACCESS
+      price_slug: dynamodb-storage-infrequent-access
+      basis: every GB the table and its indexes store
+    - sku_meter: continuous backup storage
+      applies_when:
+        - field_path: point_in_time_recovery.enabled
+          op: equals
+          value: "true"
+      price_slug: dynamodb-point-in-time-recovery
+      basis: every GB of table data covered by point-in-time recovery
+    - sku_meter: DynamoDB Streams read requests
+      applies_when:
+        - field_path: stream_enabled
+          op: equals
+          value: "true"
+      price_slug: dynamodb-stream-reads
+      basis: every read of the table's stream
+  exclusions:
+    - applies_when:
+        - field_path: replicas
+          op: is_set
+      text: each replica region bills its own storage and its own copy of every write
+    - applies_when:
+        - field_path: warm_throughput
+          op: is_set
+      text: warm throughput is a one-time charge when it is raised
+    - applies_when:
+        - field_path: contributor_insights
+          op: is_set
+      text: Contributor Insights bills CloudWatch per rule and per matched event
+    - text: on-demand backups, restores and exports bill per GB
+    - text: data transfer out of the region follows traffic
+  notes:
+    - applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: PAY_PER_REQUEST
+      text: 'Capacity is counted in full: the monthly free allowance is per account, not per table.'
+    - applies_when:
+        - field_path: billing_mode
+          op: equals
+          value: PAY_PER_REQUEST
+      text: Nothing bills until the table is used.

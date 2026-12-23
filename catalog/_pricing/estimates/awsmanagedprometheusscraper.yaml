@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one scraper is one agentless collector, billed per hour around the clock from provisioning to deletion -- there is no stop switch
           list_unit_price: "0.04"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonPrometheus/20260804172725/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonPrometheus/20261014165444/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "29.2000"
       total_list_cost: "29.2000"
       exclusions:
@@ -44,8 +44,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one scraper is one agentless collector, billed per hour around the clock from provisioning to deletion -- there is no stop switch
           list_unit_price: "0.04"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonPrometheus/20260804172725/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonPrometheus/20261014165444/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "29.2000"
       total_list_cost: "29.2000"
       exclusions:

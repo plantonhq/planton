@@ -1,0 +1,40 @@
+# Cost derivation: the machine-executable rules turning any AwsSnsTopic
+# manifest's spec values into metered quantities, price choices and usage
+# rates. No configuration of this kind bills for existing, so it has no
+# lines, only rates. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/awssnstopic.yaml; a server-side
+# estimator evaluates the same rules against live manifests. Prices live
+# in the provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awssnstopic
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: publish requests
+      applies_when:
+        - field_path: fifo_topic
+          op: not_equals
+          value: "true"
+      price_slug: sns-publish-standard
+      basis: every message published, one request for each 64 KB
+    - sku_meter: publish requests
+      applies_when:
+        - field_path: fifo_topic
+          op: equals
+          value: "true"
+      price_slug: sns-publish-fifo
+      basis: every message published to the FIFO topic
+  exclusions:
+    - text: publish and delivery volume is entirely workload-driven -- an idle topic bills nothing
+    - text: per-protocol delivery rates (HTTP, email, SMS, mobile push) bill on the AwsSnsSubscription components that attach endpoints to this topic
+    - text: archive storage grows with published traffic and the retention window -- unknowable from the manifest
+    - text: data transfer out of the region bills per GB
+  notes:
+    - text: An idle topic bills nothing.

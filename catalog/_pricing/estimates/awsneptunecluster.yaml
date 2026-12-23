@@ -29,6 +29,21 @@ spec:
           retrieved_on: "2026-08-16"
           list_cost: "479.9020"
       total_list_cost: "479.9020"
+      rates:
+        - sku_meter: cluster storage
+          service_name: Amazon Neptune
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the cluster stores
+        - sku_meter: storage I/O
+          service_name: Amazon Neptune
+          pricing_unit: I/O requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read or write request the database makes to its storage
       exclusions:
         - cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
@@ -45,16 +60,35 @@ spec:
           sku_meter: serverless capacity
           pricing_unit: NCU-hours
           pricing_quantity: "730"
-          quantity_basis: the scaling floor's NCUs (min_capacity; 1 is the service minimum when unset) x 730 hours -- the capacity that always bills; Neptune Serverless does not pause to zero
+          quantity_basis: every serverless instance at the scaling floor's NCUs (min_capacity; 1 is the service minimum when unset) x 730 hours -- the capacity that always bills; Neptune Serverless does not pause to zero
           list_unit_price: "0.1608"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20260806223459/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "117.3840"
+          at_most_quantity: "23360"
+          at_most_basis: every serverless instance at the scaling ceiling's NCUs (max_capacity) x 730 hours
+          at_most_cost: "3756.2880"
       total_list_cost: "117.3840"
+      total_at_most_cost: "3756.2880"
+      rates:
+        - sku_meter: cluster storage
+          service_name: Amazon Neptune
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the cluster stores
+        - sku_meter: storage I/O
+          service_name: Amazon Neptune
+          pricing_unit: I/O requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20261127021623/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read or write request the database makes to its storage
       exclusions:
-        - NCU-hours above the scaling floor are demand-driven, up to the configured max_capacity ceiling per hour
+        - NCU-hours above the scaling floor are demand-driven, up to the configured max_capacity ceiling per instance per hour
         - cluster storage bills per consumed GB-month and grows with data
         - storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
         - backup storage beyond the free allowance grows with churn across the configured retention window
         - data transfer between AZs and out of the region
-      notes: Estimated at the scaling floor -- the committed always-on spend; demand may bill up to the configured max_capacity ceiling.
+      notes: Estimated at the scaling floor -- the committed always-on spend; demand may bill up to the configured max_capacity ceiling on every instance.

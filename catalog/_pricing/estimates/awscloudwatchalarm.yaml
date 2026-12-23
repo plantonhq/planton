@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one simple-metric alarm watches exactly one metric and bills one flat alarm-metric month at the standard-resolution rate -- the spec's period validation makes any non-sub-minute period a multiple of 60; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.1000"
       total_list_cost: "0.1000"
       exclusions:
@@ -43,8 +43,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one simple-metric alarm watches exactly one metric and bills one flat alarm-metric month at the standard-resolution rate -- the spec's period validation makes any non-sub-minute period a multiple of 60; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.1000"
       total_list_cost: "0.1000"
       exclusions:

@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: the scaling floor (min_size) of On-Demand nodes x 730 hours -- the committed always-on capacity
           list_unit_price: "0.096"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "140.1600"
           at_most_quantity: "3650"
           at_most_basis: the scaling ceiling (max_size) of On-Demand nodes x 730 hours
@@ -37,8 +37,8 @@ spec:
           pricing_quantity: "200"
           quantity_basis: floor nodes x their root volume size (disk_size_gb, the AWS default 100 GiB when unset)
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "16.0000"
           at_most_quantity: "500"
           at_most_basis: max_size nodes x their root volume size
@@ -60,8 +60,8 @@ spec:
           pricing_quantity: "0"
           quantity_basis: Spot nodes have no figure for now -- the market sets the rate, under the On-Demand price
           list_unit_price: "0.096"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "0.0000"
           at_most_quantity: "7300"
           at_most_basis: the scaling ceiling (max_size) of Spot nodes x 730 hours, at the On-Demand price of the dearest listed instance type, which Spot never exceeds
@@ -72,8 +72,8 @@ spec:
           pricing_quantity: "0"
           quantity_basis: floor nodes x their root volume size (disk_size_gb, the AWS default 100 GiB when unset)
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "0.0000"
           at_most_quantity: "1000"
           at_most_basis: max_size nodes x their root volume size
@@ -98,8 +98,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: the scaling floor (min_size) of On-Demand nodes x 730 hours -- the committed always-on capacity
           list_unit_price: "0.192"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "280.3200"
           at_most_quantity: "7300"
           at_most_basis: the scaling ceiling (max_size) of On-Demand nodes x 730 hours
@@ -110,8 +110,8 @@ spec:
           pricing_quantity: "400"
           quantity_basis: floor nodes x their root volume size (disk_size_gb, the AWS default 100 GiB when unset); STOPPED warm-pool instances each hold a root volume -- stopped instances bill only their EBS
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "32.0000"
           at_most_quantity: "1400"
           at_most_basis: max_size nodes x their root volume size; a warm pool grown to max_group_prepared_capacity instances (its min_size when unset) x their root volume size

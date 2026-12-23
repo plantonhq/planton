@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one composite alarm bills one flat monthly fee from creation, regardless of how many alarms the rule references or how often it fires; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
           list_unit_price: "0.5"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
       exclusions:
@@ -44,8 +44,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one composite alarm bills one flat monthly fee from creation, regardless of how many alarms the rule references or how often it fires; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
           list_unit_price: "0.5"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
       exclusions:

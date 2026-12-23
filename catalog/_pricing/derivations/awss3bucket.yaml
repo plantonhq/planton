@@ -1,0 +1,34 @@
+# Cost derivation: the machine-executable rules turning any AwsS3Bucket
+# manifest's spec values into metered quantities, price choices and usage
+# rates. No configuration of this kind bills for existing, so it has no
+# lines, only rates. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/awss3bucket.yaml; a server-side
+# estimator evaluates the same rules against live manifests. Prices live
+# in the provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awss3bucket
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: object storage
+      price_slug: s3-storage-standard
+      basis: every GB stored in the Standard class, at the first volume tier; colder classes cost less
+    - sku_meter: write requests
+      price_slug: s3-requests-write
+      basis: every PUT, COPY, POST or LIST request
+    - sku_meter: read requests
+      price_slug: s3-requests-read
+      basis: every GET and other request
+  exclusions:
+    - text: storage bills per GB-month by storage class and grows with the data written
+    - text: requests and data transfer are entirely traffic-dependent
+    - text: configuration-attached fees (KMS requests, Intelligent-Tiering monitoring, analytics, inventory, request metrics, metadata tables) activate only once objects exist
+  notes:
+    - text: An empty bucket bills nothing.

@@ -37,12 +37,20 @@ spec:
           op: not_equals
           value: "0"
       reason: a nonzero Serverless v2 floor commits ACU-hours around the clock, and the Aurora ACU rate is not carried by this price book
+  at_most_refusals:
+    - when:
+        - field_path: serverless_v2_scaling
+          op: is_set
+      reason: the serverless instances can grow to max_capacity, and Aurora capacity is not priced here yet
   lines:
     - sku_meter: instance hours
       applies_when:
         - field_path: engine
           op: equals
           value: aurora-postgresql
+        - field_path: storage_type
+          op: not_equals
+          value: aurora-iopt1
       expand_over: instances
       element_applies_when:
         - field_path: instance_class
@@ -63,7 +71,36 @@ spec:
       applies_when:
         - field_path: engine
           op: equals
+          value: aurora-postgresql
+        - field_path: storage_type
+          op: equals
+          value: aurora-iopt1
+      expand_over: instances
+      element_applies_when:
+        - field_path: instance_class
+          op: not_equals
+          value: db.serverless
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: hours
+        attributes:
+          - key: instance_class
+            from_field: instance_class
+          - key: engine
+            constant: aurora-postgresql
+          - key: storage_type
+            constant: aurora-iopt1
+      basis: each provisioned instance bills its instance class's Aurora PostgreSQL I/O-Optimized hourly rate x 730 hours
+    - sku_meter: instance hours
+      applies_when:
+        - field_path: engine
+          op: equals
           value: aurora-mysql
+        - field_path: storage_type
+          op: not_equals
+          value: aurora-iopt1
       expand_over: instances
       element_applies_when:
         - field_path: instance_class
@@ -80,6 +117,60 @@ spec:
           - key: engine
             constant: aurora-mysql
       basis: each provisioned instance bills its instance class's Aurora MySQL hourly rate x 730 hours
+    - sku_meter: instance hours
+      applies_when:
+        - field_path: engine
+          op: equals
+          value: aurora-mysql
+        - field_path: storage_type
+          op: equals
+          value: aurora-iopt1
+      expand_over: instances
+      element_applies_when:
+        - field_path: instance_class
+          op: not_equals
+          value: db.serverless
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Relational Database Service
+        pricing_unit: hours
+        attributes:
+          - key: instance_class
+            from_field: instance_class
+          - key: engine
+            constant: aurora-mysql
+          - key: storage_type
+            constant: aurora-iopt1
+      basis: each provisioned instance bills its instance class's Aurora MySQL I/O-Optimized hourly rate x 730 hours
+  rates:
+    - sku_meter: cluster storage
+      applies_when:
+        - field_path: storage_type
+          op: not_equals
+          value: aurora-iopt1
+        - field_path: db_cluster_instance_class
+          op: is_unset
+      price_slug: aurora-storage
+      basis: every GB the cluster stores
+    - sku_meter: cluster storage
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: aurora-iopt1
+        - field_path: db_cluster_instance_class
+          op: is_unset
+      price_slug: aurora-storage-iopt1
+      basis: every GB the cluster stores, at the I/O-Optimized rate
+    - sku_meter: storage I/O
+      applies_when:
+        - field_path: storage_type
+          op: not_equals
+          value: aurora-iopt1
+        - field_path: db_cluster_instance_class
+          op: is_unset
+      price_slug: aurora-storage-io
+      basis: every read or write request the database makes to its storage
   exclusions:
     - applies_when:
         - field_path: serverless_v2_scaling
@@ -99,7 +190,11 @@ spec:
         - field_path: serverless_v2_scaling
           op: is_set
       text: Aurora cluster storage bills per consumed GB-month and grows with data (it bills even while compute is paused)
-    - text: storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
+    - applies_when:
+        - field_path: storage_type
+          op: not_equals
+          value: aurora-iopt1
+      text: storage I/O requests on standard (non-I/O-Optimized) Aurora storage are workload-dependent
     - applies_when:
         - field_path: enable_http_endpoint
           op: equals

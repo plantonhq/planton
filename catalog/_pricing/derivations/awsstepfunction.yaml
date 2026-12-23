@@ -1,0 +1,48 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsStepFunction manifest's spec values into metered quantities, price
+# choices and usage rates. No configuration of this kind bills for
+# existing, so it has no lines, only rates. The estimate generator replays
+# the catalog presets through these rules to emit
+# ../estimates/awsstepfunction.yaml; a server-side estimator evaluates the
+# same rules against live manifests. Prices live in the provider's price
+# book (../pricebook/). Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsstepfunction
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: state transitions
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: EXPRESS
+      price_slug: step-functions-state-transitions
+      basis: every state an execution enters, and every retry
+    - sku_meter: express requests
+      applies_when:
+        - field_path: type
+          op: equals
+          value: EXPRESS
+      price_slug: step-functions-express-requests
+      basis: every execution started
+    - sku_meter: express duration
+      applies_when:
+        - field_path: type
+          op: equals
+          value: EXPRESS
+      price_slug: step-functions-express-duration
+      basis: every second an execution runs, for each GB of memory it uses, at the first volume tier
+  exclusions:
+    - text: execution volume is entirely workload-driven -- an idle state machine bills nothing
+    - text: the services each state invokes (Lambda, ECS, SQS, DynamoDB) bill on their own components -- in most workflows they dwarf the orchestration charge
+    - text: Express duration depends on runtime memory (definition size plus payload times fan-out) and execution length, unknowable from the manifest
+    - text: invoking private endpoints through AWS PrivateLink or VPC Lattice bills their data-transfer rates
+    - text: vended-log ingestion bills on CloudWatch Logs at its own rates
+  notes:
+    - text: An idle state machine bills nothing.

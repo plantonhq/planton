@@ -9,6 +9,14 @@ spec:
   billing_model: usage_based
   cost_drivers:
     - field_path: type
+      sku_meter: express duration
+      pricing_unit: GB-seconds
+      impact: EXPRESS workflows also bill how long each execution runs and the memory it uses.
+    - field_path: type
+      sku_meter: express requests
+      pricing_unit: requests
+      impact: EXPRESS workflows bill every execution started, where STANDARD bills every state entered.
+    - field_path: type
       sku_meter: state transitions
       pricing_unit: transitions
       impact: The type field selects the pricing model, not just execution semantics -- STANDARD bills per state transition (every node the execution traverses, retries included), while EXPRESS bills per request plus GB-second duration. The two meters differ by orders of magnitude at volume, and type cannot change after creation.

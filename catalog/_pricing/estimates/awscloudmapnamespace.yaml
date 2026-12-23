@@ -31,8 +31,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one static registration is pinned -- the db service's "primary" instance (the RDS CNAME); the api service declares no static instances
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudMap/20250828173015/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudMap/20261210175348/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.1000"
       total_list_cost: "0.6000"
       exclusions:
@@ -50,8 +50,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: one static registration is pinned -- the workers service's "worker-1" instance with its custom attributes; HTTP namespaces create no hosted zone, so this is the only committed meter
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudMap/20250828173015/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudMap/20261210175348/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.1000"
       total_list_cost: "0.1000"
       exclusions:

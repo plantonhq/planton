@@ -1,0 +1,29 @@
+# Cost derivation: the machine-executable rules turning any AwsEcrRepo
+# manifest's spec values into metered quantities, price choices and usage
+# rates. No configuration of this kind bills for existing, so it has no
+# lines, only rates. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/awsecrrepo.yaml; a server-side
+# estimator evaluates the same rules against live manifests. Prices live
+# in the provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsecrrepo
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: image storage
+      price_slug: ecr-image-storage
+      basis: every GB of images stored; transitions to the archive class cost less
+  exclusions:
+    - text: storage volume is push-driven -- GB-months by storage class (standard or archive) grow with CI/CD output, and an empty repository bills nothing
+    - text: data transfer out follows pull traffic and puller placement -- in-region pulls to EC2, ECS, Fargate, and Lambda are free; cross-region and internet pulls bill per GB (cross-region replication copies bill from the source region)
+    - text: KMS request and key charges apply only to the KMS encryption types, and the customer-managed key bills on its own AwsKmsKey component
+    - text: enhanced vulnerability scanning is an account-level registry configuration outside this spec and bills through Amazon Inspector
+  notes:
+    - text: An empty repository bills nothing.

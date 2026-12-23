@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: the completed customization job leaves one stored custom model billing $1.95 a month until deleted -- the rate is identical across all eleven Customization-Storage SKUs on the us-east-1 offer (Titan text/image/embeddings, Nova families), so one price serves every eligible base_model_arn
           list_unit_price: "1.95"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20260813210707/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261222070400/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "1.9500"
       total_list_cost: "1.9500"
       exclusions:
@@ -45,8 +45,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: the completed customization job leaves one stored custom model billing $1.95 a month until deleted -- the rate is identical across all eleven Customization-Storage SKUs on the us-east-1 offer (Titan text/image/embeddings, Nova families), so one price serves every eligible base_model_arn
           list_unit_price: "1.95"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20260813210707/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20261222070400/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "1.9500"
       total_list_cost: "1.9500"
       exclusions:

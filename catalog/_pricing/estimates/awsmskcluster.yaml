@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "3000"
           quantity_basis: each broker's provisioned EBS volume (ebs_volume_size_gib, the AWS default 1000 GiB per broker when the manifest does not size it) billed per GB-month at the region's gp2 broker-storage rate
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "300.0000"
         - service_name: Amazon Managed Streaming for Apache Kafka
           sku_meter: broker instance hours
@@ -61,8 +61,8 @@ spec:
           pricing_quantity: "6000"
           quantity_basis: each broker's provisioned EBS volume (ebs_volume_size_gib, the AWS default 1000 GiB per broker when the manifest does not size it) billed per GB-month at the region's gp2 broker-storage rate
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "600.0000"
       total_list_cost: "2387.0400"
       exclusions:
@@ -91,8 +91,8 @@ spec:
           pricing_quantity: "1500"
           quantity_basis: each broker's provisioned EBS volume (ebs_volume_size_gib, the AWS default 1000 GiB per broker when the manifest does not size it) billed per GB-month at the region's gp2 broker-storage rate
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "150.0000"
       total_list_cost: "609.9000"
       exclusions:
@@ -120,8 +120,8 @@ spec:
           pricing_quantity: "3000"
           quantity_basis: each broker's provisioned EBS volume (ebs_volume_size_gib, the AWS default 1000 GiB per broker when the manifest does not size it) billed per GB-month at the region's gp2 broker-storage rate
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "300.0000"
       total_list_cost: "759.9000"
       exclusions:

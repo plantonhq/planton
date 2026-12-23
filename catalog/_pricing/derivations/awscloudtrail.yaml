@@ -1,0 +1,50 @@
+# Cost derivation: the machine-executable rules turning any AwsCloudTrail
+# manifest's spec values into metered quantities, price choices and usage
+# rates. No configuration of this kind bills for existing, so it has no
+# lines, only rates. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/awscloudtrail.yaml; a
+# server-side estimator evaluates the same rules against live manifests.
+# Prices live in the provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscloudtrail
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: management events delivered
+      price_slug: cloudtrail-management-events
+      basis: every management event delivered, when the account already has another trail; the first copy is free
+    - sku_meter: data events delivered
+      applies_when:
+        - field_path: data_resources
+          op: is_set
+          any_element_of: event_selectors
+      price_slug: cloudtrail-data-events
+      basis: every data event the selectors match
+    - sku_meter: data and network activity events delivered
+      applies_when:
+        - field_path: advanced_event_selectors
+          op: is_set
+      price_slug: cloudtrail-data-events
+      basis: every data or network activity event the selectors match
+    - sku_meter: Insights events analyzed
+      applies_when:
+        - field_path: insight_types
+          op: is_set
+      price_slug: cloudtrail-insights-events
+      basis: every management event analyzed, for each kind of insight switched on
+  exclusions:
+    - text: event volume is entirely workload-driven -- the same manifest costs nothing in a quiet account and real money in a busy one
+    - text: S3 storage and requests for the delivered log files bill on the referenced AwsS3Bucket
+    - text: CloudWatch Logs ingestion and storage for the mirror bill on the referenced AwsCloudwatchLogGroup, on top of CloudTrail's own per-GB delivery meter
+    - text: SNS delivery notifications bill on the referenced AwsSnsTopic
+    - text: SSE-KMS encryption requests bill per call on the referenced AwsKmsKey
+    - text: an organization trail multiplies every meter by member-account activity invisible to this manifest
+  notes:
+    - text: The account's first trail records management events free.

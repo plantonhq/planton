@@ -26,6 +26,10 @@ spec:
       pricing_unit: DCU-hours
       impact: The per-instance spend ceiling -- under load each db.serverless instance can bill up to this many DCUs every hour.
     - field_path: storage_type
+      sku_meter: cluster storage
+      pricing_unit: GB-months
+      impact: The cluster's data bills per GB-month as it grows, whether or not a query runs; iopt1 (I/O-Optimized) bills the same GB at a higher rate in exchange for no per-request I/O charge.
+    - field_path: storage_type
       sku_meter: storage I/O
       pricing_unit: I/O requests
       impact: Standard storage bills every I/O request; iopt1 (I/O-Optimized) removes the per-I/O charge but raises the instance-hour and per-GB rates -- it pays off for I/O-heavy workloads.

@@ -31,30 +31,66 @@ spec:
       reason: a snapshot-restored volume with no explicit size_gb inherits the referenced snapshot's size, so its committed GB-month quantity (and the one-time volume-initialization fee that follows the snapshot's full size) is unknowable from this manifest
     - when:
         - field_path: type
-          op: not_equals
-          value: gp3
-      reason: only gp3's meters are carried by the price book -- other volume types bill their own storage and performance rates
+          op: is_unset
+      reason: the volume type is not stated, and AWS picks one by account and region defaults, so its rate is unknown
+    - when:
+        - field_path: type
+          op: equals
+          value: io2
+      reason: io2 performance bills at rates that step down past 32,000 IOPS, which these rules cannot split, so a figure could be too high
   lines:
     - sku_meter: volume storage
       quantity:
         - field_value:
             field_path: size_gb
-      price_slug: ebs-gp3-storage
-      basis: every provisioned GiB (size_gb) bills monthly from creation -- full or empty, attached or not
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: type
+      basis: every provisioned GiB (size_gb) bills monthly at the volume type's rate from creation -- full or empty, attached or not
     - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: type
+          op: equals
+          value: gp3
       quantity:
         - subtract_baseline:
             field_path: iops
             baseline: "3000"
       price_slug: ebs-gp3-iops
       basis: gp3 includes a 3,000-IOPS baseline free -- only the excess over it (iops minus 3,000) bills monthly
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: iops
+      price_slug: ebs-io1-iops
+      basis: every provisioned IOPS on io1 bills monthly, used or not
     - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: type
+          op: equals
+          value: gp3
       quantity:
         - subtract_baseline:
             field_path: throughput_mibps
             baseline: "125"
+        - constant: "0.0009765625"
       price_slug: ebs-gp3-throughput
-      basis: gp3 includes a 125-MiB/s baseline free -- only the excess over it (throughput_mibps minus 125) bills monthly
+      basis: gp3 includes a 125-MiB/s baseline free -- only the excess over it (throughput_mibps minus 125) bills monthly, sold by the GiB/s (1,024 MiB/s)
+  rates:
+    - sku_meter: I/O requests
+      applies_when:
+        - field_path: type
+          op: equals
+          value: standard
+      price_slug: ebs-standard-io
+      basis: every read and write on a magnetic volume
   exclusions:
     - applies_when:
         - field_path: final_snapshot
@@ -66,7 +102,11 @@ spec:
           op: equals
           value: "true"
       text: the final snapshot bills snapshot storage per GiB actually stored, from destroy day until someone deletes it
-    - text: I/O carries no request meter on gp3 -- performance is what is provisioned, and only the excess over the included baselines bills
+    - applies_when:
+        - field_path: type
+          op: not_equals
+          value: standard
+      text: I/O carries no request meter -- performance is what is provisioned or included with the size
   notes:
     - applies_when:
         - field_path: encrypted

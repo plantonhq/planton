@@ -25,10 +25,11 @@ spec:
           pricing_quantity: "730"
           quantity_basis: with no configured minimum, every Redis serverless cache is metered for at least 1 GB of data stored -- 1 GB x 730 hours at the Redis storage rate
           list_unit_price: "0.125"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "91.2500"
       total_list_cost: "91.2500"
+      at_most_unknown_reason: data_storage_max_gb is unset, so the cache may grow without a ceiling in this manifest
       exclusions:
         - ECPU consumption is entirely request-driven -- reads and writes meter roughly 1 ECPU per KB transferred (more for vCPU-heavy commands), and an idle cache pays none
         - data stored above the estimated floor grows with the working set and bills per GB-hour
@@ -45,19 +46,26 @@ spec:
           pricing_quantity: "730"
           quantity_basis: the configured data_storage_min_gb is guaranteed capacity AWS bills every hour even when the data stored is below it -- minimum GB x 730 hours at the engine's storage rate
           list_unit_price: "0.125"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "91.2500"
+          at_most_quantity: "36500"
+          at_most_basis: the storage ceiling (data_storage_max_gb) x 730 hours
+          at_most_cost: "4562.5000"
         - service_name: Amazon ElastiCache
           sku_meter: ECPU consumption
           pricing_unit: ECPUs
           pricing_quantity: "2628000000"
           quantity_basis: a configured ecpu_min bills around the clock even with zero requests -- minimum ECPUs/second x 3600 seconds x 730 hours at the engine's per-ECPU rate; zero (no configured minimum) commits nothing
           list_unit_price: "0.0000000034"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "8.9352"
+          at_most_quantity: "65700000000"
+          at_most_basis: the compute ceiling (ecpu_max per second) x 3,600 seconds x 730 hours
+          at_most_cost: "223.3800"
       total_list_cost: "100.1852"
+      total_at_most_cost: "4785.8800"
       exclusions:
         - ECPU consumption above the committed ecpu_min floor is request-driven and bills at the same per-ECPU rate
         - data stored above the estimated floor grows with the working set and bills per GB-hour
@@ -74,19 +82,26 @@ spec:
           pricing_quantity: "3650"
           quantity_basis: the configured data_storage_min_gb is guaranteed capacity AWS bills every hour even when the data stored is below it -- minimum GB x 730 hours at the engine's storage rate
           list_unit_price: "0.125"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "456.2500"
+          at_most_quantity: "146000"
+          at_most_basis: the storage ceiling (data_storage_max_gb) x 730 hours
+          at_most_cost: "18250.0000"
         - service_name: Amazon ElastiCache
           sku_meter: ECPU consumption
           pricing_unit: ECPUs
           pricing_quantity: "13140000000"
           quantity_basis: a configured ecpu_min bills around the clock even with zero requests -- minimum ECPUs/second x 3600 seconds x 730 hours at the engine's per-ECPU rate; zero (no configured minimum) commits nothing
           list_unit_price: "0.0000000034"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20261210175511/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "44.6760"
+          at_most_quantity: "1314000000000"
+          at_most_basis: the compute ceiling (ecpu_max per second) x 3,600 seconds x 730 hours
+          at_most_cost: "4467.6000"
       total_list_cost: "500.9260"
+      total_at_most_cost: "22717.6000"
       exclusions:
         - ECPU consumption above the committed ecpu_min floor is request-driven and bills at the same per-ECPU rate
         - data stored above the estimated floor grows with the working set and bills per GB-hour

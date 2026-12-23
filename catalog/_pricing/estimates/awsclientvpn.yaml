@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one hourly endpoint association per associated subnet x 730 hours, billed whether or not anyone is connected
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
       exclusions:
@@ -45,8 +45,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one hourly endpoint association per associated subnet x 730 hours, billed whether or not anyone is connected
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
       exclusions:
@@ -66,8 +66,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: one hourly endpoint association per associated subnet x 730 hours, billed whether or not anyone is connected
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "146.0000"
       total_list_cost: "146.0000"
       exclusions:

@@ -1,0 +1,51 @@
+# Cost derivation: the machine-executable rules turning any AwsRoute53Zone
+# manifest's spec values into metered quantities, price choices and usage
+# rates. Hosted zones and queries bill at one worldwide price. The
+# estimate generator replays the catalog presets through these rules to
+# emit ../estimates/awsroute53zone.yaml; a server-side estimator evaluates
+# the same rules against live manifests. Prices live in the provider's
+# price book (../pricebook/). Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsroute53zone
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    assumption: global
+  lines:
+    - sku_meter: hosted zones
+      quantity:
+        - constant: "1"
+      price_slug: route53-hosted-zone
+      basis: one hosted zone, public or private, billed monthly at the rate for an account's first 25 zones
+  rates:
+    - sku_meter: DNS queries
+      applies_when:
+        - field_path: is_private
+          op: not_equals
+          value: "true"
+      price_slug: route53-dns-queries
+      basis: every query the public zone answers, at the standard rate
+  exclusions:
+    - applies_when:
+        - field_path: is_private
+          op: not_equals
+          value: "true"
+      text: routing-policy queries (latency, geolocation, IP-based) bill at higher rates, set on the record components
+    - applies_when:
+        - field_path: query_logging
+          op: is_set
+      text: query-log bytes bill CloudWatch Logs ingestion and storage on the destination log group
+    - applies_when:
+        - field_path: dnssec
+          op: is_set
+      text: the DNSSEC signing key bills on its referenced AwsKmsKey component (monthly key fee plus per-request signing)
+    - text: records and health checks are separate components
+  notes:
+    - applies_when:
+        - field_path: is_private
+          op: equals
+          value: "true"
+      text: Queries from a private zone's own VPCs are free, so the zone fee is its whole bill.

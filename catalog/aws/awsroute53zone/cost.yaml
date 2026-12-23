@@ -15,7 +15,7 @@ spec:
   cost_drivers:
     - field_path: is_private
       sku_meter: DNS queries
-      pricing_unit: millions of queries
+      pricing_unit: queries
       impact: Public zones bill every DNS query per million answered; a private zone's queries from its associated VPCs are free, so the monthly zone fee becomes its whole bill.
     - field_path: query_logging
       sku_meter: query log ingestion

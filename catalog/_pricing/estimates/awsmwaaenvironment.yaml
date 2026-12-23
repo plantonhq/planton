@@ -28,7 +28,20 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
           retrieved_on: "2026-08-16"
           list_cost: "357.7000"
+        - service_name: Amazon Managed Workflows for Apache Airflow
+          sku_meter: additional worker instance hours
+          pricing_unit: hours
+          pricing_quantity: "0"
+          quantity_basis: workers kept beyond the one the environment fee includes (min_workers minus 1) x 730 hours at the class rate
+          list_unit_price: "0.055"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20261215233655/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "2920"
+          at_most_basis: workers at the scaling ceiling beyond the included one (max_workers minus 1) x 730 hours
+          at_most_cost: "160.6000"
       total_list_cost: "357.7000"
+      total_at_most_cost: "518.3000"
       exclusions:
         - autoscaled workers between the min_workers floor and the max_workers ceiling bill per hour only while task queue depth demands them
         - autoscaled web servers between the min_webservers floor and the max_webservers ceiling bill per hour only while UI and REST-API load demands them
@@ -53,21 +66,37 @@ spec:
           sku_meter: additional worker instance hours
           pricing_unit: hours
           pricing_quantity: "730"
-          quantity_basis: min_workers holds 2 always-on workers; the environment fee includes one, so 1 additional worker bills every hour of the month at the class rate (class assumed mw1.small when unset)
+          quantity_basis: workers kept beyond the one the environment fee includes (min_workers minus 1) x 730 hours at the class rate
+          list_unit_price: "0.11"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          list_cost: "80.3000"
+          at_most_quantity: "6570"
+          at_most_basis: workers at the scaling ceiling beyond the included one (max_workers minus 1) x 730 hours
+          at_most_cost: "722.7000"
+        - service_name: Amazon Managed Workflows for Apache Airflow
+          sku_meter: additional scheduler instance hours
+          pricing_unit: hours
+          pricing_quantity: "730"
+          quantity_basis: schedulers beyond the two the environment fee includes (schedulers minus 2) x 730 hours at the class rate
           list_unit_price: "0.11"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
           retrieved_on: "2026-08-16"
           list_cost: "80.3000"
         - service_name: Amazon Managed Workflows for Apache Airflow
-          sku_meter: additional scheduler instance hours
+          sku_meter: additional web server instance hours
           pricing_unit: hours
-          pricing_quantity: "730"
-          quantity_basis: 3 schedulers run for the environment's lifetime; the environment fee includes two, so 1 additional scheduler bills every hour of the month at the class rate (class assumed mw1.small when unset)
-          list_unit_price: "0.11"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
-          retrieved_on: "2026-08-16"
-          list_cost: "80.3000"
+          pricing_quantity: "0"
+          quantity_basis: web servers kept beyond the two the environment fee includes (min_webservers minus 2) x 730 hours at the class rate
+          list_unit_price: "0.055"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20261215233655/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "1460"
+          at_most_basis: web servers at the scaling ceiling beyond the included two (max_webservers minus 2) x 730 hours
+          at_most_cost: "80.3000"
       total_list_cost: "700.8000"
+      total_at_most_cost: "1423.5000"
       exclusions:
         - autoscaled workers between the min_workers floor and the max_workers ceiling bill per hour only while task queue depth demands them
         - autoscaled web servers between the min_webservers floor and the max_webservers ceiling bill per hour only while UI and REST-API load demands them
@@ -93,12 +122,37 @@ spec:
           sku_meter: additional scheduler instance hours
           pricing_unit: hours
           pricing_quantity: "730"
-          quantity_basis: 3 schedulers run for the environment's lifetime; the environment fee includes two, so 1 additional scheduler bills every hour of the month at the class rate (class assumed mw1.small when unset)
+          quantity_basis: schedulers beyond the two the environment fee includes (schedulers minus 2) x 730 hours at the class rate
           list_unit_price: "0.22"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
           retrieved_on: "2026-08-16"
           list_cost: "160.6000"
+        - service_name: Amazon Managed Workflows for Apache Airflow
+          sku_meter: additional worker instance hours
+          pricing_unit: hours
+          pricing_quantity: "0"
+          quantity_basis: workers kept beyond the one the environment fee includes (min_workers minus 1) x 730 hours at the class rate
+          list_unit_price: "0.22"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20261215233655/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "17520"
+          at_most_basis: workers at the scaling ceiling beyond the included one (max_workers minus 1) x 730 hours
+          at_most_cost: "3854.4000"
+        - service_name: Amazon Managed Workflows for Apache Airflow
+          sku_meter: additional web server instance hours
+          pricing_unit: hours
+          pricing_quantity: "0"
+          quantity_basis: web servers kept beyond the two the environment fee includes (min_webservers minus 2) x 730 hours at the class rate
+          list_unit_price: "0.11"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20261215233655/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "2190"
+          at_most_basis: web servers at the scaling ceiling beyond the included two (max_webservers minus 2) x 730 hours
+          at_most_cost: "240.9000"
       total_list_cost: "883.3000"
+      total_at_most_cost: "4978.6000"
       exclusions:
         - autoscaled workers between the min_workers floor and the max_workers ceiling bill per hour only while task queue depth demands them
         - autoscaled web servers between the min_webservers floor and the max_webservers ceiling bill per hour only while UI and REST-API load demands them

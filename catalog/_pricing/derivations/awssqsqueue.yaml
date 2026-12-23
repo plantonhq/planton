@@ -1,0 +1,40 @@
+# Cost derivation: the machine-executable rules turning any AwsSqsQueue
+# manifest's spec values into metered quantities, price choices and usage
+# rates. No configuration of this kind bills for existing, so it has no
+# lines, only rates. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/awssqsqueue.yaml; a server-side
+# estimator evaluates the same rules against live manifests. Prices live
+# in the provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awssqsqueue
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: queue requests
+      applies_when:
+        - field_path: fifo_queue
+          op: not_equals
+          value: "true"
+      price_slug: sqs-requests-standard
+      basis: every request to the queue, one for each 64 KB of a message
+    - sku_meter: queue requests
+      applies_when:
+        - field_path: fifo_queue
+          op: equals
+          value: "true"
+      price_slug: sqs-requests-fifo
+      basis: every request to the queue, one for each 64 KB of a message, at the FIFO rate
+  exclusions:
+    - text: request volume is entirely workload-driven -- an idle queue bills nothing, and message retention is free regardless of message_retention_seconds
+    - text: data transfer out of the region bills per GB
+    - text: a dead-letter queue is its own component billing its own requests
+    - text: SSE-KMS request cost follows traffic and the data-key reuse window
+  notes:
+    - text: An idle queue bills nothing, and keeping messages is free.

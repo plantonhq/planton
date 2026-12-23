@@ -1,0 +1,93 @@
+# Cost derivation: the machine-executable rules turning any AwsEksCluster
+# manifest's spec values into metered quantities, price choices and usage
+# rates. The cluster fee is certain from creation; the extended-support
+# surcharge starts only once the Kubernetes version ages out, a date no
+# manifest carries, so it counts toward the maximum and never toward the
+# figure for now. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/awsekscluster.yaml; a
+# server-side estimator evaluates the same rules against live manifests.
+# Prices live in the provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsekscluster
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  at_most_refusals:
+    - when:
+        - field_path: auto_mode.enabled
+          op: equals
+          value: "true"
+      reason: Auto Mode creates machines, disks and load balancers as workloads ask for them, with no ceiling in this manifest
+  lines:
+    - sku_meter: cluster management fee
+      quantity:
+        - hours_in_month: true
+      price_slug: eks-cluster-fee
+      basis: one cluster, billed every hour of the month at the flat per-cluster rate
+    - sku_meter: extended support cluster management fee
+      applies_when:
+        - field_path: upgrade_support_type
+          op: not_equals
+          value: STANDARD
+      price_slug: eks-extended-support-fee
+      basis: the surcharge bills nothing while the Kubernetes version is in standard support
+      at_most_quantity:
+        - hours_in_month: true
+      at_most_basis: every hour of the month once the Kubernetes version leaves standard support, which upgrade_support_type EXTENDED (the AWS default) allows
+    - sku_meter: provisioned control plane tier
+      applies_when:
+        - field_path: control_plane_scaling_tier
+          op: is_set
+        - field_path: control_plane_scaling_tier
+          op: not_equals
+          value: standard
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon Elastic Kubernetes Service
+        pricing_unit: hours
+        attributes:
+          - key: control_plane_scaling_tier
+            from_field: control_plane_scaling_tier
+      basis: the chosen control plane tier, billed every hour of the month on top of the cluster fee
+  rates:
+    - sku_meter: control plane log ingestion
+      applies_when:
+        - field_path: enabled_cluster_log_types
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of control plane logs written to CloudWatch
+    - sku_meter: hybrid node vCPUs
+      applies_when:
+        - field_path: remote_networks
+          op: is_set
+      price_slug: eks-hybrid-node-vcpu-hours
+      basis: every vCPU of a machine on your own premises, for each hour it is joined to the cluster
+  exclusions:
+    - text: node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates
+    - applies_when:
+        - field_path: auto_mode.enabled
+          op: equals
+          value: "true"
+      text: Auto Mode compute -- EKS provisions EC2 instances, EBS volumes and load balancers as workloads demand, billed per instance-hour with the Auto Mode management premium
+    - applies_when:
+        - field_path: enabled_cluster_log_types
+          op: is_set
+      text: CloudWatch storage for the enabled control plane logs depends on cluster chatter and the log group's retention
+  notes:
+    - applies_when:
+        - field_path: upgrade_support_type
+          op: equals
+          value: STANDARD
+      text: upgrade_support_type STANDARD means this cluster never incurs the extended-support surcharge.
+    - applies_when:
+        - field_path: upgrade_support_type
+          op: not_equals
+          value: STANDARD
+      text: The figure for now assumes a Kubernetes version still in standard support.

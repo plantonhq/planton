@@ -49,7 +49,7 @@ spec:
       impact: Provisioned IOPS bill monthly on io1/io2 (required) and on gp3 above its included 3000 baseline.
     - field_path: root_block_device.throughput_mibps
       sku_meter: provisioned throughput
-      pricing_unit: MiBps-months
+      pricing_unit: GiBps-months
       impact: gp3 throughput above the included 125 MiB/s bills monthly.
     - field_path: ebs_block_devices
       sku_meter: EBS storage

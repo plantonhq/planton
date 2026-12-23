@@ -1,0 +1,35 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsHttpApiGateway manifest's spec values into metered quantities, price
+# choices and usage rates. No configuration of this kind bills for
+# existing, so it has no lines, only rates. The estimate generator replays
+# the catalog presets through these rules to emit
+# ../estimates/awshttpapigateway.yaml; a server-side estimator evaluates
+# the same rules against live manifests. Prices live in the provider's
+# price book (../pricebook/). Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awshttpapigateway
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: API requests
+      price_slug: api-gateway-http-requests
+      basis: every request the API receives, one for each 512 KB, at the first volume tier
+    - sku_meter: access log ingestion
+      applies_when:
+        - field_path: stage.access_log
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of access logs written to CloudWatch
+  exclusions:
+    - text: request volume is entirely traffic-driven -- an idle API bills nothing
+    - text: requests over 512 KB bill in 512 KB increments
+    - text: backend compute (the Lambda functions and services behind integration_uri) bills on its own components
+    - text: data transfer out bills per GB
+  notes:
+    - text: An idle API bills nothing.

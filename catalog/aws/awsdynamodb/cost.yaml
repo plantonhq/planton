@@ -17,6 +17,18 @@ spec:
       pricing_unit: WCU-hours
       description: 'A PROVISIONED table or index bills its write capacity every hour, used or not. PAY_PER_REQUEST tables carry no such charge.'
   cost_drivers:
+    - field_path: table_class
+      sku_meter: table storage
+      pricing_unit: GB-months
+      impact: Every GB the table and its indexes store bills monthly; the table class picks the rate.
+    - field_path: billing_mode
+      sku_meter: on-demand read requests
+      pricing_unit: request units
+      impact: Every read from a PAY_PER_REQUEST table bills one unit per 4 KB (half for eventually consistent reads); an idle table bills nothing.
+    - field_path: billing_mode
+      sku_meter: on-demand write requests
+      pricing_unit: request units
+      impact: Every write to a PAY_PER_REQUEST table bills one unit per KB; an idle table bills nothing. Writes cost several times what reads do.
     - field_path: billing_mode
       sku_meter: capacity mode selection
       impact: The central cost switch. PAY_PER_REQUEST bills per read/write request with zero idle cost; PROVISIONED bills the reserved capacity every hour whether used or not.

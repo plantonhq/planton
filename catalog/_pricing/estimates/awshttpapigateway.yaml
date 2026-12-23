@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,28 +19,55 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: API requests
+          service_name: Amazon API Gateway
+          pricing_unit: requests
+          list_unit_price: "0.000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every request the API receives, one for each 512 KB, at the first volume tier
       exclusions:
-        - requests bill per million at the HTTP API rate (about a third of REST API pricing); the first million each month is free for a new account's first year
-        - the proxied Lambda's invocations and duration bill on its AwsLambda component
+        - request volume is entirely traffic-driven -- an idle API bills nothing
+        - requests over 512 KB bill in 512 KB increments
+        - backend compute (the Lambda functions and services behind integration_uri) bills on its own components
         - data transfer out bills per GB
-      notes: Zero committed cost -- a catch-all route to one function, billing nothing until traffic arrives.
+      notes: An idle API bills nothing.
     - preset: 02-multi-route-lambda
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: API requests
+          service_name: Amazon API Gateway
+          pricing_unit: requests
+          list_unit_price: "0.000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every request the API receives, one for each 512 KB, at the first volume tier
       exclusions:
-        - five CRUD routes to five functions bill identically per request -- route count changes the surface, not the rate
-        - the one-hour CORS preflight cache (max_age_seconds 3600) keeps browsers from repeating billed OPTIONS requests
-        - the five backend functions bill on their AwsLambda components
-      notes: Zero committed cost -- neither detailed metrics nor access logs are enabled, so no per-route meters exist.
+        - request volume is entirely traffic-driven -- an idle API bills nothing
+        - requests over 512 KB bill in 512 KB increments
+        - backend compute (the Lambda functions and services behind integration_uri) bills on its own components
+        - data transfer out bills per GB
+      notes: An idle API bills nothing.
     - preset: 03-jwt-authorized-api
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: API requests
+          service_name: Amazon API Gateway
+          pricing_unit: requests
+          list_unit_price: "0.000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonApiGateway/20261210175445/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every request the API receives, one for each 512 KB, at the first volume tier
       exclusions:
-        - JWT authorization validates Cognito tokens for free -- unlike a Lambda authorizer, no function invocation bills per request
-        - requests bill per million as traffic arrives; rejected tokens still count as requests
-        - the backend functions bill on their AwsLambda components
-      notes: Zero committed cost -- the JWT authorizer is the cost-conscious authorization choice, and this preset shows it.
+        - request volume is entirely traffic-driven -- an idle API bills nothing
+        - requests over 512 KB bill in 512 KB increments
+        - backend compute (the Lambda functions and services behind integration_uri) bills on its own components
+        - data transfer out bills per GB
+      notes: An idle API bills nothing.

@@ -8,6 +8,14 @@ metadata:
 spec:
   billing_model: usage_based
   cost_drivers:
+    - field_path: request_payer
+      sku_meter: write requests
+      pricing_unit: requests
+      impact: Every PUT, COPY, POST and LIST bills per request, at over ten times the read rate.
+    - field_path: request_payer
+      sku_meter: read requests
+      pricing_unit: requests
+      impact: Every GET and most other reads bill per request; Requester moves them to the caller.
     - field_path: versioning_status
       sku_meter: object storage
       pricing_unit: GB-months

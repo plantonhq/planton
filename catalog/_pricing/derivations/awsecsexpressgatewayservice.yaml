@@ -1,0 +1,80 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsEcsExpressGatewayService manifest's spec values into metered
+# quantities, price choices and usage rates. Tasks run on Fargate between
+# the scaling floor and ceiling. cpu is in units of 1/1024 vCPU and memory
+# in MiB, so each carries a 1/1024 factor. The estimate generator replays
+# the catalog presets through these rules to emit
+# ../estimates/awsecsexpressgatewayservice.yaml; a server-side estimator
+# evaluates the same rules against live manifests. Prices live in the
+# provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsecsexpressgatewayservice
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: task vCPU hours
+      quantity:
+        - field_value:
+            field_path: scaling_target.min_task_count
+            default_when_unset: "1"
+        - field_value:
+            field_path: cpu
+            default_when_unset: "1024"
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_slug: fargate-vcpu-hours
+      basis: the fewest tasks the service keeps (min_task_count, 1 when unset) x cpu (1 vCPU when unset) x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: scaling_target.max_task_count
+            default_when_unset: "20"
+        - field_value:
+            field_path: cpu
+            default_when_unset: "1024"
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
+    - sku_meter: task memory hours
+      quantity:
+        - field_value:
+            field_path: scaling_target.min_task_count
+            default_when_unset: "1"
+        - field_value:
+            field_path: memory
+            default_when_unset: "2048"
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      price_slug: fargate-memory-gb-hours
+      basis: the fewest tasks the service keeps x memory (2 GB when unset) x 730 hours
+      at_most_quantity:
+        - field_value:
+            field_path: scaling_target.max_task_count
+            default_when_unset: "20"
+        - field_value:
+            field_path: memory
+            default_when_unset: "2048"
+        - constant: "0.0009765625"
+        - hours_in_month: true
+      at_most_basis: the most tasks the service scales to x memory x 730 hours
+  rates:
+    - sku_meter: load balancer capacity units
+      price_slug: alb-lcu-used
+      basis: 'the load balancer''s work for this service: new and open connections, bytes and rule checks'
+    - sku_meter: log ingestion
+      applies_when:
+        - field_path: primary_container.aws_logs_configuration
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of container output written to CloudWatch
+  exclusions:
+    - text: the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
+    - text: a NAT gateway or VPC endpoints for tasks in private subnets bill on their own components
+    - text: data transfer out to the internet and between zones follows traffic
+    - text: secrets this component keeps bill per secret per month in Secrets Manager

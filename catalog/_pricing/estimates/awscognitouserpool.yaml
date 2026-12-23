@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,38 +19,86 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: monthly active users
+          service_name: Amazon Cognito
+          pricing_unit: MAUs
+          list_unit_price: "0.015"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCognito/20261119183922/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every user active in the month; the free allowance is per account
       exclusions:
-        - with no tier set the pool lands on ESSENTIALS (AWS's default), billing per monthly active user at the flat Essentials rate -- inside the 10,000 free MAUs LITE and ESSENTIALS pools share each month per account
-        - a user bills only in a calendar month where an identity operation touches them; dormant accounts sit free, so directory size is never the bill
-        - verification email rides the built-in COGNITO_DEFAULT sender -- free, but hard-capped at a daily volume fit only for development
-      notes: Zero committed cost -- an empty pool is free, and a small app's active users can live entirely inside the shared 10,000-MAU monthly allotment.
+        - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
+        - SMS delivery bills per message through SNS at destination-country rates, on the account
+        - SES email delivery bills on the referenced SES identity
+        - Lambda trigger invocations bill on the referenced function components
+        - delivered logs bill on the referenced CloudWatch, Firehose, or S3 components
+        - machine-to-machine token requests bill per successful token response on the pool's client-credentials app clients (AwsCognitoUserPoolClient components)
+        - account-level add-ons -- multi-Region replication per MAU and purchased API rate-limit increases per RPS-month -- sit outside this manifest
+      notes: A pool with no active users bills nothing.
     - preset: 02-oauth-with-hosted-ui
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: monthly active users
+          service_name: Amazon Cognito
+          pricing_unit: MAUs
+          list_unit_price: "0.015"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCognito/20261119183922/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every user active in the month; the free allowance is per account
       exclusions:
-        - MAUs bill at the default ESSENTIALS rate against the shared 10,000-MAU monthly free allotment -- the hosted-UI domain and password policy add no rate of their own
-        - built-in email delivery stays on the free, daily-capped COGNITO_DEFAULT sender
-        - machine-to-machine token requests, if client-credentials app clients are added later, bill per successful token response with no free tier
-      notes: Zero committed cost -- the hosted UI is a sign-in surface, not a meter; the pool bills nothing until users authenticate through it.
+        - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
+        - SMS delivery bills per message through SNS at destination-country rates, on the account
+        - SES email delivery bills on the referenced SES identity
+        - Lambda trigger invocations bill on the referenced function components
+        - delivered logs bill on the referenced CloudWatch, Firehose, or S3 components
+        - machine-to-machine token requests bill per successful token response on the pool's client-credentials app clients (AwsCognitoUserPoolClient components)
+        - account-level add-ons -- multi-Region replication per MAU and purchased API rate-limit increases per RPS-month -- sit outside this manifest
+      notes: A pool with no active users bills nothing.
     - preset: 03-production-hardened
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: monthly active users
+          service_name: Amazon Cognito
+          pricing_unit: MAUs
+          list_unit_price: "0.02"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCognito/20261119183922/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every user active in the month
       exclusions:
-        - the pinned PLUS tier (required for ENFORCED threat protection) bills every monthly active user from the first -- PLUS has no free allotment, so the first sign-in of the month starts the meter at the highest per-MAU rate
-        - MFA, verification, and invitation email route through the referenced SES identity at SES per-message rates on that component
-        - if SMS factors are added later, every code the pool texts rides SNS per-message rates on the account -- the classic Cognito bill surprise
-      notes: Zero committed cost -- hardening is free at rest; what PLUS removes is the free tier, not the usage gate, so an idle month still bills zero.
+        - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
+        - SMS delivery bills per message through SNS at destination-country rates, on the account
+        - SES email delivery bills on the referenced SES identity
+        - Lambda trigger invocations bill on the referenced function components
+        - delivered logs bill on the referenced CloudWatch, Firehose, or S3 components
+        - machine-to-machine token requests bill per successful token response on the pool's client-credentials app clients (AwsCognitoUserPoolClient components)
+        - account-level add-ons -- multi-Region replication per MAU and purchased API rate-limit increases per RPS-month -- sit outside this manifest
+      notes: A pool with no active users bills nothing.
     - preset: 04-threat-protected
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: monthly active users
+          service_name: Amazon Cognito
+          pricing_unit: MAUs
+          list_unit_price: "0.02"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCognito/20261119183922/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every user active in the month
       exclusions:
-        - the PLUS tier bills every monthly active user from the first with no free allotment -- the price of ENFORCED threat protection with automated risk responses
-        - risk-notification and MFA email (block notices, verification challenges) route through the referenced SES identity at SES per-message rates
-        - user groups, risk exceptions, and takeover response actions add no meter of their own -- they shape what happens per sign-in, not what a sign-in costs beyond the PLUS MAU rate
-      notes: Zero committed cost -- the takeover defenses bill nothing until users exist to defend; from the first active user, PLUS prices protection into every MAU.
+        - MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
+        - SMS delivery bills per message through SNS at destination-country rates, on the account
+        - SES email delivery bills on the referenced SES identity
+        - Lambda trigger invocations bill on the referenced function components
+        - delivered logs bill on the referenced CloudWatch, Firehose, or S3 components
+        - machine-to-machine token requests bill per successful token response on the pool's client-credentials app clients (AwsCognitoUserPoolClient components)
+        - account-level add-ons -- multi-Region replication per MAU and purchased API rate-limit increases per RPS-month -- sit outside this manifest
+      notes: A pool with no active users bills nothing.

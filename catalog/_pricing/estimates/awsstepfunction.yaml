@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,29 +19,65 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: state transitions
+          service_name: AWS Step Functions
+          pricing_unit: transitions
+          list_unit_price: "0.000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonStates/20261210175543/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every state an execution enters, and every retry
       exclusions:
-        - each execution of the single-state definition bills Standard state transitions, and the first 4,000 transitions each month are permanently free -- this one-task workflow runs thousands of times before the meter shows
-        - the invoked function's compute bills on its AwsLambda component and typically dwarfs the orchestration charge
-      notes: Zero committed cost -- the simplest Standard shape, where the permanent free allotment covers modest volumes outright and the meter follows executions.
+        - execution volume is entirely workload-driven -- an idle state machine bills nothing
+        - the services each state invokes (Lambda, ECS, SQS, DynamoDB) bill on their own components -- in most workflows they dwarf the orchestration charge
+        - Express duration depends on runtime memory (definition size plus payload times fan-out) and execution length, unknowable from the manifest
+        - invoking private endpoints through AWS PrivateLink or VPC Lattice bills their data-transfer rates
+        - vended-log ingestion bills on CloudWatch Logs at its own rates
+      notes: An idle state machine bills nothing.
     - preset: 02-express-workflow
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: express requests
+          service_name: AWS Step Functions
+          pricing_unit: requests
+          list_unit_price: "0.000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonStates/20261210175543/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every execution started
+        - sku_meter: express duration
+          service_name: AWS Step Functions
+          pricing_unit: GB-seconds
+          list_unit_price: "0.00001667"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonStates/20261210175543/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every second an execution runs, for each GB of memory it uses, at the first volume tier
       exclusions:
-        - Express executions bill per request plus GB-second duration in 64-MB memory chunks and 100ms increments, with NO free allotment -- the first request bills
-        - ERROR-level logging writes failure records to the referenced log group at vended-log rates; for Express this is the only execution history that exists at all
-        - the three routed functions bill on their AwsLambda components
-      notes: Zero committed cost -- Express trades Standard's per-transition granularity for request-plus-duration billing that suits short, high-volume event processing; the meter waits for events.
+        - execution volume is entirely workload-driven -- an idle state machine bills nothing
+        - the services each state invokes (Lambda, ECS, SQS, DynamoDB) bill on their own components -- in most workflows they dwarf the orchestration charge
+        - Express duration depends on runtime memory (definition size plus payload times fan-out) and execution length, unknowable from the manifest
+        - invoking private endpoints through AWS PrivateLink or VPC Lattice bills their data-transfer rates
+        - vended-log ingestion bills on CloudWatch Logs at its own rates
+      notes: An idle state machine bills nothing.
     - preset: 03-production-workflow
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: state transitions
+          service_name: AWS Step Functions
+          pricing_unit: transitions
+          list_unit_price: "0.000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonStates/20261210175543/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every state an execution enters, and every retry
       exclusions:
-        - Standard executions bill per state entered, and every configured retry is another billed transition -- the retry/catch scaffolding multiplies transitions exactly when things fail; the first 4,000 transitions each month are permanently free
-        - ALL-level logging with include_execution_data copies full inter-state payloads into every log record, so vended-log ingestion tracks payload size times state count on the referenced log group
-        - X-Ray records trace segments per execution at its per-trace rates
-        - the customer-managed key bills KMS data-key requests as executions run -- the 600-second reuse window is the dial on call frequency -- and its monthly fee bills on the referenced AwsKmsKey component
-        - the workflow's Lambda functions bill on their own components
-      notes: Zero committed cost -- publishing versions, tracing, verbose logging, and CMK encryption are all posture whose meters follow execution volume; nothing bills while the machine is idle.
+        - execution volume is entirely workload-driven -- an idle state machine bills nothing
+        - the services each state invokes (Lambda, ECS, SQS, DynamoDB) bill on their own components -- in most workflows they dwarf the orchestration charge
+        - Express duration depends on runtime memory (definition size plus payload times fan-out) and execution length, unknowable from the manifest
+        - invoking private endpoints through AWS PrivateLink or VPC Lattice bills their data-transfer rates
+        - vended-log ingestion bills on CloudWatch Logs at its own rates
+      notes: An idle state machine bills nothing.

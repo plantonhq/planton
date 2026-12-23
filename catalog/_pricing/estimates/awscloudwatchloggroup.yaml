@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,49 +19,157 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: log data ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of logs written to the group
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB kept, after compression
       exclusions:
-        - ingestion bills per GB at the Standard-class rate once events arrive -- the ingest rate is more than an order of magnitude above the storage rate, so the sender's volume is the bill
-        - stored (compressed) bytes bill per GB-month for at most 30 days before retention deletes them -- the bounded-storage posture the unset default (keep forever) lacks
-        - the AWS Free Tier's 5 GB of monthly log data spans ingestion, storage, and Insights scanning
-      notes: Zero committed cost -- an empty group is a free container; the meters start with the first log event sent to it.
+        - ingested volume is entirely workload-driven -- an idle log group bills nothing
+        - Logs Insights query spend is per GB scanned and follows who queries, not what the manifest configures
+        - subscription destinations (Kinesis, Firehose, Lambda) bill on their own referenced components
+        - AWS services delivering vended logs into groups bill tiered delivery rates on top of this profile
+        - the customer-managed KMS key referenced by kms_key_id bills on its own component
+        - Live Tail sessions beyond the free 1,800 minutes bill per minute
+        - alarms built on filter-generated metrics bill on their own alarm components
+      notes: An idle log group bills nothing.
     - preset: 02-encrypted-retention-90d
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: log data ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of logs written to the group
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB kept, after compression
       exclusions:
-        - ingestion bills per GB at the Standard rate as events arrive; compressed storage bills per GB-month for the 90-day retention window
-        - CMK encryption adds no CloudWatch Logs rate -- the customer-managed key's own charges bill on the referenced AwsKmsKey component
-        - Logs Insights queries bill per GB scanned, following who queries rather than what this manifest configures
-      notes: Zero committed cost -- encryption is posture, not a rate; spend still follows ingested volume alone, tripled in retention window versus the 30-day preset.
+        - ingested volume is entirely workload-driven -- an idle log group bills nothing
+        - Logs Insights query spend is per GB scanned and follows who queries, not what the manifest configures
+        - subscription destinations (Kinesis, Firehose, Lambda) bill on their own referenced components
+        - AWS services delivering vended logs into groups bill tiered delivery rates on top of this profile
+        - the customer-managed KMS key referenced by kms_key_id bills on its own component
+        - Live Tail sessions beyond the free 1,800 minutes bill per minute
+        - alarms built on filter-generated metrics bill on their own alarm components
+      notes: An idle log group bills nothing.
     - preset: 03-infrequent-access-long-retention
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: log data ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.25"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of logs written to the group, at the infrequent-access rate
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB kept, after compression
       exclusions:
-        - the INFREQUENT_ACCESS class ingests at half the Standard rate -- the trade is giving up metric filters, subscription filters, and transformers, which this archive posture does not use
-        - compressed storage bills per GB-month (the same rate as Standard) across the full 365-day retention -- long retention on the cheap-ingest class is the archive economics working as intended
-        - the customer-managed KMS key bills on its own component
-      notes: Zero committed cost -- the half-rate class only discounts data that actually arrives; nothing is billed for choosing it on an idle group.
+        - ingested volume is entirely workload-driven -- an idle log group bills nothing
+        - Logs Insights query spend is per GB scanned and follows who queries, not what the manifest configures
+        - subscription destinations (Kinesis, Firehose, Lambda) bill on their own referenced components
+        - AWS services delivering vended logs into groups bill tiered delivery rates on top of this profile
+        - the customer-managed KMS key referenced by kms_key_id bills on its own component
+        - Live Tail sessions beyond the free 1,800 minutes bill per minute
+        - alarms built on filter-generated metrics bill on their own alarm components
+      notes: An idle log group bills nothing.
     - preset: 04-error-metric-filter
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: log data ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of logs written to the group
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB kept, after compression
+        - sku_meter: custom metrics
+          service_name: Amazon CloudWatch
+          pricing_unit: metric-months
+          list_unit_price: "0.3"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every metric a filter publishes, for each month it is written
       exclusions:
-        - ingestion bills per GB and compressed storage per GB-month over the 30-day window as events flow
-        - the ERROR filter publishes one custom metric, billed at CloudWatch's custom-metric monthly rate prorated by the hours it is actually written -- a meter this preset starts, but only once log events arrive for the filter to evaluate
-        - the single dimensionless metric avoids the cardinality multiplier -- each unique dimension-value combination would bill as its own metric
-        - alarms built on the filter's metric bill on their own alarm components
-      notes: Zero committed cost -- the filter watches, it does not bill; the custom-metric meter runs only in hours the group ingests events for it to count.
+        - ingested volume is entirely workload-driven -- an idle log group bills nothing
+        - Logs Insights query spend is per GB scanned and follows who queries, not what the manifest configures
+        - subscription destinations (Kinesis, Firehose, Lambda) bill on their own referenced components
+        - AWS services delivering vended logs into groups bill tiered delivery rates on top of this profile
+        - the customer-managed KMS key referenced by kms_key_id bills on its own component
+        - Live Tail sessions beyond the free 1,800 minutes bill per minute
+        - alarms built on filter-generated metrics bill on their own alarm components
+      notes: An idle log group bills nothing.
     - preset: 05-transformed-ingest-pipeline
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: log data ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of logs written to the group
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB kept, after compression
+        - sku_meter: custom metrics
+          service_name: Amazon CloudWatch
+          pricing_unit: metric-months
+          list_unit_price: "0.3"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every metric a filter publishes, for each month it is written
       exclusions:
-        - transformation itself is included in the Standard-class ingestion price -- but storage bills on the POST-transformation event size, and the parse/rename/add/convert pipeline adds structure that can exceed the original line
-        - ingestion bills per GB as events arrive; compressed post-transform storage bills per GB-month over the 90-day window
-        - the server-error metric filter (matching transformed output) bills one custom metric prorated by hours written, starting only when events flow
-      notes: Zero committed cost -- the pipeline reshapes events in flight at no extra ingest rate; its quiet cost is that structured output stores slightly larger, a multiplier on volume that is zero until traffic exists.
+        - ingested volume is entirely workload-driven -- an idle log group bills nothing
+        - Logs Insights query spend is per GB scanned and follows who queries, not what the manifest configures
+        - subscription destinations (Kinesis, Firehose, Lambda) bill on their own referenced components
+        - AWS services delivering vended logs into groups bill tiered delivery rates on top of this profile
+        - the customer-managed KMS key referenced by kms_key_id bills on its own component
+        - Live Tail sessions beyond the free 1,800 minutes bill per minute
+        - alarms built on filter-generated metrics bill on their own alarm components
+      notes: An idle log group bills nothing.

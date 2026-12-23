@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,30 +19,77 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: Standard storage
+          service_name: Amazon Elastic File System
+          pricing_unit: GB-months
+          list_unit_price: "0.3"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB stored in the Standard class
       exclusions:
-        - Standard storage bills per GB-month as files are written; new accounts get 5 GB/month of Regional Standard storage free for the first year
-        - bursting throughput is included with the storage footprint for free -- no separate throughput meter exists on this preset
-        - backup_enabled starts AWS Backup's automatic daily backups the moment data exists; backup storage bills per GB-month and restores per GB on AWS Backup's meters, in proportion to the file system's contents
-        - mount targets are free, but a client mounting through the other AZ's target bills EC2's cross-AZ transfer rate in each direction
-      notes: Zero committed cost -- an empty Regional file system under bursting mode starts no meter; storage, backup, and transfer all follow the first written file.
+        - backup storage and restores bill through AWS Backup, in proportion to the files
+        - mount targets are free, but a client reaching one in another zone bills cross-AZ transfer per GB in each direction
+      notes: Bursting throughput is included with storage.
     - preset: 02-one-zone-dev
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: One Zone storage
+          service_name: Amazon Elastic File System
+          pricing_unit: GB-months
+          list_unit_price: "0.16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB stored in the One Zone class
       exclusions:
-        - pinning availability_zone_name (us-east-1a) switches storage to the cheaper One Zone GB-month rate -- single-AZ redundancy at a discount, and the EFS free tier does NOT apply to One Zone file systems
-        - bursting throughput is included with storage for free
-        - the single mount target sits in the pinned AZ; clients mounting from another AZ bill cross-AZ data transfer per GB in each direction
-      notes: Zero committed cost -- One Zone is a rate and redundancy choice, not a commitment; the storage meter starts with the first written byte.
+        - mount targets are free, but a client reaching one in another zone bills cross-AZ transfer per GB in each direction
+      notes: Bursting throughput is included with storage.
     - preset: 03-production-elastic-tiered
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: Standard storage
+          service_name: Amazon Elastic File System
+          pricing_unit: GB-months
+          list_unit_price: "0.3"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB stored in the Standard class
+        - sku_meter: Infrequent Access storage
+          service_name: Amazon Elastic File System
+          pricing_unit: GB-months
+          list_unit_price: "0.016"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the lifecycle rule moves to Infrequent Access, at the lower rate elastic throughput carries
+        - sku_meter: Archive storage
+          service_name: Amazon Elastic File System
+          pricing_unit: GB-months
+          list_unit_price: "0.008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the lifecycle rule moves to Archive
+        - sku_meter: elastic throughput
+          service_name: Amazon Elastic File System
+          pricing_unit: GB
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB read from the file system
+        - sku_meter: elastic throughput
+          service_name: Amazon Elastic File System
+          pricing_unit: GB
+          list_unit_price: "0.06"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEFS/20261210175503/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB written to the file system
       exclusions:
-        - elastic throughput bills every GB read and written at per-GB rates that scale to zero when idle -- unlike provisioned mode, nothing bills without workload
-        - storage bills per GB-month by class as the lifecycle policy moves files -- Standard, then IA after 30 days untouched, then Archive after 90; tiering transitions and every cold-class access bill per GB, and AFTER_1_ACCESS warms read files back to Standard for one more tiering charge
-        - replication to us-west-2 creates a second file system billing its own storage and access meters, and sync traffic bills inter-region data transfer out of the source region per GB
-        - backup storage and restore volume bill through AWS Backup in proportion to the file system's contents
-      notes: Zero committed cost -- elastic mode and the tiering trio are per-GB rate machinery that all waits for data; the replica and backups likewise bill nothing until there is something to copy.
+        - every read of a file in Infrequent Access or Archive, and every move between classes, bills per GB
+        - the replica is a second file system billing its own storage and access, and the sync traffic bills data transfer
+        - backup storage and restores bill through AWS Backup, in proportion to the files
+        - mount targets are free, but a client reaching one in another zone bills cross-AZ transfer per GB in each direction

@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: one resolver network interface per ip_addresses entry (AWS requires 2-10), each billing every hour of the month from creation -- queries or none
           list_unit_price: "0.125"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260819163141/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "182.5000"
       total_list_cost: "182.5000"
       exclusions:
@@ -43,8 +43,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: one resolver network interface per ip_addresses entry (AWS requires 2-10), each billing every hour of the month from creation -- queries or none
           list_unit_price: "0.125"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260819163141/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20261210175529/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "182.5000"
       total_list_cost: "182.5000"
       exclusions:

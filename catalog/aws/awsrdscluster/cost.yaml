@@ -34,6 +34,10 @@ spec:
       pricing_unit: hours
       impact: Selects the rate table and the cluster shape -- Aurora engines pair instance-hours with usage-billed shared storage, while community mysql/postgres select the Multi-AZ RDS cluster shape with provisioned storage and IOPS.
     - field_path: storage_type
+      sku_meter: cluster storage
+      pricing_unit: GB-months
+      impact: The cluster's data bills per GB-month as it grows, whether or not a query runs; aurora-iopt1 (I/O-Optimized) bills the same GB at a higher rate in exchange for no per-request I/O charge.
+    - field_path: storage_type
       sku_meter: storage I/O
       pricing_unit: I/O requests
       impact: Aurora standard storage bills every I/O request; aurora-iopt1 (I/O-Optimized) removes the per-I/O charge but raises the instance-hour and per-GB rates -- it pays off for I/O-heavy workloads. On Multi-AZ RDS clusters this picks the io1/io2/gp3 rate class instead.

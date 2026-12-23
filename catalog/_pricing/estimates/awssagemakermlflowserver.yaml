@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one tracking server x 730 hours at its size's hourly rate (Small assumed when the manifest omits size -- the AWS default) -- the meter runs from Created onward with no stop control
           list_unit_price: "0.6"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261222213128/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "438.0000"
       total_list_cost: "438.0000"
       exclusions:
@@ -45,8 +45,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one tracking server x 730 hours at its size's hourly rate (Small assumed when the manifest omits size -- the AWS default) -- the meter runs from Created onward with no stop control
           list_unit_price: "1.04"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261222213128/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "759.2000"
       total_list_cost: "759.2000"
       exclusions:

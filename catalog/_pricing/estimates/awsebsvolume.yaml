@@ -23,10 +23,10 @@ spec:
           sku_meter: volume storage
           pricing_unit: GB-months
           pricing_quantity: "200"
-          quantity_basis: every provisioned GiB (size_gb) bills monthly from creation -- full or empty, attached or not
+          quantity_basis: every provisioned GiB (size_gb) bills monthly at the volume type's rate from creation -- full or empty, attached or not
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "16.0000"
         - service_name: Amazon Elastic Block Store
           sku_meter: provisioned IOPS
@@ -34,20 +34,20 @@ spec:
           pricing_quantity: "3000"
           quantity_basis: gp3 includes a 3,000-IOPS baseline free -- only the excess over it (iops minus 3,000) bills monthly
           list_unit_price: "0.005"
-          price_source: https://aws.amazon.com/ebs/pricing/
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "15.0000"
         - service_name: Amazon Elastic Block Store
           sku_meter: provisioned throughput
-          pricing_unit: MiBps-months
-          pricing_quantity: "125"
-          quantity_basis: gp3 includes a 125-MiB/s baseline free -- only the excess over it (throughput_mibps minus 125) bills monthly
-          list_unit_price: "0.04"
-          price_source: https://aws.amazon.com/ebs/pricing/
-          retrieved_on: "2026-08-19"
+          pricing_unit: GiBps-months
+          pricing_quantity: "0.1220703125"
+          quantity_basis: gp3 includes a 125-MiB/s baseline free -- only the excess over it (throughput_mibps minus 125) bills monthly, sold by the GiB/s (1,024 MiB/s)
+          list_unit_price: "40.96"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "5.0000"
       total_list_cost: "36.0000"
       exclusions:
         - snapshot storage follows whatever snapshots the owner takes -- none are configured here (final_snapshot is unset)
-        - I/O carries no request meter on gp3 -- performance is what is provisioned, and only the excess over the included baselines bills
+        - I/O carries no request meter -- performance is what is provisioned or included with the size
       notes: encrypted true with kms_key_id unset uses the AWS-managed aws/ebs key -- no monthly fee and no extra meter. Attachments add no charge of their own, and the volume keeps billing all its meters while the attached instance is stopped; deleting the volume is the only off switch. All meters bill per-second with a 60-second minimum.

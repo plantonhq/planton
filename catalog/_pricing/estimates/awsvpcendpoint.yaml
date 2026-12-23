@@ -33,8 +33,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: one ENI per subnet, each billing its own endpoint-hour in its Availability Zone every hour of the month (AWS allows one endpoint subnet per AZ, so the subnet count is the AZ count); every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.01"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-          retrieved_on: "2026-08-18"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "14.6000"
       total_list_cost: "14.6000"
       exclusions:
@@ -52,8 +52,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: one ENI per subnet, each billing its own endpoint-hour in its Availability Zone every hour of the month (AWS allows one endpoint subnet per AZ, so the subnet count is the AZ count); every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
           list_unit_price: "0.01"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-          retrieved_on: "2026-08-18"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "14.6000"
       total_list_cost: "14.6000"
       exclusions:

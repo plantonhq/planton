@@ -30,9 +30,22 @@ spec:
           op: is_unset
       reason: the instance type -- and therefore the hourly rate -- is supplied by the referenced AwsLaunchTemplate and invisible in this manifest, so an estimate here would be a guess wearing a dollar sign
     - when:
-        - field_path: ebs_block_devices
-          op: is_set
-      reason: each additional EBS data volume bills by its own per-device size and type, which these rules cannot resolve to a single committed quantity -- the estimate would silently understate the storage bill
+        - field_path: volume_type
+          op: is_unset
+          any_element_of: ebs_block_devices
+      reason: an extra disk does not state its volume type, so its rate is unknown
+    - when:
+        - field_path: volume_size_gb
+          op: equals
+          value: "0"
+          any_element_of: ebs_block_devices
+      reason: an extra disk takes its size from a snapshot, which this manifest does not show
+    - when:
+        - field_path: volume_type
+          op: equals
+          value: io2
+          any_element_of: ebs_block_devices
+      reason: io2 performance bills at rates that step down past 32,000 IOPS, which these rules cannot split, so a figure could be too high
     - when:
         - field_path: placement
           op: is_set
@@ -48,12 +61,19 @@ spec:
           value: host
       reason: host tenancy moves billing to the Dedicated Host itself, which is purchased and billed outside this manifest
     - when:
+        - field_path: root_block_device.volume_type
+          op: equals
+          value: io2
+      reason: io2 performance bills at rates that step down past 32,000 IOPS, which these rules cannot split, so a figure could be too high
+    - when:
         - field_path: root_block_device
           op: is_set
         - field_path: root_block_device.volume_type
+          op: is_unset
+        - field_path: root_block_device.volume_size_gb
           op: not_equals
-          value: gp3
-      reason: the root volume's type is not gp3 (or is inherited from the AMI's mapping), and only the gp3 storage and performance rates are pinned in the price book
+          value: "0"
+      reason: the root volume states a size but not its type, which then comes from the AMI's mapping, so its rate is unknown
   lines:
     - sku_meter: instance hours
       applies_when:
@@ -104,13 +124,20 @@ spec:
     - sku_meter: EBS storage
       applies_when:
         - field_path: root_block_device.volume_type
-          op: equals
-          value: gp3
+          op: is_set
+        - field_path: root_block_device.volume_size_gb
+          op: not_equals
+          value: "0"
       quantity:
         - field_value:
             field_path: root_block_device.volume_size_gb
-      price_slug: ebs-gp3-storage
-      basis: the reshaped root volume's size (root_block_device.volume_size_gb) at the gp3 rate, billing from creation full or empty
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: root_block_device.volume_type
+      basis: the reshaped root volume's size (root_block_device.volume_size_gb) at its volume type's rate, billing from creation full or empty
     - sku_meter: provisioned IOPS
       applies_when:
         - field_path: root_block_device.volume_type
@@ -121,7 +148,17 @@ spec:
             field_path: root_block_device.iops
             baseline: "3000"
       price_slug: ebs-gp3-iops
-      basis: gp3 includes a 3,000-IOPS baseline free -- only the excess over it (root_block_device.iops minus 3,000) bills monthly
+      basis: 'the reshaped root volume: gp3 includes a 3,000-IOPS baseline free -- only the excess over it (root_block_device.iops minus 3,000) bills monthly'
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: root_block_device.volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: root_block_device.iops
+      price_slug: ebs-io1-iops
+      basis: 'the reshaped root volume: every provisioned IOPS on io1 (root_block_device.iops) bills monthly, used or not'
     - sku_meter: provisioned throughput
       applies_when:
         - field_path: root_block_device.volume_type
@@ -131,8 +168,63 @@ spec:
         - subtract_baseline:
             field_path: root_block_device.throughput_mibps
             baseline: "125"
+        - constant: "0.0009765625"
       price_slug: ebs-gp3-throughput
-      basis: gp3 includes a 125-MiB/s baseline free -- only the excess over it (root_block_device.throughput_mibps minus 125) bills monthly
+      basis: 'the reshaped root volume: gp3 includes a 125-MiB/s baseline free -- only the excess over it (root_block_device.throughput_mibps minus 125) bills monthly, sold by the GiB/s (1,024 MiB/s)'
+    - sku_meter: EBS storage
+      expand_over: ebs_block_devices
+      element_applies_when:
+        - field_path: volume_type
+          op: is_set
+        - field_path: volume_size_gb
+          op: not_equals
+          value: "0"
+      quantity:
+        - field_value:
+            field_path: volume_size_gb
+      price_lookup:
+        service_name: Amazon Elastic Block Store
+        pricing_unit: GB-months
+        attributes:
+          - key: volume_type
+            from_field: volume_type
+      basis: each extra disk's size (volume_size_gb) at its volume type's rate, billing from creation full or empty
+    - sku_meter: provisioned IOPS
+      expand_over: ebs_block_devices
+      element_applies_when:
+        - field_path: volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: iops
+            baseline: "3000"
+      price_slug: ebs-gp3-iops
+      basis: 'each extra disk: gp3 includes a 3,000-IOPS baseline free -- only the excess over it (iops minus 3,000) bills monthly'
+    - sku_meter: provisioned IOPS
+      expand_over: ebs_block_devices
+      element_applies_when:
+        - field_path: volume_type
+          op: equals
+          value: io1
+      quantity:
+        - field_value:
+            field_path: iops
+      price_slug: ebs-io1-iops
+      basis: 'each extra disk: every provisioned IOPS on io1 (iops) bills monthly, used or not'
+    - sku_meter: provisioned throughput
+      expand_over: ebs_block_devices
+      element_applies_when:
+        - field_path: volume_type
+          op: equals
+          value: gp3
+      quantity:
+        - subtract_baseline:
+            field_path: throughput_mibps
+            baseline: "125"
+        - constant: "0.0009765625"
+      price_slug: ebs-gp3-throughput
+      basis: 'each extra disk: gp3 includes a 125-MiB/s baseline free -- only the excess over it (throughput_mibps minus 125) bills monthly, sold by the GiB/s (1,024 MiB/s)'
     - sku_meter: public IPv4 address usage
       applies_when:
         - field_path: associate_public_ip_address

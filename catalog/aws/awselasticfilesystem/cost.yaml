@@ -13,6 +13,10 @@ spec:
       pricing_unit: MBps-months
       description: 'Provisioned throughput bills every month whether or not a byte moves, net of the baseline the stored data earns. Bursting and elastic modes carry no such charge.'
   cost_drivers:
+    - field_path: availability_zone_name
+      sku_meter: Standard storage
+      pricing_unit: GB-months
+      impact: A Regional file system keeps every file across several zones; the GB written is what bills, at the Standard rate until a lifecycle rule moves it.
     - field_path: throughput_mode
       sku_meter: elastic throughput
       pricing_unit: GB

@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,21 +19,45 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: CloudWatch Logs ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of invocation logs written to the log group; it bills on that log group
+        - sku_meter: S3 storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of invocation logs kept in the bucket; it bills on that bucket
       exclusions:
-        - every model invocation in the region ingests a log event (metadata plus request/response bodies up to 100 KB) into the referenced AwsCloudwatchLogGroup, which bills ingestion per GB and storage per GB-month under its own retention setting
-        - the same events also deliver as gzipped JSON batches to the referenced AwsS3Bucket, which bills PUT requests and accumulating GB-month storage under its own lifecycle rules
-        - payloads over CloudWatch's 256 KB event cap spill into the large-data S3 bucket as individual objects -- one PUT per oversized body
-        - all four data types are captured at their defaults (text, image, embedding, video); image and video payloads land as individual S3 objects, the heaviest storage class
-        - SSE-KMS on a destination bucket adds per-request charges on the referenced AwsKmsKey
-      notes: Zero committed cost -- enabling full-fidelity capture bills nothing by itself, and the zero is commitment-absence; every meter above lives on a referenced destination component and starts with the region's first model invocation, scaling with traffic this manifest cannot see.
+        - log volume is entirely model-traffic-driven -- this settings singleton captures EVERY invocation in the region, so its cost profile is the region's Bedrock usage times payload size, invisible to this manifest
+        - CloudWatch Logs ingestion and storage bill on the referenced AwsCloudwatchLogGroup, and its retention setting decides how long stored bytes keep billing
+        - S3 PUT requests and accumulating object storage bill on the referenced AwsS3Bucket, governed by that bucket's lifecycle rules
+        - each enabled data type (text, image, embedding, video -- all default enabled) widens what is delivered; image and video payloads land as individual S3 objects
+        - SSE-KMS on a destination bucket adds per-request KMS charges on the referenced AwsKmsKey
+      notes: The setting itself is free.
     - preset: 02-s3-archive-only
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: S3 storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.023"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of invocation logs kept in the bucket; it bills on that bucket
       exclusions:
-        - each model invocation delivers a gzipped JSON batch entry to the referenced AwsS3Bucket -- PUT requests plus storage that accumulates month over month under the bucket's lifecycle rules
-        - text and image data types stay at their enabled defaults; video and embedding delivery are explicitly disabled in this preset, dropping the heaviest payload classes from the archive
-        - with no CloudWatch arm configured there is no ingestion meter and no large-data spillover -- the bucket is the entire cost surface
-        - SSE-KMS on the bucket adds per-request charges on the referenced AwsKmsKey
-      notes: Zero committed cost -- the archive-only configuration bills nothing at rest; the S3 meters belong to the referenced bucket and start with the first logged invocation, and disabling video/embedding delivery is this preset's built-in cost containment.
+        - log volume is entirely model-traffic-driven -- this settings singleton captures EVERY invocation in the region, so its cost profile is the region's Bedrock usage times payload size, invisible to this manifest
+        - CloudWatch Logs ingestion and storage bill on the referenced AwsCloudwatchLogGroup, and its retention setting decides how long stored bytes keep billing
+        - S3 PUT requests and accumulating object storage bill on the referenced AwsS3Bucket, governed by that bucket's lifecycle rules
+        - each enabled data type (text, image, embedding, video -- all default enabled) widens what is delivered; image and video payloads land as individual S3 objects
+        - SSE-KMS on a destination bucket adds per-request KMS charges on the referenced AwsKmsKey
+      notes: The setting itself is free.

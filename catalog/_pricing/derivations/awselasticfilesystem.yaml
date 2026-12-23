@@ -1,0 +1,118 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsElasticFileSystem manifest's spec values into metered quantities,
+# price choices and usage rates. Only provisioned throughput bills for
+# existing; storage and elastic throughput follow the files and the
+# traffic, so they are stated as rates. The estimate generator replays the
+# catalog presets through these rules to emit
+# ../estimates/awselasticfilesystem.yaml; a server-side estimator
+# evaluates the same rules against live manifests. Prices live in the
+# provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awselasticfilesystem
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: throughput_mode
+          op: equals
+          value: provisioned
+      quantity:
+        - field_value:
+            field_path: provisioned_throughput_in_mibps
+      price_slug: efs-provisioned-throughput
+      basis: the full provisioned_throughput_in_mibps, billed every month; stored data earns an allowance that lowers it as the file system fills
+  rates:
+    - sku_meter: Standard storage
+      applies_when:
+        - field_path: availability_zone_name
+          op: is_unset
+      price_slug: efs-storage-standard
+      basis: every GB stored in the Standard class
+    - sku_meter: One Zone storage
+      applies_when:
+        - field_path: availability_zone_name
+          op: is_set
+      price_slug: efs-storage-one-zone
+      basis: every GB stored in the One Zone class
+    - sku_meter: Infrequent Access storage
+      applies_when:
+        - field_path: availability_zone_name
+          op: is_unset
+        - field_path: transition_to_ia
+          op: is_set
+        - field_path: throughput_mode
+          op: not_equals
+          value: elastic
+      price_slug: efs-storage-infrequent-access
+      basis: every GB the lifecycle rule moves to Infrequent Access
+    - sku_meter: Infrequent Access storage
+      applies_when:
+        - field_path: availability_zone_name
+          op: is_unset
+        - field_path: transition_to_ia
+          op: is_set
+        - field_path: throughput_mode
+          op: equals
+          value: elastic
+      price_slug: efs-storage-infrequent-access-elastic
+      basis: every GB the lifecycle rule moves to Infrequent Access, at the lower rate elastic throughput carries
+    - sku_meter: Infrequent Access storage
+      applies_when:
+        - field_path: availability_zone_name
+          op: is_set
+        - field_path: transition_to_ia
+          op: is_set
+      price_slug: efs-storage-one-zone-infrequent-access
+      basis: every GB the lifecycle rule moves to One Zone Infrequent Access
+    - sku_meter: Archive storage
+      applies_when:
+        - field_path: transition_to_archive
+          op: is_set
+      price_slug: efs-storage-archive
+      basis: every GB the lifecycle rule moves to Archive
+    - sku_meter: elastic throughput
+      applies_when:
+        - field_path: throughput_mode
+          op: equals
+          value: elastic
+      price_slug: efs-elastic-throughput-read
+      basis: every GB read from the file system
+    - sku_meter: elastic throughput
+      applies_when:
+        - field_path: throughput_mode
+          op: equals
+          value: elastic
+      price_slug: efs-elastic-throughput-write
+      basis: every GB written to the file system
+  exclusions:
+    - applies_when:
+        - field_path: transition_to_ia
+          op: is_set
+      text: every read of a file in Infrequent Access or Archive, and every move between classes, bills per GB
+    - applies_when:
+        - field_path: replication
+          op: is_set
+      text: the replica is a second file system billing its own storage and access, and the sync traffic bills data transfer
+    - applies_when:
+        - field_path: backup_enabled
+          op: equals
+          value: "true"
+      text: backup storage and restores bill through AWS Backup, in proportion to the files
+    - text: mount targets are free, but a client reaching one in another zone bills cross-AZ transfer per GB in each direction
+  notes:
+    - applies_when:
+        - field_path: throughput_mode
+          op: not_equals
+          value: provisioned
+        - field_path: throughput_mode
+          op: not_equals
+          value: elastic
+      text: Bursting throughput is included with storage.

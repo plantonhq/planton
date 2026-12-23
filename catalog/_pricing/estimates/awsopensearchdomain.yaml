@@ -34,8 +34,8 @@ spec:
           pricing_quantity: "10"
           quantity_basis: one gp3 volume of volume_size GB per data node -- instance_count x volume_size at the OpenSearch gp3 rate, billing from creation full or empty
           list_unit_price: "0.122"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "1.2200"
       total_list_cost: "27.5000"
       exclusions:
@@ -70,8 +70,8 @@ spec:
           pricing_quantity: "300"
           quantity_basis: one gp3 volume of volume_size GB per data node -- instance_count x volume_size at the OpenSearch gp3 rate, billing from creation full or empty
           list_unit_price: "0.122"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20261210175508/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "36.6000"
       total_list_cost: "768.0600"
       exclusions:

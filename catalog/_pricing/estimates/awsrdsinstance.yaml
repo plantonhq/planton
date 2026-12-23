@@ -34,10 +34,14 @@ spec:
           pricing_quantity: "50"
           quantity_basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
           list_unit_price: "0.23"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "11.5000"
+          at_most_quantity: "200"
+          at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
+          at_most_cost: "46.0000"
       total_list_cost: "243.6400"
+      total_at_most_cost: "278.1400"
       exclusions:
         - storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
         - backup storage beyond the free allowance grows with churn across the retention window
@@ -63,10 +67,14 @@ spec:
           pricing_quantity: "50"
           quantity_basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
           list_unit_price: "0.23"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "11.5000"
+          at_most_quantity: "200"
+          at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
+          at_most_cost: "46.0000"
       total_list_cost: "233.4200"
+      total_at_most_cost: "267.9200"
       exclusions:
         - storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
         - backup storage beyond the free allowance grows with churn across the retention window
@@ -93,8 +101,8 @@ spec:
           pricing_quantity: "50"
           quantity_basis: the replica provisions its own volume matching the source's allocation -- assumed 50 GB on gp3 at the single-AZ storage rate when the manifest does not state it
           list_unit_price: "0.115"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "5.7500"
       total_list_cost: "121.8200"
       exclusions:
@@ -120,10 +128,14 @@ spec:
           pricing_quantity: "200"
           quantity_basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
           list_unit_price: "0.23"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "46.0000"
+          at_most_quantity: "500"
+          at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
+          at_most_cost: "115.0000"
       total_list_cost: "386.1800"
+      total_at_most_cost: "455.1800"
       exclusions:
         - storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
         - backup storage beyond the free allowance grows with churn across the retention window
@@ -149,10 +161,14 @@ spec:
           pricing_quantity: "200"
           quantity_basis: allocated_storage_gb at the Multi-AZ storage rate (the standby doubles storage inside the rate)
           list_unit_price: "0.23"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "46.0000"
+          at_most_quantity: "500"
+          at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
+          at_most_cost: "115.0000"
       total_list_cost: "267.9200"
+      total_at_most_cost: "336.9200"
       exclusions:
         - storage autoscaling can grow the volume toward max_allocated_storage_gb, multiplying the storage line
         - backup storage beyond the free allowance grows with churn across the retention window

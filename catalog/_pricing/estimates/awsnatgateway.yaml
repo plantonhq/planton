@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one zonal gateway, billed every hour of the month
           list_unit_price: "0.045"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "32.8500"
       total_list_cost: "32.8500"
       rates:
@@ -34,7 +34,7 @@ spec:
           service_name: Amazon Virtual Private Cloud
           pricing_unit: GB
           list_unit_price: "0.045"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.json
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.csv
           retrieved_on: "2026-12-23"
           basis: every GB that passes through the gateway, in either direction
       exclusions:
@@ -53,8 +53,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one zonal gateway, billed every hour of the month
           list_unit_price: "0.045"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "32.8500"
       total_list_cost: "32.8500"
       rates:
@@ -62,7 +62,7 @@ spec:
           service_name: Amazon Virtual Private Cloud
           pricing_unit: GB
           list_unit_price: "0.045"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.json
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.csv
           retrieved_on: "2026-12-23"
           basis: every GB that passes through the gateway, in either direction
       exclusions:
@@ -80,8 +80,8 @@ spec:
           pricing_quantity: "1460"
           quantity_basis: a regional gateway bills NAT hours once per Availability Zone it spans; priced at the two-AZ minimum of a multi-AZ VPC, 2 x 730 hours
           list_unit_price: "0.045"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-west-2/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "65.7000"
       total_list_cost: "65.7000"
       rates:
@@ -89,7 +89,7 @@ spec:
           service_name: Amazon Virtual Private Cloud
           pricing_unit: GB
           list_unit_price: "0.045"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.json
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.csv
           retrieved_on: "2026-12-23"
           basis: every GB that passes through the gateway, in either direction
       exclusions:

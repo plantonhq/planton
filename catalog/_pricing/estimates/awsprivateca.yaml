@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: a general-purpose CA (usage_mode unset or GENERAL_PURPOSE) bills its $400 monthly operation fee from creation to deletion, prorated hourly -- issuing or not, active or PENDING_CERTIFICATE, enabled or disabled
           list_unit_price: "400"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20250828153721/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20261210175342/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "400.0000"
       total_list_cost: "400.0000"
       exclusions:
@@ -44,8 +44,8 @@ spec:
           pricing_quantity: "1"
           quantity_basis: a short-lived-certificate-mode CA bills its $50 monthly operation fee from creation to deletion, prorated hourly -- the trade for 7-day-max certificates with no revocation
           list_unit_price: "50"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20250828153721/us-east-1/index.json
-          retrieved_on: "2026-08-19"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20261210175342/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "50.0000"
       total_list_cost: "50.0000"
       exclusions:

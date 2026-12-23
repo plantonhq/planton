@@ -1,0 +1,148 @@
+# GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostEstimate
+metadata:
+  name: awsecsexpressgatewayservice
+spec:
+  presets:
+    - preset: 01-public-web-service
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: AWS Fargate
+          sku_meter: task vCPU hours
+          pricing_unit: vCPU-hours
+          pricing_quantity: "730"
+          quantity_basis: the fewest tasks the service keeps (min_task_count, 1 when unset) x cpu (1 vCPU when unset) x 730 hours
+          list_unit_price: "0.04048"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "29.5504"
+          at_most_quantity: "14600"
+          at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
+          at_most_cost: "591.0080"
+        - service_name: AWS Fargate
+          sku_meter: task memory hours
+          pricing_unit: GB-hours
+          pricing_quantity: "1460"
+          quantity_basis: the fewest tasks the service keeps x memory (2 GB when unset) x 730 hours
+          list_unit_price: "0.004445"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "6.4897"
+          at_most_quantity: "29200"
+          at_most_basis: the most tasks the service scales to x memory x 730 hours
+          at_most_cost: "129.7940"
+      total_list_cost: "36.0401"
+      total_at_most_cost: "720.8020"
+      rates:
+        - sku_meter: load balancer capacity units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
+      exclusions:
+        - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
+        - a NAT gateway or VPC endpoints for tasks in private subnets bill on their own components
+        - data transfer out to the internet and between zones follows traffic
+        - secrets this component keeps bill per secret per month in Secrets Manager
+    - preset: 02-private-subnets-request-scaled
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: AWS Fargate
+          sku_meter: task vCPU hours
+          pricing_unit: vCPU-hours
+          pricing_quantity: "1460"
+          quantity_basis: the fewest tasks the service keeps (min_task_count, 1 when unset) x cpu (1 vCPU when unset) x 730 hours
+          list_unit_price: "0.04048"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "59.1008"
+          at_most_quantity: "7300"
+          at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
+          at_most_cost: "295.5040"
+        - service_name: AWS Fargate
+          sku_meter: task memory hours
+          pricing_unit: GB-hours
+          pricing_quantity: "2920"
+          quantity_basis: the fewest tasks the service keeps x memory (2 GB when unset) x 730 hours
+          list_unit_price: "0.004445"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "12.9794"
+          at_most_quantity: "14600"
+          at_most_basis: the most tasks the service scales to x memory x 730 hours
+          at_most_cost: "64.8970"
+      total_list_cost: "72.0802"
+      total_at_most_cost: "360.4010"
+      rates:
+        - sku_meter: load balancer capacity units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
+      exclusions:
+        - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
+        - a NAT gateway or VPC endpoints for tasks in private subnets bill on their own components
+        - data transfer out to the internet and between zones follows traffic
+        - secrets this component keeps bill per secret per month in Secrets Manager
+    - preset: 03-secrets-by-arn-and-kept
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: AWS Fargate
+          sku_meter: task vCPU hours
+          pricing_unit: vCPU-hours
+          pricing_quantity: "730"
+          quantity_basis: the fewest tasks the service keeps (min_task_count, 1 when unset) x cpu (1 vCPU when unset) x 730 hours
+          list_unit_price: "0.04048"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "29.5504"
+          at_most_quantity: "14600"
+          at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
+          at_most_cost: "591.0080"
+        - service_name: AWS Fargate
+          sku_meter: task memory hours
+          pricing_unit: GB-hours
+          pricing_quantity: "1460"
+          quantity_basis: the fewest tasks the service keeps x memory (2 GB when unset) x 730 hours
+          list_unit_price: "0.004445"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20261210175500/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "6.4897"
+          at_most_quantity: "29200"
+          at_most_basis: the most tasks the service scales to x memory x 730 hours
+          at_most_cost: "129.7940"
+      total_list_cost: "36.0401"
+      total_at_most_cost: "720.8020"
+      rates:
+        - sku_meter: load balancer capacity units
+          service_name: Elastic Load Balancing
+          pricing_unit: LCU-hours
+          list_unit_price: "0.008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
+      exclusions:
+        - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
+        - a NAT gateway or VPC endpoints for tasks in private subnets bill on their own components
+        - data transfer out to the internet and between zones follows traffic
+        - secrets this component keeps bill per secret per month in Secrets Manager

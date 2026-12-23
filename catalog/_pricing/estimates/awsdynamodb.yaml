@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,11 +19,39 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: on-demand read requests
+          service_name: Amazon DynamoDB
+          pricing_unit: request units
+          list_unit_price: "0.000000125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every 4 KB read from the table or its indexes (half that for eventually consistent reads)
+        - sku_meter: on-demand write requests
+          service_name: Amazon DynamoDB
+          pricing_unit: request units
+          list_unit_price: "0.000000625"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every KB written to the table, and again for each index it updates
+        - sku_meter: table storage
+          service_name: Amazon DynamoDB
+          pricing_unit: GB-months
+          list_unit_price: "0.25"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the table and its indexes store
+        - sku_meter: continuous backup storage
+          service_name: Amazon DynamoDB
+          pricing_unit: GB-month
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of table data covered by point-in-time recovery
       exclusions:
-        - per-request read/write charges are traffic-dependent (PAY_PER_REQUEST bills only what runs)
-        - storage consumed grows with the data the application writes
-        - point-in-time recovery bills per GB-month of table data
-      notes: On-demand capacity mode has zero idle cost -- an empty, unused table bills nothing at manifest time.
+        - on-demand backups, restores and exports bill per GB
+        - data transfer out of the region follows traffic
+      notes: Nothing bills until the table is used.
     - preset: 02-provisioned-production
       region_assumption: us-east-1
       currency: USD
@@ -30,40 +61,87 @@ spec:
           sku_meter: provisioned write capacity
           pricing_unit: WCU-hours
           pricing_quantity: "25550"
-          quantity_basis: table 25 WCU + GSI gsi1 10 WCU = 35 WCU x 730 hours
+          quantity_basis: the table's provisioned write capacity x 730 hours; each global secondary index's own provisioned write capacity x 730 hours
           list_unit_price: "0.00065"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20260804204051/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "16.6075"
         - service_name: Amazon DynamoDB
           sku_meter: provisioned read capacity
           pricing_unit: RCU-hours
           pricing_quantity: "25550"
-          quantity_basis: table 25 RCU + GSI gsi1 10 RCU = 35 RCU x 730 hours
+          quantity_basis: the table's provisioned read capacity x 730 hours; each global secondary index's own provisioned read capacity x 730 hours
           list_unit_price: "0.00013"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20260804204051/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "3.3215"
       total_list_cost: "19.9290"
+      rates:
+        - sku_meter: table storage
+          service_name: Amazon DynamoDB
+          pricing_unit: GB-months
+          list_unit_price: "0.25"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the table and its indexes store
+        - sku_meter: continuous backup storage
+          service_name: Amazon DynamoDB
+          pricing_unit: GB-month
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of table data covered by point-in-time recovery
       exclusions:
-        - storage consumed (GB-month) grows with the data the application writes
-        - point-in-time recovery bills per GB-month of table data
-        - KMS request charges for the customer-managed key path
-        - CloudWatch Contributor Insights rules bill per matched event
-      notes: List-price semantics -- the account-level free tier (25 RCU and 25 WCU always free per region) is not netted out.
+        - Contributor Insights bills CloudWatch per rule and per matched event
+        - on-demand backups, restores and exports bill per GB
+        - data transfer out of the region follows traffic
+      notes: "Capacity is counted in full: the monthly free allowance is per account, not per table."
     - preset: 03-global-table
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: on-demand read requests
+          service_name: Amazon DynamoDB
+          pricing_unit: request units
+          list_unit_price: "0.000000125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every 4 KB read from the table or its indexes (half that for eventually consistent reads)
+        - sku_meter: on-demand write requests
+          service_name: Amazon DynamoDB
+          pricing_unit: request units
+          list_unit_price: "0.000000625"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every KB written to the table, and again for each index it updates
+        - sku_meter: table storage
+          service_name: Amazon DynamoDB
+          pricing_unit: GB-months
+          list_unit_price: "0.25"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the table and its indexes store
+        - sku_meter: continuous backup storage
+          service_name: Amazon DynamoDB
+          pricing_unit: GB-month
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of table data covered by point-in-time recovery
+        - sku_meter: DynamoDB Streams read requests
+          service_name: Amazon DynamoDB
+          pricing_unit: stream read request units
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every read of the table's stream
       exclusions:
-        - per-request read/write charges are traffic-dependent
-        - every write is also billed as a replicated write to the replica region
-        - storage is consumed twice (table and replica), growing with application data
-        - cross-region replication data transfer
-        - point-in-time recovery bills per GB-month in both regions
-        - stream consumers bill stream read request units
-      notes: On-demand mode keeps idle cost at zero, but the replica doubles every usage-driven dimension the moment traffic starts.
+        - each replica region bills its own storage and its own copy of every write
+        - on-demand backups, restores and exports bill per GB
+        - data transfer out of the region follows traffic
+      notes: Nothing bills until the table is used.
     - preset: 04-provisioned-autoscaled
       region_assumption: us-east-1
       currency: USD
@@ -73,23 +151,38 @@ spec:
           sku_meter: provisioned write capacity
           pricing_unit: WCU-hours
           pricing_quantity: "3650"
-          quantity_basis: autoscaling write floor (min_capacity 5 WCU) x 730 hours -- the capacity that always bills
+          quantity_basis: the table's write capacity at its autoscaling floor x 730 hours
           list_unit_price: "0.00065"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20260804204051/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "2.3725"
         - service_name: Amazon DynamoDB
           sku_meter: provisioned read capacity
           pricing_unit: RCU-hours
           pricing_quantity: "3650"
-          quantity_basis: autoscaling read floor (min_capacity 5 RCU) x 730 hours -- the capacity that always bills
+          quantity_basis: the table's read capacity at its autoscaling floor x 730 hours
           list_unit_price: "0.00013"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20260804204051/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "0.4745"
       total_list_cost: "2.8470"
+      at_most_unknown_reason: scheduled adjustments change the capacity range on their own timetable, which these rules do not follow
+      rates:
+        - sku_meter: table storage
+          service_name: Amazon DynamoDB
+          pricing_unit: GB-months
+          list_unit_price: "0.25"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB the table and its indexes store
+        - sku_meter: continuous backup storage
+          service_name: Amazon DynamoDB
+          pricing_unit: GB-month
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20261210175451/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of table data covered by point-in-time recovery
       exclusions:
-        - autoscaled capacity above the floor is traffic-dependent (ceilings 100 RCU / 50 WCU bound it)
-        - the scheduled action raises the read floor to 20 RCU on weekday business hours, above this base-floor estimate
-        - storage consumed and point-in-time recovery grow with application data
-      notes: Estimated at the autoscaling floor -- the committed always-on spend. Worst-case provisioned spend at the ceilings (100 RCU / 50 WCU) is about $33.22 per month, roughly 12x the floor.
+        - on-demand backups, restores and exports bill per GB
+        - data transfer out of the region follows traffic
+      notes: "Capacity is counted in full: the monthly free allowance is per account, not per table."

@@ -36,6 +36,7 @@ go_binary(
 go_test(
     name = "estimategen_test",
     srcs = [
+        "aws_rules_test.go",
         "drift_test.go",
         "replay_test.go",
     ],
@@ -46,11 +47,14 @@ go_test(
         "//catalog/gcp/gcpcloudcomposerenvironment/v1alpha1",
         "//finops/catalogkindcostderivation/v1:catalogkindcostderivation",
         "//finops/catalogkindcostestimate/v1:catalogkindcostestimate",
+        "//pkg/catalogkindreflect",
         "//pkg/finops/costderivation",
         "//pkg/finops/costestimate",
         "//pkg/finops/costestimator",
         "//pkg/finops/pricebook",
         "//pkg/protobufyaml",
         "//shared/foreignkey/v1:foreignkey",
+        "@in_gopkg_yaml_v3//:yaml_v3",
+        "@org_golang_google_protobuf//encoding/protojson",
     ],
 )

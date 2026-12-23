@@ -1,0 +1,53 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsEventBridgeBus manifest's spec values into metered quantities, price
+# choices and usage rates. No configuration of this kind bills for
+# existing, so it has no lines, only rates. The estimate generator replays
+# the catalog presets through these rules to emit
+# ../estimates/awseventbridgebus.yaml; a server-side estimator evaluates
+# the same rules against live manifests. Prices live in the provider's
+# price book (../pricebook/). Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awseventbridgebus
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: custom events published
+      applies_when:
+        - field_path: event_source_name
+          op: is_unset
+      price_slug: eventbridge-custom-events
+      basis: every custom event put on the bus, one for each 64 KB
+    - sku_meter: partner events ingested
+      applies_when:
+        - field_path: event_source_name
+          op: is_set
+      price_slug: eventbridge-partner-events
+      basis: every partner event the bus receives, one for each 64 KB
+    - sku_meter: archive processing
+      applies_when:
+        - field_path: archives
+          op: is_set
+      price_slug: eventbridge-archive-processing
+      basis: every GB of events an archive records
+    - sku_meter: archive storage
+      applies_when:
+        - field_path: archives
+          op: is_set
+      price_slug: eventbridge-archive-storage
+      basis: every GB of events an archive keeps
+  exclusions:
+    - text: event volume is entirely traffic-driven -- an idle bus with no archives bills nothing
+    - text: payloads bill in 64 KB chunks, so average event size scales the effective per-event rate
+    - text: delivery to another event bus or another account is its own per-million meter that follows composition, not this manifest
+    - text: replay is an on-demand operation (StartReplay) billed as custom-event publishing at replay time
+    - text: cross-region delivery adds standard AWS data transfer charges
+    - text: rule targets' compute (Lambda, Step Functions, API destinations) bills on their own components
+    - text: delivery-log ingestion and storage bill on the CloudWatch log group, governed by its own retention
+  notes:
+    - text: An idle bus bills nothing.

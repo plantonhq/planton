@@ -300,9 +300,10 @@ func TestPresetReplayHonesty(t *testing.T) {
 	})
 
 	t.Run("awsdocumentdb", func(t *testing.T) {
-		// The serverless floor prices through a root rule while the
-		// expanded rule filters the db.serverless elements: min_capacity
-		// 0.5 x 730 = 365 DCU-hours -- the committed spend of a service
+		// The serverless floor prices through a root rule that counts the
+		// instances, while the expanded rule filters the db.serverless
+		// elements: 1 instance x min_capacity 0.5 x 730 = 365 DCU-hours --
+		// the committed spend of a service
 		// that never pauses to zero.
 		presets := generatedPresets(t, summary, "awsdocumentdb")
 		if serverless, ok := presets["02-serverless"]; !ok {
@@ -383,8 +384,8 @@ func TestPresetReplayHonesty(t *testing.T) {
 		if lines := linesForMeter(data, "provisioned IOPS"); len(lines) != 1 || lines[0].GetPricingQuantity() != "3000" {
 			t.Errorf("IOPS excess: want one line of 3000 (6000 - 3000), got %+v", lines)
 		}
-		if lines := linesForMeter(data, "provisioned throughput"); len(lines) != 1 || lines[0].GetPricingQuantity() != "125" {
-			t.Errorf("throughput excess: want one line of 125 (250 - 125), got %+v", lines)
+		if lines := linesForMeter(data, "provisioned throughput"); len(lines) != 1 || lines[0].GetPricingQuantity() != "0.1220703125" {
+			t.Errorf("throughput excess: want one line of 0.1220703125 GiB/s ((250 - 125) / 1024), got %+v", lines)
 		}
 	})
 
@@ -398,8 +399,8 @@ func TestPresetReplayHonesty(t *testing.T) {
 		if !ok {
 			t.Fatal("the capacity-block preset is missing -- the throughput dial must price its excess, not refuse")
 		}
-		if lines := linesForMeter(ml, "provisioned throughput"); len(lines) != 1 || lines[0].GetPricingQuantity() != "875" {
-			t.Errorf("throughput excess: want one line of 875 (1000 - 125), got %+v", lines)
+		if lines := linesForMeter(ml, "provisioned throughput"); len(lines) != 1 || lines[0].GetPricingQuantity() != "0.8544921875" {
+			t.Errorf("throughput excess: want one line of 0.8544921875 GiB/s ((1000 - 125) / 1024), got %+v", lines)
 		}
 		if lines := linesForMeter(ml, "provisioned IOPS"); len(lines) != 0 {
 			t.Error("an unset IOPS dial is under the included baseline and must contribute no line")

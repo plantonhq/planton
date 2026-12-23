@@ -34,8 +34,8 @@ spec:
           pricing_quantity: "20"
           quantity_basis: the ML storage volume (volume_size_gb, the AWS default 5 GB when the manifest does not size it) billed per GB-month for as long as the instance exists, stopped or running
           list_unit_price: "0.14"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261222213128/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "2.8000"
       total_list_cost: "39.3000"
       exclusions:
@@ -64,8 +64,8 @@ spec:
           pricing_quantity: "100"
           quantity_basis: the ML storage volume (volume_size_gb, the AWS default 5 GB when the manifest does not size it) billed per GB-month for as long as the instance exists, stopped or running
           list_unit_price: "0.14"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261222213128/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "14.0000"
       total_list_cost: "551.2800"
       exclusions:

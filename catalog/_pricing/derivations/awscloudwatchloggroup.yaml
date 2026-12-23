@@ -1,0 +1,66 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsCloudwatchLogGroup manifest's spec values into metered quantities,
+# price choices and usage rates. No configuration of this kind bills for
+# existing, so it has no lines, only rates. The estimate generator replays
+# the catalog presets through these rules to emit
+# ../estimates/awscloudwatchloggroup.yaml; a server-side estimator
+# evaluates the same rules against live manifests. Prices live in the
+# provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscloudwatchloggroup
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: log data ingestion
+      applies_when:
+        - field_path: log_group_class
+          op: not_equals
+          value: INFREQUENT_ACCESS
+        - field_path: log_group_class
+          op: not_equals
+          value: DELIVERY
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of logs written to the group
+    - sku_meter: log data ingestion
+      applies_when:
+        - field_path: log_group_class
+          op: equals
+          value: INFREQUENT_ACCESS
+      price_slug: cloudwatch-logs-ingestion-infrequent-access
+      basis: every GB of logs written to the group, at the infrequent-access rate
+    - sku_meter: log storage
+      applies_when:
+        - field_path: log_group_class
+          op: not_equals
+          value: DELIVERY
+      price_slug: cloudwatch-logs-storage
+      basis: every GB kept, after compression
+    - sku_meter: custom metrics
+      applies_when:
+        - field_path: metric_filters
+          op: is_set
+      price_slug: cloudwatch-custom-metric
+      basis: every metric a filter publishes, for each month it is written
+    - sku_meter: data protection scanning
+      applies_when:
+        - field_path: data_protection_policy
+          op: is_set
+      price_slug: cloudwatch-logs-data-protection
+      basis: every GB scanned for sensitive data
+  exclusions:
+    - text: ingested volume is entirely workload-driven -- an idle log group bills nothing
+    - text: Logs Insights query spend is per GB scanned and follows who queries, not what the manifest configures
+    - text: subscription destinations (Kinesis, Firehose, Lambda) bill on their own referenced components
+    - text: AWS services delivering vended logs into groups bill tiered delivery rates on top of this profile
+    - text: the customer-managed KMS key referenced by kms_key_id bills on its own component
+    - text: Live Tail sessions beyond the free 1,800 minutes bill per minute
+    - text: alarms built on filter-generated metrics bill on their own alarm components
+  notes:
+    - text: An idle log group bills nothing.

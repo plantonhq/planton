@@ -25,17 +25,17 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one On-Demand instance billed every hour of the month at the shared-tenancy Linux/UNIX rate -- the manifest does not declare the AMI's platform, so Linux/UNIX is the stated assumption
           list_unit_price: "0.0168"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "12.2640"
         - service_name: Amazon Elastic Block Store
           sku_meter: EBS storage
           pricing_unit: GB-months
           pricing_quantity: "30"
-          quantity_basis: the reshaped root volume's size (root_block_device.volume_size_gb) at the gp3 rate, billing from creation full or empty
+          quantity_basis: the reshaped root volume's size (root_block_device.volume_size_gb) at its volume type's rate, billing from creation full or empty
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "2.4000"
       total_list_cost: "14.6640"
       exclusions:
@@ -54,8 +54,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one On-Demand instance billed every hour of the month at the shared-tenancy Linux/UNIX rate -- the manifest does not declare the AMI's platform, so Linux/UNIX is the stated assumption
           list_unit_price: "0.0336"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "24.5280"
       total_list_cost: "24.5280"
       exclusions:
@@ -73,10 +73,10 @@ spec:
           sku_meter: EBS storage
           pricing_unit: GB-months
           pricing_quantity: "50"
-          quantity_basis: the reshaped root volume's size (root_block_device.volume_size_gb) at the gp3 rate, billing from creation full or empty
+          quantity_basis: the reshaped root volume's size (root_block_device.volume_size_gb) at its volume type's rate, billing from creation full or empty
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "4.0000"
         - service_name: Amazon Elastic Compute Cloud
           sku_meter: instance hours
@@ -84,7 +84,7 @@ spec:
           pricing_quantity: "0"
           quantity_basis: a Spot instance has no figure for now -- the market sets the rate, under the On-Demand price
           list_unit_price: "0.0816"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.json
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
           retrieved_on: "2026-12-23"
           list_cost: "0.0000"
           at_most_quantity: "730"
@@ -110,17 +110,17 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one On-Demand instance billed every hour of the month at the shared-tenancy Linux/UNIX rate -- the manifest does not declare the AMI's platform, so Linux/UNIX is the stated assumption
           list_unit_price: "0.085"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "62.0500"
         - service_name: Amazon Elastic Block Store
           sku_meter: EBS storage
           pricing_unit: GB-months
           pricing_quantity: "40"
-          quantity_basis: the reshaped root volume's size (root_block_device.volume_size_gb) at the gp3 rate, billing from creation full or empty
+          quantity_basis: the reshaped root volume's size (root_block_device.volume_size_gb) at its volume type's rate, billing from creation full or empty
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "3.2000"
       total_list_cost: "65.2500"
       exclusions:
@@ -137,19 +137,19 @@ spec:
           sku_meter: EBS storage
           pricing_unit: GB-months
           pricing_quantity: "500"
-          quantity_basis: the reshaped root volume's size (root_block_device.volume_size_gb) at the gp3 rate, billing from creation full or empty
+          quantity_basis: the reshaped root volume's size (root_block_device.volume_size_gb) at its volume type's rate, billing from creation full or empty
           list_unit_price: "0.08"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "40.0000"
         - service_name: Amazon Elastic Block Store
           sku_meter: provisioned throughput
-          pricing_unit: MiBps-months
-          pricing_quantity: "875"
-          quantity_basis: gp3 includes a 125-MiB/s baseline free -- only the excess over it (root_block_device.throughput_mibps minus 125) bills monthly
-          list_unit_price: "0.04"
-          price_source: https://aws.amazon.com/ebs/pricing/
-          retrieved_on: "2026-08-19"
+          pricing_unit: GiBps-months
+          pricing_quantity: "0.8544921875"
+          quantity_basis: "the reshaped root volume: gp3 includes a 125-MiB/s baseline free -- only the excess over it (root_block_device.throughput_mibps minus 125) bills monthly, sold by the GiB/s (1,024 MiB/s)"
+          list_unit_price: "40.96"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.csv
+          retrieved_on: "2026-12-23"
           list_cost: "35.0000"
       total_list_cost: "75.0000"
       exclusions:

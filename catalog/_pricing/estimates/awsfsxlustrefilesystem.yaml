@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "1200"
           quantity_basis: every provisioned GiB of SCRATCH_2 storage bills monthly at the same flat scratch rate as SCRATCH_1 (the burst-throughput upgrade is free); assumed us-east-1 since the presets pin region as a placeholder
           list_unit_price: "0.14"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "168.0000"
       total_list_cost: "168.0000"
       exclusions:
@@ -44,8 +44,8 @@ spec:
           pricing_quantity: "2400"
           quantity_basis: every provisioned GiB of PERSISTENT_2 SSD storage bills monthly at the rate of its throughput tier (125, 250, 500, or 1000 MB/s/TiB -- assumed the 125 floor when the manifest does not state it), at the us-east-1 rate since the presets pin region as a placeholder
           list_unit_price: "0.6"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "1440.0000"
       total_list_cost: "1440.0000"
       exclusions:
@@ -64,8 +64,8 @@ spec:
           pricing_quantity: "6000"
           quantity_basis: every provisioned GiB of PERSISTENT_1 HDD storage bills monthly at the rate of its throughput tier (12 or 40 MB/s/TiB -- assumed the 12 floor when the manifest does not state it); drive_cache_type READ selects the higher rate that folds in the SSD read cache sized to 20% of capacity; assumed us-east-1 since the presets pin region as a placeholder
           list_unit_price: "0.041"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "246.0000"
       total_list_cost: "246.0000"
       exclusions:
@@ -84,8 +84,8 @@ spec:
           pricing_quantity: "4000"
           quantity_basis: INTELLIGENT_TIERING provisions no storage capacity -- its committed baseline is throughput_capacity, billed per MBps-month from creation regardless of traffic, at the us-east-1 rate since the presets pin region as a placeholder
           list_unit_price: "0.52"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-          retrieved_on: "2026-08-16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20261222143108/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "2080.0000"
       total_list_cost: "2080.0000"
       exclusions:

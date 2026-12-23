@@ -12,9 +12,10 @@
 // Selection is deterministic or dead: a selector that matches zero or
 // several products, price dimensions, tiers, or rates is a hard error,
 // never a guess. Free-tier $0 dimensions sit beside the standard rate in
-// every provider's catalog, so tiered SKUs disambiguate explicitly
-// (description_contains, tier_minimum_units, start_usage_amount --
-// list-price semantics never net free tiers out).
+// every provider's catalog, and list-price semantics never net free tiers
+// out: an AWS price sold in tiers reads the first tier that costs anything,
+// and Azure and GCP selectors name their tier (tier_minimum_units,
+// start_usage_amount).
 //
 // Run through `make generate-price-book`. Requires network access; CI never
 // fetches -- the lint lane validates the committed snapshot. An unchanged
@@ -23,9 +24,11 @@
 package main
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"regexp"
 	"strings"
@@ -38,7 +41,8 @@ import (
 
 // priceListBaseURL is the AWS Price List bulk API host. The offer files
 // are public and unauthenticated; the regional files are small (tens of
-// KB) where the all-region files can be enormous.
+// KB) where the all-region files can be enormous. EC2 is the exception: its
+// regional files run to hundreds of MB and are streamed (streamEc2Offer).
 const priceListBaseURL = "https://pricing.us-east-1.amazonaws.com"
 
 var decimalPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
@@ -53,17 +57,24 @@ type offerIndex struct {
 // product attributes for selection, on-demand price dimensions for the
 // price.
 type offerFile struct {
-	Products map[string]struct {
-		Attributes map[string]string `json:"attributes"`
-	} `json:"products"`
-	Terms struct {
-		OnDemand map[string]map[string]struct {
-			PriceDimensions map[string]struct {
-				Description  string            `json:"description"`
-				PricePerUnit map[string]string `json:"pricePerUnit"`
-			} `json:"priceDimensions"`
-		} `json:"OnDemand"`
+	Products map[string]offerProduct `json:"products"`
+	Terms    struct {
+		OnDemand map[string]map[string]offerTerm `json:"OnDemand"`
 	} `json:"terms"`
+}
+
+type offerProduct struct {
+	Attributes map[string]string `json:"attributes"`
+}
+
+type offerTerm struct {
+	PriceDimensions map[string]priceDimension `json:"priceDimensions"`
+}
+
+type priceDimension struct {
+	Description  string            `json:"description"`
+	BeginRange   string            `json:"beginRange"`
+	PricePerUnit map[string]string `json:"pricePerUnit"`
 }
 
 // regionalOffer is one downloaded regional offer document plus the
@@ -91,6 +102,16 @@ func fetchOffer(client *http.Client, offerCode, regionCode string) (*regionalOff
 	}
 	if index.CurrentVersion == "" {
 		return nil, errors.Errorf("offer %s version index carries no currentVersion", offerCode)
+	}
+
+	if offerCode == ec2OfferCode && regionCode != globalRegionCode {
+		versionedURL := fmt.Sprintf("%s/offers/v1.0/aws/%s/%s/%s/index.csv",
+			priceListBaseURL, offerCode, index.CurrentVersion, regionCode)
+		file, err := streamEc2Offer(client, versionedURL)
+		if err != nil {
+			return nil, errors.Wrapf(err, "streaming offer %s %s for %s", offerCode, index.CurrentVersion, regionCode)
+		}
+		return &regionalOffer{file: file, versionedURL: versionedURL}, nil
 	}
 
 	versionedURL := fmt.Sprintf("%s/offers/v1.0/aws/%s/%s/%s/index.json",
@@ -136,36 +157,154 @@ func refreshAwsPrice(client *http.Client, offers map[string]*regionalOffer, curr
 			selector.GetUsageType(), selector.GetOperation(), len(matched))
 	}
 
-	var prices []string
-	var descriptions []string
+	var dimensions []priceDimension
 	for _, term := range offer.file.Terms.OnDemand[matched[0]] {
 		for _, dimension := range term.PriceDimensions {
 			if selector.GetDescriptionContains() != "" &&
 				!strings.Contains(dimension.Description, selector.GetDescriptionContains()) {
 				continue
 			}
-			price, ok := dimension.PricePerUnit[currency]
-			if !ok {
+			if _, ok := dimension.PricePerUnit[currency]; !ok {
 				return errors.Errorf("price dimension %q carries no %s price", dimension.Description, currency)
 			}
-			prices = append(prices, price)
-			descriptions = append(descriptions, dimension.Description)
+			dimensions = append(dimensions, dimension)
 		}
 	}
-	if len(prices) != 1 {
-		return errors.Errorf("selector matches %d price dimensions %q, want exactly 1 -- disambiguate with description_contains",
-			len(prices), descriptions)
+	dimension, err := listPriceDimension(dimensions, currency)
+	if err != nil {
+		return err
 	}
 
-	price := trimDecimal(prices[0])
+	price := trimDecimal(dimension.PricePerUnit[currency])
 	if !decimalPattern.MatchString(price) {
-		return errors.Errorf("fetched price %q is not a plain decimal", prices[0])
+		return errors.Errorf("fetched price %q is not a plain decimal", dimension.PricePerUnit[currency])
 	}
 
 	regional.ListUnitPrice = price
 	regional.PriceSource = offer.versionedURL
 	regional.RetrievedOn = today
 	return nil
+}
+
+// listPriceDimension picks the dimension that states the list price. AWS
+// sells many SKUs in tiers (a free allowance, then a rate, then cheaper
+// rates at volume); the list price is the first tier that costs anything.
+// Two tiers starting at the same usage are ambiguous, and an error.
+func listPriceDimension(dimensions []priceDimension, currency string) (*priceDimension, error) {
+	if len(dimensions) == 1 {
+		return &dimensions[0], nil
+	}
+	var first *priceDimension
+	var firstBegin *big.Rat
+	ambiguous := false
+	var descriptions []string
+	for i := range dimensions {
+		dimension := &dimensions[i]
+		descriptions = append(descriptions, dimension.Description)
+		price, ok := new(big.Rat).SetString(dimension.PricePerUnit[currency])
+		if !ok {
+			return nil, errors.Errorf("price dimension %q carries price %q, not a decimal",
+				dimension.Description, dimension.PricePerUnit[currency])
+		}
+		if price.Sign() == 0 {
+			continue
+		}
+		begin, ok := new(big.Rat).SetString(dimension.BeginRange)
+		if !ok {
+			return nil, errors.Errorf("price dimension %q starts at %q, not a decimal",
+				dimension.Description, dimension.BeginRange)
+		}
+		switch {
+		case first == nil || begin.Cmp(firstBegin) < 0:
+			first, firstBegin, ambiguous = dimension, begin, false
+		case begin.Cmp(firstBegin) == 0:
+			ambiguous = true
+		}
+	}
+	if first == nil || ambiguous {
+		return nil, errors.Errorf("selector matches %d price dimensions %q and no single first paid tier -- disambiguate with description_contains",
+			len(dimensions), descriptions)
+	}
+	return first, nil
+}
+
+// ec2OfferCode names the one offer too large to load whole: AWS lists every
+// instance size against every operating system, tenancy and reservation.
+const ec2OfferCode = "AmazonEC2"
+
+// ec2Meters are the usage types the streamed read keeps: On-Demand machines
+// on shared hardware, volumes, and NAT gateways (which AWS sells under EC2).
+// A selector outside them matches nothing and fails loudly.
+var ec2Meters = regexp.MustCompile(`(^|-)(BoxUsage|EBS:|NatGateway)`)
+
+// streamEc2Offer reads a regional EC2 offer's CSV form row by row, keeping
+// only the on-demand prices of ec2Meters.
+func streamEc2Offer(client *http.Client, url string) (*offerFile, error) {
+	response, err := client.Get(url)
+	if err != nil {
+		return nil, err
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return nil, errors.Errorf("GET %s: %s", url, response.Status)
+	}
+
+	reader := csv.NewReader(response.Body)
+	reader.FieldsPerRecord = -1 // a few metadata rows precede the header
+	reader.ReuseRecord = true
+
+	names := []string{"SKU", "OfferTermCode", "RateCode", "TermType", "PriceDescription",
+		"StartingRange", "PricePerUnit", "Currency", "usageType", "operation"}
+	column := map[string]int{}
+	file := &offerFile{Products: map[string]offerProduct{}}
+	file.Terms.OnDemand = map[string]map[string]offerTerm{}
+	for {
+		record, err := reader.Read()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, errors.Wrapf(err, "reading %s", url)
+		}
+		if len(column) == 0 {
+			if record[0] != "SKU" {
+				continue
+			}
+			for i, name := range record {
+				column[name] = i
+			}
+			for _, name := range names {
+				if _, ok := column[name]; !ok {
+					return nil, errors.Errorf("%s carries no %q column", url, name)
+				}
+			}
+			continue
+		}
+		// The record's memory is reused, so whatever is kept is copied.
+		field := func(name string) string { return strings.Clone(record[column[name]]) }
+		if record[column["TermType"]] != "OnDemand" || !ec2Meters.MatchString(record[column["usageType"]]) {
+			continue
+		}
+		sku, term := field("SKU"), field("OfferTermCode")
+		file.Products[sku] = offerProduct{Attributes: map[string]string{
+			"usagetype": field("usageType"), "operation": field("operation"),
+		}}
+		if file.Terms.OnDemand[sku] == nil {
+			file.Terms.OnDemand[sku] = map[string]offerTerm{}
+		}
+		if file.Terms.OnDemand[sku][term].PriceDimensions == nil {
+			file.Terms.OnDemand[sku][term] = offerTerm{PriceDimensions: map[string]priceDimension{}}
+		}
+		file.Terms.OnDemand[sku][term].PriceDimensions[field("RateCode")] = priceDimension{
+			Description:  field("PriceDescription"),
+			BeginRange:   field("StartingRange"),
+			PricePerUnit: map[string]string{field("Currency"): field("PricePerUnit")},
+		}
+	}
+	if len(column) == 0 {
+		return nil, errors.Errorf("%s carries no header row", url)
+	}
+	return file, nil
 }
 
 // trimDecimal drops the bulk API's zero-padding ("0.0225000000" ->
@@ -194,6 +333,10 @@ func getJSON(client *http.Client, url string, out any) error {
 	return json.Unmarshal(body, out)
 }
 
+// newClient bounds the wait for an answer tightly and the whole read
+// loosely: a regional EC2 offer is hundreds of MB.
 func newClient() *http.Client {
-	return &http.Client{Timeout: 60 * time.Second}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.ResponseHeaderTimeout = 60 * time.Second
+	return &http.Client{Transport: transport, Timeout: 15 * time.Minute}
 }

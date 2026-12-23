@@ -1,0 +1,59 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsRestApiGateway manifest's spec values into metered quantities, price
+# choices and usage rates. The stage cache is the one meter that runs
+# without traffic. The estimate generator replays the catalog presets
+# through these rules to emit ../estimates/awsrestapigateway.yaml; a
+# server-side estimator evaluates the same rules against live manifests.
+# Prices live in the provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsrestapigateway
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: stage cache hours
+      applies_when:
+        - field_path: stage.cache_cluster.enabled
+          op: equals
+          value: "true"
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon API Gateway
+        pricing_unit: cache-hours
+        attributes:
+          - key: cache_size_gb
+            from_field: stage.cache_cluster.size
+      basis: the stage cache at its size's rate, billed every hour of the month while it is enabled
+  rates:
+    - sku_meter: REST API requests
+      price_slug: api-gateway-rest-requests
+      basis: every request the API receives, at the first volume tier
+    - sku_meter: execution log ingestion
+      applies_when:
+        - field_path: stage.method_settings
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of execution logs written to CloudWatch
+    - sku_meter: access log ingestion
+      applies_when:
+        - field_path: stage.access_log
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of access logs written to CloudWatch
+  exclusions:
+    - text: backend compute (the Lambda functions and services behind the routes) bills on its own components
+    - text: detailed metrics and X-Ray traces bill on those services at their own rates
+    - text: data transfer out bills per GB; PRIVATE endpoint charges bill on the referenced AwsVpcEndpoint components
+  notes:
+    - applies_when:
+        - field_path: stage.cache_cluster.enabled
+          op: not_equals
+          value: "true"
+      text: No stage cache is enabled, so nothing bills until requests arrive.

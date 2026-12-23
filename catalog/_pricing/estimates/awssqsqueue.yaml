@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,18 +19,36 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: queue requests
+          service_name: Amazon Simple Queue Service
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSQueueService/20261210175425/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every request to the queue, one for each 64 KB of a message
       exclusions:
-        - requests bill per million after the always-free first million; 20-second long polling (receive_wait_time_seconds) minimizes empty receives
-        - message retention is free at any length -- the 4-day default changes exposure, never cost
+        - request volume is entirely workload-driven -- an idle queue bills nothing, and message retention is free regardless of message_retention_seconds
         - data transfer out of the region bills per GB
-      notes: Zero committed cost -- an idle standard queue with SSE-SQS encryption bills nothing at rest.
+        - a dead-letter queue is its own component billing its own requests
+        - SSE-KMS request cost follows traffic and the data-key reuse window
+      notes: An idle queue bills nothing, and keeping messages is free.
     - preset: 02-fifo-with-deduplication
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: queue requests
+          service_name: Amazon Simple Queue Service
+          pricing_unit: requests
+          list_unit_price: "0.0000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSQueueService/20261210175425/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every request to the queue, one for each 64 KB of a message, at the FIFO rate
       exclusions:
-        - FIFO requests bill about 25% above standard-queue requests; high-throughput mode (perMessageGroupId) raises the ceiling, not the rate
-        - the dead-letter queue referenced by dead_letter_config is its own component billing its own requests
+        - request volume is entirely workload-driven -- an idle queue bills nothing, and message retention is free regardless of message_retention_seconds
         - data transfer out of the region bills per GB
-      notes: Zero committed cost -- FIFO ordering and deduplication change the per-request rate, never the (zero) baseline.
+        - a dead-letter queue is its own component billing its own requests
+        - SSE-KMS request cost follows traffic and the data-key reuse window
+      notes: An idle queue bills nothing, and keeping messages is free.

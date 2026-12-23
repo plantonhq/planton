@@ -1,0 +1,53 @@
+# Cost derivation: the machine-executable rules turning any
+# AwsCognitoUserPool manifest's spec values into metered quantities, price
+# choices and usage rates. No configuration of this kind bills for
+# existing, so it has no lines, only rates. The estimate generator replays
+# the catalog presets through these rules to emit
+# ../estimates/awscognitouserpool.yaml; a server-side estimator evaluates
+# the same rules against live manifests. Prices live in the provider's
+# price book (../pricebook/). Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscognitouserpool
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: monthly active users
+      applies_when:
+        - field_path: user_pool_tier
+          op: equals
+          value: LITE
+      price_slug: cognito-active-users-lite
+      basis: every user active in the month, at the first volume tier; the free allowance is per account
+    - sku_meter: monthly active users
+      applies_when:
+        - field_path: user_pool_tier
+          op: not_equals
+          value: LITE
+        - field_path: user_pool_tier
+          op: not_equals
+          value: PLUS
+      price_slug: cognito-active-users-essentials
+      basis: every user active in the month; the free allowance is per account
+    - sku_meter: monthly active users
+      applies_when:
+        - field_path: user_pool_tier
+          op: equals
+          value: PLUS
+      price_slug: cognito-active-users-plus
+      basis: every user active in the month
+  exclusions:
+    - text: MAU volume is end-user-driven -- a pool with no active users in a month bills nothing on any tier
+    - text: SMS delivery bills per message through SNS at destination-country rates, on the account
+    - text: SES email delivery bills on the referenced SES identity
+    - text: Lambda trigger invocations bill on the referenced function components
+    - text: delivered logs bill on the referenced CloudWatch, Firehose, or S3 components
+    - text: machine-to-machine token requests bill per successful token response on the pool's client-credentials app clients (AwsCognitoUserPoolClient components)
+    - text: account-level add-ons -- multi-Region replication per MAU and purchased API rate-limit increases per RPS-month -- sit outside this manifest
+  notes:
+    - text: A pool with no active users bills nothing.

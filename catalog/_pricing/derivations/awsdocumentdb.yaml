@@ -8,7 +8,8 @@
 # each instance's own class picks its own rate. DocumentDB Serverless
 # never pauses to zero -- the scaling floor bills DCU-hours around the
 # clock, so a serverless cluster's committed spend is min_capacity x 730
-# (0.5 DCU is the service minimum when the floor is unset).
+# for every instance it lists (0.5 DCU is the service minimum when the
+# floor is unset).
 # Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
@@ -22,6 +23,10 @@ spec:
     assumption: us-west-2
   lines:
     - sku_meter: instance hours
+      applies_when:
+        - field_path: storage_type
+          op: not_equals
+          value: iopt1
       expand_over: instances
       element_applies_when:
         - field_path: instance_class
@@ -36,24 +41,102 @@ spec:
           - key: instance_class
             from_field: instance_class
       basis: each provisioned instance bills its instance class's hourly rate x 730 hours
+    - sku_meter: instance hours
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: iopt1
+      expand_over: instances
+      element_applies_when:
+        - field_path: instance_class
+          op: not_equals
+          value: db.serverless
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon DocumentDB (with MongoDB compatibility)
+        pricing_unit: hours
+        attributes:
+          - key: instance_class
+            from_field: instance_class
+          - key: storage_type
+            constant: iopt1
+      basis: each provisioned instance bills its instance class's I/O-Optimized hourly rate x 730 hours
     - sku_meter: serverless capacity
       applies_when:
         - field_path: serverless_v2_scaling
           op: is_set
+        - field_path: storage_type
+          op: not_equals
+          value: iopt1
       quantity:
+        - count_of: instances
         - field_value:
             field_path: serverless_v2_scaling.min_capacity
             default_when_unset: "0.5"
         - hours_in_month: true
       price_slug: docdb-serverless-dcu
-      basis: the scaling floor's DCUs (min_capacity; 0.5 is the service minimum when unset) x 730 hours -- the capacity that always bills; DocumentDB Serverless does not pause to zero
+      basis: every serverless instance at the scaling floor's DCUs (min_capacity; 0.5 is the service minimum when unset) x 730 hours -- the capacity that always bills; DocumentDB Serverless does not pause to zero
+      at_most_quantity:
+        - count_of: instances
+        - field_value:
+            field_path: serverless_v2_scaling.max_capacity
+        - hours_in_month: true
+      at_most_basis: every serverless instance at the scaling ceiling's DCUs (max_capacity) x 730 hours
+    - sku_meter: serverless capacity
+      applies_when:
+        - field_path: serverless_v2_scaling
+          op: is_set
+        - field_path: storage_type
+          op: equals
+          value: iopt1
+      quantity:
+        - count_of: instances
+        - field_value:
+            field_path: serverless_v2_scaling.min_capacity
+            default_when_unset: "0.5"
+        - hours_in_month: true
+      price_slug: docdb-serverless-dcu-iopt1
+      basis: every serverless instance at the scaling floor's DCUs (min_capacity; 0.5 is the service minimum when unset) x 730 hours at the I/O-Optimized rate -- the capacity that always bills; DocumentDB Serverless does not pause to zero
+      at_most_quantity:
+        - count_of: instances
+        - field_value:
+            field_path: serverless_v2_scaling.max_capacity
+        - hours_in_month: true
+      at_most_basis: every serverless instance at the scaling ceiling's DCUs (max_capacity) x 730 hours
+  rates:
+    - sku_meter: cluster storage
+      applies_when:
+        - field_path: storage_type
+          op: not_equals
+          value: iopt1
+      price_slug: docdb-storage
+      basis: every GB the cluster stores
+    - sku_meter: cluster storage
+      applies_when:
+        - field_path: storage_type
+          op: equals
+          value: iopt1
+      price_slug: docdb-storage-iopt1
+      basis: every GB the cluster stores, at the I/O-Optimized rate
+    - sku_meter: storage I/O
+      applies_when:
+        - field_path: storage_type
+          op: not_equals
+          value: iopt1
+      price_slug: docdb-storage-io
+      basis: every read or write request the database makes to its storage
   exclusions:
     - applies_when:
         - field_path: serverless_v2_scaling
           op: is_set
-      text: DCU-hours above the scaling floor are demand-driven, up to the configured max_capacity ceiling per hour
+      text: DCU-hours above the scaling floor are demand-driven, up to the configured max_capacity ceiling per instance per hour
     - text: cluster storage bills per consumed GB-month and grows with data
-    - text: storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
+    - applies_when:
+        - field_path: storage_type
+          op: not_equals
+          value: iopt1
+      text: storage I/O requests on standard (non-I/O-Optimized) storage are workload-dependent
     - applies_when:
         - field_path: backup_retention_period
           op: not_equals
@@ -76,4 +159,4 @@ spec:
     - applies_when:
         - field_path: serverless_v2_scaling
           op: is_set
-      text: Estimated at the scaling floor -- the committed always-on spend; demand may bill up to the configured max_capacity ceiling.
+      text: Estimated at the scaling floor -- the committed always-on spend; demand may bill up to the configured max_capacity ceiling on every instance.

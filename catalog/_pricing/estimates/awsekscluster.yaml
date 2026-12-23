@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -22,14 +25,22 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20260804224832/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
+      rates:
+        - sku_meter: control plane log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of control plane logs written to CloudWatch
       exclusions:
         - node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates
-        - CloudWatch ingestion for the enabled audit and authenticator control-plane logs depends on cluster chatter
-      notes: upgrade_support_type STANDARD caps the fee -- this preset can never incur the extended-support surcharge.
+        - CloudWatch storage for the enabled control plane logs depends on cluster chatter and the log group's retention
+      notes: upgrade_support_type STANDARD means this cluster never incurs the extended-support surcharge.
     - preset: 02-private-endpoint
       region_assumption: us-east-1
       currency: USD
@@ -41,15 +52,35 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20260804224832/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
+        - service_name: Amazon Elastic Kubernetes Service
+          sku_meter: extended support cluster management fee
+          pricing_unit: hours
+          pricing_quantity: "0"
+          quantity_basis: the surcharge bills nothing while the Kubernetes version is in standard support
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "730"
+          at_most_basis: every hour of the month once the Kubernetes version leaves standard support, which upgrade_support_type EXTENDED (the AWS default) allows
+          at_most_cost: "365.0000"
       total_list_cost: "73.0000"
+      total_at_most_cost: "438.0000"
+      rates:
+        - sku_meter: control plane log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of control plane logs written to CloudWatch
       exclusions:
-        - node compute -- separate AwsEksNodeGroup components
-        - CloudWatch ingestion for the enabled audit and authenticator logs
-        - upgrade_support_type is left at the AWS EXTENDED default -- once the pinned Kubernetes version leaves standard support, the extended-support surcharge raises the hourly fee to six times this estimate
-      notes: The private endpoint, KMS secrets encryption, and deletion protection add no charge of their own.
+        - node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates
+        - CloudWatch storage for the enabled control plane logs depends on cluster chatter and the log group's retention
+      notes: The figure for now assumes a Kubernetes version still in standard support.
     - preset: 03-auto-mode
       region_assumption: us-east-1
       currency: USD
@@ -61,15 +92,24 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20260804224832/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
       total_list_cost: "73.0000"
+      at_most_unknown_reason: Auto Mode creates machines, disks and load balancers as workloads ask for them, with no ceiling in this manifest
+      rates:
+        - sku_meter: control plane log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of control plane logs written to CloudWatch
       exclusions:
-        - Auto Mode compute -- EKS provisions EC2 instances, EBS volumes, and load balancers as workloads demand, billed per instance-hour with the Auto Mode management premium; entirely workload-dependent
-        - CloudWatch ingestion for the enabled audit and authenticator logs
-        - upgrade_support_type is left at the AWS EXTENDED default -- an aged version raises the fee to six times this estimate
-      notes: The management fee is this manifest's only certainty; under Auto Mode the real bill follows what pods request.
+        - node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates
+        - Auto Mode compute -- EKS provisions EC2 instances, EBS volumes and load balancers as workloads demand, billed per instance-hour with the Auto Mode management premium
+        - CloudWatch storage for the enabled control plane logs depends on cluster chatter and the log group's retention
+      notes: The figure for now assumes a Kubernetes version still in standard support.
     - preset: 04-hybrid-nodes
       region_assumption: us-east-1
       currency: USD
@@ -81,11 +121,39 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
           list_unit_price: "0.1"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20260804224832/us-east-1/index.json
-          retrieved_on: "2026-08-14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "73.0000"
+        - service_name: Amazon Elastic Kubernetes Service
+          sku_meter: extended support cluster management fee
+          pricing_unit: hours
+          pricing_quantity: "0"
+          quantity_basis: the surcharge bills nothing while the Kubernetes version is in standard support
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "730"
+          at_most_basis: every hour of the month once the Kubernetes version leaves standard support, which upgrade_support_type EXTENDED (the AWS default) allows
+          at_most_cost: "365.0000"
       total_list_cost: "73.0000"
+      total_at_most_cost: "438.0000"
+      rates:
+        - sku_meter: control plane log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB of control plane logs written to CloudWatch
+        - sku_meter: hybrid node vCPUs
+          service_name: Amazon Elastic Kubernetes Service
+          pricing_unit: vCPU-hours
+          list_unit_price: "0.02"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20261215231041/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          basis: every vCPU of a machine on your own premises, for each hour it is joined to the cluster
       exclusions:
-        - hybrid node vCPU-hours -- declaring the on-prem CIDRs is free, and billing starts per vCPU only when hybrid nodes register
-        - CloudWatch ingestion for the enabled audit and authenticator logs
-        - upgrade_support_type is left at the AWS EXTENDED default -- an aged version raises the fee to six times this estimate
+        - node compute -- worker capacity lives on separate AwsEksNodeGroup components with their own estimates
+        - CloudWatch storage for the enabled control plane logs depends on cluster chatter and the log group's retention
+      notes: The figure for now assumes a Kubernetes version still in standard support.

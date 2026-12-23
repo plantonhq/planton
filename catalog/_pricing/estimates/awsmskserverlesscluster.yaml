@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one serverless cluster billed every hour of the month from creation to deletion, idle or busy; the lookup resolves the manifest's region to its cluster-hour rate
           list_unit_price: "0.75"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
-          retrieved_on: "2026-08-18"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "547.5000"
       total_list_cost: "547.5000"
       exclusions:
@@ -46,8 +46,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one serverless cluster billed every hour of the month from creation to deletion, idle or busy; the lookup resolves the manifest's region to its cluster-hour rate
           list_unit_price: "0.75"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
-          retrieved_on: "2026-08-18"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "547.5000"
       total_list_cost: "547.5000"
       exclusions:
@@ -67,8 +67,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: one serverless cluster billed every hour of the month from creation to deletion, idle or busy; the lookup resolves the manifest's region to its cluster-hour rate
           list_unit_price: "0.75"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
-          retrieved_on: "2026-08-18"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20261207033816/us-west-2/index.json
+          retrieved_on: "2026-12-23"
           list_cost: "547.5000"
       total_list_cost: "547.5000"
       exclusions:
