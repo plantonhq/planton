@@ -127,6 +127,7 @@ func checkMonetaryPreset(t *testing.T, preset *costestimatev1.PresetEstimate, me
 
 	total := parseDecimal(t, "total_list_cost", preset.GetTotalListCost())
 	sum := new(big.Rat)
+	atMostSum := new(big.Rat)
 	previous := (*big.Rat)(nil)
 	for _, line := range preset.GetLineItems() {
 		if strings.TrimSpace(line.GetServiceName()) == "" {
@@ -165,6 +166,26 @@ func checkMonetaryPreset(t *testing.T, preset *costestimatev1.PresetEstimate, me
 		}
 		sum.Add(sum, cost)
 
+		// A line that cannot grow bills the same at the maximum.
+		atMostCost := cost
+		if line.GetAtMostQuantity() != "" {
+			atMostQuantity := parseDecimal(t, meter+" at_most_quantity", line.GetAtMostQuantity())
+			atMostCost = parseDecimal(t, meter+" at_most_cost", line.GetAtMostCost())
+			if atMostQuantity == nil || atMostCost == nil {
+				return
+			}
+			if atMostQuantity.Cmp(quantity) <= 0 {
+				t.Errorf("line %q: at_most_quantity %s is not above pricing_quantity %s -- omit it", meter, line.GetAtMostQuantity(), line.GetPricingQuantity())
+			}
+			if new(big.Rat).Mul(atMostQuantity, unitPrice).Cmp(atMostCost) != 0 {
+				t.Errorf("line %q: %s x %s does not equal at_most_cost %s", meter, line.GetAtMostQuantity(), line.GetListUnitPrice(), line.GetAtMostCost())
+			}
+			if strings.TrimSpace(line.GetAtMostBasis()) == "" {
+				t.Errorf("line %q has no at_most_basis", meter)
+			}
+		}
+		atMostSum.Add(atMostSum, atMostCost)
+
 		if previous != nil && cost.Cmp(previous) > 0 {
 			t.Errorf("line %q is larger than the line above it -- order line items largest cost first", meter)
 		}
@@ -172,6 +193,25 @@ func checkMonetaryPreset(t *testing.T, preset *costestimatev1.PresetEstimate, me
 	}
 	if total != nil && sum.Cmp(total) != 0 {
 		t.Errorf("line items sum to %s, but total_list_cost claims %s", sum.FloatString(6), preset.GetTotalListCost())
+	}
+	switch {
+	case preset.GetTotalAtMostCost() != "":
+		if atMost := parseDecimal(t, "total_at_most_cost", preset.GetTotalAtMostCost()); atMost != nil && atMostSum.Cmp(atMost) != 0 {
+			t.Errorf("line maximums sum to %s, but total_at_most_cost claims %s", atMostSum.FloatString(6), preset.GetTotalAtMostCost())
+		}
+		if preset.GetAtMostUnknownReason() != "" {
+			t.Error("total_at_most_cost and at_most_unknown_reason are both set -- the maximum is either known or it is not")
+		}
+	case atMostSum.Cmp(sum) > 0:
+		t.Error("a line can grow but the preset states no total_at_most_cost")
+	}
+	for _, rate := range preset.GetRates() {
+		if !meters[strings.TrimSpace(rate.GetSkuMeter())] {
+			t.Errorf("rate sku_meter %q is not declared by the kind's cost.yaml", rate.GetSkuMeter())
+		}
+		if (rate.GetListUnitPrice() == "") != (rate.GetUnpricedReason() != "") {
+			t.Errorf("rate %q must carry a price or the reason it has none", rate.GetSkuMeter())
+		}
 	}
 }
 

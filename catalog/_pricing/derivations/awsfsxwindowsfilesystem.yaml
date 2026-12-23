@@ -86,7 +86,7 @@ spec:
       quantity:
         - field_value:
             field_path: throughput_capacity
-      price_slug: fsx-windows-throughput-single-az-us-east-1
+      price_slug: fsx-windows-throughput-single-az
       basis: throughput_capacity MB/s of provisioned single-AZ throughput, billed per MBps-month; region is assumed us-east-1 when the manifest leaves it a placeholder
     - sku_meter: provisioned throughput capacity
       applies_when:
@@ -96,7 +96,7 @@ spec:
       quantity:
         - field_value:
             field_path: throughput_capacity
-      price_slug: fsx-windows-throughput-multi-az-us-east-1
+      price_slug: fsx-windows-throughput-multi-az
       basis: throughput_capacity MB/s of provisioned Multi-AZ throughput (the rate carries the standby file server), billed per MBps-month; region is assumed us-east-1 when the manifest leaves it a placeholder
   exclusions:
     - text: data transfer to clients in other Availability Zones or out of AWS bills per GB outside FSx's meters

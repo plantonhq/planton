@@ -25,11 +25,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: provisioned write capacity
-          price: dynamodb-provisioned-wcu-us-east-1
+          price: dynamodb-provisioned-wcu
           pricing_quantity: "25550"
           quantity_basis: table 25 WCU + GSI gsi1 10 WCU = 35 WCU x 730 hours
         - sku_meter: provisioned read capacity
-          price: dynamodb-provisioned-rcu-us-east-1
+          price: dynamodb-provisioned-rcu
           pricing_quantity: "25550"
           quantity_basis: table 25 RCU + GSI gsi1 10 RCU = 35 RCU x 730 hours
       exclusions:
@@ -56,11 +56,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: provisioned write capacity
-          price: dynamodb-provisioned-wcu-us-east-1
+          price: dynamodb-provisioned-wcu
           pricing_quantity: "3650"
           quantity_basis: autoscaling write floor (min_capacity 5 WCU) x 730 hours -- the capacity that always bills
         - sku_meter: provisioned read capacity
-          price: dynamodb-provisioned-rcu-us-east-1
+          price: dynamodb-provisioned-rcu
           pricing_quantity: "3650"
           quantity_basis: autoscaling read floor (min_capacity 5 RCU) x 730 hours -- the capacity that always bills
       exclusions:

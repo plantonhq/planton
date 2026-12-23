@@ -8,6 +8,10 @@
 // an ambiguous lookup is a refusal, and a partial estimate (some lines
 // priced, one silently missing) does not exist as an outcome.
 //
+// Beside the figure for now it states the most the configuration can cost
+// (at_most_quantity on the lines, or the reason no maximum is known) and
+// the unit rates of what is billed by use, which no total ever includes.
+//
 // The result is the same shape an authored estimate model preset carries
 // (quantity lines referencing book entries by slug), so the estimate
 // generator's join, arithmetic, coherence checks, and emission run
@@ -74,9 +78,13 @@ func Evaluate(
 		return nil, nil, err
 	}
 
-	lines, refusal, err := evaluateLines(specMsg, spec, entries, region)
+	lines, atMostUnknown, refusal, err := evaluateLines(specMsg, spec, entries, region)
 	if err != nil || refusal != nil {
 		return nil, refusal, err
+	}
+	rates, err := evaluateRates(specMsg, spec, entries, region)
+	if err != nil {
+		return nil, nil, err
 	}
 
 	exclusions, err := MatchingTexts(specMsg, spec.GetExclusions())
@@ -89,18 +97,26 @@ func Evaluate(
 	}
 
 	return &estimatemodelv1.PresetEstimateModel{
-		RegionAssumption: region,
-		Currency:         spec.GetCurrency(),
-		HoursPerMonth:    spec.GetHoursPerMonth(),
-		QuantityLines:    lines,
-		Exclusions:       exclusions,
-		Notes:            strings.Join(notes, " "),
+		RegionAssumption:    region,
+		Currency:            spec.GetCurrency(),
+		HoursPerMonth:       spec.GetHoursPerMonth(),
+		QuantityLines:       lines,
+		Exclusions:          exclusions,
+		Notes:               strings.Join(notes, " "),
+		AtMostUnknownReason: atMostUnknown,
+		Rates:               rates,
 	}, nil, nil
 }
 
 // evaluateLines applies every line rule, merges same-meter-same-price
-// lines, and drops zero quantities. One unpriceable applicable line
-// refuses the WHOLE estimate: a total missing a line it owes is a lie.
+// lines, and drops the ones that bill nothing now or at the ceiling. One
+// line that bills now and cannot be priced refuses the WHOLE estimate: a
+// total missing a line it owes is a lie.
+//
+// A line's maximum never refuses the estimate. When the configuration can
+// grow in a way the rules or the book cannot price, the figure for now
+// stands, every maximum is withheld, and the second result says why --
+// a partial maximum would be read as a ceiling and is not one.
 //
 // A rule with expand_over evaluates once per element of the named
 // repeated message field: applies_when gates the whole rule from the
@@ -113,19 +129,33 @@ func evaluateLines(
 	spec *derivationv1.CatalogKindCostDerivationSpec,
 	entries map[string]*pricebookv1.PriceBookEntry,
 	region string,
-) ([]*estimatemodelv1.QuantityLine, *Refusal, error) {
+) ([]*estimatemodelv1.QuantityLine, string, *Refusal, error) {
 	type merged struct {
-		line     *estimatemodelv1.QuantityLine
-		quantity *big.Rat
-		bases    []string
-		order    int
+		line        *estimatemodelv1.QuantityLine
+		now         *big.Rat
+		atMost      *big.Rat
+		bases       []string
+		atMostBases []string
 	}
 	mergedByKey := map[string]*merged{}
+	var ordered []*merged
+
+	atMostUnknown := ""
+	for _, refusal := range spec.GetAtMostRefusals() {
+		holds, err := conditionsHold(specMsg, refusal.GetWhen())
+		if err != nil {
+			return nil, "", nil, err
+		}
+		if holds {
+			atMostUnknown = refusal.GetReason()
+			break
+		}
+	}
 
 	for _, rule := range spec.GetLines() {
 		holds, err := conditionsHold(specMsg, rule.GetAppliesWhen())
 		if err != nil {
-			return nil, nil, err
+			return nil, "", nil, err
 		}
 		if !holds {
 			continue
@@ -133,66 +163,145 @@ func evaluateLines(
 
 		scopes, err := ruleScopes(specMsg, rule)
 		if err != nil {
-			return nil, nil, err
+			return nil, "", nil, err
 		}
 		for _, scope := range scopes {
 			holds, err := conditionsHold(scope, rule.GetElementAppliesWhen())
 			if err != nil {
-				return nil, nil, err
+				return nil, "", nil, err
 			}
 			if !holds {
 				continue
 			}
 
-			quantity, err := evaluateQuantity(scope, spec, rule)
+			now, atMost, err := evaluateQuantities(scope, spec, rule)
 			if err != nil {
-				return nil, nil, err
+				return nil, "", nil, err
 			}
-			if quantity.Sign() == 0 {
+			if atMost.Sign() == 0 {
 				continue
 			}
 
-			slug, refusal, err := resolvePrice(scope, rule, entries, region, spec.GetCurrency())
-			if err != nil || refusal != nil {
-				return nil, refusal, err
+			// A line that bills nothing now has no committed rate to be
+			// indeterminate about: its ceiling takes the dearest price the
+			// provider could charge.
+			ceilingOnly := now.Sign() == 0
+			slug, refusal, err := resolvePrice(scope, priceRefOf(rule), entries, region, spec.GetCurrency(), ceilingOnly)
+			if err != nil {
+				return nil, "", nil, err
 			}
-
-			key := rule.GetSkuMeter() + "\x00" + slug
-			if existing, ok := mergedByKey[key]; ok {
-				existing.quantity.Add(existing.quantity, quantity)
-				// One rule expanding over identical elements would repeat
-				// its own basis verbatim; the audit trail needs each
-				// sentence once, not once per element.
-				if !containsString(existing.bases, rule.GetBasis()) {
-					existing.bases = append(existing.bases, rule.GetBasis())
+			if refusal != nil {
+				if !ceilingOnly {
+					return nil, "", refusal, nil
+				}
+				if atMostUnknown == "" {
+					atMostUnknown = refusal.Reason
 				}
 				continue
 			}
-			mergedByKey[key] = &merged{
-				line: &estimatemodelv1.QuantityLine{
-					SkuMeter: rule.GetSkuMeter(),
-					Price:    slug,
-				},
-				quantity: quantity,
-				bases:    []string{rule.GetBasis()},
-				order:    len(mergedByKey),
+
+			key := rule.GetSkuMeter() + "\x00" + slug
+			m, ok := mergedByKey[key]
+			if !ok {
+				m = &merged{
+					line:   &estimatemodelv1.QuantityLine{SkuMeter: rule.GetSkuMeter(), Price: slug},
+					now:    new(big.Rat),
+					atMost: new(big.Rat),
+				}
+				mergedByKey[key] = m
+				ordered = append(ordered, m)
 			}
+			m.now.Add(m.now, now)
+			m.atMost.Add(m.atMost, atMost)
+			m.bases = appendOnce(m.bases, rule.GetBasis())
+			// A rule that cannot grow still bills at the ceiling, so its own
+			// sentence is part of the maximum's audit trail.
+			atMostBasis := rule.GetAtMostBasis()
+			if atMostBasis == "" {
+				atMostBasis = rule.GetBasis()
+			}
+			m.atMostBases = appendOnce(m.atMostBases, atMostBasis)
 		}
 	}
 
-	ordered := make([]*merged, 0, len(mergedByKey))
-	for _, m := range mergedByKey {
-		ordered = append(ordered, m)
-	}
-	sort.Slice(ordered, func(i, j int) bool { return ordered[i].order < ordered[j].order })
-
 	var lines []*estimatemodelv1.QuantityLine
 	for _, m := range ordered {
-		m.line.PricingQuantity = plainDecimal(m.quantity)
+		if atMostUnknown != "" && m.now.Sign() == 0 {
+			continue
+		}
+		m.line.PricingQuantity = plainDecimal(m.now)
 		m.line.QuantityBasis = strings.Join(m.bases, "; ")
+		if atMostUnknown == "" && m.atMost.Cmp(m.now) > 0 {
+			m.line.AtMostQuantity = plainDecimal(m.atMost)
+			m.line.AtMostBasis = strings.Join(m.atMostBases, "; ")
+		}
 		lines = append(lines, m.line)
 	}
-	return lines, nil, nil
+	return lines, atMostUnknown, nil, nil
+}
+
+// evaluateQuantities returns a rule's quantity now and at its ceiling. The
+// ceiling is the larger of the two, so an unset maximum (0) never states a
+// maximum below what already bills.
+func evaluateQuantities(
+	scope protoreflect.Message,
+	spec *derivationv1.CatalogKindCostDerivationSpec,
+	rule *derivationv1.LineRule,
+) (now, atMost *big.Rat, err error) {
+	if len(rule.GetQuantity()) == 0 && len(rule.GetAtMostQuantity()) == 0 {
+		return nil, nil, fmt.Errorf("line %q has no quantity factors", rule.GetSkuMeter())
+	}
+	now = new(big.Rat)
+	if len(rule.GetQuantity()) > 0 {
+		if now, err = evaluateProduct(scope, spec, rule, rule.GetQuantity()); err != nil {
+			return nil, nil, err
+		}
+	}
+	atMost = now
+	if len(rule.GetAtMostQuantity()) > 0 {
+		ceiling, err := evaluateProduct(scope, spec, rule, rule.GetAtMostQuantity())
+		if err != nil {
+			return nil, nil, err
+		}
+		if ceiling.Cmp(now) > 0 {
+			atMost = ceiling
+		}
+	}
+	return now, atMost, nil
+}
+
+// evaluateRates resolves the usage meters this configuration can incur. A
+// rate the book cannot price in this region is named without a figure:
+// nothing about the total depends on it.
+func evaluateRates(
+	specMsg protoreflect.Message,
+	spec *derivationv1.CatalogKindCostDerivationSpec,
+	entries map[string]*pricebookv1.PriceBookEntry,
+	region string,
+) ([]*estimatemodelv1.RateLine, error) {
+	var rates []*estimatemodelv1.RateLine
+	for _, rule := range spec.GetRates() {
+		holds, err := conditionsHold(specMsg, rule.GetAppliesWhen())
+		if err != nil {
+			return nil, err
+		}
+		if !holds {
+			continue
+		}
+		rate := &estimatemodelv1.RateLine{SkuMeter: rule.GetSkuMeter(), Basis: rule.GetBasis()}
+		ref := priceRef{meter: rule.GetSkuMeter(), slug: rule.GetPriceSlug(), lookup: rule.GetPriceLookup()}
+		slug, refusal, err := resolvePrice(specMsg, ref, entries, region, spec.GetCurrency(), false)
+		if err != nil {
+			return nil, err
+		}
+		if refusal != nil {
+			rate.UnpricedReason = refusal.Reason
+		} else {
+			rate.Price = slug
+		}
+		rates = append(rates, rate)
+	}
+	return rates, nil
 }
 
 // ruleScopes returns the messages a rule evaluates against: the spec
@@ -225,166 +334,224 @@ func ruleScopes(specMsg protoreflect.Message, rule *derivationv1.LineRule) ([]pr
 	return scopes, nil
 }
 
-// containsString reports whether values already carries s.
-func containsString(values []string, s string) bool {
+// appendOnce appends a sentence unless it is already there: one rule
+// expanding over identical elements would repeat its own basis verbatim,
+// and the audit trail needs each sentence once, not once per element.
+func appendOnce(values []string, s string) []string {
 	for _, v := range values {
 		if v == s {
-			return true
+			return values
 		}
 	}
-	return false
+	return append(values, s)
 }
 
-// resolvePrice returns the slug of the one book entry pricing a rule --
-// static, or selected by the manifest's own values.
+// priceRef is how a rule names its price: by slug, or by a lookup the
+// manifest's own values complete.
+type priceRef struct {
+	meter  string
+	slug   string
+	lookup *derivationv1.PriceLookup
+}
+
+func priceRefOf(rule *derivationv1.LineRule) priceRef {
+	return priceRef{meter: rule.GetSkuMeter(), slug: rule.GetPriceSlug(), lookup: rule.GetPriceLookup()}
+}
+
+// resolvePrice returns the slug of the one book entry pricing a rule in
+// the manifest's region. With dearest set, a lookup binding on a repeated
+// field resolves every listed value and the highest price wins; a listed
+// value without a price is still a refusal, because the provider may run it.
 func resolvePrice(
 	specMsg protoreflect.Message,
-	rule *derivationv1.LineRule,
+	ref priceRef,
 	entries map[string]*pricebookv1.PriceBookEntry,
 	region string,
 	currency string,
+	dearest bool,
 ) (string, *Refusal, error) {
-	if slug := rule.GetPriceSlug(); slug != "" {
-		entry, ok := entries[slug]
+	if ref.slug != "" {
+		entry, ok := entries[ref.slug]
 		if !ok {
-			return "", nil, fmt.Errorf("line %q: price_slug %q resolves to no price book entry", rule.GetSkuMeter(), slug)
+			return "", nil, fmt.Errorf("line %q: price_slug %q resolves to no price book entry", ref.meter, ref.slug)
 		}
-		// The live boundary's own agreement check: the replay lane's
-		// generator re-proves entry/preset region and currency agreement
-		// offline, but a LIVE manifest carries its own region -- pricing a
-		// Frankfurt manifest with a Virginia rate would be a wrong number
-		// that looks exactly like a right one, so a slug-named entry that
-		// disagrees refuses instead of silently pricing. Mirrors the Java
-		// evaluator's identical check; value-keyed lookups filter on both
-		// fields already.
+		// A live manifest carries its own region and the rule names only
+		// the SKU, so both agreements are checked here. Mirrors the Java
+		// evaluator's identical check.
 		if entry.GetCurrency() != currency {
 			return "", &Refusal{Reason: fmt.Sprintf(
 				"the pinned price for %s is in %s but this kind prices in %s -- a number across currencies would be a guess",
-				rule.GetSkuMeter(), entry.GetCurrency(), currency)}, nil
+				ref.meter, entry.GetCurrency(), currency)}, nil
 		}
-		if entry.GetRegion() != pricebook.GlobalRegion && entry.GetRegion() != region {
+		if pricebook.PriceIn(entry, region) == nil {
 			return "", &Refusal{Reason: fmt.Sprintf(
 				"no pinned price for %s in %s -- the price book covers this charge in %s only, and a number priced from another region's rate would be a guess",
-				rule.GetSkuMeter(), region, entry.GetRegion())}, nil
+				ref.meter, region, strings.Join(pricebook.Regions(entry), ", "))}, nil
 		}
-		return slug, nil, nil
+		return ref.slug, nil, nil
 	}
 
-	lookup := rule.GetPriceLookup()
-	if lookup == nil {
-		return "", nil, fmt.Errorf("line %q carries neither price_slug nor price_lookup", rule.GetSkuMeter())
+	if ref.lookup == nil {
+		return "", nil, fmt.Errorf("line %q carries neither price_slug nor price_lookup", ref.meter)
 	}
 
-	want := map[string]string{}
-	for _, binding := range lookup.GetAttributes() {
-		value, refusal, err := bindingValue(specMsg, rule, binding)
+	// One identity per combination of listed values; exactly one unless
+	// dearest is set.
+	wants := []map[string]string{{}}
+	for _, binding := range ref.lookup.GetAttributes() {
+		values, refusal, err := bindingValues(specMsg, ref.meter, binding, dearest)
 		if err != nil || refusal != nil {
 			return "", refusal, err
 		}
-		want[binding.GetKey()] = value
+		var expanded []map[string]string
+		for _, want := range wants {
+			for _, value := range values {
+				next := map[string]string{binding.GetKey(): value}
+				for k, v := range want {
+					next[k] = v
+				}
+				expanded = append(expanded, next)
+			}
+		}
+		wants = expanded
 	}
 
+	picked := ""
+	var highest *big.Rat
+	for _, want := range wants {
+		slug, refusal := lookupEntry(ref, want, entries, region, currency)
+		if refusal != nil {
+			return "", refusal, nil
+		}
+		if len(wants) == 1 {
+			return slug, nil, nil
+		}
+		unitPrice, ok := parseDecimal(pricebook.PriceIn(entries[slug], region).GetListUnitPrice())
+		if !ok {
+			return "", nil, fmt.Errorf("price book entry %q carries no plain decimal price", slug)
+		}
+		if highest == nil || unitPrice.Cmp(highest) > 0 {
+			picked, highest = slug, unitPrice
+		}
+	}
+	return picked, nil, nil
+}
+
+// lookupEntry finds the one entry wearing an identity with a price in the
+// region. Zero and several are both refusals, never a pick.
+func lookupEntry(
+	ref priceRef,
+	want map[string]string,
+	entries map[string]*pricebookv1.PriceBookEntry,
+	region string,
+	currency string,
+) (string, *Refusal) {
 	var matches []string
 	for slug, entry := range entries {
-		if len(entry.GetAttributes()) == 0 {
-			continue
-		}
-		if entry.GetServiceName() != lookup.GetServiceName() ||
-			entry.GetPricingUnit() != lookup.GetPricingUnit() ||
-			entry.GetCurrency() != currency {
-			continue
-		}
-		if entry.GetRegion() != pricebook.GlobalRegion && entry.GetRegion() != region {
-			continue
-		}
-		if !attributesEqual(entry.GetAttributes(), want) {
+		if len(entry.GetAttributes()) == 0 ||
+			entry.GetServiceName() != ref.lookup.GetServiceName() ||
+			entry.GetPricingUnit() != ref.lookup.GetPricingUnit() ||
+			entry.GetCurrency() != currency ||
+			pricebook.PriceIn(entry, region) == nil ||
+			!attributesEqual(entry.GetAttributes(), want) {
 			continue
 		}
 		matches = append(matches, slug)
 	}
-	sort.Strings(matches)
-
 	switch len(matches) {
 	case 1:
-		return matches[0], nil, nil
+		return matches[0], nil
 	case 0:
 		return "", &Refusal{Reason: fmt.Sprintf(
 			"no pinned price for %s (%s, %s in %s, %s) -- the price book does not yet cover this configuration, and a number without a verified price would be a guess",
-			rule.GetSkuMeter(), lookup.GetServiceName(), describeAttributes(want), region, currency)}, nil
+			ref.meter, ref.lookup.GetServiceName(), describeAttributes(want), region, currency)}
 	default:
 		return "", &Refusal{Reason: fmt.Sprintf(
 			"several pinned prices match %s (%s) -- the lookup is ambiguous and picking one would be a guess",
-			rule.GetSkuMeter(), describeAttributes(want))}, nil
+			ref.meter, describeAttributes(want))}
 	}
 }
 
-// bindingValue resolves one attribute binding to its string value.
-func bindingValue(
+// bindingValues resolves one attribute binding: one value, or every
+// distinct value of a repeated field when all is set.
+func bindingValues(
 	specMsg protoreflect.Message,
-	rule *derivationv1.LineRule,
+	meter string,
 	binding *derivationv1.AttributeBinding,
-) (string, *Refusal, error) {
+	all bool,
+) ([]string, *Refusal, error) {
 	if constant := binding.GetConstant(); constant != "" {
-		return constant, nil, nil
+		return []string{constant}, nil, nil
 	}
 	path := binding.GetFromField()
 	if path == "" {
-		return "", nil, fmt.Errorf("line %q: attribute %q carries neither constant nor from_field", rule.GetSkuMeter(), binding.GetKey())
+		return nil, nil, fmt.Errorf("line %q: attribute %q carries neither constant nor from_field", meter, binding.GetKey())
 	}
 	resolved, err := specpath.Resolve(specMsg, path)
 	if err != nil {
-		return "", nil, fmt.Errorf("line %q: attribute %q: %w", rule.GetSkuMeter(), binding.GetKey(), err)
+		return nil, nil, fmt.Errorf("line %q: attribute %q: %w", meter, binding.GetKey(), err)
 	}
+
+	var texts []string
 	if resolved.Field.IsList() {
 		count := 0
 		if resolved.Value.IsValid() {
 			count = resolved.Value.List().Len()
 		}
-		if count > 1 {
-			return "", &Refusal{Reason: fmt.Sprintf(
+		if count > 1 && !all {
+			return nil, &Refusal{Reason: fmt.Sprintf(
 				"%q carries %d values -- the provider picks among them at its own discretion, so the committed rate is indeterminate",
 				path, count)}, nil
 		}
-		value := ""
-		if count == 1 {
-			var err error
-			value, err = renderScalar(resolved.Field, resolved.Value.List().Get(0))
+		for i := 0; i < count; i++ {
+			text, err := renderScalar(resolved.Field, resolved.Value.List().Get(i))
 			if err != nil {
-				return "", nil, fmt.Errorf("line %q: attribute %q: %w", rule.GetSkuMeter(), binding.GetKey(), err)
+				return nil, nil, fmt.Errorf("line %q: attribute %q: %w", meter, binding.GetKey(), err)
 			}
+			texts = append(texts, text)
 		}
-		return bindingOrAssumption(path, value, binding)
+	} else {
+		text, err := effectiveString(resolved)
+		if err != nil {
+			return nil, nil, fmt.Errorf("line %q: attribute %q: %w", meter, binding.GetKey(), err)
+		}
+		texts = append(texts, text)
 	}
-	value, err := effectiveString(resolved)
-	if err != nil {
-		return "", nil, fmt.Errorf("line %q: attribute %q: %w", rule.GetSkuMeter(), binding.GetKey(), err)
+	if len(texts) == 0 {
+		texts = []string{""}
 	}
-	return bindingOrAssumption(path, value, binding)
+
+	var values []string
+	for _, text := range texts {
+		value, refusal := bindingOrAssumption(path, text, binding)
+		if refusal != nil {
+			return nil, refusal, nil
+		}
+		values = appendOnce(values, value)
+	}
+	return values, nil, nil
 }
 
 // bindingOrAssumption applies the binding's declared assumption to an
 // unset value -- a stated assumption (the basis prose carries it) is
 // honest; an unset value with no assumption is a refusal, never a guess.
-func bindingOrAssumption(path, value string, binding *derivationv1.AttributeBinding) (string, *Refusal, error) {
+func bindingOrAssumption(path, value string, binding *derivationv1.AttributeBinding) (string, *Refusal) {
 	if value != "" {
-		return value, nil, nil
+		return value, nil
 	}
 	if assumption := binding.GetAssumptionWhenUnset(); assumption != "" {
-		return assumption, nil, nil
+		return assumption, nil
 	}
-	return "", &Refusal{Reason: fmt.Sprintf("%q is unset -- nothing selects the price", path)}, nil
+	return "", &Refusal{Reason: fmt.Sprintf("%q is unset -- nothing selects the price", path)}
 }
 
-// evaluateQuantity multiplies out a rule's factors.
-func evaluateQuantity(
+// evaluateProduct multiplies out a factor list.
+func evaluateProduct(
 	specMsg protoreflect.Message,
 	spec *derivationv1.CatalogKindCostDerivationSpec,
 	rule *derivationv1.LineRule,
+	factors []*derivationv1.QuantityFactor,
 ) (*big.Rat, error) {
-	factors := rule.GetQuantity()
-	if len(factors) == 0 {
-		return nil, fmt.Errorf("line %q has no quantity factors", rule.GetSkuMeter())
-	}
 	product := big.NewRat(1, 1)
 	for _, factor := range factors {
 		value, err := factorValue(specMsg, spec, rule, factor)

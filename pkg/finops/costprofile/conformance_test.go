@@ -1,6 +1,7 @@
 package costprofile
 
 import (
+	"math/big"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -12,6 +13,7 @@ import (
 
 	costprofilev1 "github.com/plantonhq/planton/finops/catalogkindcostprofile/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/finops/costestimate"
 	"github.com/plantonhq/planton/pkg/specpath"
 )
 
@@ -24,7 +26,9 @@ import (
 //     always-on and hybrid models declare their baseline charges; usage-
 //     driven models (usage_based, hybrid, cluster_capacity) state their
 //     estimate exclusions -- an estimate that hides what it cannot know is
-//     a lie with a dollar sign; free kinds declare no drivers.
+//     a lie with a dollar sign; free kinds declare no drivers. A
+//     usage_based kind bills for existing in no configuration: it declares
+//     no baseline charge and none of its presets has a fixed cost.
 //  3. Every cost driver names the spec field that moves the bill, and that
 //     field path resolves against the served version's compiled descriptors
 //     -- a schema rename that orphans a driver fails CI loudly.
@@ -75,6 +79,13 @@ func TestCostProfileConformance(t *testing.T) {
 					if len(spec.GetBaselineCharges()) > 0 {
 						t.Errorf("billing_model %s must not declare baseline_charges -- no cloud SKU bills for the resource directly", model)
 					}
+				case costprofilev1.BillingModel_usage_based:
+					if len(spec.GetBaselineCharges()) > 0 {
+						t.Error("billing_model usage_based must not declare baseline_charges -- a kind that can bill for existing is hybrid")
+					}
+					for _, preset := range presetsWithFixedCost(t, root, kindDir) {
+						t.Errorf("billing_model usage_based, but preset %s has a fixed monthly cost -- the kind is hybrid", preset)
+					}
 				}
 				switch model {
 				case costprofilev1.BillingModel_usage_based, costprofilev1.BillingModel_hybrid, costprofilev1.BillingModel_cluster_capacity:
@@ -111,6 +122,26 @@ func TestCostProfileConformance(t *testing.T) {
 			})
 		}
 	}
+}
+
+// presetsWithFixedCost names the kind's presets whose published estimate
+// totals more than zero.
+func presetsWithFixedCost(t *testing.T, root, kindDir string) []string {
+	t.Helper()
+	if _, err := os.Stat(costestimate.Path(root, kindDir)); os.IsNotExist(err) {
+		return nil
+	}
+	estimate, err := costestimate.Load(root, kindDir)
+	if err != nil {
+		t.Fatalf("cost estimate: %v", err)
+	}
+	var fixed []string
+	for _, preset := range estimate.GetSpec().GetPresets() {
+		if total, ok := new(big.Rat).SetString(preset.GetTotalListCost()); ok && total.Sign() > 0 {
+			fixed = append(fixed, preset.GetPreset())
+		}
+	}
+	return fixed
 }
 
 // kindSpecDescriptor resolves a kind directory name to its kind's spec

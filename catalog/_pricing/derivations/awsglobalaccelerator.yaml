@@ -30,7 +30,7 @@ spec:
       quantity:
         - constant: "2"
         - hours_in_month: true
-      price_slug: public-ipv4-in-use-us-east-1
+      price_slug: public-ipv4-in-use
       basis: two AWS-allocated static anycast IPv4 addresses, each billed as an in-use public IPv4 address every hour of the month; the standard rate is uniform across regions and priced here from the us-east-1 entry
   exclusions:
     - text: Data Transfer-Premium bills per GB in the dominant traffic direction, at a rate varying by source region and destination edge -- entirely traffic-dependent

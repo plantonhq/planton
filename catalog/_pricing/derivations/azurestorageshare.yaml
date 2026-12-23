@@ -30,7 +30,7 @@ spec:
       quantity:
         - field_value:
             field_path: quota_gb
-      price_slug: files-premium-lrs-provisioned-gb-month-eastus
+      price_slug: files-premium-lrs-provisioned-gb-month
       basis: "the premium provisioned model bills every provisioned GB per month from the moment the share exists, used or not -- quota_gb GB-months at the Premium LRS rate; LRS is a stated assumption (the referenced account's redundancy is invisible in this manifest; ZRS bills 0.20 USD/GB-month in eastus)"
     - sku_meter: provisioned share capacity
       applies_when:
@@ -43,7 +43,7 @@ spec:
       quantity:
         - field_value:
             field_path: quota_gb
-      price_slug: files-premium-lrs-provisioned-gb-month-eastus
+      price_slug: files-premium-lrs-provisioned-gb-month
       basis: "NFS shares exist only on premium FileStorage accounts, where Premium is Azure's default -- and only legal -- tier, so an NFS share with access_tier unset still bills its provisioned quota_gb GB-months at the Premium LRS rate; LRS assumed as in the premium arm"
   exclusions:
     - applies_when:

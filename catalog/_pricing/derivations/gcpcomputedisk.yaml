@@ -66,7 +66,7 @@ spec:
         - subtract_baseline:
             field_path: provisioned_iops
             baseline: "3000"
-      price_slug: hyperdisk-balanced-iops-us-central1
+      price_slug: hyperdisk-balanced-iops
       basis: hyperdisk-balanced includes a 3,000-IOPS baseline free -- only the excess over it (provisioned_iops minus 3,000) bills monthly
     - sku_meter: provisioned throughput
       applies_when:
@@ -77,7 +77,7 @@ spec:
         - subtract_baseline:
             field_path: provisioned_throughput
             baseline: "140"
-      price_slug: hyperdisk-balanced-throughput-us-central1
+      price_slug: hyperdisk-balanced-throughput
       basis: hyperdisk-balanced includes a 140-MBps baseline free -- only the excess over it (provisioned_throughput minus 140) bills monthly
   exclusions:
     - applies_when:

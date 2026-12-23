@@ -79,7 +79,7 @@ spec:
       quantity:
         - field_value:
             field_path: read_cache_configuration.size_gib
-      price_slug: fsx-openzfs-intelligent-tiering-read-cache-us-east-1
+      price_slug: fsx-openzfs-intelligent-tiering-read-cache
       basis: read_cache_configuration.size_gib GiB of user-provisioned Intelligent-Tiering SSD read cache, billed per GB-month; region is assumed us-east-1 when the manifest leaves it a placeholder
   exclusions:
     - text: data transfer to clients in other Availability Zones or out of AWS bills per GB outside FSx's meters

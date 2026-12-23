@@ -39,7 +39,7 @@ spec:
         - field_value:
             field_path: volume_size_gb
             default_when_unset: "5"
-      price_slug: sagemaker-notebook-volume-gb-month-us-west-2
+      price_slug: sagemaker-notebook-volume-gb-month
       basis: the ML storage volume (volume_size_gb, the AWS default 5 GB when the manifest does not size it) billed per GB-month for as long as the instance exists, stopped or running
   exclusions:
     - text: hours while the instance is stopped bill no instance-hours -- the estimate assumes 24x7 InService because no manifest field expresses a run schedule

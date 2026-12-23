@@ -24,7 +24,7 @@ spec:
     - sku_meter: custom model storage months
       quantity:
         - constant: "1"
-      price_slug: bedrock-custom-model-storage-months-us-east-1
+      price_slug: bedrock-custom-model-storage-months
       basis: the completed customization job leaves one stored custom model billing $1.95 a month until deleted -- the rate is identical across all eleven Customization-Storage SKUs on the us-east-1 offer (Titan text/image/embeddings, Nova families), so one price serves every eligible base_model_arn
   exclusions:
     - text: the ONE-TIME training charge is tokens-processed x epochCount x the base model's per-1K-token rate ($0.0004 Titan Text Lite, $0.008 Titan Text Express in us-east-1) -- the dataset's token count lives in training_data_s3_uri's object, invisible to this manifest

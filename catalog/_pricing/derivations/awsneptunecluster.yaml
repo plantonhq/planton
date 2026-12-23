@@ -45,7 +45,7 @@ spec:
             field_path: serverless_v2_scaling.min_capacity
             default_when_unset: "1"
         - hours_in_month: true
-      price_slug: neptune-serverless-ncu-us-west-2
+      price_slug: neptune-serverless-ncu
       basis: the scaling floor's NCUs (min_capacity; 1 is the service minimum when unset) x 730 hours -- the capacity that always bills; Neptune Serverless does not pause to zero
   exclusions:
     - applies_when:

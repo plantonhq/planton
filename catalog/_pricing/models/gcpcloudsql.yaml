@@ -15,15 +15,15 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: instance vCPU
-          price: cloudsql-postgres-regional-vcpu-us-central1
+          price: cloudsql-postgres-regional-vcpu
           pricing_quantity: "2920"
           quantity_basis: db-custom-4-15360 is 4 vCPUs x 730 hours at the REGIONAL rate, which already includes the synchronized standby (regional SKUs bill exactly double the zonal rate)
         - sku_meter: instance memory
-          price: cloudsql-postgres-regional-ram-us-central1
+          price: cloudsql-postgres-regional-ram
           pricing_quantity: "10950"
           quantity_basis: 15360 MB in the tier string is exactly 15 GiB x 730 hours at the REGIONAL rate, standby included
         - sku_meter: instance storage
-          price: cloudsql-postgres-regional-ssd-us-central1
+          price: cloudsql-postgres-regional-ssd
           pricing_quantity: "100"
           quantity_basis: 100 GiB provisioned PD_SSD at the REGIONAL storage rate (standby storage included); auto-resize can grow it toward the 500 GiB limit
       exclusions:
@@ -36,15 +36,15 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: instance vCPU
-          price: cloudsql-mysql-regional-vcpu-us-central1
+          price: cloudsql-mysql-regional-vcpu
           pricing_quantity: "1460"
           quantity_basis: db-custom-2-7680 is 2 vCPUs x 730 hours at the REGIONAL rate, standby included
         - sku_meter: instance memory
-          price: cloudsql-mysql-regional-ram-us-central1
+          price: cloudsql-mysql-regional-ram
           pricing_quantity: "5475"
           quantity_basis: 7680 MB in the tier string is exactly 7.5 GiB x 730 hours at the REGIONAL rate
         - sku_meter: instance storage
-          price: cloudsql-mysql-regional-ssd-us-central1
+          price: cloudsql-mysql-regional-ssd
           pricing_quantity: "50"
           quantity_basis: 50 GiB provisioned disk at the REGIONAL rate; disk.type is unset so the PD_SSD default applies, and auto-resize can grow it without a declared limit
       exclusions:
@@ -57,15 +57,15 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: instance vCPU
-          price: cloudsql-postgres-zonal-vcpu-us-central1
+          price: cloudsql-postgres-zonal-vcpu
           pricing_quantity: "1460"
           quantity_basis: the replica is its own billable instance -- db-custom-2-7680 is 2 vCPUs x 730 hours at the ZONAL rate (availability_type defaults to ZONAL on replicas)
         - sku_meter: instance memory
-          price: cloudsql-postgres-zonal-ram-us-central1
+          price: cloudsql-postgres-zonal-ram
           pricing_quantity: "5475"
           quantity_basis: 7680 MB is 7.5 GiB x 730 hours at the ZONAL rate
         - sku_meter: instance storage
-          price: cloudsql-postgres-zonal-ssd-us-central1
+          price: cloudsql-postgres-zonal-ssd
           pricing_quantity: "10"
           quantity_basis: the disk block is unset, so the replica provisions the 10 GiB PD_SSD default; auto-resize grows it to track the primary's data set
       exclusions:

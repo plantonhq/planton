@@ -40,6 +40,11 @@ spec:
           - key: vm_size
             from_field: default_node_pool.vm_size
       basis: default pool at the autoscaling floor (min_count) x 730 hours, Linux pay-as-you-go
+      at_most_quantity:
+        - field_value:
+            field_path: default_node_pool.max_count
+        - hours_in_month: true
+      at_most_basis: default pool at the autoscaling ceiling (max_count) x 730 hours
     - sku_meter: node pool VM hours
       applies_when:
         - field_path: default_node_pool.auto_scaling_enabled
@@ -73,8 +78,12 @@ spec:
       quantity:
         - field_value:
             field_path: default_node_pool.min_count
-      price_slug: managed-disk-p10-eastus
+      price_slug: managed-disk-p10
       basis: one P10 (128 GiB) Premium SSD managed OS disk per node at the autoscaling floor -- the AKS default size when os_disk_size_gb is unset
+      at_most_quantity:
+        - field_value:
+            field_path: default_node_pool.max_count
+      at_most_basis: one P10 managed OS disk per node at the autoscaling ceiling (max_count)
     - sku_meter: node OS disk storage
       applies_when:
         - field_path: default_node_pool.auto_scaling_enabled
@@ -83,7 +92,7 @@ spec:
       quantity:
         - field_value:
             field_path: default_node_pool.node_count
-      price_slug: managed-disk-p10-eastus
+      price_slug: managed-disk-p10
       basis: one P10 (128 GiB) Premium SSD managed OS disk per fixed node -- the AKS default size when os_disk_size_gb is unset
     - sku_meter: included load balancer rules
       applies_when:
@@ -118,6 +127,12 @@ spec:
         - hours_in_month: true
       price_slug: standard-static-public-ip
       basis: the managed outbound public IPs (Azure's default is one) x 730 hours
+  at_most_refusals:
+    - when:
+        - field_path: node_provisioning_profile.mode
+          op: equals
+          value: AUTO
+      reason: node auto-provisioning lets AKS create node pools of its own from pending pods, and nothing in this manifest caps how many
   exclusions:
     - applies_when:
         - field_path: oms_agent
@@ -132,11 +147,6 @@ spec:
           op: equals
           value: "true"
       text: private endpoint and private DNS zone charges for the private API server
-    - applies_when:
-        - field_path: default_node_pool.auto_scaling_enabled
-          op: equals
-          value: "true"
-      text: autoscaled nodes above the floor are workload-dependent (max_count sets the VM ceiling)
     - text: load balancer data processed and network egress are traffic-dependent
   notes:
     - applies_when:

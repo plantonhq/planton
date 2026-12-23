@@ -38,7 +38,7 @@ spec:
       quantity:
         - count_of: subnet_ids
         - hours_in_month: true
-      price_slug: vpc-endpoint-interface-hours-us-east-1
+      price_slug: vpc-endpoint-interface-hours
       basis: one ENI per subnet, each billing its own endpoint-hour in its Availability Zone every hour of the month (AWS allows one endpoint subnet per AZ, so the subnet count is the AZ count); every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
     - sku_meter: VPC endpoint hours
       applies_when:
@@ -48,7 +48,7 @@ spec:
       quantity:
         - count_of: subnet_ids
         - hours_in_month: true
-      price_slug: vpc-endpoint-gwlbe-hours-us-east-1
+      price_slug: vpc-endpoint-gwlbe-hours
       basis: a Gateway Load Balancer endpoint bills the same per-AZ endpoint-hour shape as Interface at its own rate -- one ENI per subnet, one AZ per subnet, every hour of the month
     - sku_meter: VPC endpoint hours
       applies_when:
@@ -57,7 +57,7 @@ spec:
           value: Resource
       quantity:
         - hours_in_month: true
-      price_slug: vpc-endpoint-resource-hours-us-east-1
+      price_slug: vpc-endpoint-resource-hours
       basis: a Resource endpoint bills per resource per hour with NO per-AZ multiplier however many subnets carry its ENIs, and this endpoint reaches exactly one resource configuration; assumes a standard VPC resource -- a resource configuration backed by an ODB network bills a higher resource-hour rate
   exclusions:
     - applies_when:

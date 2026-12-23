@@ -54,7 +54,7 @@ spec:
           value: "128"
       quantity:
         - constant: "1"
-      price_slug: managed-disk-p10-eastus
+      price_slug: managed-disk-p10
       basis: a 128 GiB Premium SSD OS disk is exactly the P10 tier, billed per disk-month
   exclusions:
     - applies_when:

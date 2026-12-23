@@ -24,7 +24,7 @@ spec:
     - sku_meter: dashboard months
       quantity:
         - constant: "1"
-      price_slug: cloudwatch-dashboard-months-global
+      price_slug: cloudwatch-dashboard-months
       basis: one custom dashboard bills one dashboard-month at AWS's flat $3.00 rate -- region-uniform (the offer prices it at location "Any") and prorated hourly for dashboards that exist less than the month
   exclusions:
     - text: log widgets execute a Logs Insights query on every dashboard load, billing per GB of log data scanned -- view frequency is human-driven and invisible to this manifest

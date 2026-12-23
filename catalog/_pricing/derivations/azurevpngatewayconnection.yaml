@@ -23,7 +23,7 @@ spec:
       quantity:
         - constant: "1"
         - hours_in_month: true
-      price_slug: vwan-vpn-s2s-connection-unit-eastus
+      price_slug: vwan-vpn-s2s-connection-unit
       basis: one connected branch is one connection unit x 730 hours -- the unit counts branch sites, not tunnels, so a two-link active-active connection bills the same as a single-link one; the region rides the owning gateway and is assumed eastus
   exclusions:
     - text: data leaving Azure through the tunnels bills at standard data-transfer rates and follows traffic

@@ -143,10 +143,10 @@ func (c *gcpCatalog) serviceSkus(serviceID string) ([]gcpSku, error) {
 	return skus, nil
 }
 
-// refreshGcpEntry rewrites one entry's price, source, and date from its
+// refreshGcpPrice rewrites one regional price's figure, source, and date from its
 // selector's SKU in the Catalog API.
-func refreshGcpEntry(catalog *gcpCatalog, entry *pricebookv1.PriceBookEntry, today string) error {
-	selector := entry.GetGcpSelector()
+func refreshGcpPrice(catalog *gcpCatalog, currency string, regional *pricebookv1.RegionalPrice, today string) error {
+	selector := regional.GetGcpSelector()
 	skus, err := catalog.serviceSkus(selector.GetServiceId())
 	if err != nil {
 		return err
@@ -163,7 +163,7 @@ func refreshGcpEntry(catalog *gcpCatalog, entry *pricebookv1.PriceBookEntry, tod
 		return errors.Errorf("service %s carries no SKU %s", selector.GetServiceId(), selector.GetSkuId())
 	}
 
-	region := entry.GetRegion()
+	region := regional.GetRegion()
 	regionServed := false
 	for _, served := range matched.ServiceRegions {
 		if served == region {
@@ -194,17 +194,17 @@ func refreshGcpEntry(catalog *gcpCatalog, entry *pricebookv1.PriceBookEntry, tod
 	}
 	rate := rates[picked[0]]
 
-	if rate.UnitPrice.CurrencyCode != entry.GetCurrency() {
-		return errors.Errorf("SKU %s prices in %s, entry is %s", selector.GetSkuId(), rate.UnitPrice.CurrencyCode, entry.GetCurrency())
+	if rate.UnitPrice.CurrencyCode != currency {
+		return errors.Errorf("SKU %s prices in %s, entry is %s", selector.GetSkuId(), rate.UnitPrice.CurrencyCode, currency)
 	}
 	price, err := moneyToDecimal(rate.UnitPrice.Units, rate.UnitPrice.Nanos)
 	if err != nil {
 		return errors.Wrapf(err, "SKU %s unit price", selector.GetSkuId())
 	}
 
-	entry.ListUnitPrice = price
-	entry.PriceSource = fmt.Sprintf("%s/services/%s/skus", cloudBillingBaseURL, selector.GetServiceId())
-	entry.RetrievedOn = today
+	regional.ListUnitPrice = price
+	regional.PriceSource = fmt.Sprintf("%s/services/%s/skus", cloudBillingBaseURL, selector.GetServiceId())
+	regional.RetrievedOn = today
 	return nil
 }
 

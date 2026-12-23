@@ -56,12 +56,12 @@ spec:
     - sku_meter: web ACL monthly fee
       quantity:
         - constant: "1"
-      price_slug: waf-web-acl-month-us-east-1
+      price_slug: waf-web-acl-month
       basis: one web ACL, billed monthly (prorated hourly)
     - sku_meter: rule monthly fee
       quantity:
         - count_of: rules
-      price_slug: waf-rule-month-us-east-1
+      price_slug: waf-rule-month
       basis: one rule fee per top-level rule (a managed rule group bills as one rule regardless of internal size)
   exclusions:
     - text: requests processed bill per million and follow traffic

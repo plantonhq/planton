@@ -56,7 +56,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: an M30 shard provisions 2 vCores, x shard_count shards x 730 hours -- the published per-node price is exactly the vCore count times the general-purpose per-vCore meter
     - sku_meter: shard compute
       applies_when:
@@ -71,7 +71,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: high availability runs one standby shard per primary with the same compute configuration, billing the same 2 vCores x shard_count x 730 hours again
     - sku_meter: shard compute
       applies_when:
@@ -83,7 +83,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: an M40 shard provisions 4 vCores, x shard_count shards x 730 hours at the general-purpose per-vCore meter
     - sku_meter: shard compute
       applies_when:
@@ -98,7 +98,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: high availability runs one standby shard per primary with the same compute configuration, billing the same 4 vCores x shard_count x 730 hours again
     - sku_meter: shard compute
       applies_when:
@@ -110,7 +110,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: an M50 shard provisions 8 vCores, x shard_count shards x 730 hours at the general-purpose per-vCore meter
     - sku_meter: shard compute
       applies_when:
@@ -125,7 +125,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: high availability runs one standby shard per primary with the same compute configuration, billing the same 8 vCores x shard_count x 730 hours again
     - sku_meter: shard compute
       applies_when:
@@ -137,7 +137,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: an M60 shard provisions 16 vCores, x shard_count shards x 730 hours at the general-purpose per-vCore meter
     - sku_meter: shard compute
       applies_when:
@@ -152,7 +152,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: high availability runs one standby shard per primary with the same compute configuration, billing the same 16 vCores x shard_count x 730 hours again
     - sku_meter: shard compute
       applies_when:
@@ -164,7 +164,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: an M80 shard provisions 32 vCores, x shard_count shards x 730 hours at the general-purpose per-vCore meter
     - sku_meter: shard compute
       applies_when:
@@ -179,7 +179,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: high availability runs one standby shard per primary with the same compute configuration, billing the same 32 vCores x shard_count x 730 hours again
     - sku_meter: shard compute
       applies_when:
@@ -191,7 +191,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: an M200 shard provisions 64 vCores, x shard_count shards x 730 hours at the general-purpose per-vCore meter
     - sku_meter: shard compute
       applies_when:
@@ -206,7 +206,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: mongo-cluster-gp-vcore-eastus
+      price_slug: mongo-cluster-gp-vcore
       basis: high availability runs one standby shard per primary with the same compute configuration, billing the same 64 vCores x shard_count x 730 hours again
     - sku_meter: shard storage
       applies_when:
@@ -218,7 +218,7 @@ spec:
             field_path: storage_size_in_gb
         - field_value:
             field_path: shard_count
-      price_slug: mongo-cluster-gp-storage-eastus
+      price_slug: mongo-cluster-gp-storage
       basis: every physical shard carries the same provisioned storage, so storage_size_in_gb x shard_count bills per GiB-month whether used or empty
     - sku_meter: shard storage
       applies_when:
@@ -233,7 +233,7 @@ spec:
             field_path: storage_size_in_gb
         - field_value:
             field_path: shard_count
-      price_slug: mongo-cluster-gp-storage-eastus
+      price_slug: mongo-cluster-gp-storage
       basis: high availability runs one standby shard per primary with the same storage configuration, billing the same provisioned GiB again
   exclusions:
     - text: network egress follows client placement and cross-region replication topology

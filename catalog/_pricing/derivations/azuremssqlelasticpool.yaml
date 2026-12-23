@@ -72,7 +72,7 @@ spec:
         - field_value:
             field_path: capacity
         - constant: "30.4167"
-      price_slug: mssql-standard-pool-edtu-eastus
+      price_slug: mssql-standard-pool-edtu
       basis: the pool's provisioned eDTU capacity bills per eDTU per day; 30.4167 days is the 730-hour month convention divided by 24 (the same convention every hourly line uses, rounded at the fourth decimal)
     - sku_meter: pool compute
       applies_when:
@@ -83,7 +83,7 @@ spec:
         - field_value:
             field_path: capacity
         - hours_in_month: true
-      price_slug: mssql-gp-compute-vcore-eastus
+      price_slug: mssql-gp-compute-vcore
       basis: a General Purpose pool bills its provisioned capacity in vCores x 730 hours at the Gen5 per-vCore rate
     - sku_meter: SQL Server license
       applies_when:
@@ -107,7 +107,7 @@ spec:
       quantity:
         - field_value:
             field_path: max_size_gb
-      price_slug: mssql-gp-storage-eastus
+      price_slug: mssql-gp-storage
       basis: the provisioned pool storage cap (max_size_gb) bills per GB-month at the General Purpose rate whether used or empty
     - sku_meter: pool compute
       applies_when:
@@ -118,7 +118,7 @@ spec:
         - field_value:
             field_path: capacity
         - hours_in_month: true
-      price_slug: mssql-bc-compute-vcore-eastus
+      price_slug: mssql-bc-compute-vcore
       basis: a Business Critical pool bills its provisioned capacity in vCores x 730 hours at the Gen5 per-vCore rate, local SSD and the built-in replicas included
     - sku_meter: SQL Server license
       applies_when:
@@ -142,7 +142,7 @@ spec:
       quantity:
         - field_value:
             field_path: max_size_gb
-      price_slug: mssql-bc-storage-eastus
+      price_slug: mssql-bc-storage
       basis: the provisioned pool storage cap (max_size_gb) bills per GB-month at the Business Critical local-SSD rate whether used or empty
   exclusions:
     - text: point-in-time-restore backup storage beyond the free allowance follows the member databases' churn and retention settings

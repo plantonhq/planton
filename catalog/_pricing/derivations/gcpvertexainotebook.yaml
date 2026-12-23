@@ -85,7 +85,7 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: workbench-e2-core-usage-us-central1
+      price_slug: workbench-e2-core-usage
       basis: e2-standard-4 carries 4 vCPUs x 730 hours at the E2 Workbench passthrough per-vCPU rate
     - sku_meter: vCPU management fee
       applies_when:
@@ -98,7 +98,7 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: workbench-e2-core-mgmt-us-central1
+      price_slug: workbench-e2-core-mgmt
       basis: the Workbench management fee on the same 4 vCPUs x 730 hours at the E2 per-vCPU fee rate
     - sku_meter: instance memory
       applies_when:
@@ -111,7 +111,7 @@ spec:
       quantity:
         - constant: "16"
         - hours_in_month: true
-      price_slug: workbench-e2-ram-usage-us-central1
+      price_slug: workbench-e2-ram-usage
       basis: e2-standard-4 carries 16 GB of memory x 730 hours at the E2 Workbench passthrough per-GiB rate
     - sku_meter: memory management fee
       applies_when:
@@ -124,7 +124,7 @@ spec:
       quantity:
         - constant: "16"
         - hours_in_month: true
-      price_slug: workbench-e2-ram-mgmt-us-central1
+      price_slug: workbench-e2-ram-mgmt
       basis: the Workbench management fee on the same 16 GB x 730 hours at the E2 per-GiB fee rate
     - sku_meter: instance vCPU
       applies_when:
@@ -137,7 +137,7 @@ spec:
       quantity:
         - constant: "8"
         - hours_in_month: true
-      price_slug: workbench-n1-core-usage-us-central1
+      price_slug: workbench-n1-core-usage
       basis: n1-standard-8 carries 8 vCPUs x 730 hours at the N1 Workbench passthrough per-vCPU rate
     - sku_meter: vCPU management fee
       applies_when:
@@ -150,7 +150,7 @@ spec:
       quantity:
         - constant: "8"
         - hours_in_month: true
-      price_slug: workbench-n1-core-mgmt-us-central1
+      price_slug: workbench-n1-core-mgmt
       basis: the Workbench management fee on the same 8 vCPUs x 730 hours at the N1 per-vCPU fee rate
     - sku_meter: instance memory
       applies_when:
@@ -163,7 +163,7 @@ spec:
       quantity:
         - constant: "30"
         - hours_in_month: true
-      price_slug: workbench-n1-ram-usage-us-central1
+      price_slug: workbench-n1-ram-usage
       basis: n1-standard-8 carries 30 GB of memory (the N1 standard 3.75 GB-per-vCPU ratio) x 730 hours at the N1 Workbench passthrough per-GiB rate
     - sku_meter: memory management fee
       applies_when:
@@ -176,7 +176,7 @@ spec:
       quantity:
         - constant: "30"
         - hours_in_month: true
-      price_slug: workbench-n1-ram-mgmt-us-central1
+      price_slug: workbench-n1-ram-mgmt
       basis: the Workbench management fee on the same 30 GB x 730 hours at the N1 per-GiB fee rate
     - sku_meter: instance vCPU
       applies_when:
@@ -189,7 +189,7 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: workbench-n2d-core-usage-us-central1
+      price_slug: workbench-n2d-core-usage
       basis: n2d-standard-4 carries 4 vCPUs x 730 hours at the N2D Workbench passthrough per-vCPU rate
     - sku_meter: vCPU management fee
       applies_when:
@@ -202,7 +202,7 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: workbench-n2d-core-mgmt-us-central1
+      price_slug: workbench-n2d-core-mgmt
       basis: the Workbench management fee on the same 4 vCPUs x 730 hours at the N2D per-vCPU fee rate
     - sku_meter: instance memory
       applies_when:
@@ -215,7 +215,7 @@ spec:
       quantity:
         - constant: "16"
         - hours_in_month: true
-      price_slug: workbench-n2d-ram-usage-us-central1
+      price_slug: workbench-n2d-ram-usage
       basis: n2d-standard-4 carries 16 GB of memory x 730 hours at the N2D Workbench passthrough per-GiB rate
     - sku_meter: memory management fee
       applies_when:
@@ -228,7 +228,7 @@ spec:
       quantity:
         - constant: "16"
         - hours_in_month: true
-      price_slug: workbench-n2d-ram-mgmt-us-central1
+      price_slug: workbench-n2d-ram-mgmt
       basis: the Workbench management fee on the same 16 GB x 730 hours at the N2D per-GiB fee rate
     - sku_meter: accelerator hours
       applies_when:
@@ -242,7 +242,7 @@ spec:
         - field_value:
             field_path: accelerator_config.core_count
         - hours_in_month: true
-      price_slug: workbench-t4-gpu-usage-us-central1
+      price_slug: workbench-t4-gpu-usage
       basis: accelerator_config.core_count T4 GPUs x 730 hours at the T4 Workbench passthrough hourly rate
     - sku_meter: accelerator management fee
       applies_when:
@@ -256,7 +256,7 @@ spec:
         - field_value:
             field_path: accelerator_config.core_count
         - hours_in_month: true
-      price_slug: workbench-t4-gpu-mgmt-us-central1
+      price_slug: workbench-t4-gpu-mgmt
       basis: the Workbench management fee on the same GPU count x 730 hours at the T4 per-GPU fee rate
     - sku_meter: boot disk storage
       quantity:

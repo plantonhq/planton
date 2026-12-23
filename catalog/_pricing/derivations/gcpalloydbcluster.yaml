@@ -48,7 +48,7 @@ spec:
         - field_value:
             field_path: primary_instance.cpu_count
         - hours_in_month: true
-      price_slug: alloydb-instance-vcpu-us-central1
+      price_slug: alloydb-instance-vcpu
       basis: a ZONAL primary runs one node -- cpu_count vCPUs billed every hour of the month at the N2 rate
     - sku_meter: instance vCPU
       applies_when:
@@ -63,7 +63,7 @@ spec:
             field_path: primary_instance.cpu_count
         - constant: "2"
         - hours_in_month: true
-      price_slug: alloydb-instance-vcpu-us-central1
+      price_slug: alloydb-instance-vcpu
       basis: a REGIONAL primary (GCP's default when availability_type is unset) runs two nodes -- the active primary and its in-region standby -- so cpu_count vCPUs bill twice every hour
     - sku_meter: instance memory
       applies_when:
@@ -78,7 +78,7 @@ spec:
             field_path: primary_instance.cpu_count
         - constant: "8"
         - hours_in_month: true
-      price_slug: alloydb-instance-ram-us-central1
+      price_slug: alloydb-instance-ram
       basis: cpu_count-only manifests get the N2 highmem shape of 8 GiB per vCPU (Google's documented mapping, e.g. 2 vCPUs carry 16 GB) -- one node's memory billed hourly
     - sku_meter: instance memory
       applies_when:
@@ -94,7 +94,7 @@ spec:
         - constant: "8"
         - constant: "2"
         - hours_in_month: true
-      price_slug: alloydb-instance-ram-us-central1
+      price_slug: alloydb-instance-ram
       basis: the N2 highmem shape of 8 GiB per vCPU on both nodes of a REGIONAL primary (active plus standby), billed hourly
   exclusions:
     - text: cluster database storage bills per GiB-hour of data actually stored in the shared regional storage layer -- it grows with the database, which no manifest can know

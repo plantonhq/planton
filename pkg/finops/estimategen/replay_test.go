@@ -26,8 +26,8 @@ import (
 //
 //   - A preset whose configuration the derivation cannot price (the
 //     launch-template node group) is ABSENT -- never a guessed number.
-//   - A scale-to-zero Spot pool prices to the literal "0.00" with no
-//     line items and its market-rate story in the exclusions.
+//   - A scale-to-zero Spot pool prices to the literal "0.00" now, with a
+//     maximum: every node the pool can grow to, at the On-Demand price.
 //   - Same-meter same-price lines merge (the warm pool's floor and
 //     pooled root volumes are ONE line whose quantity is the sum).
 //   - A read replica prices under STATED assumptions (the basis says
@@ -62,9 +62,15 @@ func TestPresetReplayHonesty(t *testing.T) {
 		if !ok {
 			t.Fatal("the spot preset is missing -- scale-to-zero must price to an honest 0.00, not disappear")
 		}
-		if len(spot.GetLineItems()) != 0 || spot.GetTotalListCost() != "0.00" {
-			t.Errorf("spot preset: want zero lines and total 0.00, got %d lines and %q",
-				len(spot.GetLineItems()), spot.GetTotalListCost())
+		if spot.GetTotalListCost() != "0.00" || spot.GetTotalAtMostCost() == "" {
+			t.Errorf("spot preset: want 0.00 now and a stated maximum, got %q now and %q at most",
+				spot.GetTotalListCost(), spot.GetTotalAtMostCost())
+		}
+		for meter, atMost := range map[string]string{"node instance hours": "7300", "node root volumes": "1000"} {
+			lines := linesForMeter(spot, meter)
+			if len(lines) != 1 || lines[0].GetPricingQuantity() != "0" || lines[0].GetAtMostQuantity() != atMost {
+				t.Errorf("spot preset %s: want one line of 0 now and %s at most, got %+v", meter, atMost, lines)
+			}
 		}
 
 		warm, ok := presets["04-warm-pool"]

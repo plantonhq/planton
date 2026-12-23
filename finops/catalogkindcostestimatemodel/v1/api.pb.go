@@ -53,7 +53,7 @@ const (
 //	      hours_per_month: 730
 //	      quantity_lines:
 //	        - sku_meter: Application Load Balancer hours
-//	          price: alb-hours-us-east-1
+//	          price: alb-hours
 //	          pricing_quantity: "730"
 //	          quantity_basis: one load balancer, billed every hour of the month
 //	      exclusions:

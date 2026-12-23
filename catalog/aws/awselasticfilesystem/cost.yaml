@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awselasticfilesystem
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Amazon Elastic File System
+      sku_meter: provisioned throughput
+      pricing_unit: MBps-months
+      description: 'Provisioned throughput bills every month whether or not a byte moves, net of the baseline the stored data earns. Bursting and elastic modes carry no such charge.'
   cost_drivers:
     - field_path: throughput_mode
       sku_meter: elastic throughput

@@ -22,7 +22,7 @@ spec:
           value: regional
       quantity:
         - hours_in_month: true
-      price_slug: nat-gateway-hours-us-west-2
+      price_slug: nat-gateway-hours
       basis: one zonal gateway, billed every hour of the month
     - sku_meter: NAT gateway hours
       applies_when:
@@ -32,8 +32,12 @@ spec:
       quantity:
         - constant: "2"
         - hours_in_month: true
-      price_slug: nat-gateway-hours-us-west-2
+      price_slug: nat-gateway-hours
       basis: a regional gateway bills NAT hours once per Availability Zone it spans; priced at the two-AZ minimum of a multi-AZ VPC, 2 x 730 hours
+  rates:
+    - sku_meter: NAT gateway data processed
+      price_slug: nat-gateway-data-processed
+      basis: every GB that passes through the gateway, in either direction
   exclusions:
     - text: data processing bills per GB in both directions -- the dominant real-world cost, entirely traffic-dependent
     - applies_when:

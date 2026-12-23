@@ -42,7 +42,7 @@ spec:
           value: "30"
       quantity:
         - constant: "1"
-      price_slug: cloudwatch-standard-alarm-metric-us-east-1
+      price_slug: cloudwatch-standard-alarm-metric
       basis: one simple-metric alarm watches exactly one metric and bills one flat alarm-metric month at the standard-resolution rate -- the spec's period validation makes any non-sub-minute period a multiple of 60; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
     - sku_meter: high-resolution alarm metrics
       applies_when:
@@ -53,7 +53,7 @@ spec:
           value: "10"
       quantity:
         - constant: "1"
-      price_slug: cloudwatch-highres-alarm-metric-us-east-1
+      price_slug: cloudwatch-highres-alarm-metric
       basis: a 10-second period makes this a high-resolution alarm -- one metric watched, one flat alarm-metric month at the high-resolution rate; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
     - sku_meter: high-resolution alarm metrics
       applies_when:
@@ -64,7 +64,7 @@ spec:
           value: "20"
       quantity:
         - constant: "1"
-      price_slug: cloudwatch-highres-alarm-metric-us-east-1
+      price_slug: cloudwatch-highres-alarm-metric
       basis: a 20-second period makes this a high-resolution alarm -- one metric watched, one flat alarm-metric month at the high-resolution rate; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
     - sku_meter: high-resolution alarm metrics
       applies_when:
@@ -75,7 +75,7 @@ spec:
           value: "30"
       quantity:
         - constant: "1"
-      price_slug: cloudwatch-highres-alarm-metric-us-east-1
+      price_slug: cloudwatch-highres-alarm-metric
       basis: a 30-second period makes this a high-resolution alarm -- one metric watched, one flat alarm-metric month at the high-resolution rate; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
   exclusions:
     - text: alarm, OK, and insufficient-data actions bill on their targets -- SNS topics referenced by the action fields carry their own AwsSnsTopic cost

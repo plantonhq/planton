@@ -10,7 +10,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: azurecognitivedeployment
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Foundry Tools
+      sku_meter: provisioned throughput units
+      pricing_unit: PTU-hours
+      description: 'A provisioned SKU bills its capacity every hour the deployment exists, called or not. The Standard and Batch SKUs bill only per token.'
   cost_drivers:
     - field_path: sku.name
       sku_meter: model token meters or provisioned throughput units

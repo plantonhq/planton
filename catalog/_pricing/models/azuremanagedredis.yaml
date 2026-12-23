@@ -15,7 +15,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cache instance
-          price: managed-redis-balanced-b1-eastus
+          price: managed-redis-balanced-b1
           pricing_quantity: "730"
           quantity_basis: one BALANCED_B1 (1 GB) instance x 730 hours -- the listed rate includes the high-availability replicated pair, on by default
       exclusions:
@@ -27,7 +27,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cache instance
-          price: managed-redis-memory-optimized-m10-eastus
+          price: managed-redis-memory-optimized-m10
           pricing_quantity: "730"
           quantity_basis: one MEMORY_OPTIMIZED_M10 (10 GB) instance x 730 hours with HA included -- the RediSearch and RedisJSON modules add no charge
       exclusions:
@@ -39,7 +39,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cache instance
-          price: managed-redis-balanced-b3-eastus
+          price: managed-redis-balanced-b3
           pricing_quantity: "730"
           quantity_basis: one BALANCED_B3 (the geo-replication SKU floor) x 730 hours -- this manifest is one member of the geo group and bills only itself
       exclusions:

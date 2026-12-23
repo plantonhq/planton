@@ -15,7 +15,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: provisioned capacity
-          price: redis-basic-m1-us-central1
+          price: redis-basic-m1
           pricing_quantity: "730"
           quantity_basis: 1 GiB provisioned x 730 hours at the BASIC tier's M1 band rate (1-4 GiB)
       exclusions:
@@ -27,7 +27,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: provisioned capacity
-          price: redis-standard-m2-us-central1
+          price: redis-standard-m2
           pricing_quantity: "3650"
           quantity_basis: 5 GiB provisioned x 730 hours at the STANDARD_HA tier's M2 band rate (5-10 GiB) -- the rate already includes the synchronized failover replica
       exclusions:
@@ -40,7 +40,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: provisioned capacity
-          price: redis-standard-node-m2-us-central1
+          price: redis-standard-node-m2
           pricing_quantity: "21900"
           quantity_basis: read replicas switch billing to per-node -- 3 nodes (1 primary + 2 replicas) x 10 GiB each x 730 hours at the per-node M2 band rate (half the STANDARD_HA rate, which is that same rate twice)
       exclusions:

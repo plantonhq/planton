@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awskinesisfirehose
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Amazon Kinesis Firehose
+      sku_meter: VPC delivery
+      pricing_unit: AZ-hours
+      description: 'Delivery into a VPC (opensearch.vpc_config) bills every hour per availability zone for as long as the stream exists, with or without records. Other destinations carry no hourly charge.'
   cost_drivers:
     - field_path: kinesis_stream_source
       sku_meter: data ingested

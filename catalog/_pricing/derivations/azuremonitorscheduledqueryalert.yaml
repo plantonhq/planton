@@ -38,7 +38,7 @@ spec:
           value: PT5M
       quantity:
         - count_of: criteria
-      price_slug: monitor-log-alert-5min-eastus
+      price_slug: monitor-log-alert-5min
       basis: each criterion is its own scheduled query evaluating one time series at the 5-minute frequency rate per month -- the rule's fee includes each criterion's first series
     - sku_meter: log alert time series
       applies_when:
@@ -46,7 +46,7 @@ spec:
           op: is_unset
       quantity:
         - count_of: criteria
-      price_slug: monitor-log-alert-5min-eastus
+      price_slug: monitor-log-alert-5min
       basis: an unset evaluation frequency deploys PT5M (the spec and Azure default), so the rule bills the 5-minute rate per criterion
   exclusions:
     - text: dimension splits (at-scale log monitoring) bill each evaluated dimension combination beyond the included first series at the same frequency rate -- a count that follows the live data's values, which is why a "*" split's bill cannot be committed here

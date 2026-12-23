@@ -18,7 +18,7 @@ spec:
     - sku_meter: Network Load Balancer hours
       quantity:
         - hours_in_month: true
-      price_slug: nlb-hours-us-east-1
+      price_slug: nlb-hours
       basis: one load balancer, billed every hour of the month; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
     - sku_meter: reserved Load Balancer Capacity Units
       applies_when:
@@ -28,7 +28,7 @@ spec:
         - field_value:
             field_path: minimum_load_balancer_capacity_units
         - hours_in_month: true
-      price_slug: nlb-reserved-lcu-us-east-1
+      price_slug: nlb-reserved-lcu
       basis: minimum_load_balancer_capacity_units reserves that many NLCUs every hour of the month
     - sku_meter: public IPv4 address usage
       applies_when:
@@ -38,7 +38,7 @@ spec:
       quantity:
         - count_of: subnet_mappings
         - hours_in_month: true
-      price_slug: public-ipv4-in-use-us-east-1
+      price_slug: public-ipv4-in-use
       basis: internet-facing -- one public IPv4 node per subnet mapping's Availability Zone, held every hour of the month; the in-use rate applies whether the address is AWS-assigned or a pinned Elastic IP
   exclusions:
     - applies_when:

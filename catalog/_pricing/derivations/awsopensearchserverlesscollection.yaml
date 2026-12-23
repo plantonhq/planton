@@ -37,7 +37,7 @@ spec:
       quantity:
         - constant: "1"
         - hours_in_month: true
-      price_slug: aoss-indexing-ocu-us-east-1
+      price_slug: aoss-indexing-ocu
       basis: with standby replicas enabled (the AWS default), the minimum indexing floor is 1 OCU (0.5 primary + 0.5 standby) billed every hour of the month
     - sku_meter: indexing OCU hours
       applies_when:
@@ -49,7 +49,7 @@ spec:
       quantity:
         - constant: "0.5"
         - hours_in_month: true
-      price_slug: aoss-indexing-ocu-us-east-1
+      price_slug: aoss-indexing-ocu
       basis: without standby replicas (the dev/test posture), the minimum indexing floor is 0.5 OCU billed every hour of the month
     - sku_meter: search and query OCU hours
       applies_when:
@@ -61,7 +61,7 @@ spec:
       quantity:
         - constant: "1"
         - hours_in_month: true
-      price_slug: aoss-search-ocu-us-east-1
+      price_slug: aoss-search-ocu
       basis: with standby replicas enabled (the AWS default), the minimum search floor is 1 OCU (0.5 active + 0.5 replica) billed every hour of the month
     - sku_meter: search and query OCU hours
       applies_when:
@@ -73,7 +73,7 @@ spec:
       quantity:
         - constant: "0.5"
         - hours_in_month: true
-      price_slug: aoss-search-ocu-us-east-1
+      price_slug: aoss-search-ocu
       basis: without standby replicas (the dev/test posture), the minimum search floor is 0.5 OCU billed every hour of the month
   exclusions:
     - text: OCU usage above the minimum floor scales with indexing and query load and bills at the same per-OCU-hour rate

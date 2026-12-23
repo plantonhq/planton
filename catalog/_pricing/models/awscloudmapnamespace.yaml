@@ -23,7 +23,7 @@ spec:
           pricing_quantity: "1"
           quantity_basis: a PRIVATE_DNS namespace creates one Route 53 private hosted zone (corp.internal, visible in the app VPC) that bills every month the namespace exists
         - sku_meter: registered resource months
-          price: cloudmap-resource-months-us-east-1
+          price: cloudmap-resource-months
           pricing_quantity: "1"
           quantity_basis: one static registration is pinned -- the db service's "primary" instance (the RDS CNAME); the api service declares no static instances
       exclusions:
@@ -36,7 +36,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: registered resource months
-          price: cloudmap-resource-months-us-east-1
+          price: cloudmap-resource-months
           pricing_quantity: "1"
           quantity_basis: one static registration is pinned -- the workers service's "worker-1" instance with its custom attributes; HTTP namespaces create no hosted zone, so this is the only committed meter
       exclusions:

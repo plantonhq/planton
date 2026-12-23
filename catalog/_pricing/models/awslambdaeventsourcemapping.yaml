@@ -37,7 +37,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: provisioned event pollers
-          price: lambda-event-poller-unit-us-east-1
+          price: lambda-event-poller-unit
           pricing_quantity: "730"
           quantity_basis: provisioned mode holds minimum_pollers 2 around the clock; Kafka pollers are packed onto Event Poller Units at AWS's default density of 10 pollers per EPU, so the floor allocates 1 EPU x 730 hours -- the committed always-on spend
       exclusions:

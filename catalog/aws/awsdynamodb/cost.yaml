@@ -6,7 +6,16 @@ kind: CatalogKindCostProfile
 metadata:
   name: awsdynamodb
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Amazon DynamoDB
+      sku_meter: provisioned read capacity
+      pricing_unit: RCU-hours
+      description: 'A PROVISIONED table or index bills its read capacity every hour, used or not. PAY_PER_REQUEST tables carry no such charge.'
+    - service_name: Amazon DynamoDB
+      sku_meter: provisioned write capacity
+      pricing_unit: WCU-hours
+      description: 'A PROVISIONED table or index bills its write capacity every hour, used or not. PAY_PER_REQUEST tables carry no such charge.'
   cost_drivers:
     - field_path: billing_mode
       sku_meter: capacity mode selection

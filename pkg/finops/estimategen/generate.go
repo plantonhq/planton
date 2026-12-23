@@ -28,6 +28,7 @@ import (
 	"strings"
 
 	derivationv1 "github.com/plantonhq/planton/finops/catalogkindcostderivation/v1"
+	estimatev1 "github.com/plantonhq/planton/finops/catalogkindcostestimate/v1"
 	estimatemodelv1 "github.com/plantonhq/planton/finops/catalogkindcostestimatemodel/v1"
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
@@ -207,20 +208,19 @@ func Generate(repoRoot string) (*Summary, error) {
 			// COULD select (service, unit, and currency agree, the constant
 			// bindings match, and every remaining entry attribute is
 			// manifest-supplied), so a price FAMILY can grow ahead of the
-			// preset corpus without tripping the dead-price sweep. Region
-			// is deliberately not filtered: a live manifest supplies its
-			// own region, so every region's member of the family is
-			// reachable.
+			// preset corpus without tripping the dead-price sweep. The sweep
+			// is per entry, never per region: a live manifest supplies its
+			// own region, so every price of a cited entry is reachable.
 			derivation, err := costderivation.Load(repoRoot, kindDir)
 			if err != nil {
 				return nil, err
 			}
-			for _, line := range derivation.GetSpec().GetLines() {
-				if slug := line.GetPriceSlug(); slug != "" {
+			for _, ref := range priceRefs(derivation.GetSpec()) {
+				if slug := ref.GetPriceSlug(); slug != "" {
 					referenced[provider][slug] = true
 					continue
 				}
-				lookup := line.GetPriceLookup()
+				lookup := ref.GetPriceLookup()
 				if lookup == nil {
 					continue
 				}
@@ -442,7 +442,7 @@ func renderKind(
 				}
 			}
 		} else {
-			lines, total, linesOK := priceLines(summary, kindDir, preset, entries, meterUnits, meterService, referenced)
+			lines, total, atMostTotal, linesOK := priceLines(summary, kindDir, preset, entries, meterUnits, meterService, referenced)
 			ok = ok && linesOK
 			if len(lines) > 0 {
 				b.WriteString("      line_items:\n")
@@ -459,9 +459,38 @@ func renderKind(
 					yamlemit.WriteKV(&b, 10, "price_source", line.priceSource, strings.Contains(line.priceSource, " "))
 					yamlemit.WriteKV(&b, 10, "retrieved_on", line.retrievedOn, true)
 					yamlemit.WriteKV(&b, 10, "list_cost", line.listCost, true)
+					if line.atMostQuantity != "" {
+						yamlemit.WriteKV(&b, 10, "at_most_quantity", line.atMostQuantity, true)
+						yamlemit.WriteKV(&b, 10, "at_most_basis", line.atMostBasis, false)
+						yamlemit.WriteKV(&b, 10, "at_most_cost", line.atMostCost, true)
+					}
 				}
 			}
 			yamlemit.WriteKV(&b, 6, "total_list_cost", total, true)
+			if atMostTotal != "" {
+				yamlemit.WriteKV(&b, 6, "total_at_most_cost", atMostTotal, true)
+			}
+			if preset.GetAtMostUnknownReason() != "" {
+				yamlemit.WriteKV(&b, 6, "at_most_unknown_reason", preset.GetAtMostUnknownReason(), false)
+			}
+			rates, ratesOK := priceRates(summary, kindDir, preset, entries, meterUnits, meterService, referenced)
+			ok = ok && ratesOK
+			if len(rates) > 0 {
+				b.WriteString("      rates:\n")
+				for _, rate := range rates {
+					yamlemit.WriteKV(&b, 8, "- sku_meter", rate.GetSkuMeter(), false)
+					if rate.GetUnpricedReason() == "" {
+						yamlemit.WriteKV(&b, 10, "service_name", rate.GetServiceName(), false)
+						yamlemit.WriteKV(&b, 10, "pricing_unit", rate.GetPricingUnit(), false)
+						yamlemit.WriteKV(&b, 10, "list_unit_price", rate.GetListUnitPrice(), true)
+						yamlemit.WriteKV(&b, 10, "price_source", rate.GetPriceSource(), strings.Contains(rate.GetPriceSource(), " "))
+						yamlemit.WriteKV(&b, 10, "retrieved_on", rate.GetRetrievedOn(), true)
+					} else {
+						yamlemit.WriteKV(&b, 10, "unpriced_reason", rate.GetUnpricedReason(), false)
+					}
+					yamlemit.WriteKV(&b, 10, "basis", rate.GetBasis(), false)
+				}
+			}
 		}
 
 		if len(preset.GetExclusions()) > 0 {
@@ -490,7 +519,29 @@ type renderedLine struct {
 	priceSource     string
 	retrievedOn     string
 	listCost        string
+	atMostQuantity  string
+	atMostBasis     string
+	atMostCost      string
 	cost            *big.Rat
+}
+
+// priceRefs lists everything in a derivation that names a price: its lines
+// and its usage rates.
+func priceRefs(spec *derivationv1.CatalogKindCostDerivationSpec) []interface {
+	GetPriceSlug() string
+	GetPriceLookup() *derivationv1.PriceLookup
+} {
+	var refs []interface {
+		GetPriceSlug() string
+		GetPriceLookup() *derivationv1.PriceLookup
+	}
+	for _, line := range spec.GetLines() {
+		refs = append(refs, line)
+	}
+	for _, rate := range spec.GetRates() {
+		refs = append(refs, rate)
+	}
+	return refs
 }
 
 // lookupCouldSelect reports whether some manifest could steer a
@@ -517,7 +568,8 @@ func lookupCouldSelect(lookup *derivationv1.PriceLookup, attributes map[string]s
 
 // priceLines joins a preset's quantity lines with the price book, checks
 // every cross-artifact agreement, and returns the priced lines ordered
-// largest cost first plus the exact total.
+// largest cost first plus the exact total now and, when the preset can
+// grow, at most.
 func priceLines(
 	summary *Summary,
 	kindDir string,
@@ -526,77 +578,150 @@ func priceLines(
 	meterUnits map[string]map[string]bool,
 	meterService map[string]string,
 	referenced map[string]bool,
-) ([]renderedLine, string, bool) {
+) ([]renderedLine, string, string, bool) {
 	ok := true
 	var lines []renderedLine
 	total := new(big.Rat)
+	atMostTotal := new(big.Rat)
 
 	for _, quantity := range preset.GetQuantityLines() {
 		where := fmt.Sprintf("%s preset %s line %q", kindDir, preset.GetPreset(), quantity.GetSkuMeter())
 
-		entry, found := entries[quantity.GetPrice()]
-		if !found {
-			summary.problemf("%s: price reference %q resolves to no price book entry", where, quantity.GetPrice())
+		entry, price, entryOK := priceEntry(summary, where, quantity.GetSkuMeter(), quantity.GetPrice(), preset, entries, meterUnits, meterService, referenced)
+		if !entryOK {
 			ok = false
 			continue
 		}
-		referenced[entry.GetName()] = true
-
-		// The three-source agreements. The cost profile owns the meter's
-		// unit vocabulary; the model owns the estimate's currency and
-		// region assumption; the entry must fit both or the join is wrong.
-		if units := meterUnits[quantity.GetSkuMeter()]; len(units) > 0 && !units[entry.GetPricingUnit()] {
-			summary.problemf("%s: price entry %q is per %q, but the kind's cost.yaml declares this meter in %s",
-				where, entry.GetName(), entry.GetPricingUnit(), joinSorted(units))
-			ok = false
-		}
-		if service := meterService[quantity.GetSkuMeter()]; service != "" && service != entry.GetServiceName() {
-			summary.problemf("%s: price entry %q bills service %q, but the kind's cost.yaml declares this meter under %q",
-				where, entry.GetName(), entry.GetServiceName(), service)
-			ok = false
-		}
-		if entry.GetCurrency() != preset.GetCurrency() {
-			summary.problemf("%s: price entry %q is in %s, but the preset estimates in %s",
-				where, entry.GetName(), entry.GetCurrency(), preset.GetCurrency())
-			ok = false
-		}
-		if entry.GetRegion() != pricebook.GlobalRegion && entry.GetRegion() != preset.GetRegionAssumption() {
-			summary.problemf("%s: price entry %q is priced for %s, but the preset assumes %s",
-				where, entry.GetName(), entry.GetRegion(), preset.GetRegionAssumption())
-			ok = false
-		}
 
 		quantityRat, qOK := parseDecimal(quantity.GetPricingQuantity())
-		priceRat, pOK := parseDecimal(entry.GetListUnitPrice())
+		priceRat, pOK := parseDecimal(price.GetListUnitPrice())
 		if !qOK || !pOK {
 			summary.problemf("%s: quantity %q or unit price %q is not a plain decimal string",
-				where, quantity.GetPricingQuantity(), entry.GetListUnitPrice())
+				where, quantity.GetPricingQuantity(), price.GetListUnitPrice())
 			ok = false
 			continue
 		}
 		cost := new(big.Rat).Mul(quantityRat, priceRat)
 		total.Add(total, cost)
 
-		lines = append(lines, renderedLine{
+		line := renderedLine{
 			serviceName:     entry.GetServiceName(),
 			skuMeter:        quantity.GetSkuMeter(),
 			pricingUnit:     entry.GetPricingUnit(),
 			pricingQuantity: quantity.GetPricingQuantity(),
 			quantityBasis:   quantity.GetQuantityBasis(),
-			listUnitPrice:   entry.GetListUnitPrice(),
-			priceSource:     entry.GetPriceSource(),
-			retrievedOn:     entry.GetRetrievedOn(),
+			listUnitPrice:   price.GetListUnitPrice(),
+			priceSource:     price.GetPriceSource(),
+			retrievedOn:     price.GetRetrievedOn(),
 			listCost:        exactDecimal(cost, 4),
 			cost:            cost,
-		})
+		}
+		atMostCost := cost
+		if quantity.GetAtMostQuantity() != "" {
+			atMostRat, aOK := parseDecimal(quantity.GetAtMostQuantity())
+			if !aOK {
+				summary.problemf("%s: at_most_quantity %q is not a plain decimal string", where, quantity.GetAtMostQuantity())
+				ok = false
+				continue
+			}
+			atMostCost = new(big.Rat).Mul(atMostRat, priceRat)
+			line.atMostQuantity = quantity.GetAtMostQuantity()
+			line.atMostBasis = quantity.GetAtMostBasis()
+			line.atMostCost = exactDecimal(atMostCost, 4)
+		}
+		atMostTotal.Add(atMostTotal, atMostCost)
+		lines = append(lines, line)
 	}
 
 	sort.SliceStable(lines, func(i, j int) bool { return lines[i].cost.Cmp(lines[j].cost) > 0 })
 
-	if total.Sign() == 0 {
-		return lines, "0.00", ok
+	atMost := ""
+	if atMostTotal.Cmp(total) > 0 {
+		atMost = exactDecimal(atMostTotal, 4)
 	}
-	return lines, exactDecimal(total, 4), ok
+	if total.Sign() == 0 {
+		return lines, "0.00", atMost, ok
+	}
+	return lines, exactDecimal(total, 4), atMost, ok
+}
+
+// priceEntry resolves one price reference and proves the three-source
+// agreements. The cost profile owns the meter's unit vocabulary; the model
+// owns the estimate's currency and region; the entry must fit both or the
+// join is wrong.
+func priceEntry(
+	summary *Summary,
+	where, meter, slug string,
+	preset *estimatemodelv1.PresetEstimateModel,
+	entries map[string]*pricebookv1.PriceBookEntry,
+	meterUnits map[string]map[string]bool,
+	meterService map[string]string,
+	referenced map[string]bool,
+) (*pricebookv1.PriceBookEntry, *pricebookv1.RegionalPrice, bool) {
+	entry, found := entries[slug]
+	if !found {
+		summary.problemf("%s: price reference %q resolves to no price book entry", where, slug)
+		return nil, nil, false
+	}
+	referenced[slug] = true
+
+	ok := true
+	if units := meterUnits[meter]; len(units) > 0 && !units[entry.GetPricingUnit()] {
+		summary.problemf("%s: price entry %q is per %q, but the kind's cost.yaml declares this meter in %s",
+			where, slug, entry.GetPricingUnit(), joinSorted(units))
+		ok = false
+	}
+	if service := meterService[meter]; service != "" && service != entry.GetServiceName() {
+		summary.problemf("%s: price entry %q bills service %q, but the kind's cost.yaml declares this meter under %q",
+			where, slug, entry.GetServiceName(), service)
+		ok = false
+	}
+	if entry.GetCurrency() != preset.GetCurrency() {
+		summary.problemf("%s: price entry %q is in %s, but the preset estimates in %s",
+			where, slug, entry.GetCurrency(), preset.GetCurrency())
+		ok = false
+	}
+	price := pricebook.PriceIn(entry, preset.GetRegionAssumption())
+	if price == nil {
+		summary.problemf("%s: price entry %q is priced for %s, but the preset assumes %s",
+			where, slug, strings.Join(pricebook.Regions(entry), ", "), preset.GetRegionAssumption())
+		ok = false
+	}
+	return entry, price, ok
+}
+
+// priceRates joins a preset's usage rates with the price book. A rate
+// without a price keeps its reason; it is never dropped, because a charge
+// the reader is not told about is the one that surprises them.
+func priceRates(
+	summary *Summary,
+	kindDir string,
+	preset *estimatemodelv1.PresetEstimateModel,
+	entries map[string]*pricebookv1.PriceBookEntry,
+	meterUnits map[string]map[string]bool,
+	meterService map[string]string,
+	referenced map[string]bool,
+) ([]*estimatev1.Rate, bool) {
+	ok := true
+	var rates []*estimatev1.Rate
+	for _, line := range preset.GetRates() {
+		rate := &estimatev1.Rate{SkuMeter: line.GetSkuMeter(), Basis: line.GetBasis(), UnpricedReason: line.GetUnpricedReason()}
+		if line.GetUnpricedReason() == "" {
+			where := fmt.Sprintf("%s preset %s rate %q", kindDir, preset.GetPreset(), line.GetSkuMeter())
+			entry, price, entryOK := priceEntry(summary, where, line.GetSkuMeter(), line.GetPrice(), preset, entries, meterUnits, meterService, referenced)
+			if !entryOK {
+				ok = false
+				continue
+			}
+			rate.ServiceName = entry.GetServiceName()
+			rate.PricingUnit = entry.GetPricingUnit()
+			rate.ListUnitPrice = price.GetListUnitPrice()
+			rate.PriceSource = price.GetPriceSource()
+			rate.RetrievedOn = price.GetRetrievedOn()
+		}
+		rates = append(rates, rate)
+	}
+	return rates, ok
 }
 
 // addMeterUnit records a cost profile's declared pricing unit for a meter.

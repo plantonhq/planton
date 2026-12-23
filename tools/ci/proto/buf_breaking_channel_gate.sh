@@ -11,7 +11,7 @@
 #   beta     (v<N>beta<M>)   -- BLOCKING. Beta owes conversions; breaking
 #                               shape requires a NEW version, never in-place.
 #   stable   (v<N>)          -- BLOCKING. Stable is frozen.
-#   internal (qa/, iac/) -- ADVISORY. Internal
+#   internal (qa/, iac/, finops/) -- ADVISORY. Internal
 #                               tooling formats, not API resources on the
 #                               maturity ladder.
 #   provider root (catalog/<provider>/<file>.proto, no version folder) --
@@ -85,7 +85,7 @@ classify() {
   # classify <path> -> prints alpha|beta|stable|internal|shared
   local path="$1" vdir
   case "$path" in
-    qa/*|iac/*)
+    qa/*|iac/*|finops/*)
       echo internal
       return
       ;;
@@ -135,6 +135,7 @@ if [ "${1:-}" = "--self-test" ]; then
   check "shared/catalogkind/catalog_kind.proto" shared
   check "qa/catalogkinde2eprofile/v1/api.proto" internal
   check "iac/catalogkindimportmap/v1/api.proto" internal
+  check "finops/pricebook/v1/spec.proto" internal
   # Provider-root files take the strictest channel of their importers,
   # through other provider-root files and across both trees.
   PROVIDER_ROOT_CHANNELS=$(jq -rs "$PROVIDER_ROOT_JQ" <<'FIXTURE'

@@ -45,7 +45,7 @@ spec:
             field_path: serverless_v2_scaling.min_capacity
             default_when_unset: "0.5"
         - hours_in_month: true
-      price_slug: docdb-serverless-dcu-us-west-2
+      price_slug: docdb-serverless-dcu
       basis: the scaling floor's DCUs (min_capacity; 0.5 is the service minimum when unset) x 730 hours -- the capacity that always bills; DocumentDB Serverless does not pause to zero
   exclusions:
     - applies_when:

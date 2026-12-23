@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awsappsyncapi
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: AWS AppSync
+      sku_meter: cache instance hours
+      pricing_unit: hours
+      description: 'A provisioned cache (graphql.cache) bills its instance size every hour it exists, whether or not a query reaches it. Without the block nothing bills at rest.'
   cost_drivers:
     - field_path: graphql
       sku_meter: GraphQL query and data modification operations

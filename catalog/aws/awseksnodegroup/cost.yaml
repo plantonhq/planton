@@ -52,7 +52,6 @@ spec:
       sku_meter: node instance hours
       impact: GPU and Windows AMI families imply pricier instance types, and Windows doubles the AWS default root volume.
   estimate_exclusions:
-    - autoscaled nodes above the floor are workload-dependent, bounded by max_size
     - data transfer between AZs and out of the region follows pod traffic
     - the cluster's management fee bills on the AwsEksCluster component
   notes: "This component is pure EC2 economics: nodes x instance rate plus root volumes, with no EKS-side charge of its own. Spot moves the rate to the market; a launch template moves the rate decision onto another component entirely."

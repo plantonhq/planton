@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: gcpdocumentaiprocessor
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Document AI
+      sku_meter: Document AI custom processor hosting
+      pricing_unit: hours
+      description: 'A deployed version you trained can bill hosting hours for as long as it stays deployed, whether or not a page is processed. Pretrained processors carry no such charge.'
   cost_drivers:
     - field_path: type
       sku_meter: Document AI pages processed

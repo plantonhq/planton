@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awsredshiftserverlessnamespace
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: AWS Secrets Manager
+      sku_meter: Secrets Manager secrets
+      pricing_unit: secrets
+      description: 'manage_admin_password keeps one secret that bills monthly for as long as the namespace exists. A password supplied by the manifest creates no secret.'
   cost_drivers:
     - field_path: region
       sku_meter: Redshift Managed Storage
@@ -36,4 +41,4 @@ spec:
     - cross-region snapshot copy and cross-region datasharing bill per-terabyte transfer at the rates on the Redshift pricing page
     - audit log volume through log_exports bills CloudWatch Logs meters on the CloudWatch side
     - the compute that fills and queries this data bills RPU-hours on the attached AwsRedshiftServerlessWorkgroup components, never here
-  notes: "The namespace is the DATA plane and carries only storage-shaped meters; every compute dollar lives on the workgroups that attach to it. Nothing on this spec commits spend on existence: a fresh namespace holds no data (RMS meters actual GB), exports nothing by default, and the recommended manage_admin_password posture adds at most a Secrets Manager secret. The census verdict holds -- empty-on-create commits nothing, and the bill grows only as data, snapshots, and audit logs accumulate."
+  notes: "The namespace is the DATA plane and carries only storage-shaped meters; every compute dollar lives on the workgroups that attach to it. Almost nothing on this spec commits spend on existence: a fresh namespace holds no data (RMS meters actual GB), exports nothing by default, and the recommended manage_admin_password posture adds at most a Secrets Manager secret. Past that secret, the bill grows only as data, snapshots, and audit logs accumulate."

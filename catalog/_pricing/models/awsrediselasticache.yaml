@@ -19,7 +19,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cache node hours
-          price: elasticache-cache-t3-micro-redis-us-west-2
+          price: elasticache-cache-t3-micro-redis
           pricing_quantity: "730"
           quantity_basis: numCacheClusters 1 -- a single cache.t3.micro node, billed every hour of the month
       exclusions:
@@ -32,7 +32,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cache node hours
-          price: elasticache-cache-r7g-large-redis-us-west-2
+          price: elasticache-cache-r7g-large-redis
           pricing_quantity: "2190"
           quantity_basis: numCacheClusters 3 -- one primary plus two replicas on cache.r7g.large, 3 nodes x 730 hours
       exclusions:
@@ -45,7 +45,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cache node hours
-          price: elasticache-cache-r7g-xlarge-redis-us-west-2
+          price: elasticache-cache-r7g-xlarge-redis
           pricing_quantity: "6570"
           quantity_basis: numNodeGroups 3 x (1 primary + replicasPerNodeGroup 2) = 9 cache.r7g.xlarge nodes x 730 hours
       exclusions:

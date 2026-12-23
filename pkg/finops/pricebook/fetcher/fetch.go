@@ -1,11 +1,11 @@
-// Package main (the price-book fetcher) refreshes every price-book entry
+// Package main (the price-book fetcher) refreshes every regional price
 // that carries a machine selector from its provider's public price API:
 // the AWS Price List bulk API (this file), the Azure Retail Prices API
 // (azure.go), and the GCP Cloud Billing Catalog API (gcp.go). For each
-// refreshed entry it rewrites the unit price, the price_source (a citation
+// refreshed price it rewrites the unit price, the price_source (a citation
 // that can be fetched again -- AWS pins the offer's VERSIONED document URL,
 // Azure records the version-pinned filter query, GCP records the service's
-// SKU collection), and the retrieval date. Entries without a selector --
+// SKU collection), and the retrieval date. Prices without a selector --
 // and whole books without any -- are left untouched: they are refreshed by
 // hand.
 //
@@ -106,10 +106,10 @@ func fetchOffer(client *http.Client, offerCode, regionCode string) (*regionalOff
 	return &regionalOffer{file: &file, versionedURL: versionedURL}, nil
 }
 
-// refreshAwsEntry rewrites one entry's price, source, and date from its
+// refreshAwsPrice rewrites one regional price's figure, source, and date from its
 // selector's match in the (cached) regional offer document.
-func refreshAwsEntry(client *http.Client, offers map[string]*regionalOffer, entry *pricebookv1.PriceBookEntry, today string) error {
-	selector := entry.GetAwsSelector()
+func refreshAwsPrice(client *http.Client, offers map[string]*regionalOffer, currency string, regional *pricebookv1.RegionalPrice, today string) error {
+	selector := regional.GetAwsSelector()
 	offerKey := selector.GetOfferCode() + "/" + selector.GetRegionCode()
 	offer, ok := offers[offerKey]
 	if !ok {
@@ -144,9 +144,9 @@ func refreshAwsEntry(client *http.Client, offers map[string]*regionalOffer, entr
 				!strings.Contains(dimension.Description, selector.GetDescriptionContains()) {
 				continue
 			}
-			price, ok := dimension.PricePerUnit[entry.GetCurrency()]
+			price, ok := dimension.PricePerUnit[currency]
 			if !ok {
-				return errors.Errorf("price dimension %q carries no %s price", dimension.Description, entry.GetCurrency())
+				return errors.Errorf("price dimension %q carries no %s price", dimension.Description, currency)
 			}
 			prices = append(prices, price)
 			descriptions = append(descriptions, dimension.Description)
@@ -162,9 +162,9 @@ func refreshAwsEntry(client *http.Client, offers map[string]*regionalOffer, entr
 		return errors.Errorf("fetched price %q is not a plain decimal", prices[0])
 	}
 
-	entry.ListUnitPrice = price
-	entry.PriceSource = offer.versionedURL
-	entry.RetrievedOn = today
+	regional.ListUnitPrice = price
+	regional.PriceSource = offer.versionedURL
+	regional.RetrievedOn = today
 	return nil
 }
 

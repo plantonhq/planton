@@ -6,16 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: gcpvectorsearchcollection
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
   baseline_charges:
-    - service_name: Vector Search
-      sku_meter: stored data
-      pricing_unit: GiB-months
-      description: The collection's data objects and their vectors bill per GiB-month stored, from the first object written (per cloud.google.com/vertex-ai/pricing, Vector Search section, read 2026-09-22). An empty collection stores nothing and owes nothing.
     - service_name: Vector Search
       sku_meter: index serving
       pricing_unit: node-hours or queries
-      description: An index on the pooled infrastructure bills per query and per GiB indexed; an index with dedicated_infrastructure bills its serving nodes per node-hour around the clock, replicas times the mode's node rate, whether or not queries arrive.
+      description: 'An index with dedicated_infrastructure bills its serving nodes per node-hour around the clock, replicas times the mode''s node rate, whether or not queries arrive. An index on the pooled infrastructure bills only per query and per GiB indexed.'
   cost_drivers:
     - field_path: indexes
       sku_meter: index serving
@@ -40,3 +36,4 @@ spec:
   estimate_exclusions:
     - query volume bills per request against pooled indexes
     - Cloud KMS key operations bill under the referenced key when kms_key_name is set
+  notes: 'The collection''s data objects and their vectors bill per GiB-month stored, from the first object written (per cloud.google.com/vertex-ai/pricing, Vector Search section, read 2026-09-22). An empty collection stores nothing and owes nothing.'

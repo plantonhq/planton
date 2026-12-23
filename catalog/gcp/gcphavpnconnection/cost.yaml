@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: gcphavpnconnection
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Cloud VPN
+      sku_meter: Cloud VPN tunnel hours
+      pricing_unit: hours
+      description: 'Every tunnel bills a flat hourly rate from creation until deletion, whether or not the BGP session is up or traffic flows.'
   cost_drivers:
     - field_path: tunnels
       sku_meter: Cloud VPN tunnel hours

@@ -31,7 +31,7 @@ spec:
       quantity:
         - count_of: geo_locations
         - constant: "8760"
-      price_slug: monitor-standard-web-test-execution-eastus
+      price_slug: monitor-standard-web-test-execution
       basis: every 300 seconds from each location is 2,628,000 / 300 = 8,760 executions per location per month, times the location count
     - sku_meter: standard web test executions
       applies_when:
@@ -40,7 +40,7 @@ spec:
       quantity:
         - count_of: geo_locations
         - constant: "8760"
-      price_slug: monitor-standard-web-test-execution-eastus
+      price_slug: monitor-standard-web-test-execution
       basis: an unset frequency deploys Azure's default 300 seconds -- 8,760 executions per location per month, times the location count
     - sku_meter: standard web test executions
       applies_when:
@@ -52,7 +52,7 @@ spec:
       quantity:
         - count_of: geo_locations
         - constant: "8760"
-      price_slug: monitor-standard-web-test-execution-eastus
+      price_slug: monitor-standard-web-test-execution
       basis: an explicit zero is the spec's own unspecified marker and deploys Azure's default 300 seconds -- 8,760 executions per location per month, times the location count
     - sku_meter: standard web test executions
       applies_when:
@@ -62,7 +62,7 @@ spec:
       quantity:
         - count_of: geo_locations
         - constant: "4380"
-      price_slug: monitor-standard-web-test-execution-eastus
+      price_slug: monitor-standard-web-test-execution
       basis: every 600 seconds from each location is 2,628,000 / 600 = 4,380 executions per location per month, times the location count
     - sku_meter: standard web test executions
       applies_when:
@@ -72,7 +72,7 @@ spec:
       quantity:
         - count_of: geo_locations
         - constant: "2920"
-      price_slug: monitor-standard-web-test-execution-eastus
+      price_slug: monitor-standard-web-test-execution
       basis: every 900 seconds from each location is 2,628,000 / 900 = 2,920 executions per location per month, times the location count
   exclusions:
     - text: test results and their traces are ingested into the bound Application Insights component and bill that component's per-GB Log Analytics ingestion meters

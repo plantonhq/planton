@@ -19,6 +19,7 @@ go_test(
     deps = [
         "//finops/catalogkindcostprofile/v1:catalogkindcostprofile",
         "//pkg/catalogkindreflect",
+        "//pkg/finops/costestimate",
         "//pkg/specpath",
         "@org_golang_google_protobuf//proto",
         "@org_golang_google_protobuf//reflect/protoreflect",

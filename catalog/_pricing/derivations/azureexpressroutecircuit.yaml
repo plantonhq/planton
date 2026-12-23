@@ -78,7 +78,7 @@ spec:
           value: "1000"
       quantity:
         - constant: "1"
-      price_slug: expressroute-standard-metered-1gbps-circuit-zone1
+      price_slug: expressroute-standard-metered-1gbps-circuit
       basis: one circuit x the Standard Metered 1 Gbps monthly fee, covering the redundant port pair, billed in full from service-key issuance whether or not the provider has provisioned the cross-connect; the fee keys to the peering facility's pricing zone, and Zone 1 (North America and most of Europe) is the stated assumption
     - sku_meter: circuit fee
       applies_when:
@@ -95,7 +95,7 @@ spec:
           value: "1000"
       quantity:
         - constant: "1"
-      price_slug: expressroute-local-unlimited-1gbps-circuit-zone1
+      price_slug: expressroute-local-unlimited-1gbps-circuit
       basis: one circuit x the Local Unlimited 1 Gbps monthly fee -- metro-only reach with all data transfer included, the flat rate that erases both egress metering and cross-area ambitions; Zone 1 assumed as above
   exclusions:
     - applies_when:

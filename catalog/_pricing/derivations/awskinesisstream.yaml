@@ -27,7 +27,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: kinesis-provisioned-shard-hour-us-east-1
+      price_slug: kinesis-provisioned-shard-hour
       basis: every open shard bills every hour of the month -- shard_count x 730 shard-hours; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
     - sku_meter: extended retention shard hours
       applies_when:
@@ -44,7 +44,7 @@ spec:
         - field_value:
             field_path: shard_count
         - hours_in_month: true
-      price_slug: kinesis-extended-retention-shard-hour-us-east-1
+      price_slug: kinesis-extended-retention-shard-hour
       basis: retention beyond 24 hours adds the extended-retention surcharge on every shard-hour -- the spec validates any explicit retention to at least 24, so any other non-zero value is beyond a day; the surcharge covers data up to 7 days old, and priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
     - sku_meter: on-demand stream hours
       applies_when:
@@ -53,7 +53,7 @@ spec:
           value: ON_DEMAND
       quantity:
         - hours_in_month: true
-      price_slug: kinesis-on-demand-stream-hour-us-east-1
+      price_slug: kinesis-on-demand-stream-hour
       basis: an ON_DEMAND stream bills a flat per-stream fee every hour of the month -- the committed part of a bill whose data charges follow traffic; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
   exclusions:
     - applies_when:

@@ -15,7 +15,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cluster management fee
-          price: eks-cluster-fee-us-east-1
+          price: eks-cluster-fee
           pricing_quantity: "730"
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
       exclusions:
@@ -28,7 +28,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cluster management fee
-          price: eks-cluster-fee-us-east-1
+          price: eks-cluster-fee
           pricing_quantity: "730"
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
       exclusions:
@@ -42,7 +42,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cluster management fee
-          price: eks-cluster-fee-us-east-1
+          price: eks-cluster-fee
           pricing_quantity: "730"
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
       exclusions:
@@ -56,7 +56,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: cluster management fee
-          price: eks-cluster-fee-us-east-1
+          price: eks-cluster-fee
           pricing_quantity: "730"
           quantity_basis: one cluster, billed every hour of the month at the flat per-cluster rate
       exclusions:

@@ -35,7 +35,7 @@ spec:
       quantity:
         - count_of: static_criteria
         - count_of: scopes
-      price_slug: monitor-metric-alert-time-series-eastus
+      price_slug: monitor-metric-alert-time-series
       basis: each static criterion evaluates one metric per scoped resource, and each pairing is one billed time series per month -- criteria count x scope count (single-resource scopes only; multi-resource shapes refuse above)
     - sku_meter: metric alert time series
       applies_when:
@@ -43,7 +43,7 @@ spec:
           op: is_set
       quantity:
         - count_of: scopes
-      price_slug: monitor-metric-alert-time-series-eastus
+      price_slug: monitor-metric-alert-time-series
       basis: the one dynamic criterion a rule may carry monitors one time series per scoped resource on the base metric-alert meter
     - sku_meter: dynamic threshold
       applies_when:
@@ -51,7 +51,7 @@ spec:
           op: is_set
       quantity:
         - count_of: scopes
-      price_slug: monitor-dynamic-threshold-eastus
+      price_slug: monitor-dynamic-threshold
       basis: the dynamic-threshold capability bills a second monthly fee for the same time series -- Microsoft's pricing page prices a dynamic alert as the base rule plus the dynamic-threshold add-on
     - sku_meter: metric alert time series
       applies_when:
@@ -59,7 +59,7 @@ spec:
           op: is_set
       quantity:
         - constant: "1"
-      price_slug: monitor-metric-alert-time-series-eastus
+      price_slug: monitor-metric-alert-time-series
       basis: a web-test availability rule monitors the referenced test's availability signal as one time series; the test's own scheduled executions bill on the web-test component, and Microsoft's pricing page states alert-rule charges are separate from test charges
   exclusions:
     - text: notifications the fired alert sends (email, SMS, voice, webhooks beyond the free monthly allowances) bill on the referenced AzureMonitorActionGroup component

@@ -25,7 +25,7 @@ spec:
             field_path: scale_unit
             default_when_unset: "1"
         - hours_in_month: true
-      price_slug: vwan-vpn-p2s-scale-unit-eastus
+      price_slug: vwan-vpn-p2s-scale-unit
       basis: the gateway bills its scale units (capacity across the managed instance pair; unset applies the provider's default of 1) x 730 hours at the flat per-unit rate, connected users or none
   exclusions:
     - text: connection units bill per concurrently connected remote user per hour -- attendance the manifest cannot know; the address pools bound it without fixing it

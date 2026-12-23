@@ -16,15 +16,15 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: node vCPU
-          price: n2-instance-core-us-central1
+          price: n2-instance-core
           pricing_quantity: "2920"
           quantity_basis: 1 n2-standard-4 node at the autoscaling floor x 4 vCPUs x 730 hours -- min_nodes counts per zone and the zone list comes from the referenced cluster, so a single-zone placement is assumed; a three-zone regional pool triples every line
         - sku_meter: node memory
-          price: n2-instance-ram-us-central1
+          price: n2-instance-ram
           pricing_quantity: "11680"
           quantity_basis: 1 node x 16 GiB (the n2-standard-4 ratio) x 730 hours at the floor, single-zone assumption as above
         - sku_meter: node boot disk storage
-          price: balanced-pd-capacity-us-central1
+          price: balanced-pd-capacity
           pricing_quantity: "100"
           quantity_basis: 1 node x the preset's 100 GiB pd-balanced boot disk, billed per GiB-month
       exclusions:

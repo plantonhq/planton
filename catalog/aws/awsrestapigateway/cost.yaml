@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awsrestapigateway
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Amazon API Gateway
+      sku_meter: stage cache hours
+      pricing_unit: cache-hours
+      description: 'A stage cache bills its size every hour while enabled, with or without traffic. Without it an idle API bills nothing.'
   cost_drivers:
     - field_path: routes
       sku_meter: REST API requests

@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awslambdaeventsourcemapping
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: AWS Lambda
+      sku_meter: provisioned event pollers
+      pricing_unit: EPU-hours
+      description: 'provisioned_pollers.minimum_pollers holds event poller units that bill around the clock from creation, traffic or not. The default on-demand mode carries no charge of its own.'
   cost_drivers:
     - field_path: provisioned_pollers.minimum_pollers
       sku_meter: provisioned event pollers

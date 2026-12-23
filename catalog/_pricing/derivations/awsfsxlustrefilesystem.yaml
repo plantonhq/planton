@@ -31,7 +31,7 @@ spec:
       quantity:
         - field_value:
             field_path: storage_capacity_gib
-      price_slug: fsx-lustre-scratch-ssd-storage-us-east-1
+      price_slug: fsx-lustre-scratch-ssd-storage
       basis: every provisioned GiB of SCRATCH_1 storage bills monthly, full or empty; scratch is unreplicated ephemeral SSD and the flat scratch rate is the whole committed bill -- every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
     - sku_meter: provisioned Lustre storage
       applies_when:
@@ -41,7 +41,7 @@ spec:
       quantity:
         - field_value:
             field_path: storage_capacity_gib
-      price_slug: fsx-lustre-scratch-ssd-storage-us-east-1
+      price_slug: fsx-lustre-scratch-ssd-storage
       basis: every provisioned GiB of SCRATCH_2 storage bills monthly at the same flat scratch rate as SCRATCH_1 (the burst-throughput upgrade is free); assumed us-east-1 since the presets pin region as a placeholder
     - sku_meter: provisioned Lustre storage
       applies_when:
@@ -116,7 +116,7 @@ spec:
       quantity:
         - field_value:
             field_path: throughput_capacity
-      price_slug: fsx-lustre-intelligent-tiering-throughput-us-east-1
+      price_slug: fsx-lustre-intelligent-tiering-throughput
       basis: INTELLIGENT_TIERING provisions no storage capacity -- its committed baseline is throughput_capacity, billed per MBps-month from creation regardless of traffic, at the us-east-1 rate since the presets pin region as a placeholder
     - sku_meter: Intelligent-Tiering SSD read cache
       applies_when:
@@ -126,7 +126,7 @@ spec:
       quantity:
         - field_value:
             field_path: data_read_cache_configuration.size_gib
-      price_slug: fsx-lustre-intelligent-tiering-ssd-read-cache-us-east-1
+      price_slug: fsx-lustre-intelligent-tiering-ssd-read-cache
       basis: the user-provisioned SSD read cache bills for every provisioned GiB per month, at the us-east-1 rate since the presets pin region as a placeholder
     - sku_meter: provisioned Metadata IOPS
       applies_when:
@@ -138,7 +138,7 @@ spec:
       quantity:
         - field_value:
             field_path: metadata_configuration.iops
-      price_slug: fsx-lustre-metadata-iops-us-east-1
+      price_slug: fsx-lustre-metadata-iops
       basis: on the Intelligent-Tiering storage class the full user-provisioned metadata IOPS figure bills per IOPS-month (there is no storage-scaled included allowance because there is no provisioned storage), at the us-east-1 rate since the presets pin region as a placeholder
   exclusions:
     - applies_when:

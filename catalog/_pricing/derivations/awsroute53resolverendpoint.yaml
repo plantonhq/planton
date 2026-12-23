@@ -22,7 +22,7 @@ spec:
       quantity:
         - count_of: ip_addresses
         - hours_in_month: true
-      price_slug: route53-resolver-eni-hours-us-east-1
+      price_slug: route53-resolver-eni-hours
       basis: one resolver network interface per ip_addresses entry (AWS requires 2-10), each billing every hour of the month from creation -- queries or none
   exclusions:
     - text: queries through the endpoint bill $0.40 per million for the first billion each month and $0.20 per million beyond (us-east-1) -- query volume is workload DNS behavior no manifest can know

@@ -54,7 +54,7 @@ spec:
             field_path: number_of_broker_nodes
         - field_value:
             field_path: provisioned_throughput_mbs
-      price_slug: msk-provisioned-throughput-us-east-1
+      price_slug: msk-provisioned-throughput
       basis: the reserved throughput (provisioned_throughput_mbs) bills per MiB/s-month on every broker, used or not
     - sku_meter: PrivateLink connectivity hours
       applies_when:
@@ -63,7 +63,7 @@ spec:
           value: "true"
       quantity:
         - hours_in_month: true
-      price_slug: msk-private-connectivity-hours-us-east-1
+      price_slug: msk-private-connectivity-hours
       basis: multi-VPC private connectivity bills one connectivity-hour per enabled authentication scheme -- this line carries the SASL/IAM scheme x 730 hours
     - sku_meter: PrivateLink connectivity hours
       applies_when:
@@ -72,7 +72,7 @@ spec:
           value: "true"
       quantity:
         - hours_in_month: true
-      price_slug: msk-private-connectivity-hours-us-east-1
+      price_slug: msk-private-connectivity-hours
       basis: multi-VPC private connectivity bills one connectivity-hour per enabled authentication scheme -- this line carries the SASL/SCRAM scheme x 730 hours
     - sku_meter: PrivateLink connectivity hours
       applies_when:
@@ -81,7 +81,7 @@ spec:
           value: "true"
       quantity:
         - hours_in_month: true
-      price_slug: msk-private-connectivity-hours-us-east-1
+      price_slug: msk-private-connectivity-hours
       basis: multi-VPC private connectivity bills one connectivity-hour per enabled authentication scheme -- this line carries the mTLS scheme x 730 hours
   exclusions:
     - text: data transfer into and out of the cluster (client traffic crossing AZs, regions, or the internet) follows standard AWS data transfer rates

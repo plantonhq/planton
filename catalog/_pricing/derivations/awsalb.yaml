@@ -18,7 +18,7 @@ spec:
     - sku_meter: Application Load Balancer hours
       quantity:
         - hours_in_month: true
-      price_slug: alb-hours-us-east-1
+      price_slug: alb-hours
       basis: one load balancer, billed every hour of the month
     - sku_meter: reserved Load Balancer Capacity Units
       applies_when:
@@ -29,7 +29,7 @@ spec:
         - field_value:
             field_path: minimum_load_balancer_capacity_units
         - hours_in_month: true
-      price_slug: alb-reserved-lcu-us-east-1
+      price_slug: alb-reserved-lcu
       basis: minimum_load_balancer_capacity_units reserves that many LCUs every hour of the month
     - sku_meter: public IPv4 address usage
       applies_when:
@@ -39,7 +39,7 @@ spec:
       quantity:
         - count_of: subnets
         - hours_in_month: true
-      price_slug: public-ipv4-in-use-us-east-1
+      price_slug: public-ipv4-in-use
       basis: internet-facing -- one public IPv4 node per subnet's Availability Zone, held every hour of the month
   exclusions:
     - applies_when:

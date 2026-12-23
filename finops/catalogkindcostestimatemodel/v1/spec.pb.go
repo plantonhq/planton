@@ -113,7 +113,12 @@ type PresetEstimateModel struct {
 	// Free-form notes on the estimate's assumptions that fit no structured
 	// field (free-tier effects, floor-vs-ceiling autoscaling notes). Copied
 	// verbatim into the generated estimate.
-	Notes         string `protobuf:"bytes,8,opt,name=notes,proto3" json:"notes,omitempty"`
+	Notes string `protobuf:"bytes,8,opt,name=notes,proto3" json:"notes,omitempty"`
+	// Why this configuration's maximum cannot be stated although it can
+	// grow. Empty when the maximum is known, or equals the price now.
+	AtMostUnknownReason string `protobuf:"bytes,9,opt,name=at_most_unknown_reason,json=atMostUnknownReason,proto3" json:"at_most_unknown_reason,omitempty"`
+	// What use costs, stated beside the estimate and never summed into it.
+	Rates         []*RateLine `protobuf:"bytes,10,rep,name=rates,proto3" json:"rates,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -204,6 +209,94 @@ func (x *PresetEstimateModel) GetNotes() string {
 	return ""
 }
 
+func (x *PresetEstimateModel) GetAtMostUnknownReason() string {
+	if x != nil {
+		return x.AtMostUnknownReason
+	}
+	return ""
+}
+
+func (x *PresetEstimateModel) GetRates() []*RateLine {
+	if x != nil {
+		return x.Rates
+	}
+	return nil
+}
+
+// RateLine names the pinned price of one usage meter.
+type RateLine struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The functionality being metered, declared by the kind's cost.yaml.
+	SkuMeter string `protobuf:"bytes,1,opt,name=sku_meter,json=skuMeter,proto3" json:"sku_meter,omitempty"`
+	// The slug name of the PriceBook entry carrying the rate. Empty when
+	// the book has no price for this configuration's region.
+	Price string `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
+	// What makes the charge accrue, in one plain sentence.
+	Basis string `protobuf:"bytes,3,opt,name=basis,proto3" json:"basis,omitempty"`
+	// Why no figure can be given. Set exactly when price is empty.
+	UnpricedReason string `protobuf:"bytes,4,opt,name=unpriced_reason,json=unpricedReason,proto3" json:"unpriced_reason,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RateLine) Reset() {
+	*x = RateLine{}
+	mi := &file_finops_catalogkindcostestimatemodel_v1_spec_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RateLine) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RateLine) ProtoMessage() {}
+
+func (x *RateLine) ProtoReflect() protoreflect.Message {
+	mi := &file_finops_catalogkindcostestimatemodel_v1_spec_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RateLine.ProtoReflect.Descriptor instead.
+func (*RateLine) Descriptor() ([]byte, []int) {
+	return file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *RateLine) GetSkuMeter() string {
+	if x != nil {
+		return x.SkuMeter
+	}
+	return ""
+}
+
+func (x *RateLine) GetPrice() string {
+	if x != nil {
+		return x.Price
+	}
+	return ""
+}
+
+func (x *RateLine) GetBasis() string {
+	if x != nil {
+		return x.Basis
+	}
+	return ""
+}
+
+func (x *RateLine) GetUnpricedReason() string {
+	if x != nil {
+		return x.UnpricedReason
+	}
+	return ""
+}
+
 // QuantityLine states one metered consumption: which declared meter, which
 // pinned price, how much, and why that much. The generator turns it into a
 // priced estimate line (quantity x the referenced entry's unit price).
@@ -215,7 +308,7 @@ type QuantityLine struct {
 	// declare.
 	SkuMeter string `protobuf:"bytes,1,opt,name=sku_meter,json=skuMeter,proto3" json:"sku_meter,omitempty"`
 	// The slug name of the PriceBook entry that prices this line, resolved
-	// in the kind's provider book (e.g. "alb-hours-us-east-1"). The
+	// in the kind's provider book (e.g. "alb-hours"). The
 	// entry supplies service_name, pricing_unit, the unit price, its
 	// source, and its retrieval date -- this model never restates them.
 	Price string `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
@@ -226,13 +319,19 @@ type QuantityLine struct {
 	// plain sentence (e.g. "3 nodes at the autoscaling floor x 730 hours").
 	// This is the estimate's audit trail back to the preset.
 	QuantityBasis string `protobuf:"bytes,4,opt,name=quantity_basis,json=quantityBasis,proto3" json:"quantity_basis,omitempty"`
+	// Monthly quantity once the configuration has grown as far as it can.
+	// Set only when it is above pricing_quantity.
+	AtMostQuantity string `protobuf:"bytes,5,opt,name=at_most_quantity,json=atMostQuantity,proto3" json:"at_most_quantity,omitempty"`
+	// How at_most_quantity derives, in one plain sentence. Set exactly when
+	// at_most_quantity is.
+	AtMostBasis   string `protobuf:"bytes,6,opt,name=at_most_basis,json=atMostBasis,proto3" json:"at_most_basis,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *QuantityLine) Reset() {
 	*x = QuantityLine{}
-	mi := &file_finops_catalogkindcostestimatemodel_v1_spec_proto_msgTypes[2]
+	mi := &file_finops_catalogkindcostestimatemodel_v1_spec_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -244,7 +343,7 @@ func (x *QuantityLine) String() string {
 func (*QuantityLine) ProtoMessage() {}
 
 func (x *QuantityLine) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostestimatemodel_v1_spec_proto_msgTypes[2]
+	mi := &file_finops_catalogkindcostestimatemodel_v1_spec_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -257,7 +356,7 @@ func (x *QuantityLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuantityLine.ProtoReflect.Descriptor instead.
 func (*QuantityLine) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDescGZIP(), []int{2}
+	return file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *QuantityLine) GetSkuMeter() string {
@@ -288,13 +387,27 @@ func (x *QuantityLine) GetQuantityBasis() string {
 	return ""
 }
 
+func (x *QuantityLine) GetAtMostQuantity() string {
+	if x != nil {
+		return x.AtMostQuantity
+	}
+	return ""
+}
+
+func (x *QuantityLine) GetAtMostBasis() string {
+	if x != nil {
+		return x.AtMostBasis
+	}
+	return ""
+}
+
 var File_finops_catalogkindcostestimatemodel_v1_spec_proto protoreflect.FileDescriptor
 
 const file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDesc = "" +
 	"\n" +
 	"1finops/catalogkindcostestimatemodel/v1/spec.proto\x122dev.planton.finops.catalogkindcostestimatemodel.v1\x1a,finops/catalogkindcostestimate/v1/spec.proto\"\x85\x01\n" +
 	" CatalogKindCostEstimateModelSpec\x12a\n" +
-	"\apresets\x18\x01 \x03(\v2G.dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModelR\apresets\"\xae\x03\n" +
+	"\apresets\x18\x01 \x03(\v2G.dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModelR\apresets\"\xb7\x04\n" +
 	"\x13PresetEstimateModel\x12\x16\n" +
 	"\x06preset\x18\x01 \x01(\tR\x06preset\x12+\n" +
 	"\x11region_assumption\x18\x02 \x01(\tR\x10regionAssumption\x12\x1a\n" +
@@ -305,12 +418,22 @@ const file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDesc = "" +
 	"\n" +
 	"exclusions\x18\a \x03(\tR\n" +
 	"exclusions\x12\x14\n" +
-	"\x05notes\x18\b \x01(\tR\x05notes\"\x93\x01\n" +
+	"\x05notes\x18\b \x01(\tR\x05notes\x123\n" +
+	"\x16at_most_unknown_reason\x18\t \x01(\tR\x13atMostUnknownReason\x12R\n" +
+	"\x05rates\x18\n" +
+	" \x03(\v2<.dev.planton.finops.catalogkindcostestimatemodel.v1.RateLineR\x05rates\"|\n" +
+	"\bRateLine\x12\x1b\n" +
+	"\tsku_meter\x18\x01 \x01(\tR\bskuMeter\x12\x14\n" +
+	"\x05price\x18\x02 \x01(\tR\x05price\x12\x14\n" +
+	"\x05basis\x18\x03 \x01(\tR\x05basis\x12'\n" +
+	"\x0funpriced_reason\x18\x04 \x01(\tR\x0eunpricedReason\"\xe1\x01\n" +
 	"\fQuantityLine\x12\x1b\n" +
 	"\tsku_meter\x18\x01 \x01(\tR\bskuMeter\x12\x14\n" +
 	"\x05price\x18\x02 \x01(\tR\x05price\x12)\n" +
 	"\x10pricing_quantity\x18\x03 \x01(\tR\x0fpricingQuantity\x12%\n" +
-	"\x0equantity_basis\x18\x04 \x01(\tR\rquantityBasisB\x94\x03\n" +
+	"\x0equantity_basis\x18\x04 \x01(\tR\rquantityBasis\x12(\n" +
+	"\x10at_most_quantity\x18\x05 \x01(\tR\x0eatMostQuantity\x12\"\n" +
+	"\rat_most_basis\x18\x06 \x01(\tR\vatMostBasisB\x94\x03\n" +
 	"6com.dev.planton.finops.catalogkindcostestimatemodel.v1B\tSpecProtoP\x01Zbgithub.com/plantonhq/planton/finops/catalogkindcostestimatemodel/v1;catalogkindcostestimatemodelv1\xa2\x02\x04DPFC\xaa\x022Dev.Planton.Finops.Catalogkindcostestimatemodel.V1\xca\x022Dev\\Planton\\Finops\\Catalogkindcostestimatemodel\\V1\xe2\x02>Dev\\Planton\\Finops\\Catalogkindcostestimatemodel\\V1\\GPBMetadata\xea\x026Dev::Planton::Finops::Catalogkindcostestimatemodel::V1b\x06proto3"
 
 var (
@@ -325,22 +448,24 @@ func file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDescGZIP() []byte
 	return file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDescData
 }
 
-var file_finops_catalogkindcostestimatemodel_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_finops_catalogkindcostestimatemodel_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_finops_catalogkindcostestimatemodel_v1_spec_proto_goTypes = []any{
 	(*CatalogKindCostEstimateModelSpec)(nil), // 0: dev.planton.finops.catalogkindcostestimatemodel.v1.CatalogKindCostEstimateModelSpec
 	(*PresetEstimateModel)(nil),              // 1: dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModel
-	(*QuantityLine)(nil),                     // 2: dev.planton.finops.catalogkindcostestimatemodel.v1.QuantityLine
-	(*v1.CapacityFootprint)(nil),             // 3: dev.planton.finops.catalogkindcostestimate.v1.CapacityFootprint
+	(*RateLine)(nil),                         // 2: dev.planton.finops.catalogkindcostestimatemodel.v1.RateLine
+	(*QuantityLine)(nil),                     // 3: dev.planton.finops.catalogkindcostestimatemodel.v1.QuantityLine
+	(*v1.CapacityFootprint)(nil),             // 4: dev.planton.finops.catalogkindcostestimate.v1.CapacityFootprint
 }
 var file_finops_catalogkindcostestimatemodel_v1_spec_proto_depIdxs = []int32{
 	1, // 0: dev.planton.finops.catalogkindcostestimatemodel.v1.CatalogKindCostEstimateModelSpec.presets:type_name -> dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModel
-	2, // 1: dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModel.quantity_lines:type_name -> dev.planton.finops.catalogkindcostestimatemodel.v1.QuantityLine
-	3, // 2: dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModel.capacity_footprint:type_name -> dev.planton.finops.catalogkindcostestimate.v1.CapacityFootprint
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	3, // 1: dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModel.quantity_lines:type_name -> dev.planton.finops.catalogkindcostestimatemodel.v1.QuantityLine
+	4, // 2: dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModel.capacity_footprint:type_name -> dev.planton.finops.catalogkindcostestimate.v1.CapacityFootprint
+	2, // 3: dev.planton.finops.catalogkindcostestimatemodel.v1.PresetEstimateModel.rates:type_name -> dev.planton.finops.catalogkindcostestimatemodel.v1.RateLine
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_finops_catalogkindcostestimatemodel_v1_spec_proto_init() }
@@ -354,7 +479,7 @@ func file_finops_catalogkindcostestimatemodel_v1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDesc), len(file_finops_catalogkindcostestimatemodel_v1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -93,7 +93,7 @@ func (x Condition_Op) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Condition_Op.Descriptor instead.
 func (Condition_Op) EnumDescriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{4, 0}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{5, 0}
 }
 
 // CatalogKindCostDerivationSpec holds one kind's machine-executable
@@ -150,7 +150,17 @@ type CatalogKindCostDerivationSpec struct {
 	// structured field (free-tier effects, floor-vs-ceiling autoscaling
 	// notes). Matching notes join in authored order; author conditions
 	// mutually exclusive when one note must stand alone.
-	Notes         []*ConditionalText `protobuf:"bytes,7,rep,name=notes,proto3" json:"notes,omitempty"`
+	Notes []*ConditionalText `protobuf:"bytes,7,rep,name=notes,proto3" json:"notes,omitempty"`
+	// Growth the line rules cannot price. When any rule here matches, the
+	// estimate keeps its figure for now and states no maximum, with the
+	// reason -- a maximum that leaves out something able to grow would be
+	// read as a ceiling and is not one (a feature that creates its own node
+	// pools, a warm pool billing whole instances).
+	AtMostRefusals []*RefusalRule `protobuf:"bytes,8,rep,name=at_most_refusals,json=atMostRefusals,proto3" json:"at_most_refusals,omitempty"`
+	// What use costs, for meters no manifest can put a quantity on (data
+	// processed, requests served). A rate is stated beside the estimate and
+	// never summed into it.
+	Rates         []*RateRule `protobuf:"bytes,9,rep,name=rates,proto3" json:"rates,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -234,6 +244,141 @@ func (x *CatalogKindCostDerivationSpec) GetNotes() []*ConditionalText {
 	return nil
 }
 
+func (x *CatalogKindCostDerivationSpec) GetAtMostRefusals() []*RefusalRule {
+	if x != nil {
+		return x.AtMostRefusals
+	}
+	return nil
+}
+
+func (x *CatalogKindCostDerivationSpec) GetRates() []*RateRule {
+	if x != nil {
+		return x.Rates
+	}
+	return nil
+}
+
+// RateRule states the unit price of one usage meter. It carries no
+// quantity: the manifest cannot know it.
+type RateRule struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The functionality being metered (FOCUS SkuMeter), declared by the
+	// kind's cost.yaml like every priced meter.
+	SkuMeter string `protobuf:"bytes,1,opt,name=sku_meter,json=skuMeter,proto3" json:"sku_meter,omitempty"`
+	// The conditions under which this configuration can incur the charge;
+	// ALL must hold; empty means always.
+	AppliesWhen []*Condition `protobuf:"bytes,2,rep,name=applies_when,json=appliesWhen,proto3" json:"applies_when,omitempty"`
+	// The pinned price, resolved exactly as a line's price is. A region the
+	// book does not cover leaves the rate named without a figure and never
+	// refuses the estimate.
+	//
+	// Types that are valid to be assigned to Price:
+	//
+	//	*RateRule_PriceSlug
+	//	*RateRule_PriceLookup
+	Price isRateRule_Price `protobuf_oneof:"price"`
+	// What makes this charge accrue, in one plain sentence a user can act
+	// on (e.g. "every GB that passes through the gateway, in either
+	// direction").
+	Basis         string `protobuf:"bytes,5,opt,name=basis,proto3" json:"basis,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RateRule) Reset() {
+	*x = RateRule{}
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RateRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RateRule) ProtoMessage() {}
+
+func (x *RateRule) ProtoReflect() protoreflect.Message {
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RateRule.ProtoReflect.Descriptor instead.
+func (*RateRule) Descriptor() ([]byte, []int) {
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *RateRule) GetSkuMeter() string {
+	if x != nil {
+		return x.SkuMeter
+	}
+	return ""
+}
+
+func (x *RateRule) GetAppliesWhen() []*Condition {
+	if x != nil {
+		return x.AppliesWhen
+	}
+	return nil
+}
+
+func (x *RateRule) GetPrice() isRateRule_Price {
+	if x != nil {
+		return x.Price
+	}
+	return nil
+}
+
+func (x *RateRule) GetPriceSlug() string {
+	if x != nil {
+		if x, ok := x.Price.(*RateRule_PriceSlug); ok {
+			return x.PriceSlug
+		}
+	}
+	return ""
+}
+
+func (x *RateRule) GetPriceLookup() *PriceLookup {
+	if x != nil {
+		if x, ok := x.Price.(*RateRule_PriceLookup); ok {
+			return x.PriceLookup
+		}
+	}
+	return nil
+}
+
+func (x *RateRule) GetBasis() string {
+	if x != nil {
+		return x.Basis
+	}
+	return ""
+}
+
+type isRateRule_Price interface {
+	isRateRule_Price()
+}
+
+type RateRule_PriceSlug struct {
+	// The slug of one book entry (e.g. "nat-gateway-data-processed").
+	PriceSlug string `protobuf:"bytes,3,opt,name=price_slug,json=priceSlug,proto3,oneof"`
+}
+
+type RateRule_PriceLookup struct {
+	// A value-keyed lookup, for rates the manifest selects.
+	PriceLookup *PriceLookup `protobuf:"bytes,4,opt,name=price_lookup,json=priceLookup,proto3,oneof"`
+}
+
+func (*RateRule_PriceSlug) isRateRule_Price() {}
+
+func (*RateRule_PriceLookup) isRateRule_Price() {}
+
 // RegionBinding resolves the pricing region from the manifest, with a
 // declared assumption when the manifest cannot answer.
 type RegionBinding struct {
@@ -261,7 +406,7 @@ type RegionBinding struct {
 
 func (x *RegionBinding) Reset() {
 	*x = RegionBinding{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[1]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -273,7 +418,7 @@ func (x *RegionBinding) String() string {
 func (*RegionBinding) ProtoMessage() {}
 
 func (x *RegionBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[1]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -286,7 +431,7 @@ func (x *RegionBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegionBinding.ProtoReflect.Descriptor instead.
 func (*RegionBinding) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{1}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *RegionBinding) GetFromField() string {
@@ -328,7 +473,7 @@ type RefusalRule struct {
 
 func (x *RefusalRule) Reset() {
 	*x = RefusalRule{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[2]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -340,7 +485,7 @@ func (x *RefusalRule) String() string {
 func (*RefusalRule) ProtoMessage() {}
 
 func (x *RefusalRule) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[2]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -353,7 +498,7 @@ func (x *RefusalRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefusalRule.ProtoReflect.Descriptor instead.
 func (*RefusalRule) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{2}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *RefusalRule) GetWhen() []*Condition {
@@ -393,7 +538,10 @@ type LineRule struct {
 	// hours in the month; node count x disk GiB). At least one factor.
 	// Sums are never authored: two rules resolving to the same meter and
 	// price merge by adding quantities, so "floor nodes plus warm-pool
-	// nodes" is two rules, not an expression.
+	// nodes" is two rules, not an expression. Empty only on a rule whose
+	// charge has no figure for now, just a ceiling (Spot capacity: the
+	// market sets the rate under the On-Demand price); such a rule carries
+	// at_most_quantity.
 	Quantity []*QuantityFactor `protobuf:"bytes,3,rep,name=quantity,proto3" json:"quantity,omitempty"`
 	// The pinned price valuing this line, from the kind's provider
 	// price book. Whichever arm is used, the entry must be priced in the
@@ -434,13 +582,24 @@ type LineRule struct {
 	// nothing (a serverless instance filtered out of a provisioned-rate
 	// rule), never a refusal. Only legal on a rule with expand_over.
 	ElementAppliesWhen []*Condition `protobuf:"bytes,8,rep,name=element_applies_when,json=elementAppliesWhen,proto3" json:"element_applies_when,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// The monthly quantity when the configuration has grown as far as it
+	// can (an autoscaler's ceiling), as a product of factors. The line's
+	// maximum is the LARGER of this and quantity, so an unset ceiling (0)
+	// never states a maximum below the price now. Empty means the line
+	// cannot grow. Where quantity is zero and only the ceiling bills, a
+	// lookup binding on a repeated field resolves every listed value and
+	// takes the dearest: the provider may run any of them.
+	AtMostQuantity []*QuantityFactor `protobuf:"bytes,9,rep,name=at_most_quantity,json=atMostQuantity,proto3" json:"at_most_quantity,omitempty"`
+	// How at_most_quantity derives from the manifest, in one plain
+	// sentence. Required exactly when at_most_quantity is set.
+	AtMostBasis   string `protobuf:"bytes,10,opt,name=at_most_basis,json=atMostBasis,proto3" json:"at_most_basis,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LineRule) Reset() {
 	*x = LineRule{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[3]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -452,7 +611,7 @@ func (x *LineRule) String() string {
 func (*LineRule) ProtoMessage() {}
 
 func (x *LineRule) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[3]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -465,7 +624,7 @@ func (x *LineRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LineRule.ProtoReflect.Descriptor instead.
 func (*LineRule) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{3}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *LineRule) GetSkuMeter() string {
@@ -535,13 +694,27 @@ func (x *LineRule) GetElementAppliesWhen() []*Condition {
 	return nil
 }
 
+func (x *LineRule) GetAtMostQuantity() []*QuantityFactor {
+	if x != nil {
+		return x.AtMostQuantity
+	}
+	return nil
+}
+
+func (x *LineRule) GetAtMostBasis() string {
+	if x != nil {
+		return x.AtMostBasis
+	}
+	return ""
+}
+
 type isLineRule_Price interface {
 	isLineRule_Price()
 }
 
 type LineRule_PriceSlug struct {
 	// The slug of one book entry, for prices no spec value selects
-	// (e.g. "alb-hours-us-east-1").
+	// (e.g. "alb-hours").
 	PriceSlug string `protobuf:"bytes,4,opt,name=price_slug,json=priceSlug,proto3,oneof"`
 }
 
@@ -593,7 +766,7 @@ type Condition struct {
 
 func (x *Condition) Reset() {
 	*x = Condition{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[4]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -605,7 +778,7 @@ func (x *Condition) String() string {
 func (*Condition) ProtoMessage() {}
 
 func (x *Condition) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[4]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -618,7 +791,7 @@ func (x *Condition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Condition.ProtoReflect.Descriptor instead.
 func (*Condition) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{4}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Condition) GetFieldPath() string {
@@ -666,7 +839,7 @@ type QuantityFactor struct {
 
 func (x *QuantityFactor) Reset() {
 	*x = QuantityFactor{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[5]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -678,7 +851,7 @@ func (x *QuantityFactor) String() string {
 func (*QuantityFactor) ProtoMessage() {}
 
 func (x *QuantityFactor) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[5]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -691,7 +864,7 @@ func (x *QuantityFactor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuantityFactor.ProtoReflect.Descriptor instead.
 func (*QuantityFactor) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{5}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *QuantityFactor) GetFactor() isQuantityFactor_Factor {
@@ -815,7 +988,7 @@ type SubtractBaseline struct {
 
 func (x *SubtractBaseline) Reset() {
 	*x = SubtractBaseline{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[6]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -827,7 +1000,7 @@ func (x *SubtractBaseline) String() string {
 func (*SubtractBaseline) ProtoMessage() {}
 
 func (x *SubtractBaseline) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[6]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -840,7 +1013,7 @@ func (x *SubtractBaseline) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubtractBaseline.ProtoReflect.Descriptor instead.
 func (*SubtractBaseline) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{6}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SubtractBaseline) GetFieldPath() string {
@@ -877,7 +1050,7 @@ type FieldValue struct {
 
 func (x *FieldValue) Reset() {
 	*x = FieldValue{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[7]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -889,7 +1062,7 @@ func (x *FieldValue) String() string {
 func (*FieldValue) ProtoMessage() {}
 
 func (x *FieldValue) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[7]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -902,7 +1075,7 @@ func (x *FieldValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FieldValue.ProtoReflect.Descriptor instead.
 func (*FieldValue) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{7}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *FieldValue) GetFieldPath() string {
@@ -941,7 +1114,7 @@ type PriceLookup struct {
 
 func (x *PriceLookup) Reset() {
 	*x = PriceLookup{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -953,7 +1126,7 @@ func (x *PriceLookup) String() string {
 func (*PriceLookup) ProtoMessage() {}
 
 func (x *PriceLookup) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[8]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -966,7 +1139,7 @@ func (x *PriceLookup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PriceLookup.ProtoReflect.Descriptor instead.
 func (*PriceLookup) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{8}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PriceLookup) GetServiceName() string {
@@ -1015,7 +1188,7 @@ type AttributeBinding struct {
 
 func (x *AttributeBinding) Reset() {
 	*x = AttributeBinding{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1027,7 +1200,7 @@ func (x *AttributeBinding) String() string {
 func (*AttributeBinding) ProtoMessage() {}
 
 func (x *AttributeBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1040,7 +1213,7 @@ func (x *AttributeBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttributeBinding.ProtoReflect.Descriptor instead.
 func (*AttributeBinding) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{9}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AttributeBinding) GetKey() string {
@@ -1121,7 +1294,7 @@ type ConditionalText struct {
 
 func (x *ConditionalText) Reset() {
 	*x = ConditionalText{}
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1133,7 +1306,7 @@ func (x *ConditionalText) String() string {
 func (*ConditionalText) ProtoMessage() {}
 
 func (x *ConditionalText) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10]
+	mi := &file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1146,7 +1319,7 @@ func (x *ConditionalText) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConditionalText.ProtoReflect.Descriptor instead.
 func (*ConditionalText) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{10}
+	return file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ConditionalText) GetAppliesWhen() []*Condition {
@@ -1167,7 +1340,7 @@ var File_finops_catalogkindcostderivation_v1_spec_proto protoreflect.FileDescrip
 
 const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"\n" +
-	".finops/catalogkindcostderivation/v1/spec.proto\x12/dev.planton.finops.catalogkindcostderivation.v1\"\xa0\x04\n" +
+	".finops/catalogkindcostderivation/v1/spec.proto\x12/dev.planton.finops.catalogkindcostderivation.v1\"\xd9\x05\n" +
 	"\x1dCatalogKindCostDerivationSpec\x12\x1a\n" +
 	"\bcurrency\x18\x01 \x01(\tR\bcurrency\x12&\n" +
 	"\x0fhours_per_month\x18\x02 \x01(\x05R\rhoursPerMonth\x12V\n" +
@@ -1177,7 +1350,17 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"\n" +
 	"exclusions\x18\x06 \x03(\v2@.dev.planton.finops.catalogkindcostderivation.v1.ConditionalTextR\n" +
 	"exclusions\x12V\n" +
-	"\x05notes\x18\a \x03(\v2@.dev.planton.finops.catalogkindcostderivation.v1.ConditionalTextR\x05notes\"t\n" +
+	"\x05notes\x18\a \x03(\v2@.dev.planton.finops.catalogkindcostderivation.v1.ConditionalTextR\x05notes\x12f\n" +
+	"\x10at_most_refusals\x18\b \x03(\v2<.dev.planton.finops.catalogkindcostderivation.v1.RefusalRuleR\x0eatMostRefusals\x12O\n" +
+	"\x05rates\x18\t \x03(\v29.dev.planton.finops.catalogkindcostderivation.v1.RateRuleR\x05rates\"\xa9\x02\n" +
+	"\bRateRule\x12\x1b\n" +
+	"\tsku_meter\x18\x01 \x01(\tR\bskuMeter\x12]\n" +
+	"\fapplies_when\x18\x02 \x03(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ConditionR\vappliesWhen\x12\x1f\n" +
+	"\n" +
+	"price_slug\x18\x03 \x01(\tH\x00R\tpriceSlug\x12a\n" +
+	"\fprice_lookup\x18\x04 \x01(\v2<.dev.planton.finops.catalogkindcostderivation.v1.PriceLookupH\x00R\vpriceLookup\x12\x14\n" +
+	"\x05basis\x18\x05 \x01(\tR\x05basisB\a\n" +
+	"\x05price\"t\n" +
 	"\rRegionBinding\x12\x1d\n" +
 	"\n" +
 	"from_field\x18\x01 \x01(\tR\tfromField\x12\x1e\n" +
@@ -1187,7 +1370,7 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"\x0ezone_to_region\x18\x03 \x01(\bR\fzoneToRegion\"u\n" +
 	"\vRefusalRule\x12N\n" +
 	"\x04when\x18\x01 \x03(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ConditionR\x04when\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"\x95\x04\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xa4\x05\n" +
 	"\bLineRule\x12\x1b\n" +
 	"\tsku_meter\x18\x01 \x01(\tR\bskuMeter\x12]\n" +
 	"\fapplies_when\x18\x02 \x03(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ConditionR\vappliesWhen\x12[\n" +
@@ -1198,7 +1381,10 @@ const file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc = "" +
 	"\x05basis\x18\x06 \x01(\tR\x05basis\x12\x1f\n" +
 	"\vexpand_over\x18\a \x01(\tR\n" +
 	"expandOver\x12l\n" +
-	"\x14element_applies_when\x18\b \x03(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ConditionR\x12elementAppliesWhenB\a\n" +
+	"\x14element_applies_when\x18\b \x03(\v2:.dev.planton.finops.catalogkindcostderivation.v1.ConditionR\x12elementAppliesWhen\x12i\n" +
+	"\x10at_most_quantity\x18\t \x03(\v2?.dev.planton.finops.catalogkindcostderivation.v1.QuantityFactorR\x0eatMostQuantity\x12\"\n" +
+	"\rat_most_basis\x18\n" +
+	" \x01(\tR\vatMostBasisB\a\n" +
 	"\x05price\"\x96\x02\n" +
 	"\tCondition\x12\x1d\n" +
 	"\n" +
@@ -1264,42 +1450,48 @@ func file_finops_catalogkindcostderivation_v1_spec_proto_rawDescGZIP() []byte {
 }
 
 var file_finops_catalogkindcostderivation_v1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_finops_catalogkindcostderivation_v1_spec_proto_goTypes = []any{
 	(Condition_Op)(0),                     // 0: dev.planton.finops.catalogkindcostderivation.v1.Condition.Op
 	(*CatalogKindCostDerivationSpec)(nil), // 1: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec
-	(*RegionBinding)(nil),                 // 2: dev.planton.finops.catalogkindcostderivation.v1.RegionBinding
-	(*RefusalRule)(nil),                   // 3: dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
-	(*LineRule)(nil),                      // 4: dev.planton.finops.catalogkindcostderivation.v1.LineRule
-	(*Condition)(nil),                     // 5: dev.planton.finops.catalogkindcostderivation.v1.Condition
-	(*QuantityFactor)(nil),                // 6: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
-	(*SubtractBaseline)(nil),              // 7: dev.planton.finops.catalogkindcostderivation.v1.SubtractBaseline
-	(*FieldValue)(nil),                    // 8: dev.planton.finops.catalogkindcostderivation.v1.FieldValue
-	(*PriceLookup)(nil),                   // 9: dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
-	(*AttributeBinding)(nil),              // 10: dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding
-	(*ConditionalText)(nil),               // 11: dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
+	(*RateRule)(nil),                      // 2: dev.planton.finops.catalogkindcostderivation.v1.RateRule
+	(*RegionBinding)(nil),                 // 3: dev.planton.finops.catalogkindcostderivation.v1.RegionBinding
+	(*RefusalRule)(nil),                   // 4: dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
+	(*LineRule)(nil),                      // 5: dev.planton.finops.catalogkindcostderivation.v1.LineRule
+	(*Condition)(nil),                     // 6: dev.planton.finops.catalogkindcostderivation.v1.Condition
+	(*QuantityFactor)(nil),                // 7: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
+	(*SubtractBaseline)(nil),              // 8: dev.planton.finops.catalogkindcostderivation.v1.SubtractBaseline
+	(*FieldValue)(nil),                    // 9: dev.planton.finops.catalogkindcostderivation.v1.FieldValue
+	(*PriceLookup)(nil),                   // 10: dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
+	(*AttributeBinding)(nil),              // 11: dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding
+	(*ConditionalText)(nil),               // 12: dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
 }
 var file_finops_catalogkindcostderivation_v1_spec_proto_depIdxs = []int32{
-	2,  // 0: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.region:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RegionBinding
-	3,  // 1: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.refusals:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
-	4,  // 2: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.lines:type_name -> dev.planton.finops.catalogkindcostderivation.v1.LineRule
-	11, // 3: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.exclusions:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
-	11, // 4: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.notes:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
-	5,  // 5: dev.planton.finops.catalogkindcostderivation.v1.RefusalRule.when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	5,  // 6: dev.planton.finops.catalogkindcostderivation.v1.LineRule.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	6,  // 7: dev.planton.finops.catalogkindcostderivation.v1.LineRule.quantity:type_name -> dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
-	9,  // 8: dev.planton.finops.catalogkindcostderivation.v1.LineRule.price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
-	5,  // 9: dev.planton.finops.catalogkindcostderivation.v1.LineRule.element_applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	0,  // 10: dev.planton.finops.catalogkindcostderivation.v1.Condition.op:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition.Op
-	8,  // 11: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.field_value:type_name -> dev.planton.finops.catalogkindcostderivation.v1.FieldValue
-	7,  // 12: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.subtract_baseline:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SubtractBaseline
-	10, // 13: dev.planton.finops.catalogkindcostderivation.v1.PriceLookup.attributes:type_name -> dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding
-	5,  // 14: dev.planton.finops.catalogkindcostderivation.v1.ConditionalText.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	3,  // 0: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.region:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RegionBinding
+	4,  // 1: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.refusals:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
+	5,  // 2: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.lines:type_name -> dev.planton.finops.catalogkindcostderivation.v1.LineRule
+	12, // 3: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.exclusions:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
+	12, // 4: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.notes:type_name -> dev.planton.finops.catalogkindcostderivation.v1.ConditionalText
+	4,  // 5: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.at_most_refusals:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RefusalRule
+	2,  // 6: dev.planton.finops.catalogkindcostderivation.v1.CatalogKindCostDerivationSpec.rates:type_name -> dev.planton.finops.catalogkindcostderivation.v1.RateRule
+	6,  // 7: dev.planton.finops.catalogkindcostderivation.v1.RateRule.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	10, // 8: dev.planton.finops.catalogkindcostderivation.v1.RateRule.price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
+	6,  // 9: dev.planton.finops.catalogkindcostderivation.v1.RefusalRule.when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	6,  // 10: dev.planton.finops.catalogkindcostderivation.v1.LineRule.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	7,  // 11: dev.planton.finops.catalogkindcostderivation.v1.LineRule.quantity:type_name -> dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
+	10, // 12: dev.planton.finops.catalogkindcostderivation.v1.LineRule.price_lookup:type_name -> dev.planton.finops.catalogkindcostderivation.v1.PriceLookup
+	6,  // 13: dev.planton.finops.catalogkindcostderivation.v1.LineRule.element_applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	7,  // 14: dev.planton.finops.catalogkindcostderivation.v1.LineRule.at_most_quantity:type_name -> dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor
+	0,  // 15: dev.planton.finops.catalogkindcostderivation.v1.Condition.op:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition.Op
+	9,  // 16: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.field_value:type_name -> dev.planton.finops.catalogkindcostderivation.v1.FieldValue
+	8,  // 17: dev.planton.finops.catalogkindcostderivation.v1.QuantityFactor.subtract_baseline:type_name -> dev.planton.finops.catalogkindcostderivation.v1.SubtractBaseline
+	11, // 18: dev.planton.finops.catalogkindcostderivation.v1.PriceLookup.attributes:type_name -> dev.planton.finops.catalogkindcostderivation.v1.AttributeBinding
+	6,  // 19: dev.planton.finops.catalogkindcostderivation.v1.ConditionalText.applies_when:type_name -> dev.planton.finops.catalogkindcostderivation.v1.Condition
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_finops_catalogkindcostderivation_v1_spec_proto_init() }
@@ -1307,18 +1499,22 @@ func file_finops_catalogkindcostderivation_v1_spec_proto_init() {
 	if File_finops_catalogkindcostderivation_v1_spec_proto != nil {
 		return
 	}
-	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[3].OneofWrappers = []any{
+	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[1].OneofWrappers = []any{
+		(*RateRule_PriceSlug)(nil),
+		(*RateRule_PriceLookup)(nil),
+	}
+	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[4].OneofWrappers = []any{
 		(*LineRule_PriceSlug)(nil),
 		(*LineRule_PriceLookup)(nil),
 	}
-	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[5].OneofWrappers = []any{
+	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[6].OneofWrappers = []any{
 		(*QuantityFactor_Constant)(nil),
 		(*QuantityFactor_FieldValue)(nil),
 		(*QuantityFactor_CountOf)(nil),
 		(*QuantityFactor_HoursInMonth)(nil),
 		(*QuantityFactor_SubtractBaseline)(nil),
 	}
-	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[9].OneofWrappers = []any{
+	file_finops_catalogkindcostderivation_v1_spec_proto_msgTypes[10].OneofWrappers = []any{
 		(*AttributeBinding_Constant)(nil),
 		(*AttributeBinding_FromField)(nil),
 	}
@@ -1328,7 +1524,7 @@ func file_finops_catalogkindcostderivation_v1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc), len(file_finops_catalogkindcostderivation_v1_spec_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

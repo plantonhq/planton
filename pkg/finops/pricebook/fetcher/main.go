@@ -1,5 +1,5 @@
 // Command fetcher entrypoint: walks every price book, refreshes the
-// entries that carry a machine selector, and rewrites the refreshed books
+// prices that carry a machine selector, and rewrites the refreshed books
 // in their canonical form (preserving each book's leading comment header).
 // See fetch.go for the selection contract.
 package main
@@ -45,29 +45,32 @@ func main() {
 
 		touched := false
 		for _, entry := range book.GetSpec().GetEntries() {
-			var refreshErr error
-			switch {
-			case entry.GetAwsSelector() != nil:
-				refreshErr = refreshAwsEntry(client, offers, entry, today)
-			case entry.GetAzureSelector() != nil:
-				refreshErr = refreshAzureEntry(client, entry, today)
-			case entry.GetGcpSelector() != nil:
-				if catalog == nil {
-					catalog, err = newGcpCatalog(client)
-					if err != nil {
-						fatal(err)
+			for _, regional := range entry.GetPrices() {
+				var refreshErr error
+				switch {
+				case regional.GetAwsSelector() != nil:
+					refreshErr = refreshAwsPrice(client, offers, entry.GetCurrency(), regional, today)
+				case regional.GetAzureSelector() != nil:
+					refreshErr = refreshAzurePrice(client, entry.GetCurrency(), regional, today)
+				case regional.GetGcpSelector() != nil:
+					if catalog == nil {
+						catalog, err = newGcpCatalog(client)
+						if err != nil {
+							fatal(err)
+						}
 					}
+					refreshErr = refreshGcpPrice(catalog, entry.GetCurrency(), regional, today)
+				default:
+					continue
 				}
-				refreshErr = refreshGcpEntry(catalog, entry, today)
-			default:
-				continue
+				if refreshErr != nil {
+					problems = append(problems, fmt.Sprintf("%s price book entry %q in %s: %v",
+						provider, entry.GetName(), regional.GetRegion(), refreshErr))
+					continue
+				}
+				touched = true
+				refreshed++
 			}
-			if refreshErr != nil {
-				problems = append(problems, fmt.Sprintf("%s price book entry %q: %v", provider, entry.GetName(), refreshErr))
-				continue
-			}
-			touched = true
-			refreshed++
 		}
 
 		if !touched {
@@ -84,13 +87,13 @@ func main() {
 	}
 
 	if len(problems) > 0 {
-		fmt.Fprintf(os.Stderr, "%d entr(ies) could not be refreshed -- fix the selectors:\n", len(problems))
+		fmt.Fprintf(os.Stderr, "%d price(s) could not be refreshed -- fix the selectors:\n", len(problems))
 		for _, problem := range problems {
 			fmt.Fprintf(os.Stderr, "  - %s\n", problem)
 		}
 		os.Exit(1)
 	}
-	fmt.Printf("refreshed %d price book entr(ies)\n", refreshed)
+	fmt.Printf("refreshed %d price(s)\n", refreshed)
 }
 
 // readHeader returns a book's leading comment block, which the fetcher
@@ -125,11 +128,7 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 		yamlemit.WriteKV(&b, 4, "- name", entry.GetName(), false)
 		yamlemit.WriteKV(&b, 6, "service_name", entry.GetServiceName(), false)
 		yamlemit.WriteKV(&b, 6, "pricing_unit", entry.GetPricingUnit(), false)
-		yamlemit.WriteKV(&b, 6, "region", entry.GetRegion(), false)
 		yamlemit.WriteKV(&b, 6, "currency", entry.GetCurrency(), false)
-		yamlemit.WriteKV(&b, 6, "list_unit_price", entry.GetListUnitPrice(), true)
-		yamlemit.WriteKV(&b, 6, "price_source", entry.GetPriceSource(), strings.Contains(entry.GetPriceSource(), " "))
-		yamlemit.WriteKV(&b, 6, "retrieved_on", entry.GetRetrievedOn(), true)
 		// Attributes are hand-authored lookup identity, never fetched --
 		// but a refresh rewrites the whole book, so dropping them here
 		// would silently destroy every value-keyed price. Sorted keys keep
@@ -145,46 +144,53 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 				yamlemit.WriteKV(&b, 8, key, attributes[key], false)
 			}
 		}
-		if selector := entry.GetAwsSelector(); selector != nil {
-			b.WriteString("      aws_selector:\n")
-			yamlemit.WriteKV(&b, 8, "offer_code", selector.GetOfferCode(), false)
-			yamlemit.WriteKV(&b, 8, "region_code", selector.GetRegionCode(), false)
-			yamlemit.WriteKV(&b, 8, "usage_type", selector.GetUsageType(), false)
-			if selector.GetOperation() != "" {
-				yamlemit.WriteKV(&b, 8, "operation", selector.GetOperation(), false)
-			}
-			if selector.GetDescriptionContains() != "" {
-				yamlemit.WriteKV(&b, 8, "description_contains", selector.GetDescriptionContains(), false)
-			}
-		}
-		if selector := entry.GetAzureSelector(); selector != nil {
-			b.WriteString("      azure_selector:\n")
-			for _, field := range []struct{ key, value string }{
-				{"service_name", selector.GetServiceName()},
-				{"arm_region_name", selector.GetArmRegionName()},
-				{"arm_sku_name", selector.GetArmSkuName()},
-				{"meter_name", selector.GetMeterName()},
-				{"product_name", selector.GetProductName()},
-				{"sku_name", selector.GetSkuName()},
-				{"price_type", selector.GetPriceType()},
-			} {
-				if field.value != "" {
-					yamlemit.WriteKV(&b, 8, field.key, field.value, false)
+		b.WriteString("      prices:\n")
+		for _, regional := range entry.GetPrices() {
+			yamlemit.WriteKV(&b, 8, "- region", regional.GetRegion(), false)
+			yamlemit.WriteKV(&b, 10, "list_unit_price", regional.GetListUnitPrice(), true)
+			yamlemit.WriteKV(&b, 10, "price_source", regional.GetPriceSource(), strings.Contains(regional.GetPriceSource(), " "))
+			yamlemit.WriteKV(&b, 10, "retrieved_on", regional.GetRetrievedOn(), true)
+			if selector := regional.GetAwsSelector(); selector != nil {
+				b.WriteString("          aws_selector:\n")
+				yamlemit.WriteKV(&b, 12, "offer_code", selector.GetOfferCode(), false)
+				yamlemit.WriteKV(&b, 12, "region_code", selector.GetRegionCode(), false)
+				yamlemit.WriteKV(&b, 12, "usage_type", selector.GetUsageType(), false)
+				if selector.GetOperation() != "" {
+					yamlemit.WriteKV(&b, 12, "operation", selector.GetOperation(), false)
+				}
+				if selector.GetDescriptionContains() != "" {
+					yamlemit.WriteKV(&b, 12, "description_contains", selector.GetDescriptionContains(), false)
 				}
 			}
-			if selector.GetTierMinimumUnits() != "" {
-				yamlemit.WriteKV(&b, 8, "tier_minimum_units", selector.GetTierMinimumUnits(), true)
+			if selector := regional.GetAzureSelector(); selector != nil {
+				b.WriteString("          azure_selector:\n")
+				for _, field := range []struct{ key, value string }{
+					{"service_name", selector.GetServiceName()},
+					{"arm_region_name", selector.GetArmRegionName()},
+					{"arm_sku_name", selector.GetArmSkuName()},
+					{"meter_name", selector.GetMeterName()},
+					{"product_name", selector.GetProductName()},
+					{"sku_name", selector.GetSkuName()},
+					{"price_type", selector.GetPriceType()},
+				} {
+					if field.value != "" {
+						yamlemit.WriteKV(&b, 12, field.key, field.value, false)
+					}
+				}
+				if selector.GetTierMinimumUnits() != "" {
+					yamlemit.WriteKV(&b, 12, "tier_minimum_units", selector.GetTierMinimumUnits(), true)
+				}
+				if selector.GetMeterId() != "" {
+					yamlemit.WriteKV(&b, 12, "meter_id", selector.GetMeterId(), false)
+				}
 			}
-			if selector.GetMeterId() != "" {
-				yamlemit.WriteKV(&b, 8, "meter_id", selector.GetMeterId(), false)
-			}
-		}
-		if selector := entry.GetGcpSelector(); selector != nil {
-			b.WriteString("      gcp_selector:\n")
-			yamlemit.WriteKV(&b, 8, "service_id", selector.GetServiceId(), false)
-			yamlemit.WriteKV(&b, 8, "sku_id", selector.GetSkuId(), false)
-			if selector.GetStartUsageAmount() != "" {
-				yamlemit.WriteKV(&b, 8, "start_usage_amount", selector.GetStartUsageAmount(), true)
+			if selector := regional.GetGcpSelector(); selector != nil {
+				b.WriteString("          gcp_selector:\n")
+				yamlemit.WriteKV(&b, 12, "service_id", selector.GetServiceId(), false)
+				yamlemit.WriteKV(&b, 12, "sku_id", selector.GetSkuId(), false)
+				if selector.GetStartUsageAmount() != "" {
+					yamlemit.WriteKV(&b, 12, "start_usage_amount", selector.GetStartUsageAmount(), true)
+				}
 			}
 		}
 	}

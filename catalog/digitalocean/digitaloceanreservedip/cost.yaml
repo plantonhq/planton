@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: digitaloceanreservedip
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Reserved IPs
+      sku_meter: unassigned reserved IPv4 hours
+      pricing_unit: hours
+      description: 'A reserved IPv4 address bills every hour it is not assigned to a droplet, from the moment it is created. Assigned addresses and all reserved IPv6 addresses are free.'
   cost_drivers:
     - field_path: droplet
       sku_meter: unassigned reserved IPv4 hours
@@ -18,4 +23,4 @@ spec:
       impact: Only IPv4 reservations bill; reserved IPv6 addresses are free whether assigned or not.
   estimate_exclusions:
     - "unassigned hours are a runtime state no manifest can pin: a reserved IPv4 bills $5.00 per month ($0.01 per hour) only for the hours it exists without a droplet assignment, and DigitalOcean waives the charge entirely until at least $1 accrues per reserved IP"
-  notes: "Corrected from an earlier always_on classification: DigitalOcean's Reserved IPs pricing page states 'All reserved IPs are free when assigned to a Droplet' and 'Reserved IPv4 addresses cost $5.00 per month ($0.01 per hour) when reserved but not assigned to a Droplet', with reserved IPv6 free even when unassigned (https://docs.digitalocean.com/products/networking/reserved-ips/details/pricing/, fetched 2026-08-22). The object commits nothing in its intended steady state (assigned), so the charge is a state-conditional meter, not an existence baseline -- usage_based with unassigned hours as the metered quantity, with the honest inversion that a freshly created, not-yet-assigned IPv4 reservation starts that meter immediately. The orphan trap on this kind is inverted from most -- an idle, forgotten reservation is the EXPENSIVE state and an actively used one is free. Destroy reservations the moment they stop being needed."
+  notes: "DigitalOcean's Reserved IPs pricing page states 'All reserved IPs are free when assigned to a Droplet' and 'Reserved IPv4 addresses cost $5.00 per month ($0.01 per hour) when reserved but not assigned to a Droplet', with reserved IPv6 free even when unassigned (https://docs.digitalocean.com/products/networking/reserved-ips/details/pricing/, fetched 2026-08-22). The object commits nothing in its intended steady state (assigned), so the charge depends on assignment: a freshly created, not-yet-assigned IPv4 reservation starts that meter immediately. The orphan trap on this kind is inverted from most -- an idle, forgotten reservation is the EXPENSIVE state and an actively used one is free. Destroy reservations the moment they stop being needed."

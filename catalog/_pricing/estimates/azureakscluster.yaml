@@ -28,6 +28,9 @@ spec:
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
           retrieved_on: "2026-08-14"
           list_cost: "420.4800"
+          at_most_quantity: "3650"
+          at_most_basis: default pool at the autoscaling ceiling (max_count) x 730 hours
+          at_most_cost: "700.8000"
         - service_name: Azure Kubernetes Service
           sku_meter: cluster management fee
           pricing_unit: hours
@@ -46,6 +49,9 @@ spec:
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
           retrieved_on: "2026-08-14"
           list_cost: "59.1300"
+          at_most_quantity: "5"
+          at_most_basis: one P10 managed OS disk per node at the autoscaling ceiling (max_count)
+          at_most_cost: "98.5500"
         - service_name: Load Balancer
           sku_meter: included load balancer rules
           pricing_unit: hours
@@ -65,9 +71,9 @@ spec:
           retrieved_on: "2026-08-14"
           list_cost: "3.6500"
       total_list_cost: "574.5100"
+      total_at_most_cost: "894.2500"
       exclusions:
         - Log Analytics ingestion for Container Insights (oms_agent) depends on workload log volume
-        - autoscaled nodes above the floor are workload-dependent (max_count sets the VM ceiling)
         - load balancer data processed and network egress are traffic-dependent
       notes: Estimated at the autoscaling floor -- the committed always-on spend.
     - preset: 02-private
@@ -84,6 +90,9 @@ spec:
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
           retrieved_on: "2026-08-14"
           list_cost: "420.4800"
+          at_most_quantity: "3650"
+          at_most_basis: default pool at the autoscaling ceiling (max_count) x 730 hours
+          at_most_cost: "700.8000"
         - service_name: Azure Kubernetes Service
           sku_meter: cluster management fee
           pricing_unit: hours
@@ -102,6 +111,9 @@ spec:
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
           retrieved_on: "2026-08-14"
           list_cost: "59.1300"
+          at_most_quantity: "5"
+          at_most_basis: one P10 managed OS disk per node at the autoscaling ceiling (max_count)
+          at_most_cost: "98.5500"
         - service_name: Load Balancer
           sku_meter: included load balancer rules
           pricing_unit: hours
@@ -121,9 +133,9 @@ spec:
           retrieved_on: "2026-08-14"
           list_cost: "3.6500"
       total_list_cost: "574.5100"
+      total_at_most_cost: "894.2500"
       exclusions:
         - private endpoint and private DNS zone charges for the private API server
-        - autoscaled nodes above the floor are workload-dependent (max_count sets the VM ceiling)
         - load balancer data processed and network egress are traffic-dependent
       notes: Estimated at the autoscaling floor -- the committed always-on spend.
     - preset: 03-hardened-enterprise
@@ -140,6 +152,9 @@ spec:
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
           retrieved_on: "2026-08-14"
           list_cost: "420.4800"
+          at_most_quantity: "3650"
+          at_most_basis: default pool at the autoscaling ceiling (max_count) x 730 hours
+          at_most_cost: "700.8000"
         - service_name: Azure Kubernetes Service
           sku_meter: cluster management fee
           pricing_unit: hours
@@ -158,6 +173,9 @@ spec:
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
           retrieved_on: "2026-08-14"
           list_cost: "59.1300"
+          at_most_quantity: "5"
+          at_most_basis: one P10 managed OS disk per node at the autoscaling ceiling (max_count)
+          at_most_cost: "98.5500"
         - service_name: Load Balancer
           sku_meter: included load balancer rules
           pricing_unit: hours
@@ -177,9 +195,9 @@ spec:
           retrieved_on: "2026-08-14"
           list_cost: "3.6500"
       total_list_cost: "574.5100"
+      total_at_most_cost: "894.2500"
       exclusions:
         - Log Analytics ingestion for Container Insights (oms_agent) depends on workload log volume
         - Microsoft Defender for Containers plan charges (billed per protected vCPU per month)
-        - autoscaled nodes above the floor are workload-dependent (max_count sets the VM ceiling)
         - load balancer data processed and network egress are traffic-dependent
       notes: Estimated at the autoscaling floor -- the committed always-on spend. Host encryption on the default pool adds no charge of its own.

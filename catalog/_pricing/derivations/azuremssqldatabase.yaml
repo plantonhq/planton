@@ -65,7 +65,7 @@ spec:
       quantity:
         - constant: "2"
         - hours_in_month: true
-      price_slug: mssql-gp-compute-vcore-eastus
+      price_slug: mssql-gp-compute-vcore
       basis: GP_Gen5_2 provisions 2 General Purpose Gen5 vCores x 730 hours; region eastus is a stated assumption -- the database prices where its referenced logical server lives
     - sku_meter: SQL Server license
       applies_when:
@@ -88,7 +88,7 @@ spec:
       quantity:
         - field_value:
             field_path: max_size_gb
-      price_slug: mssql-gp-storage-eastus
+      price_slug: mssql-gp-storage
       basis: provisioned data storage bills the configured max_size_gb per GB-month whether used or empty
     - sku_meter: database compute
       applies_when:
@@ -98,7 +98,7 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: mssql-hyperscale-compute-vcore-eastus
+      price_slug: mssql-hyperscale-compute-vcore
       basis: the HS_Gen5_4 primary provisions 4 Hyperscale Gen5 vCores x 730 hours; region eastus is a stated assumption -- the database prices where its referenced logical server lives
     - sku_meter: database compute
       applies_when:
@@ -110,7 +110,7 @@ spec:
             field_path: read_replica_count
         - constant: "4"
         - hours_in_month: true
-      price_slug: mssql-hyperscale-compute-vcore-eastus
+      price_slug: mssql-hyperscale-compute-vcore
       basis: each Hyperscale readable replica provisions the same 4 vCores as the primary x 730 hours
     - sku_meter: SQL Server license
       applies_when:

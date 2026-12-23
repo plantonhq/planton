@@ -41,7 +41,7 @@ spec:
           value: BASIC
       quantity:
         - hours_in_month: true
-      price_slug: vwan-standard-hub-unit-eastus
+      price_slug: vwan-standard-hub-unit
       basis: one Standard hub x 730 hours at the Standard Hub Unit rate -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD (ARM's default)
   exclusions:
     - applies_when:

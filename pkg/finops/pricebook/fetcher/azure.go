@@ -1,4 +1,4 @@
-// Azure half of the fetcher: refreshes entries carrying an azure_selector
+// Azure half of the fetcher: refreshes prices carrying an azure_selector
 // from the Azure Retail Prices API (prices.azure.com, public and
 // unauthenticated). The fetcher composes an OData $filter from the
 // selector, follows pagination, and requires the surviving rows to agree
@@ -133,10 +133,10 @@ func getRetailPricesPage(client *http.Client, pageURL string) (*retailPricesPage
 	return page, nil
 }
 
-// refreshAzureEntry rewrites one entry's price, source, and date from its
+// refreshAzurePrice rewrites one regional price's figure, source, and date from its
 // selector's matches in the Retail Prices API.
-func refreshAzureEntry(client *http.Client, entry *pricebookv1.PriceBookEntry, today string) error {
-	selector := entry.GetAzureSelector()
+func refreshAzurePrice(client *http.Client, currency string, regional *pricebookv1.RegionalPrice, today string) error {
+	selector := regional.GetAzureSelector()
 	filter := azureFilter(selector)
 
 	items, err := fetchAzurePrices(client, filter)
@@ -169,8 +169,8 @@ func refreshAzureEntry(client *http.Client, entry *pricebookv1.PriceBookEntry, t
 	price := ""
 	unit := ""
 	for _, item := range survivors {
-		if item.CurrencyCode != entry.GetCurrency() {
-			return errors.Errorf("filter %q matched a %s price, entry is %s", filter, item.CurrencyCode, entry.GetCurrency())
+		if item.CurrencyCode != currency {
+			return errors.Errorf("filter %q matched a %s price, entry is %s", filter, item.CurrencyCode, currency)
 		}
 		itemPrice := trimDecimal(item.RetailPrice.String())
 		if !decimalPattern.MatchString(itemPrice) {
@@ -186,9 +186,9 @@ func refreshAzureEntry(client *http.Client, entry *pricebookv1.PriceBookEntry, t
 		}
 	}
 
-	entry.ListUnitPrice = price
-	entry.PriceSource = azureSourceURL(filter)
-	entry.RetrievedOn = today
+	regional.ListUnitPrice = price
+	regional.PriceSource = azureSourceURL(filter)
+	regional.RetrievedOn = today
 	return nil
 }
 

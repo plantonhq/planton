@@ -16,4 +16,5 @@ go_test(
     name = "pricebook_test",
     srcs = ["conformance_test.go"],
     embed = [":pricebook"],
+    deps = ["//finops/pricebook/v1:pricebook"],
 )

@@ -116,7 +116,7 @@ spec:
             default_when_unset: "1"
         - constant: "4"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: master count (provider default 1 when unset) x 4 vCPUs -- the published e2-standard-4 shape -- x 730 hours at the E2 per-core rate
     - sku_meter: node memory
       applies_when:
@@ -129,7 +129,7 @@ spec:
             default_when_unset: "1"
         - constant: "16"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: master count x 16 GiB -- the published e2-standard-4 shape -- x 730 hours at the E2 per-GiB rate
     - sku_meter: node vCPU
       applies_when:
@@ -142,7 +142,7 @@ spec:
             default_when_unset: "1"
         - constant: "4"
         - hours_in_month: true
-      price_slug: n2-instance-core-us-central1
+      price_slug: n2-instance-core
       basis: master count (provider default 1 when unset) x 4 vCPUs -- the published n2-standard-4 shape -- x 730 hours at the N2 per-core rate
     - sku_meter: node memory
       applies_when:
@@ -155,7 +155,7 @@ spec:
             default_when_unset: "1"
         - constant: "16"
         - hours_in_month: true
-      price_slug: n2-instance-ram-us-central1
+      price_slug: n2-instance-ram
       basis: master count x 16 GiB -- the published n2-standard-4 shape -- x 730 hours at the N2 per-GiB rate
     - sku_meter: node vCPU
       applies_when:
@@ -168,7 +168,7 @@ spec:
             default_when_unset: "1"
         - constant: "8"
         - hours_in_month: true
-      price_slug: n2-instance-core-us-central1
+      price_slug: n2-instance-core
       basis: master count (provider default 1 when unset) x 8 vCPUs -- the published n2-standard-8 shape -- x 730 hours at the N2 per-core rate
     - sku_meter: node memory
       applies_when:
@@ -181,7 +181,7 @@ spec:
             default_when_unset: "1"
         - constant: "32"
         - hours_in_month: true
-      price_slug: n2-instance-ram-us-central1
+      price_slug: n2-instance-ram
       basis: master count x 32 GiB -- the published n2-standard-8 shape -- x 730 hours at the N2 per-GiB rate
     # --- primary worker compute: sibling rules per covered machine type ---
     - sku_meter: node vCPU
@@ -195,7 +195,7 @@ spec:
             default_when_unset: "2"
         - constant: "4"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: primary worker count (provider default 2 when unset) x 4 vCPUs -- the published e2-standard-4 shape -- x 730 hours at the E2 per-core rate
     - sku_meter: node memory
       applies_when:
@@ -208,7 +208,7 @@ spec:
             default_when_unset: "2"
         - constant: "16"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: primary worker count x 16 GiB -- the published e2-standard-4 shape -- x 730 hours at the E2 per-GiB rate
     - sku_meter: node vCPU
       applies_when:
@@ -221,7 +221,7 @@ spec:
             default_when_unset: "2"
         - constant: "4"
         - hours_in_month: true
-      price_slug: n2-instance-core-us-central1
+      price_slug: n2-instance-core
       basis: primary worker count (provider default 2 when unset) x 4 vCPUs -- the published n2-standard-4 shape -- x 730 hours at the N2 per-core rate
     - sku_meter: node memory
       applies_when:
@@ -234,7 +234,7 @@ spec:
             default_when_unset: "2"
         - constant: "16"
         - hours_in_month: true
-      price_slug: n2-instance-ram-us-central1
+      price_slug: n2-instance-ram
       basis: primary worker count x 16 GiB -- the published n2-standard-4 shape -- x 730 hours at the N2 per-GiB rate
     - sku_meter: node vCPU
       applies_when:
@@ -247,7 +247,7 @@ spec:
             default_when_unset: "2"
         - constant: "8"
         - hours_in_month: true
-      price_slug: n2-instance-core-us-central1
+      price_slug: n2-instance-core
       basis: primary worker count (provider default 2 when unset) x 8 vCPUs -- the published n2-standard-8 shape -- x 730 hours at the N2 per-core rate
     - sku_meter: node memory
       applies_when:
@@ -260,7 +260,7 @@ spec:
             default_when_unset: "2"
         - constant: "32"
         - hours_in_month: true
-      price_slug: n2-instance-ram-us-central1
+      price_slug: n2-instance-ram
       basis: primary worker count x 32 GiB -- the published n2-standard-8 shape -- x 730 hours at the N2 per-GiB rate
     # --- Dataproc per-vCPU fee: master and worker rules merge by summing ---
     - sku_meter: Dataproc vCPU fee
@@ -360,7 +360,7 @@ spec:
         - field_value:
             field_path: cluster_config.master_config.disk_config.boot_disk_size_gb
             default_when_unset: "500"
-      price_slug: standard-pd-capacity-us-central1
+      price_slug: standard-pd-capacity
       basis: master count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-standard rate -- the GCP default disk class when boot_disk_type is unset
     - sku_meter: node boot disk storage
       applies_when:
@@ -374,7 +374,7 @@ spec:
         - field_value:
             field_path: cluster_config.master_config.disk_config.boot_disk_size_gb
             default_when_unset: "500"
-      price_slug: ssd-pd-capacity-us-central1
+      price_slug: ssd-pd-capacity
       basis: master count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-ssd rate
     - sku_meter: node boot disk storage
       applies_when:
@@ -388,7 +388,7 @@ spec:
         - field_value:
             field_path: cluster_config.master_config.disk_config.boot_disk_size_gb
             default_when_unset: "500"
-      price_slug: balanced-pd-capacity-us-central1
+      price_slug: balanced-pd-capacity
       basis: master count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-balanced rate
     - sku_meter: node boot disk storage
       applies_when:
@@ -408,7 +408,7 @@ spec:
         - field_value:
             field_path: cluster_config.worker_config.disk_config.boot_disk_size_gb
             default_when_unset: "500"
-      price_slug: standard-pd-capacity-us-central1
+      price_slug: standard-pd-capacity
       basis: primary worker count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-standard rate -- the GCP default disk class when boot_disk_type is unset
     - sku_meter: node boot disk storage
       applies_when:
@@ -422,7 +422,7 @@ spec:
         - field_value:
             field_path: cluster_config.worker_config.disk_config.boot_disk_size_gb
             default_when_unset: "500"
-      price_slug: ssd-pd-capacity-us-central1
+      price_slug: ssd-pd-capacity
       basis: primary worker count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-ssd rate
     - sku_meter: node boot disk storage
       applies_when:
@@ -436,7 +436,7 @@ spec:
         - field_value:
             field_path: cluster_config.worker_config.disk_config.boot_disk_size_gb
             default_when_unset: "500"
-      price_slug: balanced-pd-capacity-us-central1
+      price_slug: balanced-pd-capacity
       basis: primary worker count x boot disk GiB (provider default 500 GB when unset) billed per GiB-month at the pd-balanced rate
     # --- local SSDs: each device is a fixed 375 GB ---
     - sku_meter: local SSD storage
@@ -447,7 +447,7 @@ spec:
         - field_value:
             field_path: cluster_config.master_config.disk_config.num_local_ssds
         - constant: "375"
-      price_slug: local-ssd-capacity-us-central1
+      price_slug: local-ssd-capacity
       basis: master count x local SSD count x 375 GB per device (the fixed GCP device size) billed per GiB-month; zero devices emits nothing
     - sku_meter: local SSD storage
       quantity:
@@ -457,7 +457,7 @@ spec:
         - field_value:
             field_path: cluster_config.worker_config.disk_config.num_local_ssds
         - constant: "375"
-      price_slug: local-ssd-capacity-us-central1
+      price_slug: local-ssd-capacity
       basis: primary worker count x local SSD count x 375 GB per device (the fixed GCP device size) billed per GiB-month; zero devices emits nothing
   exclusions:
     - text: network egress and Cloud Logging/Monitoring ingestion follow what the jobs do

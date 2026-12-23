@@ -21,7 +21,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: always ready baseline
-          price: functions-flex-always-ready-baseline-gb-second-eastus
+          price: functions-flex-always-ready-baseline-gb-second
           pricing_quantity: "5256000"
           quantity_basis: "the alwaysReady http pool keeps 1 instance warm; instanceMemoryInMb is unset so each instance is the default 2048 MB = 2 GB, and the committed idle floor is 1 x 2 x 2,628,000 seconds a month (730 hours x 3,600)"
       exclusions:
@@ -43,7 +43,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: always ready baseline
-          price: functions-flex-always-ready-baseline-gb-second-eastus
+          price: functions-flex-always-ready-baseline-gb-second
           pricing_quantity: "5256000"
           quantity_basis: "the alwaysReady http pool keeps 1 instance warm at the default 2048 MB = 2 GB: 1 x 2 x 2,628,000 seconds a month -- identical floor to preset 01; Easy Auth changes who gets in, not what a warm instance costs"
       exclusions:

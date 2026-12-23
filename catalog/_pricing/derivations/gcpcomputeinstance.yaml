@@ -4,9 +4,9 @@
 # rates (the documented vCPU count and memory of each pinned type are the
 # quantity constants -- shared-core E2 types bill their documented
 # fractional vCPU); the reshaped pd-balanced boot disk bills per
-# GiB-month and never stops with the VM. Spot, FLEX_START, and
-# reservation-bound provisioning carry no committed on-demand rate --
-# exclusions, never guessed numbers. Machine types outside the pinned set
+# GiB-month and never stops with the VM. Spot has no figure for
+# now, only a maximum at the on-demand price it never exceeds; FLEX_START
+# and reservation-bound machines state neither. Machine types outside the pinned set
 # refuse. The estimate generator replays the catalog presets through
 # these rules to emit ../estimates/gcpcomputeinstance.yaml.
 # Schema: finops/catalogkindcostderivation/v1.
@@ -89,8 +89,28 @@ spec:
       quantity:
         - constant: "1"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: e2-medium is a shared-core type billed at its documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: machine_type
+          op: equals
+          value: e2-medium
+        - field_path: scheduling.provisioning_model
+          op: equals
+          value: SPOT
+        - field_path: desired_status
+          op: not_equals
+          value: TERMINATED
+        - field_path: desired_status
+          op: not_equals
+          value: SUSPENDED
+      at_most_quantity:
+        - constant: "1"
+        - hours_in_month: true
+      price_slug: e2-instance-core
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: e2-medium is a shared-core type billed at its documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: instance memory
       applies_when:
         - field_path: machine_type
@@ -114,8 +134,28 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: e2-medium carries 4 GB of memory x 730 hours at the E2 per-GiB rate
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: machine_type
+          op: equals
+          value: e2-medium
+        - field_path: scheduling.provisioning_model
+          op: equals
+          value: SPOT
+        - field_path: desired_status
+          op: not_equals
+          value: TERMINATED
+        - field_path: desired_status
+          op: not_equals
+          value: SUSPENDED
+      at_most_quantity:
+        - constant: "4"
+        - hours_in_month: true
+      price_slug: e2-instance-ram
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: e2-medium carries 4 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: instance vCPU
       applies_when:
         - field_path: machine_type
@@ -139,8 +179,28 @@ spec:
       quantity:
         - constant: "2"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: e2-standard-2 carries 2 vCPUs x 730 hours at the E2 per-vCPU rate
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: machine_type
+          op: equals
+          value: e2-standard-2
+        - field_path: scheduling.provisioning_model
+          op: equals
+          value: SPOT
+        - field_path: desired_status
+          op: not_equals
+          value: TERMINATED
+        - field_path: desired_status
+          op: not_equals
+          value: SUSPENDED
+      at_most_quantity:
+        - constant: "2"
+        - hours_in_month: true
+      price_slug: e2-instance-core
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: e2-standard-2 carries 2 vCPUs x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: instance memory
       applies_when:
         - field_path: machine_type
@@ -164,8 +224,28 @@ spec:
       quantity:
         - constant: "8"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: e2-standard-2 carries 8 GB of memory x 730 hours at the E2 per-GiB rate
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: machine_type
+          op: equals
+          value: e2-standard-2
+        - field_path: scheduling.provisioning_model
+          op: equals
+          value: SPOT
+        - field_path: desired_status
+          op: not_equals
+          value: TERMINATED
+        - field_path: desired_status
+          op: not_equals
+          value: SUSPENDED
+      at_most_quantity:
+        - constant: "8"
+        - hours_in_month: true
+      price_slug: e2-instance-ram
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: e2-standard-2 carries 8 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: instance vCPU
       applies_when:
         - field_path: machine_type
@@ -189,8 +269,28 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: n2-instance-core-us-central1
+      price_slug: n2-instance-core
       basis: n2-standard-4 carries 4 vCPUs x 730 hours at the N2 per-vCPU rate
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: machine_type
+          op: equals
+          value: n2-standard-4
+        - field_path: scheduling.provisioning_model
+          op: equals
+          value: SPOT
+        - field_path: desired_status
+          op: not_equals
+          value: TERMINATED
+        - field_path: desired_status
+          op: not_equals
+          value: SUSPENDED
+      at_most_quantity:
+        - constant: "4"
+        - hours_in_month: true
+      price_slug: n2-instance-core
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: n2-standard-4 carries 4 vCPUs x 730 hours at the N2 per-vCPU rate, which Spot never exceeds
     - sku_meter: instance memory
       applies_when:
         - field_path: machine_type
@@ -214,8 +314,28 @@ spec:
       quantity:
         - constant: "16"
         - hours_in_month: true
-      price_slug: n2-instance-ram-us-central1
+      price_slug: n2-instance-ram
       basis: n2-standard-4 carries 16 GB of memory (the 4 GB-per-vCPU standard ratio) x 730 hours at the N2 per-GiB rate
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: machine_type
+          op: equals
+          value: n2-standard-4
+        - field_path: scheduling.provisioning_model
+          op: equals
+          value: SPOT
+        - field_path: desired_status
+          op: not_equals
+          value: TERMINATED
+        - field_path: desired_status
+          op: not_equals
+          value: SUSPENDED
+      at_most_quantity:
+        - constant: "16"
+        - hours_in_month: true
+      price_slug: n2-instance-ram
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: n2-standard-4 carries 16 GB of memory (the 4 GB-per-vCPU standard ratio) x 730 hours at the N2 per-GiB rate, which Spot never exceeds
     - sku_meter: boot disk storage
       applies_when:
         - field_path: boot_disk.source_disk
@@ -226,8 +346,30 @@ spec:
       quantity:
         - field_value:
             field_path: boot_disk.size_gb
-      price_slug: balanced-pd-capacity-us-central1
+      price_slug: balanced-pd-capacity
       basis: the reshaped boot disk's size (boot_disk.size_gb) at the pd-balanced rate, billing from creation full or empty and continuing while the VM is stopped
+  at_most_refusals:
+    - when:
+        - field_path: machine_type
+          op: not_equals
+          value: e2-medium
+        - field_path: machine_type
+          op: not_equals
+          value: e2-standard-2
+        - field_path: machine_type
+          op: not_equals
+          value: n2-standard-4
+      reason: the machine type's on-demand rate is not in the price book, so the most this Spot capacity can cost is unknown
+    - when:
+        - field_path: scheduling.provisioning_model
+          op: equals
+          value: FLEX_START
+      reason: FLEX_START capacity bills discounted rates for a bounded run, and the price book does not carry them
+    - when:
+        - field_path: scheduling.provisioning_model
+          op: equals
+          value: RESERVATION_BOUND
+      reason: the machines bill through a reservation bought outside this manifest
   exclusions:
     - applies_when:
         - field_path: boot_disk.source_disk
@@ -272,7 +414,7 @@ spec:
         - field_path: scheduling.provisioning_model
           op: equals
           value: SPOT
-      text: Spot has no committed list price -- the market sets the hourly rate under the published on-demand ceiling, which is why this estimate carries no vCPU or memory line.
+      text: Spot has no committed list price -- the market sets the hourly rate under the published on-demand ceiling, so the figure for now leaves the machine out and the maximum counts it at the on-demand price.
     - applies_when:
         - field_path: desired_status
           op: equals

@@ -6,7 +6,16 @@ kind: CatalogKindCostProfile
 metadata:
   name: azurestorageaccount
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Storage
+      sku_meter: SFTP endpoint
+      pricing_unit: hours
+      description: 'The SFTP endpoint bills every hour it is enabled, whether or not a file moves.'
+    - service_name: Storage
+      sku_meter: provisioned capacity
+      pricing_unit: GiB-months
+      description: 'File shares under the V2 provisioned billing model bill the capacity, IOPS and throughput they reserve, used or not. Pay-as-you-go accounts bill only what they hold.'
   cost_drivers:
     - field_path: access_tier
       sku_meter: blob storage

@@ -26,7 +26,7 @@ spec:
             field_path: capacity
             default_when_unset: "1"
         - hours_in_month: true
-      price_slug: eventgrid-standard-throughput-unit-eastus
+      price_slug: eventgrid-standard-throughput-unit
       basis: capacity TUs (Azure's default 1 when unset; 1-40, updatable in place) x 730 hours at the Standard Throughput Unit rate -- pre-purchased capacity that bills every hour it is provisioned, traffic or none
   exclusions:
     - text: event operations (publishes to namespace topics, delivery attempts, data-field filters, dead-letters) bill per million above a 1M/month free grant, counted per 64 KB of data, and follow traffic

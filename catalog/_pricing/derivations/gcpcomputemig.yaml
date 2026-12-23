@@ -1,8 +1,8 @@
 # Cost derivation: the machine-executable rules turning any GcpComputeMig
 # manifest's spec values into metered quantities and price choices. The
 # bill is one instance's rate times the committed fleet: target_size for
-# fixed groups, the autoscaler's min_replicas floor for elastic ones (a
-# zero or unset floor refuses -- committed spend is unknowable). The
+# fixed groups, the autoscaler's min_replicas floor for elastic ones, with
+# its max_replicas as the most the fleet can cost. The
 # template machine type picks the family's per-vCPU and per-GiB rates;
 # shared-core E2 types bill their documented fractional vCPU. Per-instance
 # template disks live inside a repeated list these rules cannot resolve --
@@ -37,13 +37,6 @@ spec:
           op: not_equals
           value: RESERVATION_BOUND
       reason: the template machine type's on-demand rate is not pinned in the price book (only e2-small and e2-medium are), and the fleet multiplies whatever that rate is -- pricing an unpinned shape would be a guess wearing a dollar sign
-    - when:
-        - field_path: autoscaler
-          op: is_set
-        - field_path: autoscaler.min_replicas
-          op: equals
-          value: "0"
-      reason: the autoscaler's floor is zero or unset, so the committed fleet size is unknowable from the manifest -- the group bills whatever load makes it, between nothing and max_replicas instances
     - when:
         - field_path: versions
           op: is_set
@@ -80,8 +73,28 @@ spec:
             field_path: target_size
         - constant: "0.5"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: target_size instances x e2-small's documented 0.5 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate
+    - sku_meter: fleet instance vCPU
+      applies_when:
+        - field_path: template.machine_type
+          op: equals
+          value: e2-small
+        - field_path: target_size
+          op: is_set
+        - field_path: autoscaler
+          op: is_unset
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: SPOT
+      at_most_quantity:
+        - field_value:
+            field_path: target_size
+        - constant: "0.5"
+        - hours_in_month: true
+      price_slug: e2-instance-core
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: target_size instances x e2-small's documented 0.5 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: fleet instance memory
       applies_when:
         - field_path: template.machine_type
@@ -105,8 +118,28 @@ spec:
             field_path: target_size
         - constant: "2"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: target_size instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate
+    - sku_meter: fleet instance memory
+      applies_when:
+        - field_path: template.machine_type
+          op: equals
+          value: e2-small
+        - field_path: target_size
+          op: is_set
+        - field_path: autoscaler
+          op: is_unset
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: SPOT
+      at_most_quantity:
+        - field_value:
+            field_path: target_size
+        - constant: "2"
+        - hours_in_month: true
+      price_slug: e2-instance-ram
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: target_size instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: fleet instance vCPU
       applies_when:
         - field_path: template.machine_type
@@ -128,8 +161,32 @@ spec:
             field_path: autoscaler.min_replicas
         - constant: "0.5"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: the autoscaler's committed floor of min_replicas instances x e2-small's documented 0.5 fractional vCPU x 730 hours at the E2 per-vCPU rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaler.max_replicas
+        - constant: "0.5"
+        - hours_in_month: true
+      at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's documented 0.5 fractional vCPU x 730 hours at the E2 per-vCPU rate
+    - sku_meter: fleet instance vCPU
+      applies_when:
+        - field_path: template.machine_type
+          op: equals
+          value: e2-small
+        - field_path: autoscaler
+          op: is_set
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: SPOT
+      price_slug: e2-instance-core
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaler.max_replicas
+        - constant: "0.5"
+        - hours_in_month: true
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's documented 0.5 fractional vCPU x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: fleet instance memory
       applies_when:
         - field_path: template.machine_type
@@ -151,8 +208,32 @@ spec:
             field_path: autoscaler.min_replicas
         - constant: "2"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: the autoscaler's committed floor of min_replicas instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaler.max_replicas
+        - constant: "2"
+        - hours_in_month: true
+      at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate
+    - sku_meter: fleet instance memory
+      applies_when:
+        - field_path: template.machine_type
+          op: equals
+          value: e2-small
+        - field_path: autoscaler
+          op: is_set
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: SPOT
+      price_slug: e2-instance-ram
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaler.max_replicas
+        - constant: "2"
+        - hours_in_month: true
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: fleet instance vCPU
       applies_when:
         - field_path: template.machine_type
@@ -176,8 +257,28 @@ spec:
             field_path: target_size
         - constant: "1"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: target_size instances x e2-medium's documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate
+    - sku_meter: fleet instance vCPU
+      applies_when:
+        - field_path: template.machine_type
+          op: equals
+          value: e2-medium
+        - field_path: target_size
+          op: is_set
+        - field_path: autoscaler
+          op: is_unset
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: SPOT
+      at_most_quantity:
+        - field_value:
+            field_path: target_size
+        - constant: "1"
+        - hours_in_month: true
+      price_slug: e2-instance-core
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: target_size instances x e2-medium's documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: fleet instance memory
       applies_when:
         - field_path: template.machine_type
@@ -201,8 +302,28 @@ spec:
             field_path: target_size
         - constant: "4"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: target_size instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate
+    - sku_meter: fleet instance memory
+      applies_when:
+        - field_path: template.machine_type
+          op: equals
+          value: e2-medium
+        - field_path: target_size
+          op: is_set
+        - field_path: autoscaler
+          op: is_unset
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: SPOT
+      at_most_quantity:
+        - field_value:
+            field_path: target_size
+        - constant: "4"
+        - hours_in_month: true
+      price_slug: e2-instance-ram
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: target_size instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
     - sku_meter: fleet instance vCPU
       applies_when:
         - field_path: template.machine_type
@@ -224,8 +345,32 @@ spec:
             field_path: autoscaler.min_replicas
         - constant: "1"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: the autoscaler's committed floor of min_replicas instances x e2-medium's documented 1.0 fractional vCPU x 730 hours at the E2 per-vCPU rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaler.max_replicas
+        - constant: "1"
+        - hours_in_month: true
+      at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-medium's documented 1.0 fractional vCPU x 730 hours at the E2 per-vCPU rate
+    - sku_meter: fleet instance vCPU
+      applies_when:
+        - field_path: template.machine_type
+          op: equals
+          value: e2-medium
+        - field_path: autoscaler
+          op: is_set
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: SPOT
+      price_slug: e2-instance-core
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaler.max_replicas
+        - constant: "1"
+        - hours_in_month: true
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-medium's documented 1.0 fractional vCPU x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
     - sku_meter: fleet instance memory
       applies_when:
         - field_path: template.machine_type
@@ -247,8 +392,55 @@ spec:
             field_path: autoscaler.min_replicas
         - constant: "4"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: the autoscaler's committed floor of min_replicas instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaler.max_replicas
+        - constant: "4"
+        - hours_in_month: true
+      at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate
+    - sku_meter: fleet instance memory
+      applies_when:
+        - field_path: template.machine_type
+          op: equals
+          value: e2-medium
+        - field_path: autoscaler
+          op: is_set
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: SPOT
+      price_slug: e2-instance-ram
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaler.max_replicas
+        - constant: "4"
+        - hours_in_month: true
+      basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+      at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-medium's 4 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
+  at_most_refusals:
+    - when:
+        - field_path: template.machine_type
+          op: not_equals
+          value: e2-small
+        - field_path: template.machine_type
+          op: not_equals
+          value: e2-medium
+      reason: the machine type's on-demand rate is not in the price book, so the most this Spot capacity can cost is unknown
+    - when:
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: FLEX_START
+      reason: FLEX_START capacity bills discounted rates for a bounded run, and the price book does not carry them
+    - when:
+        - field_path: template.scheduling.provisioning_model
+          op: equals
+          value: RESERVATION_BOUND
+      reason: the machines bill through a reservation bought outside this manifest
+    - when:
+        - field_path: resize_requests
+          op: is_set
+      reason: resize requests add instances beyond the group's own size for a bounded run, at rates the price book does not carry
   exclusions:
     - text: per-instance disk storage -- every instance carries its own copy of each template.disks entry (boot and data alike), billing per provisioned GiB-month, but per-element sizes and types inside the repeated list are beyond these rules' reach; the 03-stateful-group preset's 100 GB pd-balanced data disk x 3 instances is 300 GiB of excluded committed storage
     - applies_when:
@@ -266,10 +458,6 @@ spec:
           op: equals
           value: RESERVATION_BOUND
       text: compute bills through the specific reservation the fleet consumes, purchased outside this manifest
-    - applies_when:
-        - field_path: autoscaler
-          op: is_set
-      text: scaling above the floor -- each additional instance up to max_replicas bills the full per-instance rate while load keeps it alive
     - applies_when:
         - field_path: target_suspended_size
           op: is_set
@@ -289,7 +477,7 @@ spec:
     - applies_when:
         - field_path: autoscaler
           op: is_set
-      text: The estimate is the committed floor -- min_replicas instances around the clock. The actual bill follows load between that floor and max_replicas; the ceiling is max_replicas divided by min_replicas times this estimate's compute lines.
+      text: The figure for now is the committed floor -- min_replicas instances around the clock -- and the maximum is max_replicas instances. Load moves the bill between the two.
     - applies_when:
         - field_path: target_size
           op: is_unset

@@ -52,9 +52,13 @@ enum BillingModel {
   // (a load balancer's hourly fee, a cluster's management fee).
   always_on = 1;
   // Charges accrue only with use: requests served, storage consumed,
-  // data processed. Zero use is (near) zero cost.
+  // data processed. No configuration of the kind bills for existing, so
+  // zero use is zero cost whatever the spec says -- a budget can let the
+  // kind through without a figure.
   usage_based = 2;
-  // Both an always-on baseline and usage-driven dimensions are material.
+  // Both a charge for existing and usage-driven dimensions. A kind belongs
+  // here when any field can switch the fixed charge on (provisioned
+  // capacity, a minimum node count, a cache), even if its default does not.
   hybrid = 3;
   // The provider bills nothing for this resource itself (IAM roles,
   // security groups, configuration objects).

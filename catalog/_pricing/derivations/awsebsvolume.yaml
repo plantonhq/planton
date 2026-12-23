@@ -39,21 +39,21 @@ spec:
       quantity:
         - field_value:
             field_path: size_gb
-      price_slug: ebs-gp3-storage-us-east-1
+      price_slug: ebs-gp3-storage
       basis: every provisioned GiB (size_gb) bills monthly from creation -- full or empty, attached or not
     - sku_meter: provisioned IOPS
       quantity:
         - subtract_baseline:
             field_path: iops
             baseline: "3000"
-      price_slug: ebs-gp3-iops-us-east-1
+      price_slug: ebs-gp3-iops
       basis: gp3 includes a 3,000-IOPS baseline free -- only the excess over it (iops minus 3,000) bills monthly
     - sku_meter: provisioned throughput
       quantity:
         - subtract_baseline:
             field_path: throughput_mibps
             baseline: "125"
-      price_slug: ebs-gp3-throughput-us-east-1
+      price_slug: ebs-gp3-throughput
       basis: gp3 includes a 125-MiB/s baseline free -- only the excess over it (throughput_mibps minus 125) bills monthly
   exclusions:
     - applies_when:

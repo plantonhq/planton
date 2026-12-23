@@ -31,7 +31,7 @@ spec:
       quantity:
         - constant: "1"
         - hours_in_month: true
-      price_slug: static-ip-idle-us-central1
+      price_slug: static-ip-idle
       basis: one static external IPv4 x 730 hours at the reserved-but-unattached rate -- the reservation's committed charge until a global forwarding rule takes it, and its worst case
   exclusions:
     - applies_when:

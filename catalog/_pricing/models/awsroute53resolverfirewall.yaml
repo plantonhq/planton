@@ -21,7 +21,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: firewall domain storage
-          price: route53-firewall-domain-months-us-east-1
+          price: route53-firewall-domain-months
           pricing_quantity: "2"
           quantity_basis: the blocked-domains list stores 2 domains (malware.example. and phishing.example.), each billing per domain-month while the list exists
       exclusions:
@@ -34,7 +34,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: advanced threat protection hours
-          price: route53-firewall-advanced-association-hours-us-east-1
+          price: route53-firewall-advanced-association-hours
           pricing_quantity: "730"
           quantity_basis: both rules match by dns_threat_protection (DGA and DNS_TUNNELING), making this a DNS Firewall Advanced group -- its single app-vpc association bills every hour of the month; a second associated VPC would add another 730 hours
       exclusions:

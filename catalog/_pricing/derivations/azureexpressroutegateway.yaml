@@ -47,13 +47,13 @@ spec:
         - field_value:
             field_path: scale_units
         - hours_in_month: true
-      price_slug: vwan-er-scale-unit-eastus
+      price_slug: vwan-er-scale-unit
       basis: the gateway bills its configured scale units (about 2 Gbps of circuit-to-WAN throughput each; the spec requires an explicit 1-10 value, and scaling is a manual operation in Virtual WAN, so the configured value is what bills) x 730 hours at the flat first-five rate -- units 6-10 refuse above
     - sku_meter: ExpressRoute connection units
       quantity:
         - count_of: connections
         - hours_in_month: true
-      price_slug: vwan-er-connection-unit-eastus
+      price_slug: vwan-er-connection-unit
       basis: each composed connection joins one circuit peering to the hub and bills one ExpressRoute connection unit per hour -- Microsoft counts circuit connections, uniformly per connection, so the repeated field's element count is the quantity; a connectionless gateway emits nothing here
   exclusions:
     - text: the hub's deployment hours and per-GB data processing bill on the AzureVirtualHub component

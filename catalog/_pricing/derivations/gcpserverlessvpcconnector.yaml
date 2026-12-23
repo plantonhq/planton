@@ -36,7 +36,7 @@ spec:
             default_when_unset: "2"
         - constant: "0.25"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: machine_type unset means GCP's documented default e2-micro -- min_instances (API default 2) x its documented 0.25 fractional vCPU x 730 hours at the E2 per-vCPU rate
     - sku_meter: connector instance memory
       applies_when:
@@ -48,7 +48,7 @@ spec:
             default_when_unset: "2"
         - constant: "1"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: machine_type unset means GCP's documented default e2-micro -- min_instances x its 1 GB of memory x 730 hours at the E2 per-GiB rate
     - sku_meter: connector instance vCPU
       applies_when:
@@ -61,7 +61,7 @@ spec:
             default_when_unset: "2"
         - constant: "0.25"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: min_instances forwarding instances (GCP defaults to 2 when unset) x e2-micro's documented 0.25 fractional vCPU x 730 hours at the E2 per-vCPU rate
     - sku_meter: connector instance memory
       applies_when:
@@ -74,7 +74,7 @@ spec:
             default_when_unset: "2"
         - constant: "1"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: min_instances forwarding instances x e2-micro's 1 GB of memory x 730 hours at the E2 per-GiB rate
     - sku_meter: connector instance vCPU
       applies_when:
@@ -87,7 +87,7 @@ spec:
             default_when_unset: "2"
         - constant: "4"
         - hours_in_month: true
-      price_slug: e2-instance-core-us-central1
+      price_slug: e2-instance-core
       basis: min_instances forwarding instances x e2-standard-4's 4 vCPUs x 730 hours at the E2 per-vCPU rate
     - sku_meter: connector instance memory
       applies_when:
@@ -100,7 +100,7 @@ spec:
             default_when_unset: "2"
         - constant: "16"
         - hours_in_month: true
-      price_slug: e2-instance-ram-us-central1
+      price_slug: e2-instance-ram
       basis: min_instances forwarding instances x e2-standard-4's 16 GB of memory x 730 hours at the E2 per-GiB rate
   exclusions:
     - text: scaling above the floor -- each instance beyond min_instances bills the full rate while it exists, and the connector NEVER scales in on its own, so after a burst the fleet stays at its high-water mark (up to max_instances, GCP default 10) until manually reduced, which replaces the connector

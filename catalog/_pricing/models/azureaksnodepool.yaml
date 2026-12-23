@@ -16,11 +16,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: node compute
-          price: vm-standard-d4s-v5-eastus
+          price: vm-standard-d4s-v5
           pricing_quantity: "1460"
           quantity_basis: 2 Standard_D4s_v5 nodes at the autoscaling floor x 730 hours -- min_count is the pool-wide committed size, spread across the three declared zones
         - sku_meter: node OS disk
-          price: managed-disk-p10-eastus
+          price: managed-disk-p10
           pricing_quantity: "2"
           quantity_basis: 2 nodes x one managed OS disk each -- os_disk_size_gb is unset, so AKS provisions the 128 GiB default, which lands in the P10 premium tier
       exclusions:
@@ -42,11 +42,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: node compute
-          price: vm-standard-nc4as-t4-v3-eastus
+          price: vm-standard-nc4as-t4-v3
           pricing_quantity: "730"
           quantity_basis: 1 fixed Standard_NC4as_T4_v3 node (nodeCount 1, no autoscaling) x 730 hours -- the Linux on-demand rate, with the T4 GPU embedded in the machine price
         - sku_meter: node OS disk
-          price: managed-disk-p10-eastus
+          price: managed-disk-p10
           pricing_quantity: "1"
           quantity_basis: 1 node x one managed OS disk -- os_disk_size_gb is unset, so the 128 GiB default lands in the P10 premium tier
       exclusions:

@@ -34,7 +34,7 @@ spec:
       quantity:
         - constant: "1"
         - hours_in_month: true
-      price_slug: ssm-advanced-parameter-hours-us-east-1
+      price_slug: ssm-advanced-parameter-hours
       basis: one Advanced parameter bills every hour it exists at the offer's hourly proration of AWS's stated $0.05 per advanced parameter per month; priced at the us-east-1 rate -- assumed when the manifest leaves region as a placeholder
   exclusions:
     - applies_when:

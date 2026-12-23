@@ -1,6 +1,7 @@
 package pricebook
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -8,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
 )
 
 var (
@@ -24,19 +27,23 @@ var (
 //     models reference entries by slug, so a duplicate would make a
 //     reference ambiguous.
 //  3. Every entry carries the full price identity: service_name,
-//     pricing_unit, region (a region code or "global"), currency, a plain
-//     decimal unit price, a source URL, and a YYYY-MM-DD retrieval date.
-//     A price without a source and date is a rumor, not a fact.
-//  4. An entry's selector, when present, matches the book's own provider
+//     pricing_unit, currency, and at least one price. Every price carries
+//     its region (a region code or "global"), a plain decimal unit price,
+//     a source URL, and a YYYY-MM-DD retrieval date: a price without a
+//     source and date is a rumor, not a fact. Regions are unique within an
+//     entry, and "global" stands alone -- a regional price beside it would
+//     make the answer depend on which one is read first. An entry's name
+//     never ends in one of its regions: rules name the SKU for every region.
+//  4. A price's selector, when present, matches the book's own provider
 //     (an aws_selector belongs only in the aws book, and so on -- the
-//     oneof already guarantees at most one selector per entry) and is
+//     oneof already guarantees at most one selector per price) and is
 //     complete enough to re-fetch deterministically: AWS needs offer code,
 //     region code, and usage type; Azure needs a meter identity (a meter
 //     ID, or a service plus at least one meter-identifying name filter);
 //     GCP needs the service ID and SKU ID.
 //  5. An entry's attributes, when present, carry non-empty keys and
 //     values, and no two entries wear the same lookup identity
-//     (service_name, pricing_unit, region, currency, attributes) -- a
+//     (service_name, pricing_unit, currency, attributes) -- a
 //     value-keyed lookup must resolve to exactly one entry, so a
 //     duplicate identity would turn every match into an ambiguity
 //     refusal.
@@ -97,22 +104,26 @@ func TestPriceBookConformance(t *testing.T) {
 				if strings.TrimSpace(entry.GetPricingUnit()) == "" {
 					t.Errorf("entry %q has no pricing_unit", name)
 				}
-				if strings.TrimSpace(entry.GetRegion()) == "" {
-					t.Errorf("entry %q has no region -- pin the region code, or %q for region-independent prices", name, GlobalRegion)
-				}
 				if strings.TrimSpace(entry.GetCurrency()) == "" {
 					t.Errorf("entry %q has no currency", name)
 				}
-				if !decimalPattern.MatchString(entry.GetListUnitPrice()) {
-					t.Errorf("entry %q list_unit_price %q is not a plain decimal string (money is never a YAML float)",
-						name, entry.GetListUnitPrice())
+				if len(entry.GetPrices()) == 0 {
+					t.Errorf("entry %q has no prices", name)
 				}
-				if strings.TrimSpace(entry.GetPriceSource()) == "" {
-					t.Errorf("entry %q has no price_source", name)
+				regions := map[string]bool{}
+				for _, price := range entry.GetPrices() {
+					region := price.GetRegion()
+					if regions[region] {
+						t.Errorf("entry %q prices region %q more than once", name, region)
+					}
+					regions[region] = true
+					if region != "" && strings.HasSuffix(name, "-"+region) {
+						t.Errorf("entry %q is named after its region -- name the SKU and keep the region on the price, so every rule covers every region", name)
+					}
+					checkRegionalPrice(t, provider, name, price)
 				}
-				if !datePattern.MatchString(entry.GetRetrievedOn()) {
-					t.Errorf("entry %q retrieved_on %q is not a YYYY-MM-DD date -- a dated price is a fact, an undated price is a rumor",
-						name, entry.GetRetrievedOn())
+				if regions[GlobalRegion] && len(regions) > 1 {
+					t.Errorf("entry %q carries a %q price beside regional ones -- a globally priced SKU has exactly one price", name, GlobalRegion)
 				}
 
 				if attributes := entry.GetAttributes(); len(attributes) > 0 {
@@ -124,7 +135,7 @@ func TestPriceBookConformance(t *testing.T) {
 						keys = append(keys, key)
 					}
 					sort.Strings(keys)
-					identity := entry.GetServiceName() + "|" + entry.GetPricingUnit() + "|" + entry.GetRegion() + "|" + entry.GetCurrency()
+					identity := entry.GetServiceName() + "|" + entry.GetPricingUnit() + "|" + entry.GetCurrency()
 					for _, key := range keys {
 						identity += "|" + key + "=" + attributes[key]
 					}
@@ -133,51 +144,70 @@ func TestPriceBookConformance(t *testing.T) {
 					}
 					identities[identity] = name
 				}
-
-				if selector := entry.GetAwsSelector(); selector != nil {
-					if provider != "aws" {
-						t.Errorf("entry %q carries an aws_selector in the %q book", name, provider)
-					}
-					if strings.TrimSpace(selector.GetOfferCode()) == "" {
-						t.Errorf("entry %q aws_selector has no offer_code", name)
-					}
-					if strings.TrimSpace(selector.GetRegionCode()) == "" {
-						t.Errorf("entry %q aws_selector has no region_code", name)
-					}
-					if strings.TrimSpace(selector.GetUsageType()) == "" {
-						t.Errorf("entry %q aws_selector has no usage_type", name)
-					}
-				}
-
-				if selector := entry.GetAzureSelector(); selector != nil {
-					if provider != "azure" {
-						t.Errorf("entry %q carries an azure_selector in the %q book", name, provider)
-					}
-					hasMeterIdentity := strings.TrimSpace(selector.GetMeterId()) != "" ||
-						strings.TrimSpace(selector.GetArmSkuName()) != "" ||
-						strings.TrimSpace(selector.GetMeterName()) != "" ||
-						strings.TrimSpace(selector.GetProductName()) != ""
-					if !hasMeterIdentity {
-						t.Errorf("entry %q azure_selector identifies no meter -- set meter_id, or arm_sku_name/meter_name/product_name", name)
-					}
-					if strings.TrimSpace(selector.GetMeterId()) == "" && strings.TrimSpace(selector.GetServiceName()) == "" {
-						t.Errorf("entry %q azure_selector filters by name without a service_name -- name filters only isolate within a service", name)
-					}
-				}
-
-				if selector := entry.GetGcpSelector(); selector != nil {
-					if provider != "gcp" {
-						t.Errorf("entry %q carries a gcp_selector in the %q book", name, provider)
-					}
-					if strings.TrimSpace(selector.GetServiceId()) == "" {
-						t.Errorf("entry %q gcp_selector has no service_id", name)
-					}
-					if strings.TrimSpace(selector.GetSkuId()) == "" {
-						t.Errorf("entry %q gcp_selector has no sku_id", name)
-					}
-				}
 			}
 		})
+	}
+}
+
+// checkRegionalPrice verifies one region's price: its figure, its source,
+// and a selector complete enough to read it again.
+func checkRegionalPrice(t *testing.T, provider, name string, price *pricebookv1.RegionalPrice) {
+	t.Helper()
+	where := fmt.Sprintf("entry %q price for %q", name, price.GetRegion())
+	if strings.TrimSpace(price.GetRegion()) == "" {
+		t.Errorf("entry %q has a price with no region -- pin the region code, or %q for region-independent prices", name, GlobalRegion)
+	}
+	if !decimalPattern.MatchString(price.GetListUnitPrice()) {
+		t.Errorf("%s: list_unit_price %q is not a plain decimal string (money is never a YAML float)", where, price.GetListUnitPrice())
+	}
+	if strings.TrimSpace(price.GetPriceSource()) == "" {
+		t.Errorf("%s has no price_source", where)
+	}
+	if !datePattern.MatchString(price.GetRetrievedOn()) {
+		t.Errorf("%s: retrieved_on %q is not a YYYY-MM-DD date -- a dated price is a fact, an undated price is a rumor", where, price.GetRetrievedOn())
+	}
+
+	if selector := price.GetAwsSelector(); selector != nil {
+		if provider != "aws" {
+			t.Errorf("%s carries an aws_selector in the %q book", where, provider)
+		}
+		if strings.TrimSpace(selector.GetOfferCode()) == "" {
+			t.Errorf("%s aws_selector has no offer_code", where)
+		}
+		if strings.TrimSpace(selector.GetRegionCode()) == "" {
+			t.Errorf("%s aws_selector has no region_code", where)
+		}
+		if strings.TrimSpace(selector.GetUsageType()) == "" {
+			t.Errorf("%s aws_selector has no usage_type", where)
+		}
+	}
+
+	if selector := price.GetAzureSelector(); selector != nil {
+		if provider != "azure" {
+			t.Errorf("%s carries an azure_selector in the %q book", where, provider)
+		}
+		hasMeterIdentity := strings.TrimSpace(selector.GetMeterId()) != "" ||
+			strings.TrimSpace(selector.GetArmSkuName()) != "" ||
+			strings.TrimSpace(selector.GetMeterName()) != "" ||
+			strings.TrimSpace(selector.GetProductName()) != ""
+		if !hasMeterIdentity {
+			t.Errorf("%s azure_selector identifies no meter -- set meter_id, or arm_sku_name/meter_name/product_name", where)
+		}
+		if strings.TrimSpace(selector.GetMeterId()) == "" && strings.TrimSpace(selector.GetServiceName()) == "" {
+			t.Errorf("%s azure_selector filters by name without a service_name -- name filters only isolate within a service", where)
+		}
+	}
+
+	if selector := price.GetGcpSelector(); selector != nil {
+		if provider != "gcp" {
+			t.Errorf("%s carries a gcp_selector in the %q book", where, provider)
+		}
+		if strings.TrimSpace(selector.GetServiceId()) == "" {
+			t.Errorf("%s gcp_selector has no service_id", where)
+		}
+		if strings.TrimSpace(selector.GetSkuId()) == "" {
+			t.Errorf("%s gcp_selector has no sku_id", where)
+		}
 	}
 }
 

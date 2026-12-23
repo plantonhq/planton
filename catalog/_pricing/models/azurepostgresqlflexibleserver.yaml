@@ -15,11 +15,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: server compute
-          price: postgres-flexible-b1ms-eastus
+          price: postgres-flexible-b1ms
           pricing_quantity: "730"
           quantity_basis: one B_Standard_B1ms server x 730 hours -- the Burstable tier's smallest production-capable size
         - sku_meter: server storage
-          price: postgres-flexible-storage-eastus
+          price: postgres-flexible-storage
           pricing_quantity: "32"
           quantity_basis: storage_mb is unset, so the 32768 MB (32 GiB) ladder minimum is provisioned
       exclusions:
@@ -32,11 +32,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: server compute
-          price: postgres-flexible-d4ds-v5-eastus
+          price: postgres-flexible-d4ds-v5
           pricing_quantity: "1460"
           quantity_basis: GP_Standard_D4ds_v5 x 730 hours x 2 -- zone-redundant HA bills the synchronized standby's compute at the primary's rate (Microsoft's pricing FAQ states both replicas bill)
         - sku_meter: server storage
-          price: postgres-flexible-storage-eastus
+          price: postgres-flexible-storage
           pricing_quantity: "512"
           quantity_basis: 262144 MB (256 GiB) provisioned x 2 -- the zone-redundant standby provisions its own equal storage, billed like the primary's per Microsoft's pricing FAQ
       exclusions:
@@ -50,11 +50,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: server compute
-          price: postgres-flexible-d4ds-v5-eastus
+          price: postgres-flexible-d4ds-v5
           pricing_quantity: "730"
           quantity_basis: GP_Standard_D4ds_v5 x 730 hours, single zone (no HA block)
         - sku_meter: server storage
-          price: postgres-flexible-storage-eastus
+          price: postgres-flexible-storage
           pricing_quantity: "128"
           quantity_basis: 131072 MB (128 GiB) provisioned on the storage ladder
       exclusions:

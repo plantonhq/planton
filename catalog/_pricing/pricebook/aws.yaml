@@ -14,1756 +14,1898 @@ metadata:
   name: aws
 spec:
   entries:
-    - name: alb-hours-us-east-1
+    - name: alb-hours
       service_name: Elastic Load Balancing
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0225"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AWSELB
-        region_code: us-east-1
-        usage_type: LoadBalancerUsage
-        operation: LoadBalancing:Application
-    - name: alb-reserved-lcu-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0225"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AWSELB
+            region_code: us-east-1
+            usage_type: LoadBalancerUsage
+            operation: LoadBalancing:Application
+    - name: alb-reserved-lcu
       service_name: Elastic Load Balancing
       pricing_unit: LCU-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.008"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AWSELB
-        region_code: us-east-1
-        usage_type: ReservedLCUUsage
-        operation: LoadBalancing:Application
-    - name: public-ipv4-in-use-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AWSELB
+            region_code: us-east-1
+            usage_type: ReservedLCUUsage
+            operation: LoadBalancing:Application
+    - name: public-ipv4-in-use
       service_name: Amazon Virtual Private Cloud
       pricing_unit: IP-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.005"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AmazonVPC
-        region_code: us-east-1
-        usage_type: USE1-PublicIPv4:InUseAddress
-    - name: dynamodb-provisioned-wcu-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonVPC
+            region_code: us-east-1
+            usage_type: USE1-PublicIPv4:InUseAddress
+    - name: dynamodb-provisioned-wcu
       service_name: Amazon DynamoDB
       pricing_unit: WCU-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.00065"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20260804204051/us-east-1/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AmazonDynamoDB
-        region_code: us-east-1
-        usage_type: WriteCapacityUnit-Hrs
-        operation: CommittedThroughput
-        description_contains: beyond the free tier
-    - name: eks-cluster-fee-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.00065"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20260804204051/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonDynamoDB
+            region_code: us-east-1
+            usage_type: WriteCapacityUnit-Hrs
+            operation: CommittedThroughput
+            description_contains: beyond the free tier
+    - name: eks-cluster-fee
       service_name: Amazon Elastic Kubernetes Service
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20260804224832/us-east-1/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AmazonEKS
-        region_code: us-east-1
-        usage_type: USE1-AmazonEKS-Hours:perCluster
-        operation: CreateOperation
-    - name: ec2-m6i-large-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEKS/20260804224832/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonEKS
+            region_code: us-east-1
+            usage_type: USE1-AmazonEKS-Hours:perCluster
+            operation: CreateOperation
+    - name: ec2-m6i-large
       service_name: Amazon Elastic Compute Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.096"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-      retrieved_on: "2026-08-14"
       attributes:
         instance_type: m6i.large
-    - name: ec2-m6i-xlarge-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.096"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+    - name: ec2-m6i-xlarge
       service_name: Amazon Elastic Compute Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.192"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-      retrieved_on: "2026-08-14"
       attributes:
         instance_type: m6i.xlarge
-    - name: ebs-gp3-storage-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.192"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+    - name: ec2-m5-large
+      service_name: Amazon Elastic Compute Cloud
+      pricing_unit: hours
+      currency: USD
+      attributes:
+        instance_type: m5.large
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.096"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+    - name: ec2-m6a-large
+      service_name: Amazon Elastic Compute Cloud
+      pricing_unit: hours
+      currency: USD
+      attributes:
+        instance_type: m6a.large
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0864"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+    - name: ec2-m7g-large
+      service_name: Amazon Elastic Compute Cloud
+      pricing_unit: hours
+      currency: USD
+      attributes:
+        instance_type: m7g.large
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0816"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+    - name: ebs-gp3-storage
       service_name: Amazon Elastic Block Store
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.08"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
-      retrieved_on: "2026-08-14"
-    - name: nat-gateway-hours-us-west-2
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+    - name: nat-gateway-hours
       service_name: Amazon Virtual Private Cloud
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.045"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-west-2/index.json
-      retrieved_on: "2026-08-14"
-    - name: rds-db-m6g-large-postgres-multi-az-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.045"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+    - name: nat-gateway-data-processed
+      service_name: Amazon Virtual Private Cloud
+      pricing_unit: GB
+      currency: USD
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.045"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+    - name: rds-db-m6g-large-postgres-multi-az
       service_name: Amazon Relational Database Service
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.318"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-      retrieved_on: "2026-08-14"
       attributes:
         deployment: multi-az
         engine: postgres
         instance_class: db.m6g.large
-      aws_selector:
-        offer_code: AmazonRDS
-        region_code: us-west-2
-        usage_type: USW2-Multi-AZUsage:db.m6g.large
-        operation: CreateDBInstance:0014
-    - name: rds-db-m6g-large-postgres-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.318"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonRDS
+            region_code: us-west-2
+            usage_type: USW2-Multi-AZUsage:db.m6g.large
+            operation: CreateDBInstance:0014
+    - name: rds-db-m6g-large-postgres
       service_name: Amazon Relational Database Service
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.159"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-      retrieved_on: "2026-08-14"
       attributes:
         deployment: single-az
         engine: postgres
         instance_class: db.m6g.large
-      aws_selector:
-        offer_code: AmazonRDS
-        region_code: us-west-2
-        usage_type: USW2-InstanceUsage:db.m6g.large
-        operation: CreateDBInstance:0014
-    - name: rds-db-m6g-large-mysql-multi-az-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.159"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonRDS
+            region_code: us-west-2
+            usage_type: USW2-InstanceUsage:db.m6g.large
+            operation: CreateDBInstance:0014
+    - name: rds-db-m6g-large-mysql-multi-az
       service_name: Amazon Relational Database Service
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.304"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-      retrieved_on: "2026-08-14"
       attributes:
         deployment: multi-az
         engine: mysql
         instance_class: db.m6g.large
-      aws_selector:
-        offer_code: AmazonRDS
-        region_code: us-west-2
-        usage_type: USW2-Multi-AZUsage:db.m6g.large
-        operation: CreateDBInstance:0002
-    - name: rds-db-r6i-large-oracle-ee-byol-multi-az-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.304"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonRDS
+            region_code: us-west-2
+            usage_type: USW2-Multi-AZUsage:db.m6g.large
+            operation: CreateDBInstance:0002
+    - name: rds-db-r6i-large-oracle-ee-byol-multi-az
       service_name: Amazon Relational Database Service
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.466"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-      retrieved_on: "2026-08-14"
       attributes:
         deployment: multi-az
         engine: oracle-ee
         instance_class: db.r6i.large
         license: bring-your-own-license
-      aws_selector:
-        offer_code: AmazonRDS
-        region_code: us-west-2
-        usage_type: USW2-Multi-AZUsage:db.r6i.large
-        operation: CreateDBInstance:0005
-    - name: rds-gp3-storage-multi-az-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.466"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonRDS
+            region_code: us-west-2
+            usage_type: USW2-Multi-AZUsage:db.r6i.large
+            operation: CreateDBInstance:0005
+    - name: rds-gp3-storage-multi-az
       service_name: Amazon Relational Database Service
       pricing_unit: GB-months
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.23"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-      retrieved_on: "2026-08-14"
       attributes:
         deployment: multi-az
         storage_type: gp3
-      aws_selector:
-        offer_code: AmazonRDS
-        region_code: us-west-2
-        usage_type: USW2-RDS:Multi-AZ-GP3-Storage
-        operation: CreateDBInstance:0014
-    - name: rds-gp3-storage-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.23"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonRDS
+            region_code: us-west-2
+            usage_type: USW2-RDS:Multi-AZ-GP3-Storage
+            operation: CreateDBInstance:0014
+    - name: rds-gp3-storage
       service_name: Amazon Relational Database Service
       pricing_unit: GB-months
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.115"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-      retrieved_on: "2026-08-14"
       attributes:
         deployment: single-az
         storage_type: gp3
-      aws_selector:
-        offer_code: AmazonRDS
-        region_code: us-west-2
-        usage_type: USW2-RDS:GP3-Storage
-        operation: CreateDBInstance:0014
-    - name: elasticache-cache-t3-micro-redis-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.115"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonRDS
+            region_code: us-west-2
+            usage_type: USW2-RDS:GP3-Storage
+            operation: CreateDBInstance:0014
+    - name: elasticache-cache-t3-micro-redis
       service_name: Amazon ElastiCache
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.017"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-west-2
-        usage_type: USW2-NodeUsage:cache.t3.micro
-        operation: CreateCacheCluster:0002
-    - name: elasticache-cache-r7g-large-redis-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.017"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-west-2
+            usage_type: USW2-NodeUsage:cache.t3.micro
+            operation: CreateCacheCluster:0002
+    - name: elasticache-cache-r7g-large-redis
       service_name: Amazon ElastiCache
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.219"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-west-2
-        usage_type: USW2-NodeUsage:cache.r7g.large
-        operation: CreateCacheCluster:0002
-    - name: elasticache-cache-r7g-xlarge-redis-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.219"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-west-2
+            usage_type: USW2-NodeUsage:cache.r7g.large
+            operation: CreateCacheCluster:0002
+    - name: elasticache-cache-r7g-xlarge-redis
       service_name: Amazon ElastiCache
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.437"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-west-2
-        usage_type: USW2-NodeUsage:cache.r7g.xlarge
-        operation: CreateCacheCluster:0002
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.437"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-west-2
+            usage_type: USW2-NodeUsage:cache.r7g.xlarge
+            operation: CreateCacheCluster:0002
     - name: route53-hosted-zone
       service_name: Amazon Route 53
       pricing_unit: zone-months
-      region: global
       currency: USD
-      list_unit_price: "0.5"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AmazonRoute53
-        region_code: global
-        usage_type: HostedZone
-        description_contains: first 25 Hosted Zones
-    - name: dynamodb-provisioned-rcu-us-east-1
+      prices:
+        - region: global
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonRoute53
+            region_code: global
+            usage_type: HostedZone
+            description_contains: first 25 Hosted Zones
+    - name: dynamodb-provisioned-rcu
       service_name: Amazon DynamoDB
       pricing_unit: RCU-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.00013"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20260804204051/us-east-1/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AmazonDynamoDB
-        region_code: us-east-1
-        usage_type: ReadCapacityUnit-Hrs
-        operation: CommittedThroughput
-        description_contains: beyond the free tier
-    - name: lambda-event-poller-unit-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.00013"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/20260804204051/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AmazonDynamoDB
+            region_code: us-east-1
+            usage_type: ReadCapacityUnit-Hrs
+            operation: CommittedThroughput
+            description_contains: beyond the free tier
+    - name: lambda-event-poller-unit
       service_name: AWS Lambda
       pricing_unit: EPU-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.185"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20260810200249/us-east-1/index.json
-      retrieved_on: "2026-08-14"
-      aws_selector:
-        offer_code: AWSLambda
-        region_code: us-east-1
-        usage_type: Lambda-Event-Poller-Unit-Hour
-    - name: docdb-db-r6g-large-us-west-2
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.185"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20260810200249/us-east-1/index.json
+          retrieved_on: "2026-08-14"
+          aws_selector:
+            offer_code: AWSLambda
+            region_code: us-east-1
+            usage_type: Lambda-Event-Poller-Unit-Hour
+    - name: docdb-db-r6g-large
       service_name: Amazon DocumentDB (with MongoDB compatibility)
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.26315"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20260710172257/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_class: db.r6g.large
-      aws_selector:
-        offer_code: AmazonDocDB
-        region_code: us-west-2
-        usage_type: USW2-InstanceUsage:db.r6g.large
-        operation: CreateDBInstance:0023
-    - name: docdb-serverless-dcu-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.26315"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20260710172257/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonDocDB
+            region_code: us-west-2
+            usage_type: USW2-InstanceUsage:db.r6g.large
+            operation: CreateDBInstance:0023
+    - name: docdb-serverless-dcu
       service_name: Amazon DocumentDB (with MongoDB compatibility)
       pricing_unit: DCU-hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.0822"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20260710172257/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonDocDB
-        region_code: us-west-2
-        usage_type: USW2-DocumentDB:ServerlessUsage
-        operation: CreateDBInstance:0023
-    - name: neptune-db-r6g-large-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.0822"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20260710172257/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonDocDB
+            region_code: us-west-2
+            usage_type: USW2-DocumentDB:ServerlessUsage
+            operation: CreateDBInstance:0023
+    - name: neptune-db-r6g-large
       service_name: Amazon Neptune
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.3287"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20260806223459/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_class: db.r6g.large
-      aws_selector:
-        offer_code: AmazonNeptune
-        region_code: us-west-2
-        usage_type: USW2-InstanceUsage:db.r6g.large
-        operation: CreateDBInstance:0022
-    - name: neptune-serverless-ncu-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.3287"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20260806223459/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonNeptune
+            region_code: us-west-2
+            usage_type: USW2-InstanceUsage:db.r6g.large
+            operation: CreateDBInstance:0022
+    - name: neptune-serverless-ncu
       service_name: Amazon Neptune
       pricing_unit: NCU-hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.1608"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20260806223459/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonNeptune
-        region_code: us-west-2
-        usage_type: USW2-Neptune:ServerlessUsage
-        operation: CreateDBInstance:0022
-    - name: rds-db-r6g-large-aurora-mysql-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.1608"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonNeptune/20260806223459/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonNeptune
+            region_code: us-west-2
+            usage_type: USW2-Neptune:ServerlessUsage
+            operation: CreateDBInstance:0022
+    - name: rds-db-r6g-large-aurora-mysql
       service_name: Amazon Relational Database Service
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.26"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: aurora-mysql
         instance_class: db.r6g.large
-      aws_selector:
-        offer_code: AmazonRDS
-        region_code: us-west-2
-        usage_type: USW2-InstanceUsage:db.r6g.large
-        operation: CreateDBInstance:0016
-    - name: rds-db-r6g-large-aurora-postgresql-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.26"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonRDS
+            region_code: us-west-2
+            usage_type: USW2-InstanceUsage:db.r6g.large
+            operation: CreateDBInstance:0016
+    - name: rds-db-r6g-large-aurora-postgresql
       service_name: Amazon Relational Database Service
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.26"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: aurora-postgresql
         instance_class: db.r6g.large
-      aws_selector:
-        offer_code: AmazonRDS
-        region_code: us-west-2
-        usage_type: USW2-InstanceUsage:db.r6g.large
-        operation: CreateDBInstance:0021
-    - name: ec2-c6i-large-us-east-1
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.26"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20260812234745/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonRDS
+            region_code: us-west-2
+            usage_type: USW2-InstanceUsage:db.r6g.large
+            operation: CreateDBInstance:0021
+    - name: ec2-c6i-large
       service_name: Amazon Elastic Compute Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.085"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_type: c6i.large
-    - name: ec2-t4g-medium-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.085"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+    - name: ec2-t4g-medium
       service_name: Amazon Elastic Compute Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0336"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_type: t4g.medium
-    - name: ec2-t4g-small-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0336"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+    - name: ec2-t4g-small
       service_name: Amazon Elastic Compute Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0168"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_type: t4g.small
-    - name: opensearch-gp3-storage-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0168"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814185001/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+    - name: opensearch-gp3-storage
       service_name: Amazon OpenSearch Service
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.122"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         storage_media: gp3
-      aws_selector:
-        offer_code: AmazonES
-        region_code: us-east-1
-        usage_type: ES:GP3-Storage
-        operation: ESDomain
-    - name: opensearch-gp3-storage-us-west-2
-      service_name: Amazon OpenSearch Service
-      pricing_unit: GB-months
-      region: us-west-2
-      currency: USD
-      list_unit_price: "0.122"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      attributes:
-        storage_media: gp3
-      aws_selector:
-        offer_code: AmazonES
-        region_code: us-west-2
-        usage_type: USW2-ES:GP3-Storage
-        operation: ESDomain
-    - name: opensearch-r6g-large-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.122"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonES
+            region_code: us-east-1
+            usage_type: ES:GP3-Storage
+            operation: ESDomain
+        - region: us-west-2
+          list_unit_price: "0.122"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonES
+            region_code: us-west-2
+            usage_type: USW2-ES:GP3-Storage
+            operation: ESDomain
+    - name: opensearch-r6g-large
       service_name: Amazon OpenSearch Service
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.167"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_type: r6g.large.search
-      aws_selector:
-        offer_code: AmazonES
-        region_code: us-east-1
-        usage_type: ESInstance:r6g.large
-        operation: ESDomain
-    - name: opensearch-t3-small-us-west-2
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.167"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonES
+            region_code: us-east-1
+            usage_type: ESInstance:r6g.large
+            operation: ESDomain
+    - name: opensearch-t3-small
       service_name: Amazon OpenSearch Service
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.036"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_type: t3.small.search
-      aws_selector:
-        offer_code: AmazonES
-        region_code: us-west-2
-        usage_type: USW2-ESInstance:t3.small
-        operation: ESDomain
-    - name: redshift-ra3-4xlarge-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.036"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonES
+            region_code: us-west-2
+            usage_type: USW2-ESInstance:t3.small
+            operation: ESDomain
+    - name: redshift-ra3-4xlarge
       service_name: Amazon Redshift
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "3.26"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20260814134227/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         node_type: ra3.4xlarge
-      aws_selector:
-        offer_code: AmazonRedshift
-        region_code: us-west-2
-        usage_type: USW2-Node:ra3.4xlarge
-        operation: RunComputeNode:0001
-    - name: redshift-ra3-large-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "3.26"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20260814134227/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonRedshift
+            region_code: us-west-2
+            usage_type: USW2-Node:ra3.4xlarge
+            operation: RunComputeNode:0001
+    - name: redshift-ra3-large
       service_name: Amazon Redshift
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.543"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20260814134227/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         node_type: ra3.large
-      aws_selector:
-        offer_code: AmazonRedshift
-        region_code: us-west-2
-        usage_type: USW2-Node:ra3.large
-        operation: RunComputeNode:0001
-    - name: redshift-ra3-xlplus-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.543"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20260814134227/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonRedshift
+            region_code: us-west-2
+            usage_type: USW2-Node:ra3.large
+            operation: RunComputeNode:0001
+    - name: redshift-ra3-xlplus
       service_name: Amazon Redshift
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "1.086"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20260814134227/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         node_type: ra3.xlplus
-      aws_selector:
-        offer_code: AmazonRedshift
-        region_code: us-west-2
-        usage_type: USW2-Node:ra3.xlplus
-        operation: RunComputeNode:0001
-    - name: elasticache-cache-r7g-large-memcached-us-east-1
+      prices:
+        - region: us-west-2
+          list_unit_price: "1.086"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20260814134227/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonRedshift
+            region_code: us-west-2
+            usage_type: USW2-Node:ra3.xlplus
+            operation: RunComputeNode:0001
+    - name: elasticache-cache-r7g-large-memcached
       service_name: Amazon ElastiCache
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.219"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: memcached
         node_type: cache.r7g.large
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-east-1
-        usage_type: NodeUsage:cache.r7g.large
-        operation: CreateCacheCluster:0001
-    - name: elasticache-cache-t3-medium-memcached-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.219"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-east-1
+            usage_type: NodeUsage:cache.r7g.large
+            operation: CreateCacheCluster:0001
+    - name: elasticache-cache-t3-medium-memcached
       service_name: Amazon ElastiCache
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.068"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: memcached
         node_type: cache.t3.medium
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-east-1
-        usage_type: NodeUsage:cache.t3.medium
-        operation: CreateCacheCluster:0001
-    - name: elasticache-cache-t3-micro-memcached-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.068"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-east-1
+            usage_type: NodeUsage:cache.t3.medium
+            operation: CreateCacheCluster:0001
+    - name: elasticache-cache-t3-micro-memcached
       service_name: Amazon ElastiCache
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.017"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: memcached
         node_type: cache.t3.micro
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-east-1
-        usage_type: NodeUsage:cache.t3.micro
-        operation: CreateCacheCluster:0001
-    - name: memorydb-db-r6gd-xlarge-redis-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.017"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-east-1
+            usage_type: NodeUsage:cache.t3.micro
+            operation: CreateCacheCluster:0001
+    - name: memorydb-db-r6gd-xlarge-redis
       service_name: Amazon MemoryDB
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.926"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: redis
         node_type: db.r6gd.xlarge
-      aws_selector:
-        offer_code: AmazonMemoryDB
-        region_code: us-east-1
-        usage_type: USE1-NodeUsage:db.r6gd.xlarge
-        operation: CreateCluster
-    - name: memorydb-db-r7g-large-valkey-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.926"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMemoryDB
+            region_code: us-east-1
+            usage_type: USE1-NodeUsage:db.r6gd.xlarge
+            operation: CreateCluster
+    - name: memorydb-db-r7g-large-valkey
       service_name: Amazon MemoryDB
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.2163"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: valkey
         node_type: db.r7g.large
-      aws_selector:
-        offer_code: AmazonMemoryDB
-        region_code: us-east-1
-        usage_type: USE1-NodeUsage:db.r7g.large:Valkey
-        operation: CreateCluster
-    - name: memorydb-db-t4g-small-valkey-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.2163"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMemoryDB
+            region_code: us-east-1
+            usage_type: USE1-NodeUsage:db.r7g.large:Valkey
+            operation: CreateCluster
+    - name: memorydb-db-t4g-small-valkey
       service_name: Amazon MemoryDB
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0336"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: valkey
         node_type: db.t4g.small
-      aws_selector:
-        offer_code: AmazonMemoryDB
-        region_code: us-east-1
-        usage_type: USE1-NodeUsage:db.t4g.small:Valkey
-        operation: CreateCluster
-    - name: msk-broker-storage-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0336"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMemoryDB/20260717175640/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMemoryDB
+            region_code: us-east-1
+            usage_type: USE1-NodeUsage:db.t4g.small:Valkey
+            operation: CreateCluster
+    - name: msk-broker-storage
       service_name: Amazon Managed Streaming for Apache Kafka
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         storage_media: gp2
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-east-1
-        usage_type: USE1-Kafka.Storage.GP2
-        operation: RunVolume
-    - name: msk-kafka-m5-large-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-east-1
+            usage_type: USE1-Kafka.Storage.GP2
+            operation: RunVolume
+        - region: us-west-2
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-west-2
+            usage_type: USW2-Kafka.Storage.GP2
+            operation: RunVolume
+    - name: msk-kafka-m5-large
       service_name: Amazon Managed Streaming for Apache Kafka
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.21"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_type: kafka.m5.large
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-east-1
-        usage_type: USE1-Kafka.m5.large
-        operation: RunBroker
-    - name: msk-kafka-m7g-xlarge-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.21"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-east-1
+            usage_type: USE1-Kafka.m5.large
+            operation: RunBroker
+        - region: us-west-2
+          list_unit_price: "0.21"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-west-2
+            usage_type: USW2-Kafka.m5.large
+            operation: RunBroker
+    - name: msk-kafka-m7g-xlarge
       service_name: Amazon Managed Streaming for Apache Kafka
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.408"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_type: kafka.m7g.xlarge
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-east-1
-        usage_type: USE1-Kafka.m7g.xlarge
-        operation: RunBroker
-    - name: msk-kafka-t3-small-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.408"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-east-1
+            usage_type: USE1-Kafka.m7g.xlarge
+            operation: RunBroker
+    - name: msk-kafka-t3-small
       service_name: Amazon Managed Streaming for Apache Kafka
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0456"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         instance_type: kafka.t3.small
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-east-1
-        usage_type: USE1-Kafka.t3.small
-        operation: RunBroker
-    - name: aoss-indexing-ocu-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0456"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-east-1
+            usage_type: USE1-Kafka.t3.small
+            operation: RunBroker
+    - name: aoss-indexing-ocu
       service_name: Amazon OpenSearch Service
       pricing_unit: OCU-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.24"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonES
-        region_code: us-east-1
-        usage_type: USE1-IndexingOCU
-        operation: IndexingOCU
-    - name: aoss-search-ocu-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.24"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonES
+            region_code: us-east-1
+            usage_type: USE1-IndexingOCU
+            operation: IndexingOCU
+    - name: aoss-search-ocu
       service_name: Amazon OpenSearch Service
       pricing_unit: OCU-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.24"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonES
-        region_code: us-east-1
-        usage_type: USE1-SearchOCU
-        operation: SearchOCU
-    - name: elasticache-serverless-ecpu-memcached-us-west-2
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.24"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonES/20260709090858/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonES
+            region_code: us-east-1
+            usage_type: USE1-SearchOCU
+            operation: SearchOCU
+    - name: elasticache-serverless-ecpu-memcached
       service_name: Amazon ElastiCache
       pricing_unit: ECPUs
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.0000000034"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: memcached
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-west-2
-        usage_type: USW2-ElastiCacheProcessingUnits:Memcached
-        operation: CreateServerlessCache
-    - name: elasticache-serverless-ecpu-redis-us-east-1
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.0000000034"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-west-2
+            usage_type: USW2-ElastiCacheProcessingUnits:Memcached
+            operation: CreateServerlessCache
+    - name: elasticache-serverless-ecpu-redis
       service_name: Amazon ElastiCache
       pricing_unit: ECPUs
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0000000034"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: redis
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-east-1
-        usage_type: USE1-ElastiCacheProcessingUnits:Redis
-        operation: CreateServerlessCache
-    - name: elasticache-serverless-storage-memcached-us-west-2
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0000000034"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-east-1
+            usage_type: USE1-ElastiCacheProcessingUnits:Redis
+            operation: CreateServerlessCache
+    - name: elasticache-serverless-storage-memcached
       service_name: Amazon ElastiCache
       pricing_unit: GB-hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.125"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: memcached
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-west-2
-        usage_type: USW2-CachedData:Memcached
-        operation: CreateServerlessCache
-    - name: elasticache-serverless-storage-redis-us-east-1
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-west-2
+            usage_type: USW2-CachedData:Memcached
+            operation: CreateServerlessCache
+    - name: elasticache-serverless-storage-redis
       service_name: Amazon ElastiCache
       pricing_unit: GB-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.125"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         engine: redis
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-east-1
-        usage_type: USE1-CachedData:Redis
-        operation: CreateServerlessCache
-    - name: elasticache-serverless-storage-redis-us-west-2
-      service_name: Amazon ElastiCache
-      pricing_unit: GB-hours
-      region: us-west-2
-      currency: USD
-      list_unit_price: "0.125"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      attributes:
-        engine: redis
-      aws_selector:
-        offer_code: AmazonElastiCache
-        region_code: us-west-2
-        usage_type: USW2-CachedData:Redis
-        operation: CreateServerlessCache
-    - name: mwaa-environment-mw1-large-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-east-1
+            usage_type: USE1-CachedData:Redis
+            operation: CreateServerlessCache
+        - region: us-west-2
+          list_unit_price: "0.125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/20260813190319/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonElastiCache
+            region_code: us-west-2
+            usage_type: USW2-CachedData:Redis
+            operation: CreateServerlessCache
+    - name: mwaa-environment-mw1-large
       service_name: Amazon Managed Workflows for Apache Airflow
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.99"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         component: environment
         environment_class: mw1.large
-      aws_selector:
-        offer_code: AmazonMWAA
-        region_code: us-east-1
-        usage_type: USE1-Airflow-LargeEnvironment
-    - name: mwaa-environment-mw1-medium-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.99"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMWAA
+            region_code: us-east-1
+            usage_type: USE1-Airflow-LargeEnvironment
+    - name: mwaa-environment-mw1-medium
       service_name: Amazon Managed Workflows for Apache Airflow
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.74"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         component: environment
         environment_class: mw1.medium
-      aws_selector:
-        offer_code: AmazonMWAA
-        region_code: us-east-1
-        usage_type: USE1-Airflow-MediumEnvironment
-    - name: mwaa-environment-mw1-small-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.74"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMWAA
+            region_code: us-east-1
+            usage_type: USE1-Airflow-MediumEnvironment
+    - name: mwaa-environment-mw1-small
       service_name: Amazon Managed Workflows for Apache Airflow
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.49"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         component: environment
         environment_class: mw1.small
-      aws_selector:
-        offer_code: AmazonMWAA
-        region_code: us-east-1
-        usage_type: USE1-Airflow-SmallEnvironment
-    - name: mwaa-scheduler-mw1-large-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.49"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMWAA
+            region_code: us-east-1
+            usage_type: USE1-Airflow-SmallEnvironment
+    - name: mwaa-scheduler-mw1-large
       service_name: Amazon Managed Workflows for Apache Airflow
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.22"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         component: scheduler
         environment_class: mw1.large
-      aws_selector:
-        offer_code: AmazonMWAA
-        region_code: us-east-1
-        usage_type: USE1-Airflow-LargeScheduler
-    - name: mwaa-scheduler-mw1-medium-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.22"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMWAA
+            region_code: us-east-1
+            usage_type: USE1-Airflow-LargeScheduler
+    - name: mwaa-scheduler-mw1-medium
       service_name: Amazon Managed Workflows for Apache Airflow
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.11"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         component: scheduler
         environment_class: mw1.medium
-      aws_selector:
-        offer_code: AmazonMWAA
-        region_code: us-east-1
-        usage_type: USE1-Airflow-MediumScheduler
-    - name: mwaa-worker-mw1-medium-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.11"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMWAA
+            region_code: us-east-1
+            usage_type: USE1-Airflow-MediumScheduler
+    - name: mwaa-worker-mw1-medium
       service_name: Amazon Managed Workflows for Apache Airflow
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.11"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         component: worker
         environment_class: mw1.medium
-      aws_selector:
-        offer_code: AmazonMWAA
-        region_code: us-east-1
-        usage_type: USE1-Airflow-MediumWorker
-    - name: msk-private-connectivity-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.11"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMWAA/20260420214526/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMWAA
+            region_code: us-east-1
+            usage_type: USE1-Airflow-MediumWorker
+    - name: msk-private-connectivity-hours
       service_name: Amazon Managed Streaming for Apache Kafka
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0225"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-east-1
-        usage_type: USE1-Kafka.PrivateConnectivityHours
-        operation: PrivateConnectivity
-    - name: msk-provisioned-throughput-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0225"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-east-1
+            usage_type: USE1-Kafka.PrivateConnectivityHours
+            operation: PrivateConnectivity
+    - name: msk-provisioned-throughput
       service_name: Amazon Managed Streaming for Apache Kafka
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.08"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-east-1
-        usage_type: USE1-Kafka.Throughput
-        operation: RunVolume
-    - name: msk-broker-storage-us-west-2
-      service_name: Amazon Managed Streaming for Apache Kafka
-      pricing_unit: GB-months
-      region: us-west-2
-      currency: USD
-      list_unit_price: "0.1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      attributes:
-        storage_media: gp2
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-west-2
-        usage_type: USW2-Kafka.Storage.GP2
-        operation: RunVolume
-    - name: msk-kafka-m5-large-us-west-2
-      service_name: Amazon Managed Streaming for Apache Kafka
-      pricing_unit: hours
-      region: us-west-2
-      currency: USD
-      list_unit_price: "0.21"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      attributes:
-        instance_type: kafka.m5.large
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-west-2
-        usage_type: USW2-Kafka.m5.large
-        operation: RunBroker
-    - name: nlb-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.08"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-east-1
+            usage_type: USE1-Kafka.Throughput
+            operation: RunVolume
+    - name: nlb-hours
       service_name: Elastic Load Balancing
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0225"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AWSELB
-        region_code: us-east-1
-        usage_type: LoadBalancerUsage
-        operation: LoadBalancing:Network
-    - name: nlb-reserved-lcu-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0225"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AWSELB
+            region_code: us-east-1
+            usage_type: LoadBalancerUsage
+            operation: LoadBalancing:Network
+    - name: nlb-reserved-lcu
       service_name: Elastic Load Balancing
       pricing_unit: LCU-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.006"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AWSELB
-        region_code: us-east-1
-        usage_type: ReservedLCUUsage
-        operation: LoadBalancing:Network
-    - name: public-ipv4-idle-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.006"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AWSELB
+            region_code: us-east-1
+            usage_type: ReservedLCUUsage
+            operation: LoadBalancing:Network
+    - name: public-ipv4-idle
       service_name: Amazon Virtual Private Cloud
       pricing_unit: IP-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.005"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonVPC
-        region_code: us-east-1
-        usage_type: USE1-PublicIPv4:IdleAddress
-    - name: tgw-vpc-attachment-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonVPC
+            region_code: us-east-1
+            usage_type: USE1-PublicIPv4:IdleAddress
+    - name: tgw-vpc-attachment-hours
       service_name: Amazon Virtual Private Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.05"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonVPC
-        region_code: us-east-1
-        usage_type: USE1-TransitGateway-Hours
-        operation: TransitGatewayVPC
-    - name: kms-key-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonVPC
+            region_code: us-east-1
+            usage_type: USE1-TransitGateway-Hours
+            operation: TransitGatewayVPC
+    - name: kms-key
       service_name: AWS Key Management Service
       pricing_unit: key-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awskms/20250828153913/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: awskms
-        region_code: us-east-1
-        usage_type: us-east-1-KMS-Keys
-    - name: secretsmanager-secret-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awskms/20250828153913/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: awskms
+            region_code: us-east-1
+            usage_type: us-east-1-KMS-Keys
+    - name: secretsmanager-secret
       service_name: AWS Secrets Manager
       pricing_unit: secret-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.4"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20250828153804/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AWSSecretsManager
-        region_code: us-east-1
-        usage_type: USE1-AWSSecretsManager-Secrets
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20250828153804/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AWSSecretsManager
+            region_code: us-east-1
+            usage_type: USE1-AWSSecretsManager-Secrets
     - name: route53-health-check-non-aws
       service_name: Amazon Route 53
       pricing_unit: health-check-months
-      region: global
       currency: USD
-      list_unit_price: "0.75"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonRoute53
-        region_code: global
-        usage_type: Health-Check-Non-AWS
+      prices:
+        - region: global
+          list_unit_price: "0.75"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonRoute53
+            region_code: global
+            usage_type: Health-Check-Non-AWS
     - name: route53-health-check-aws
       service_name: Amazon Route 53
       pricing_unit: health-check-months
-      region: global
       currency: USD
-      list_unit_price: "0.5"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonRoute53
-        region_code: global
-        usage_type: Health-Check-AWS
-        description_contains: additional Health Checks of AWS endpoints
+      prices:
+        - region: global
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonRoute53
+            region_code: global
+            usage_type: Health-Check-AWS
+            description_contains: additional Health Checks of AWS endpoints
     - name: route53-health-check-optional-feature-non-aws
       service_name: Amazon Route 53
       pricing_unit: feature-months
-      region: global
       currency: USD
-      list_unit_price: "2"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonRoute53
-        region_code: global
-        usage_type: Health-Check-Option-Non-AWS
-    - name: cloudwatch-standard-alarm-metric-us-east-1
+      prices:
+        - region: global
+          list_unit_price: "2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260527092459/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonRoute53
+            region_code: global
+            usage_type: Health-Check-Option-Non-AWS
+    - name: cloudwatch-standard-alarm-metric
       service_name: AmazonCloudWatch
       pricing_unit: alarm-metric-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonCloudWatch
-        region_code: us-east-1
-        usage_type: CW:AlarmMonitorUsage
-    - name: cloudwatch-highres-alarm-metric-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-east-1
+            usage_type: CW:AlarmMonitorUsage
+    - name: cloudwatch-highres-alarm-metric
       service_name: AmazonCloudWatch
       pricing_unit: alarm-metric-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.3"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonCloudWatch
-        region_code: us-east-1
-        usage_type: CW:HighResAlarmMonitorUsage
-    - name: cloudwatch-composite-alarm-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.3"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-east-1
+            usage_type: CW:HighResAlarmMonitorUsage
+    - name: cloudwatch-composite-alarm
       service_name: AmazonCloudWatch
       pricing_unit: alarm-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.5"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonCloudWatch
-        region_code: us-east-1
-        usage_type: CW:CompositeAlarmMonitorUsage
-    - name: kinesis-provisioned-shard-hour-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-east-1
+            usage_type: CW:CompositeAlarmMonitorUsage
+    - name: kinesis-provisioned-shard-hour
       service_name: Amazon Kinesis
       pricing_unit: shard-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.015"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20260813193954/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonKinesis
-        region_code: us-east-1
-        usage_type: Storage-ShardHour
-        operation: shardHourStorage
-    - name: kinesis-extended-retention-shard-hour-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.015"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20260813193954/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonKinesis
+            region_code: us-east-1
+            usage_type: Storage-ShardHour
+            operation: shardHourStorage
+    - name: kinesis-extended-retention-shard-hour
       service_name: Amazon Kinesis
       pricing_unit: shard-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.02"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20260813193954/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonKinesis
-        region_code: us-east-1
-        usage_type: Extended-ShardHour
-        operation: shardHourStorage
-    - name: kinesis-on-demand-stream-hour-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.02"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20260813193954/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonKinesis
+            region_code: us-east-1
+            usage_type: Extended-ShardHour
+            operation: shardHourStorage
+    - name: kinesis-on-demand-stream-hour
       service_name: Amazon Kinesis
       pricing_unit: stream-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.04"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20260813193954/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonKinesis
-        region_code: us-east-1
-        usage_type: OnDemand-StreamHour
-        operation: OnDemandStreamHr
-    - name: client-vpn-endpoint-association-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.04"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKinesis/20260813193954/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonKinesis
+            region_code: us-east-1
+            usage_type: OnDemand-StreamHour
+            operation: OnDemandStreamHr
+    - name: client-vpn-endpoint-association-hours
       service_name: Amazon Virtual Private Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonVPC
-        region_code: us-east-1
-        usage_type: USE1-ClientVPN-EndpointHours
-        operation: ClientVPNEndpoints
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonVPC
+            region_code: us-east-1
+            usage_type: USE1-ClientVPN-EndpointHours
+            operation: ClientVPNEndpoints
     - name: global-accelerator-fixed-fee
       service_name: AWS Global Accelerator
       pricing_unit: hours
-      region: global
       currency: USD
-      list_unit_price: "0.025"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSGlobalAccelerator/20230914175116/aws-other/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AWSGlobalAccelerator
-        region_code: aws-other
-        usage_type: Global-Accelerator-fixed-fee
-    - name: waf-web-acl-month-us-east-1
+      prices:
+        - region: global
+          list_unit_price: "0.025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSGlobalAccelerator/20230914175116/aws-other/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AWSGlobalAccelerator
+            region_code: aws-other
+            usage_type: Global-Accelerator-fixed-fee
+    - name: waf-web-acl-month
       service_name: AWS WAF
       pricing_unit: months
-      region: us-east-1
       currency: USD
-      list_unit_price: "5"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20260107213453/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: awswaf
-        region_code: us-east-1
-        usage_type: USE1-WebACLV2
-    - name: waf-rule-month-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20260107213453/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: awswaf
+            region_code: us-east-1
+            usage_type: USE1-WebACLV2
+    - name: waf-rule-month
       service_name: AWS WAF
       pricing_unit: months
-      region: us-east-1
       currency: USD
-      list_unit_price: "1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20260107213453/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: awswaf
-        region_code: us-east-1
-        usage_type: USE1-RuleV2
-    - name: fsx-lustre-scratch-ssd-storage-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/awswaf/20260107213453/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: awswaf
+            region_code: us-east-1
+            usage_type: USE1-RuleV2
+    - name: fsx-lustre-scratch-ssd-storage
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.14"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage
-        operation: CreateFileSystem:Lustre
-    - name: fsx-lustre-persistent-ssd-1000-storage-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage
+            operation: CreateFileSystem:Lustre
+    - name: fsx-lustre-persistent-ssd-1000-storage
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.6"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         per_unit_storage_throughput: "1000"
         storage_type: SSD
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage.SSD.1000
-        operation: CreateFileSystem:Lustre
-    - name: fsx-lustre-persistent-hdd-12-readcache-storage-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.6"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage.SSD.1000
+            operation: CreateFileSystem:Lustre
+    - name: fsx-lustre-persistent-hdd-12-readcache-storage
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.041"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         drive_cache_type: READ
         per_unit_storage_throughput: "12"
         storage_type: HDD
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage.HDD.12.RC20
-        operation: CreateFileSystem:Lustre
-    - name: fsx-lustre-intelligent-tiering-throughput-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.041"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage.HDD.12.RC20
+            operation: CreateFileSystem:Lustre
+    - name: fsx-lustre-intelligent-tiering-throughput
       service_name: Amazon FSx
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.52"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-ThroughputCapacity.P2
-        operation: CreateFileSystem:Lustre
-    - name: fsx-lustre-intelligent-tiering-ssd-read-cache-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.52"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-ThroughputCapacity.P2
+            operation: CreateFileSystem:Lustre
+    - name: fsx-lustre-intelligent-tiering-ssd-read-cache
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.09"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage.P2:INT_SSDCache
-        operation: CreateFileSystem:Lustre
-    - name: fsx-lustre-metadata-iops-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.09"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage.P2:INT_SSDCache
+            operation: CreateFileSystem:Lustre
+    - name: fsx-lustre-metadata-iops
       service_name: Amazon FSx
       pricing_unit: IOPS-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.055"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-MetadataIOPS
-        operation: CreateFileSystem:Lustre
-    - name: fsx-ontap-ssd-storage-single-az-2-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.055"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-MetadataIOPS
+            operation: CreateFileSystem:Lustre
+    - name: fsx-ontap-ssd-storage-single-az-2
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.125"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment_type: SINGLE_AZ_2
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage.SAZ_2N2:SSD
-        operation: CreateFileSystem:ONTAP
-    - name: fsx-ontap-ssd-storage-multi-az-2-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage.SAZ_2N2:SSD
+            operation: CreateFileSystem:ONTAP
+    - name: fsx-ontap-ssd-storage-multi-az-2
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.25"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment_type: MULTI_AZ_2
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage.MAZ2:SSD
-        operation: CreateFileSystem:ONTAP
-    - name: fsx-ontap-throughput-single-az-2-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.25"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage.MAZ2:SSD
+            operation: CreateFileSystem:ONTAP
+    - name: fsx-ontap-throughput-single-az-2
       service_name: Amazon FSx
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "1.6"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment_type: SINGLE_AZ_2
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-ThroughputCapacity.SAZ_2N2
-        operation: CreateFileSystem:ONTAP
-    - name: fsx-ontap-throughput-multi-az-2-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "1.6"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-ThroughputCapacity.SAZ_2N2
+            operation: CreateFileSystem:ONTAP
+    - name: fsx-ontap-throughput-multi-az-2
       service_name: Amazon FSx
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "2.5"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment_type: MULTI_AZ_2
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-ThroughputCapacity.MAZ2
-        operation: CreateFileSystem:ONTAP
-    - name: fsx-windows-ssd-storage-single-az-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "2.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-ThroughputCapacity.MAZ2
+            operation: CreateFileSystem:ONTAP
+    - name: fsx-windows-ssd-storage-single-az
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.13"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment: single-az
         file_system: windows
         meter: provisioned-storage
         storage_type: SSD
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage
-        operation: CreateFileSystem:Windows
-    - name: fsx-windows-throughput-single-az-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.13"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage
+            operation: CreateFileSystem:Windows
+    - name: fsx-windows-throughput-single-az
       service_name: Amazon FSx
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "2.2"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-ThroughputCapacity
-        operation: CreateFileSystem:Windows
-    - name: fsx-windows-throughput-multi-az-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "2.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-ThroughputCapacity
+            operation: CreateFileSystem:Windows
+    - name: fsx-windows-throughput-multi-az
       service_name: Amazon FSx
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "4.5"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-ThroughputCapacity.MultiAZ
-        operation: CreateFileSystem:Windows
-    - name: fsx-openzfs-ssd-storage-single-az-1-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "4.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-ThroughputCapacity.MultiAZ
+            operation: CreateFileSystem:Windows
+    - name: fsx-openzfs-ssd-storage-single-az-1
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.09"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment_type: SINGLE_AZ_1
         file_system: openzfs
         meter: provisioned-ssd-storage
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage.SAZ:SSD
-        operation: CreateFileSystem:OpenZFS
-    - name: fsx-openzfs-ssd-storage-single-az-2-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.09"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage.SAZ:SSD
+            operation: CreateFileSystem:OpenZFS
+    - name: fsx-openzfs-ssd-storage-single-az-2
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.09"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment_type: SINGLE_AZ_2
         file_system: openzfs
         meter: provisioned-ssd-storage
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage.SAZ2:SSD
-        operation: CreateFileSystem:OpenZFS
-    - name: fsx-openzfs-throughput-single-az-1-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.09"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage.SAZ2:SSD
+            operation: CreateFileSystem:OpenZFS
+    - name: fsx-openzfs-throughput-single-az-1
       service_name: Amazon FSx
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.26"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment_type: SINGLE_AZ_1
         file_system: openzfs
         meter: throughput-capacity
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-ThroughputCapacity.SAZ
-        operation: CreateFileSystem:OpenZFS
-    - name: fsx-openzfs-throughput-single-az-2-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.26"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-ThroughputCapacity.SAZ
+            operation: CreateFileSystem:OpenZFS
+    - name: fsx-openzfs-throughput-single-az-2
       service_name: Amazon FSx
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.26"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         deployment_type: SINGLE_AZ_2
         file_system: openzfs
         meter: throughput-capacity
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-ThroughputCapacity.SAZ2
-        operation: CreateFileSystem:OpenZFS
-    - name: fsx-openzfs-intelligent-tiering-read-cache-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.26"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-ThroughputCapacity.SAZ2
+            operation: CreateFileSystem:OpenZFS
+    - name: fsx-openzfs-intelligent-tiering-read-cache
       service_name: Amazon FSx
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.18"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonFSx
-        region_code: us-east-1
-        usage_type: USE1-Storage.MAZ:INT_SSDCache
-        operation: CreateFileSystem:OpenZFS
-    - name: sagemaker-host-ml-m5-large-us-west-2
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.18"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonFSx/20260805125901/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonFSx
+            region_code: us-east-1
+            usage_type: USE1-Storage.MAZ:INT_SSDCache
+            operation: CreateFileSystem:OpenZFS
+    - name: sagemaker-host-ml-m5-large
       service_name: Amazon SageMaker
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.115"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonSageMaker
-        region_code: us-west-2
-        usage_type: USW2-Host:ml.m5.large
-        operation: RunInstance
-    - name: sagemaker-notebook-ml-t3-medium-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.115"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonSageMaker
+            region_code: us-west-2
+            usage_type: USW2-Host:ml.m5.large
+            operation: RunInstance
+    - name: sagemaker-notebook-ml-t3-medium
       service_name: Amazon SageMaker
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.05"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         component: notebook
         instance_type: ml.t3.medium
-      aws_selector:
-        offer_code: AmazonSageMaker
-        region_code: us-west-2
-        usage_type: USW2-Notebk:ml.t3.medium
-        operation: RunInstance
-    - name: sagemaker-notebook-ml-g4dn-xlarge-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonSageMaker
+            region_code: us-west-2
+            usage_type: USW2-Notebk:ml.t3.medium
+            operation: RunInstance
+    - name: sagemaker-notebook-ml-g4dn-xlarge
       service_name: Amazon SageMaker
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.736"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         component: notebook
         instance_type: ml.g4dn.xlarge
-      aws_selector:
-        offer_code: AmazonSageMaker
-        region_code: us-west-2
-        usage_type: USW2-Notebk:ml.g4dn.xlarge
-        operation: RunInstance
-    - name: sagemaker-notebook-volume-gb-month-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.736"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonSageMaker
+            region_code: us-west-2
+            usage_type: USW2-Notebk:ml.g4dn.xlarge
+            operation: RunInstance
+    - name: sagemaker-notebook-volume-gb-month
       service_name: Amazon SageMaker
       pricing_unit: GB-months
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.14"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonSageMaker
-        region_code: us-west-2
-        usage_type: USW2-Notebk:VolumeUsage.gp2
-        operation: CreateVolume-Gp2
-    - name: sagemaker-mlflow-small-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.14"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonSageMaker
+            region_code: us-west-2
+            usage_type: USW2-Notebk:VolumeUsage.gp2
+            operation: CreateVolume-Gp2
+    - name: sagemaker-mlflow-small
       service_name: Amazon SageMaker
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.6"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         size: Small
-      aws_selector:
-        offer_code: AmazonSageMaker
-        region_code: us-west-2
-        usage_type: USW2-MLflow:TrackingServerCompute-Small
-        operation: RunTrackingServer
-    - name: sagemaker-mlflow-medium-us-west-2
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.6"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonSageMaker
+            region_code: us-west-2
+            usage_type: USW2-MLflow:TrackingServerCompute-Small
+            operation: RunTrackingServer
+    - name: sagemaker-mlflow-medium
       service_name: Amazon SageMaker
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "1.04"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
-      retrieved_on: "2026-08-16"
       attributes:
         size: Medium
-      aws_selector:
-        offer_code: AmazonSageMaker
-        region_code: us-west-2
-        usage_type: USW2-MLflow:TrackingServerCompute-Medium
-        operation: RunTrackingServer
-    - name: fargate-vcpu-hours-us-east-1
+      prices:
+        - region: us-west-2
+          list_unit_price: "1.04"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-west-2/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonSageMaker
+            region_code: us-west-2
+            usage_type: USW2-MLflow:TrackingServerCompute-Medium
+            operation: RunTrackingServer
+    - name: fargate-vcpu-hours
       service_name: AWS Fargate
       pricing_unit: vCPU-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.04048"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonECS
-        region_code: us-east-1
-        usage_type: USE1-Fargate-vCPU-Hours:perCPU
-    - name: fargate-memory-gb-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.04048"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonECS
+            region_code: us-east-1
+            usage_type: USE1-Fargate-vCPU-Hours:perCPU
+    - name: fargate-memory-gb-hours
       service_name: AWS Fargate
       pricing_unit: GB-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.004445"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
-      retrieved_on: "2026-08-16"
-      aws_selector:
-        offer_code: AmazonECS
-        region_code: us-east-1
-        usage_type: USE1-Fargate-GB-Hours
-    - name: msk-serverless-cluster-hours-us-west-2
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.004445"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/20260707160651/us-east-1/index.json
+          retrieved_on: "2026-08-16"
+          aws_selector:
+            offer_code: AmazonECS
+            region_code: us-east-1
+            usage_type: USE1-Fargate-GB-Hours
+    - name: msk-serverless-cluster-hours
       service_name: Amazon Managed Streaming for Apache Kafka
       pricing_unit: hours
-      region: us-west-2
       currency: USD
-      list_unit_price: "0.75"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
-      retrieved_on: "2026-08-18"
       attributes:
         cluster_mode: serverless
-      aws_selector:
-        offer_code: AmazonMSK
-        region_code: us-west-2
-        usage_type: USW2-KafkaServerless-ClusterHours
-        operation: Serverless
-    - name: vpc-endpoint-interface-hours-us-east-1
+      prices:
+        - region: us-west-2
+          list_unit_price: "0.75"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonMSK/20260729211408/us-west-2/index.json
+          retrieved_on: "2026-08-18"
+          aws_selector:
+            offer_code: AmazonMSK
+            region_code: us-west-2
+            usage_type: USW2-KafkaServerless-ClusterHours
+            operation: Serverless
+    - name: vpc-endpoint-interface-hours
       service_name: Amazon Virtual Private Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.01"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-      retrieved_on: "2026-08-18"
-      aws_selector:
-        offer_code: AmazonVPC
-        region_code: us-east-1
-        usage_type: USE1-VpcEndpoint-Hours
-        operation: VpcEndpoint
-    - name: vpc-endpoint-gwlbe-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.01"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
+          retrieved_on: "2026-08-18"
+          aws_selector:
+            offer_code: AmazonVPC
+            region_code: us-east-1
+            usage_type: USE1-VpcEndpoint-Hours
+            operation: VpcEndpoint
+    - name: vpc-endpoint-gwlbe-hours
       service_name: Amazon Virtual Private Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.01"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-      retrieved_on: "2026-08-18"
-      aws_selector:
-        offer_code: AmazonVPC
-        region_code: us-east-1
-        usage_type: USE1-VpcEndpoint-GWLBE-Hours
-        operation: VpcEndpoint
-    - name: vpc-endpoint-resource-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.01"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
+          retrieved_on: "2026-08-18"
+          aws_selector:
+            offer_code: AmazonVPC
+            region_code: us-east-1
+            usage_type: USE1-VpcEndpoint-GWLBE-Hours
+            operation: VpcEndpoint
+    - name: vpc-endpoint-resource-hours
       service_name: Amazon Virtual Private Cloud
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.02"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
-      retrieved_on: "2026-08-18"
-      aws_selector:
-        offer_code: AmazonVPC
-        region_code: us-east-1
-        usage_type: USE1-VpcEndpoint-Resource-Hours
-        operation: VpcResourceConsumer
-    - name: ssm-advanced-parameter-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.02"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20260724154225/us-east-1/index.json
+          retrieved_on: "2026-08-18"
+          aws_selector:
+            offer_code: AmazonVPC
+            region_code: us-east-1
+            usage_type: USE1-VpcEndpoint-Resource-Hours
+            operation: VpcResourceConsumer
+    - name: ssm-advanced-parameter-hours
       service_name: AWS Systems Manager
       pricing_unit: parameter-hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.00007"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSystemsManager/20260716124634/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AWSSystemsManager
-        region_code: us-east-1
-        usage_type: USE1-PS-Advanced-Param-Tier1
-    - name: cloudwatch-dashboard-months-global
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.00007"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSystemsManager/20260716124634/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AWSSystemsManager
+            region_code: us-east-1
+            usage_type: USE1-PS-Advanced-Param-Tier1
+    - name: cloudwatch-dashboard-months
       service_name: AmazonCloudWatch
       pricing_unit: dashboard-months
-      region: global
       currency: USD
-      list_unit_price: "3"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AmazonCloudWatch
-        region_code: global
-        usage_type: DashboardsUsageHour-Basic
-        operation: DashboardHour
-    - name: ebs-gp3-iops-us-east-1
+      prices:
+        - region: global
+          list_unit_price: "3"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: global
+            usage_type: DashboardsUsageHour-Basic
+            operation: DashboardHour
+    - name: ebs-gp3-iops
       service_name: Amazon Elastic Block Store
       pricing_unit: IOPS-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.005"
-      price_source: https://aws.amazon.com/ebs/pricing/
-      retrieved_on: "2026-08-19"
-    - name: ebs-gp3-throughput-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.005"
+          price_source: https://aws.amazon.com/ebs/pricing/
+          retrieved_on: "2026-08-19"
+    - name: ebs-gp3-throughput
       service_name: Amazon Elastic Block Store
       pricing_unit: MiBps-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.04"
-      price_source: https://aws.amazon.com/ebs/pricing/
-      retrieved_on: "2026-08-19"
-    - name: cloudwatch-canary-runs-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.04"
+          price_source: https://aws.amazon.com/ebs/pricing/
+          retrieved_on: "2026-08-19"
+    - name: cloudwatch-canary-runs
       service_name: AmazonCloudWatch
       pricing_unit: runs
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0012"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AmazonCloudWatch
-        region_code: us-east-1
-        usage_type: USE1-CW:Canary-runs
-    - name: amp-collector-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0012"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20260806201840/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-east-1
+            usage_type: USE1-CW:Canary-runs
+    - name: amp-collector-hours
       service_name: AmazonPrometheus
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.04"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonPrometheus/20260804172725/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AmazonPrometheus
-        region_code: us-east-1
-        usage_type: USE1-AMP:CollectorHours
-    - name: budgets-action-enabled-budget-days-global
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.04"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonPrometheus/20260804172725/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AmazonPrometheus
+            region_code: us-east-1
+            usage_type: USE1-AMP:CollectorHours
+    - name: budgets-action-enabled-budget-days
       service_name: AWSBudgets
       pricing_unit: Budget-days
-      region: global
       currency: USD
-      list_unit_price: "0.1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSBudgets/20221110130741/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AWSBudgets
-        region_code: global
-        usage_type: ActionEnabledBudgetsUsage
-        description_contains: $0.10 per Action-enabled Budget-day
-    - name: route53-resolver-eni-hours-us-east-1
+      prices:
+        - region: global
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSBudgets/20221110130741/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AWSBudgets
+            region_code: global
+            usage_type: ActionEnabledBudgetsUsage
+            description_contains: $0.10 per Action-enabled Budget-day
+    - name: route53-resolver-eni-hours
       service_name: AmazonRoute53
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.125"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260819163141/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AmazonRoute53
-        region_code: us-east-1
-        usage_type: USE1-ResolverNetworkInterface
-    - name: route53-firewall-domain-months-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260819163141/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AmazonRoute53
+            region_code: us-east-1
+            usage_type: USE1-ResolverNetworkInterface
+    - name: route53-firewall-domain-months
       service_name: AmazonRoute53
       pricing_unit: domain-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.0005"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260819163141/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AmazonRoute53
-        region_code: us-east-1
-        usage_type: USE1-DNS-FirewallDomainName
-    - name: route53-firewall-advanced-association-hours-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.0005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260819163141/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AmazonRoute53
+            region_code: us-east-1
+            usage_type: USE1-DNS-FirewallDomainName
+    - name: route53-firewall-advanced-association-hours
       service_name: AmazonRoute53
       pricing_unit: hours
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.16"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260819163141/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AmazonRoute53
-        region_code: us-east-1
-        usage_type: USE1-AdvancedDNS-ThreatProtectionsVPCAssociationHours
-    - name: cloudmap-resource-months-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.16"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRoute53/20260819163141/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AmazonRoute53
+            region_code: us-east-1
+            usage_type: USE1-AdvancedDNS-ThreatProtectionsVPCAssociationHours
+    - name: cloudmap-resource-months
       service_name: AWSCloudMap
       pricing_unit: resource-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.1"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudMap/20250828173015/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AWSCloudMap
-        region_code: us-east-1
-        usage_type: USE1-Cloud-Map-Resources
-    - name: privateca-general-purpose-ca-months-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCloudMap/20250828173015/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AWSCloudMap
+            region_code: us-east-1
+            usage_type: USE1-Cloud-Map-Resources
+    - name: privateca-general-purpose-ca-months
       service_name: AWSCertificateManager
       pricing_unit: ca-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "400"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20250828153721/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AWSCertificateManager
-        region_code: us-east-1
-        usage_type: USE1-PaidPrivateCA
-    - name: privateca-short-lived-ca-months-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "400"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20250828153721/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AWSCertificateManager
+            region_code: us-east-1
+            usage_type: USE1-PaidPrivateCA
+    - name: privateca-short-lived-ca-months
       service_name: AWSCertificateManager
       pricing_unit: ca-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "50"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20250828153721/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AWSCertificateManager
-        region_code: us-east-1
-        usage_type: USE1-ShortLivedCertificatePrivateCA
-    - name: bedrock-custom-model-storage-months-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "50"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSCertificateManager/20250828153721/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AWSCertificateManager
+            region_code: us-east-1
+            usage_type: USE1-ShortLivedCertificatePrivateCA
+    - name: bedrock-custom-model-storage-months
       service_name: AmazonBedrock
       pricing_unit: model-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "1.95"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20260813210707/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AmazonBedrock
-        region_code: us-east-1
-        usage_type: USE1-TitanTextG1-Lite-Customization-Storage
-    - name: sagemaker-studio-volume-gb-months-us-east-1
+      prices:
+        - region: us-east-1
+          list_unit_price: "1.95"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/20260813210707/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AmazonBedrock
+            region_code: us-east-1
+            usage_type: USE1-TitanTextG1-Lite-Customization-Storage
+    - name: sagemaker-studio-volume-gb-months
       service_name: AmazonSageMaker
       pricing_unit: GB-months
-      region: us-east-1
       currency: USD
-      list_unit_price: "0.112"
-      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-east-1/index.json
-      retrieved_on: "2026-08-19"
-      aws_selector:
-        offer_code: AmazonSageMaker
-        region_code: us-east-1
-        usage_type: USE1-Studio:VolumeUsage.gp3
-        operation: CreateVolume-Gp3
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.112"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20260815025356/us-east-1/index.json
+          retrieved_on: "2026-08-19"
+          aws_selector:
+            offer_code: AmazonSageMaker
+            region_code: us-east-1
+            usage_type: USE1-Studio:VolumeUsage.gp3
+            operation: CreateVolume-Gp3

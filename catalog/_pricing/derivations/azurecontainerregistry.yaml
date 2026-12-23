@@ -39,7 +39,7 @@ spec:
       quantity:
         - count_of: georeplications
         - constant: "30.4167"
-      price_slug: acr-premium-registry-replication-unit-eastus
+      price_slug: acr-premium-registry-replication-unit
       basis: one Premium replication unit per geo-replica x 30.4167 days -- each replica actually bills at its own location's rate, and replica locations are deployment choices, so every replica is assumed at the eastus rate
   exclusions:
     - applies_when:

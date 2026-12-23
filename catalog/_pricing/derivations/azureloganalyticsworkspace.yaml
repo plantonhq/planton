@@ -51,7 +51,7 @@ spec:
           value: "100"
       quantity:
         - constant: "30.416667"
-      price_slug: monitor-100gb-commitment-tier-day-eastus
+      price_slug: monitor-100gb-commitment-tier-day
       basis: the commitment tier bills its flat fee once per day regardless of ingested volume -- 730 hours / 24 = 30.416667 days a month at the 100 GB/day tier's daily rate, accruing from the moment the tier is selected
   exclusions:
     - applies_when:

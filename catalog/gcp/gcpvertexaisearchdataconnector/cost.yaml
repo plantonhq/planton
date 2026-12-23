@@ -7,15 +7,6 @@ metadata:
   name: gcpvertexaisearchdataconnector
 spec:
   billing_model: usage_based
-  baseline_charges:
-    - service_name: Vertex AI Search
-      sku_meter: data indexing
-      pricing_unit: GiB-months
-      description: The data stores a connector creates and fills bill per GiB-month indexed, like any data store, from the first sync (per cloud.google.com/generative-ai-app-builder/pricing, "Data indexing" row, read 2026-09-23). Setting up the connector and its collection is free; a connector that never syncs owes nothing.
-    - service_name: Gemini Enterprise
-      sku_meter: licenses
-      pricing_unit: seats per month
-      description: Third-party connectors (Jira, Confluence, ServiceNow, SharePoint, Salesforce, ...) are a Gemini Enterprise feature and need licensed seats on the project, billed per user per month (per the same pricing page, "Gemini Enterprise" rows).
   cost_drivers:
     - field_path: entities
       sku_meter: data indexing
@@ -37,3 +28,4 @@ spec:
     - queries bill on the engines that search the connector's stores
     - Secret Manager access to the connector's credentials bills under Secret Manager
     - Cloud KMS key operations bill under the referenced key when kms_key_name is set
+  notes: 'The data stores a connector creates and fills bill per GiB-month indexed, like any data store, from the first sync (per cloud.google.com/generative-ai-app-builder/pricing, "Data indexing" row, read 2026-09-23). Setting up the connector and its collection is free; a connector that never syncs owes nothing. Third-party connectors (Jira, Confluence, ServiceNow, SharePoint, Salesforce, ...) are a Gemini Enterprise feature and need licensed seats on the project, billed per user per month (per the same pricing page, "Gemini Enterprise" rows).'

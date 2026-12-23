@@ -62,6 +62,5 @@ spec:
   estimate_exclusions:
     - per-instance disk storage -- template.disks entries carry per-element sizes and types a manifest-level estimate cannot resolve; every instance multiplies them
     - Spot market rates -- a SPOT template bills fluctuating rates under the on-demand ceiling, never a committed list price
-    - autoscaling above the floor -- each additional instance up to max_replicas bills the full per-instance rate while it runs
     - external IPv4 hours per instance, network egress, OS license premiums for premium images, and Dynamic Workload Scheduler resize requests
   notes: "The bill is one instance's rate times the fleet: target_size for fixed groups, the autoscaler floor for elastic ones. A group with neither starts at zero instances and bills nothing until sized. Templates are free -- only the instances they stamp out cost money."

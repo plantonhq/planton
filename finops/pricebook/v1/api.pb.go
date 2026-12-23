@@ -50,14 +50,15 @@ const (
 //	  name: aws
 //	spec:
 //	  entries:
-//	    - name: alb-hours-us-east-1
+//	    - name: alb-hours
 //	      service_name: Elastic Load Balancing
 //	      pricing_unit: hours
-//	      region: us-east-1
 //	      currency: USD
-//	      list_unit_price: "0.0225"
-//	      price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
-//	      retrieved_on: "2026-08-14"
+//	      prices:
+//	        - region: us-east-1
+//	          list_unit_price: "0.0225"
+//	          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20260720184950/us-east-1/index.json
+//	          retrieved_on: "2026-08-14"
 type PriceBook struct {
 	state         protoimpl.MessageState        `protogen:"open.v1"`
 	ApiVersion    string                        `protobuf:"bytes,1,opt,name=api_version,json=apiVersion,proto3" json:"api_version,omitempty"`

@@ -19,7 +19,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: canary runs
-          price: cloudwatch-canary-runs-us-east-1
+          price: cloudwatch-canary-runs
           pricing_quantity: "8760"
           quantity_basis: schedule.expression rate(5 minutes) with start_canary true runs the canary 12 times an hour x 730 hours -- every scheduled run bills whether the checkout endpoint answers or not
       exclusions:

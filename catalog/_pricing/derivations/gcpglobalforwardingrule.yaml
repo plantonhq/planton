@@ -31,7 +31,7 @@ spec:
           op: is_unset
       quantity:
         - hours_in_month: true
-      price_slug: gclb-forwarding-rule-minimum-global
+      price_slug: gclb-forwarding-rule-minimum
       basis: the global forwarding-rule minimum service charge for every hour of the month, under the provider-default EXTERNAL scheme (the classic global external Application LB) -- the full band rate a project's first global rule pays
     - sku_meter: forwarding rule hours
       applies_when:
@@ -40,7 +40,7 @@ spec:
           value: EXTERNAL
       quantity:
         - hours_in_month: true
-      price_slug: gclb-forwarding-rule-minimum-global
+      price_slug: gclb-forwarding-rule-minimum
       basis: the global forwarding-rule minimum service charge for every hour of the month under the classic EXTERNAL scheme -- the full band rate a project's first global rule pays
     - sku_meter: forwarding rule hours
       applies_when:
@@ -49,7 +49,7 @@ spec:
           value: EXTERNAL_MANAGED
       quantity:
         - hours_in_month: true
-      price_slug: gclb-forwarding-rule-minimum-global
+      price_slug: gclb-forwarding-rule-minimum
       basis: the global forwarding-rule minimum service charge for every hour of the month under the envoy-based EXTERNAL_MANAGED scheme -- the same band as the classic external LB, the full rate a project's first global rule pays
     # --- Private Service Connect frontend (scheme NONE) ---
     - sku_meter: PSC endpoint hours

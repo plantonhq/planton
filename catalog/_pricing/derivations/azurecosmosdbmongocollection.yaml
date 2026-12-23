@@ -37,7 +37,7 @@ spec:
             field_path: throughput
         - constant: "0.01"
         - hours_in_month: true
-      price_slug: cosmosdb-standard-100rus-hour-eastus
+      price_slug: cosmosdb-standard-100rus-hour
       basis: dedicated fixed RU/s divided by 100 (the meter's 100-RU/s unit, hence x 0.01) x 730 hours at the standard provisioned rate -- billed hourly from creation, traffic or none; the RU meter is API-agnostic, so the Mongo collection bills the same rate a NoSQL container does
     - sku_meter: autoscale throughput RU/s
       applies_when:
@@ -48,7 +48,7 @@ spec:
             field_path: autoscale_max_throughput
         - constant: "0.001"
         - hours_in_month: true
-      price_slug: cosmosdb-autoscale-100rus-hour-eastus
+      price_slug: cosmosdb-autoscale-100rus-hour
       basis: the committed autoscale floor is 10% of the ceiling, billed per 100 RU/s (hence x 0.001) x 730 hours at the 1.5x autoscale rate -- Azure bills each hour's highest scaled-to RU/s and never below the floor, so this is the spend the manifest commits at zero traffic
   exclusions:
     - applies_when:

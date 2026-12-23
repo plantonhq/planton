@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awsecstaskdefinition
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: AWS Secrets Manager
+      sku_meter: Secrets Manager secrets
+      pricing_unit: secrets per month
+      description: 'Each secret_environment entry keeps one secret that bills monthly for as long as the definition exists, whether or not a task runs. A definition with none bills nothing at rest.'
   cost_drivers:
     - field_path: cpu
       sku_meter: task vCPU hours

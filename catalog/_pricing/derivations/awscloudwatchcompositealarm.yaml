@@ -20,7 +20,7 @@ spec:
     - sku_meter: composite alarms
       quantity:
         - constant: "1"
-      price_slug: cloudwatch-composite-alarm-us-east-1
+      price_slug: cloudwatch-composite-alarm
       basis: one composite alarm bills one flat monthly fee from creation, regardless of how many alarms the rule references or how often it fires; priced at the us-east-1 list rate, the assumed region when the manifest leaves region unset
   exclusions:
     - text: every alarm named in alarm_rule is a separately billed AwsCloudwatchAlarm, costed on its own component

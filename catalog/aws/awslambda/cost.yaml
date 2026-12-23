@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awslambda
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: AWS Lambda
+      sku_meter: provisioned concurrency
+      pricing_unit: GB-seconds
+      description: 'Provisioned concurrency on an alias, or a minimum of execution environments in scaling_configs, bills around the clock while configured, whether or not requests arrive. Without either, an idle function bills nothing.'
   cost_drivers:
     - field_path: memory_size_mb
       sku_meter: function compute duration

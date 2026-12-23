@@ -6,7 +6,20 @@ kind: CatalogKindCostProfile
 metadata:
   name: awssagemakerfeaturegroup
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Amazon SageMaker
+      sku_meter: provisioned read capacity units
+      pricing_unit: RCU-hours
+      description: 'Provisioned throughput bills its read units every hour the group exists. OnDemand, the default, bills only the reads that happen.'
+    - service_name: Amazon SageMaker
+      sku_meter: provisioned write capacity units
+      pricing_unit: WCU-hours
+      description: 'Provisioned throughput bills its write units every hour the group exists. OnDemand, the default, bills only the writes that happen.'
+    - service_name: Amazon SageMaker
+      sku_meter: in-memory online store storage
+      pricing_unit: GB-hours
+      description: 'An InMemory online store bills an hourly minimum amount of storage even while the group is empty. The Standard store bills only what it holds.'
   cost_drivers:
     - field_path: online_store.enabled
       sku_meter: online store write request units

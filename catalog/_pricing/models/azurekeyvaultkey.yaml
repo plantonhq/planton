@@ -29,11 +29,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: HSM-protected key fee
-          price: keyvault-premium-hsm-rsa2048-key-month-eastus
+          price: keyvault-premium-hsm-rsa2048-key-month
           pricing_quantity: "1"
           quantity_basis: "keyType RSA_HSM at keySize 2048 bills the flat per-key monthly fee for the one active version; the fee is use-gated (charged when the key was used at least once in the prior 30 days) and a production CMK is used at every consumer startup, so the floor counts 1 key-month per month"
         - sku_meter: automated key rotation
-          price: keyvault-automated-key-rotation-premium-eastus
+          price: keyvault-automated-key-rotation-premium
           pricing_quantity: "0.0908"
           quantity_basis: "the rotation policy fires every P335D (timeAfterCreation), so a month carries 30.416667 / 335 ~ 0.0908 scheduled rotations at 1.00 USD each -- about 1.09 USD a year, deterministic from the manifest"
       exclusions:

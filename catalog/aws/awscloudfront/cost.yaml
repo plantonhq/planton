@@ -6,7 +6,20 @@ kind: CatalogKindCostProfile
 metadata:
   name: awscloudfront
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Amazon CloudFront
+      sku_meter: dedicated-IP TLS endpoints
+      pricing_unit: months
+      description: 'Dedicated-IP TLS (viewer_certificate.ssl_support_method vip) bills a flat monthly fee per distribution. SNI, the usual choice, is free.'
+    - service_name: Amazon CloudFront
+      sku_meter: VPC origin hours
+      pricing_unit: hours
+      description: 'Each VPC origin bills every hour for its private connection, with or without traffic.'
+    - service_name: Amazon CloudWatch
+      sku_meter: additional CloudWatch metrics
+      pricing_unit: metrics
+      description: 'enable_additional_metrics bills eight extra metrics per distribution every month while it is on.'
   cost_drivers:
     - field_path: price_class
       sku_meter: data transfer out

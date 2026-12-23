@@ -2,8 +2,9 @@
 # AwsEksNodeGroup manifest's spec values into metered quantities and
 # price choices. On-Demand pools price their scaling floor's instance
 # hours (the node type selects the rate) plus every node's root volume;
-# Spot pools carry no committed instance rate (the market sets it under
-# the On-Demand ceiling -- an exclusion, never a guessed number); a pool
+# max_size sets the most the pool can cost. Spot nodes have no figure for
+# now (the market sets the rate) and count toward the maximum at the
+# On-Demand price they never exceed; a pool
 # built on a launch template REFUSES -- its instance type and disk live
 # on the referenced AwsLaunchTemplate, invisible in this manifest. The
 # estimate generator replays the catalog presets through these rules to
@@ -41,6 +42,28 @@ spec:
           - key: instance_type
             from_field: instance_types
       basis: the scaling floor (min_size) of On-Demand nodes x 730 hours -- the committed always-on capacity
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_size
+        - hours_in_month: true
+      at_most_basis: the scaling ceiling (max_size) of On-Demand nodes x 730 hours
+    - sku_meter: node instance hours
+      applies_when:
+        - field_path: capacity_type
+          op: equals
+          value: spot
+      price_lookup:
+        service_name: Amazon Elastic Compute Cloud
+        pricing_unit: hours
+        attributes:
+          - key: instance_type
+            from_field: instance_types
+      basis: Spot nodes have no figure for now -- the market sets the rate, under the On-Demand price
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_size
+        - hours_in_month: true
+      at_most_basis: the scaling ceiling (max_size) of Spot nodes x 730 hours, at the On-Demand price of the dearest listed instance type, which Spot never exceeds
     - sku_meter: node root volumes
       quantity:
         - field_value:
@@ -48,8 +71,15 @@ spec:
         - field_value:
             field_path: disk_size_gb
             default_when_unset: "100"
-      price_slug: ebs-gp3-storage-us-east-1
+      price_slug: ebs-gp3-storage
       basis: floor nodes x their root volume size (disk_size_gb, the AWS default 100 GiB when unset)
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_size
+        - field_value:
+            field_path: disk_size_gb
+            default_when_unset: "100"
+      at_most_basis: max_size nodes x their root volume size
     - sku_meter: node root volumes
       applies_when:
         - field_path: warm_pool_config
@@ -60,14 +90,22 @@ spec:
         - field_value:
             field_path: disk_size_gb
             default_when_unset: "100"
-      price_slug: ebs-gp3-storage-us-east-1
+      price_slug: ebs-gp3-storage
       basis: STOPPED warm-pool instances each hold a root volume -- stopped instances bill only their EBS
+      at_most_quantity:
+        - field_value:
+            field_path: warm_pool_config.max_group_prepared_capacity
+        - field_value:
+            field_path: disk_size_gb
+            default_when_unset: "100"
+      at_most_basis: a warm pool grown to max_group_prepared_capacity instances (its min_size when unset) x their root volume size
+  at_most_refusals:
+    - when:
+        - field_path: warm_pool_config.pool_state
+          op: equals
+          value: RUNNING
+      reason: the warm pool keeps its instances RUNNING, so pooled nodes bill at full price on top of the group's own, and these rules do not price them
   exclusions:
-    - applies_when:
-        - field_path: capacity_type
-          op: not_equals
-          value: spot
-      text: autoscaled nodes above the floor are workload-dependent (max_size sets the instance ceiling)
     - applies_when:
         - field_path: capacity_type
           op: equals
@@ -75,7 +113,7 @@ spec:
         - field_path: scaling.min_size
           op: equals
           value: "0"
-      text: min_size 0 makes this pool scale-to-zero -- no capacity is committed, so the committed estimate is genuinely zero
+      text: min_size 0 makes this pool scale-to-zero -- no capacity is committed, so nothing is certain to bill
     - applies_when:
         - field_path: capacity_type
           op: equals
@@ -102,7 +140,7 @@ spec:
         - field_path: capacity_type
           op: equals
           value: spot
-      text: Spot has no committed list price -- the market sets the hourly rate under the published On-Demand ceiling, which is why this estimate carries no priced lines.
+      text: Spot has no committed list price -- the market sets the hourly rate under the published On-Demand ceiling, so the figure for now leaves the Spot machines out and the maximum counts them at the On-Demand price.
     - applies_when:
         - field_path: warm_pool_config
           op: is_set

@@ -117,7 +117,7 @@ spec:
           value: HIGH_RESILIENCE
       quantity:
         - hours_in_month: true
-      price_slug: composer-env-fee-small-us-central1
+      price_slug: composer-env-fee-small
       basis: the small standard-resilience environment fee, billed every hour of the month (SMALL is also the provider default when environment_size is unset)
     - sku_meter: environment fee
       applies_when:
@@ -129,7 +129,7 @@ spec:
           value: HIGH_RESILIENCE
       quantity:
         - hours_in_month: true
-      price_slug: composer-env-fee-medium-resilient-us-central1
+      price_slug: composer-env-fee-medium-resilient
       basis: the medium highly-resilient environment fee, billed every hour of the month
     - sku_meter: environment fee
       applies_when:
@@ -141,7 +141,7 @@ spec:
           value: HIGH_RESILIENCE
       quantity:
         - hours_in_month: true
-      price_slug: composer-env-fee-large-resilient-us-central1
+      price_slug: composer-env-fee-large-resilient
       basis: the large highly-resilient environment fee, billed every hour of the month
     # --- scheduler: always-on replicas ---
     - sku_meter: workload vCPU
@@ -152,7 +152,7 @@ spec:
         - field_value:
             field_path: workloads_config.scheduler.count
         - hours_in_month: true
-      price_slug: composer-compute-mcpu-us-central1
+      price_slug: composer-compute-mcpu
       basis: scheduler vCPUs x 1000 (the meter bills per milli-vCPU) x replica count x 730 hours -- allocated capacity, billed whether or not DAGs run
     - sku_meter: workload memory
       quantity:
@@ -161,7 +161,7 @@ spec:
         - field_value:
             field_path: workloads_config.scheduler.count
         - hours_in_month: true
-      price_slug: composer-compute-memory-us-central1
+      price_slug: composer-compute-memory
       basis: scheduler memory GiB x replica count x 730 hours of allocated capacity
     - sku_meter: workload storage
       quantity:
@@ -170,7 +170,7 @@ spec:
         - field_value:
             field_path: workloads_config.scheduler.count
         - hours_in_month: true
-      price_slug: composer-compute-storage-us-central1
+      price_slug: composer-compute-storage
       basis: scheduler storage GiB per replica x replica count x 730 hours of allocated capacity
     # --- web server: always exactly one ---
     - sku_meter: workload vCPU
@@ -179,21 +179,21 @@ spec:
             field_path: workloads_config.web_server.cpu
         - constant: "1000"
         - hours_in_month: true
-      price_slug: composer-compute-mcpu-us-central1
+      price_slug: composer-compute-mcpu
       basis: web server vCPUs x 1000 (per milli-vCPU) x 730 hours -- the web server always runs exactly one instance
     - sku_meter: workload memory
       quantity:
         - field_value:
             field_path: workloads_config.web_server.memory_gb
         - hours_in_month: true
-      price_slug: composer-compute-memory-us-central1
+      price_slug: composer-compute-memory
       basis: web server memory GiB x 730 hours of allocated capacity
     - sku_meter: workload storage
       quantity:
         - field_value:
             field_path: workloads_config.web_server.storage_gb
         - hours_in_month: true
-      price_slug: composer-compute-storage-us-central1
+      price_slug: composer-compute-storage
       basis: web server storage GiB x 730 hours of allocated capacity
     # --- triggerer: always-on replicas, no storage dimension ---
     - sku_meter: workload vCPU
@@ -204,7 +204,7 @@ spec:
         - field_value:
             field_path: workloads_config.triggerer.count
         - hours_in_month: true
-      price_slug: composer-compute-mcpu-us-central1
+      price_slug: composer-compute-mcpu
       basis: triggerer vCPUs x 1000 (per milli-vCPU) x replica count x 730 hours; a count of 0 disables the triggerer and emits nothing
     - sku_meter: workload memory
       quantity:
@@ -213,7 +213,7 @@ spec:
         - field_value:
             field_path: workloads_config.triggerer.count
         - hours_in_month: true
-      price_slug: composer-compute-memory-us-central1
+      price_slug: composer-compute-memory
       basis: triggerer memory GiB x replica count x 730 hours of allocated capacity
     # --- workers at the autoscaling floor: the committed baseline ---
     - sku_meter: workload vCPU
@@ -224,7 +224,7 @@ spec:
         - field_value:
             field_path: workloads_config.worker.min_count
         - hours_in_month: true
-      price_slug: composer-compute-mcpu-us-central1
+      price_slug: composer-compute-mcpu
       basis: worker vCPUs x 1000 (per milli-vCPU) x the autoscaling floor (min_count) x 730 hours -- the committed worker capacity; scaling above the floor is usage and rides the exclusions
     - sku_meter: workload memory
       quantity:
@@ -233,7 +233,7 @@ spec:
         - field_value:
             field_path: workloads_config.worker.min_count
         - hours_in_month: true
-      price_slug: composer-compute-memory-us-central1
+      price_slug: composer-compute-memory
       basis: worker memory GiB x min_count x 730 hours at the autoscaling floor
     - sku_meter: workload storage
       quantity:
@@ -242,7 +242,7 @@ spec:
         - field_value:
             field_path: workloads_config.worker.min_count
         - hours_in_month: true
-      price_slug: composer-compute-storage-us-central1
+      price_slug: composer-compute-storage
       basis: worker storage GiB x min_count x 730 hours at the autoscaling floor
   exclusions:
     - applies_when:

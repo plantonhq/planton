@@ -26,7 +26,7 @@ spec:
           value: SHORT_LIVED_CERTIFICATE
       quantity:
         - constant: "1"
-      price_slug: privateca-general-purpose-ca-months-us-east-1
+      price_slug: privateca-general-purpose-ca-months
       basis: a general-purpose CA (usage_mode unset or GENERAL_PURPOSE) bills its $400 monthly operation fee from creation to deletion, prorated hourly -- issuing or not, active or PENDING_CERTIFICATE, enabled or disabled
     - sku_meter: short-lived-mode CA months
       applies_when:
@@ -35,7 +35,7 @@ spec:
           value: SHORT_LIVED_CERTIFICATE
       quantity:
         - constant: "1"
-      price_slug: privateca-short-lived-ca-months-us-east-1
+      price_slug: privateca-short-lived-ca-months
       basis: a short-lived-certificate-mode CA bills its $50 monthly operation fee from creation to deletion, prorated hourly -- the trade for 7-day-max certificates with no revocation
   exclusions:
     - text: each certificate issued from this CA -- by this manifest's issued_certificates entries, by ACM, or by any later caller -- bills a ONE-TIME fee at issuance ($0.75 apiece in the account's first 1,000 general-purpose certs each month, $0.35 to 10,000, $0.001 beyond; $0.058 flat in short-lived mode) -- a per-issuance charge tiered on account-level volume, not monthly committed spend

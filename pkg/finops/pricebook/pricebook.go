@@ -26,9 +26,30 @@ import (
 // refresh, no touch on the kinds.
 const Dir = "catalog/_pricing/pricebook"
 
-// GlobalRegion is the region value of entries the provider prices
+// GlobalRegion is the region value of prices the provider prices
 // identically everywhere (management fees, globally priced network SKUs).
 const GlobalRegion = "global"
+
+// PriceIn returns an entry's price for a region: the region's own, or the
+// global one. nil means the book has not verified a price there, and the
+// caller refuses -- another region's price would look right and be wrong.
+func PriceIn(entry *pricebookv1.PriceBookEntry, region string) *pricebookv1.RegionalPrice {
+	for _, price := range entry.GetPrices() {
+		if price.GetRegion() == region || price.GetRegion() == GlobalRegion {
+			return price
+		}
+	}
+	return nil
+}
+
+// Regions lists the regions an entry is priced in, in book order.
+func Regions(entry *pricebookv1.PriceBookEntry) []string {
+	var regions []string
+	for _, price := range entry.GetPrices() {
+		regions = append(regions, price.GetRegion())
+	}
+	return regions
+}
 
 // Path is a provider's price book location. The filename is the
 // provider's identity (the provider directory name under catalog/).

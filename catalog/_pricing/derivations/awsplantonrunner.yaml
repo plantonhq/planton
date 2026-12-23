@@ -30,7 +30,7 @@ spec:
             default_when_unset: "512"
         - constant: "0.0009765625"
         - hours_in_month: true
-      price_slug: fargate-vcpu-hours-us-east-1
+      price_slug: fargate-vcpu-hours
       basis: one always-on task x cpu CPU units (the spec default 512 when unset) x 1/1024 vCPU per CPU unit (0.0009765625 exactly) x 730 hours, at Linux/x86_64 Fargate rates -- the modules set no runtime platform, so the AWS default architecture applies; every catalog preset leaves region a placeholder, so this prices the us-east-1 rate
     - sku_meter: Fargate memory hours
       quantity:
@@ -39,12 +39,12 @@ spec:
             default_when_unset: "1024"
         - constant: "0.0009765625"
         - hours_in_month: true
-      price_slug: fargate-memory-gb-hours-us-east-1
+      price_slug: fargate-memory-gb-hours
       basis: one always-on task x memory MiB (the spec default 1024 when unset) x 1/1024 GB per MiB (0.0009765625 exactly) x 730 hours at the us-east-1 Fargate memory rate
     - sku_meter: runner token secret
       quantity:
         - constant: "1"
-      price_slug: secretsmanager-secret-us-east-1
+      price_slug: secretsmanager-secret
       basis: the modules store the runner token as exactly one Secrets Manager secret, billed the flat per-secret monthly fee for the runner's lifetime -- priced at the us-east-1 rate under the same stated region assumption as the compute lines (the per-secret fee is region-uniform on AWS's published sheet)
     - sku_meter: public IPv4 address usage
       applies_when:
@@ -53,7 +53,7 @@ spec:
           value: "true"
       quantity:
         - hours_in_month: true
-      price_slug: public-ipv4-in-use-us-east-1
+      price_slug: public-ipv4-in-use
       basis: assign_public_ip holds one public IPv4 address on the single task's network interface every hour of the month
   exclusions:
     - text: CloudWatch Logs ingestion and storage bill per GB and follow how many operations the runner executes; log_retention_days caps how long stored bytes keep billing

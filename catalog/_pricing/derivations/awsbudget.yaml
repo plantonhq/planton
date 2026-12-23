@@ -23,7 +23,7 @@ spec:
           op: is_set
       quantity:
         - constant: "30.42"
-      price_slug: budgets-action-enabled-budget-days-global
+      price_slug: budgets-action-enabled-budget-days
       basis: a budget with any action attached bills per budget-day it exists, however many actions it carries -- 730 hours / 24 = 30.42 budget-days a month, priced at the full marginal rate past the account's free allowance
   exclusions:
     - text: AWS Budgets Reports bill $0.01 per delivered report -- a console feature outside this spec

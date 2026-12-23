@@ -18,14 +18,40 @@ spec:
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
+      line_items:
+        - service_name: Compute Engine
+          sku_meter: instance vCPU
+          pricing_unit: vCPU-hours
+          pricing_quantity: "0"
+          quantity_basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+          list_unit_price: "0.02181159"
+          price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
+          retrieved_on: "2026-08-16"
+          list_cost: "0.0000"
+          at_most_quantity: "730"
+          at_most_basis: e2-medium is a shared-core type billed at its documented 1.0 fractional vCPU (2 vCPUs exposed to the guest) x 730 hours at the E2 per-vCPU rate, which Spot never exceeds
+          at_most_cost: "15.9224607"
+        - service_name: Compute Engine
+          sku_meter: instance memory
+          pricing_unit: GiB-hours
+          pricing_quantity: "0"
+          quantity_basis: Spot capacity has no figure for now -- the market sets the rate, under the on-demand price
+          list_unit_price: "0.00292353"
+          price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
+          retrieved_on: "2026-08-16"
+          list_cost: "0.0000"
+          at_most_quantity: "2920"
+          at_most_basis: e2-medium carries 4 GB of memory x 730 hours at the E2 per-GiB rate, which Spot never exceeds
+          at_most_cost: "8.5367076"
       total_list_cost: "0.00"
+      total_at_most_cost: "24.4591683"
       exclusions:
         - the boot disk's size comes from the image or snapshot, invisible in this manifest -- its GiB-month charge is excluded
         - running hours bill the fluctuating Spot market rate below the on-demand ceiling -- no committed instance rate exists, and preemption can end the run at any time
         - external IPv4 usage bills hourly per interface holding an access config while the VM runs -- the per-interface configs live inside the repeated NIC list, beyond these rules' reach
         - OS license premiums for premium images (Windows Server, RHEL, SLES) bill on top of the machine rate; the catalog presets pin license-free Debian
         - network egress and disk snapshots follow the workload's behavior
-      notes: Spot has no committed list price -- the market sets the hourly rate under the published on-demand ceiling, which is why this estimate carries no vCPU or memory line. Priced at on-demand rates for the machine type's documented vCPU and memory. The estimate assumes the VM runs all 730 hours; stopping it stops the compute meters but every disk keeps billing.
+      notes: Spot has no committed list price -- the market sets the hourly rate under the published on-demand ceiling, so the figure for now leaves the machine out and the maximum counts it at the on-demand price. Priced at on-demand rates for the machine type's documented vCPU and memory. The estimate assumes the VM runs all 730 hours; stopping it stops the compute meters but every disk keeps billing.
     - preset: 02-hardened-web-server
       region_assumption: us-central1
       currency: USD

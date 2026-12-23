@@ -26,11 +26,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: min-instance idle vCPU
-          price: cloudrun-idle-min-instance-vcpu-us-central1
+          price: cloudrun-idle-min-instance-vcpu
           pricing_quantity: "2628000"
           quantity_basis: "1 warm instance (scaling.minInstanceCount: 1) x 1 vCPU (the container's resources.cpu \"1\") x 2,628,000 seconds (730 hours x 3,600), assuming the instance idles the whole month"
         - sku_meter: min-instance idle memory
-          price: cloudrun-idle-min-instance-memory-us-central1
+          price: cloudrun-idle-min-instance-memory
           pricing_quantity: "2628000"
           quantity_basis: "1 warm instance x 1 GiB (the container's resources.memory \"1Gi\") x 2,628,000 seconds (730 hours x 3,600), assuming the instance idles the whole month"
       exclusions:

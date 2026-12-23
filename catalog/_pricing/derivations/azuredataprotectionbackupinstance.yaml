@@ -47,7 +47,7 @@ spec:
           op: is_set
       quantity:
         - count_of: kubernetes_cluster.backup_datasource_parameters.included_namespaces
-      price_slug: backup-aks-protected-instance-namespace-month-eastus
+      price_slug: backup-aks-protected-instance-namespace-month
       basis: "the protected-instance fee is determined by the number of namespaces selected for backup (the pricing page's own rule) -- each namespace named in included_namespaces bills 12.0 USD/month, so the committed figure is exact: one namespace-month per listed namespace"
     - sku_meter: AKS protected instance fee
       applies_when:
@@ -57,7 +57,7 @@ spec:
           op: is_unset
       quantity:
         - constant: "1"
-      price_slug: backup-aks-protected-instance-namespace-month-eastus
+      price_slug: backup-aks-protected-instance-namespace-month
       basis: "with included_namespaces empty the backup covers every namespace (minus exclusions) and the fee follows the cluster's LIVE namespace count, invisible in this manifest -- one namespace-month at 12.0 USD is the stated committed FLOOR (every cluster carries at least one namespace), never the ceiling"
     - sku_meter: vaulted blob protected instance fee
       applies_when:
@@ -65,7 +65,7 @@ spec:
           op: is_set
       quantity:
         - constant: "1"
-      price_slug: backup-blob-vaulted-protected-instance-month-eastus
+      price_slug: backup-blob-vaulted-protected-instance-month
       basis: "setting container names is the spec's documented vault-tier shape, and vaulted blob protection bills one protected-instance fee per protected storage account -- priced at the full >=1 TB rate of 10.0 USD/month as a stated assumption: accounts holding less protected data bill 10% (below 10 GB), 30% (10-100 GB), or 60% (100 GB-1 TB) of this figure, and the data size is invisible in this manifest"
   exclusions:
     - applies_when:

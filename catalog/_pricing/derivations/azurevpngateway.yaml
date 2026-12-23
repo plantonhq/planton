@@ -25,7 +25,7 @@ spec:
             field_path: scale_unit
             default_when_unset: "1"
         - hours_in_month: true
-      price_slug: vwan-vpn-s2s-scale-unit-eastus
+      price_slug: vwan-vpn-s2s-scale-unit
       basis: the gateway bills its scale units (500 Mbps each across the managed active-active pair; unset applies the provider's default of 1) x 730 hours at the flat per-unit rate -- unlike Virtual WAN's ExpressRoute gateway, the S2S rate has no tier break
   exclusions:
     - text: each connected branch bills a VPN S2S connection unit per hour on its own AzureVpnGatewayConnection component

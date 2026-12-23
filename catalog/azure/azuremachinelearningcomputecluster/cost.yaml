@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: azuremachinelearningcomputecluster
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Virtual Machines
+      sku_meter: dedicated node VM hours
+      pricing_unit: hours
+      description: 'A min_node_count above zero keeps that many nodes running, and billing, around the clock. At zero an idle cluster bills nothing.'
   cost_drivers:
     - field_path: vm_size
       sku_meter: dedicated node VM hours

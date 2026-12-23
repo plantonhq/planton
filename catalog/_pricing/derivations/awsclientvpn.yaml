@@ -24,7 +24,7 @@ spec:
       quantity:
         - count_of: subnet_ids
         - hours_in_month: true
-      price_slug: client-vpn-endpoint-association-hours-us-east-1
+      price_slug: client-vpn-endpoint-association-hours
       basis: one hourly endpoint association per associated subnet x 730 hours, billed whether or not anyone is connected
   exclusions:
     - text: client connection hours bill per concurrently connected client every hour a session stays up -- entirely workforce-dependent (session_timeout_hours and disconnect_on_session_timeout are the levers on lingering sessions)

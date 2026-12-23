@@ -7,15 +7,6 @@ metadata:
   name: gcpdatastreamstream
 spec:
   billing_model: usage_based
-  baseline_charges:
-    - service_name: Datastream
-      sku_meter: CDC data processed
-      pricing_unit: GiB
-      description: A running stream bills every GiB of change data it processes, in tiers that get cheaper as monthly volume grows (per cloud.google.com/datastream/pricing, "Pricing details", read 2026-09-24). Events read but not written to the destination are not billed, and eligible AlloyDB and Spanner sources carry a monthly free allowance.
-    - service_name: Datastream
-      sku_meter: backfill data processed
-      pricing_unit: GiB
-      description: The backfill bills every GiB of existing data it copies at a flat rate, after a monthly free allowance (same page). A stream created NOT_STARTED bills nothing.
   cost_drivers:
     - field_path: desired_state
       sku_meter: CDC data processed
@@ -38,4 +29,4 @@ spec:
     - Cloud Storage storage and operations for file destinations bill under Cloud Storage
     - data transfer across regions or from other clouds bills as networking
     - the source database's own load and log retention bill wherever it runs
-  notes: "Change volume, not any spec field, dominates the bill: a busy table with a small row count can cost more than a large quiet one."
+  notes: 'A running stream bills every GiB of change data it processes, in tiers that get cheaper as monthly volume grows (per cloud.google.com/datastream/pricing, "Pricing details", read 2026-09-24). Events read but not written to the destination are not billed, and eligible AlloyDB and Spanner sources carry a monthly free allowance. The backfill bills every GiB of existing data it copies at a flat rate, after a monthly free allowance (same page). A stream created NOT_STARTED bills nothing. Change volume, not any spec field, dominates the bill: a busy table with a small row count can cost more than a large quiet one.'

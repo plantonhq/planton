@@ -10,7 +10,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: azuredatafactorypipeline
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Azure Data Factory v2
+      sku_meter: inactive pipelines
+      pricing_unit: pipelines per month
+      description: 'A pipeline with no trigger and no runs for a whole month bills a small inactive-pipeline fee. One run or one trigger clears it.'
   cost_drivers:
     - field_path: activities_json
       sku_meter: orchestration activity runs

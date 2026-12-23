@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: kuberneteskarpenternodepool
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Amazon Elastic Compute Cloud
+      sku_meter: cloud instance hours
+      pricing_unit: hours
+      description: 'replicas holds a fixed number of nodes running, and billing, around the clock. Without it Karpenter launches nodes only for pods that need them.'
   cost_drivers:
     - field_path: template.spec.requirements
       sku_meter: cloud instance hours

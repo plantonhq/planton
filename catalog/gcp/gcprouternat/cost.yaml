@@ -6,7 +6,16 @@ kind: CatalogKindCostProfile
 metadata:
   name: gcprouternat
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Networking
+      sku_meter: private NAT gateway hours
+      pricing_unit: hours
+      description: 'A PRIVATE gateway bills a flat hourly fee from creation. A PUBLIC gateway bills per VM that uses it, so an unused one bills nothing.'
+    - service_name: Networking
+      sku_meter: NAT external IP usage
+      pricing_unit: IP-hours
+      description: 'Each address attached through nat_ips bills every hour it is assigned.'
   cost_drivers:
     - field_path: type
       sku_meter: private NAT gateway hours
@@ -32,4 +41,4 @@ spec:
     - data processing bills every GiB the gateway translates, in both directions -- the dominant real-world cost for chatty private workloads
     - Cloud Logging volume under ALL or TRANSLATIONS_ONLY filters follows connection rate
     - egress rates of the translated traffic bill as the workloads' data transfer
-  notes: "An idle public gateway with no attached addresses costs exactly zero -- the per-endpoint meter is the whole public story, which is why this profile is usage_based rather than hybrid. The two committed-money levers are explicit fields: attaching static addresses (per IP-hour) and choosing type=PRIVATE (flat per-gateway hours)."
+  notes: "An idle public gateway with no attached addresses costs exactly zero -- the per-endpoint meter is the whole public story. The two committed-money levers are explicit fields: attaching static addresses (per IP-hour) and choosing type=PRIVATE (flat per-gateway hours)."

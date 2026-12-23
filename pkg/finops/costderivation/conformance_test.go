@@ -142,6 +142,27 @@ func TestCostDerivationConformance(t *testing.T) {
 				checkLineRule(t, specDescriptor, rule, meters, entries)
 			}
 
+			for i, refusal := range spec.GetAtMostRefusals() {
+				if len(refusal.GetWhen()) == 0 {
+					t.Errorf("at_most_refusal %d has no conditions -- a kind whose maximum is never known states no at_most_quantity", i)
+				}
+				checkConditions(t, specDescriptor, refusal.GetWhen(), false)
+				if strings.TrimSpace(refusal.GetReason()) == "" {
+					t.Errorf("at_most_refusal %d has no reason -- name what can grow", i)
+				}
+			}
+			for _, rate := range spec.GetRates() {
+				meter := strings.TrimSpace(rate.GetSkuMeter())
+				if !meters[meter] {
+					t.Errorf("rate sku_meter %q is not declared by the kind's cost.yaml", meter)
+				}
+				if strings.TrimSpace(rate.GetBasis()) == "" {
+					t.Errorf("rate %q has no basis -- say what makes the charge accrue", meter)
+				}
+				checkConditions(t, specDescriptor, rate.GetAppliesWhen(), false)
+				checkPrice(t, "rate "+meter, specDescriptor, rate, entries)
+			}
+
 			for i, text := range spec.GetExclusions() {
 				if strings.TrimSpace(text.GetText()) == "" {
 					t.Errorf("exclusion %d has no text", i)
@@ -202,10 +223,13 @@ func checkLineRule(
 	}
 	checkConditions(t, scopeDescriptor, rule.GetElementAppliesWhen(), inExpansion)
 
-	if len(rule.GetQuantity()) == 0 {
+	if len(rule.GetQuantity()) == 0 && len(rule.GetAtMostQuantity()) == 0 {
 		t.Errorf("line %q has no quantity factors", meter)
 	}
-	for _, factor := range rule.GetQuantity() {
+	if hasBasis := strings.TrimSpace(rule.GetAtMostBasis()) != ""; hasBasis != (len(rule.GetAtMostQuantity()) > 0) {
+		t.Errorf("line %q must carry at_most_quantity and at_most_basis together", meter)
+	}
+	for _, factor := range append(append([]*derivationv1.QuantityFactor{}, rule.GetQuantity()...), rule.GetAtMostQuantity()...) {
 		switch f := factor.GetFactor().(type) {
 		case *derivationv1.QuantityFactor_Constant:
 			if !decimalPattern.MatchString(f.Constant) {
@@ -250,13 +274,29 @@ func checkLineRule(
 		}
 	}
 
-	switch price := rule.GetPrice().(type) {
-	case *derivationv1.LineRule_PriceSlug:
-		if _, ok := entries[price.PriceSlug]; !ok {
-			t.Errorf("line %q: price_slug %q resolves to no price book entry", meter, price.PriceSlug)
+	checkPrice(t, meter, scopeDescriptor, rule, entries)
+
+	if strings.TrimSpace(rule.GetBasis()) == "" {
+		t.Errorf("line %q has no basis -- the audit trail from manifest values to the quantity", meter)
+	}
+}
+
+// pricedRule is any rule that names a price: a line or a usage rate.
+type pricedRule interface {
+	GetPriceSlug() string
+	GetPriceLookup() *derivationv1.PriceLookup
+}
+
+// checkPrice verifies a rule names a price the book can resolve.
+func checkPrice(t *testing.T, meter string, scopeDescriptor protoreflect.MessageDescriptor, rule pricedRule, entries map[string]*pricebookv1.PriceBookEntry) {
+	t.Helper()
+	slug, lookup := rule.GetPriceSlug(), rule.GetPriceLookup()
+	switch {
+	case slug != "":
+		if _, ok := entries[slug]; !ok {
+			t.Errorf("line %q: price_slug %q resolves to no price book entry", meter, slug)
 		}
-	case *derivationv1.LineRule_PriceLookup:
-		lookup := price.PriceLookup
+	case lookup != nil:
 		if strings.TrimSpace(lookup.GetServiceName()) == "" || strings.TrimSpace(lookup.GetPricingUnit()) == "" {
 			t.Errorf("line %q: price_lookup must name service_name and pricing_unit", meter)
 		}
@@ -282,10 +322,6 @@ func checkLineRule(
 		}
 	default:
 		t.Errorf("line %q carries neither price_slug nor price_lookup", meter)
-	}
-
-	if strings.TrimSpace(rule.GetBasis()) == "" {
-		t.Errorf("line %q has no basis -- the audit trail from manifest values to the quantity", meter)
 	}
 }
 

@@ -31,8 +31,8 @@ func usdEntry(name, service, unit, region string) *pricebookv1.PriceBookEntry {
 		Name:        name,
 		ServiceName: service,
 		PricingUnit: unit,
-		Region:      region,
 		Currency:    "USD",
+		Prices:      []*pricebookv1.RegionalPrice{{Region: region, ListUnitPrice: "1"}},
 	}
 }
 
@@ -76,21 +76,21 @@ func TestStaticSlugHoursAndCounts(t *testing.T) {
 			{
 				SkuMeter: "Application Load Balancer hours",
 				Quantity: []*derivationv1.QuantityFactor{constantFactor("1"), hoursFactor()},
-				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "alb-hours-us-east-1"},
+				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "alb-hours"},
 				Basis:    "one load balancer, billed every hour of the month",
 			},
 			{
 				SkuMeter:    "public IPv4 address usage",
 				AppliesWhen: []*derivationv1.Condition{condition("internal", derivationv1.Condition_not_equals, "true")},
 				Quantity:    []*derivationv1.QuantityFactor{countFactor("subnets"), hoursFactor()},
-				Price:       &derivationv1.LineRule_PriceSlug{PriceSlug: "public-ipv4-in-use-us-east-1"},
+				Price:       &derivationv1.LineRule_PriceSlug{PriceSlug: "public-ipv4-in-use"},
 				Basis:       "one public IPv4 node per subnet",
 			},
 		},
 	}
 	entries := entriesBySlug(
-		usdEntry("alb-hours-us-east-1", "Elastic Load Balancing", "hours", "us-east-1"),
-		usdEntry("public-ipv4-in-use-us-east-1", "Amazon Virtual Private Cloud", "IP-hours", "us-east-1"),
+		usdEntry("alb-hours", "Elastic Load Balancing", "hours", "us-east-1"),
+		usdEntry("public-ipv4-in-use", "Amazon Virtual Private Cloud", "IP-hours", "us-east-1"),
 	)
 
 	preset, refusal, err := Evaluate(manifest, spec, entries)
@@ -141,14 +141,14 @@ func TestSlugRegionAndCurrencyAgreement(t *testing.T) {
 		Lines: []*derivationv1.LineRule{{
 			SkuMeter: "Application Load Balancer hours",
 			Quantity: []*derivationv1.QuantityFactor{constantFactor("1"), hoursFactor()},
-			Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "alb-hours-us-east-1"},
+			Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "alb-hours"},
 			Basis:    "one load balancer, billed every hour of the month",
 		}},
 	}
 
 	// A slug entry pinned for another region refuses instead of silently
 	// pricing this one, and the reason names both regions.
-	entries := entriesBySlug(usdEntry("alb-hours-us-east-1", "Elastic Load Balancing", "hours", "us-east-1"))
+	entries := entriesBySlug(usdEntry("alb-hours", "Elastic Load Balancing", "hours", "us-east-1"))
 	preset, refusal, err := Evaluate(manifest, spec, entries)
 	if err != nil || preset != nil {
 		t.Fatalf("Evaluate(wrong region): err=%v preset=%+v, want a refusal", err, preset)
@@ -161,7 +161,7 @@ func TestSlugRegionAndCurrencyAgreement(t *testing.T) {
 	}
 
 	// A "global" entry prices the same manifest fine.
-	entries = entriesBySlug(usdEntry("alb-hours-us-east-1", "Elastic Load Balancing", "hours", "global"))
+	entries = entriesBySlug(usdEntry("alb-hours", "Elastic Load Balancing", "hours", "global"))
 	preset, refusal, err = Evaluate(manifest, spec, entries)
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(global entry): err=%v refusal=%+v, want priced", err, refusal)
@@ -171,7 +171,7 @@ func TestSlugRegionAndCurrencyAgreement(t *testing.T) {
 	}
 
 	// A currency disagreement refuses too, naming both currencies.
-	eurEntry := usdEntry("alb-hours-us-east-1", "Elastic Load Balancing", "hours", "eu-central-1")
+	eurEntry := usdEntry("alb-hours", "Elastic Load Balancing", "hours", "eu-central-1")
 	eurEntry.Currency = "EUR"
 	entries = entriesBySlug(eurEntry)
 	_, refusal, err = Evaluate(manifest, spec, entries)
@@ -214,16 +214,16 @@ func TestAttributeLookup(t *testing.T) {
 		Region:        &derivationv1.RegionBinding{FromField: "region"},
 		Lines:         []*derivationv1.LineRule{lookupRule},
 	}
-	matching := usdEntry("rds-db-m6g-large-postgres-multi-az-us-west-2", "Amazon Relational Database Service", "hours", "us-west-2")
+	matching := usdEntry("rds-db-m6g-large-postgres-multi-az", "Amazon Relational Database Service", "hours", "us-west-2")
 	matching.Attributes = map[string]string{"instance_class": "db.m6g.large", "engine": "postgres", "deployment": "multi-az"}
-	other := usdEntry("rds-db-r5-large-postgres-multi-az-us-west-2", "Amazon Relational Database Service", "hours", "us-west-2")
+	other := usdEntry("rds-db-r5-large-postgres-multi-az", "Amazon Relational Database Service", "hours", "us-west-2")
 	other.Attributes = map[string]string{"instance_class": "db.r5.large", "engine": "postgres", "deployment": "multi-az"}
 
 	preset, refusal, err := Evaluate(manifest, spec, entriesBySlug(matching, other))
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate: err=%v refusal=%+v", err, refusal)
 	}
-	if got := preset.GetQuantityLines()[0].GetPrice(); got != "rds-db-m6g-large-postgres-multi-az-us-west-2" {
+	if got := preset.GetQuantityLines()[0].GetPrice(); got != "rds-db-m6g-large-postgres-multi-az" {
 		t.Errorf("resolved slug: got %q", got)
 	}
 
@@ -275,7 +275,7 @@ func TestRepeatedBindingPlurality(t *testing.T) {
 			Basis: "the scaling floor x 730 hours",
 		}},
 	}
-	entry := usdEntry("ec2-m6i-large-us-east-1", "Amazon Elastic Compute Cloud", "hours", "us-east-1")
+	entry := usdEntry("ec2-m6i-large", "Amazon Elastic Compute Cloud", "hours", "us-east-1")
 	entry.Attributes = map[string]string{"instance_type": "m6i.large"}
 	entries := entriesBySlug(entry)
 
@@ -313,7 +313,7 @@ func TestRefusalRulesAndZeroQuantity(t *testing.T) {
 			SkuMeter:    "node instance hours",
 			AppliesWhen: []*derivationv1.Condition{condition("capacity_type", derivationv1.Condition_not_equals, "spot")},
 			Quantity:    []*derivationv1.QuantityFactor{fieldFactor("scaling.min_size", ""), hoursFactor()},
-			Price:       &derivationv1.LineRule_PriceSlug{PriceSlug: "ec2-m6i-large-us-east-1"},
+			Price:       &derivationv1.LineRule_PriceSlug{PriceSlug: "ec2-m6i-large"},
 			Basis:       "the scaling floor x 730 hours",
 		}},
 		Exclusions: []*derivationv1.ConditionalText{
@@ -328,7 +328,7 @@ func TestRefusalRulesAndZeroQuantity(t *testing.T) {
 			Text:        "Spot has no committed list price.",
 		}},
 	}
-	entries := entriesBySlug(usdEntry("ec2-m6i-large-us-east-1", "Amazon Elastic Compute Cloud", "hours", "us-east-1"))
+	entries := entriesBySlug(usdEntry("ec2-m6i-large", "Amazon Elastic Compute Cloud", "hours", "us-east-1"))
 
 	// Launch template: refusal, verbatim reason.
 	withTemplate := &eksngv1.AwsEksNodeGroup{Spec: &eksngv1.AwsEksNodeGroupSpec{
@@ -405,21 +405,21 @@ func TestReferencePresence(t *testing.T) {
 				SkuMeter:    "public IPv4 address usage",
 				AppliesWhen: []*derivationv1.Condition{condition("instance", derivationv1.Condition_is_set, "")},
 				Quantity:    []*derivationv1.QuantityFactor{hoursFactor()},
-				Price:       &derivationv1.LineRule_PriceSlug{PriceSlug: "public-ipv4-in-use-us-east-1"},
+				Price:       &derivationv1.LineRule_PriceSlug{PriceSlug: "public-ipv4-in-use"},
 				Basis:       "attached to an instance, billed as in use",
 			},
 			{
 				SkuMeter:    "public IPv4 address usage",
 				AppliesWhen: []*derivationv1.Condition{condition("instance", derivationv1.Condition_is_unset, "")},
 				Quantity:    []*derivationv1.QuantityFactor{hoursFactor()},
-				Price:       &derivationv1.LineRule_PriceSlug{PriceSlug: "public-ipv4-idle-us-east-1"},
+				Price:       &derivationv1.LineRule_PriceSlug{PriceSlug: "public-ipv4-idle"},
 				Basis:       "unattached, billed as idle",
 			},
 		},
 	}
 	entries := entriesBySlug(
-		usdEntry("public-ipv4-in-use-us-east-1", "Amazon Virtual Private Cloud", "IP-hours", "us-east-1"),
-		usdEntry("public-ipv4-idle-us-east-1", "Amazon Virtual Private Cloud", "IP-hours", "us-east-1"),
+		usdEntry("public-ipv4-in-use", "Amazon Virtual Private Cloud", "IP-hours", "us-east-1"),
+		usdEntry("public-ipv4-idle", "Amazon Virtual Private Cloud", "IP-hours", "us-east-1"),
 	)
 
 	// Reference arm populated: the field IS configured -- the in-use rule
@@ -429,7 +429,7 @@ func TestReferencePresence(t *testing.T) {
 	if err != nil || refusal != nil {
 		t.Fatalf("Evaluate(by reference): err=%v refusal=%+v", err, refusal)
 	}
-	if lines := preset.GetQuantityLines(); len(lines) != 1 || lines[0].GetPrice() != "public-ipv4-in-use-us-east-1" {
+	if lines := preset.GetQuantityLines(); len(lines) != 1 || lines[0].GetPrice() != "public-ipv4-in-use" {
 		t.Fatalf("by reference: want exactly the in-use line, got %+v", lines)
 	}
 
@@ -443,7 +443,7 @@ func TestReferencePresence(t *testing.T) {
 		if err != nil || refusal != nil {
 			t.Fatalf("Evaluate(%s): err=%v refusal=%+v", name, err, refusal)
 		}
-		if lines := preset.GetQuantityLines(); len(lines) != 1 || lines[0].GetPrice() != "public-ipv4-idle-us-east-1" {
+		if lines := preset.GetQuantityLines(); len(lines) != 1 || lines[0].GetPrice() != "public-ipv4-idle" {
 			t.Fatalf("%s: want exactly the idle line, got %+v", name, lines)
 		}
 	}
@@ -482,18 +482,18 @@ func TestMergeAndDefaults(t *testing.T) {
 			{
 				SkuMeter: "provisioned storage",
 				Quantity: []*derivationv1.QuantityFactor{fieldFactor("allocated_storage_gb", "100")},
-				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "rds-gp3-storage-us-west-2"},
+				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "rds-gp3-storage"},
 				Basis:    "the primary volume",
 			},
 			{
 				SkuMeter: "provisioned storage",
 				Quantity: []*derivationv1.QuantityFactor{fieldFactor("allocated_storage_gb", "100"), constantFactor("2")},
-				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "rds-gp3-storage-us-west-2"},
+				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "rds-gp3-storage"},
 				Basis:    "two replicas hold copies",
 			},
 		},
 	}
-	entries := entriesBySlug(usdEntry("rds-gp3-storage-us-west-2", "Amazon Relational Database Service", "GB-months", "us-west-2"))
+	entries := entriesBySlug(usdEntry("rds-gp3-storage", "Amazon Relational Database Service", "GB-months", "us-west-2"))
 
 	preset, refusal, err := Evaluate(manifest, spec, entries)
 	if err != nil || refusal != nil {
@@ -547,9 +547,9 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 			},
 		},
 	}
-	large := usdEntry("rds-large-us-west-2", "Amazon Relational Database Service", "hours", "us-west-2")
+	large := usdEntry("rds-large", "Amazon Relational Database Service", "hours", "us-west-2")
 	large.Attributes = map[string]string{"instance_class": "db.r6g.large"}
-	xlarge := usdEntry("rds-xlarge-us-west-2", "Amazon Relational Database Service", "hours", "us-west-2")
+	xlarge := usdEntry("rds-xlarge", "Amazon Relational Database Service", "hours", "us-west-2")
 	xlarge.Attributes = map[string]string{"instance_class": "db.r6g.xlarge"}
 	entries := entriesBySlug(large, xlarge)
 
@@ -570,8 +570,8 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 	if lines[0].GetPricingQuantity() != "1460" {
 		t.Errorf("merged quantity: got %q, want 1460 (2 instances x 730)", lines[0].GetPricingQuantity())
 	}
-	if lines[0].GetPrice() != "rds-large-us-west-2" {
-		t.Errorf("merged price: got %q, want rds-large-us-west-2", lines[0].GetPrice())
+	if lines[0].GetPrice() != "rds-large" {
+		t.Errorf("merged price: got %q, want rds-large", lines[0].GetPrice())
 	}
 	if want := "each provisioned instance's class selects its rate x 730 hours"; lines[0].GetQuantityBasis() != want {
 		t.Errorf("merged basis: got %q, want the rule's basis exactly once", lines[0].GetQuantityBasis())
@@ -587,7 +587,7 @@ func TestExpandOverPerElementPricing(t *testing.T) {
 	if len(lines) != 2 {
 		t.Fatalf("heterogeneous lines: got %d, want 2", len(lines))
 	}
-	if lines[0].GetPrice() != "rds-large-us-west-2" || lines[1].GetPrice() != "rds-xlarge-us-west-2" {
+	if lines[0].GetPrice() != "rds-large" || lines[1].GetPrice() != "rds-xlarge" {
 		t.Errorf("heterogeneous prices: got %q, %q", lines[0].GetPrice(), lines[1].GetPrice())
 	}
 	if lines[0].GetPricingQuantity() != "730" || lines[1].GetPricingQuantity() != "730" {
@@ -751,12 +751,12 @@ func TestSubtractBaseline(t *testing.T) {
 			{
 				SkuMeter: "provisioned IOPS",
 				Quantity: []*derivationv1.QuantityFactor{subtractFactor("iops", "3000")},
-				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "gp3-iops-us-east-1"},
+				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "gp3-iops"},
 				Basis:    "only IOPS above gp3's included 3,000 baseline bill monthly",
 			},
 		},
 	}
-	entries := entriesBySlug(usdEntry("gp3-iops-us-east-1", "Amazon Elastic Block Store", "IOPS-months", "us-east-1"))
+	entries := entriesBySlug(usdEntry("gp3-iops", "Amazon Elastic Block Store", "IOPS-months", "us-east-1"))
 
 	manifest := &ebsv1.AwsEbsVolume{Spec: &ebsv1.AwsEbsVolumeSpec{Iops: 6000}}
 	preset, refusal, err := Evaluate(manifest, spec, entries)
@@ -827,12 +827,12 @@ func TestStartsWithCondition(t *testing.T) {
 			{
 				SkuMeter: "instance hours",
 				Quantity: []*derivationv1.QuantityFactor{hoursFactor()},
-				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "rds-hours-us-west-2"},
+				Price:    &derivationv1.LineRule_PriceSlug{PriceSlug: "rds-hours"},
 				Basis:    "one instance x 730 hours",
 			},
 		},
 	}
-	entries := entriesBySlug(usdEntry("rds-hours-us-west-2", "Amazon Relational Database Service", "hours", "us-west-2"))
+	entries := entriesBySlug(usdEntry("rds-hours", "Amazon Relational Database Service", "hours", "us-west-2"))
 
 	manifest := &rdsclusterv1.AwsRdsCluster{Spec: &rdsclusterv1.AwsRdsClusterSpec{EngineVersion: "8.0.mysql_aurora.3.05.2"}}
 	_, refusal, err := Evaluate(manifest, spec, entries)

@@ -19,11 +19,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: vCPU duration
-          price: aci-standard-vcpu-eastus
+          price: aci-standard-vcpu
           pricing_quantity: "365"
           quantity_basis: the group allocates 0.5 vCPU (one container, cpu 0.5) and the default Always restart policy keeps it running all month -- 0.5 x 730 hours
         - sku_meter: Memory duration
-          price: aci-standard-memory-eastus
+          price: aci-standard-memory
           pricing_quantity: "730"
           quantity_basis: the group allocates 1 GB (one container, memory 1) around the clock -- 1 x 730 hours
       exclusions:
@@ -36,11 +36,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: vCPU duration
-          price: aci-standard-vcpu-eastus
+          price: aci-standard-vcpu
           pricing_quantity: "730"
           quantity_basis: the group allocates 1 vCPU (one container, cpu 1) and the default Always restart policy keeps the worker running all month -- 1 x 730 hours
         - sku_meter: Memory duration
-          price: aci-standard-memory-eastus
+          price: aci-standard-memory
           pricing_quantity: "1460"
           quantity_basis: the group allocates 2 GB (one container, memory 2) around the clock -- 2 x 730 hours
       exclusions:

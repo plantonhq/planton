@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: gcpcloudrunjob
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Secret Manager
+      sku_meter: Secret Manager active secret versions
+      pricing_unit: versions per location per month
+      description: 'Each variable set through secret_value keeps one active secret version that bills monthly for as long as the job exists, whether or not it runs. A job with none bills nothing at rest.'
   cost_drivers:
     - field_path: template.containers
       sku_meter: job compute

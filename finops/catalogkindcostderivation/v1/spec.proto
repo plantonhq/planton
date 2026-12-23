@@ -62,6 +62,45 @@ message CatalogKindCostDerivationSpec {
   // notes). Matching notes join in authored order; author conditions
   // mutually exclusive when one note must stand alone.
   repeated ConditionalText notes = 7;
+
+  // Growth the line rules cannot price. When any rule here matches, the
+  // estimate keeps its figure for now and states no maximum, with the
+  // reason -- a maximum that leaves out something able to grow would be
+  // read as a ceiling and is not one (a feature that creates its own node
+  // pools, a warm pool billing whole instances).
+  repeated RefusalRule at_most_refusals = 8;
+
+  // What use costs, for meters no manifest can put a quantity on (data
+  // processed, requests served). A rate is stated beside the estimate and
+  // never summed into it.
+  repeated RateRule rates = 9;
+}
+
+// RateRule states the unit price of one usage meter. It carries no
+// quantity: the manifest cannot know it.
+message RateRule {
+  // The functionality being metered (FOCUS SkuMeter), declared by the
+  // kind's cost.yaml like every priced meter.
+  string sku_meter = 1;
+
+  // The conditions under which this configuration can incur the charge;
+  // ALL must hold; empty means always.
+  repeated Condition applies_when = 2;
+
+  // The pinned price, resolved exactly as a line's price is. A region the
+  // book does not cover leaves the rate named without a figure and never
+  // refuses the estimate.
+  oneof price {
+    // The slug of one book entry (e.g. "nat-gateway-data-processed").
+    string price_slug = 3;
+    // A value-keyed lookup, for rates the manifest selects.
+    PriceLookup price_lookup = 4;
+  }
+
+  // What makes this charge accrue, in one plain sentence a user can act
+  // on (e.g. "every GB that passes through the gateway, in either
+  // direction").
+  string basis = 5;
 }
 
 // RegionBinding resolves the pricing region from the manifest, with a
@@ -126,7 +165,10 @@ message LineRule {
   // hours in the month; node count x disk GiB). At least one factor.
   // Sums are never authored: two rules resolving to the same meter and
   // price merge by adding quantities, so "floor nodes plus warm-pool
-  // nodes" is two rules, not an expression.
+  // nodes" is two rules, not an expression. Empty only on a rule whose
+  // charge has no figure for now, just a ceiling (Spot capacity: the
+  // market sets the rate under the On-Demand price); such a rule carries
+  // at_most_quantity.
   repeated QuantityFactor quantity = 3;
 
   // The pinned price valuing this line, from the kind's provider
@@ -135,7 +177,7 @@ message LineRule {
   // estimator refuses otherwise.
   oneof price {
     // The slug of one book entry, for prices no spec value selects
-    // (e.g. "alb-hours-us-east-1").
+    // (e.g. "alb-hours").
     string price_slug = 4;
 
     // A value-keyed lookup, for prices the manifest selects (e.g. the
@@ -176,6 +218,19 @@ message LineRule {
   // nothing (a serverless instance filtered out of a provisioned-rate
   // rule), never a refusal. Only legal on a rule with expand_over.
   repeated Condition element_applies_when = 8;
+
+  // The monthly quantity when the configuration has grown as far as it
+  // can (an autoscaler's ceiling), as a product of factors. The line's
+  // maximum is the LARGER of this and quantity, so an unset ceiling (0)
+  // never states a maximum below the price now. Empty means the line
+  // cannot grow. Where quantity is zero and only the ceiling bills, a
+  // lookup binding on a repeated field resolves every listed value and
+  // takes the dearest: the provider may run any of them.
+  repeated QuantityFactor at_most_quantity = 9;
+
+  // How at_most_quantity derives from the manifest, in one plain
+  // sentence. Required exactly when at_most_quantity is set.
+  string at_most_basis = 10;
 }
 
 // Condition compares one spec field against a literal. Comparisons read

@@ -13,1343 +13,1445 @@ metadata:
   name: azure
 spec:
   entries:
-    - name: vm-standard-d4s-v5-eastus
+    - name: vm-standard-d4s-v5
       service_name: Virtual Machines
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.192"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
       attributes:
         vm_size: Standard_D4s_v5
-      azure_selector:
-        service_name: Virtual Machines
-        arm_region_name: eastus
-        arm_sku_name: Standard_D4s_v5
-        meter_name: D4s v5
-        product_name: Virtual Machines Dsv5 Series
+      prices:
+        - region: eastus
+          list_unit_price: "0.192"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Virtual Machines
+            arm_region_name: eastus
+            arm_sku_name: Standard_D4s_v5
+            meter_name: D4s v5
+            product_name: Virtual Machines Dsv5 Series
     - name: aks-standard-management-fee
       service_name: Azure Kubernetes Service
       pricing_unit: hours
-      region: global
       currency: USD
-      list_unit_price: "0.1"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Kubernetes Service' and meterName eq 'Standard Uptime SLA' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Azure Kubernetes Service
-        meter_name: Standard Uptime SLA
-    - name: managed-disk-p10-eastus
+      prices:
+        - region: global
+          list_unit_price: "0.1"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Kubernetes Service' and meterName eq 'Standard Uptime SLA' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Azure Kubernetes Service
+            meter_name: Standard Uptime SLA
+    - name: managed-disk-p10
       service_name: Storage
       pricing_unit: disk-months
-      region: eastus
       currency: USD
-      list_unit_price: "19.71"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Storage
-        arm_region_name: eastus
-        meter_name: P10 LRS Disk
-        product_name: Premium SSD Managed Disks
+      prices:
+        - region: eastus
+          list_unit_price: "19.71"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Storage
+            arm_region_name: eastus
+            meter_name: P10 LRS Disk
+            product_name: Premium SSD Managed Disks
     - name: standard-lb-included-rules
       service_name: Load Balancer
       pricing_unit: hours
-      region: global
       currency: USD
-      list_unit_price: "0.025"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'Global' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Load Balancer
-        arm_region_name: Global
-        meter_name: Standard Included LB Rules and Outbound Rules
+      prices:
+        - region: global
+          list_unit_price: "0.025"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'Global' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Load Balancer
+            arm_region_name: Global
+            meter_name: Standard Included LB Rules and Outbound Rules
     - name: standard-static-public-ip
       service_name: Virtual Network
       pricing_unit: IP-hours
-      region: global
       currency: USD
-      list_unit_price: "0.005"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'Global' and meterName eq 'Standard IPv4 Static Public IP' and productName eq 'IP Addresses' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Virtual Network
-        arm_region_name: Global
-        meter_name: Standard IPv4 Static Public IP
-        product_name: IP Addresses
-    - name: postgres-flexible-b1ms-eastus
+      prices:
+        - region: global
+          list_unit_price: "0.005"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'Global' and meterName eq 'Standard IPv4 Static Public IP' and productName eq 'IP Addresses' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Virtual Network
+            arm_region_name: Global
+            meter_name: Standard IPv4 Static Public IP
+            product_name: IP Addresses
+    - name: postgres-flexible-b1ms
       service_name: Azure Database for PostgreSQL
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.017"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'B1MS' and productName eq 'Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Azure Database for PostgreSQL
-        arm_region_name: eastus
-        meter_name: B1MS
-        product_name: Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute
-    - name: postgres-flexible-d4ds-v5-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.017"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'B1MS' and productName eq 'Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Azure Database for PostgreSQL
+            arm_region_name: eastus
+            meter_name: B1MS
+            product_name: Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute
+    - name: postgres-flexible-d4ds-v5
       service_name: Azure Database for PostgreSQL
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.356"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4ds_v5' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Azure Database for PostgreSQL
-        arm_region_name: eastus
-        arm_sku_name: Standard_D4ds_v5
-    - name: postgres-flexible-storage-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.356"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4ds_v5' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Azure Database for PostgreSQL
+            arm_region_name: eastus
+            arm_sku_name: Standard_D4ds_v5
+    - name: postgres-flexible-storage
       service_name: Azure Database for PostgreSQL
       pricing_unit: GB-months
-      region: eastus
       currency: USD
-      list_unit_price: "0.115"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for PostgreSQL Flex Server Storage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-22"
-      azure_selector:
-        service_name: Azure Database for PostgreSQL
-        arm_region_name: eastus
-        meter_name: Storage Data Stored
-        product_name: Azure Database for PostgreSQL Flex Server Storage
-    - name: managed-redis-balanced-b1-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.115"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for PostgreSQL Flex Server Storage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-22"
+          azure_selector:
+            service_name: Azure Database for PostgreSQL
+            arm_region_name: eastus
+            meter_name: Storage Data Stored
+            product_name: Azure Database for PostgreSQL Flex Server Storage
+    - name: managed-redis-balanced-b1
       service_name: Redis Cache
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.032"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'B1 Cache Instance' and productName eq 'Azure Managed Redis - Balanced' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Redis Cache
-        arm_region_name: eastus
-        meter_name: B1 Cache Instance
-        product_name: Azure Managed Redis - Balanced
-    - name: managed-redis-balanced-b3-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.032"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'B1 Cache Instance' and productName eq 'Azure Managed Redis - Balanced' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Redis Cache
+            arm_region_name: eastus
+            meter_name: B1 Cache Instance
+            product_name: Azure Managed Redis - Balanced
+    - name: managed-redis-balanced-b3
       service_name: Redis Cache
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.065"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'B3 Cache Instance' and productName eq 'Azure Managed Redis - Balanced' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Redis Cache
-        arm_region_name: eastus
-        meter_name: B3 Cache Instance
-        product_name: Azure Managed Redis - Balanced
-    - name: managed-redis-memory-optimized-m10-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.065"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'B3 Cache Instance' and productName eq 'Azure Managed Redis - Balanced' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Redis Cache
+            arm_region_name: eastus
+            meter_name: B3 Cache Instance
+            product_name: Azure Managed Redis - Balanced
+    - name: managed-redis-memory-optimized-m10
       service_name: Redis Cache
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.216"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'M10 Cache Instance' and productName eq 'Azure Managed Redis - Memory Optimized' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Redis Cache
-        arm_region_name: eastus
-        meter_name: M10 Cache Instance
-        product_name: Azure Managed Redis - Memory Optimized
-    - name: vm-standard-nc4as-t4-v3-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.216"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'M10 Cache Instance' and productName eq 'Azure Managed Redis - Memory Optimized' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Redis Cache
+            arm_region_name: eastus
+            meter_name: M10 Cache Instance
+            product_name: Azure Managed Redis - Memory Optimized
+    - name: vm-standard-nc4as-t4-v3
       service_name: Virtual Machines
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.526"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_NC4as_T4_v3' and meterName eq 'NC4as T4 v3' and productName eq 'Virtual Machines NCasT4 v3 Series' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Virtual Machines
-        arm_region_name: eastus
-        arm_sku_name: Standard_NC4as_T4_v3
-        meter_name: NC4as T4 v3
-        product_name: Virtual Machines NCasT4 v3 Series
+      prices:
+        - region: eastus
+          list_unit_price: "0.526"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_NC4as_T4_v3' and meterName eq 'NC4as T4 v3' and productName eq 'Virtual Machines NCasT4 v3 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Virtual Machines
+            arm_region_name: eastus
+            arm_sku_name: Standard_NC4as_T4_v3
+            meter_name: NC4as T4 v3
+            product_name: Virtual Machines NCasT4 v3 Series
     - name: storage-sftp-endpoint
       service_name: Storage
       pricing_unit: hours
-      region: global
       currency: USD
-      list_unit_price: "0.30"
-      price_source: https://learn.microsoft.com/en-us/azure/storage/blobs/secure-file-transfer-protocol-support
-      retrieved_on: "2026-08-14"
+      prices:
+        - region: global
+          list_unit_price: "0.30"
+          price_source: https://learn.microsoft.com/en-us/azure/storage/blobs/secure-file-transfer-protocol-support
+          retrieved_on: "2026-08-14"
     - name: nat-gateway-hours
       service_name: NAT Gateway
       pricing_unit: hours
-      region: global
       currency: USD
-      list_unit_price: "0.045"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'NAT Gateway' and armRegionName eq 'Global' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: NAT Gateway
-        arm_region_name: Global
-        meter_name: Standard Gateway
+      prices:
+        - region: global
+          list_unit_price: "0.045"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'NAT Gateway' and armRegionName eq 'Global' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: NAT Gateway
+            arm_region_name: Global
+            meter_name: Standard Gateway
     - name: dns-public-zone
       service_name: Azure DNS
       pricing_unit: zone-months
-      region: global
       currency: USD
-      list_unit_price: "0.5"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Public Zone' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-14"
-      azure_selector:
-        service_name: Azure DNS
-        arm_region_name: Zone 1
-        meter_name: Public Zone
-        tier_minimum_units: "0"
-    - name: vm-standard-d2s-v3-eastus
+      prices:
+        - region: global
+          list_unit_price: "0.5"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Public Zone' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-14"
+          azure_selector:
+            service_name: Azure DNS
+            arm_region_name: Zone 1
+            meter_name: Public Zone
+            tier_minimum_units: "0"
+    - name: vm-standard-d2s-v3
       service_name: Virtual Machines
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.096"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         vm_size: Standard_D2s_v3
-      azure_selector:
-        service_name: Virtual Machines
-        arm_region_name: eastus
-        arm_sku_name: Standard_D2s_v3
-        meter_name: D2s v3
-        product_name: Virtual Machines DSv3 Series
-    - name: aci-standard-vcpu-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.096"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Virtual Machines
+            arm_region_name: eastus
+            arm_sku_name: Standard_D2s_v3
+            meter_name: D2s v3
+            product_name: Virtual Machines DSv3 Series
+    - name: aci-standard-vcpu
       service_name: Container Instances
       pricing_unit: vCPU-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.0405"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Container Instances
-        arm_region_name: eastus
-        meter_name: Standard vCPU Duration
-        product_name: Container Instances
-    - name: aci-standard-memory-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.0405"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Container Instances
+            arm_region_name: eastus
+            meter_name: Standard vCPU Duration
+            product_name: Container Instances
+    - name: aci-standard-memory
       service_name: Container Instances
       pricing_unit: GB-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.00445"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Container Instances
-        arm_region_name: eastus
-        meter_name: Standard Memory Duration
-        product_name: Container Instances
-    - name: acr-standard-registry-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.00445"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Container Instances
+            arm_region_name: eastus
+            meter_name: Standard Memory Duration
+            product_name: Container Instances
+    - name: acr-standard-registry-unit
       service_name: Container Registry
       pricing_unit: days
-      region: eastus
       currency: USD
-      list_unit_price: "0.6666"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Standard Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         sku: STANDARD
-      azure_selector:
-        service_name: Container Registry
-        arm_region_name: eastus
-        meter_name: Standard Registry Unit
-        product_name: Container Registry
-    - name: acr-premium-registry-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.6666"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Standard Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Container Registry
+            arm_region_name: eastus
+            meter_name: Standard Registry Unit
+            product_name: Container Registry
+    - name: acr-premium-registry-unit
       service_name: Container Registry
       pricing_unit: days
-      region: eastus
       currency: USD
-      list_unit_price: "1.6666"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Premium Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         sku: PREMIUM
-      azure_selector:
-        service_name: Container Registry
-        arm_region_name: eastus
-        meter_name: Premium Registry Unit
-        product_name: Container Registry
-    - name: acr-premium-registry-replication-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "1.6666"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Premium Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Container Registry
+            arm_region_name: eastus
+            meter_name: Premium Registry Unit
+            product_name: Container Registry
+    - name: acr-premium-registry-replication-unit
       service_name: Container Registry
       pricing_unit: days
-      region: eastus
       currency: USD
-      list_unit_price: "1.6666"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Premium Registry Replication Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Container Registry
-        arm_region_name: eastus
-        meter_name: Premium Registry Replication Unit
-        product_name: Container Registry
-    - name: mssql-gp-compute-vcore-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "1.6666"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq 'eastus' and meterName eq 'Premium Registry Replication Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Container Registry
+            arm_region_name: eastus
+            meter_name: Premium Registry Replication Unit
+            product_name: Container Registry
+    - name: mssql-gp-compute-vcore
       service_name: SQL Database
       pricing_unit: vCore-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.152217"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and armSkuName eq 'SQLDB_GP_Compute_Gen5' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: eastus
-        arm_sku_name: SQLDB_GP_Compute_Gen5
-        meter_name: vCore
-        product_name: SQL Database Single/Elastic Pool General Purpose - Compute Gen5
-        sku_name: vCore
-    - name: mssql-hyperscale-compute-vcore-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.152217"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and armSkuName eq 'SQLDB_GP_Compute_Gen5' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: eastus
+            arm_sku_name: SQLDB_GP_Compute_Gen5
+            meter_name: vCore
+            product_name: SQL Database Single/Elastic Pool General Purpose - Compute Gen5
+            sku_name: vCore
+    - name: mssql-hyperscale-compute-vcore
       service_name: SQL Database
       pricing_unit: vCore-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.18266"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and armSkuName eq 'SQLDB_HyperScale_Compute_Gen5' and productName eq 'SQL Database SingleDB/Elastic Pool Hyperscale - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: eastus
-        arm_sku_name: SQLDB_HyperScale_Compute_Gen5
-        product_name: SQL Database SingleDB/Elastic Pool Hyperscale - Compute Gen5
-        sku_name: vCore
-    - name: mssql-bc-compute-vcore-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.18266"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and armSkuName eq 'SQLDB_HyperScale_Compute_Gen5' and productName eq 'SQL Database SingleDB/Elastic Pool Hyperscale - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: eastus
+            arm_sku_name: SQLDB_HyperScale_Compute_Gen5
+            product_name: SQL Database SingleDB/Elastic Pool Hyperscale - Compute Gen5
+            sku_name: vCore
+    - name: mssql-bc-compute-vcore
       service_name: SQL Database
       pricing_unit: vCore-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.304435"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and armSkuName eq 'SQLDB_BC_Compute_Gen5' and meterName eq 'vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: eastus
-        arm_sku_name: SQLDB_BC_Compute_Gen5
-        meter_name: vCore
-    - name: mssql-gp-storage-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.304435"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and armSkuName eq 'SQLDB_BC_Compute_Gen5' and meterName eq 'vCore' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: eastus
+            arm_sku_name: SQLDB_BC_Compute_Gen5
+            meter_name: vCore
+    - name: mssql-gp-storage
       service_name: SQL Database
       pricing_unit: GB-months
-      region: eastus
       currency: USD
-      list_unit_price: "0.115"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'General Purpose Data Stored' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Storage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: eastus
-        meter_name: General Purpose Data Stored
-        product_name: SQL Database Single/Elastic Pool General Purpose - Storage
-    - name: mssql-bc-storage-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.115"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'General Purpose Data Stored' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Storage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: eastus
+            meter_name: General Purpose Data Stored
+            product_name: SQL Database Single/Elastic Pool General Purpose - Storage
+    - name: mssql-bc-storage
       service_name: SQL Database
       pricing_unit: GB-months
-      region: eastus
       currency: USD
-      list_unit_price: "0.25"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'Business Critical Data Stored' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: eastus
-        meter_name: Business Critical Data Stored
+      prices:
+        - region: eastus
+          list_unit_price: "0.25"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'Business Critical Data Stored' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: eastus
+            meter_name: Business Critical Data Stored
     - name: mssql-gp-sql-license-vcore
       service_name: SQL Database
       pricing_unit: vCore-hours
-      region: global
       currency: USD
-      list_unit_price: "0.099966"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'Global' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - SQL License' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: Global
-        meter_name: vCore
-        product_name: SQL Database Single/Elastic Pool General Purpose - SQL License
+      prices:
+        - region: global
+          list_unit_price: "0.099966"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'Global' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - SQL License' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: Global
+            meter_name: vCore
+            product_name: SQL Database Single/Elastic Pool General Purpose - SQL License
     - name: mssql-hyperscale-sql-license-vcore
       service_name: SQL Database
       pricing_unit: vCore-hours
-      region: global
       currency: USD
-      list_unit_price: "0.099966"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'Global' and meterName eq 'vCore' and productName eq 'SQL Database SingleDB/Elastic Pool Hyperscale - SQL License' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: Global
-        meter_name: vCore
-        product_name: SQL Database SingleDB/Elastic Pool Hyperscale - SQL License
+      prices:
+        - region: global
+          list_unit_price: "0.099966"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'Global' and meterName eq 'vCore' and productName eq 'SQL Database SingleDB/Elastic Pool Hyperscale - SQL License' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: Global
+            meter_name: vCore
+            product_name: SQL Database SingleDB/Elastic Pool Hyperscale - SQL License
     - name: mssql-bc-sql-license-vcore
       service_name: SQL Database
       pricing_unit: vCore-hours
-      region: global
       currency: USD
-      list_unit_price: "0.375"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'Global' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool Business Critical - SQL License' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: Global
-        meter_name: vCore
-        product_name: SQL Database Single/Elastic Pool Business Critical - SQL License
-    - name: mssql-standard-pool-edtu-eastus
+      prices:
+        - region: global
+          list_unit_price: "0.375"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'Global' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool Business Critical - SQL License' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: Global
+            meter_name: vCore
+            product_name: SQL Database Single/Elastic Pool Business Critical - SQL License
+    - name: mssql-standard-pool-edtu
       service_name: SQL Database
       pricing_unit: eDTU-days
-      region: eastus
       currency: USD
-      list_unit_price: "0.0725"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and productName eq 'SQL Database Elastic Pool - Standard' and skuName eq '1 DTU' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: SQL Database
-        arm_region_name: eastus
-        product_name: SQL Database Elastic Pool - Standard
-        sku_name: 1 DTU
-    - name: mysql-flexible-b1ms-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.0725"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and productName eq 'SQL Database Elastic Pool - Standard' and skuName eq '1 DTU' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: SQL Database
+            arm_region_name: eastus
+            product_name: SQL Database Elastic Pool - Standard
+            sku_name: 1 DTU
+    - name: mysql-flexible-b1ms
       service_name: Azure Database for MySQL
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.017"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'B1MS' and productName eq 'Azure Database for MySQL Flexible Server Burstable BS Series Compute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Azure Database for MySQL
-        arm_region_name: eastus
-        meter_name: B1MS
-        product_name: Azure Database for MySQL Flexible Server Burstable BS Series Compute
-    - name: mysql-flexible-gp-ddsv4-vcore-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.017"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'B1MS' and productName eq 'Azure Database for MySQL Flexible Server Burstable BS Series Compute' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure Database for MySQL
+            arm_region_name: eastus
+            meter_name: B1MS
+            product_name: Azure Database for MySQL Flexible Server Burstable BS Series Compute
+    - name: mysql-flexible-gp-ddsv4-vcore
       service_name: Azure Database for MySQL
       pricing_unit: vCore-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.0855"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and armSkuName eq 'AzureDB_MySQL_Flexible_Server_General_Purpose_Ddsv4_Compute' and meterName eq 'vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Azure Database for MySQL
-        arm_region_name: eastus
-        arm_sku_name: AzureDB_MySQL_Flexible_Server_General_Purpose_Ddsv4_Compute
-        meter_name: vCore
-    - name: mysql-flexible-storage-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.0855"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and armSkuName eq 'AzureDB_MySQL_Flexible_Server_General_Purpose_Ddsv4_Compute' and meterName eq 'vCore' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure Database for MySQL
+            arm_region_name: eastus
+            arm_sku_name: AzureDB_MySQL_Flexible_Server_General_Purpose_Ddsv4_Compute
+            meter_name: vCore
+    - name: mysql-flexible-storage
       service_name: Azure Database for MySQL
       pricing_unit: GB-months
-      region: eastus
       currency: USD
-      list_unit_price: "0.115"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Azure Database for MySQL
-        arm_region_name: eastus
-        meter_name: Storage Data Stored
-        product_name: Azure Database for MySQL Flexible Server Storage
-    - name: mongo-cluster-gp-vcore-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.115"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure Database for MySQL
+            arm_region_name: eastus
+            meter_name: Storage Data Stored
+            product_name: Azure Database for MySQL Flexible Server Storage
+    - name: mongo-cluster-gp-vcore
       service_name: Azure Cosmos DB
       pricing_unit: vCore-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.068961"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Cosmos_DB_for_MongoDB_Coordinator_Node_1vCore' and productName eq 'Azure DocumentDB' and skuName eq 'Coordinator Node 1 vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Azure Cosmos DB
-        arm_region_name: eastus
-        arm_sku_name: Azure_Cosmos_DB_for_MongoDB_Coordinator_Node_1vCore
-        product_name: Azure DocumentDB
-        sku_name: Coordinator Node 1 vCore
-    - name: mongo-cluster-gp-storage-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.068961"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Cosmos_DB_for_MongoDB_Coordinator_Node_1vCore' and productName eq 'Azure DocumentDB' and skuName eq 'Coordinator Node 1 vCore' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure Cosmos DB
+            arm_region_name: eastus
+            arm_sku_name: Azure_Cosmos_DB_for_MongoDB_Coordinator_Node_1vCore
+            product_name: Azure DocumentDB
+            sku_name: Coordinator Node 1 vCore
+    - name: mongo-cluster-gp-storage
       service_name: Azure Cosmos DB
       pricing_unit: GB-months
-      region: eastus
       currency: USD
-      list_unit_price: "0.115"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Cosmos_DB_for_MongoDB_General_Purpose_Storage' and meterName eq 'General Purpose Storage Data Stored' and productName eq 'Azure DocumentDB' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Azure Cosmos DB
-        arm_region_name: eastus
-        arm_sku_name: Azure_Cosmos_DB_for_MongoDB_General_Purpose_Storage
-        meter_name: General Purpose Storage Data Stored
-        product_name: Azure DocumentDB
-    - name: redis-cache-standard-c1-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.115"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Cosmos_DB_for_MongoDB_General_Purpose_Storage' and meterName eq 'General Purpose Storage Data Stored' and productName eq 'Azure DocumentDB' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure Cosmos DB
+            arm_region_name: eastus
+            arm_sku_name: Azure_Cosmos_DB_for_MongoDB_General_Purpose_Storage
+            meter_name: General Purpose Storage Data Stored
+            product_name: Azure DocumentDB
+    - name: redis-cache-standard-c1
       service_name: Redis Cache
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.138"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Redis_Cache_Standard_C1_Cache' and meterName eq 'C1 Cache' and productName eq 'Azure Redis Cache Standard' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         cache_capacity: "1"
         cache_sku: STANDARD
-      azure_selector:
-        service_name: Redis Cache
-        arm_region_name: eastus
-        arm_sku_name: Azure_Redis_Cache_Standard_C1_Cache
-        meter_name: C1 Cache
-        product_name: Azure Redis Cache Standard
-    - name: redis-cache-premium-p1-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.138"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Redis_Cache_Standard_C1_Cache' and meterName eq 'C1 Cache' and productName eq 'Azure Redis Cache Standard' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Redis Cache
+            arm_region_name: eastus
+            arm_sku_name: Azure_Redis_Cache_Standard_C1_Cache
+            meter_name: C1 Cache
+            product_name: Azure Redis Cache Standard
+    - name: redis-cache-premium-p1
       service_name: Redis Cache
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.555"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Redis_Cache_Premium_P1_Cache' and meterName eq 'P1 Cache' and productName eq 'Azure Redis Cache Premium' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         cache_capacity: "1"
         cache_sku: PREMIUM
-      azure_selector:
-        service_name: Redis Cache
-        arm_region_name: eastus
-        arm_sku_name: Azure_Redis_Cache_Premium_P1_Cache
-        meter_name: P1 Cache
-        product_name: Azure Redis Cache Premium
-    - name: redis-cache-basic-c0-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.555"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Redis_Cache_Premium_P1_Cache' and meterName eq 'P1 Cache' and productName eq 'Azure Redis Cache Premium' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Redis Cache
+            arm_region_name: eastus
+            arm_sku_name: Azure_Redis_Cache_Premium_P1_Cache
+            meter_name: P1 Cache
+            product_name: Azure Redis Cache Premium
+    - name: redis-cache-basic-c0
       service_name: Redis Cache
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.022"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Redis_Cache_Basic_C0_Cache' and meterName eq 'C0 Cache' and productName eq 'Azure Redis Cache Basic' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         cache_capacity: "0"
         cache_sku: BASIC
-      azure_selector:
-        service_name: Redis Cache
-        arm_region_name: eastus
-        arm_sku_name: Azure_Redis_Cache_Basic_C0_Cache
-        meter_name: C0 Cache
-        product_name: Azure Redis Cache Basic
-    - name: search-standard-su-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.022"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Redis_Cache_Basic_C0_Cache' and meterName eq 'C0 Cache' and productName eq 'Azure Redis Cache Basic' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Redis Cache
+            arm_region_name: eastus
+            arm_sku_name: Azure_Redis_Cache_Basic_C0_Cache
+            meter_name: C0 Cache
+            product_name: Azure Redis Cache Basic
+    - name: search-standard-su
       service_name: Azure Cognitive Search
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.336"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cognitive Search' and armRegionName eq 'eastus' and meterName eq 'Standard S1 Unit' and productName eq 'Azure AI Search' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         search_sku: standard
-      azure_selector:
-        service_name: Azure Cognitive Search
-        arm_region_name: eastus
-        meter_name: Standard S1 Unit
-        product_name: Azure AI Search
-    - name: search-basic-su-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.336"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cognitive Search' and armRegionName eq 'eastus' and meterName eq 'Standard S1 Unit' and productName eq 'Azure AI Search' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure Cognitive Search
+            arm_region_name: eastus
+            meter_name: Standard S1 Unit
+            product_name: Azure AI Search
+    - name: search-basic-su
       service_name: Azure Cognitive Search
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.101"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cognitive Search' and armRegionName eq 'eastus' and meterName eq 'Basic Unit' and productName eq 'Azure AI Search' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         search_sku: basic
-      azure_selector:
-        service_name: Azure Cognitive Search
-        arm_region_name: eastus
-        meter_name: Basic Unit
-        product_name: Azure AI Search
-    - name: appservice-linux-standard-s1-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.101"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cognitive Search' and armRegionName eq 'eastus' and meterName eq 'Basic Unit' and productName eq 'Azure AI Search' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure Cognitive Search
+            arm_region_name: eastus
+            meter_name: Basic Unit
+            product_name: Azure AI Search
+    - name: appservice-linux-standard-s1
       service_name: Azure App Service
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.095"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure App Service' and armRegionName eq 'eastus' and meterName eq 'S1 App' and productName eq 'Azure App Service Standard Plan - Linux' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         os: LINUX
         plan_sku: STANDARD_S1
-      azure_selector:
-        service_name: Azure App Service
-        arm_region_name: eastus
-        meter_name: S1 App
-        product_name: Azure App Service Standard Plan - Linux
-    - name: appservice-linux-premium-p1v3-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.095"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure App Service' and armRegionName eq 'eastus' and meterName eq 'S1 App' and productName eq 'Azure App Service Standard Plan - Linux' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure App Service
+            arm_region_name: eastus
+            meter_name: S1 App
+            product_name: Azure App Service Standard Plan - Linux
+    - name: appservice-linux-premium-p1v3
       service_name: Azure App Service
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.155"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure App Service' and armRegionName eq 'eastus' and armSkuName eq 'Azure_App_Service_Premium_v3_Plan_Linux_P1_v3' and meterName eq 'P1 v3 App' and productName eq 'Azure App Service Premium v3 Plan - Linux' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         os: LINUX
         plan_sku: PREMIUM_P1V3
-      azure_selector:
-        service_name: Azure App Service
-        arm_region_name: eastus
-        arm_sku_name: Azure_App_Service_Premium_v3_Plan_Linux_P1_v3
-        meter_name: P1 v3 App
-        product_name: Azure App Service Premium v3 Plan - Linux
-    - name: fabric-capacity-cu-hour-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.155"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure App Service' and armRegionName eq 'eastus' and armSkuName eq 'Azure_App_Service_Premium_v3_Plan_Linux_P1_v3' and meterName eq 'P1 v3 App' and productName eq 'Azure App Service Premium v3 Plan - Linux' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Azure App Service
+            arm_region_name: eastus
+            arm_sku_name: Azure_App_Service_Premium_v3_Plan_Linux_P1_v3
+            meter_name: P1 v3 App
+            product_name: Azure App Service Premium v3 Plan - Linux
+    - name: fabric-capacity-cu-hour
       service_name: Microsoft Fabric
       pricing_unit: CU-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.18"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Microsoft Fabric' and armRegionName eq 'eastus' and armSkuName eq 'Compute Pool' and meterName eq 'Compute Pool Capacity Usage CU' and productName eq 'Fabric Capacity' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Microsoft Fabric
-        arm_region_name: eastus
-        arm_sku_name: Compute Pool
-        meter_name: Compute Pool Capacity Usage CU
-        product_name: Fabric Capacity
-    - name: eventhubs-dedicated-capacity-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.18"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Microsoft Fabric' and armRegionName eq 'eastus' and armSkuName eq 'Compute Pool' and meterName eq 'Compute Pool Capacity Usage CU' and productName eq 'Fabric Capacity' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Microsoft Fabric
+            arm_region_name: eastus
+            arm_sku_name: Compute Pool
+            meter_name: Compute Pool Capacity Usage CU
+            product_name: Fabric Capacity
+    - name: eventhubs-dedicated-capacity-unit
       service_name: Event Hubs
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "6.849"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Dedicated Capacity Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Event Hubs
-        arm_region_name: eastus
-        meter_name: Dedicated Capacity Unit
-    - name: eventhubs-standard-throughput-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "6.849"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Dedicated Capacity Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Event Hubs
+            arm_region_name: eastus
+            meter_name: Dedicated Capacity Unit
+    - name: eventhubs-standard-throughput-unit
       service_name: Event Hubs
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.03"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Event Hubs
-        arm_region_name: eastus
-        meter_name: Standard Throughput Unit
-    - name: eventhubs-premium-processing-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.03"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Event Hubs
+            arm_region_name: eastus
+            meter_name: Standard Throughput Unit
+    - name: eventhubs-premium-processing-unit
       service_name: Event Hubs
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "1.027"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Premium Processing Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
-      azure_selector:
-        service_name: Event Hubs
-        arm_region_name: eastus
-        meter_name: Premium Processing Unit
-    - name: vm-standard-ds3-v2-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "1.027"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq 'eastus' and meterName eq 'Premium Processing Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Event Hubs
+            arm_region_name: eastus
+            meter_name: Premium Processing Unit
+    - name: vm-standard-ds3-v2
       service_name: Virtual Machines
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.293"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         vm_size: Standard_DS3_v2
-      azure_selector:
-        service_name: Virtual Machines
-        arm_region_name: eastus
-        arm_sku_name: Standard_DS3_v2
-        meter_name: DS3 v2
-        product_name: Virtual Machines DSv2 Series
-    - name: vm-standard-ds3-v2-uppercase-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.293"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Virtual Machines
+            arm_region_name: eastus
+            arm_sku_name: Standard_DS3_v2
+            meter_name: DS3 v2
+            product_name: Virtual Machines DSv2 Series
+    - name: vm-standard-ds3-v2-uppercase
       service_name: Virtual Machines
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.293"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-16"
       attributes:
         vm_size: STANDARD_DS3_V2
-      azure_selector:
-        service_name: Virtual Machines
-        arm_region_name: eastus
-        arm_sku_name: Standard_DS3_v2
-        meter_name: DS3 v2
-        product_name: Virtual Machines DSv2 Series
-    - name: vwan-vpn-s2s-scale-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.293"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-16"
+          azure_selector:
+            service_name: Virtual Machines
+            arm_region_name: eastus
+            arm_sku_name: Standard_DS3_v2
+            meter_name: DS3 v2
+            product_name: Virtual Machines DSv2 Series
+    - name: vwan-vpn-s2s-scale-unit
       service_name: Virtual WAN
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.361"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN S2S Scale Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Virtual WAN
-        arm_region_name: eastus
-        meter_name: VPN S2S Scale Unit
-    - name: vwan-vpn-s2s-connection-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.361"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN S2S Scale Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Virtual WAN
+            arm_region_name: eastus
+            meter_name: VPN S2S Scale Unit
+    - name: vwan-vpn-s2s-connection-unit
       service_name: Virtual WAN
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.05"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN S2S Connection Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Virtual WAN
-        arm_region_name: eastus
-        meter_name: VPN S2S Connection Unit
-    - name: vwan-vpn-p2s-scale-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.05"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN S2S Connection Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Virtual WAN
+            arm_region_name: eastus
+            meter_name: VPN S2S Connection Unit
+    - name: vwan-vpn-p2s-scale-unit
       service_name: Virtual WAN
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.361"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN P2S Scale Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Virtual WAN
-        arm_region_name: eastus
-        meter_name: VPN P2S Scale Unit
-    - name: vpngw-vpngw1az-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.361"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'VPN P2S Scale Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Virtual WAN
+            arm_region_name: eastus
+            meter_name: VPN P2S Scale Unit
+    - name: vpngw-vpngw1az
       service_name: VPN Gateway
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.21"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'VPN Gateway' and armRegionName eq 'eastus' and meterName eq 'VpnGw1AZ' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
       attributes:
         gateway_sku: VPN_GW_1_AZ
-      azure_selector:
-        service_name: VPN Gateway
-        arm_region_name: eastus
-        meter_name: VpnGw1AZ
-    - name: vpngw-vpngw2az-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.21"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'VPN Gateway' and armRegionName eq 'eastus' and meterName eq 'VpnGw1AZ' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: VPN Gateway
+            arm_region_name: eastus
+            meter_name: VpnGw1AZ
+    - name: vpngw-vpngw2az
       service_name: VPN Gateway
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.54"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'VPN Gateway' and armRegionName eq 'eastus' and meterName eq 'VpnGw2AZ' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
       attributes:
         gateway_sku: VPN_GW_2_AZ
-      azure_selector:
-        service_name: VPN Gateway
-        arm_region_name: eastus
-        meter_name: VpnGw2AZ
-    - name: vwan-er-scale-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.54"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'VPN Gateway' and armRegionName eq 'eastus' and meterName eq 'VpnGw2AZ' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: VPN Gateway
+            arm_region_name: eastus
+            meter_name: VpnGw2AZ
+    - name: vwan-er-scale-unit
       service_name: Virtual WAN
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.42"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'ExpressRoute Scale Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Virtual WAN
-        arm_region_name: eastus
-        meter_name: ExpressRoute Scale Unit
-    - name: vwan-er-connection-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.42"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'ExpressRoute Scale Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Virtual WAN
+            arm_region_name: eastus
+            meter_name: ExpressRoute Scale Unit
+    - name: vwan-er-connection-unit
       service_name: Virtual WAN
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.05"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'ExpressRoute Connection Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Virtual WAN
-        arm_region_name: eastus
-        meter_name: ExpressRoute Connection Unit
-    - name: public-ip-prefix-per-ip-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.05"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'ExpressRoute Connection Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Virtual WAN
+            arm_region_name: eastus
+            meter_name: ExpressRoute Connection Unit
+    - name: public-ip-prefix-per-ip
       service_name: Virtual Network
       pricing_unit: IP-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.006"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard Static IP Addresses' and productName eq 'Public IP Prefix' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Virtual Network
-        arm_region_name: eastus
-        meter_name: Standard Static IP Addresses
-        product_name: Public IP Prefix
+      prices:
+        - region: eastus
+          list_unit_price: "0.006"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard Static IP Addresses' and productName eq 'Public IP Prefix' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Virtual Network
+            arm_region_name: eastus
+            meter_name: Standard Static IP Addresses
+            product_name: Public IP Prefix
     - name: private-endpoint-hour
       service_name: Virtual Network
       pricing_unit: hours
-      region: global
       currency: USD
-      list_unit_price: "0.01"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'Global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Virtual Network
-        arm_region_name: Global
-        meter_name: Standard Private Endpoint
+      prices:
+        - region: global
+          list_unit_price: "0.01"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'Global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Virtual Network
+            arm_region_name: Global
+            meter_name: Standard Private Endpoint
     - name: dns-private-zone
       service_name: Azure DNS
       pricing_unit: zone-months
-      region: global
       currency: USD
-      list_unit_price: "0.5"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure DNS
-        arm_region_name: Zone 1
-        meter_name: Private Zone
-        tier_minimum_units: "0"
+      prices:
+        - region: global
+          list_unit_price: "0.5"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure DNS
+            arm_region_name: Zone 1
+            meter_name: Private Zone
+            tier_minimum_units: "0"
     - name: dns-resolver-inbound-endpoint
       service_name: Azure DNS
       pricing_unit: endpoint-months
-      region: global
       currency: USD
-      list_unit_price: "180"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Private Resolver Inbound Endpoint' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure DNS
-        arm_region_name: Zone 1
-        meter_name: Private Resolver Inbound Endpoint
+      prices:
+        - region: global
+          list_unit_price: "180"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Private Resolver Inbound Endpoint' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure DNS
+            arm_region_name: Zone 1
+            meter_name: Private Resolver Inbound Endpoint
     - name: dns-resolver-outbound-endpoint
       service_name: Azure DNS
       pricing_unit: endpoint-months
-      region: global
       currency: USD
-      list_unit_price: "180"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Private Resolver Outbound Endpoint' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure DNS
-        arm_region_name: Zone 1
-        meter_name: Private Resolver Outbound Endpoint
-    - name: appgw-standard-v2-fixed-eastus
+      prices:
+        - region: global
+          list_unit_price: "180"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and armRegionName eq 'Zone 1' and meterName eq 'Private Resolver Outbound Endpoint' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure DNS
+            arm_region_name: Zone 1
+            meter_name: Private Resolver Outbound Endpoint
+    - name: appgw-standard-v2-fixed
       service_name: Application Gateway
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.2"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
       attributes:
         sku: STANDARD_V2
-      azure_selector:
-        service_name: Application Gateway
-        arm_region_name: eastus
-        meter_name: Standard Fixed Cost
-        product_name: Application Gateway Standard v2
-    - name: appgw-standard-v2-capacity-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.2"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Application Gateway
+            arm_region_name: eastus
+            meter_name: Standard Fixed Cost
+            product_name: Application Gateway Standard v2
+    - name: appgw-standard-v2-capacity-unit
       service_name: Application Gateway
       pricing_unit: capacity-unit-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.008"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
       attributes:
         sku: STANDARD_V2
-      azure_selector:
-        service_name: Application Gateway
-        arm_region_name: eastus
-        meter_name: Standard Capacity Units
-        product_name: Application Gateway Standard v2
-    - name: appgw-waf-v2-fixed-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.008"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Application Gateway
+            arm_region_name: eastus
+            meter_name: Standard Capacity Units
+            product_name: Application Gateway Standard v2
+    - name: appgw-waf-v2-fixed
       service_name: Application Gateway
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.36"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway WAF v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
       attributes:
         sku: WAF_V2
-      azure_selector:
-        service_name: Application Gateway
-        arm_region_name: eastus
-        meter_name: Standard Fixed Cost
-        product_name: Application Gateway WAF v2
-    - name: appgw-waf-v2-capacity-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.36"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway WAF v2' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Application Gateway
+            arm_region_name: eastus
+            meter_name: Standard Fixed Cost
+            product_name: Application Gateway WAF v2
+    - name: appgw-waf-v2-capacity-unit
       service_name: Application Gateway
       pricing_unit: capacity-unit-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.0144"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway WAF v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
       attributes:
         sku: WAF_V2
-      azure_selector:
-        service_name: Application Gateway
-        arm_region_name: eastus
-        meter_name: Standard Capacity Units
-        product_name: Application Gateway WAF v2
-    - name: azure-firewall-standard-deployment-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.0144"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway WAF v2' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Application Gateway
+            arm_region_name: eastus
+            meter_name: Standard Capacity Units
+            product_name: Application Gateway WAF v2
+    - name: azure-firewall-standard-deployment
       service_name: Azure Firewall
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "1.25"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Firewall' and armRegionName eq 'eastus' and meterName eq 'Standard Deployment' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Firewall
-        arm_region_name: eastus
-        meter_name: Standard Deployment
-    - name: bastion-basic-gateway-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "1.25"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Firewall' and armRegionName eq 'eastus' and meterName eq 'Standard Deployment' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Firewall
+            arm_region_name: eastus
+            meter_name: Standard Deployment
+    - name: bastion-basic-gateway
       service_name: Azure Bastion
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.19"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Basic Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Bastion
-        arm_region_name: eastus
-        meter_name: Basic Gateway
-    - name: bastion-standard-gateway-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.19"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Basic Gateway' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Bastion
+            arm_region_name: eastus
+            meter_name: Basic Gateway
+    - name: bastion-standard-gateway
       service_name: Azure Bastion
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.29"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Bastion
-        arm_region_name: eastus
-        meter_name: Standard Gateway
-    - name: bastion-standard-additional-gateway-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.29"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Bastion
+            arm_region_name: eastus
+            meter_name: Standard Gateway
+    - name: bastion-standard-additional-gateway
       service_name: Azure Bastion
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.14"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Standard Additional Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Bastion
-        arm_region_name: eastus
-        meter_name: Standard Additional Gateway
+      prices:
+        - region: eastus
+          list_unit_price: "0.14"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Standard Additional Gateway' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Bastion
+            arm_region_name: eastus
+            meter_name: Standard Additional Gateway
     - name: front-door-standard-base-fee
       service_name: Azure Front Door Service
       pricing_unit: profile-months
-      region: global
       currency: USD
-      list_unit_price: "35"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Standard Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
       attributes:
         sku: STANDARD
-      azure_selector:
-        service_name: Azure Front Door Service
-        arm_region_name: Zone 1
-        meter_name: Standard Base Fees
-        product_name: Azure Front Door
+      prices:
+        - region: global
+          list_unit_price: "35"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Standard Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Front Door Service
+            arm_region_name: Zone 1
+            meter_name: Standard Base Fees
+            product_name: Azure Front Door
     - name: front-door-premium-base-fee
       service_name: Azure Front Door Service
       pricing_unit: profile-months
-      region: global
       currency: USD
-      list_unit_price: "330"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Premium Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
       attributes:
         sku: PREMIUM
-      azure_selector:
-        service_name: Azure Front Door Service
-        arm_region_name: Zone 1
-        meter_name: Premium Base Fees
-        product_name: Azure Front Door
-    - name: expressroute-direct-10gbps-metered-port-zone1
+      prices:
+        - region: global
+          list_unit_price: "330"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Premium Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Front Door Service
+            arm_region_name: Zone 1
+            meter_name: Premium Base Fees
+            product_name: Azure Front Door
+    - name: expressroute-direct-10gbps-metered-port
       service_name: ExpressRoute
       pricing_unit: port-months
-      region: zone-1
       currency: USD
-      list_unit_price: "6000"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: ExpressRoute
-        arm_region_name: Zone 1
-        meter_name: Port 10 Gbps Port
-        product_name: ExpressRoute Direct
-    - name: expressroute-direct-100gbps-unlimited-port-zone1
+      prices:
+        - region: zone-1
+          list_unit_price: "6000"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: ExpressRoute
+            arm_region_name: Zone 1
+            meter_name: Port 10 Gbps Port
+            product_name: ExpressRoute Direct
+    - name: expressroute-direct-100gbps-unlimited-port
       service_name: ExpressRoute
       pricing_unit: port-months
-      region: zone-1
       currency: USD
-      list_unit_price: "250000"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Port Unlimited 100 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: ExpressRoute
-        arm_region_name: Zone 1
-        meter_name: Port Unlimited 100 Gbps Port
-        product_name: ExpressRoute Direct
-    - name: vwan-standard-hub-unit-eastus
+      prices:
+        - region: zone-1
+          list_unit_price: "250000"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Port Unlimited 100 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: ExpressRoute
+            arm_region_name: Zone 1
+            meter_name: Port Unlimited 100 Gbps Port
+            product_name: ExpressRoute Direct
+    - name: vwan-standard-hub-unit
       service_name: Virtual WAN
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.25"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'Standard Hub Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Virtual WAN
-        arm_region_name: eastus
-        meter_name: Standard Hub Unit
+      prices:
+        - region: eastus
+          list_unit_price: "0.25"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'Standard Hub Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Virtual WAN
+            arm_region_name: eastus
+            meter_name: Standard Hub Unit
     - name: traffic-manager-azure-endpoint-health-check
       service_name: Traffic Manager
       pricing_unit: endpoint-months
-      region: global
       currency: USD
-      list_unit_price: "0.36"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and armRegionName eq 'Global' and meterName eq 'Azure Endpoint Health Checks' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Traffic Manager
-        arm_region_name: Global
-        meter_name: Azure Endpoint Health Checks
+      prices:
+        - region: global
+          list_unit_price: "0.36"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and armRegionName eq 'Global' and meterName eq 'Azure Endpoint Health Checks' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Traffic Manager
+            arm_region_name: Global
+            meter_name: Azure Endpoint Health Checks
     - name: traffic-manager-external-endpoint-health-check
       service_name: Traffic Manager
       pricing_unit: endpoint-months
-      region: global
       currency: USD
-      list_unit_price: "0.54"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and armRegionName eq 'Global' and meterName eq 'Non-Azure Endpoint Health Checks' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Traffic Manager
-        arm_region_name: Global
-        meter_name: Non-Azure Endpoint Health Checks
-    - name: eventgrid-standard-throughput-unit-eastus
+      prices:
+        - region: global
+          list_unit_price: "0.54"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and armRegionName eq 'Global' and meterName eq 'Non-Azure Endpoint Health Checks' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Traffic Manager
+            arm_region_name: Global
+            meter_name: Non-Azure Endpoint Health Checks
+    - name: eventgrid-standard-throughput-unit
       service_name: Event Grid
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.04"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'eastus' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Event Grid
-        arm_region_name: eastus
-        meter_name: Standard Throughput Unit
-    - name: servicebus-premium-messaging-unit-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.04"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'eastus' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Event Grid
+            arm_region_name: eastus
+            meter_name: Standard Throughput Unit
+    - name: servicebus-premium-messaging-unit
       service_name: Service Bus
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.9275"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq 'eastus' and meterName eq 'Premium Messaging Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Service Bus
-        arm_region_name: eastus
-        meter_name: Premium Messaging Unit
-    - name: servicebus-standard-base-unit-monthly-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.9275"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq 'eastus' and meterName eq 'Premium Messaging Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Service Bus
+            arm_region_name: eastus
+            meter_name: Premium Messaging Unit
+    - name: servicebus-standard-base-unit-monthly
       service_name: Service Bus
       pricing_unit: months
-      region: eastus
       currency: USD
-      list_unit_price: "10.0"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq 'eastus' and meterName eq 'Standard Base Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-    - name: managed-disk-p15-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "10.0"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq 'eastus' and meterName eq 'Standard Base Unit' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+    - name: managed-disk-p15
       service_name: Storage
       pricing_unit: disk-months
-      region: eastus
       currency: USD
-      list_unit_price: "38.012142"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P15 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Storage
-        arm_region_name: eastus
-        meter_name: P15 LRS Disk
-        product_name: Premium SSD Managed Disks
-    - name: managed-disk-premium-v2-capacity-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "38.012142"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P15 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Storage
+            arm_region_name: eastus
+            meter_name: P15 LRS Disk
+            product_name: Premium SSD Managed Disks
+    - name: managed-disk-premium-v2-capacity
       service_name: Storage
       pricing_unit: GiB-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.00011"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned Capacity' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Storage
-        arm_region_name: eastus
-        meter_name: Premium LRS Provisioned Capacity
-        product_name: Azure Premium SSD v2
-    - name: managed-disk-premium-v2-iops-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.00011"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned Capacity' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Storage
+            arm_region_name: eastus
+            meter_name: Premium LRS Provisioned Capacity
+            product_name: Azure Premium SSD v2
+    - name: managed-disk-premium-v2-iops
       service_name: Storage
       pricing_unit: IOPS-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.000007"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned IOPS' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Storage
-        arm_region_name: eastus
-        meter_name: Premium LRS Provisioned IOPS
-        product_name: Azure Premium SSD v2
-        tier_minimum_units: "3000"
-    - name: managed-disk-premium-v2-throughput-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.000007"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned IOPS' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Storage
+            arm_region_name: eastus
+            meter_name: Premium LRS Provisioned IOPS
+            product_name: Azure Premium SSD v2
+            tier_minimum_units: "3000"
+    - name: managed-disk-premium-v2-throughput
       service_name: Storage
       pricing_unit: MBps-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.000055"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned Throughput (MBps)' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Storage
-        arm_region_name: eastus
-        meter_name: Premium LRS Provisioned Throughput (MBps)
-        product_name: Azure Premium SSD v2
-        tier_minimum_units: "125"
-    - name: monitor-metric-alert-time-series-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.000055"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned Throughput (MBps)' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Storage
+            arm_region_name: eastus
+            meter_name: Premium LRS Provisioned Throughput (MBps)
+            product_name: Azure Premium SSD v2
+            tier_minimum_units: "125"
+    - name: monitor-metric-alert-time-series
       service_name: Azure Monitor
       pricing_unit: time-series-months
-      region: eastus
       currency: USD
-      list_unit_price: "0.1"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts Metric Monitored' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Monitor
-        arm_region_name: eastus
-        meter_name: Alerts Metric Monitored
-        tier_minimum_units: "10"
-    - name: monitor-dynamic-threshold-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.1"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts Metric Monitored' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Monitor
+            arm_region_name: eastus
+            meter_name: Alerts Metric Monitored
+            tier_minimum_units: "10"
+    - name: monitor-dynamic-threshold
       service_name: Azure Monitor
       pricing_unit: time-series-months
-      region: eastus
       currency: USD
-      list_unit_price: "0.1"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts Dynamic Threshold' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Monitor
-        arm_region_name: eastus
-        meter_name: Alerts Dynamic Threshold
-    - name: monitor-log-alert-5min-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.1"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts Dynamic Threshold' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Monitor
+            arm_region_name: eastus
+            meter_name: Alerts Dynamic Threshold
+    - name: monitor-log-alert-5min
       service_name: Azure Monitor
       pricing_unit: time-series-months
-      region: eastus
       currency: USD
-      list_unit_price: "1.5"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts System Log Monitored at 5 Minute Frequency' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Monitor
-        arm_region_name: eastus
-        meter_name: Alerts System Log Monitored at 5 Minute Frequency
-    - name: monitor-standard-web-test-execution-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "1.5"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Alerts System Log Monitored at 5 Minute Frequency' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Monitor
+            arm_region_name: eastus
+            meter_name: Alerts System Log Monitored at 5 Minute Frequency
+    - name: monitor-standard-web-test-execution
       service_name: Azure Monitor
       pricing_unit: executions
-      region: eastus
       currency: USD
-      list_unit_price: "0.0005"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Standard Web Test Execution' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Monitor
-        arm_region_name: eastus
-        meter_name: Standard Web Test Execution
-    - name: expressroute-standard-metered-1gbps-circuit-zone1
+      prices:
+        - region: eastus
+          list_unit_price: "0.0005"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Standard Web Test Execution' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Monitor
+            arm_region_name: eastus
+            meter_name: Standard Web Test Execution
+    - name: expressroute-standard-metered-1gbps-circuit
       service_name: ExpressRoute
       pricing_unit: circuit-months
-      region: zone-1
       currency: USD
-      list_unit_price: "436"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Standard Metered Data 1 Gbps Circuit' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: ExpressRoute
-        arm_region_name: Zone 1
-        meter_name: Standard Metered Data 1 Gbps Circuit
-        product_name: ExpressRoute
-    - name: expressroute-local-unlimited-1gbps-circuit-zone1
+      prices:
+        - region: zone-1
+          list_unit_price: "436"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Standard Metered Data 1 Gbps Circuit' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: ExpressRoute
+            arm_region_name: Zone 1
+            meter_name: Standard Metered Data 1 Gbps Circuit
+            product_name: ExpressRoute
+    - name: expressroute-local-unlimited-1gbps-circuit
       service_name: ExpressRoute
       pricing_unit: circuit-months
-      region: zone-1
       currency: USD
-      list_unit_price: "1200"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Local Unlimited Data 1 Gbps Circuit' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: ExpressRoute
-        arm_region_name: Zone 1
-        meter_name: Local Unlimited Data 1 Gbps Circuit
-        product_name: ExpressRoute
-    - name: cosmosdb-standard-100rus-hour-eastus
+      prices:
+        - region: zone-1
+          list_unit_price: "1200"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and armRegionName eq 'Zone 1' and meterName eq 'Local Unlimited Data 1 Gbps Circuit' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: ExpressRoute
+            arm_region_name: Zone 1
+            meter_name: Local Unlimited Data 1 Gbps Circuit
+            product_name: ExpressRoute
+    - name: cosmosdb-standard-100rus-hour
       service_name: Azure Cosmos DB
       pricing_unit: 100-RU/s-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.008"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and meterName eq '100 RU/s' and productName eq 'Azure Cosmos DB' and skuName eq 'RUs' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Cosmos DB
-        arm_region_name: eastus
-        meter_name: 100 RU/s
-        product_name: Azure Cosmos DB
-        sku_name: RUs
-    - name: cosmosdb-autoscale-100rus-hour-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.008"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and meterName eq '100 RU/s' and productName eq 'Azure Cosmos DB' and skuName eq 'RUs' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Cosmos DB
+            arm_region_name: eastus
+            meter_name: 100 RU/s
+            product_name: Azure Cosmos DB
+            sku_name: RUs
+    - name: cosmosdb-autoscale-100rus-hour
       service_name: Azure Cosmos DB
       pricing_unit: 100-RU/s-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.012"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and meterName eq 'AP1 100 RUs' and productName eq 'Azure Cosmos DB autoscale' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Cosmos DB
-        arm_region_name: eastus
-        meter_name: AP1 100 RUs
-        product_name: Azure Cosmos DB autoscale
-    - name: containerapps-consumption-idle-vcpu-second-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.012"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and meterName eq 'AP1 100 RUs' and productName eq 'Azure Cosmos DB autoscale' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Cosmos DB
+            arm_region_name: eastus
+            meter_name: AP1 100 RUs
+            product_name: Azure Cosmos DB autoscale
+    - name: containerapps-consumption-idle-vcpu-second
       service_name: Azure Container Apps
       pricing_unit: vCPU-seconds
-      region: eastus
       currency: USD
-      list_unit_price: "0.000003"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Idle Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Container Apps
-        arm_region_name: eastus
-        meter_name: Standard vCPU Idle Usage
-    - name: containerapps-consumption-idle-memory-gib-second-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.000003"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Idle Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Container Apps
+            arm_region_name: eastus
+            meter_name: Standard vCPU Idle Usage
+    - name: containerapps-consumption-idle-memory-gib-second
       service_name: Azure Container Apps
       pricing_unit: GiB-seconds
-      region: eastus
       currency: USD
-      list_unit_price: "0.000003"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Idle Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Container Apps
-        arm_region_name: eastus
-        meter_name: Standard Memory Idle Usage
-    - name: containerapps-dedicated-vcpu-hour-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.000003"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Idle Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Container Apps
+            arm_region_name: eastus
+            meter_name: Standard Memory Idle Usage
+    - name: containerapps-dedicated-vcpu-hour
       service_name: Azure Container Apps
       pricing_unit: vCPU-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.057077"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated vCPU Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Container Apps
-        arm_region_name: eastus
-        meter_name: Dedicated vCPU Usage
-    - name: containerapps-dedicated-memory-gib-hour-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.057077"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated vCPU Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Container Apps
+            arm_region_name: eastus
+            meter_name: Dedicated vCPU Usage
+    - name: containerapps-dedicated-memory-gib-hour
       service_name: Azure Container Apps
       pricing_unit: GiB-hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.004978"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated Memory Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Container Apps
-        arm_region_name: eastus
-        meter_name: Dedicated Memory Usage
-    - name: containerapps-dedicated-plan-management-hour-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.004978"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated Memory Usage' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Container Apps
+            arm_region_name: eastus
+            meter_name: Dedicated Memory Usage
+    - name: containerapps-dedicated-plan-management-hour
       service_name: Azure Container Apps
       pricing_unit: hours
-      region: eastus
       currency: USD
-      list_unit_price: "0.1"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated Plan Management' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Container Apps
-        arm_region_name: eastus
-        meter_name: Dedicated Plan Management
-    - name: monitor-100gb-commitment-tier-day-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.1"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated Plan Management' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Container Apps
+            arm_region_name: eastus
+            meter_name: Dedicated Plan Management
+    - name: monitor-100gb-commitment-tier-day
       service_name: Azure Monitor
       pricing_unit: days
-      region: eastus
       currency: USD
-      list_unit_price: "196"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq '100 GB Commitment Tier Capacity Reservation' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Azure Monitor
-        arm_region_name: eastus
-        meter_name: 100 GB Commitment Tier Capacity Reservation
-    - name: functions-flex-always-ready-baseline-gb-second-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "196"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq '100 GB Commitment Tier Capacity Reservation' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Azure Monitor
+            arm_region_name: eastus
+            meter_name: 100 GB Commitment Tier Capacity Reservation
+    - name: functions-flex-always-ready-baseline-gb-second
       service_name: Functions
       pricing_unit: GB-seconds
-      region: eastus
       currency: USD
-      list_unit_price: "0.000004"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'Always Ready Baseline' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Functions
-        arm_region_name: eastus
-        meter_name: Always Ready Baseline
-    - name: keyvault-premium-hsm-rsa2048-key-month-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.000004"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'Always Ready Baseline' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Functions
+            arm_region_name: eastus
+            meter_name: Always Ready Baseline
+    - name: keyvault-premium-hsm-rsa2048-key-month
       service_name: Key Vault
       pricing_unit: key-months
-      region: eastus
       currency: USD
-      list_unit_price: "1"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Premium HSM-protected RSA 2048-bit key' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Key Vault
-        arm_region_name: eastus
-        meter_name: Premium HSM-protected RSA 2048-bit key
-    - name: keyvault-automated-key-rotation-premium-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "1"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Premium HSM-protected RSA 2048-bit key' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Key Vault
+            arm_region_name: eastus
+            meter_name: Premium HSM-protected RSA 2048-bit key
+    - name: keyvault-automated-key-rotation-premium
       service_name: Key Vault
       pricing_unit: rotations
-      region: eastus
       currency: USD
-      list_unit_price: "1"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Automated Key Rotation' and skuName eq 'Premium' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Key Vault
-        arm_region_name: eastus
-        meter_name: Automated Key Rotation
-        sku_name: Premium
-    - name: files-premium-lrs-provisioned-gb-month-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "1"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Automated Key Rotation' and skuName eq 'Premium' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Key Vault
+            arm_region_name: eastus
+            meter_name: Automated Key Rotation
+            sku_name: Premium
+    - name: files-premium-lrs-provisioned-gb-month
       service_name: Storage
       pricing_unit: GB-months
-      region: eastus
       currency: USD
-      list_unit_price: "0.16"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned' and productName eq 'Premium Files' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Storage
-        arm_region_name: eastus
-        meter_name: Premium LRS Provisioned
-        product_name: Premium Files
-    - name: backup-aks-protected-instance-namespace-month-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "0.16"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned' and productName eq 'Premium Files' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Storage
+            arm_region_name: eastus
+            meter_name: Premium LRS Provisioned
+            product_name: Premium Files
+    - name: backup-aks-protected-instance-namespace-month
       service_name: Backup
       pricing_unit: namespace-months
-      region: eastus
       currency: USD
-      list_unit_price: "12"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Backup' and armRegionName eq 'eastus' and meterName eq 'AKS Namespace' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Backup
-        arm_region_name: eastus
-        meter_name: AKS Namespace
-    - name: backup-blob-vaulted-protected-instance-month-eastus
+      prices:
+        - region: eastus
+          list_unit_price: "12"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Backup' and armRegionName eq 'eastus' and meterName eq 'AKS Namespace' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Backup
+            arm_region_name: eastus
+            meter_name: AKS Namespace
+    - name: backup-blob-vaulted-protected-instance-month
       service_name: Backup
       pricing_unit: instance-months
-      region: eastus
       currency: USD
-      list_unit_price: "10"
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Backup' and armRegionName eq 'eastus' and meterName eq 'Azure Blob Protected Instance' and priceType eq 'Consumption'"
-      retrieved_on: "2026-08-18"
-      azure_selector:
-        service_name: Backup
-        arm_region_name: eastus
-        meter_name: Azure Blob Protected Instance
+      prices:
+        - region: eastus
+          list_unit_price: "10"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Backup' and armRegionName eq 'eastus' and meterName eq 'Azure Blob Protected Instance' and priceType eq 'Consumption'"
+          retrieved_on: "2026-08-18"
+          azure_selector:
+            service_name: Backup
+            arm_region_name: eastus
+            meter_name: Azure Blob Protected Instance

@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awscodebuildproject
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: AWS CodeBuild
+      sku_meter: Docker image server duration
+      pricing_unit: seconds
+      description: 'A Docker image server (environment.docker_server) bills from the moment it is enabled until it is disabled -- the active rate while building and cooling down, a lower cache-at-rest rate in between. Without the block the project bills only for builds.'
   cost_drivers:
     - field_path: environment.compute_type
       sku_meter: build duration

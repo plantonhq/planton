@@ -63,7 +63,7 @@ spec:
           value: METERED_DATA
       quantity:
         - constant: "1"
-      price_slug: expressroute-direct-10gbps-metered-port-zone1
+      price_slug: expressroute-direct-10gbps-metered-port
       basis: one port pair x the 10 Gbps metered monthly fee -- ARM provisions the dual physical links as ONE billed pair, charged in full from creation whether or not the cross-connect exists; the fee is keyed to the peering facility's pricing zone, and Zone 1 (North America and most of Europe, home of the catalog's example facility vocabulary) is the stated assumption
     - sku_meter: Direct port pair
       applies_when:
@@ -74,7 +74,7 @@ spec:
           op: is_unset
       quantity:
         - constant: "1"
-      price_slug: expressroute-direct-10gbps-metered-port-zone1
+      price_slug: expressroute-direct-10gbps-metered-port
       basis: an unspecified billing type deploys METERED_DATA (ARM's default) -- one port pair x the 10 Gbps metered monthly fee, Zone 1 assumed as above
     - sku_meter: Direct port pair
       applies_when:
@@ -86,7 +86,7 @@ spec:
           value: UNLIMITED_DATA
       quantity:
         - constant: "1"
-      price_slug: expressroute-direct-100gbps-unlimited-port-zone1
+      price_slug: expressroute-direct-100gbps-unlimited-port
       basis: one port pair x the 100 Gbps unlimited-data monthly fee -- the flat rate that removes per-GB egress metering from every circuit on the port; Zone 1 assumed as above
   exclusions:
     - text: circuits carved from the port bill on their own components -- Premium circuit add-ons carry a monthly fee, and on metered ports the circuits' outbound traffic bills per GB

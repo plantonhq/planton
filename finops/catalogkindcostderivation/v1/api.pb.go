@@ -64,7 +64,7 @@ const (
 //	      quantity:
 //	        - constant: "1"
 //	        - hours_in_month: true
-//	      price_slug: alb-hours-us-east-1
+//	      price_slug: alb-hours
 //	      basis: one load balancer, billed every hour of the month
 //	    - sku_meter: public IPv4 address usage
 //	      applies_when:
@@ -74,7 +74,7 @@ const (
 //	      quantity:
 //	        - count_of: subnets
 //	        - hours_in_month: true
-//	      price_slug: public-ipv4-in-use-us-east-1
+//	      price_slug: public-ipv4-in-use
 //	      basis: internet-facing -- one public IPv4 node per subnet's
 //	        Availability Zone, held every hour of the month
 //	  exclusions:

@@ -62,6 +62,29 @@ message PresetEstimateModel {
   // field (free-tier effects, floor-vs-ceiling autoscaling notes). Copied
   // verbatim into the generated estimate.
   string notes = 8;
+
+  // Why this configuration's maximum cannot be stated although it can
+  // grow. Empty when the maximum is known, or equals the price now.
+  string at_most_unknown_reason = 9;
+
+  // What use costs, stated beside the estimate and never summed into it.
+  repeated RateLine rates = 10;
+}
+
+// RateLine names the pinned price of one usage meter.
+message RateLine {
+  // The functionality being metered, declared by the kind's cost.yaml.
+  string sku_meter = 1;
+
+  // The slug name of the PriceBook entry carrying the rate. Empty when
+  // the book has no price for this configuration's region.
+  string price = 2;
+
+  // What makes the charge accrue, in one plain sentence.
+  string basis = 3;
+
+  // Why no figure can be given. Set exactly when price is empty.
+  string unpriced_reason = 4;
 }
 
 // QuantityLine states one metered consumption: which declared meter, which
@@ -75,7 +98,7 @@ message QuantityLine {
   string sku_meter = 1;
 
   // The slug name of the PriceBook entry that prices this line, resolved
-  // in the kind's provider book (e.g. "alb-hours-us-east-1"). The
+  // in the kind's provider book (e.g. "alb-hours"). The
   // entry supplies service_name, pricing_unit, the unit price, its
   // source, and its retrieval date -- this model never restates them.
   string price = 2;
@@ -88,4 +111,12 @@ message QuantityLine {
   // plain sentence (e.g. "3 nodes at the autoscaling floor x 730 hours").
   // This is the estimate's audit trail back to the preset.
   string quantity_basis = 4;
+
+  // Monthly quantity once the configuration has grown as far as it can.
+  // Set only when it is above pricing_quantity.
+  string at_most_quantity = 5;
+
+  // How at_most_quantity derives, in one plain sentence. Set exactly when
+  // at_most_quantity is.
+  string at_most_basis = 6;
 }

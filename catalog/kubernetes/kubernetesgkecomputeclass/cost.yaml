@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: kubernetesgkecomputeclass
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Compute Engine
+      sku_meter: compute engine instance hours
+      pricing_unit: hours
+      description: 'minimum_capacity keeps a target number of nodes running, and billing, with no pods pending. Without it GKE creates nodes only for pods that need them.'
   cost_drivers:
     - field_path: priorities
       sku_meter: compute engine instance hours

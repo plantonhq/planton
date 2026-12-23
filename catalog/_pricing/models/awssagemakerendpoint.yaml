@@ -32,7 +32,7 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: hosting instance hours
-          price: sagemaker-host-ml-m5-large-us-west-2
+          price: sagemaker-host-ml-m5-large
           pricing_quantity: "2190"
           quantity_basis: 3 instances (stable variant ml.m5.large x2 + canary variant ml.m5.large x1, both variants the same instance type) x 730 hours
       exclusions:

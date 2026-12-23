@@ -23,7 +23,7 @@ spec:
             field_path: capacity_units
             default_when_unset: "1"
         - hours_in_month: true
-      price_slug: eventhubs-dedicated-capacity-unit-eastus
+      price_slug: eventhubs-dedicated-capacity-unit
       basis: capacity_units (Azure's entry size 1 when unset -- the modules compose the ARM sku "Dedicated_{n}" with the same default) x 730 hours at the Dedicated Capacity Unit rate
   exclusions:
     - text: event data retained beyond the included window bills per GB-month on the Dedicated Extended Retention meter, following event volume and per-hub retention settings

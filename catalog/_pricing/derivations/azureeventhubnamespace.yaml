@@ -48,7 +48,7 @@ spec:
             field_path: capacity
             default_when_unset: "1"
         - hours_in_month: true
-      price_slug: eventhubs-standard-throughput-unit-eastus
+      price_slug: eventhubs-standard-throughput-unit
       basis: capacity TUs (Azure's default 1 when unset) x 730 hours at the Standard Throughput Unit rate -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD
     - sku_meter: processing units
       applies_when:
@@ -60,7 +60,7 @@ spec:
             field_path: capacity
             default_when_unset: "1"
         - hours_in_month: true
-      price_slug: eventhubs-premium-processing-unit-eastus
+      price_slug: eventhubs-premium-processing-unit
       basis: capacity PUs (Azure sells 1, 2, 4, 8, or 16; default 1 when unset) x 730 hours at the Premium Processing Unit rate
   exclusions:
     - applies_when:

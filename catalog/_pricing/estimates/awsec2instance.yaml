@@ -78,14 +78,27 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20260814011739/us-east-1/index.json
           retrieved_on: "2026-08-14"
           list_cost: "4.0000"
+        - service_name: Amazon Elastic Compute Cloud
+          sku_meter: instance hours
+          pricing_unit: hours
+          pricing_quantity: "0"
+          quantity_basis: a Spot instance has no figure for now -- the market sets the rate, under the On-Demand price
+          list_unit_price: "0.0816"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-east-1/index.json
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "730"
+          at_most_basis: one Spot instance running every hour of the month, at the On-Demand price that Spot never exceeds
+          at_most_cost: "59.5680"
       total_list_cost: "4.0000"
+      total_at_most_cost: "63.5680"
       exclusions:
         - running hours bill the fluctuating Spot market rate, typically 60-90% below On-Demand and never above it -- no committed instance rate exists
         - Spot capacity can be reclaimed with two minutes' notice -- the discount's price
         - a subnet that maps public IPs on launch adds the hourly public-IPv4 charge without this manifest saying so
         - data transfer between AZs and out of the region follows the workload's traffic
         - EBS snapshots taken of the volumes bill per GB-month outside this component
-      notes: Spot has no committed list price -- the market sets the hourly rate under the published On-Demand ceiling, which is why this estimate carries no instance-hours line. The estimate assumes the instance runs all 730 hours; stopping it stops the instance-hours meter but keeps every EBS volume billing.
+      notes: Spot has no committed list price -- the market sets the hourly rate under the published On-Demand ceiling, so the figure for now leaves the instance out and the maximum counts it at the On-Demand price. The estimate assumes the instance runs all 730 hours; stopping it stops the instance-hours meter but keeps every EBS volume billing.
     - preset: 04-static-eni-identity
       region_assumption: us-east-1
       currency: USD

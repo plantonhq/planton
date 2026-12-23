@@ -18,7 +18,10 @@ go_library(
 
 go_test(
     name = "costestimator_test",
-    srcs = ["costestimator_test.go"],
+    srcs = [
+        "atmost_test.go",
+        "costestimator_test.go",
+    ],
     embed = [":costestimator"],
     deps = [
         "//catalog/aws/awsalb/v1alpha1",
@@ -29,6 +32,7 @@ go_test(
         "//catalog/aws/awsrdsinstance/v1alpha1",
         "//catalog/aws/awswafwebacl/v1alpha1",
         "//finops/catalogkindcostderivation/v1:catalogkindcostderivation",
+        "//finops/catalogkindcostestimatemodel/v1:catalogkindcostestimatemodel",
         "//finops/pricebook/v1:pricebook",
         "//shared/foreignkey/v1:foreignkey",
     ],

@@ -22,11 +22,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: idle vCPU seconds
-          price: containerapps-consumption-idle-vcpu-second-eastus
+          price: containerapps-consumption-idle-vcpu-second
           pricing_quantity: "1314000"
           quantity_basis: "minReplicas 1 keeps one replica always running; its single container allocates 0.5 vCPU, so the committed idle floor is 1 x 0.5 x 2,628,000 seconds a month (730 hours x 3,600)"
         - sku_meter: idle memory GiB seconds
-          price: containerapps-consumption-idle-memory-gib-second-eastus
+          price: containerapps-consumption-idle-memory-gib-second
           pricing_quantity: "2628000"
           quantity_basis: "the memory half of the same floor: 1 replica x 1 GiB x 2,628,000 seconds a month"
       exclusions:
@@ -49,11 +49,11 @@ spec:
       hours_per_month: 730
       quantity_lines:
         - sku_meter: idle vCPU seconds
-          price: containerapps-consumption-idle-vcpu-second-eastus
+          price: containerapps-consumption-idle-vcpu-second
           pricing_quantity: "5256000"
           quantity_basis: "minReplicas 2 keeps two replicas always running; each allocates 1.0 vCPU, so the committed idle floor is 2 x 1.0 x 2,628,000 seconds a month"
         - sku_meter: idle memory GiB seconds
-          price: containerapps-consumption-idle-memory-gib-second-eastus
+          price: containerapps-consumption-idle-memory-gib-second
           pricing_quantity: "10512000"
           quantity_basis: "the memory half: 2 replicas x 2 GiB x 2,628,000 seconds a month"
       exclusions:

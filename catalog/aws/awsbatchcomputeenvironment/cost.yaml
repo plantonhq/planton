@@ -6,7 +6,12 @@ kind: CatalogKindCostProfile
 metadata:
   name: awsbatchcomputeenvironment
 spec:
-  billing_model: usage_based
+  billing_model: hybrid
+  baseline_charges:
+    - service_name: Amazon Elastic Compute Cloud
+      sku_meter: EC2 instance hours
+      pricing_unit: instance-hours
+      description: 'A min_vcpus above zero keeps that many vCPUs of instances running around the clock, jobs or no jobs. At zero nothing runs between jobs.'
   cost_drivers:
     - field_path: compute_resources.type
       sku_meter: EC2 instance hours / Fargate compute

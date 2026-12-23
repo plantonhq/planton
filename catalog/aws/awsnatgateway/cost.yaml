@@ -29,6 +29,10 @@ spec:
       sku_meter: NAT gateway hours
       pricing_unit: hours
       impact: Pinning zones on a regional gateway sets exactly how many AZ-hours bill -- and how many addresses it carries.
+    - field_path: connectivity_type
+      sku_meter: NAT gateway data processed
+      pricing_unit: GB
+      impact: Public or private, the gateway bills every GB that passes through it, in either direction. Traffic sets this charge, so it is stated as a rate and never part of the monthly figure.
   estimate_exclusions:
     - data processing bills every byte that flows through the gateway, in both directions -- the dominant real-world cost for chatty private-subnet workloads, and no spec field caps it
     - the Elastic IPs a public gateway uses bill on their own AwsElasticIp components (AWS-managed addresses in regional mode bill per address)

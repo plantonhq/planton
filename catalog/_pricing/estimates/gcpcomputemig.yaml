@@ -28,6 +28,9 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-08-16"
           list_cost: "15.9224607"
+          at_most_quantity: "3650"
+          at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's documented 0.5 fractional vCPU x 730 hours at the E2 per-vCPU rate
+          at_most_cost: "79.6123035"
         - service_name: Compute Engine
           sku_meter: fleet instance memory
           pricing_unit: GiB-hours
@@ -37,14 +40,17 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-08-16"
           list_cost: "8.5367076"
+          at_most_quantity: "14600"
+          at_most_basis: the autoscaler's ceiling of max_replicas instances x e2-small's 2 GB of memory x 730 hours at the E2 per-GiB rate
+          at_most_cost: "42.683538"
       total_list_cost: "24.4591683"
+      total_at_most_cost: "122.2958415"
       exclusions:
         - per-instance disk storage -- every instance carries its own copy of each template.disks entry (boot and data alike), billing per provisioned GiB-month, but per-element sizes and types inside the repeated list are beyond these rules' reach; the 03-stateful-group preset's 100 GB pd-balanced data disk x 3 instances is 300 GiB of excluded committed storage
-        - scaling above the floor -- each additional instance up to max_replicas bills the full per-instance rate while load keeps it alive
         - external IPv4 usage bills hourly per instance whose template interface holds an access config -- the per-interface configs live inside the repeated NIC list, beyond these rules' reach
         - OS license premiums for premium images (Windows Server, RHEL, SLES) bill per instance on top of the machine rate; the catalog presets pin license-free Debian
         - network egress and disk snapshots follow the workload's behavior
-      notes: The estimate is the committed floor -- min_replicas instances around the clock. The actual bill follows load between that floor and max_replicas; the ceiling is max_replicas divided by min_replicas times this estimate's compute lines. Priced at on-demand rates for the template machine type's documented vCPU and memory, fleet-multiplied. Instance templates themselves are free -- only the instances they stamp out bill. Shared-core E2 types bill their documented fractional vCPU.
+      notes: The figure for now is the committed floor -- min_replicas instances around the clock -- and the maximum is max_replicas instances. Load moves the bill between the two. Priced at on-demand rates for the template machine type's documented vCPU and memory, fleet-multiplied. Instance templates themselves are free -- only the instances they stamp out bill. Shared-core E2 types bill their documented fractional vCPU.
     - preset: 02-regional-ha-group
       region_assumption: us-central1
       currency: USD

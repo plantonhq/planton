@@ -56,7 +56,7 @@ spec:
       quantity:
         - constant: "16"
         - hours_in_month: true
-      price_slug: public-ip-prefix-per-ip-eastus
+      price_slug: public-ip-prefix-per-ip
       basis: an unset length applies Azure's default of /28 -- 16 reserved addresses, each billing every hour of the month (x 730) from the moment the prefix exists, drawn or idle
     - sku_meter: prefix reserved addresses
       applies_when:
@@ -68,7 +68,7 @@ spec:
       quantity:
         - constant: "16"
         - hours_in_month: true
-      price_slug: public-ip-prefix-per-ip-eastus
+      price_slug: public-ip-prefix-per-ip
       basis: a /28 reserves 2^(32-28) = 16 addresses, each billing every hour of the month (x 730) from the moment the prefix exists, drawn or idle
     - sku_meter: prefix reserved addresses
       applies_when:
@@ -80,7 +80,7 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: public-ip-prefix-per-ip-eastus
+      price_slug: public-ip-prefix-per-ip
       basis: a /30 reserves 2^(32-30) = 4 addresses, each billing every hour of the month (x 730) from the moment the prefix exists, drawn or idle
   exclusions:
     - text: traffic to and from addresses in the range bills per GB as bandwidth on the resources using them

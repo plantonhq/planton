@@ -44,7 +44,7 @@ spec:
           value: B_Standard_B1ms
       quantity:
         - hours_in_month: true
-      price_slug: mysql-flexible-b1ms-eastus
+      price_slug: mysql-flexible-b1ms
       basis: the B_Standard_B1ms server bills its burstable B1ms compute every hour of the month (x 730) -- the B-series bills per server-hour, not per vCore
     - sku_meter: server compute
       applies_when:
@@ -54,7 +54,7 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: mysql-flexible-gp-ddsv4-vcore-eastus
+      price_slug: mysql-flexible-gp-ddsv4-vcore
       basis: GP_Standard_D4ds_v4 provisions 4 General Purpose Ddsv4 vCores x 730 hours at the series' per-vCore rate
     - sku_meter: server compute
       applies_when:
@@ -66,14 +66,14 @@ spec:
       quantity:
         - constant: "4"
         - hours_in_month: true
-      price_slug: mysql-flexible-gp-ddsv4-vcore-eastus
+      price_slug: mysql-flexible-gp-ddsv4-vcore
       basis: the high-availability standby replica has the same compute configuration as the primary and bills the same 4 vCores x 730 hours -- Microsoft bills both replicas' provisioned compute
     - sku_meter: server storage
       quantity:
         - field_value:
             field_path: storage.size_gb
             default_when_unset: "20"
-      price_slug: mysql-flexible-storage-eastus
+      price_slug: mysql-flexible-storage
       basis: provisioned storage bills per GiB-month whether used or empty; when storage.size_gb is unset Azure provisions its documented default of 20 GiB
     - sku_meter: server storage
       applies_when:
@@ -83,7 +83,7 @@ spec:
         - field_value:
             field_path: storage.size_gb
             default_when_unset: "20"
-      price_slug: mysql-flexible-storage-eastus
+      price_slug: mysql-flexible-storage
       basis: the high-availability standby replica has the same storage configuration as the primary and bills the same provisioned GiB -- Microsoft bills both replicas' provisioned storage
   exclusions:
     - text: backup storage beyond the free allowance (100% of provisioned storage) follows database churn and retention settings

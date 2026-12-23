@@ -29,6 +29,14 @@ spec:
           retrieved_on: "2026-08-14"
           list_cost: "32.8500"
       total_list_cost: "32.8500"
+      rates:
+        - sku_meter: NAT gateway data processed
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: GB
+          list_unit_price: "0.045"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB that passes through the gateway, in either direction
       exclusions:
         - data processing bills per GB in both directions -- the dominant real-world cost, entirely traffic-dependent
         - the attached Elastic IP bills as a public IPv4 address on its own AwsElasticIp component
@@ -49,6 +57,14 @@ spec:
           retrieved_on: "2026-08-14"
           list_cost: "32.8500"
       total_list_cost: "32.8500"
+      rates:
+        - sku_meter: NAT gateway data processed
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: GB
+          list_unit_price: "0.045"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB that passes through the gateway, in either direction
       exclusions:
         - data processing bills per GB in both directions -- the dominant real-world cost, entirely traffic-dependent
         - cross-AZ transfer applies for traffic reaching the gateway from other zones
@@ -68,6 +84,14 @@ spec:
           retrieved_on: "2026-08-14"
           list_cost: "65.7000"
       total_list_cost: "65.7000"
+      rates:
+        - sku_meter: NAT gateway data processed
+          service_name: Amazon Virtual Private Cloud
+          pricing_unit: GB
+          list_unit_price: "0.045"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261222214950/us-west-2/index.json
+          retrieved_on: "2026-12-23"
+          basis: every GB that passes through the gateway, in either direction
       exclusions:
         - data processing bills per GB in both directions -- the dominant real-world cost, entirely traffic-dependent
         - each additional Availability Zone in the VPC adds another 730 gateway-hours per month

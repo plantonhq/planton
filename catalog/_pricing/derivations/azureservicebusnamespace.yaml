@@ -32,7 +32,7 @@ spec:
           value: PREMIUM
       quantity:
         - constant: "1"
-      price_slug: servicebus-standard-base-unit-monthly-eastus
+      price_slug: servicebus-standard-base-unit-monthly
       basis: one flat monthly base charge (includes the first 13M operations and first 1,000 brokered connections) -- this arm covers sku STANDARD and an unspecified sku, which deploys STANDARD. Azure bills the base charge once per Azure subscription across ALL Standard namespaces, so this attribution is exact when this is the subscription's only (or first) Standard namespace and an overstatement otherwise -- the honest ceiling
     - sku_meter: messaging units
       applies_when:
@@ -47,7 +47,7 @@ spec:
             field_path: premium_messaging_partitions
             default_when_unset: "1"
         - hours_in_month: true
-      price_slug: servicebus-premium-messaging-unit-eastus
+      price_slug: servicebus-premium-messaging-unit
       basis: capacity messaging units (the spec requires 1, 2, 4, 8, or 16 on PREMIUM) x premium_messaging_partitions (Microsoft's price list multiplies the billed MUs by the partition count; 1 = not partitioned) x 730 hours at the Premium Messaging Unit rate -- dedicated capacity billing around the clock, with every operation included
   exclusions:
     - applies_when:

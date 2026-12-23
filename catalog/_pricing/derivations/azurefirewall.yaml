@@ -42,7 +42,7 @@ spec:
           value: STANDARD
       quantity:
         - hours_in_month: true
-      price_slug: azure-firewall-standard-deployment-eastus
+      price_slug: azure-firewall-standard-deployment
       basis: a STANDARD firewall bills its flat deployment fee every hour it exists (x 730), regardless of scale -- Azure autoscales the underlying instances without changing this meter, and availability zones add nothing
     - sku_meter: firewall deployment hours
       applies_when:
@@ -50,7 +50,7 @@ spec:
           op: is_unset
       quantity:
         - hours_in_month: true
-      price_slug: azure-firewall-standard-deployment-eastus
+      price_slug: azure-firewall-standard-deployment
       basis: an unspecified tier deploys STANDARD (the spec's documented default), billing the same flat deployment fee every hour (x 730)
   exclusions:
     - text: data processing bills every GB the firewall inspects at the tier's per-GB rate -- the variable half of every firewall bill, following traffic
