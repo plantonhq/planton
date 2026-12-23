@@ -111,6 +111,7 @@ go_test(
         "//internal/manifest",
         "//pkg/iac/iacinput/iacinputproviderconfig",
         "//pkg/iac/importmap",
+        "//qa/catalogkinde2eprofile/v1:catalogkinde2eprofile",
         "//shared/catalogkind",
         "@com_github_gruntwork_io_terratest//modules/terraform",
         "@com_github_pkg_errors//:errors",
