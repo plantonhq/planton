@@ -26,7 +26,6 @@ locals {
   has_result_config      = var.spec.result_configuration != null
   has_encryption         = local.has_result_config && var.spec.result_configuration.encryption_option != ""
   has_acl                = local.has_result_config && var.spec.result_configuration.s3_acl_option != ""
-  has_engine_version     = var.spec.selected_engine_version != ""
   has_managed_results    = var.spec.managed_query_results != null
   has_content_encryption = var.spec.customer_content_encryption_kms_key != ""
   has_identity_center    = var.spec.identity_center != null
@@ -35,6 +34,10 @@ locals {
   has_cw_logging         = local.has_monitoring && var.spec.monitoring.cloud_watch_logging != null
   has_managed_logging    = local.has_monitoring && var.spec.monitoring.managed_logging != null
   has_s3_logging         = local.has_monitoring && var.spec.monitoring.s3_logging != null
+
+  # AUTO is AWS's own default, so an omitted version deploys the same
+  # workgroup an explicit AUTO would.
+  selected_engine_version = var.spec.selected_engine_version != "" ? var.spec.selected_engine_version : "AUTO"
 
   # The spec defaults state to ENABLED; an omitted value must deploy the same
   # workgroup an explicit ENABLED would.

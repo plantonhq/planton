@@ -17,7 +17,10 @@ import (
 //     absent block as the feature's disabled state, so each optional spec
 //     message maps to a nil-guarded args struct -- never an always-sent
 //     struct with zero values, which would pin AWS defaults and create
-//     phantom diffs.
+//     phantom diffs. EngineVersion is the exception: it is always sent,
+//     because the effective version is computed INSIDE it. Leaving it out
+//     makes the first deploy report no version, and the next one find a
+//     value nobody set.
 //   - Where AWS requires an explicit `enabled` flag INSIDE a block
 //     (managed results, the three logging arms), the block's presence in the
 //     spec asserts it: enabled is hardcoded true because "present but
@@ -60,10 +63,14 @@ func workgroup(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) erro
 	// sends it unconditionally for the same reason).
 	config.EnableMinimumEncryptionConfiguration = pulumi.BoolPtr(spec.EnableMinimumEncryptionConfiguration)
 
-	if spec.SelectedEngineVersion != "" {
-		config.EngineVersion = &athena.WorkgroupConfigurationEngineVersionArgs{
-			SelectedEngineVersion: pulumi.StringPtr(spec.SelectedEngineVersion),
-		}
+	// AUTO is AWS's own default, so an omitted version deploys the same
+	// workgroup an explicit AUTO would.
+	selectedEngineVersion := spec.SelectedEngineVersion
+	if selectedEngineVersion == "" {
+		selectedEngineVersion = "AUTO"
+	}
+	config.EngineVersion = &athena.WorkgroupConfigurationEngineVersionArgs{
+		SelectedEngineVersion: pulumi.StringPtr(selectedEngineVersion),
 	}
 
 	// Assumed for Spark workloads and Identity Center-enabled workgroups;

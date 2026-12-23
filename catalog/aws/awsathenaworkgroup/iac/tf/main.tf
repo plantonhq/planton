@@ -8,7 +8,10 @@
 #     absent block as the feature's disabled state (its diff-suppression
 #     equates the two), so each spec message maps to a `dynamic` block guarded
 #     by a presence local -- never an always-emitted block with zero values,
-#     which would pin AWS defaults and create phantom diffs.
+#     which would pin AWS defaults and create phantom diffs. engine_version
+#     is the exception: it is always sent, because effective_engine_version
+#     is computed INSIDE it. Leaving the block out makes the first plan call
+#     that output empty, and the next one find a value nobody set.
 #   - Where AWS requires an explicit `enabled` flag INSIDE a block
 #     (managed results, the three logging arms), the block's presence in the
 #     spec asserts it: enabled is hardcoded true because "present but
@@ -47,11 +50,8 @@ resource "aws_athena_workgroup" "this" {
     # plain SQL workgroups leave it unset.
     execution_role = var.spec.execution_role != "" ? var.spec.execution_role : null
 
-    dynamic "engine_version" {
-      for_each = local.has_engine_version ? [1] : []
-      content {
-        selected_engine_version = var.spec.selected_engine_version
-      }
+    engine_version {
+      selected_engine_version = local.selected_engine_version
     }
 
     # Customer-managed S3 result storage. Mutually exclusive with managed

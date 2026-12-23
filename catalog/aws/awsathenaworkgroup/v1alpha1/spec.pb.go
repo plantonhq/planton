@@ -125,7 +125,8 @@ type AwsAthenaWorkgroupSpec struct {
 	// or set to "AUTO" (the default) to use the latest available engine version.
 	//
 	// Pinning to a specific version (e.g., "Athena engine version 3") is useful
-	// when you need to control query behavior across engine upgrades. The actual
+	// when you need to control query behavior across engine upgrades. Removing a
+	// pin returns the workgroup to "AUTO". The actual
 	// engine version in use is available in the effective_engine_version output.
 	//
 	// Valid values depend on the AWS region and change over time as AWS releases
