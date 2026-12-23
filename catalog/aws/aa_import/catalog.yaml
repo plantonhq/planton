@@ -1859,7 +1859,6 @@ spec:
       id_format: "{snapshot_id}"
     - terraform_type: aws_ebs_snapshot_copy
       pulumi_type: aws:ebs/snapshotCopy:SnapshotCopy
-      cloud_assigns_id: true
       not_importable_upstream_reason: >-
         No importer at v6.69.1 (a plain snapshot has one; a copy does not), and
         AWS gives every copy an ID of its own, so creating it again would make
@@ -1867,7 +1866,6 @@ spec:
         write volume_id as AWS shows it for the copy, and import by snapshot ID.
     - terraform_type: aws_ebs_snapshot_import
       pulumi_type: aws:ebs/snapshotImport:SnapshotImport
-      cloud_assigns_id: true
       not_importable_upstream_reason: >-
         No importer at v6.69.1, and AWS gives every imported snapshot an ID of
         its own, so creating it again would import the disk image a second
