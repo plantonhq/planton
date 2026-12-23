@@ -173,12 +173,14 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 	// sub-paths pruned, so an undeclared sibling drift still fails.
 	formats := map[string]string{}
 	notImportableReasons := map[string]string{}
+	cloudAssignsID := map[string]bool{}
 	toleratedAttributes := map[string]map[string]bool{}
 	toleratedSubPaths := map[string][][]string{}
 	for _, rt := range catalog.GetSpec().GetResourceTypes() {
 		formats[rt.GetTerraformType()] = rt.GetIdFormat()
 		if reason := rt.GetNotImportableUpstreamReason(); reason != "" {
 			notImportableReasons[rt.GetTerraformType()] = reason
+			cloudAssignsID[rt.GetTerraformType()] = rt.GetCloudAssignsId()
 		}
 		declared := append(append([]string{}, rt.GetConfigOnlyAttributes()...), rt.GetWriteNormalizedAttributes()...)
 		for _, attr := range declared {
@@ -250,6 +252,11 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 		// because the catalog admits the reason solely for upsert-convergent
 		// create paths.
 		if reason, declared := notImportableReasons[resourceType]; declared {
+			if cloudAssignsID[resourceType] {
+				// Re-creating it would make a second one beside the
+				// survivor, never converge on it: nothing can adopt it.
+				return nil, 0, &notAdoptableError{address: address, reason: strings.TrimSpace(reason)}
+			}
 			lanef(tc.T, "  [import-rt] skipping %s: %s not importable upstream (%s)", address, resourceType, reason)
 			skippedNotImportable++
 			if resourceType == "terraform_data" {

@@ -112,6 +112,10 @@ func TestImportMapConformance(t *testing.T) {
 				t.Errorf("%s catalog: %s has an empty id_format (declare not_importable_upstream_reason instead if the upstream resource ships no importer)",
 					provider, rt.GetTerraformType())
 			}
+			if rt.GetCloudAssignsId() && rt.GetNotImportableUpstreamReason() == "" {
+				t.Errorf("%s catalog: %s sets cloud_assigns_id without not_importable_upstream_reason -- it only says how an importer-less type behaves when re-created",
+					provider, rt.GetTerraformType())
+			}
 			// The tolerance lists feed the round-trip proof's plan oracle; an
 			// empty entry would tolerate nothing meaningful and signals a
 			// YAML authoring slip.

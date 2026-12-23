@@ -97,4 +97,10 @@ message ResourceTypeImportId {
   // at all: the round-trip records the kind's import as skipped with this
   // reason, so the reason must also say what a person does instead.
   string not_importable_upstream_reason = 8;
+  // Set, beside not_importable_upstream_reason, when the cloud assigns the
+  // resource's ID at creation, so creating it again never finds the survivor:
+  // it makes a second one beside it. Such a resource cannot be adopted, and
+  // the round-trip never re-creates it: it records the kind's import as
+  // skipped with the reason, which must say what a person does instead.
+  bool cloud_assigns_id = 9;
 }
