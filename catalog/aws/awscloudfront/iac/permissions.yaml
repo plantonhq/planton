@@ -20,7 +20,7 @@ spec:
           - cloudfront:ListTagsForResource
         resources:
           - arn:aws:cloudfront::*:distribution/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudfront_distribution -- create, read, converge, tag, and the disable-then-delete teardown. CloudFront is a global service; the distribution id is the ARN's variable part.
@@ -31,7 +31,7 @@ spec:
           - cloudfront:CreateContinuousDeploymentPolicy
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The service reference lists NO resource types for these three Create actions -- the CloudFront developer guide's own policy examples specify Resource "*" for CreateDistribution, not a distribution-ARN pattern -- while every read/update/delete/tag sibling scopes to its resource ARN. An ARN-scoped create grant never matches and would deny provisioning at runtime; the wildcard is the narrowest possible scope.
@@ -42,7 +42,7 @@ spec:
           - cloudfront:DeleteOriginAccessControl
         resources:
           - arn:aws:cloudfront::*:origin-access-control/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudfront_origin_access_control, created for each S3 origin with create_origin_access_control true so the bucket accepts only this distribution's signed requests.
@@ -53,7 +53,7 @@ spec:
           - cloudfront:DeleteContinuousDeploymentPolicy
         resources:
           - arn:aws:cloudfront::*:continuous-deployment-policy/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudfront_continuous_deployment_policy, created only when spec.continuous_deployment wires a staging distribution for weighted or header-routed canary traffic.
@@ -64,7 +64,7 @@ spec:
           - cloudfront:DeleteMonitoringSubscription
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudfront_monitoring_subscription, created only when enable_additional_metrics is true. The service reference lists NO resource types for any of the three subscription actions, so IAM evaluates them against Resource "*" -- an ARN-scoped grant never matches. The wildcard is the narrowest possible scope.

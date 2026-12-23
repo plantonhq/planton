@@ -25,7 +25,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:security-group/*
           - arn:aws:ec2:*:*:vpc/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_security_group / ec2.SecurityGroup with its rules INLINE (the modules never emit standalone rule resources). The service reference authorizes CreateSecurityGroup on BOTH the security-group and vpc ARN formats (an under-scoped create denies provisioning). Rule reconciliation runs the Authorize/Revoke pairs -- including revoking the allow-all egress rule AWS adds to every new group when the spec's egress is empty -- and description-only edits use the UpdateSecurityGroupRuleDescriptions actions. revoke_rules_on_delete additionally revokes rules in OTHER groups that reference this one, which the security-group wildcard covers.
@@ -36,7 +36,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:security-group/*
           - arn:aws:ec2:*:*:vpc/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_vpc_security_group_vpc_association / vpc.SecurityGroupVpcAssociation -- sharing the group into each additional_vpc_ids entry and unsharing when entries are removed. The association pair authorizes on both the security-group and the target vpc ARN formats.
@@ -48,7 +48,7 @@ spec:
           - ec2:DescribeNetworkInterfaces
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: DescribeNetworkInterfaces is needed to destroy any group, because the provider lists what still uses it first. DescribeSecurityGroupRules is needed to destroy a group whose revoke_rules_on_delete is on, because the provider lists the rules it is about to revoke. Read-side during plan/refresh for the group with its inline rules and for the multi-VPC association state. EC2 Describe APIs support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.
@@ -59,7 +59,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:network-interface/*
           - arn:aws:ec2:*:*:instance/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Destroying a group that Lambda, Comprehend, DMS, RDS or QuickSight used first removes the network interfaces those services leave behind in it; without this the destroy is refused for exactly those groups. The provider touches only interfaces it recognizes as one of those services'. Detaching authorizes on the interface and on the instance it was attached to."

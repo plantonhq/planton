@@ -1,0 +1,47 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudfront
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDistribution
+              reach: target
+            - key: CreateGlobalResources
+              reach: target
+            - key: ManageOriginAccessControl
+              reach: target
+            - key: ManageContinuousDeploymentPolicy
+              reach: target
+            - key: ManageMonitoringSubscription
+              reach: target
+          granted_permissions:
+            - cloudfront:CreateContinuousDeploymentPolicy
+            - cloudfront:CreateDistribution
+            - cloudfront:CreateMonitoringSubscription
+            - cloudfront:CreateOriginAccessControl
+            - cloudfront:DeleteContinuousDeploymentPolicy
+            - cloudfront:DeleteDistribution
+            - cloudfront:DeleteMonitoringSubscription
+            - cloudfront:DeleteOriginAccessControl
+            - cloudfront:GetContinuousDeploymentPolicy
+            - cloudfront:GetDistribution
+            - cloudfront:GetMonitoringSubscription
+            - cloudfront:GetOriginAccessControl
+            - cloudfront:ListTagsForResource
+            - cloudfront:TagResource
+            - cloudfront:UntagResource
+            - cloudfront:UpdateContinuousDeploymentPolicy
+            - cloudfront:UpdateDistribution
+            - cloudfront:UpdateOriginAccessControl
+          import:
+            attributes_supplied:
+                - distribution_id
+            recipe_digest: 216b4e93b70395454829f6b5c3336575eea1acc1b9dff8977a07bfa4e2d4a7a7
+            result: round_tripped
+          module_digest: 7aadd38b02ba08e4bb7c9c3ef0053d56c4fa0e357684101138c1906629ac2620
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-23T21:18:41Z

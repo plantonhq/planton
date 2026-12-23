@@ -1,0 +1,51 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsopensearchdomain
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDomain
+              reach: target
+            - key: ManageVpcEndpointAccessGrants
+              reach: target
+            - key: ManageServiceLinkedRole
+              reach: target
+            - key: PassCognitoRole
+              reach: target
+            - key: UseCustomerManagedKeys
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - es:AddTags
+            - es:AuthorizeVpcEndpointAccess
+            - es:CreateDomain
+            - es:DeleteDomain
+            - es:DescribeDomain
+            - es:DescribeDomainChangeProgress
+            - es:DescribeDomainConfig
+            - es:GetUpgradeStatus
+            - es:ListTags
+            - es:ListVpcEndpointAccess
+            - es:RemoveTags
+            - es:RevokeVpcEndpointAccess
+            - es:UpdateDomainConfig
+            - es:UpgradeDomain
+            - iam:CreateServiceLinkedRole
+            - iam:GetRole
+            - iam:PassRole
+            - kms:CreateGrant
+            - kms:DescribeKey
+          import:
+            recipe_digest: a207b157d4a276be9a02cf0abfaffd8dc82e19030f7db6a63d296263a64a1b8b
+            result: round_tripped
+          module_digest: c4ddfc2f947fb37bbdbd8d12f0dd4f3b4e1b066f88959a3c93586a4815465a22
+          proven_on: "2026-12-23"
+          scenarios:
+            - public-single-node
+          source: e2e-prove run on 2026-12-23T21:18:41Z

@@ -8,29 +8,50 @@ spec:
           granted:
             - key: ManageService
               reach: target
+            - key: ListStoppedTasks
+              reach: target
+            - key: DescribeStoppedTasks
+              reach: target
+            - key: ManageAutoscaling
+              reach: target
             - key: PassTaskRoles
               reach: target
             - key: CreateServiceLinkedRole
               reach: target
           granted_permissions:
+            - application-autoscaling:DeleteScalingPolicy
+            - application-autoscaling:DeregisterScalableTarget
+            - application-autoscaling:DescribeScalableTargets
+            - application-autoscaling:DescribeScalingPolicies
+            - application-autoscaling:ListTagsForResource
+            - application-autoscaling:PutScalingPolicy
+            - application-autoscaling:RegisterScalableTarget
+            - application-autoscaling:TagResource
+            - application-autoscaling:UntagResource
             - ecs:CreateService
             - ecs:DeleteService
             - ecs:DescribeServices
+            - ecs:DescribeTasks
             - ecs:ListTagsForResource
+            - ecs:ListTasks
             - ecs:TagResource
             - ecs:UntagResource
             - ecs:UpdateService
             - iam:CreateServiceLinkedRole
             - iam:PassRole
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: |-
+                Error: Cannot import non-existent remote object
+                While attempting to import an existing object to
+                "aws_appautoscaling_policy.cpu[0]", the provider detected that no object
+            recipe_digest: 32a66955c749559b1de058838e185472057fe4a1370e45c31250e43ee25f2488
+            result: failed
           module_digest: 060d73443b9690c1bc996a47405543e159d05ddb92feb1912b9daa5236dc39f9
-          proven_on: "2026-10-21"
+          proven_on: "2026-12-23"
           scenarios:
             - autoscaled
             - minimal
-          source: backfill from commit 94ee047f0c
+          source: e2e-prove run on 2026-12-23T21:18:41Z
         - engine: pulumi
           granted:
             - key: ManageService
