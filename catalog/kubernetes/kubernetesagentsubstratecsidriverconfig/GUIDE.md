@@ -2,6 +2,8 @@
 
 The judgment this guide carries: an external volume is the one piece of an actor's state that lives outside its snapshots, on storage you choose. A CSIDriverConfig is the line from Substrate to that storage: who Substrate calls, at which address, and how it trusts the answer.
 
+Agent Substrate v1.1 dropped CSIDriverConfig and keeps CSI drivers in its own database instead, so this kind works with control planes before v1.1. On a cluster moved to v1.1, a config left behind is unused; register the driver with Substrate itself, as upstream's upgrade guide shows.
+
 ## When to use external volumes
 
 An actor's durable directories are captured in its snapshots and travel with it into the control plane's bucket. That suits an agent's working files. An external volume is provisioned by your driver for one actor and lives exactly as long as that actor: it suits per-actor data a snapshot should not carry, such as large scratch space, data your storage encrypts with its own keys, or a performance class your storage offers. It is never shared between actors and never a volume that existed before the actor. Declare one CSIDriverConfig per driver you want actors to use, and a StorageClass that names the driver as its provisioner; templates then ask for volumes of that class.

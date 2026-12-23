@@ -41,7 +41,7 @@ spec:
           - delete
         cluster_scoped: true
         provenance: proven
-        notes: The kept resource definitions (helm_crds.tf, keptcrds.Apply) -- WorkerPool, SandboxConfig and CSIDriverConfig, from the release's crds.yaml. Read by name first (the ownership and never-downgrade checks), then server-side applied; delete only when crds.keep_on_uninstall is false; watch is Pulumi's wait on that delete. list and watch are Pulumi's informers on the awaited rollout or delete (pulumi-kubernetes v4.33.0, await.go:984-1006), which OpenTofu, polling with get, never needs.
+        notes: The kept resource definitions (helm_crds.tf, keptcrds.Apply) -- WorkerPool, SandboxConfig and, before v1.1, CSIDriverConfig, from the release's own files. Read by name first (the ownership and never-downgrade checks), then server-side applied; delete only when crds.keep_on_uninstall is false; watch is Pulumi's wait on that delete. list and watch are Pulumi's informers on the awaited rollout or delete (pulumi-kubernetes v4.33.0, await.go:984-1006), which OpenTofu, polling with get, never needs.
       - api_groups:
           - apps
         resources:
@@ -98,9 +98,10 @@ spec:
         verbs:
           - get
           - list
+          - patch
         cluster_scoped: false
         provenance: proven
-        notes: The plan-time read of the bundled database's volume (data-postgres-0) for the minor that wrote it, which the upgrade refusal checks. The StatefulSet controller creates the volume, never the runner.
+        notes: The plan-time read of the bundled database's volume (data-postgres-0) for the minor that wrote it, which the upgrade refusal checks, and the server-side apply that writes that minor on it. The StatefulSet controller creates the volume, never the runner.
       - api_groups:
           - ""
         resources:

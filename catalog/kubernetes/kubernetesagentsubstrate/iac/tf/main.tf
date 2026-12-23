@@ -101,6 +101,23 @@ resource "kubectl_manifest" "database" {
   depends_on = [kubectl_manifest.prerequisites]
 }
 
+# The minor on the database's volume, which the StatefulSet controller owns.
+# Written before the new API server starts, because its first start is what
+# migrates the database. Kept on destroy: the volume can outlive the
+# installation, and the upgrade refusal reads the stamp then.
+resource "kubectl_manifest" "volume_stamp" {
+  for_each = local.volume_stamp_docs
+
+  yaml_body = yamlencode(each.value)
+
+  server_side_apply = true
+  field_manager     = "planton"
+  force_conflicts   = true
+  apply_only        = true
+
+  depends_on = [kubectl_manifest.database]
+}
+
 # The API server, controller, node agent, router, egress gateway,
 # credential provider and network policies.
 resource "kubectl_manifest" "system" {
@@ -113,7 +130,7 @@ resource "kubectl_manifest" "system" {
   force_conflicts   = true
   wait_for_rollout  = true
 
-  depends_on = [kubectl_manifest.database]
+  depends_on = [kubectl_manifest.volume_stamp]
 }
 
 # The default gVisor SandboxConfig, last in and first out.

@@ -19,7 +19,7 @@ locals {
   # The agent-substrate/substrate release installed when spec.version is
   # empty, and the one the composition is written against. Any other release
   # installs with this module as long as upstream keeps what the composition
-  # reads (release.go says what a new release needs: nothing from Planton).
+  # reads (release.go says when a release needs a catalog update).
   # MUST equal the Pulumi module's vars.Release (a test holds them equal).
   release                    = "v1.0.1"
   bundle_name                = "agent-substrate"
@@ -70,11 +70,20 @@ locals {
   envoy_image       = "envoy-dataplane"
   worker_images     = ["ateworker-gvisor", "ateworker-microvm"]
 
-  # Upstream's definitions, one file per kind (release.go crdFiles).
+  # Every definition of upstream's this module knows (release.go
+  # definitions), with the first minor whose releases no longer carry it;
+  # null while every release does. v1.1 keeps CSI drivers in Substrate's
+  # database instead.
+  definition_group = "ate.dev"
+  definitions = [
+    { resource = "csidriverconfigs", gone_from = [1, 1] },
+    { resource = "sandboxconfigs", gone_from = null },
+    { resource = "workerpools", gone_from = null },
+  ]
+  # The files of the definitions the release carries, one per kind.
   crd_files = [
-    "manifests/ate-install/generated/ate.dev_csidriverconfigs.yaml",
-    "manifests/ate-install/generated/ate.dev_sandboxconfigs.yaml",
-    "manifests/ate-install/generated/ate.dev_workerpools.yaml",
+    for d in local.definitions : "manifests/ate-install/generated/${local.definition_group}_${d.resource}.yaml"
+    if d.gone_from == null || try(local.requested_parts[0] < d.gone_from[0] || (local.requested_parts[0] == d.gone_from[0] && local.requested_parts[1] < d.gone_from[1]), true)
   ]
 
   # The upstream files the composition reads, by role, at their paths in
@@ -445,15 +454,6 @@ locals {
       (local.postgres_setup_config_map) = { "setup.sql" = local.release_bodies["setup_sql"] }
     } : {},
   )
-  config_readers = {
-    (local.api_server_name)          = ["ate-api-authentication", "ate-api-config", "ate-otel-config"]
-    (local.controller_name)          = ["ate-otel-config"]
-    (local.node_agent_name)          = ["ate-otel-config"]
-    (local.router_name)              = ["ate-otel-config"]
-    (local.egress_name)              = ["ate-otel-config"]
-    (local.credential_provider_name) = ["k8s-credential-provider-namespace-policy"]
-    (local.postgres_name)            = ["postgres-config", local.postgres_setup_config_map]
-  }
   config_hashes = {
     for workload, names in local.config_readers : workload => sha256(join("", flatten([
       for name in names : concat(

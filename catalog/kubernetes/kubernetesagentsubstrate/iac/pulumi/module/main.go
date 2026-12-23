@@ -8,6 +8,8 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/keptcrds"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider"
 	"github.com/plantonhq/planton/pkg/kubernetes/helmcrds"
+	corev1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/core/v1"
+	metav1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	pulumiyaml "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/yaml"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -47,6 +49,9 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesagentsubstratev1alpha1.K
 	if err != nil {
 		return err
 	}
+	if err := refuseUnknownDefinitions(s.version, files); err != nil {
+		return err
+	}
 	images, err := releaseImages(files)
 	if err != nil {
 		return err
@@ -67,7 +72,7 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesagentsubstratev1alpha1.K
 	// never-downgrade refusal defers to it.
 	createdCrds, err := keptcrds.Apply(ctx, keptcrds.Args{
 		Source: helmcrds.Source{
-			BundleURLs:   CRDBundleURLTemplates(),
+			BundleURLs:   CRDBundleURLTemplates(s.version),
 			BundleName:   vars.BundleName,
 			Version:      s.version,
 			VersionField: "spec.version",
@@ -130,10 +135,39 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesagentsubstratev1alpha1.K
 		if err := group(phase.suffix, phase.objects); err != nil {
 			return err
 		}
+		// Stamped before the new API server starts, because its first start is
+		// what migrates the database.
+		if phase.suffix == "database" && composed.volumeStamp != nil {
+			stamp, err := stampVolume(ctx, locals.ResourceName, composed.volumeStamp, pulumi.Provider(provider), pulumi.DependsOn(dependsOn))
+			if err != nil {
+				return err
+			}
+			dependsOn = append(dependsOn, stamp)
+		}
 	}
 
 	exportOutputs(ctx, s, composed.images)
 	return nil
+}
+
+// stampVolume writes the minor onto the database's volume, which the
+// StatefulSet controller owns. It is kept on destroy: the volume can outlive
+// the installation, and the upgrade refusal reads the stamp then.
+func stampVolume(ctx *pulumi.Context, resourceName string, stamp document, opts ...pulumi.ResourceOption) (pulumi.Resource, error) {
+	created, err := corev1.NewPersistentVolumeClaimPatch(ctx, resourceName+"-database-volume", &corev1.PersistentVolumeClaimPatchArgs{
+		Metadata: &metav1.ObjectMetaPatchArgs{
+			Name:      pulumi.String(str(stamp, "metadata", "name")),
+			Namespace: pulumi.String(str(stamp, "metadata", "namespace")),
+			Labels:    pulumi.ToStringMap(stringMap(lookup(stamp, "metadata", "labels"))),
+			Annotations: pulumi.StringMap{
+				"pulumi.com/patchForce": pulumi.String("true"),
+				// The database's rollout already waited for this volume; waiting
+				// again on a volume that is only relabelled never finishes.
+				"pulumi.com/skipAwait": pulumi.String("true"),
+			},
+		},
+	}, append(opts, pulumi.RetainOnDelete(true))...)
+	return created, errors.Wrap(err, "failed to record the release on the database's volume")
 }
 
 // fetchRelease downloads every file the composition reads from upstream's

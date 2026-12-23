@@ -3,9 +3,9 @@ kind: CatalogKindImportMap
 metadata:
   name: kubernetesagentsubstrate
 spec:
-  # The module applies the release's documents through five kubectl_manifest
-  # resources -- "namespace", "prerequisites", "database", "system" and
-  # "runtime" -- whose for_each is keyed by each document's own composed
+  # The module applies the release's documents through six kubectl_manifest
+  # resources -- "namespace", "prerequisites", "database", "volume_stamp",
+  # "system" and "runtime" -- whose for_each is keyed by each document's own composed
   # identity, apiVersion//kind//name[//namespace], exactly the ID form the
   # kubectl importer takes. The unscoped placeholders below therefore read
   # the segments of the address key itself (the multi-GVK bundle class).
@@ -65,8 +65,8 @@ spec:
       where_to_find: >-
         Each definition's metadata.name (the for_each key) -- `kubectl get
         crd -l planton.ai/crd-source=agent-substrate` (NAME column):
-        workerpools.ate.dev, sandboxconfigs.ate.dev and
-        csidriverconfigs.ate.dev.
+        workerpools.ate.dev, sandboxconfigs.ate.dev and, before
+        v1.1, csidriverconfigs.ate.dev.
     - name: namespace
       tofu_resource_name: helm_crds
       where_to_find: >-
