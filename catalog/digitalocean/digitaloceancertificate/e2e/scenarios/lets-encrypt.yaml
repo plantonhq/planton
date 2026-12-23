@@ -4,8 +4,9 @@
 # operator-arranged domain delegated to the account's nameservers, injected
 # as PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN (the bare apex, e.g.
 # "example.com"). Where that variable is unset the runner records an honest
-# skip per the e2e-required-env annotation instead of failing at the API;
-# the branch's wiring is still proven by the offline plan. The moment the
+# skip per the e2e-required-env annotation instead of failing at the API.
+# Nothing proves this branch offline: the modules read the account's DNS
+# zones, so even a plan needs the API. The moment the
 # variable is exported the arm runs unchanged: a run-scoped subdomain of the
 # delegated apex keeps every lane's names unique.
 apiVersion: digital-ocean.planton.dev/v1alpha1
@@ -27,8 +28,7 @@ spec:
   certificateName: planton-e2e-le-cert-${E2E_RUN_ID}
   letsEncrypt:
     domains:
-      # DigitalOcean adds the zone's apex to every certificate it issues, so it
-      # is listed here; left out, the next plan replaces the certificate.
+      # The zone's own name, stated here; subdomains-only.yaml leaves it out.
       - ${E2E_ENV:PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN}
       - e2e-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN}
       - "*.e2e-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN}"

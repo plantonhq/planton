@@ -110,6 +110,9 @@ in the certificate. At least one domain is required. DigitalOcean issues one cer
 covering all listed names and renews it automatically; each renewal produces a new
 certificate UUID while the name stays stable.
 
+DigitalOcean always adds the DNS zone's own name: a certificate for www.example.com also
+covers example.com. There is no need to list it; both provisioners ask for it themselves.
+
 - rule: {"required":true,"repeated":{"unique":true,"items":{"string":{"pattern":"^(?:\\*\\.[A-Za-z0-9\\-\\.]+|[A-Za-z0-9\\-\\.]+\\.[A-Za-z]{2,})$"}}}}
 
 ### spec.custom

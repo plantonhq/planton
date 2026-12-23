@@ -1,0 +1,26 @@
+# Let's Encrypt for subdomains only: the manifest never names the DNS zone,
+# which DigitalOcean adds to the certificate anyway. The modules ask for that
+# name themselves, so the plan after the deploy must be empty; if they ever
+# stop, it proposes replacing the certificate. ENVIRONMENTAL GATE: the same
+# delegated domain as lets-encrypt.yaml, and an honest skip without it.
+apiVersion: digital-ocean.planton.dev/v1alpha1
+kind: DigitalOceanCertificate
+metadata:
+  name: planton-oss-e2e-digitaloceancertificate-sub
+  id: planton-oss-e2e-digitaloceancertificate-sub
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: digitaloceancertificate
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-required-env: PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN
+  tags:
+    - planton-e2e
+spec:
+  certificateName: planton-e2e-sub-cert-${E2E_RUN_ID}
+  letsEncrypt:
+    domains:
+      - e2e-www-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN}
+      - e2e-api-${E2E_RUN_ID}.${E2E_ENV:PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN}

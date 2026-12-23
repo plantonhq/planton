@@ -24,8 +24,9 @@ spec:
   # account's DigitalOcean DNS. The scenario declares e2e-required-env
   # PLANTON_E2E_DIGITALOCEAN_DELEGATED_DOMAIN and skips with the reason while
   # it is unset; set to a delegated zone, it proves issue, re-plan, import
-  # and delete on OpenTofu. It lists the zone's own name because
-  # DigitalOcean adds that name to every certificate it issues.
+  # and delete on OpenTofu. `subdomains-only` is gated the same way and proves
+  # that a manifest without the zone's own name re-plans to nothing: the
+  # modules read the account's zones and ask for that name themselves.
   # Pulumi re-proven 2026-09-18 at bridge v4.79.1 (embedding provider
   # v2.100.1) on `minimal`: DEPLOY 18 s, IDEMPOTENCY PASS, DESTROY 11 s;
   # `lets-encrypt` still skips honestly while the delegated-domain variable is

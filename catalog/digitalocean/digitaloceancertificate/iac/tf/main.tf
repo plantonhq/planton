@@ -1,3 +1,9 @@
+# The DNS zones of the account, read only for a Let's Encrypt certificate (see
+# locals.certificate_domains for what they are needed for).
+data "digitalocean_domains" "account" {
+  count = local.is_lets_encrypt ? 1 : 0
+}
+
 # DigitalOcean certificate.
 #
 # The spec's certificate_source oneof picks the branch, and the branch derives
@@ -14,7 +20,7 @@ resource "digitalocean_certificate" "certificate" {
 
   # Let's Encrypt branch. domains conflicts with the PEM arguments, so it must
   # stay null on the custom branch.
-  domains = local.is_lets_encrypt ? var.spec.lets_encrypt.domains : null
+  domains = local.is_lets_encrypt ? local.certificate_domains : null
 
   # Custom branch. The provider stores only hashes of the PEM material
   # (the DigitalOcean API never returns it).

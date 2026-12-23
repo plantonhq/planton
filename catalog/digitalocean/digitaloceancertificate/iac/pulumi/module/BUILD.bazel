@@ -1,9 +1,10 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
     srcs = [
         "certificate.go",
+        "domains.go",
         "locals.go",
         "main.go",
         "outputs.go",
@@ -20,4 +21,10 @@ go_library(
         "@com_github_pulumi_pulumi_digitalocean_sdk_v4//go/digitalocean",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["domains_test.go"],
+    embed = [":module"],
 )

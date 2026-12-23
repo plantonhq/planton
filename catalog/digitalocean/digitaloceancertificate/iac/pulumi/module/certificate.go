@@ -26,11 +26,15 @@ func certificate(
 
 	if letsEncrypt := spec.GetLetsEncrypt(); letsEncrypt != nil {
 		certArgs.Type = pulumi.String("lets_encrypt")
-		var domains pulumi.StringArray
-		for _, d := range letsEncrypt.Domains {
-			domains = append(domains, pulumi.String(d))
+		account, err := digitalocean.GetDomains(ctx, &digitalocean.GetDomainsArgs{}, pulumi.Provider(digitalOceanProvider))
+		if err != nil {
+			return nil, errors.Wrap(err, "failed to read the account's dns zones")
 		}
-		certArgs.Domains = domains
+		zones := make([]string, 0, len(account.Domains))
+		for _, zone := range account.Domains {
+			zones = append(zones, zone.Name)
+		}
+		certArgs.Domains = pulumi.ToStringArray(certificateDomains(letsEncrypt.Domains, zones))
 	}
 
 	if custom := spec.GetCustom(); custom != nil {
