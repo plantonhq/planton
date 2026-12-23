@@ -69,7 +69,7 @@ func buildIcebergArgs(dest *awskinesisfirehose.AwsKinesisFirehoseIcebergDestinat
 	}
 
 	// Processing pipeline (normalized typed processors)
-	if proc := buildIcebergProcessing(dest.Processing); proc != nil {
+	if proc := buildIcebergProcessing(dest.Processing, dest.RoleArn.GetValue()); proc != nil {
 		args.ProcessingConfiguration = proc
 	}
 
@@ -125,8 +125,8 @@ func buildIcebergS3Config(cfg *awskinesisfirehose.AwsKinesisFirehoseS3Config) *k
 
 // buildIcebergProcessing adapts the normalized processor pipeline to the
 // Iceberg destination's SDK types.
-func buildIcebergProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing) *kinesis.FirehoseDeliveryStreamIcebergConfigurationProcessingConfigurationArgs {
-	normalized := normalizeProcessors(processing)
+func buildIcebergProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing, roleArn string) *kinesis.FirehoseDeliveryStreamIcebergConfigurationProcessingConfigurationArgs {
+	normalized := normalizeProcessors(processing, lambdaDefaultsFor(roleArn))
 	if normalized == nil {
 		return nil
 	}

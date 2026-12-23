@@ -120,7 +120,7 @@ func buildSplunkS3Config(cfg *awskinesisfirehose.AwsKinesisFirehoseS3Config) *ki
 // buildSplunkProcessing adapts the normalized processor pipeline to the
 // Splunk destination's SDK types.
 func buildSplunkProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing) *kinesis.FirehoseDeliveryStreamSplunkConfigurationProcessingConfigurationArgs {
-	normalized := normalizeProcessors(processing)
+	normalized := normalizeProcessors(processing, lambdaDefaultsForSplunk())
 	if normalized == nil {
 		return nil
 	}

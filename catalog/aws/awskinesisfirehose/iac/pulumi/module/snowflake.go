@@ -89,7 +89,7 @@ func buildSnowflakeArgs(dest *awskinesisfirehose.AwsKinesisFirehoseSnowflakeDest
 	}
 
 	// Processing pipeline (normalized typed processors)
-	if proc := buildSnowflakeProcessing(dest.Processing); proc != nil {
+	if proc := buildSnowflakeProcessing(dest.Processing, dest.RoleArn.GetValue()); proc != nil {
 		args.ProcessingConfiguration = proc
 	}
 
@@ -145,8 +145,8 @@ func buildSnowflakeS3Config(cfg *awskinesisfirehose.AwsKinesisFirehoseS3Config) 
 
 // buildSnowflakeProcessing adapts the normalized processor pipeline to the
 // Snowflake destination's SDK types.
-func buildSnowflakeProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing) *kinesis.FirehoseDeliveryStreamSnowflakeConfigurationProcessingConfigurationArgs {
-	normalized := normalizeProcessors(processing)
+func buildSnowflakeProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing, roleArn string) *kinesis.FirehoseDeliveryStreamSnowflakeConfigurationProcessingConfigurationArgs {
+	normalized := normalizeProcessors(processing, lambdaDefaultsFor(roleArn))
 	if normalized == nil {
 		return nil
 	}

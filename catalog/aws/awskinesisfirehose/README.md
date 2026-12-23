@@ -244,7 +244,7 @@ Processor arms (exactly one per entry):
 
 | Arm | Purpose | Fields |
 |-----|---------|--------|
-| `lambda` | Transform records with a Lambda function | `lambda_arn` (ref, required), `buffer_size_in_mbs` (0.2–3, fractional legal), `buffer_interval_in_seconds` (60–900), `number_of_retries` (0–300), `role_arn` (ref; a dedicated invocation role — set only when it differs from the delivery role, or the provider reports perpetual diffs) |
+| `lambda` | Transform records with a Lambda function | `lambda_arn` (ref, required), `buffer_size_in_mbs` (0.2–3, fractional legal), `buffer_interval_in_seconds` (60–900), `number_of_retries` (0–300), `role_arn` (ref; a dedicated invocation role, when it differs from the delivery role) |
 | `metadata_extraction` | Extract partition keys with a JQ expression (drives dynamic partitioning) | `query` (required), `json_parsing_engine` (`"JQ-1.6"`) |
 | `decompression` | Decompress GZIP records (CloudWatch Logs subscriptions) | `compression_format` (`"GZIP"`) |
 | `cloudwatch_log_processing` | Unwrap CloudWatch Logs subscription envelopes | `data_message_extraction` (bool) |

@@ -59,7 +59,7 @@ func buildHttpEndpointArgs(dest *awskinesisfirehose.AwsKinesisFirehoseHttpEndpoi
 	}
 
 	// Processing pipeline (normalized typed processors)
-	if proc := buildHttpProcessing(dest.Processing); proc != nil {
+	if proc := buildHttpProcessing(dest.Processing, dest.RoleArn.GetValue()); proc != nil {
 		args.ProcessingConfiguration = proc
 	}
 
@@ -130,8 +130,8 @@ func buildHttpS3Config(cfg *awskinesisfirehose.AwsKinesisFirehoseS3Config) *kine
 
 // buildHttpProcessing adapts the normalized processor pipeline to the HTTP
 // endpoint destination's SDK types.
-func buildHttpProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing) *kinesis.FirehoseDeliveryStreamHttpEndpointConfigurationProcessingConfigurationArgs {
-	normalized := normalizeProcessors(processing)
+func buildHttpProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing, roleArn string) *kinesis.FirehoseDeliveryStreamHttpEndpointConfigurationProcessingConfigurationArgs {
+	normalized := normalizeProcessors(processing, lambdaDefaultsFor(roleArn))
 	if normalized == nil {
 		return nil
 	}

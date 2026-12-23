@@ -60,7 +60,7 @@ func buildOpenSearchArgs(dest *awskinesisfirehose.AwsKinesisFirehoseOpenSearchDe
 	}
 
 	// Processing pipeline (normalized typed processors)
-	if proc := buildOpenSearchProcessing(dest.Processing); proc != nil {
+	if proc := buildOpenSearchProcessing(dest.Processing, dest.RoleArn.GetValue()); proc != nil {
 		args.ProcessingConfiguration = proc
 	}
 
@@ -131,8 +131,8 @@ func buildOpenSearchS3Config(cfg *awskinesisfirehose.AwsKinesisFirehoseS3Config)
 
 // buildOpenSearchProcessing adapts the normalized processor pipeline to the
 // OpenSearch destination's SDK types.
-func buildOpenSearchProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing) *kinesis.FirehoseDeliveryStreamOpensearchConfigurationProcessingConfigurationArgs {
-	normalized := normalizeProcessors(processing)
+func buildOpenSearchProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing, roleArn string) *kinesis.FirehoseDeliveryStreamOpensearchConfigurationProcessingConfigurationArgs {
+	normalized := normalizeProcessors(processing, lambdaDefaultsFor(roleArn))
 	if normalized == nil {
 		return nil
 	}

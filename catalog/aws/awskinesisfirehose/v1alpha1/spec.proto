@@ -507,10 +507,7 @@ message AwsKinesisFirehoseLambdaProcessor {
   // right choice for almost every pipeline. Set this only when the
   // transformation function must be invoked with a DIFFERENT role than the
   // one that writes to the destination (e.g. the function lives in another
-  // account). Note: AWS reports the delivery role back for unset values, and
-  // the provider does not store default-valued processor parameters in
-  // state -- so set this only to a non-default role, never to the delivery
-  // role itself (that would cause perpetual plan diffs).
+  // account).
   dev.planton.shared.foreignkey.v1.StringValueOrRef role_arn = 5 [
     (dev.planton.shared.foreignkey.v1.default_kind) = AwsIamRole,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.role_arn"

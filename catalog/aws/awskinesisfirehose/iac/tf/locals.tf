@@ -77,23 +77,46 @@ locals {
 
   processing_enabled = try(local.active_processing.enabled, false)
 
+  # What Firehose uses for a Lambda processor's settings when they are left
+  # out. The provider removes a setting from its state when it equals the
+  # default, so one written out in the manifest has to be left out here, or
+  # every plan proposes adding it again. The provider still sends AWS the
+  # same value. Splunk has its own buffer size, and no role of its own to
+  # default to.
+  lambda_defaults = {
+    BufferSizeInMBs         = local.destination_type == "splunk" ? "0.25" : "1"
+    BufferIntervalInSeconds = "60"
+    NumberOfRetries         = "3"
+    RoleArn = (
+      var.spec.extended_s3 != null ? var.spec.extended_s3.role_arn :
+      var.spec.opensearch != null ? var.spec.opensearch.role_arn :
+      var.spec.opensearch_serverless != null ? var.spec.opensearch_serverless.role_arn :
+      var.spec.http_endpoint != null ? var.spec.http_endpoint.role_arn :
+      var.spec.redshift != null ? var.spec.redshift.role_arn :
+      var.spec.snowflake != null ? var.spec.snowflake.role_arn :
+      var.spec.iceberg != null ? var.spec.iceberg.role_arn :
+      ""
+    )
+  }
+
   # Each typed arm expands to the provider's processor type plus its
-  # parameter name/value pairs. Optional numeric knobs are only sent when
-  # set (> 0) so AWS applies its own defaults otherwise. Parameter names are
-  # AWS's ProcessorParameterName constants.
+  # parameter name/value pairs. A Lambda setting is only sent when it is set
+  # and differs from lambda_defaults. Parameter names are AWS's
+  # ProcessorParameterName constants.
   processors_normalized = local.processing_enabled ? [
     for p in local.active_processing.processors :
     p.lambda != null ? {
       type = "Lambda"
       parameters = concat(
         [{ name = "LambdaArn", value = p.lambda.lambda_arn }],
-        p.lambda.buffer_size_in_mbs > 0 ? [{ name = "BufferSizeInMBs", value = tostring(p.lambda.buffer_size_in_mbs) }] : [],
-        p.lambda.buffer_interval_in_seconds > 0 ? [{ name = "BufferIntervalInSeconds", value = tostring(p.lambda.buffer_interval_in_seconds) }] : [],
-        p.lambda.number_of_retries > 0 ? [{ name = "NumberOfRetries", value = tostring(p.lambda.number_of_retries) }] : [],
-        # Only sent when set: AWS defaults RoleArn to the delivery role and
-        # the provider drops default-valued parameters from state, so
-        # sending the delivery role itself would cause perpetual diffs.
-        p.lambda.role_arn != "" ? [{ name = "RoleArn", value = p.lambda.role_arn }] : [],
+        [
+          for setting in [
+            { name = "BufferSizeInMBs", value = p.lambda.buffer_size_in_mbs > 0 ? tostring(p.lambda.buffer_size_in_mbs) : "" },
+            { name = "BufferIntervalInSeconds", value = p.lambda.buffer_interval_in_seconds > 0 ? tostring(p.lambda.buffer_interval_in_seconds) : "" },
+            { name = "NumberOfRetries", value = p.lambda.number_of_retries > 0 ? tostring(p.lambda.number_of_retries) : "" },
+            { name = "RoleArn", value = p.lambda.role_arn },
+          ] : setting if setting.value != "" && setting.value != local.lambda_defaults[setting.name]
+        ],
       )
       } : p.metadata_extraction != null ? {
       type = "MetadataExtraction"

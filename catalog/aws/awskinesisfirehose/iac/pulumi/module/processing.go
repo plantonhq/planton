@@ -31,11 +31,33 @@ type normalizedProcessor struct {
 	Parameters []processorParameter
 }
 
+// lambdaDefaultsFor returns what Firehose uses for a Lambda processor's
+// settings when they are left out, for a destination that writes with roleArn.
+// The provider removes a setting from its state when it equals the default, so
+// one written out in the manifest has to be left out here, or every deploy
+// proposes adding it again. The provider still sends AWS the same value.
+func lambdaDefaultsFor(roleArn string) map[string]string {
+	return map[string]string{
+		"BufferSizeInMBs":         "1",
+		"BufferIntervalInSeconds": "60",
+		"NumberOfRetries":         "3",
+		"RoleArn":                 roleArn,
+	}
+}
+
+// lambdaDefaultsForSplunk is lambdaDefaultsFor the one destination with its own
+// buffer size, and no role of its own to default to.
+func lambdaDefaultsForSplunk() map[string]string {
+	defaults := lambdaDefaultsFor("")
+	defaults["BufferSizeInMBs"] = "0.25"
+	return defaults
+}
+
 // normalizeProcessors translates the typed processor arms into the provider's
 // {type, parameters[]} shape. Returns nil when processing is absent or
-// disabled. Optional numeric knobs are only sent when set (> 0) so AWS
-// applies its own defaults otherwise.
-func normalizeProcessors(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing) []normalizedProcessor {
+// disabled. A Lambda setting is only sent when it is set and differs from
+// lambdaDefaults.
+func normalizeProcessors(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing, lambdaDefaults map[string]string) []normalizedProcessor {
 	if processing == nil || !processing.Enabled {
 		return nil
 	}
@@ -47,23 +69,23 @@ func normalizeProcessors(processing *awskinesisfirehose.AwsKinesisFirehoseProces
 			params := []processorParameter{
 				{Name: "LambdaArn", Value: p.Lambda.LambdaArn.GetValue()},
 			}
+			sendUnlessDefault := func(name, value string) {
+				if value != "" && value != lambdaDefaults[name] {
+					params = append(params, processorParameter{Name: name, Value: value})
+				}
+			}
 			if p.Lambda.BufferSizeInMbs > 0 {
 				// Fractional sizes are AWS-legal (0.2-3 MiB); format without a
 				// forced decimal so whole numbers render as "3", not "3.0".
-				params = append(params, processorParameter{Name: "BufferSizeInMBs", Value: strconv.FormatFloat(p.Lambda.BufferSizeInMbs, 'f', -1, 64)})
+				sendUnlessDefault("BufferSizeInMBs", strconv.FormatFloat(p.Lambda.BufferSizeInMbs, 'f', -1, 64))
 			}
 			if p.Lambda.BufferIntervalInSeconds > 0 {
-				params = append(params, processorParameter{Name: "BufferIntervalInSeconds", Value: fmt.Sprintf("%d", p.Lambda.BufferIntervalInSeconds)})
+				sendUnlessDefault("BufferIntervalInSeconds", fmt.Sprintf("%d", p.Lambda.BufferIntervalInSeconds))
 			}
 			if p.Lambda.NumberOfRetries > 0 {
-				params = append(params, processorParameter{Name: "NumberOfRetries", Value: fmt.Sprintf("%d", p.Lambda.NumberOfRetries)})
+				sendUnlessDefault("NumberOfRetries", fmt.Sprintf("%d", p.Lambda.NumberOfRetries))
 			}
-			// Only sent when set: AWS defaults RoleArn to the delivery role
-			// and the provider drops default-valued parameters from state, so
-			// sending the delivery role itself would cause perpetual diffs.
-			if p.Lambda.RoleArn.GetValue() != "" {
-				params = append(params, processorParameter{Name: "RoleArn", Value: p.Lambda.RoleArn.GetValue()})
-			}
+			sendUnlessDefault("RoleArn", p.Lambda.RoleArn.GetValue())
 			normalized = append(normalized, normalizedProcessor{Type: "Lambda", Parameters: params})
 
 		case p.MetadataExtraction != nil:
@@ -125,8 +147,8 @@ func normalizeProcessors(processing *awskinesisfirehose.AwsKinesisFirehoseProces
 
 // buildExtendedS3Processing adapts the normalized pipeline to the Extended S3
 // destination's SDK types.
-func buildExtendedS3Processing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing) *kinesis.FirehoseDeliveryStreamExtendedS3ConfigurationProcessingConfigurationArgs {
-	normalized := normalizeProcessors(processing)
+func buildExtendedS3Processing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing, roleArn string) *kinesis.FirehoseDeliveryStreamExtendedS3ConfigurationProcessingConfigurationArgs {
+	normalized := normalizeProcessors(processing, lambdaDefaultsFor(roleArn))
 	if normalized == nil {
 		return nil
 	}

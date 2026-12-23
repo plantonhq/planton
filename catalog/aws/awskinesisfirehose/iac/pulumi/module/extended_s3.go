@@ -51,7 +51,7 @@ func buildExtendedS3Args(dest *awskinesisfirehose.AwsKinesisFirehoseExtendedS3De
 	}
 
 	// Processing pipeline (normalized typed processors)
-	if proc := buildExtendedS3Processing(dest.Processing); proc != nil {
+	if proc := buildExtendedS3Processing(dest.Processing, dest.RoleArn.GetValue()); proc != nil {
 		args.ProcessingConfiguration = proc
 	}
 

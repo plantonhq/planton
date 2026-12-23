@@ -1130,10 +1130,7 @@ absent, Firehose uses the delivery stream's destination role -- the
 right choice for almost every pipeline. Set this only when the
 transformation function must be invoked with a DIFFERENT role than the
 one that writes to the destination (e.g. the function lives in another
-account). Note: AWS reports the delivery role back for unset values, and
-the provider does not store default-valued processor parameters in
-state -- so set this only to a non-default role, never to the delivery
-role itself (that would cause perpetual plan diffs).
+account).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
@@ -1971,10 +1968,7 @@ absent, Firehose uses the delivery stream's destination role -- the
 right choice for almost every pipeline. Set this only when the
 transformation function must be invoked with a DIFFERENT role than the
 one that writes to the destination (e.g. the function lives in another
-account). Note: AWS reports the delivery role back for unset values, and
-the provider does not store default-valued processor parameters in
-state -- so set this only to a non-default role, never to the delivery
-role itself (that would cause perpetual plan diffs).
+account).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
@@ -2495,10 +2489,7 @@ absent, Firehose uses the delivery stream's destination role -- the
 right choice for almost every pipeline. Set this only when the
 transformation function must be invoked with a DIFFERENT role than the
 one that writes to the destination (e.g. the function lives in another
-account). Note: AWS reports the delivery role back for unset values, and
-the provider does not store default-valued processor parameters in
-state -- so set this only to a non-default role, never to the delivery
-role itself (that would cause perpetual plan diffs).
+account).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
@@ -3062,10 +3053,7 @@ absent, Firehose uses the delivery stream's destination role -- the
 right choice for almost every pipeline. Set this only when the
 transformation function must be invoked with a DIFFERENT role than the
 one that writes to the destination (e.g. the function lives in another
-account). Note: AWS reports the delivery role back for unset values, and
-the provider does not store default-valued processor parameters in
-state -- so set this only to a non-default role, never to the delivery
-role itself (that would cause perpetual plan diffs).
+account).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
@@ -3746,10 +3734,7 @@ absent, Firehose uses the delivery stream's destination role -- the
 right choice for almost every pipeline. Set this only when the
 transformation function must be invoked with a DIFFERENT role than the
 one that writes to the destination (e.g. the function lives in another
-account). Note: AWS reports the delivery role back for unset values, and
-the provider does not store default-valued processor parameters in
-state -- so set this only to a non-default role, never to the delivery
-role itself (that would cause perpetual plan diffs).
+account).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
@@ -4270,10 +4255,7 @@ absent, Firehose uses the delivery stream's destination role -- the
 right choice for almost every pipeline. Set this only when the
 transformation function must be invoked with a DIFFERENT role than the
 one that writes to the destination (e.g. the function lives in another
-account). Note: AWS reports the delivery role back for unset values, and
-the provider does not store default-valued processor parameters in
-state -- so set this only to a non-default role, never to the delivery
-role itself (that would cause perpetual plan diffs).
+account).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
@@ -4871,10 +4853,7 @@ absent, Firehose uses the delivery stream's destination role -- the
 right choice for almost every pipeline. Set this only when the
 transformation function must be invoked with a DIFFERENT role than the
 one that writes to the destination (e.g. the function lives in another
-account). Note: AWS reports the delivery role back for unset values, and
-the provider does not store default-valued processor parameters in
-state -- so set this only to a non-default role, never to the delivery
-role itself (that would cause perpetual plan diffs).
+account).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
@@ -5401,10 +5380,7 @@ absent, Firehose uses the delivery stream's destination role -- the
 right choice for almost every pipeline. Set this only when the
 transformation function must be invoked with a DIFFERENT role than the
 one that writes to the destination (e.g. the function lives in another
-account). Note: AWS reports the delivery role back for unset values, and
-the provider does not store default-valued processor parameters in
-state -- so set this only to a non-default role, never to the delivery
-role itself (that would cause perpetual plan diffs).
+account).
 
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}

@@ -56,7 +56,7 @@ func buildRedshiftArgs(dest *awskinesisfirehose.AwsKinesisFirehoseRedshiftDestin
 	}
 
 	// Processing pipeline (normalized typed processors)
-	if proc := buildRedshiftProcessing(dest.Processing); proc != nil {
+	if proc := buildRedshiftProcessing(dest.Processing, dest.RoleArn.GetValue()); proc != nil {
 		args.ProcessingConfiguration = proc
 	}
 
@@ -146,8 +146,8 @@ func buildRedshiftS3BackupConfig(cfg *awskinesisfirehose.AwsKinesisFirehoseS3Con
 
 // buildRedshiftProcessing adapts the normalized processor pipeline to the
 // Redshift destination's SDK types.
-func buildRedshiftProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing) *kinesis.FirehoseDeliveryStreamRedshiftConfigurationProcessingConfigurationArgs {
-	normalized := normalizeProcessors(processing)
+func buildRedshiftProcessing(processing *awskinesisfirehose.AwsKinesisFirehoseProcessing, roleArn string) *kinesis.FirehoseDeliveryStreamRedshiftConfigurationProcessingConfigurationArgs {
+	normalized := normalizeProcessors(processing, lambdaDefaultsFor(roleArn))
 	if normalized == nil {
 		return nil
 	}

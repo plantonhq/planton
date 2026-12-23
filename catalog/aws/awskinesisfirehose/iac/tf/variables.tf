@@ -293,10 +293,7 @@ variable "spec" {
             # right choice for almost every pipeline. Set this only when the
             # transformation function must be invoked with a DIFFERENT role than the
             # one that writes to the destination (e.g. the function lives in another
-            # account). Note: AWS reports the delivery role back for unset values, and
-            # the provider does not store default-valued processor parameters in
-            # state -- so set this only to a non-default role, never to the delivery
-            # role itself (that would cause perpetual plan diffs).
+            # account).
             # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
             role_arn = optional(string, "")
           }))
@@ -775,10 +772,7 @@ variable "spec" {
             # right choice for almost every pipeline. Set this only when the
             # transformation function must be invoked with a DIFFERENT role than the
             # one that writes to the destination (e.g. the function lives in another
-            # account). Note: AWS reports the delivery role back for unset values, and
-            # the provider does not store default-valued processor parameters in
-            # state -- so set this only to a non-default role, never to the delivery
-            # role itself (that would cause perpetual plan diffs).
+            # account).
             # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
             role_arn = optional(string, "")
           }))
@@ -1071,10 +1065,7 @@ variable "spec" {
             # right choice for almost every pipeline. Set this only when the
             # transformation function must be invoked with a DIFFERENT role than the
             # one that writes to the destination (e.g. the function lives in another
-            # account). Note: AWS reports the delivery role back for unset values, and
-            # the provider does not store default-valued processor parameters in
-            # state -- so set this only to a non-default role, never to the delivery
-            # role itself (that would cause perpetual plan diffs).
+            # account).
             # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
             role_arn = optional(string, "")
           }))
@@ -1396,10 +1387,7 @@ variable "spec" {
             # right choice for almost every pipeline. Set this only when the
             # transformation function must be invoked with a DIFFERENT role than the
             # one that writes to the destination (e.g. the function lives in another
-            # account). Note: AWS reports the delivery role back for unset values, and
-            # the provider does not store default-valued processor parameters in
-            # state -- so set this only to a non-default role, never to the delivery
-            # role itself (that would cause perpetual plan diffs).
+            # account).
             # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
             role_arn = optional(string, "")
           }))
@@ -1778,10 +1766,7 @@ variable "spec" {
             # right choice for almost every pipeline. Set this only when the
             # transformation function must be invoked with a DIFFERENT role than the
             # one that writes to the destination (e.g. the function lives in another
-            # account). Note: AWS reports the delivery role back for unset values, and
-            # the provider does not store default-valued processor parameters in
-            # state -- so set this only to a non-default role, never to the delivery
-            # role itself (that would cause perpetual plan diffs).
+            # account).
             # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
             role_arn = optional(string, "")
           }))
@@ -2079,10 +2064,7 @@ variable "spec" {
             # right choice for almost every pipeline. Set this only when the
             # transformation function must be invoked with a DIFFERENT role than the
             # one that writes to the destination (e.g. the function lives in another
-            # account). Note: AWS reports the delivery role back for unset values, and
-            # the provider does not store default-valued processor parameters in
-            # state -- so set this only to a non-default role, never to the delivery
-            # role itself (that would cause perpetual plan diffs).
+            # account).
             # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
             role_arn = optional(string, "")
           }))
@@ -2419,10 +2401,7 @@ variable "spec" {
             # right choice for almost every pipeline. Set this only when the
             # transformation function must be invoked with a DIFFERENT role than the
             # one that writes to the destination (e.g. the function lives in another
-            # account). Note: AWS reports the delivery role back for unset values, and
-            # the provider does not store default-valued processor parameters in
-            # state -- so set this only to a non-default role, never to the delivery
-            # role itself (that would cause perpetual plan diffs).
+            # account).
             # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
             role_arn = optional(string, "")
           }))
@@ -2723,10 +2702,7 @@ variable "spec" {
             # right choice for almost every pipeline. Set this only when the
             # transformation function must be invoked with a DIFFERENT role than the
             # one that writes to the destination (e.g. the function lives in another
-            # account). Note: AWS reports the delivery role back for unset values, and
-            # the provider does not store default-valued processor parameters in
-            # state -- so set this only to a non-default role, never to the delivery
-            # role itself (that would cause perpetual plan diffs).
+            # account).
             # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
             role_arn = optional(string, "")
           }))
