@@ -14,9 +14,6 @@ metadata:
     e2e-catalog-kind: gcpvertexaidataset
   annotations:
     planton.dev/e2e: "true"
-    planton.dev/e2e-import-roundtrip-skip: >-
-      Google's provider ships no importer for a Vertex AI dataset, and Google
-      assigns its ID, so the round trip would leave a second dataset behind
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
   tags:
     - planton-e2e

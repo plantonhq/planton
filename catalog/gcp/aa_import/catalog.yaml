@@ -1163,10 +1163,12 @@ spec:
       id_format: "{service_account_id} {role} {member}[ {condition_title}]"
     - terraform_type: google_service_account_key
       pulumi_type: gcp:serviceaccount/key:Key
+      cloud_assigns_id: true
       not_importable_upstream_reason: >-
         Google's provider ships no importer for a service account key (8.7.0),
         and Google never returns a private key again, so an apply would create
-        a second key beside the existing one.
+        a second key beside the existing one. Move whatever uses the old key
+        to the new one, then delete the old key.
     - terraform_type: google_service_networking_connection
       pulumi_type: gcp:servicenetworking/connection:Connection
       id_format: "{network}:{service}"
@@ -1227,6 +1229,7 @@ spec:
       config_only_attributes: [deletion_policy, labels, terraform_labels]
     - terraform_type: google_vertex_ai_dataset
       pulumi_type: gcp:vertex/aiDataset:AiDataset
+      cloud_assigns_id: true
       not_importable_upstream_reason: >-
         Google's provider ships no importer for a Vertex AI dataset (8.7.0),
         and Google assigns the ID, so an apply would make a second, empty
@@ -1240,10 +1243,12 @@ spec:
       config_only_attributes: [deletion_policy, labels, region, terraform_labels]
     - terraform_type: google_vertex_ai_endpoint_with_model_garden_deployment
       pulumi_type: gcp:vertex/aiEndpointWithModelGardenDeployment:AiEndpointWithModelGardenDeployment
+      cloud_assigns_id: true
       not_importable_upstream_reason: >-
         Google's provider ships no importer for a Model Garden deployment
         (8.7.0), and Google assigns the endpoint's ID, so an apply would
-        deploy the model a second time.
+        deploy the model a second time. Deploy it here, move the callers to
+        the new endpoint, then delete the old one.
     - terraform_type: google_vertex_ai_feature_group
       pulumi_type: gcp:vertex/aiFeatureGroup:AiFeatureGroup
       id_format: "{region}/{feature_group_name}"
