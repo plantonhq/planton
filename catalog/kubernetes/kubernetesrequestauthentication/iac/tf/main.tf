@@ -18,4 +18,5 @@ resource "kubectl_manifest" "request_authentication" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

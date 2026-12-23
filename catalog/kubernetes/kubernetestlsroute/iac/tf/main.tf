@@ -18,4 +18,5 @@ resource "kubectl_manifest" "tls_route" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

@@ -31,4 +31,5 @@ resource "kubectl_manifest" "listener_set" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

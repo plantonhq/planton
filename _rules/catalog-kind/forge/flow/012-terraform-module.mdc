@@ -169,7 +169,8 @@ SEQUENTIAL STEPS
    stale `object({ value = string })` shape that fails at plan time with
    "attribute ...: object required". The generator emits the correct shape;
    trust it over any hand-written sibling. Every `kubectl_manifest` the module
-   applies sets `server_side_apply = true` and `field_manager = "planton"` (a
+   applies sets `server_side_apply = true`, `field_manager = "planton"` and
+   `force_conflicts = true` (a
    resource owning one field apart names a narrower `planton-<field>`), never
    kubectl's default: `TestEveryCatalogKubectlManifestAppliesAsPlanton`
    (`pkg/providerparity`) refuses one without. The same converter DROPS every spec

@@ -27,7 +27,10 @@ const KubectlManifestFieldManager = "planton"
 // provider's default field manager, `kubectl`: the name a person's own
 // `kubectl apply --server-side` uses, so their partial apply could silently
 // release a field the module owns. The provider reads field_manager only under
-// server-side apply, so a resource must set both. The rule lives beside the
+// server-side apply, so a resource must set both. The module's own manager also
+// takes fields over (force_conflicts): the module declares the whole object, so a
+// field another manager wrote -- an older version of the module, a person's
+// kubectl -- would otherwise refuse every later deploy. The rule lives beside the
 // Kubernetes module census because it reads the same modules.
 func KubectlManifestFieldManagerFindings(repoRoot string) ([]string, error) {
 	modules, err := filepath.Glob(filepath.Join(repoRoot, "catalog", "*", "*", "iac", "tf"))
@@ -87,6 +90,8 @@ func kubectlManifestFieldManagerFindings(dir string) ([]string, error) {
 				findings = append(findings, fmt.Sprintf("%s applies as kubectl's default field manager; set field_manager = %q", address, KubectlManifestFieldManager))
 			case manager != KubectlManifestFieldManager && !strings.HasPrefix(manager, KubectlManifestFieldManager+"-"):
 				findings = append(findings, fmt.Sprintf("%s applies as %q; the catalog applies as %q (or a narrower %q owner)", address, manager, KubectlManifestFieldManager, KubectlManifestFieldManager+"-<field>"))
+			case manager == KubectlManifestFieldManager && !literalBool(block.Body.Attributes["force_conflicts"]):
+				findings = append(findings, address+" refuses a field another manager wrote; set force_conflicts = true")
 			}
 		}
 	}

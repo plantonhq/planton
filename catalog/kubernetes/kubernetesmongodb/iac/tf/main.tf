@@ -26,6 +26,7 @@ resource "kubectl_manifest" "mongodb" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   dynamic "wait_for" {
     for_each = local.awaits_ready ? [1] : []

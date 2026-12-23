@@ -60,6 +60,7 @@ resource "kubectl_manifest" "node_pools" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -71,6 +72,7 @@ resource "kubectl_manifest" "kafka" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

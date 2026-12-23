@@ -26,23 +26,29 @@ resource "kubectl_manifest" "default_manager" {
   server_side_apply = true
 }
 resource "kubectl_manifest" "client_side" {
-  yaml_body     = "x"
-  field_manager = "planton"
+  yaml_body       = "x"
+  field_manager   = "planton"
+  force_conflicts = true
 }
 resource "kubectl_manifest" "foreign" {
   yaml_body         = "x"
   server_side_apply = true
   field_manager     = "terraform"
 }
+resource "kubectl_manifest" "refuses" {
+  yaml_body         = "x"
+  server_side_apply = true
+  field_manager     = "planton"
+}
 `)
 	findings, err := KubectlManifestFieldManagerFindings(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(findings) != 3 {
-		t.Fatalf("got %d findings, want 3:\n%s", len(findings), strings.Join(findings, "\n"))
+	if len(findings) != 4 {
+		t.Fatalf("got %d findings, want 4:\n%s", len(findings), strings.Join(findings, "\n"))
 	}
-	for _, want := range []string{"kubectl_manifest.default_manager) applies as kubectl's default", "kubectl_manifest.client_side) applies client-side", `kubectl_manifest.foreign) applies as "terraform"`} {
+	for _, want := range []string{"kubectl_manifest.default_manager) applies as kubectl's default", "kubectl_manifest.client_side) applies client-side", `kubectl_manifest.foreign) applies as "terraform"`, "kubectl_manifest.refuses) refuses a field another manager wrote"} {
 		if !strings.Contains(strings.Join(findings, "\n"), want) {
 			t.Errorf("no finding says %q:\n%s", want, strings.Join(findings, "\n"))
 		}
@@ -53,6 +59,7 @@ resource "kubectl_manifest" "this" {
   yaml_body         = "x"
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }
 resource "kubectl_manifest" "replicas" {
   yaml_body         = "x"

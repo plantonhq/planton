@@ -73,6 +73,7 @@ resource "kubectl_manifest" "mysql" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

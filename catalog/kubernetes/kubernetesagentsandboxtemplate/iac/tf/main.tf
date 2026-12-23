@@ -19,4 +19,5 @@ resource "kubectl_manifest" "sandbox_template" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

@@ -20,4 +20,5 @@ resource "kubectl_manifest" "percona_server_mongo_db_restore" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

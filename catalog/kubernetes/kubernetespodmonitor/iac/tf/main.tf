@@ -19,4 +19,5 @@ resource "kubectl_manifest" "pod_monitor" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

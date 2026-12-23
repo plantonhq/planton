@@ -18,4 +18,5 @@ resource "kubectl_manifest" "percona_server_mongo_db_cluster_sync" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

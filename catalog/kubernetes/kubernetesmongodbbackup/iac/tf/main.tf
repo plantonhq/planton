@@ -33,6 +33,7 @@ resource "kubectl_manifest" "percona_server_mongo_db_backup" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
   wait              = true
 
   # BACKGROUND deletion, explicitly: with wait set the provider would default

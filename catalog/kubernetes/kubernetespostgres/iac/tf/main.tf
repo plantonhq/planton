@@ -241,6 +241,7 @@ resource "kubectl_manifest" "backup_object_store" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -261,6 +262,7 @@ resource "kubectl_manifest" "recovery_object_store" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -279,6 +281,7 @@ resource "kubectl_manifest" "cluster" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -308,6 +311,7 @@ resource "kubectl_manifest" "series_start_backup" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
   force_new         = true
 
   depends_on = [
@@ -327,6 +331,7 @@ resource "kubectl_manifest" "scheduled_backup" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

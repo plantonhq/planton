@@ -4,6 +4,7 @@ resource "kubectl_manifest" "service_monitor" {
   count             = try(var.spec.metrics.service_monitor_enabled, false) ? 1 : 0
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   yaml_body = yamlencode({
     apiVersion = "monitoring.coreos.com/v1"

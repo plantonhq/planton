@@ -17,4 +17,5 @@ resource "kubectl_manifest" "ec2_node_class" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

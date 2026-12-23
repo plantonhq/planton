@@ -18,4 +18,5 @@ resource "kubectl_manifest" "compute_class" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 }

@@ -47,6 +47,7 @@ resource "kubectl_manifest" "solr_cloud" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   # BACKGROUND deletion, explicitly: the OPERATOR owns the SolrCloud's
   # cascade (its finalizer deletes the StatefulSet, services and the

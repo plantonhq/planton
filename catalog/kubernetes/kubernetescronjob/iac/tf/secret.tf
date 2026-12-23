@@ -33,6 +33,7 @@ resource "kubectl_manifest" "env_external_secret" {
   count             = local.env_secret_external && length(local.env_secret_remote) > 0 ? 1 : 0
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   yaml_body = yamlencode({
     apiVersion = "external-secrets.io/v1"

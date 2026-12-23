@@ -113,6 +113,7 @@ resource "kubectl_manifest" "keeper" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,
@@ -128,6 +129,7 @@ resource "kubectl_manifest" "clickhouse_installation" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [
     kubernetes_namespace_v1.namespace,

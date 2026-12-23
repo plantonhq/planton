@@ -46,6 +46,7 @@ resource "kubectl_manifest" "issuer" {
 
   server_side_apply = true
   field_manager     = "planton"
+  force_conflicts   = true
 
   depends_on = [kubernetes_secret_v1.credentials]
 }
