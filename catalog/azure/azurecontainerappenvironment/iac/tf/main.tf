@@ -25,7 +25,7 @@ resource "azurerm_container_app_environment" "main" {
   internal_load_balancer_enabled = var.spec.infrastructure_subnet_id != null ? var.spec.internal_load_balancer_enabled : null
   zone_redundancy_enabled        = var.spec.infrastructure_subnet_id != null ? var.spec.zone_redundancy_enabled : null
 
-  # Only valid alongside workload profiles (spec-enforced); when omitted
+  # Only valid with an infrastructure subnet (spec-enforced); when omitted
   # Azure generates the platform resource-group name itself.
   infrastructure_resource_group_name = var.spec.infrastructure_resource_group_name
 
@@ -48,12 +48,11 @@ resource "azurerm_container_app_environment" "main" {
     }
   }
 
-  # Dedicated / GPU compute pools. Azure always includes the standard
-  # Consumption profile itself, so only the declared profiles are sent.
-  # The Consumption-family profiles are serverless: Azure rejects
+  # Dedicated / GPU compute pools, plus the Consumption profile Azure gives
+  # every environment (locals.tf). The Consumption-family profiles are serverless: Azure rejects
   # instance counts on them, which the spec's CEL front-loads.
   dynamic "workload_profile" {
-    for_each = var.spec.workload_profiles
+    for_each = local.workload_profiles
     content {
       name                  = workload_profile.value.name
       workload_profile_type = local.workload_profile_type_map[workload_profile.value.workload_profile_type]

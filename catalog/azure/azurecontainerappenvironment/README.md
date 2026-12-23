@@ -33,7 +33,7 @@ The environment is the container kind of the Container Apps family. The workload
 | `environment_name` | 2-60 alphanumerics/hyphens; embedded in every app's default FQDN. ForceNew |
 | `logs_destination` + `log_analytics_workspace_id` | LOG_ANALYTICS pairs with a workspace; AZURE_MONITOR forbids one; unset with a workspace deploys log-analytics |
 | `infrastructure_subnet_id` | `/21` or larger; unlocks ILB and zone redundancy. ForceNew |
-| `workload_profiles` | Dedicated (D4-D32, E4-E32), GPU (NC*-A100), serverless GPU (Consumption-GPU-*); 0-to-some or some-to-0 transitions are ForceNew |
+| `workload_profiles` | Dedicated (D4-D32, E4-E32), GPU (NC*-A100), serverless GPU (Consumption-GPU-*); the Consumption profile is always there. Added and removed in place |
 | `custom_domain` | Environment-wide DNS suffix + wildcard PFX certificate (ARM models it as part of the environment) |
 | `identity` | SYSTEM_ASSIGNED / USER_ASSIGNED / both |
 

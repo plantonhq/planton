@@ -108,12 +108,9 @@ var _ = ginkgo.Describe("AzureContainerAppEnvironmentSpec Validation Tests", fun
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
-		ginkgo.It("accepts infrastructure_resource_group_name with workload profiles", func() {
+		ginkgo.It("accepts infrastructure_resource_group_name with a subnet and no workload profiles", func() {
 			input := minimalSpec()
-			input.Spec.WorkloadProfiles = []*AzureContainerAppEnvironmentWorkloadProfile{{
-				Name:                "dedicated-d4",
-				WorkloadProfileType: AzureContainerAppEnvironmentWorkloadProfileType_D4,
-			}}
+			input.Spec.InfrastructureSubnetId = literal("/subscriptions/sub/resourceGroups/rg/providers/Microsoft.Network/virtualNetworks/vnet/subnets/apps")
 			input.Spec.InfrastructureResourceGroupName = "me-infra-rg"
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
@@ -220,8 +217,12 @@ var _ = ginkgo.Describe("AzureContainerAppEnvironmentSpec Validation Tests", fun
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects infrastructure_resource_group_name without workload profiles", func() {
+		ginkgo.It("rejects infrastructure_resource_group_name without a subnet, even with workload profiles", func() {
 			input := minimalSpec()
+			input.Spec.WorkloadProfiles = []*AzureContainerAppEnvironmentWorkloadProfile{{
+				Name:                "dedicated-d4",
+				WorkloadProfileType: AzureContainerAppEnvironmentWorkloadProfileType_D4,
+			}}
 			input.Spec.InfrastructureResourceGroupName = "me-infra-rg"
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})

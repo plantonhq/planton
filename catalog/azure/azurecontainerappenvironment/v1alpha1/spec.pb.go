@@ -144,9 +144,8 @@ type AzureContainerAppEnvironmentWorkloadProfileType int32
 const (
 	// Not specified -- invalid; pick an explicit profile type.
 	AzureContainerAppEnvironmentWorkloadProfileType_azure_container_app_environment_workload_profile_type_unspecified AzureContainerAppEnvironmentWorkloadProfileType = 0
-	// Serverless consumption (pay-per-use, scale to zero). Azure includes
-	// this profile automatically -- declare it only when pinning a named
-	// profile to it.
+	// Serverless consumption (pay-per-use, scale to zero). Every environment
+	// has this profile already, so declaring it is optional.
 	AzureContainerAppEnvironmentWorkloadProfileType_CONSUMPTION AzureContainerAppEnvironmentWorkloadProfileType = 1
 	// Serverless GPU: NVIDIA T4 (8 vCPU class) on consumption billing --
 	// scale-to-zero inference workloads.
@@ -350,9 +349,8 @@ func (AzureContainerAppEnvironmentIdentityType) EnumDescriptor() ([]byte, []int)
 // -- and every app in it): `environment_name`, `region`, `resource_group`,
 // `dapr_application_insights_connection_string`,
 // `infrastructure_resource_group_name`, `infrastructure_subnet_id`,
-// `internal_load_balancer_enabled`, `zone_redundancy_enabled`. Going from
-// zero workload profiles to some (or some to zero) also forces replacement;
-// changing the profiles within a non-empty set updates in place.
+// `internal_load_balancer_enabled`, `zone_redundancy_enabled`. Workload
+// profiles can be added and removed in place.
 //
 // **Referenced by**: AzureContainerApp, AzureContainerAppJob,
 // AzureContainerAppEnvironmentStorage, AzureContainerAppEnvironmentDaprComponent
@@ -421,9 +419,9 @@ type AzureContainerAppEnvironmentSpec struct {
 	// **ForceNew**: Changing this destroys and recreates the environment.
 	InfrastructureSubnetId *v1.StringValueOrRef `protobuf:"bytes,7,opt,name=infrastructure_subnet_id,json=infrastructureSubnetId,proto3" json:"infrastructure_subnet_id,omitempty"`
 	// Name of the platform-managed resource group Azure creates to host the
-	// environment's infrastructure resources (load balancers, IPs). Only
-	// valid when `workload_profiles` is non-empty; when omitted, Azure
-	// generates a name (ME_{environment}_{rg}_{region}). Setting it gives
+	// environment's infrastructure resources (load balancers, IPs). Needs
+	// `infrastructure_subnet_id`: without your own subnet Azure ignores the
+	// name. When omitted, Azure generates a name (ME_{environment}_{rg}_{region}). Setting it gives
 	// governance-conscious orgs a predictable name to scope policies on.
 	//
 	// **ForceNew**: Changing this destroys and recreates the environment.
@@ -475,12 +473,14 @@ type AzureContainerAppEnvironmentSpec struct {
 	// GPU compute (NC*-A100), or serverless GPU (Consumption-GPU-*); apps
 	// and jobs select a profile by name via `workload_profile_name`.
 	//
-	// Azure always includes the standard Consumption profile -- do not
-	// declare it here.
+	// The standard Consumption profile is always there, declared or not, so
+	// you only need to list the others. Profiles are added and removed in
+	// place.
 	//
-	// **Note**: Going from zero profiles to some (or some to zero) forces
-	// environment replacement; changing profiles within a non-empty set
-	// updates in place.
+	// **Adopting an older environment**: one that Azure reports with no
+	// workload profiles at all (the original Consumption-only type) can't be
+	// given one in place, so its first plan replaces it and every app in it.
+	// Check that plan before you approve it.
 	WorkloadProfiles []*AzureContainerAppEnvironmentWorkloadProfile `protobuf:"bytes,13,rep,name=workload_profiles,json=workloadProfiles,proto3" json:"workload_profiles,omitempty"`
 	// Replace the environment's generated default domain
 	// (*.{region}.azurecontainerapps.io) with your own DNS suffix backed by
@@ -878,7 +878,7 @@ var File_catalog_azure_azurecontainerappenvironment_v1alpha1_spec_proto protoref
 
 const file_catalog_azure_azurecontainerappenvironment_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	">catalog/azure/azurecontainerappenvironment/v1alpha1/spec.proto\x127dev.planton.azure.azurecontainerappenvironment.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc4\x1e\n" +
+	">catalog/azure/azurecontainerappenvironment/v1alpha1/spec.proto\x127dev.planton.azure.azurecontainerappenvironment.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x97\x1e\n" +
 	" AzureContainerAppEnvironmentSpec\x12\"\n" +
 	"\x06region\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x06region\x12\x8c\x01\n" +
@@ -901,12 +901,12 @@ const file_catalog_azure_azurecontainerappenvironment_v1alpha1_spec_proto_rawDes
 	"\x04tags\x18\x10 \x03(\v2c.dev.planton.azure.azurecontainerappenvironment.v1alpha1.AzureContainerAppEnvironmentSpec.TagsEntryR\x04tags\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xb4\r\xbaH\xb0\r\x1a\xa4\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x87\r\xbaH\x83\r\x1a\xa4\x02\n" +
 	"\x1fenvironment_ilb_requires_subnet\x12\x86\x01internal_load_balancer_enabled requires infrastructure_subnet_id -- internal load balancing only exists for VNet-injected environments\x1ax!(has(this.internal_load_balancer_enabled) && this.internal_load_balancer_enabled) || has(this.infrastructure_subnet_id)\x1a\x92\x02\n" +
 	"+environment_zone_redundancy_requires_subnet\x12wzone_redundancy_enabled requires infrastructure_subnet_id -- zone redundancy only exists for VNet-injected environments\x1aj!(has(this.zone_redundancy_enabled) && this.zone_redundancy_enabled) || has(this.infrastructure_subnet_id)\x1a\xe4\x01\n" +
 	",environment_log_analytics_requires_workspace\x12plogs_destination LOG_ANALYTICS requires log_analytics_workspace_id -- name the workspace the logs should land in\x1aBthis.logs_destination != 1 || has(this.log_analytics_workspace_id)\x1a\xa1\x02\n" +
-	"+environment_azure_monitor_forbids_workspace\x12\xac\x01logs_destination AZURE_MONITOR cannot be combined with log_analytics_workspace_id -- Azure Monitor routing is configured through diagnostic settings, not a linked workspace\x1aCthis.logs_destination != 2 || !has(this.log_analytics_workspace_id)\x1a\xb2\x02\n" +
-	"/environment_infra_rg_requires_workload_profiles\x12\xaa\x01infrastructure_resource_group_name is only valid when workload_profiles is non-empty (consumption-only environments do not support a custom infrastructure resource group)\x1aRthis.infrastructure_resource_group_name == '' || this.workload_profiles.size() > 0\x1a\xb1\x02\n" +
+	"+environment_azure_monitor_forbids_workspace\x12\xac\x01logs_destination AZURE_MONITOR cannot be combined with log_analytics_workspace_id -- Azure Monitor routing is configured through diagnostic settings, not a linked workspace\x1aCthis.logs_destination != 2 || !has(this.log_analytics_workspace_id)\x1a\x85\x02\n" +
+	"$environment_infra_rg_requires_subnet\x12\x87\x01infrastructure_resource_group_name requires infrastructure_subnet_id -- Azure ignores the name on an environment without its own subnet\x1aSthis.infrastructure_resource_group_name == '' || has(this.infrastructure_subnet_id)\x1a\xb1\x02\n" +
 	",environment_public_access_conflicts_with_ilb\x12\x89\x01public_network_access ENABLED cannot be combined with internal_load_balancer_enabled -- an internal environment has no public entry point\x1authis.public_network_access != 1 || !(has(this.internal_load_balancer_enabled) && this.internal_load_balancer_enabled)B!\n" +
 	"\x1f_internal_load_balancer_enabledB\x1a\n" +
 	"\x18_zone_redundancy_enabledB\x15\n" +

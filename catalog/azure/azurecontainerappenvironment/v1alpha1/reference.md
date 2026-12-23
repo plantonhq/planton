@@ -63,9 +63,8 @@ environment-wide suffix; per-app custom domains bind on the app itself.
 -- and every app in it): `environment_name`, `region`, `resource_group`,
 `dapr_application_insights_connection_string`,
 `infrastructure_resource_group_name`, `infrastructure_subnet_id`,
-`internal_load_balancer_enabled`, `zone_redundancy_enabled`. Going from
-zero workload profiles to some (or some to zero) also forces replacement;
-changing the profiles within a non-empty set updates in place.
+`internal_load_balancer_enabled`, `zone_redundancy_enabled`. Workload
+profiles can be added and removed in place.
 
 **Referenced by**: AzureContainerApp, AzureContainerAppJob,
 AzureContainerAppEnvironmentStorage, AzureContainerAppEnvironmentDaprComponent
@@ -258,9 +257,9 @@ When set, unlocks `internal_load_balancer_enabled` and
 `string`
 
 Name of the platform-managed resource group Azure creates to host the
-environment's infrastructure resources (load balancers, IPs). Only
-valid when `workload_profiles` is non-empty; when omitted, Azure
-generates a name (ME_{environment}_{rg}_{region}). Setting it gives
+environment's infrastructure resources (load balancers, IPs). Needs
+`infrastructure_subnet_id`: without your own subnet Azure ignores the
+name. When omitted, Azure generates a name (ME_{environment}_{rg}_{region}). Setting it gives
 governance-conscious orgs a predictable name to scope policies on.
 
 **ForceNew**: Changing this destroys and recreates the environment.
@@ -346,12 +345,14 @@ Declare additional profiles here for dedicated compute (D/E families),
 GPU compute (NC*-A100), or serverless GPU (Consumption-GPU-*); apps
 and jobs select a profile by name via `workload_profile_name`.
 
-Azure always includes the standard Consumption profile -- do not
-declare it here.
+The standard Consumption profile is always there, declared or not, so
+you only need to list the others. Profiles are added and removed in
+place.
 
-**Note**: Going from zero profiles to some (or some to zero) forces
-environment replacement; changing profiles within a non-empty set
-updates in place.
+**Adopting an older environment**: one that Azure reports with no
+workload profiles at all (the original Consumption-only type) can't be
+given one in place, so its first plan replaces it and every app in it.
+Check that plan before you approve it.
 
 - rule: minimum_count and maximum_count only apply to dedicated profiles (D, E, and NC families) -- Consumption-family profiles are serverless and manage capacity themselves
 
@@ -380,7 +381,7 @@ guide (dedicated D/E, GPU NC*-A100, serverless GPU Consumption-GPU-*).
 Allowed values (use exactly as shown):
 
 - `azure_container_app_environment_workload_profile_type_unspecified` -- Not specified -- invalid; pick an explicit profile type.
-- `CONSUMPTION` -- Serverless consumption (pay-per-use, scale to zero). Azure includes this profile automatically -- declare it only when pinning a named profile to it.
+- `CONSUMPTION` -- Serverless consumption (pay-per-use, scale to zero). Every environment has this profile already, so declaring it is optional.
 - `CONSUMPTION_GPU_NC8AS_T4` -- Serverless GPU: NVIDIA T4 (8 vCPU class) on consumption billing -- scale-to-zero inference workloads.
 - `CONSUMPTION_GPU_NC24_A100` -- Serverless GPU: NVIDIA A100 (24 vCPU class) on consumption billing.
 - `D4` -- General-purpose dedicated compute (4/8/16/32 vCPU).
@@ -512,7 +513,7 @@ governance rules that filter or group by them. Updatable in place.
 - `environment_zone_redundancy_requires_subnet`: zone_redundancy_enabled requires infrastructure_subnet_id -- zone redundancy only exists for VNet-injected environments
 - `environment_log_analytics_requires_workspace`: logs_destination LOG_ANALYTICS requires log_analytics_workspace_id -- name the workspace the logs should land in
 - `environment_azure_monitor_forbids_workspace`: logs_destination AZURE_MONITOR cannot be combined with log_analytics_workspace_id -- Azure Monitor routing is configured through diagnostic settings, not a linked workspace
-- `environment_infra_rg_requires_workload_profiles`: infrastructure_resource_group_name is only valid when workload_profiles is non-empty (consumption-only environments do not support a custom infrastructure resource group)
+- `environment_infra_rg_requires_subnet`: infrastructure_resource_group_name requires infrastructure_subnet_id -- Azure ignores the name on an environment without its own subnet
 - `environment_public_access_conflicts_with_ilb`: public_network_access ENABLED cannot be combined with internal_load_balancer_enabled -- an internal environment has no public entry point
 
 ## Outputs

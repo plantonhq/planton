@@ -1,0 +1,33 @@
+# The minimal environment with one dedicated profile added. Azure must add it
+# to the running environment, not replace it: every app in the environment
+# would go with it. It keeps zero machines, so it adds no VM capacity.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureContainerAppEnvironment
+metadata:
+  name: planton-oss-e2e-azurecae-smoke
+  id: planton-oss-e2e-azurecae-smoke
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurecontainerappenvironment
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  # centralus: consistent with the app-hosting family's probe-verified
+  # region on the test subscription.
+  region: centralus
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  environmentName: planton-oss-e2e-cae-smoke
+  mutualTlsEnabled: true
+  workloadProfiles:
+    - name: dedicated-d4
+      workloadProfileType: D4
+      minimumCount: 0
+      maximumCount: 1
+  tags:
+    e2e-suite: azure

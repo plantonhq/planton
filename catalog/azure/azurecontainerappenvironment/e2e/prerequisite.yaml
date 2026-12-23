@@ -5,7 +5,7 @@
 # its outputs under its manifest name, and resolves dependents'
 # environment references against them. The resource group arrives
 # transitively through this kind's own AzureResourceGroup prerequisite.
-# A consumption-only environment (no workload profiles, streaming-only
+# A consumption-only environment (only the profile Azure always adds, streaming-only
 # logs) is the cheapest shape the family fixtures can run on; environment
 # names are resource-group-scoped, so sequential recreate is safe.
 apiVersion: azure.planton.dev/v1alpha1

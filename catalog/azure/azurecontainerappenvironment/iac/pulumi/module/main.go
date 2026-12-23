@@ -8,6 +8,10 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
+// consumptionProfile is both the name and the type Azure gives the serverless
+// profile every environment has.
+const consumptionProfile = "Consumption"
+
 func Resources(ctx *pulumi.Context, iacInput *azurecontainerappenvironmentv1alpha1.AzureContainerAppEnvironmentIacInput) error {
 	locals := initializeLocals(ctx, iacInput)
 
@@ -58,7 +62,7 @@ func Resources(ctx *pulumi.Context, iacInput *azurecontainerappenvironmentv1alph
 		envArgs.InfrastructureSubnetId = pulumi.String(spec.InfrastructureSubnetId.GetValue())
 	}
 
-	// Only valid alongside workload profiles (spec-enforced); when
+	// Only valid with an infrastructure subnet (spec-enforced); when
 	// omitted Azure generates the platform resource-group name itself.
 	if spec.InfrastructureResourceGroupName != "" {
 		envArgs.InfrastructureResourceGroupName = pulumi.String(spec.InfrastructureResourceGroupName)
@@ -106,27 +110,38 @@ func Resources(ctx *pulumi.Context, iacInput *azurecontainerappenvironmentv1alph
 		envArgs.Identity = identityArgs
 	}
 
-	// Dedicated / GPU compute pools. Azure always includes the standard
-	// Consumption profile itself, so only the declared profiles are sent.
-	// The Consumption-family profiles are serverless: Azure rejects
-	// instance counts on them, which the spec's CEL front-loads.
-	if len(spec.WorkloadProfiles) > 0 {
-		profiles := make(containerapp.EnvironmentWorkloadProfileArray, 0, len(spec.WorkloadProfiles))
-		for _, workloadProfile := range spec.WorkloadProfiles {
-			profileArgs := &containerapp.EnvironmentWorkloadProfileArgs{
-				Name:                pulumi.String(workloadProfile.Name),
-				WorkloadProfileType: pulumi.String(workloadProfileTypeStrings[workloadProfile.WorkloadProfileType]),
-			}
-			if workloadProfile.MinimumCount != nil {
-				profileArgs.MinimumCount = pulumi.Int(int(workloadProfile.GetMinimumCount()))
-			}
-			if workloadProfile.MaximumCount != nil {
-				profileArgs.MaximumCount = pulumi.Int(int(workloadProfile.GetMaximumCount()))
-			}
-			profiles = append(profiles, profileArgs)
+	// Dedicated / GPU compute pools, plus the standard Consumption profile.
+	// Azure adds that one to every environment and reports it back, so it is
+	// sent beside the declared ones unless the spec declares it: without it
+	// every plan would show a change. The Consumption-family profiles are
+	// serverless: Azure rejects instance counts on them, which the spec's CEL
+	// front-loads.
+	declaresConsumption := false
+	profiles := make(containerapp.EnvironmentWorkloadProfileArray, 0, len(spec.WorkloadProfiles)+1)
+	for _, workloadProfile := range spec.WorkloadProfiles {
+		if workloadProfile.WorkloadProfileType == azurecontainerappenvironmentv1alpha1.AzureContainerAppEnvironmentWorkloadProfileType_CONSUMPTION ||
+			workloadProfile.Name == consumptionProfile {
+			declaresConsumption = true
 		}
-		envArgs.WorkloadProfiles = profiles
+		profileArgs := &containerapp.EnvironmentWorkloadProfileArgs{
+			Name:                pulumi.String(workloadProfile.Name),
+			WorkloadProfileType: pulumi.String(workloadProfileTypeStrings[workloadProfile.WorkloadProfileType]),
+		}
+		if workloadProfile.MinimumCount != nil {
+			profileArgs.MinimumCount = pulumi.Int(int(workloadProfile.GetMinimumCount()))
+		}
+		if workloadProfile.MaximumCount != nil {
+			profileArgs.MaximumCount = pulumi.Int(int(workloadProfile.GetMaximumCount()))
+		}
+		profiles = append(profiles, profileArgs)
 	}
+	if !declaresConsumption {
+		profiles = append(profiles, &containerapp.EnvironmentWorkloadProfileArgs{
+			Name:                pulumi.String(consumptionProfile),
+			WorkloadProfileType: pulumi.String(consumptionProfile),
+		})
+	}
+	envArgs.WorkloadProfiles = profiles
 
 	createdEnvironment, err := containerapp.NewEnvironment(ctx,
 		spec.EnvironmentName,

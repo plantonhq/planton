@@ -66,6 +66,20 @@ locals {
     "NC96_A100"                 = "NC96-A100"
   }
 
+  # Azure adds the standard Consumption profile to every environment and
+  # reports it back, so it is sent beside the declared ones unless the spec
+  # declares it: without it every plan would show a change.
+  declares_consumption = anytrue([
+    for profile in var.spec.workload_profiles :
+    profile.workload_profile_type == "CONSUMPTION" || profile.name == "Consumption"
+  ])
+  workload_profiles = concat(var.spec.workload_profiles, local.declares_consumption ? [] : [{
+    name                  = "Consumption"
+    workload_profile_type = "CONSUMPTION"
+    minimum_count         = null
+    maximum_count         = null
+  }])
+
   # Managed-identity type wire values.
   identity_type_map = {
     "SYSTEM_ASSIGNED"          = "SystemAssigned"

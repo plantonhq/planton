@@ -3,12 +3,12 @@
 # choice and user tags -- proving the environment core (region/RG/name),
 # the streaming-only logging default (no workspace), the mTLS toggle
 # wire, and the tag merge. Environment names are resource-group-scoped,
-# so sequential engine runs recreate the same name safely. Workload
-# profiles, VNet injection, and the custom DNS suffix are exercised
-# offline (hack manifest + tofu plan) -- a dedicated-profile environment
-# bills VM capacity and VNet injection needs a /21 subnet fixture,
-# neither of which changes the create/verify/destroy surface this
-# scenario proves.
+# so sequential engine runs recreate the same name safely. The .to file
+# then adds a dedicated profile, which must update the environment in
+# place. VNet injection and the custom DNS suffix are exercised offline
+# (hack manifest + tofu plan): VNet injection needs a /21 subnet fixture,
+# which doesn't change the create/verify/destroy surface this scenario
+# proves.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureContainerAppEnvironment
 metadata:
