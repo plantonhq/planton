@@ -206,8 +206,17 @@ message AwsGuardDutyFilter {
     pattern: "^[a-zA-Z0-9_.-]+$"
   }];
 
-  // What this filter is for (shown in the console).
-  string description = 2 [(buf.validate.field).string.max_len = 512];
+  // What this filter is for (shown in the console). AWS refuses anything
+  // but unaccented letters, digits, spaces, line breaks and
+  // - . : _ / { } [ ] ( ), so a comma or an apostrophe is not allowed.
+  string description = 2 [
+    (buf.validate.field).string.max_len = 512,
+    (buf.validate.field).cel = {
+      id: "filter.description.characters"
+      message: "description may use only unaccented letters, digits, spaces, line breaks and these characters: - . : _ / { } [ ] ( )"
+      expression: "this.matches('^[a-zA-Z0-9 \\t\\r\\n.:_/{}\\\\[\\\\]()-]*$')"
+    }
+  ];
 
   // NOOP keeps matching findings visible (organizational filter);
   // ARCHIVE suppresses them - the noise-control action.

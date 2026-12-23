@@ -254,8 +254,11 @@ The for_each key on both engines.
 
 `string`
 
-What this filter is for (shown in the console).
+What this filter is for (shown in the console). AWS refuses anything
+but unaccented letters, digits, spaces, line breaks and
+- . : _ / { } [ ] ( ), so a comma or an apostrophe is not allowed.
 
+- rule: description may use only unaccented letters, digits, spaces, line breaks and these characters: - . : _ / { } [ ] ( )
 - rule: {"string":{"maxLen":"512"}}
 
 ### spec.filters[].action

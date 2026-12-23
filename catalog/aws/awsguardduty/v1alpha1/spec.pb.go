@@ -343,7 +343,9 @@ type AwsGuardDutyFilter struct {
 	// Filter name (3-64 characters: letters, digits, '.', '_', '-').
 	// The for_each key on both engines.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// What this filter is for (shown in the console).
+	// What this filter is for (shown in the console). AWS refuses anything
+	// but unaccented letters, digits, spaces, line breaks and
+	// - . : _ / { } [ ] ( ), so a comma or an apostrophe is not allowed.
 	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
 	// NOOP keeps matching findings visible (organizational filter);
 	// ARCHIVE suppresses them - the noise-control action.
@@ -1159,10 +1161,11 @@ const file_catalog_aws_awsguardduty_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tBO\xbaHLrJR\x14EKS_ADDON_MANAGEMENTR\x1cECS_FARGATE_AGENT_MANAGEMENTR\x14EC2_AGENT_MANAGEMENTR\x04name\x12\x1d\n" +
 	"\aenabled\x18\x02 \x01(\bH\x00R\aenabled\x88\x01\x01B\n" +
 	"\n" +
-	"\b_enabled\"\xa1\x03\n" +
+	"\b_enabled\"\xf3\x04\n" +
 	"\x12AwsGuardDutyFilter\x120\n" +
-	"\x04name\x18\x01 \x01(\tB\x1c\xbaH\x19r\x17\x10\x03\x18@2\x11^[a-zA-Z0-9_.-]+$R\x04name\x12*\n" +
-	"\vdescription\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x04R\vdescription\x12,\n" +
+	"\x04name\x18\x01 \x01(\tB\x1c\xbaH\x19r\x17\x10\x03\x18@2\x11^[a-zA-Z0-9_.-]+$R\x04name\x12\xfb\x01\n" +
+	"\vdescription\x18\x02 \x01(\tB\xd8\x01\xbaH\xd4\x01\xba\x01\xcb\x01\n" +
+	"\x1dfilter.description.characters\x12tdescription may use only unaccented letters, digits, spaces, line breaks and these characters: - . : _ / { } [ ] ( )\x1a4this.matches('^[a-zA-Z0-9 \\t\\r\\n.:_/{}\\\\[\\\\]()-]*$')r\x03\x18\x80\x04R\vdescription\x12,\n" +
 	"\x06action\x18\x03 \x01(\tB\x14\xbaH\x11r\x0fR\x04NOOPR\aARCHIVER\x06action\x12\x1d\n" +
 	"\x04rank\x18\x04 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x04rank\x12h\n" +
 	"\bcriteria\x18\x05 \x03(\v2B.dev.planton.aws.awsguardduty.v1alpha1.AwsGuardDutyFilterCriterionB\b\xbaH\x05\x92\x01\x02\b\x01R\bcriteria:v\xbaHs\x1aq\n" +

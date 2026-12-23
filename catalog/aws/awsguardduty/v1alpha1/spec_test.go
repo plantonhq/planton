@@ -29,6 +29,18 @@ func minimalDetector() *AwsGuardDutySpec {
 	}
 }
 
+func filterDescribed(description string) *AwsGuardDutySpec {
+	spec := minimalDetector()
+	spec.Filters = []*AwsGuardDutyFilter{{
+		Name:        "archive-low-severity",
+		Description: description,
+		Action:      "ARCHIVE",
+		Rank:        1,
+		Criteria:    []*AwsGuardDutyFilterCriterion{{Field: "severity", LessThan: "4"}},
+	}}
+	return spec
+}
+
 var _ = ginkgo.Describe("AwsGuardDutySpec validations", func() {
 
 	ginkgo.Describe("When valid input is passed", func() {
@@ -50,6 +62,12 @@ var _ = ginkgo.Describe("AwsGuardDutySpec validations", func() {
 				},
 			}
 			gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts every character AWS takes in a filter description", func() {
+			for _, description := range []string{"", "a-b.c:d_e/f{g}[h](i) 9", "two\nlines\twith a tab"} {
+				gomega.Expect(protovalidate.Validate(filterDescribed(description))).To(gomega.BeNil(), description)
+			}
 		})
 
 		ginkgo.It("accepts a filter with criteria and bounds", func() {
@@ -118,6 +136,14 @@ var _ = ginkgo.Describe("AwsGuardDutySpec validations", func() {
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+
+		ginkgo.It("refuses a filter description with characters AWS refuses", func() {
+			for _, description := range []string{"Archive low severity, sandbox only", "it's noise", "a+b", "caf\u00e9", "a\u00a0b"} {
+				err := protovalidate.Validate(filterDescribed(description))
+				gomega.Expect(err).ToNot(gomega.BeNil(), description)
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("unaccented letters, digits, spaces"))
+			}
+		})
 
 		ginkgo.It("rejects a missing region", func() {
 			spec := minimalDetector()
