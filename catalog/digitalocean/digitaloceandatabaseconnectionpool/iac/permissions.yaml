@@ -16,17 +16,17 @@ spec:
           - database:read
           - database:create
           - database:delete
-        provenance: derived
+        provenance: proven
         notes: "Covers digitalocean_database_connection_pool's create/read/delete/import paths -- read the pool through GET /v2/databases/{c}/pools/{n} (database:read), create the pool via POST /v2/databases/{c}/pools (database:create), and delete it via DELETE /v2/databases/{c}/pools/{n} (database:delete). No update scope: every argument is create-only upstream (no update path is registered). A full-access token also works; it is never least-privilege."
       - purpose: ViewConnectionCredentials
         scopes:
           - database:view_credentials
-        provenance: derived
+        provenance: proven
         notes: "Without this scope the pool still deploys, but its uri and private_uri outputs change on the next plan, because the connection details DigitalOcean returns to the token are not the same on a later read (live, 2026-12-22)."
       - purpose: IssueToken
         scopes:
           - actions:read
           - regions:read
           - sizes:read
-        provenance: derived
+        provenance: proven
         notes: DigitalOcean issues no token holding the scopes above without these. Its token form lists them as required and adds them before it generates the token (https://cloud.digitalocean.com/account/api/tokens/new, 2026-12-22).

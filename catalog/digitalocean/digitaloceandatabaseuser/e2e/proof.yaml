@@ -8,6 +8,8 @@ spec:
           granted:
             - key: ManageDatabaseUser
               reach: target
+            - key: ViewConnectionCredentials
+              reach: target
             - key: IssueToken
               reach: target
           granted_permissions:
@@ -16,14 +18,15 @@ spec:
             - database:delete
             - database:read
             - database:update
+            - database:view_credentials
             - regions:read
             - sizes:read
           import:
             recipe_digest: 280ba1337017e29445a1273304852aced414c076b87ee84bdaf573ad271af492
             result: round_tripped
           module_digest: 9d23ce29a407a9ea9d1bd0a52a702552400f4a8755eecc46206187fa40b7f98e
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-23"
           scenarios:
             - minimal
             - mysql-auth
-          source: e2e-prove run on 2026-12-22T19:10:56Z
+          source: e2e-prove run on 2026-12-23T00:46:55Z
