@@ -21,14 +21,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 0e15f16ebe576328b8a868ea4acb6c3e0e609b0f7c1b6dbf27d18819bce88375
-          proven_on: "2026-11-20"
+            reason: 'plan after blind re-import updates google_redis_cluster.this.psc_configs (changed: [labels psc_configs terraform_labels]) -- not a declared config-only/write-normalized attribute of google_redis_cluster nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-4046694931/terraform.tfstate.pre-roundtrip'
+            recipe_digest: f99d0674fa8ff2de1b8084f0906f656fb83251faa20a53558ec0c6b051b5c7b3
+            result: failed
+          module_digest: f171c58772d048d47349f18d5b9353d5b503265f85346883a152f41b142b1523
+          proven_on: "2026-12-23"
           scenarios:
             - ha-backups-aof
             - minimal
-          source: backfill from commit 0ff03f567f
+          source: e2e-prove run on 2026-12-23T04:20:51Z
         - engine: pulumi
           granted:
             - key: EnableRedisApis

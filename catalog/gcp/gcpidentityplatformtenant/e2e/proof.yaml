@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpidentityplatformtenant
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableIdentityToolkitApi
+              reach: target
+            - key: ManageTenant
+              reach: target
+            - key: ManageTenantOauthIdpConfigs
+              reach: target
+          granted_permissions:
+            - firebaseauth.configs.get
+            - firebaseauth.configs.getSecret
+            - firebaseauth.configs.update
+            - identitytoolkit.tenants.create
+            - identitytoolkit.tenants.delete
+            - identitytoolkit.tenants.get
+            - identitytoolkit.tenants.list
+            - identitytoolkit.tenants.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            attributes_supplied:
+                - tenant_id
+                - tenant_id
+            recipe_digest: 250355e5f1cba00980a8d3124b93d5f7f4bd55f3087680275a7da90691708d52
+            result: round_tripped
+          module_digest: bb447f69950855ed997e75d4f69da92d332d5019896abdd8bb325a87ca0993a4
+          proven_on: "2026-12-23"
+          scenarios:
+            - minimal
+            - oidc-provider
+          source: e2e-prove run on 2026-12-23T04:20:51Z

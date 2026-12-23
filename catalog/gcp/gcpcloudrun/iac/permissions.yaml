@@ -44,7 +44,7 @@ spec:
       - purpose: DisableInvokerCheck
         permissions:
           - run.services.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

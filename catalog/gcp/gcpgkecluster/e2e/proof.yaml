@@ -24,15 +24,16 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: a8c4eac5f4e503cbca26e8b1fcd7a2497cb99e95f0623aaa8f0a83dce21ef637
-          proven_on: "2026-11-20"
+            reason: 'plan after blind re-import updates google_container_cluster.this.resource_labels (changed: [deletion_protection resource_labels terraform_labels]) -- not a declared config-only/write-normalized attribute of google_container_cluster nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-2011880149/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 6c573f656f54b1248476793e51e71a924e2fad912b718af1c49408161c463e6c
+            result: failed
+          module_digest: 6d8bcdb89b0835af35f15112fb816e09e75b077c5268ee3cebdceb92e97f6960
+          proven_on: "2026-12-23"
           scenarios:
             - autopilot
             - minimal
             - private-cluster
-          source: backfill from commit a207a47ec7
+          source: e2e-prove run on 2026-12-23T04:20:51Z
         - engine: pulumi
           granted:
             - key: EnableClusterApis

@@ -543,6 +543,8 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpspannerbackupschedule` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpserviceconnectionpolicy` | 2026-12-23, `memorystore-policy` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpservicenetworkingconnection` | 2026-12-23, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpidentityplatformtenant` | 2026-12-23, `minimal`, `oidc-provider` (asks for `tenant_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexaiendpoint` | 2026-12-23, `dedicated-endpoint`, `minimal` (asks for `endpoint_name`) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

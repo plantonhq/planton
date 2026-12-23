@@ -20,12 +20,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_vertex_ai_endpoint.this -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-351855590/terraform.tfstate.pre-roundtrip
-            recipe_digest: 964d8b4cdfc29fbff999c8f43f02887e6f7e1d233a1a1143183c142e65e7cd75
-            result: failed
-          module_digest: ee092a9b75e727e38e9368e427fa8371f421812bbb81b0b6bba8768e9f367732
-          proven_on: "2026-12-22"
+            attributes_supplied:
+                - endpoint_name
+                - endpoint_name
+            recipe_digest: 1bf8bb2f6c6b2b1e2d913c3e7c4de8ec5560b9745d5b94f7025b59e07cb3b4c6
+            result: round_tripped
+          module_digest: c4389cf7ad78cc5b41ef4bbea9ee7f5edf9339cd597d8ec95c2407282fd7a601
+          proven_on: "2026-12-23"
           scenarios:
             - dedicated-endpoint
             - minimal
-          source: e2e-prove run on 2026-12-22T16:24:10Z
+          source: e2e-prove run on 2026-12-23T04:20:52Z

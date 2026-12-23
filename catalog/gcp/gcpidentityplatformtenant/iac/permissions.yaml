@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service (Terraform) / projects.Service (Pulumi) enabling identitytoolkit.googleapis.com on the target project (a no-op where the config kind already enabled it). The Terraform module pins disable_on_destroy=false and the Pulumi module leaves the field unset -- the provider's own reference states false OR UNSET leaves the service enabled on destroy (at the pinned release), so neither engine ever calls the disable path and serviceusage.services.disable is deliberately not granted. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,7 +27,7 @@ spec:
           - identitytoolkit.tenants.list
           - identitytoolkit.tenants.update
           - identitytoolkit.tenants.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_identity_platform_tenant -- create (GCP generates the tenant ID), read/refresh and import (get, with list for discovery), in-place updates (display name, sign-up switches, disable_auth, client permissions), and destroy when deletion_policy allows it (PREVENT and ABANDON are client-side stances that never call delete). All five names verified against Google's published Identity Toolkit IAM reference (https://cloud.google.com/iam/docs/roles-permissions/identitytoolkit, read 2026-08-22), which also shows they are contained in roles/identityplatform.admin -- the role both READMEs recommend ("the deploying identity needs roles/identityplatform.admin or broader").
@@ -47,7 +47,7 @@ spec:
           - firebaseauth.configs.update
           - firebaseauth.configs.get
           - firebaseauth.configs.getSecret
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
