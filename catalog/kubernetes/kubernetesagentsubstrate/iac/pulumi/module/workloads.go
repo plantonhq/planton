@@ -156,6 +156,22 @@ func applySize10PostgresConfig(d document, patchText string) error {
 	return nil
 }
 
+// volumeStamp is the bundled database's volume with the minor that writes it,
+// and nothing else. The volume belongs to the StatefulSet controller, and a
+// claim template cannot change once applied, so the stamp goes on the volume
+// itself, where a move to the next minor updates it.
+func volumeStamp(release string) document {
+	return document{
+		"apiVersion": "v1",
+		"kind":       "PersistentVolumeClaim",
+		"metadata": document{
+			"name":      vars.PostgresVolumeClaim,
+			"namespace": vars.Namespace,
+			"labels":    document{vars.MinorLabel: minorOf(release)},
+		},
+	}
+}
+
 // patchPostgres writes the bundled database's volume, resources and setup.
 func patchPostgres(d document, s *settings) error {
 	spec := child(d, "spec")
@@ -169,7 +185,6 @@ func patchPostgres(d document, s *settings) error {
 		claimSpec["storageClassName"] = s.database.storageClass
 	}
 	child(child(claimSpec, "resources"), "requests")["storage"] = s.database.volumeSize
-	labelWith(child(claim, "metadata"), map[string]string{vars.MinorLabel: minorOf(s.version)})
 
 	container, err := containerNamed(podSpec(d), vars.PostgresName, false)
 	if err != nil {

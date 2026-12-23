@@ -38,6 +38,11 @@ func parseVersion(text string) (version, bool) {
 	return version{major: major, minor: minor}, true
 }
 
+// before reports whether v is an earlier minor than other.
+func (v version) before(other version) bool {
+	return v.major < other.major || (v.major == other.major && v.minor < other.minor)
+}
+
 // The rules a forbidden move breaks, in the words the refusal uses.
 const (
 	ruleBeforeOne = "before 1.0 every minor release is a reinstall, because the API server migrates its database schema irreversibly on its first start, and a new minor's components are not built to run on an older minor's data"

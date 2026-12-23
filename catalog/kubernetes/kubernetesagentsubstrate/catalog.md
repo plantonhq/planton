@@ -9,7 +9,7 @@ This kind installs the **control plane**, once per cluster. Agents run on worker
 When you deploy this Infra Component, the IaC module provisions, straight from what upstream publishes for the Agent Substrate release `version` names (v1.0.1 by default; its own manifests, definitions and images, each image pinned by the digest upstream's registry serves):
 
 - **The `ate-system` namespace** (with `createNamespace: true`) and **`podcertificate-controller-system`** — both names are fixed by upstream. Exactly one installation per cluster.
-- **The resource definitions** — `WorkerPool`, `SandboxConfig` and `CSIDriverConfig`, applied as kept, ownership-checked resources, so destroying the control plane never deletes a worker pool.
+- **The resource definitions** — `WorkerPool`, `SandboxConfig` and, before v1.1, `CSIDriverConfig`, applied as kept, ownership-checked resources, so destroying the control plane never deletes a worker pool.
 - **Generated secrets** — five certificate authorities and the actor token signing key with its public key set, in upstream's format, kept in state.
 - **The pod-certificate controller** — signs the certificates every component's mTLS uses, through Kubernetes' pod-certificate APIs.
 - **The database** — upstream's bundled PostgreSQL 18 with its setup run for you, or your own PostgreSQL, or Cloud SQL with keyless IAM login.

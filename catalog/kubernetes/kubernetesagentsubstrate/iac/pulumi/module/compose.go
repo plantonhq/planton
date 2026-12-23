@@ -34,8 +34,11 @@ type composition struct {
 	namespaces    []document
 	prerequisites []document
 	database      []document
-	system        []document
-	runtime       []document
+	// volumeStamp records the minor on the bundled database's volume
+	// (workloads.go); nil without one.
+	volumeStamp document
+	system      []document
+	runtime     []document
 
 	// images is every image of the release, pinned (release.go,
 	// resolveImages): the --preview targets and the worker-image outputs.
@@ -46,6 +49,9 @@ func (c *composition) all() []document {
 	var out []document
 	for _, group := range [][]document{c.namespaces, c.prerequisites, c.database, c.system, c.runtime} {
 		out = append(out, group...)
+	}
+	if c.volumeStamp != nil {
+		out = append(out, c.volumeStamp)
 	}
 	return out
 }
@@ -167,6 +173,7 @@ func compose(s *settings, upstream releaseFileSet, images map[string]string) (*c
 			}
 			c.database = append(c.database, d)
 		}
+		c.volumeStamp = volumeStamp(s.version)
 	}
 
 	// System phase.
@@ -245,8 +252,8 @@ func compose(s *settings, upstream releaseFileSet, images map[string]string) (*c
 			podSpec(d)["imagePullSecrets"] = pullSecretList(s.pullSecrets)
 		}
 		annotations := child(child(child(d, "spec"), "template"), "metadata")
-		if readers, ok := configReaders[str(d, "metadata", "name")]; ok {
-			child(annotations, "annotations")[vars.ConfigHashAnnotation] = configHash(readers, configMaps)
+		if names := configRead(d, configMaps); len(names) > 0 {
+			child(annotations, "annotations")[vars.ConfigHashAnnotation] = configHash(names, configMaps)
 		}
 		if str(d, "metadata", "name") == vars.APIServerName {
 			child(annotations, "annotations")[vars.EnvHashAnnotation] = envHash(apiEnv, apiSecret)

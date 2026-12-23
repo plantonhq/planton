@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"net"
 	"os/exec"
+	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -84,10 +86,14 @@ var agentSubstrateSigners = []string{
 	"postgres.podcert.ate.dev/identity",
 }
 
-var agentSubstrateCrds = []string{
-	"csidriverconfigs.ate.dev",
-	"sandboxconfigs.ate.dev",
-	"workerpools.ate.dev",
+// agentSubstrateCrds are the definitions a release carries. v1.1 dropped
+// CSIDriverConfig.
+func agentSubstrateCrds(release string) []string {
+	crds := []string{"csidriverconfigs.ate.dev", "sandboxconfigs.ate.dev", "workerpools.ate.dev"}
+	if strings.HasPrefix(release, "v1.0.") {
+		return crds
+	}
+	return crds[1:]
 }
 
 // AgentSubstrateVerifier checks an Agent Substrate install by what it
@@ -119,6 +125,9 @@ type AgentSubstrateVerifier struct {
 	// GcsBucket is the snapshot bucket of a GKE lane storing in GCS
 	// (storage.gcs), reached keylessly through Workload Identity.
 	GcsBucket string
+	// DroppedCRDs are the definitions the release this act moved from carries
+	// and this one does not.
+	DroppedCRDs []string
 	helmCRDLifecycle
 }
 
@@ -169,7 +178,17 @@ func newAgentSubstrateVerifier(manifestPath string) *AgentSubstrateVerifier {
 	v.EnforcesNetworkPolicy = manifestAnnotation(manifestPath, "planton.dev/e2e-cluster-profile") == "pod-certificates"
 	v.ExpectedVersion = manifestAnnotation(manifestPath, "planton.dev/e2e-expect-installed-version")
 
-	crds := agentSubstrateCrds
+	crds := agentSubstrateCrds(v.Version)
+	if first := manifestAnnotation(manifestPath, "planton.dev/e2e-second-act"); first != "" {
+		// The definitions the first act installed and this act's release no
+		// longer carries: left in place, or removed, by the keep setting.
+		before := stringOr(specField(manifestSpecMap(filepath.Join(filepath.Dir(manifestPath), first)), "version"), agentSubstrateRelease)
+		for _, crd := range agentSubstrateCrds(before) {
+			if !slices.Contains(crds, crd) {
+				v.DroppedCRDs = append(v.DroppedCRDs, crd)
+			}
+		}
+	}
 	if expected := manifestAnnotation(manifestPath, "planton.dev/e2e-expect-crds"); expected != "" {
 		crds = strings.Split(expected, ",")
 	}
@@ -226,6 +245,9 @@ func (v *AgentSubstrateVerifier) VerifyExistsWithOutputs(ctx context.Context, ku
 	if err := v.verifyEstablishedAndStamped(ctx, kubeconfig); err != nil {
 		return err
 	}
+	if err := v.verifyDroppedDefinitions(ctx, kubeconfig); err != nil {
+		return err
+	}
 	if err := v.verifyTrustBundles(ctx, kubeconfig); err != nil {
 		return err
 	}
@@ -265,6 +287,26 @@ func (v *AgentSubstrateVerifier) VerifyExistsWithOutputs(ctx context.Context, ku
 		}
 	}
 	return v.verifyRouter(ctx, kubeconfig, outputs)
+}
+
+// verifyDroppedDefinitions checks what a move to a release without a
+// definition does with it: crds.keepOnUninstall leaves it and its objects on
+// the cluster, and turning that off removes them.
+func (v *AgentSubstrateVerifier) verifyDroppedDefinitions(ctx context.Context, kubeconfig string) error {
+	for _, crd := range v.DroppedCRDs {
+		if v.KeepOnUninstall {
+			if err := KubectlResourceExists(ctx, kubeconfig, "crd", crd, ""); err != nil {
+				return errors.Wrapf(err, "moving to %s must leave the definition it dropped, for a rollback", v.Version)
+			}
+			fmt.Printf("  [verify] MOVE: %s stayed on the cluster, which %s no longer carries\n", crd, v.Version)
+			continue
+		}
+		if err := KubectlResourceAbsent(ctx, kubeconfig, "crd", crd, ""); err != nil {
+			return errors.Wrapf(err, "with crds.keepOnUninstall false, moving to %s must remove the definition it dropped", v.Version)
+		}
+		fmt.Printf("  [verify] MOVE: %s left with the release that carried it\n", crd)
+	}
+	return nil
 }
 
 // proveKeylessStorage proves the keyless storage path end to end: a pod

@@ -52,7 +52,7 @@ var vars = struct {
 
 	// VersionAnnotation records the installed release on the API server
 	// Deployment; MinorLabel records the minor that wrote the bundled
-	// database on its claim template, so the claim carries it past a destroy.
+	// database on its volume, which carries it past a destroy.
 	// Upstream writes no version marker, and the upgrade refusal reads these.
 	VersionAnnotation string
 	MinorLabel        string

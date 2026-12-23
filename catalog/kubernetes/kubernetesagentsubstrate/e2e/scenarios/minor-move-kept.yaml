@@ -1,0 +1,42 @@
+# THE NEXT MINOR, THE OLD DEFINITION KEPT: minor-move.yaml with
+# crds.keepOnUninstall at its default. Moving to v1.1.0 must leave the
+# CSIDriverConfig definition v1.1 dropped, which a rollback to v1.0 needs. The
+# definitions stay on the shared cluster after the destroy; release-move, which
+# runs later with the setting off, takes them over and removes them.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesAgentSubstrate
+metadata:
+  name: e2e-ate-kept
+  annotations:
+    planton.dev/e2e-cluster-profile: "pod-certificates"
+    planton.dev/e2e-upgrade-manifest: minor-move-kept.to.yaml
+    planton.dev/e2e-prerequisites: "catalog/kubernetes/kubernetesagentsubstrate/e2e/fixture-namespace.yaml, catalog/kubernetes/kubernetesagentsubstrate/e2e/fixture-s3-store.yaml, catalog/kubernetes/kubernetesagentsubstrate/e2e/fixture-s3-credentials.yaml"
+spec:
+  version: v1.0.1
+  namespace:
+    value: ate-system
+  platform:
+    generic:
+      serviceAccountIssuer: https://kubernetes.default.svc.cluster.local
+  database:
+    bundled:
+      volumeSize: 2Gi
+  storage:
+    s3:
+      endpoint:
+        valueFrom:
+          name: e2e-ate-s3
+      bucket: substrate-snapshots
+      credentials:
+        secretName:
+          value: substrate-s3
+  apiServer:
+    authorization:
+      bootstrapOwners:
+        - system:serviceaccount:e2e-ate-probe:e2e-ate-client
+  router:
+    allowedClientSpiffeIds:
+      - spiffe://cluster.local/ns/e2e-ate-probe/sa/e2e-ate-client
+  egress:
+    credentialProvider:
+      disabled: {}

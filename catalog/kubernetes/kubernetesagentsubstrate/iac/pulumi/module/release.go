@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -11,6 +12,8 @@ import (
 	"github.com/google/go-containerregistry/pkg/name"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
 	"github.com/google/go-containerregistry/pkg/v1/remote/transport"
+
+	"github.com/plantonhq/planton/pkg/failure"
 )
 
 // What the module installs, and where it reads it.
@@ -27,14 +30,13 @@ import (
 //     registry serves for the tag, exactly as upstream's own installer pins
 //     them (cmd/ate-setup/internal/images/prebuilt.go, Pin).
 //
-// A NEW UPSTREAM RELEASE NEEDS NOTHING FROM PLANTON: set spec.version to it.
-// The module changes only when upstream changes what this composition reads:
-// a file below moves, an object, container or patch target the module edits
-// is renamed, or a flag the module sets is removed. Every case but the last is
-// refused before anything is applied (a missing file, image or patch target);
-// a removed flag fails the component's rollout. vars.Release, what an empty
-// spec.version installs, is the only per-release pin, and moving it is
-// optional.
+// MOST UPSTREAM RELEASES NEED NOTHING FROM PLANTON: set spec.version to one.
+// The module changes when upstream changes what this composition reads: a file
+// below moves, a definition is added or dropped (definitions), an object,
+// container or patch target the module edits is renamed, or a flag the module
+// sets is removed. Every case but the last is refused before this module
+// applies anything; a removed flag fails the component's rollout.
+// vars.Release is what an empty spec.version installs.
 //
 // Terraform twin: locals.tf (the same base URL, files and placeholder rules)
 // and images.tf (the same digest lookup); TestTerraformTwinPinsTheSameRelease
@@ -51,19 +53,102 @@ func UpstreamFileURL(release, path string) string {
 	return upstreamFilesBase + release + "/" + path
 }
 
-// crdFiles are upstream's definitions, one file per kind, read at the tag
-// spec.version names.
-var crdFiles = []string{
-	"manifests/ate-install/generated/ate.dev_csidriverconfigs.yaml",
-	"manifests/ate-install/generated/ate.dev_sandboxconfigs.yaml",
-	"manifests/ate-install/generated/ate.dev_workerpools.yaml",
+// definitionGroup is the API group of every definition upstream publishes.
+const definitionGroup = "ate.dev"
+
+// definition is one of upstream's resource definitions, and the releases that
+// carry it.
+type definition struct {
+	// resource is its plural name, which names its file too.
+	resource string
+	// goneFrom is the first minor whose releases no longer carry it; nil while
+	// every release does.
+	goneFrom *version
 }
 
-// CRDBundleURLTemplates are the definitions as kept-CRD bundle URLs, with the
-// version left for the primitive to fill in.
-func CRDBundleURLTemplates() []string {
-	urls := make([]string, len(crdFiles))
-	for i, path := range crdFiles {
+// definitions are every definition this module knows. Upstream publishes no
+// list of a release's definitions, so a release that drops one gives it a
+// goneFrom here, and a release that adds one is refused until it is listed
+// (refuseUnknownDefinitions). Terraform twin: locals.tf definitions.
+var definitions = []definition{
+	// v1.1 keeps CSI drivers in Substrate's database instead.
+	{resource: "csidriverconfigs", goneFrom: &version{major: 1, minor: 1}},
+	{resource: "sandboxconfigs"},
+	{resource: "workerpools"},
+}
+
+// crdFiles are the files of the definitions a release carries, one per kind.
+func crdFiles(release string) []string {
+	requested, ok := parseVersion(release)
+	var files []string
+	for _, d := range definitions {
+		if ok && d.goneFrom != nil && !requested.before(*d.goneFrom) {
+			continue
+		}
+		files = append(files, "manifests/ate-install/generated/"+definitionGroup+"_"+d.resource+".yaml")
+	}
+	return files
+}
+
+// refuseUnknownDefinitions refuses a release whose access rules name a
+// definition this module does not know: upstream's components would wait for a
+// resource nothing installs. A rule may still name a definition the release
+// dropped (v1.1 grants csidriverconfigs so v1.0 pods keep running through the
+// move), so every known definition passes, whichever releases carry it.
+func refuseUnknownDefinitions(release string, f releaseFileSet) error {
+	known := map[string]bool{}
+	for _, d := range definitions {
+		known[d.resource] = true
+	}
+	unknown := map[string]bool{}
+	for path, text := range f.files {
+		if path == fileSetupSQL {
+			continue
+		}
+		documents, err := splitDocuments(text)
+		if err != nil {
+			return err
+		}
+		for _, d := range documents {
+			rules, _ := d["rules"].([]interface{})
+			if kind := str(d, "kind"); kind != "Role" && kind != "ClusterRole" {
+				continue
+			}
+			for _, item := range rules {
+				rule, _ := item.(map[string]interface{})
+				if !slices.Contains(stringList(rule["apiGroups"]), definitionGroup) {
+					continue
+				}
+				for _, resource := range stringList(rule["resources"]) {
+					// workerpools/status is a part of workerpools.
+					if name, _, _ := strings.Cut(resource, "/"); name != "*" && !known[name] {
+						unknown[name] = true
+					}
+				}
+			}
+		}
+	}
+	if len(unknown) == 0 {
+		return nil
+	}
+	names := make([]string, 0, len(unknown))
+	for name := range unknown {
+		names = append(names, name+"."+definitionGroup)
+	}
+	sort.Strings(names)
+	return &failure.Failure{
+		Observed: fmt.Sprintf("Agent Substrate %s's access rules name %s, a definition this module does not install", release, strings.Join(names, ", ")),
+		Meaning:  "upstream added a definition its components read, so the release would run without it",
+		NextStep: fmt.Sprintf("set spec.version to a release this module installs (%s installs), or update the module to install the definition (needs a catalog fix)", vars.Release),
+	}
+}
+
+// CRDBundleURLTemplates are a release's definitions as kept-CRD bundle URLs,
+// with the version left for the primitive to fill in.
+func CRDBundleURLTemplates(release string) []string {
+	files := crdFiles(release)
+	urls := make([]string, len(files))
+	for i, path := range files {
 		urls[i] = upstreamFilesBase + "{{version}}/" + path
 	}
 	return urls
