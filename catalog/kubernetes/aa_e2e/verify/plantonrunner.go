@@ -99,13 +99,18 @@ func (v *PlantonRunnerVerifier) VerifyAbsent(ctx context.Context, kubeconfig str
 // refused control-plane join and nothing else: the container's status must
 // prove the image PULLED and the process RAN (a non-zero terminated state or
 // a restart, never ImagePullBackOff/ErrImagePull), and the pod's own log must
-// carry the runner's join-step error ("joining as runner ...") -- the line the
-// binary emits only after it read the token from the Secret and REACHED the
-// control plane. A "dialing control-plane" line instead means the failure is
+// carry the runner's refused-join line ("the control plane at <endpoint> did
+// not admit runner <name>") -- the line the binary emits only after it read
+// the token from the Secret and REACHED the control plane, which said no. A
+// "could not reach the control plane" line instead means the failure is
 // network, not the token, and the phase fails with that evidence.
 //
 // Polling is bounded: a fresh pod needs a restart or two before its status
 // and logs attest the cause.
+// refusedJoinLine is what the runner logs when the control plane it reached
+// turned its token away.
+const refusedJoinLine = "did not admit runner"
+
 func (v *PlantonRunnerVerifier) VerifyRuntimeFailureCause(ctx context.Context, kubeconfig, cause string) error {
 	if cause != "refused-join" {
 		return errors.Errorf("unsupported runtime failure cause %q for the runner (supported: refused-join)", cause)
@@ -120,7 +125,7 @@ func (v *PlantonRunnerVerifier) VerifyRuntimeFailureCause(ctx context.Context, k
 			logOut, _ := exec.CommandContext(ctx, "kubectl", "--kubeconfig", kubeconfig,
 				"logs", podName, "-n", v.Namespace, "--tail", "50").CombinedOutput()
 			logs := string(logOut)
-			if !strings.Contains(logs, "joining as runner") {
+			if !strings.Contains(logs, refusedJoinLine) {
 				// The crash may predate log capture on this restart; try the
 				// previous container instance before deciding.
 				prevOut, _ := exec.CommandContext(ctx, "kubectl", "--kubeconfig", kubeconfig,
@@ -128,14 +133,14 @@ func (v *PlantonRunnerVerifier) VerifyRuntimeFailureCause(ctx context.Context, k
 				logs = string(prevOut)
 			}
 			switch {
-			case strings.Contains(logs, "joining as runner"):
-				fmt.Printf("  [verify] CAUSE: image pulled, container ran, and the log carries the join-step error -- the ONLY failure is the refused join\n")
+			case strings.Contains(logs, refusedJoinLine):
+				fmt.Printf("  [verify] CAUSE: image pulled, container ran, and the log carries the refused join -- the ONLY failure is the refused join\n")
 				return nil
-			case strings.Contains(logs, "dialing control-plane"):
+			case strings.Contains(logs, "could not reach the control plane"), strings.Contains(logs, "dialing control-plane"):
 				return errors.Errorf("the runner failed DIALING the control plane (network), not joining with the token -- pod %s logs: %s",
 					podName, firstLines(logs, 5))
 			}
-			lastState = fmt.Sprintf("pod %s crashed but its log does not yet carry the join line: %s", podName, firstLines(logs, 3))
+			lastState = fmt.Sprintf("pod %s crashed but its log does not yet carry the refused-join line: %s", podName, firstLines(logs, 3))
 		} else if stateErr != nil {
 			lastState = stateErr.Error()
 		}

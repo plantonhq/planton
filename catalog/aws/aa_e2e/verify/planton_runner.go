@@ -54,9 +54,10 @@ func (*plantonRunnerVerifier) VerifyAbsent(ctx context.Context, cfg aws.Config, 
 // container RAN and exited non-zero (a pull failure reads `CannotPull...` in
 // the stopped reason -- the exact distinguisher, failed immediately and
 // loudly), and the task definition's CloudWatch log group must carry the
-// runner's join-step error line ("joining as runner ...") -- emitted only
-// after the process read the token from Secrets Manager and REACHED the
-// control plane. Polling is bounded: an ECS task needs a pull-run-exit cycle
+// runner's refused-join line ("the control plane at <endpoint> did not
+// admit runner <name>") -- emitted only after the process read the token from
+// Secrets Manager and REACHED the control plane, which said no; a network
+// failure reads "could not reach the control plane" instead. Polling is bounded: an ECS task needs a pull-run-exit cycle
 // (a couple of minutes) before its history and logs attest the cause.
 func (*plantonRunnerVerifier) VerifyRuntimeFailureCause(ctx context.Context, cfg aws.Config, outputs map[string]interface{}, region, cause string) error {
 	if cause != "refused-join" {
@@ -131,13 +132,13 @@ func (*plantonRunnerVerifier) VerifyRuntimeFailureCause(ctx context.Context, cfg
 		if ranAndExited {
 			events, logErr := logsClient.FilterLogEvents(ctx, &cloudwatchlogs.FilterLogEventsInput{
 				LogGroupName:  &logGroup,
-				FilterPattern: aws.String(`"joining as runner"`),
+				FilterPattern: aws.String(`"did not admit runner"`),
 			})
 			if logErr == nil && len(events.Events) > 0 {
-				fmt.Printf("  [verify] CAUSE: a task ran and exited non-zero (no pull failures) and %q carries the join-step error -- the ONLY failure is the refused join\n", logGroup)
+				fmt.Printf("  [verify] CAUSE: a task ran and exited non-zero (no pull failures) and %q carries the refused join -- the ONLY failure is the refused join\n", logGroup)
 				return nil
 			}
-			lastState = "a task ran and exited non-zero; waiting for the join-step log line"
+			lastState = "a task ran and exited non-zero; waiting for the refused-join log line"
 		}
 
 		if time.Now().After(deadline) {
