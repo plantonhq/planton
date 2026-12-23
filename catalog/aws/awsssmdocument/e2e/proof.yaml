@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsssmdocument
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDocument
+              reach: target
+            - key: ShareDocument
+              reach: target
+            - key: TagDocument
+              reach: target
+          granted_permissions:
+            - ssm:AddTagsToResource
+            - ssm:CreateDocument
+            - ssm:DeleteDocument
+            - ssm:DescribeDocument
+            - ssm:DescribeDocumentPermission
+            - ssm:GetDocument
+            - ssm:ListTagsForResource
+            - ssm:ModifyDocumentPermission
+            - ssm:RemoveTagsFromResource
+            - ssm:UpdateDocument
+            - ssm:UpdateDocumentDefaultVersion
+          import:
+            recipe_digest: 7226ea10f57e82d07d494697973779818e5b7adfca6b3aca251f3d5bfc150d5d
+            result: round_tripped
+          module_digest: 1e288920dd19b34d1eb6164deb858f76d8ffc717edf0be75e1fff015ec4570c1
+          proven_on: "2026-12-22"
+          scenarios:
+            - command-document
+          source: e2e-prove run on 2026-12-22T23:59:02Z

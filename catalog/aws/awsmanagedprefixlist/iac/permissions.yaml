@@ -20,7 +20,7 @@ spec:
           - ec2:DeleteTags
         resources:
           - arn:aws:ec2:*:*:prefix-list/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ec2_managed_prefix_list / ec2.ManagedPrefixList with entries INLINE (the modules never emit the standalone entry resource). ModifyManagedPrefixList carries every in-place change -- entry adds/removes, max_entries resizes, and the two-round-trip remove-and-re-add a description-only edit costs. GetManagedPrefixListEntries reads the entry set back on every plan/refresh. CreateTags runs tag-on-create and DeleteTags later tag reconciliation; the service reference scopes all six actions to the prefix-list ARN format.
@@ -29,7 +29,7 @@ spec:
           - ec2:DescribeManagedPrefixLists
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side during plan/refresh for the list's attributes (name, address family, capacity, version, tags). EC2 Describe APIs support no resource-level scoping (empty Resources list in the service reference), so the wildcard is the narrowest possible scope.

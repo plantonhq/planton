@@ -1,0 +1,44 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awselasticip
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAddress
+              reach: target
+            - key: AssociateAddress
+              reach: target
+            - key: ManageReverseDns
+              reach: target
+            - key: TagAddress
+              reach: target
+            - key: DescribeAddresses
+              reach: target
+            - key: ReadIpamPoolAllocations
+              reach: target
+          granted_permissions:
+            - ec2:AllocateAddress
+            - ec2:AssociateAddress
+            - ec2:CreateTags
+            - ec2:DeleteTags
+            - ec2:DescribeAddresses
+            - ec2:DescribeAddressesAttribute
+            - ec2:DisassociateAddress
+            - ec2:GetIpamPoolAllocations
+            - ec2:ModifyAddressAttribute
+            - ec2:ReleaseAddress
+            - ec2:ResetAddressAttribute
+          import:
+            attributes_supplied:
+                - allocation_id
+                - allocation_id
+            recipe_digest: 72a0312cc443c475c975b5aee259630b8c686690931246b28e7effdd964c0cd6
+            result: round_tripped
+          module_digest: 7007f6587caf86db5429b43329d737079a2b2a9c99743039add57bd6e65883f3
+          proven_on: "2026-12-22"
+          scenarios:
+            - associated
+            - minimal
+          source: e2e-prove run on 2026-12-22T23:59:01Z

@@ -23,7 +23,7 @@ spec:
           - arn:aws:ec2:*:*:network-acl/*
           - arn:aws:ec2:*:*:vpc/*
           - arn:aws:ec2:*:*:subnet/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_network_acl / ec2.NetworkAcl with rules and subnet associations INLINE (the modules never emit the standalone rule/association resources). The service reference authorizes CreateNetworkAcl on BOTH the network-acl and vpc ARN formats, and ReplaceNetworkAclAssociation on the network-acl and subnet formats -- an under-scoped grant denies provisioning. Rule reconciliation diffs the inline set and runs the CreateNetworkAclEntry/DeleteNetworkAclEntry pair (the providers never call ReplaceNetworkAclEntry for this resource). ReplaceNetworkAclAssociation is the ONLY association verb AWS has -- it moves each subnet_ids entry onto this ACL at create and hands subnets back to the VPC's default NACL on removal and destroy. CreateTags runs tag-on-create; DeleteTags later tag reconciliation.
@@ -32,7 +32,7 @@ spec:
           - ec2:DescribeNetworkAcls
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side during plan/refresh for the ACL, its inline rules, and its association state -- and the destroy path reads it to locate the VPC's default NACL to re-parent subnets onto. EC2 Describe APIs support no resource-level scoping (empty Resources list in the service reference), so the wildcard is the narrowest possible scope.

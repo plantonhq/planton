@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsvpcendpoint
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVpcEndpoint
+              reach: target
+            - key: ReadEndpointState
+              reach: target
+          granted_permissions:
+            - ec2:CreateTags
+            - ec2:CreateVpcEndpoint
+            - ec2:DeleteTags
+            - ec2:DeleteVpcEndpoints
+            - ec2:DescribeNetworkInterfaces
+            - ec2:DescribePrefixLists
+            - ec2:DescribeVpcEndpoints
+            - ec2:ModifyVpcEndpoint
+          import:
+            attributes_supplied:
+                - vpc_endpoint_id
+                - vpc_endpoint_id
+            recipe_digest: 7b39e8a2d58482c3cc2e3383c82f125c829bec9491fe8caec4dfc031674b9d3c
+            result: round_tripped
+          module_digest: 064ed8038b3549ffde30c5cdfe7c35406280ac7d7d977bce6650a6c83939f74c
+          proven_on: "2026-12-22"
+          scenarios:
+            - gateway-s3
+            - interface-sts
+          source: e2e-prove run on 2026-12-22T23:59:02Z

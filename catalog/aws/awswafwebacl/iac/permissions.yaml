@@ -27,7 +27,7 @@ spec:
           - arn:aws:wafv2:*:*:global/rulegroup/*/*
           - arn:aws:wafv2:*:*:regional/managedruleset/*/*
           - arn:aws:wafv2:*:*:global/managedruleset/*/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_wafv2_web_acl. The WAFv2 service reference authorizes CreateWebACL and UpdateWebACL against the web ACL AND every referenced ipset, regexpatternset, rulegroup, and managedruleset ARN -- omitting any of those formats breaks every ACL whose rules use ip_set_reference, regex_pattern_set_reference, rule_group_reference, or a managed rule group. Both scope path segments are granted because the spec supports REGIONAL and CLOUDFRONT (global, us-east-1) ACLs.
@@ -45,7 +45,7 @@ spec:
           - arn:aws:wafv2:*:*:global/regexpatternset/*/*
           - arn:aws:wafv2:*:*:regional/rulegroup/*/*
           - arn:aws:wafv2:*:*:global/rulegroup/*/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The modules tag the web ACL (tag-on-create plus tag updates); the service reference authorizes the tagging actions against the webacl, ipset, regexpatternset, and rulegroup ARN formats, so all four are granted in both scopes.
@@ -57,7 +57,7 @@ spec:
         resources:
           - arn:aws:wafv2:*:*:regional/webacl/*/*
           - arn:aws:wafv2:*:*:global/webacl/*/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_wafv2_web_acl_logging_configuration -- created only when spec.logging is set. All three actions authorize on the web ACL ARN.
@@ -70,7 +70,7 @@ spec:
           - logs:DescribeLogGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: WAF delivers request logs through the vended-log delivery service; AWS's logging guide requires these caller-side permissions when the destination is a CloudWatch log group (the class every logging preset uses). The logs service reference lists no resource types for any of them, so the wildcard is the narrowest possible scope.
@@ -80,7 +80,7 @@ spec:
           - s3:GetBucketPolicy
         resources:
           - arn:aws:s3:::aws-waf-logs-*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when spec.logging targets an S3 bucket -- WAF attaches the log-delivery policy to the destination bucket, whose name must start with "aws-waf-logs-" (the scope of this grant).
@@ -89,7 +89,7 @@ spec:
           - firehose:ListDeliveryStreams
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when spec.logging targets a Firehose delivery stream, per AWS's logging guide. The firehose service reference lists no resource types for this action, so the wildcard is the narrowest possible scope.
@@ -98,7 +98,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Firehose-destination logging additionally requires creating WAF's service-linked role on first use, per AWS's logging guide; the grant is scoped to the aws-service-role path the IAM reference's role ARN format allows.

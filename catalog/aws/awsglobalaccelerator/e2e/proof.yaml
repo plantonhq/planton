@@ -1,0 +1,52 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsglobalaccelerator
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateAccelerator
+              reach: target
+            - key: ManageAccelerator
+              reach: target
+            - key: TagAccelerator
+              reach: target
+            - key: ManageListeners
+              reach: target
+            - key: ManageEndpointGroups
+              reach: target
+          granted_permissions:
+            - globalaccelerator:CreateAccelerator
+            - globalaccelerator:CreateEndpointGroup
+            - globalaccelerator:CreateListener
+            - globalaccelerator:DeleteAccelerator
+            - globalaccelerator:DeleteEndpointGroup
+            - globalaccelerator:DeleteListener
+            - globalaccelerator:DescribeAccelerator
+            - globalaccelerator:DescribeAcceleratorAttributes
+            - globalaccelerator:DescribeEndpointGroup
+            - globalaccelerator:DescribeListener
+            - globalaccelerator:ListTagsForResource
+            - globalaccelerator:TagResource
+            - globalaccelerator:UntagResource
+            - globalaccelerator:UpdateAccelerator
+            - globalaccelerator:UpdateAcceleratorAttributes
+            - globalaccelerator:UpdateEndpointGroup
+            - globalaccelerator:UpdateListener
+          import:
+            attributes_supplied:
+                - accelerator_arn
+                - endpoint_group_arn
+                - accelerator_listener_arn
+                - accelerator_arn
+                - endpoint_group_arn
+                - accelerator_listener_arn
+            recipe_digest: 7a8b491bcf25e644db824201b5f86c099bbe94e4c258720d3118d9a94e6ca27a
+            result: round_tripped
+          module_digest: 3633e59e8aadf9e51fb635504d64f7c894ecca3ed487d4907a78b04112eb849d
+          proven_on: "2026-12-22"
+          scenarios:
+            - eip-endpoint-composed
+            - minimal
+          source: e2e-prove run on 2026-12-22T23:59:01Z

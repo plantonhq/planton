@@ -18,7 +18,7 @@ spec:
           - arn:aws:ec2:*:*:elastic-ip/*
           - arn:aws:ec2:*:*:ipv4pool-ec2/*
           - arn:aws:ec2::*:ipam-pool/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_eip allocation and teardown. AllocateAddress authorizes against every ARN format the allocation can draw from per the service reference -- the elastic-ip itself, the BYOIP pool (ipv4pool-ec2) when spec.public_ipv4_pool is set, and the IPAM pool when spec.ipam_pool_id is set. The ipam-pool ARN format carries no region segment.
@@ -30,7 +30,7 @@ spec:
           - arn:aws:ec2:*:*:elastic-ip/*
           - arn:aws:ec2:*:*:instance/*
           - arn:aws:ec2:*:*:network-interface/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the association half of aws_eip -- created only when spec.instance or spec.network_interface is set, and re-run in place when the target changes. AssociateAddress authorizes against the address AND the target (instance or network interface) per the service reference, so all three ARN formats are in scope.
@@ -40,7 +40,7 @@ spec:
           - ec2:ResetAddressAttribute
         resources:
           - arn:aws:ec2:*:*:elastic-ip/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_eip_domain_name -- created only when spec.reverse_dns_domain_name is set. Modify sets the PTR record; Reset clears it on destroy.
@@ -50,7 +50,7 @@ spec:
           - ec2:DeleteTags
         resources:
           - arn:aws:ec2:*:*:elastic-ip/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create rides the AllocateAddress tag specification; later tag updates call CreateTags/DeleteTags directly. Scoped to the elastic-ip ARN -- the only resource type the module tags.
@@ -60,7 +60,7 @@ spec:
           - ec2:DescribeAddressesAttribute
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_eip and aws_eip_domain_name during plan/refresh (the provider reads the address and its domain-name attribute). EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -69,7 +69,7 @@ spec:
           - ec2:GetIpamPoolAllocations
         resources:
           - arn:aws:ec2::*:ipam-pool/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Used only when spec.ipam_pool_id is set -- after ReleaseAddress the provider polls the IPAM pool's allocations until the released address disappears. The ipam-pool ARN format carries no region segment.

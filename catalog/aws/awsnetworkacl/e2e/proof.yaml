@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsnetworkacl
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNetworkAcl
+              reach: target
+            - key: DescribeNetworkAcls
+              reach: target
+          granted_permissions:
+            - ec2:CreateNetworkAcl
+            - ec2:CreateNetworkAclEntry
+            - ec2:CreateTags
+            - ec2:DeleteNetworkAcl
+            - ec2:DeleteNetworkAclEntry
+            - ec2:DeleteTags
+            - ec2:DescribeNetworkAcls
+            - ec2:ReplaceNetworkAclAssociation
+          import:
+            attributes_supplied:
+                - network_acl_id
+            recipe_digest: e1062835519d3d5baf08c85125f945aa664b8352dbf1382f979799453b83c9b6
+            result: round_tripped
+          module_digest: 0c9a91ca00c3494e00f0a68fdbb11b3ffb00fcd968819267610d7f915a25678c
+          proven_on: "2026-12-22"
+          scenarios:
+            - subnet-firewall
+          source: e2e-prove run on 2026-12-22T23:59:02Z

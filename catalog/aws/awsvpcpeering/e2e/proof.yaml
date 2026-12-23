@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsvpcpeering
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManagePeeringConnection
+              reach: target
+            - key: DescribePeeringConnections
+              reach: target
+          granted_permissions:
+            - ec2:AcceptVpcPeeringConnection
+            - ec2:CreateTags
+            - ec2:CreateVpcPeeringConnection
+            - ec2:DeleteTags
+            - ec2:DeleteVpcPeeringConnection
+            - ec2:DescribeVpcPeeringConnections
+            - ec2:ModifyVpcPeeringConnectionOptions
+          import:
+            attributes_supplied:
+                - peering_connection_id
+            recipe_digest: 67ac914afa462f3154a6b5792fdd7f62eeea7b20f39b02f609f26900b55c9c8c
+            result: round_tripped
+          module_digest: 629e087b4649b136b0cf16d8cc8d66f46edd501dac26471afbc5d50a3601f56c
+          proven_on: "2026-12-22"
+          scenarios:
+            - auto-accept
+          source: e2e-prove run on 2026-12-22T23:59:02Z

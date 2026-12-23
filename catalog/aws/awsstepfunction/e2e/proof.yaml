@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsstepfunction
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageStateMachine
+              reach: target
+            - key: ManageAliases
+              reach: target
+            - key: PassExecutionRole
+              reach: target
+            - key: ValidateDefinition
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - states:CreateStateMachine
+            - states:CreateStateMachineAlias
+            - states:DeleteStateMachine
+            - states:DeleteStateMachineAlias
+            - states:DescribeStateMachine
+            - states:DescribeStateMachineAlias
+            - states:ListStateMachineVersions
+            - states:ListTagsForResource
+            - states:PublishStateMachineVersion
+            - states:TagResource
+            - states:UntagResource
+            - states:UpdateStateMachine
+            - states:UpdateStateMachineAlias
+            - states:ValidateStateMachineDefinition
+          import:
+            reason: 'plan after blind re-import updates aws_sfn_alias.this["live"].routing_configuration (changed: [routing_configuration]) -- not a declared config-only/write-normalized attribute of aws_sfn_alias nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1696619472/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 34a772a512f1c6223fd58ef719a4bfa7ab5b8b0294b561111b6a4d02580a3fc7
+            result: failed
+          module_digest: 7943161cf75cc036106f7cb2bab59fc150d5ff31c5408e7a8770de43f083647e
+          proven_on: "2026-12-22"
+          scenarios:
+            - standard-published
+          source: e2e-prove run on 2026-12-22T23:59:02Z

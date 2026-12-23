@@ -25,7 +25,7 @@ spec:
           - s3tables:ListTagsForResource
         resources:
           - arn:aws:s3tables:*:*:bucket/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers aws_s3tables_table_bucket / s3tables.TableBucket -- the bucket plus its two attached configurations: the encryption block (SSE-S3 or aws:kms; the delete action serves clearing it back to default) and the unreferenced-file-removal maintenance configuration. Gets run on every plan/refresh. All actions scope to the TableBucket ARN format per the service reference; the tag trio also authorizes on the Table format, covered by the ManageTables statement's ARN. The KMS key-policy grant the maintenance service needs (maintenance.s3tables.amazonaws.com) is the referenced AwsKmsKey's contract, not runner IAM."
@@ -36,7 +36,7 @@ spec:
           - s3tables:DeleteTableBucketPolicy
         resources:
           - arn:aws:s3tables:*:*:bucket/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_s3tables_table_bucket_policy (rendered only when spec.resource_policy is set). Get runs on plan/refresh; Delete on removal. Scoped to the TableBucket ARN per the service reference.
@@ -59,7 +59,7 @@ spec:
         resources:
           - arn:aws:s3tables:*:*:bucket/*
           - arn:aws:s3tables:*:*:bucket/*/table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "PutTableData is what CreateTable needs when a table declares its schema (AWS refuses the create with a bare Access Denied otherwise). Covers aws_s3tables_namespace, aws_s3tables_table (with its create-time Iceberg schema/properties metadata and per-table encryption and compaction/snapshot maintenance configurations), and aws_s3tables_table_policy. BOTH ARN formats are required: the service reference scopes namespace actions and CreateTable to the TableBucket format, while per-table Get/Put/Delete actions scope to the Table format (arn:...:bucket/name/table/id -- the segment is the table's ID, not its name, so the wildcard is the narrowest static grant). force_destroy's cleanup rides these same delete actions. No RenameTable grant: names are create-only in the modules (renames replace)."
@@ -74,7 +74,7 @@ spec:
         resources:
           - arn:aws:s3tables:*:*:bucket/*
           - arn:aws:s3tables:*:*:bucket/*/table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_s3tables_table_bucket_replication and aws_s3tables_table_replication (rendered only when the respective replication blocks are set). Bucket-level actions scope to the TableBucket format, table-level to the Table format, per the service reference. The provider manages the version_token concurrency handshake through these same Get/Put calls.
@@ -83,7 +83,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: Configuring replication hands the referenced IAM role to the S3 Tables replication service -- IAM requires the caller to hold iam:PassRole on any role it passes. Tighten the resource to the specific replication role ARN(s) per deployment; only needed when a replication block is set.

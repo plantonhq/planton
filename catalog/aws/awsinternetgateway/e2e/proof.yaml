@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsinternetgateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageInternetGateway
+              reach: target
+            - key: DescribeInternetGateways
+              reach: target
+          granted_permissions:
+            - ec2:AttachInternetGateway
+            - ec2:CreateInternetGateway
+            - ec2:CreateTags
+            - ec2:DeleteInternetGateway
+            - ec2:DeleteTags
+            - ec2:DescribeInternetGateways
+            - ec2:DetachInternetGateway
+          import:
+            attributes_supplied:
+                - internet_gateway_id
+            recipe_digest: 0231a176c3dc7c8aefb6cbc38bb599ba955816933e94ba27fa463937bd5ad77d
+            result: round_tripped
+          module_digest: 3255ae02624ad41ce2236fccc062b6d3152e636df46782805a0d679dff9fd5f5
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-22T23:59:02Z

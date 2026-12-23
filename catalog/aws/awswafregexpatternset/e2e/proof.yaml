@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awswafregexpatternset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRegexPatternSet
+              reach: target
+          granted_permissions:
+            - wafv2:CreateRegexPatternSet
+            - wafv2:DeleteRegexPatternSet
+            - wafv2:GetRegexPatternSet
+            - wafv2:ListTagsForResource
+            - wafv2:TagResource
+            - wafv2:UntagResource
+            - wafv2:UpdateRegexPatternSet
+          import:
+            attributes_supplied:
+                - regex_pattern_set_id
+            recipe_digest: 54b529b381c14b80a5227209b15cccee6191303cd4d1ffafa04ec4ec2bc722c8
+            result: round_tripped
+          module_digest: b49909f9f23ac5b23d68ee996d1d0655880d47e54eea3336db66c4d7faaf85c1
+          proven_on: "2026-12-22"
+          scenarios:
+            - scanner-probes
+          source: e2e-prove run on 2026-12-22T23:59:02Z

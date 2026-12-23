@@ -1,0 +1,52 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsssmmaintenancewindow
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateWindow
+              reach: target
+            - key: ManageWindow
+              reach: target
+            - key: ManageWindowTargets
+              reach: target
+            - key: ManageWindowTasks
+              reach: target
+            - key: PassTaskServiceRole
+              reach: target
+            - key: TagWindow
+              reach: target
+            - key: CreateSsmServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+            - ssm:AddTagsToResource
+            - ssm:CreateMaintenanceWindow
+            - ssm:DeleteMaintenanceWindow
+            - ssm:DeregisterTargetFromMaintenanceWindow
+            - ssm:DeregisterTaskFromMaintenanceWindow
+            - ssm:DescribeMaintenanceWindowTargets
+            - ssm:GetMaintenanceWindow
+            - ssm:GetMaintenanceWindowTask
+            - ssm:ListTagsForResource
+            - ssm:RegisterTargetWithMaintenanceWindow
+            - ssm:RegisterTaskWithMaintenanceWindow
+            - ssm:RemoveTagsFromResource
+            - ssm:UpdateMaintenanceWindow
+            - ssm:UpdateMaintenanceWindowTarget
+            - ssm:UpdateMaintenanceWindowTask
+          import:
+            attributes_supplied:
+                - window_id
+                - target_id
+                - task_id
+            recipe_digest: 42ad06110b06d1f097672538bd92e571774f5010b6bbb044041b90e845c3d8f9
+            result: round_tripped
+          module_digest: 6d274c9ae9f85cca897bdde5381e5df9a93d8bd4f55af71c3c35c5577ae6e3fa
+          proven_on: "2026-12-22"
+          scenarios:
+            - disabled-patch-window
+          source: e2e-prove run on 2026-12-22T23:59:02Z

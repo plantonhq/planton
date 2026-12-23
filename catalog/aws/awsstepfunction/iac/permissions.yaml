@@ -23,7 +23,7 @@ spec:
           - states:ListTagsForResource
         resources:
           - arn:aws:states:*:*:stateMachine:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sfn_state_machine (and its Pulumi twin) -- create, refresh, in-place update, and destroy, plus tag reconciliation. The service reference folds extra actions into the CRUD calls -- CreateStateMachine also authorizes states:TagResource (tags ride the create) and, whenever spec.publish is true, both create and update additionally authorize states:PublishStateMachineVersion; an unpublished-only grant denies the first publishing apply. Every action here scopes to the stateMachine ARN per the service reference. Version and alias qualifiers extend the same ARN, so the single pattern carries them.
@@ -35,7 +35,7 @@ spec:
           - states:DeleteStateMachineAlias
         resources:
           - arn:aws:states:*:*:stateMachine:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sfn_alias for spec.aliases entries -- each alias routes 100% of traffic to the version this deployment published (spec validation requires publish alongside aliases). Alias ARNs are the state machine ARN with an alias-name qualifier (stateMachine:name:alias), so the same ARN pattern scopes them; the service reference also offers the states:StateMachineQualifier condition key for pinning specific alias names.
@@ -44,7 +44,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateStateMachine and UpdateStateMachine pass the referenced execution role (role_arn, required by the spec) to Step Functions, which assumes it for every service call the workflow makes. Add an iam:PassedToService=states.amazonaws.com condition and narrow to the actual role ARN in a hardened deployment. Note the log-delivery permissions for logging.level (logs:CreateLogDelivery, logs:PutResourcePolicy, and friends) belong to that EXECUTION role per AWS's logging documentation -- the runner principal needs none of them.
@@ -53,7 +53,7 @@ spec:
           - states:ValidateStateMachineDefinition
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The provider has AWS check the workflow definition before it creates or changes the state machine. The action is NON-SCOPABLE (the service reference lists no resource types for it), so the wildcard is the narrowest possible scope."

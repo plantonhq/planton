@@ -15,7 +15,7 @@ spec:
           - ssm:CreateMaintenanceWindow
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ssm_maintenance_window / ssm.MaintenanceWindow creation. The service reference publishes NO resource types for CreateMaintenanceWindow (the window's mw- ID does not exist yet at authorization time), so an ARN-scoped grant would be a runtime DENY -- the wildcard is the narrowest possible scope for this one action.
@@ -26,7 +26,7 @@ spec:
           - ssm:DeleteMaintenanceWindow
         resources:
           - arn:aws:ssm:*:*:maintenancewindow/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the rest of aws_ssm_maintenance_window / ssm.MaintenanceWindow -- GetMaintenanceWindow serves every plan/refresh, Update reconciles schedule/duration/cutoff/enabled changes in place, Delete tears down. All three scope to the window ARN per the service reference.
@@ -39,7 +39,7 @@ spec:
         resources:
           - arn:aws:ssm:*:*:maintenancewindow/*
           - arn:aws:ssm:*:*:windowtarget/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ssm_maintenance_window_target / ssm.MaintenanceWindowTarget -- one registration per named targets entry, folded into this component. Register and the Describe read authorize on the window ARN; Update and Deregister additionally list the windowtarget ARN in the service reference, so both formats are granted.
@@ -52,7 +52,7 @@ spec:
         resources:
           - arn:aws:ssm:*:*:maintenancewindow/*
           - arn:aws:ssm:*:*:windowtask/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_ssm_maintenance_window_task / ssm.MaintenanceWindowTask -- one registration per named tasks entry, folded into this component. Register and GetMaintenanceWindowTask authorize on the window ARN; Update and Deregister additionally list the windowtask ARN, so both formats are granted.
@@ -61,7 +61,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: "Needed only when a tasks entry (or its run_command invocation) references a custom service_role_arn: registering the task hands Systems Manager a role to assume at execution time, and IAM's standard rule is that a caller passing a role to a service must hold iam:PassRole on that role. Tighten the resource to the specific task roles' ARNs in hardened deployments; windows whose tasks ride AWS's service-linked SSM role need this statement not at all."
@@ -72,7 +72,7 @@ spec:
           - ssm:ListTagsForResource
         resources:
           - arn:aws:ssm:*:*:maintenancewindow/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh of the window resource. The service reference scopes all three tagging actions to many SSM resource types; only the maintenancewindow ARN format is needed here.
@@ -81,7 +81,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/ssm.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Registering the first task that names no service role creates Systems Manager's service-linked role, AWSServiceRoleForAmazonSSM, with the caller's permissions. Needed once per account, then dormant."

@@ -15,7 +15,7 @@ spec:
           - globalaccelerator:CreateAccelerator
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Create-side of aws_globalaccelerator_accelerator. The service reference lists NO resource types for CreateAccelerator (the ARN does not exist until the call returns), so the wildcard is the narrowest possible scope.
@@ -28,7 +28,7 @@ spec:
           - globalaccelerator:DescribeAcceleratorAttributes
         resources:
           - arn:aws:globalaccelerator::*:accelerator/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_globalaccelerator_accelerator after creation -- enabled/IP-type updates, the always-materialized flow-log attributes call, the disable-then-delete destroy sequence, and the DEPLOYED-state polling after every change. Global Accelerator ARNs carry no region component.
@@ -40,7 +40,7 @@ spec:
         resources:
           - arn:aws:globalaccelerator::*:accelerator/*
           - arn:aws:globalaccelerator::*:attachment/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The modules tag the accelerator (tag-on-create plus updates); the service reference authorizes the tagging actions against BOTH the accelerator and cross-account-attachment ARN formats, so both are granted.
@@ -53,7 +53,7 @@ spec:
         resources:
           - arn:aws:globalaccelerator::*:accelerator/*
           - arn:aws:globalaccelerator::*:accelerator/*/listener/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_globalaccelerator_listener -- one per spec.listeners entry. CreateListener authorizes against the parent accelerator ARN; Update/Delete/Describe against the listener ARN.
@@ -66,7 +66,7 @@ spec:
         resources:
           - arn:aws:globalaccelerator::*:accelerator/*/listener/*
           - arn:aws:globalaccelerator::*:accelerator/*/listener/*/endpoint-group/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_globalaccelerator_endpoint_group -- one per listener/endpoint-group pair. CreateEndpointGroup authorizes against the parent listener ARN; Update/Delete/Describe against the endpoint-group ARN. Endpoint registration (including cross-account attachment_arn endpoints) rides these same endpoint-group calls.

@@ -21,7 +21,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:vpc-peering-connection/*
           - arn:aws:ec2:*:*:vpc/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers BOTH arms of the mode union -- aws_vpc_peering_connection / ec2.VpcPeeringConnection (request) and aws_vpc_peering_connection_accepter / ec2.VpcPeeringConnectionAccepter (accept); the spec's CEL guarantees exactly one renders. The service reference authorizes CreateVpcPeeringConnection and AcceptVpcPeeringConnection on BOTH the vpc-peering-connection and vpc ARN formats (an under-scoped grant denies provisioning); Delete and ModifyVpcPeeringConnectionOptions scope to the connection ARN alone. AcceptVpcPeeringConnection serves the request arm's auto_accept AND the accept arm's acceptance; ModifyVpcPeeringConnectionOptions reconciles the DNS-resolution flags on either arm. DeleteVpcPeeringConnection runs only on the request arm's destroy (the accept arm's destroy abandons management without an AWS call). CreateTags runs tag-on-create on both arms; DeleteTags later tag reconciliation.
@@ -30,7 +30,7 @@ spec:
           - ec2:DescribeVpcPeeringConnections
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side during plan/refresh for the connection's status, requester/accepter details, options, and tags -- both arms poll it while waiting for the active state. EC2 Describe APIs support no resource-level scoping (empty Resources list in the service reference), so the wildcard is the narrowest possible scope.

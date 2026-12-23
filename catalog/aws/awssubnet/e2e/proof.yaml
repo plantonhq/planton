@@ -1,0 +1,50 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssubnet
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSubnet
+              reach: target
+            - key: ManageOwnedRouteTable
+              reach: target
+            - key: AssociateRouteTable
+              reach: target
+            - key: DescribeSubnetsAndRouteTables
+              reach: target
+          granted_permissions:
+            - ec2:AssociateRouteTable
+            - ec2:AssociateSubnetCidrBlock
+            - ec2:CreateRoute
+            - ec2:CreateRouteTable
+            - ec2:CreateSubnet
+            - ec2:CreateTags
+            - ec2:DeleteRoute
+            - ec2:DeleteRouteTable
+            - ec2:DeleteSubnet
+            - ec2:DeleteTags
+            - ec2:DescribeNetworkInterfaces
+            - ec2:DescribeRouteTables
+            - ec2:DescribeSubnets
+            - ec2:DisableVgwRoutePropagation
+            - ec2:DisassociateRouteTable
+            - ec2:DisassociateSubnetCidrBlock
+            - ec2:EnableVgwRoutePropagation
+            - ec2:ModifySubnetAttribute
+            - ec2:ReplaceRoute
+            - ec2:ReplaceRouteTableAssociation
+          import:
+            attributes_supplied:
+                - subnet_id
+                - route_table_id
+                - subnet_id
+            recipe_digest: edb7c1e56cce026f0d0b73c03560a497ee6904daa4a04e17889413c9b321f3c6
+            result: round_tripped
+          module_digest: 9041b6d6a173ba175cb3424a351688bc10989400e5a6ad1ae1db67b92221556a
+          proven_on: "2026-12-22"
+          scenarios:
+            - minimal
+            - routed
+          source: e2e-prove run on 2026-12-22T23:59:02Z

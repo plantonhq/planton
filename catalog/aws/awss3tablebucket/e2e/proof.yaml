@@ -1,0 +1,64 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awss3tablebucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTableBucket
+              reach: target
+            - key: ManageBucketPolicy
+              reach: target
+            - key: ManageNamespacesAndTables
+              reach: target
+            - key: ManageReplication
+              reach: target
+            - key: PassReplicationRole
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - s3tables:CreateNamespace
+            - s3tables:CreateTable
+            - s3tables:CreateTableBucket
+            - s3tables:DeleteNamespace
+            - s3tables:DeleteTable
+            - s3tables:DeleteTableBucket
+            - s3tables:DeleteTableBucketEncryption
+            - s3tables:DeleteTableBucketPolicy
+            - s3tables:DeleteTableBucketReplication
+            - s3tables:DeleteTablePolicy
+            - s3tables:DeleteTableReplication
+            - s3tables:GetNamespace
+            - s3tables:GetTable
+            - s3tables:GetTableBucket
+            - s3tables:GetTableBucketEncryption
+            - s3tables:GetTableBucketMaintenanceConfiguration
+            - s3tables:GetTableBucketPolicy
+            - s3tables:GetTableBucketReplication
+            - s3tables:GetTableEncryption
+            - s3tables:GetTableMaintenanceConfiguration
+            - s3tables:GetTablePolicy
+            - s3tables:GetTableReplication
+            - s3tables:ListTagsForResource
+            - s3tables:PutTableBucketEncryption
+            - s3tables:PutTableBucketMaintenanceConfiguration
+            - s3tables:PutTableBucketPolicy
+            - s3tables:PutTableBucketReplication
+            - s3tables:PutTableData
+            - s3tables:PutTableEncryption
+            - s3tables:PutTableMaintenanceConfiguration
+            - s3tables:PutTablePolicy
+            - s3tables:PutTableReplication
+            - s3tables:TagResource
+            - s3tables:UntagResource
+          import:
+            attributes_supplied:
+                - table_bucket_arn
+            recipe_digest: cd0789206c93313c3e93ce330a85e51988e1abf978b64f6c2b4e208b73564143
+            result: round_tripped
+          module_digest: 5cf6edbf701c9655f6acdf55dacc60a2e9d3f115a3ef88aac3e39d6886affb49
+          proven_on: "2026-12-22"
+          scenarios:
+            - iceberg-analytics
+          source: e2e-prove run on 2026-12-22T23:59:02Z

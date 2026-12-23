@@ -1,0 +1,51 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awswafwebacl
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWebAcl
+              reach: target
+            - key: TagWebAcl
+              reach: target
+            - key: ManageLoggingConfiguration
+              reach: target
+            - key: LogDeliveryCloudWatch
+              reach: target
+            - key: LogDeliveryS3
+              reach: target
+            - key: LogDeliveryFirehose
+              reach: target
+            - key: LogDeliveryServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - firehose:ListDeliveryStreams
+            - iam:CreateServiceLinkedRole
+            - logs:CreateLogDelivery
+            - logs:DeleteLogDelivery
+            - logs:DescribeLogGroups
+            - logs:DescribeResourcePolicies
+            - logs:PutResourcePolicy
+            - s3:GetBucketPolicy
+            - s3:PutBucketPolicy
+            - wafv2:CreateWebACL
+            - wafv2:DeleteLoggingConfiguration
+            - wafv2:DeleteWebACL
+            - wafv2:GetLoggingConfiguration
+            - wafv2:GetWebACL
+            - wafv2:ListTagsForResource
+            - wafv2:PutLoggingConfiguration
+            - wafv2:TagResource
+            - wafv2:UntagResource
+            - wafv2:UpdateWebACL
+          import:
+            reason: 'plan after blind re-import updates aws_wafv2_web_acl.this.rule (changed: [rule rule_json]) -- not a declared config-only/write-normalized attribute of aws_wafv2_web_acl nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3285591328/terraform.tfstate.pre-roundtrip'
+            recipe_digest: be055fb4cbe363b0e6e4bbf5ba1d9ad0f3ddbea7d98e9090e50cf2696a936f1f
+            result: failed
+          module_digest: 7eba33f56bac3dddda5b2a9a4b348dc8a4857a8013532d974c802fdc72287def
+          proven_on: "2026-12-22"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-22T23:59:02Z
