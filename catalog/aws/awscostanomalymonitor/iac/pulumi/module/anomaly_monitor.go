@@ -3,6 +3,7 @@ package module
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/pkg/errors"
 	awscostanomalymonitorv1alpha1 "github.com/plantonhq/planton/catalog/aws/awscostanomalymonitor/v1alpha1"
@@ -19,13 +20,12 @@ import (
 //     monitor_dimension, and monitor_specification all force
 //     replacement (only the display name updates in place);
 //   - the spec's CUSTOM-arm Struct renders as the provider's raw
-//     Expression JSON string (the provider takes the AWS document
-//     verbatim, not typed blocks) - the AUTHOR owns the canonical
-//     form (server-verified 2026-08-25): all root members present
-//     (unused ones null, matching the provider's re-marshaled READ
-//     form) and tag keys "user:"-prefixed (CE echoes them back
-//     prefixed). A sparser or unprefixed document is a perpetual
-//     replace, not a module defect;
+//     Expression JSON string (the provider takes the AWS document, not
+//     typed blocks). The provider compares it with what it reads back,
+//     where every member is present and tag keys carry their prefix, so
+//     monitorFilterJSON completes the document. Rendered as written, a
+//     filter naming only what it uses would replace the monitor on every
+//     deploy;
 //   - each subscription is one aws_ce_anomaly_subscription bound to
 //     THIS monitor's ARN, keyed by its spec name (the for_each key
 //     and the outputs-map key);
@@ -51,7 +51,7 @@ func anomalyMonitor(ctx *pulumi.Context, locals *Locals, provider pulumi.Provide
 		args.MonitorDimension = pulumi.StringPtr(spec.MonitorDimension)
 	}
 	if spec.MonitorSpecification != nil {
-		specificationJSON, err := structToJSONString(spec.MonitorSpecification)
+		specificationJSON, err := monitorFilterJSON(spec.MonitorSpecification)
 		if err != nil {
 			return errors.Wrap(err, "marshal monitor specification")
 		}
@@ -210,14 +210,53 @@ func buildThresholdExpression(root *awscostanomalymonitorv1alpha1.AwsCostAnomaly
 	return out
 }
 
-// structToJSONString converts a google.protobuf.Struct to a raw JSON string.
-func structToJSONString(s *structpb.Struct) (string, error) {
-	if s == nil {
-		return "{}", nil
+// filterMembers are the members the provider's filter type has, all of which it
+// writes on every read (null when unused). The list is the provider's own: the
+// Expression struct of the Cost Explorer SDK the pinned Pulumi plugin is built
+// with. A member a newer plugin adds has to be added here, or the monitor is
+// replaced on every deploy. The OpenTofu module also lists ProductAttributes,
+// because its provider is built with a newer SDK.
+var filterMembers = []string{"And", "CostCategories", "Dimensions", "Not", "Or", "Tags"}
+
+// filterLeafMembers are the members of one dimension, tag or cost category.
+var filterLeafMembers = []string{"Key", "MatchOptions", "Values"}
+
+// monitorFilterJSON renders the monitor's filter in the form the provider reads
+// back, so a filter naming only what it uses compares equal on the next deploy.
+//
+// AWS accepts exactly one dimension, tag or cost category here and refuses And,
+// Or and Not, so there is nothing nested to complete. A null member the plugin
+// does not know is left out, because it would never be read back. Cost Explorer
+// returns a tag key with its prefix ("user:" for your own tags), so a bare one
+// gets it here.
+func monitorFilterJSON(specification *structpb.Struct) (string, error) {
+	filter := map[string]any{}
+	for _, member := range filterMembers {
+		filter[member] = nil
 	}
-	bytes, err := json.Marshal(s.AsMap())
+	for member, value := range specification.AsMap() {
+		if value == nil {
+			continue
+		}
+		leaf, isObject := value.(map[string]any)
+		if !isObject || !(member == "CostCategories" || member == "Dimensions" || member == "Tags") {
+			filter[member] = value
+			continue
+		}
+		for _, leafMember := range filterLeafMembers {
+			if _, set := leaf[leafMember]; !set {
+				leaf[leafMember] = nil
+			}
+		}
+		if key, isString := leaf["Key"].(string); isString && member == "Tags" &&
+			!strings.HasPrefix(key, "user:") && !strings.HasPrefix(key, "aws:") {
+			leaf["Key"] = "user:" + key
+		}
+		filter[member] = leaf
+	}
+	rendered, err := json.Marshal(filter)
 	if err != nil {
 		return "", err
 	}
-	return string(bytes), nil
+	return string(rendered), nil
 }

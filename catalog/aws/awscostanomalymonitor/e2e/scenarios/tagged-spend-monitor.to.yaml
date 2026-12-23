@@ -23,16 +23,8 @@ spec:
   monitorName: Planton E2E Tagged Spend Monitor v2
   monitorType: CUSTOM
   monitorSpecification:
-    And: null
-    CostCategories: null
-    Dimensions: null
-    Not: null
-    Or: null
-    ProductAttributes: null
     Tags:
-      Key: user:planton.ai/environment
-      MatchOptions:
-      - EQUALS
+      Key: planton.ai/environment
       Values:
       - e2e
   subscriptions:

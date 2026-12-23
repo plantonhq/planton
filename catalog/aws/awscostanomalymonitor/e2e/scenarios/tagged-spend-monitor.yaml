@@ -30,25 +30,13 @@ spec:
   region: us-east-1
   monitorName: Planton E2E Tagged Spend Monitor
   monitorType: CUSTOM
-  # The document is the provider's CANONICAL stored form, byte-shaped
-  # like the upstream provider's own tests: every root member present
-  # (unused ones explicitly null) and the tag key "user:"-prefixed.
-  # Both are live-caught idempotency contracts (2026-08-25): the
-  # provider re-marshals the SDK Expression struct on read (emitting
-  # ALL members, null when unused), and CE echoes user tag keys back
-  # prefixed -- a sparser or unprefixed document makes every re-plan
-  # propose a replacement.
+  # Written the way a person writes it: one tag, a bare key, nothing
+  # that is not used. The modules complete it into the form the provider
+  # reads back; if they did not, every plan after the deploy would
+  # replace the monitor.
   monitorSpecification:
-    And: null
-    CostCategories: null
-    Dimensions: null
-    Not: null
-    Or: null
-    ProductAttributes: null
     Tags:
-      Key: user:planton.ai/environment
-      MatchOptions:
-        - EQUALS
+      Key: planton.ai/environment
       Values:
         - e2e
   subscriptions:

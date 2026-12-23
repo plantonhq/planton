@@ -6,21 +6,9 @@ spec:
   region: us-east-1
   monitorName: Team Platform Spend Monitor
   monitorType: CUSTOM
-  # The expression is authored in the provider's canonical stored
-  # form: every root member present (unused ones null) and the tag
-  # key "user:"-prefixed - a sparser or unprefixed document makes
-  # every re-plan after create propose a replacement.
   monitorSpecification:
-    And: null
-    CostCategories: null
-    Dimensions: null
-    Not: null
-    Or: null
-    ProductAttributes: null
     Tags:
-      Key: user:team
-      MatchOptions:
-        - EQUALS
+      Key: team
       Values:
         - platform
   subscriptions:

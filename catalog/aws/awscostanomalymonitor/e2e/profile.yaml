@@ -26,8 +26,8 @@ spec:
   # PROVEN live 2026-08-25 (Q43): both engines through the full
   # six-phase runner + the Terraform blind import round-trip under
   # the armed apply-idempotency gate (two live catches fixed: the
-  # pre-occupied DIMENSIONAL singleton and the canonical Expression
-  # document form).
+  # pre-occupied DIMENSIONAL singleton and the filter the provider
+  # reads back with every member named, which the modules now complete).
   tier: 1
   status: green
   validated_provisioners: [pulumi, terraform]

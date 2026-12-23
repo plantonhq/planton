@@ -6,13 +6,11 @@
 #     monitor_dimension, and monitor_specification all force
 #     replacement (only the display name updates in place);
 #   - the spec's CUSTOM-arm Struct renders as the provider's raw
-#     Expression JSON string (the provider takes the AWS document
-#     verbatim, not typed blocks) - the AUTHOR owns the canonical
-#     form (server-verified 2026-08-25): all root members present
-#     (unused ones null, matching the provider's re-marshaled READ
-#     form) and tag keys "user:"-prefixed (CE echoes them back
-#     prefixed). A sparser or unprefixed document is a perpetual
-#     replace, not a module defect;
+#     Expression JSON string (the provider takes the AWS document, not
+#     typed blocks). The provider compares it with what it reads back,
+#     where every member is present and tag keys carry their prefix, so
+#     locals.tf completes the document. Rendered as written, a filter
+#     naming only what it uses would replace the monitor on every plan;
 #   - each subscription is one aws_ce_anomaly_subscription bound to
 #     THIS monitor's ARN, keyed by its spec name;
 #   - the threshold expression's LEVELED spec shape (root -> leaf) is
@@ -30,7 +28,7 @@ resource "aws_ce_anomaly_monitor" "this" {
   monitor_type = var.spec.monitor_type
 
   monitor_dimension     = var.spec.monitor_dimension != "" ? var.spec.monitor_dimension : null
-  monitor_specification = var.spec.monitor_specification != null ? jsonencode(var.spec.monitor_specification) : null
+  monitor_specification = local.monitor_specification
 
   tags = local.aws_tags
 }

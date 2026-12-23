@@ -20,16 +20,12 @@ operating anomaly detection in production.
   free-form Struct) because the provider models it the same way — a
   raw JSON string, not typed blocks. The DIMENSIONAL arm is the typed,
   recommended path.
-- **Author CUSTOM expressions in their canonical stored form — the
-  shape the upstream provider's own tests spell** (server-verified
-  2026-08-25, both contracts). Every root member present (`And`,
-  `CostCategories`, `Dimensions`, `Not`, `Or`, `ProductAttributes`,
-  `Tags`, unused ones explicitly `null`), and tag keys prefixed — `user:<key>` for your
-  cost-allocation tags, `aws:<key>` for AWS-generated ones. A sparser
-  or unprefixed document deploys fine and then proposes a replacement
-  on every subsequent plan: the provider stores the re-marshaled SDK
-  form (all members, `null` when unused), and CE echoes user tag keys
-  back prefixed.
+- **Write only what the filter uses** (checked against AWS 2026-12-23).
+  AWS accepts exactly one dimension, tag or cost category here; it
+  refuses `And`, `Or` and `Not`, and the only dimension it takes is
+  `LINKED_ACCOUNT`. The modules complete the document into the form
+  AWS and the provider read back (every member named, `user:` on your
+  own tag keys), so a short filter plans clean after it deploys.
 - **Frequency pairs with the channel, spec-enforced.** IMMEDIATE
   delivers individual alerts via SNS; DAILY/WEEKLY summaries deliver
   via email. AWS rejects mismatches at apply — the CEL keeps the

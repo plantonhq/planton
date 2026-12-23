@@ -191,18 +191,12 @@ JSON, the AWS Expression document verbatim) selecting the spend
 slice to watch - e.g. {"Dimensions": {"Key": "LINKED_ACCOUNT",
 "Values": ["123456789012"]}}. Create-only.
 
-Author the document in its CANONICAL stored form or every
-subsequent plan proposes a replacement (both contracts
-server-verified 2026-08-25): (1) every root member present -
-And, CostCategories, Dimensions, Not, Or, Tags - with unused
-ones explicitly null (the provider re-marshals the SDK's
-Expression struct on read, emitting ALL members; null-vs-absent
-is not JSON-equivalent to its diff suppression); (2) tag keys
-carry Cost Explorer's canonical prefix - "user:<key>" for
-user-defined cost-allocation tags (e.g. "user:team"),
-"aws:<key>" for AWS-generated ones - because CE accepts an
-unprefixed key at create but echoes it back prefixed. The
-upstream provider's own tests spell exactly this form.
+Write only what the filter uses: one of Dimensions, Tags or
+CostCategories, with its Key and Values. AWS refuses And, Or and Not
+here, and the only dimension it accepts is LINKED_ACCOUNT. A tag key
+may be written bare ("team") or the way Cost Explorer stores it
+("user:team"); a tag AWS generates keeps its own prefix
+("aws:createdBy").
 
 ### spec.subscriptions
 

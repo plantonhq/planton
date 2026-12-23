@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
@@ -20,4 +20,11 @@ go_library(
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
         "@org_golang_google_protobuf//types/known/structpb",
     ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["anomaly_monitor_test.go"],
+    embed = [":module"],
+    deps = ["@org_golang_google_protobuf//types/known/structpb"],
 )
