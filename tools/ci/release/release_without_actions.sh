@@ -84,7 +84,7 @@ bash "${lanes}/create_github_release.sh" "${tag}"
 lane "the BSR labels"
 bash "${lanes}/push_buf_labels.sh" "${tag}"
 
-for artifact in presets iac-source catalog-pages proto-source reference-pack conversion-corpus catalog-bundle catalog-schemas logos; do
+for artifact in presets iac-source catalog-pages proto-source reference-pack conversion-corpus cost-setups catalog-bundle catalog-schemas logos; do
   lane "content: ${artifact}"
   bash "${lanes}/publish_content.sh" "${tag}" "${artifact}"
 done

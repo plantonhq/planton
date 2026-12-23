@@ -2,7 +2,7 @@
 # =============================================================================
 # Package Planton content for distribution via Cloudflare R2.
 #
-# Creates six zip files, each scoped to a single concern:
+# Creates seven zip files, each scoped to a single concern:
 #
 #   presets.zip           -- Preset YAML + MD files, kind enum proto
 #   iac-source.zip        -- IaC source (.go, .tf, .md, .yaml under iac/), each
@@ -24,6 +24,9 @@
 #                            engine certification data, not user catalog
 #                            content, so its transport is download + verify
 #                            like every other release artifact.
+#   cost-setups.zip       -- The shared price setups: configurations and what
+#                            the price rules must make of each. Every engine
+#                            that prices from the rules runs them.
 #
 # All zips preserve repo-relative paths so they can be extracted into a single
 # directory and overlay into a virtual Planton root. Consumers like the Planton
@@ -56,10 +59,10 @@ DRY_RUN=""
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN="--dry-run" ;;
-    presets|iac-source|catalog-pages|proto-source|reference-pack|conversion-corpus) TARGET="$arg" ;;
+    presets|iac-source|catalog-pages|proto-source|reference-pack|conversion-corpus|cost-setups) TARGET="$arg" ;;
     *)
       echo "ERROR: Unknown argument: $arg"
-      echo "       Valid zip names: presets, iac-source, catalog-pages, proto-source, reference-pack, conversion-corpus"
+      echo "       Valid zip names: presets, iac-source, catalog-pages, proto-source, reference-pack, conversion-corpus, cost-setups"
       exit 1
       ;;
   esac
@@ -245,6 +248,16 @@ if wants conversion-corpus; then
   find "$CATALOG_ROOT" -type f -path '*/conversions/*' \
     | grep -E "^${CATALOG_ROOT}/[^/]+/[^/]+/conversions/" \
     | create_zip "conversion-corpus.zip" "conversion corpus" allow-test-fixtures
+fi
+
+# ─── Cost Setups ─────────────────────────────────────────────────────────────
+# One file, run by the estimator here and by every other engine that reads the
+# price rules, so an engine is always held to the setups of the release it
+# prices with.
+if wants cost-setups; then
+  echo "Cost setups..."
+  find pkg/finops/estimategen/testdata -type f -name 'configurations.yaml' \
+    | create_zip "cost-setups.zip" "cost setups"
 fi
 
 echo ""

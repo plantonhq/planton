@@ -1,12 +1,12 @@
 # =============================================================================
 # Content Distribution Release (Reusable Workflow)
 # =============================================================================
-# Packages Planton content into eight zips and uploads them to Cloudflare R2
+# Packages Planton content into nine zips and uploads them to Cloudflare R2
 # (downloads.planton.ai). These zips decouple downstream consumers (e.g. the
 # Planton upgrade-planton script) from needing a local Planton checkout.
 #
 # Every artifact is built by its OWN job so the Actions UI shows exactly what
-# a release ships -- the job list IS the artifact inventory. The six
+# a release ships -- the job list IS the artifact inventory. The seven
 # source-file zips share one matrix job (each entry displayed by artifact
 # name); the catalog bundle and the catalog schemas have dedicated jobs
 # because they are compiled, verified artifacts with their own toolchain
@@ -25,6 +25,8 @@
 #                            ConversionSpecs + testdata fixtures. Engine
 #                            certification data (every conversion engine,
 #                            in-repo or external, gates on this one corpus).
+#   cost-setups.zip       -- The shared price setups every engine that reads
+#                            the price rules is tested on.
 #   catalog-bundle.zip    -- The catalog as DATA: buf-built descriptor set
 #                            (schemas + validation rules + kind registry),
 #                            conversion specs, presets, catalog entries,
@@ -102,6 +104,7 @@ jobs:
           - proto-source
           - reference-pack
           - conversion-corpus
+          - cost-setups
     steps:
       - name: Checkout
         uses: actions/checkout@v4

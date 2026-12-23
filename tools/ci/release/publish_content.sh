@@ -6,7 +6,8 @@
 #
 # artifact is one of:
 #   presets | iac-source | catalog-pages | proto-source | reference-pack |
-#   conversion-corpus     a source-file zip (package_content.sh), at
+#   conversion-corpus | cost-setups
+#                         a source-file zip (package_content.sh), at
 #                         releases/<tag>/content/<artifact>.zip
 #   catalog-bundle        the catalog bundle, built and verified
 #                         (make build-catalog-bundle / verify-catalog-bundle)
@@ -46,7 +47,7 @@ publish() {
 }
 
 case "${artifact}" in
-  presets | iac-source | catalog-pages | proto-source | reference-pack | conversion-corpus)
+  presets | iac-source | catalog-pages | proto-source | reference-pack | conversion-corpus | cost-setups)
     bash "${release_dir}/package_content.sh" "${tag}" "${artifact}"
     publish "${artifact}.zip" "${artifact}.zip"
     ;;
