@@ -97,7 +97,9 @@ Always pair the number with the lever. The classics that fit chart params:
 - Public EKS endpoint for dev (private needs a standing runner — itself a
   cost); flip to private for production.
 - Spot/ARM (Graviton) instance types where the workload tolerates them —
-  spot presets estimate $0.00 committed with the market-price caveat stated.
+  a spot preset that scales to zero is $0.00 now, with the most it can cost
+  stated at the on-demand price; Spot machines it keeps running are named,
+  not counted, because their price moves.
 - Turn off what the motive does not need: multi-AZ databases, provisioned
   IOPS, per-AZ redundancy in a sandbox — each of these is a cost driver
   named in its kind's cost.yaml, so the delta is readable, not

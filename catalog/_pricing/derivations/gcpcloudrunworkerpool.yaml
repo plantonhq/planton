@@ -1,0 +1,110 @@
+# Cost derivation: a Cloud Run worker pool runs a fixed number of instances
+# around the clock, each billing its containers' full vCPU and memory at the
+# worker pool rates, and its GPU when it has one.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpcloudrunworkerpool
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-central1
+  refusals:
+    - when:
+        - field_path: scaling.scaling_mode
+          op: equals
+          value: AUTOMATIC
+      reason: AUTOMATIC scaling can't be deployed today, so no price is stated for it -- use MANUAL with manual_instance_count
+    - when:
+        - field_path: scaling.manual_instance_count
+          op: is_unset
+      reason: the pool does not say how many instances run -- set scaling.manual_instance_count, 0 included
+    - when:
+        - any_element_of: instance_splits
+          field_path: revision
+          op: is_set
+        - field_path: scaling.manual_instance_count
+          op: not_equals
+          value: '0'
+      reason: instances are split onto a named revision, and its size is not in this manifest
+    - when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: node_selector.accelerator
+          op: not_equals
+          value: nvidia-l4
+      reason: this GPU type's rate is not in the price book yet -- only the NVIDIA L4 is priced
+  lines:
+    - sku_meter: instance vCPU
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.scaling.manual_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-worker-pool-vcpu
+      basis: manual_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours)
+    - sku_meter: instance memory
+      expand_over: containers
+      quantity:
+        - field_value:
+            field_path: $root.scaling.manual_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-worker-pool-memory
+      basis: manual_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours)
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: scaling.manual_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu
+      basis: manual_instance_count x one L4 GPU without zonal redundancy x 2,628,000 seconds a month (730 hours)
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: scaling.manual_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu-zonal-redundancy
+      basis: manual_instance_count x one L4 GPU with zonal redundancy x 2,628,000 seconds a month (730 hours)
+  exclusions:
+    - applies_when:
+        - any_element_of: volumes
+          field_path: empty_dir.medium
+          op: equals
+          value: DISK
+      text: scratch space on disk bills per GiB for as long as an instance runs
+    - applies_when:
+        - field_path: vpc_access.connector
+          op: is_set
+      text: the VPC connector's own machines bill on the connector
+    - text: network egress follows what the workers talk to
+  notes:
+    - text: 'A worker pool has no idle rate: an instance waiting for work bills like a busy one. Set manual_instance_count to 0 to park the pool.'

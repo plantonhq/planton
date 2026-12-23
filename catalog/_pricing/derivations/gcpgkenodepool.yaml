@@ -1,0 +1,1842 @@
+# Cost derivation: a GKE node pool bills each node as an ordinary Compute
+# Engine machine (vCPUs and memory apart), plus its boot disk and, when the
+# nodes are public, their addresses. Sizes are per zone unless they are
+# totals, and the region and zones come from the cluster the pool belongs to.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpgkenodepool
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: location
+    else_from_fields:
+      - $cluster.location
+    assumption: us-central1
+    zone_to_region: true
+  links:
+    - name: cluster
+      via_field: cluster_name
+      kind: GcpGkeCluster
+      preset_spec:
+        location: us-central1
+        private_cluster:
+          enable_private_nodes: true
+  tables:
+    - name: machine_type
+      rows:
+        - {match: [e2-medium], values: {family: e2, vcpus: '1', memory_gib: '4'}}
+        - {match: [e2-micro], values: {family: e2, vcpus: '0.25', memory_gib: '1'}}
+        - {match: [e2-small], values: {family: e2, vcpus: '0.5', memory_gib: '2'}}
+        - {match: [e2-highcpu-2], values: {family: e2, vcpus: '2', memory_gib: '2'}}
+        - {match: [e2-highcpu-4], values: {family: e2, vcpus: '4', memory_gib: '4'}}
+        - {match: [e2-highcpu-8], values: {family: e2, vcpus: '8', memory_gib: '8'}}
+        - {match: [e2-highcpu-16], values: {family: e2, vcpus: '16', memory_gib: '16'}}
+        - {match: [e2-highcpu-32], values: {family: e2, vcpus: '32', memory_gib: '32'}}
+        - {match: [e2-highmem-2], values: {family: e2, vcpus: '2', memory_gib: '16'}}
+        - {match: [e2-highmem-4], values: {family: e2, vcpus: '4', memory_gib: '32'}}
+        - {match: [e2-highmem-8], values: {family: e2, vcpus: '8', memory_gib: '64'}}
+        - {match: [e2-highmem-16], values: {family: e2, vcpus: '16', memory_gib: '128'}}
+        - {match: [e2-standard-2], values: {family: e2, vcpus: '2', memory_gib: '8'}}
+        - {match: [e2-standard-4], values: {family: e2, vcpus: '4', memory_gib: '16'}}
+        - {match: [e2-standard-8], values: {family: e2, vcpus: '8', memory_gib: '32'}}
+        - {match: [e2-standard-16], values: {family: e2, vcpus: '16', memory_gib: '64'}}
+        - {match: [e2-standard-32], values: {family: e2, vcpus: '32', memory_gib: '128'}}
+        - {match: [n1-highcpu-2], values: {family: n1, vcpus: '2', memory_gib: '1.8'}}
+        - {match: [n1-highcpu-4], values: {family: n1, vcpus: '4', memory_gib: '3.6'}}
+        - {match: [n1-highcpu-8], values: {family: n1, vcpus: '8', memory_gib: '7.2'}}
+        - {match: [n1-highcpu-16], values: {family: n1, vcpus: '16', memory_gib: '14.4'}}
+        - {match: [n1-highcpu-32], values: {family: n1, vcpus: '32', memory_gib: '28.8'}}
+        - {match: [n1-highcpu-64], values: {family: n1, vcpus: '64', memory_gib: '57.6'}}
+        - {match: [n1-highcpu-96], values: {family: n1, vcpus: '96', memory_gib: '86.4'}}
+        - {match: [n1-highmem-2], values: {family: n1, vcpus: '2', memory_gib: '13'}}
+        - {match: [n1-highmem-4], values: {family: n1, vcpus: '4', memory_gib: '26'}}
+        - {match: [n1-highmem-8], values: {family: n1, vcpus: '8', memory_gib: '52'}}
+        - {match: [n1-highmem-16], values: {family: n1, vcpus: '16', memory_gib: '104'}}
+        - {match: [n1-highmem-32], values: {family: n1, vcpus: '32', memory_gib: '208'}}
+        - {match: [n1-highmem-64], values: {family: n1, vcpus: '64', memory_gib: '416'}}
+        - {match: [n1-highmem-96], values: {family: n1, vcpus: '96', memory_gib: '624'}}
+        - {match: [n1-standard-1], values: {family: n1, vcpus: '1', memory_gib: '3.75'}}
+        - {match: [n1-standard-2], values: {family: n1, vcpus: '2', memory_gib: '7.5'}}
+        - {match: [n1-standard-4], values: {family: n1, vcpus: '4', memory_gib: '15'}}
+        - {match: [n1-standard-8], values: {family: n1, vcpus: '8', memory_gib: '30'}}
+        - {match: [n1-standard-16], values: {family: n1, vcpus: '16', memory_gib: '60'}}
+        - {match: [n1-standard-32], values: {family: n1, vcpus: '32', memory_gib: '120'}}
+        - {match: [n1-standard-64], values: {family: n1, vcpus: '64', memory_gib: '240'}}
+        - {match: [n1-standard-96], values: {family: n1, vcpus: '96', memory_gib: '360'}}
+        - {match: [n2-highcpu-2], values: {family: n2, vcpus: '2', memory_gib: '2'}}
+        - {match: [n2-highcpu-4], values: {family: n2, vcpus: '4', memory_gib: '4'}}
+        - {match: [n2-highcpu-8], values: {family: n2, vcpus: '8', memory_gib: '8'}}
+        - {match: [n2-highcpu-16], values: {family: n2, vcpus: '16', memory_gib: '16'}}
+        - {match: [n2-highcpu-32], values: {family: n2, vcpus: '32', memory_gib: '32'}}
+        - {match: [n2-highcpu-48], values: {family: n2, vcpus: '48', memory_gib: '48'}}
+        - {match: [n2-highcpu-64], values: {family: n2, vcpus: '64', memory_gib: '64'}}
+        - {match: [n2-highcpu-80], values: {family: n2, vcpus: '80', memory_gib: '80'}}
+        - {match: [n2-highcpu-96], values: {family: n2, vcpus: '96', memory_gib: '96'}}
+        - {match: [n2-highmem-2], values: {family: n2, vcpus: '2', memory_gib: '16'}}
+        - {match: [n2-highmem-4], values: {family: n2, vcpus: '4', memory_gib: '32'}}
+        - {match: [n2-highmem-8], values: {family: n2, vcpus: '8', memory_gib: '64'}}
+        - {match: [n2-highmem-16], values: {family: n2, vcpus: '16', memory_gib: '128'}}
+        - {match: [n2-highmem-32], values: {family: n2, vcpus: '32', memory_gib: '256'}}
+        - {match: [n2-highmem-48], values: {family: n2, vcpus: '48', memory_gib: '384'}}
+        - {match: [n2-highmem-64], values: {family: n2, vcpus: '64', memory_gib: '512'}}
+        - {match: [n2-highmem-80], values: {family: n2, vcpus: '80', memory_gib: '640'}}
+        - {match: [n2-highmem-96], values: {family: n2, vcpus: '96', memory_gib: '768'}}
+        - {match: [n2-highmem-128], values: {family: n2, vcpus: '128', memory_gib: '864'}}
+        - {match: [n2-standard-2], values: {family: n2, vcpus: '2', memory_gib: '8'}}
+        - {match: [n2-standard-4], values: {family: n2, vcpus: '4', memory_gib: '16'}}
+        - {match: [n2-standard-8], values: {family: n2, vcpus: '8', memory_gib: '32'}}
+        - {match: [n2-standard-16], values: {family: n2, vcpus: '16', memory_gib: '64'}}
+        - {match: [n2-standard-32], values: {family: n2, vcpus: '32', memory_gib: '128'}}
+        - {match: [n2-standard-48], values: {family: n2, vcpus: '48', memory_gib: '192'}}
+        - {match: [n2-standard-64], values: {family: n2, vcpus: '64', memory_gib: '256'}}
+        - {match: [n2-standard-80], values: {family: n2, vcpus: '80', memory_gib: '320'}}
+        - {match: [n2-standard-96], values: {family: n2, vcpus: '96', memory_gib: '384'}}
+        - {match: [n2-standard-128], values: {family: n2, vcpus: '128', memory_gib: '512'}}
+        - {match: [n2d-highcpu-2], values: {family: n2d, vcpus: '2', memory_gib: '2'}}
+        - {match: [n2d-highcpu-4], values: {family: n2d, vcpus: '4', memory_gib: '4'}}
+        - {match: [n2d-highcpu-8], values: {family: n2d, vcpus: '8', memory_gib: '8'}}
+        - {match: [n2d-highcpu-16], values: {family: n2d, vcpus: '16', memory_gib: '16'}}
+        - {match: [n2d-highcpu-32], values: {family: n2d, vcpus: '32', memory_gib: '32'}}
+        - {match: [n2d-highcpu-48], values: {family: n2d, vcpus: '48', memory_gib: '48'}}
+        - {match: [n2d-highcpu-64], values: {family: n2d, vcpus: '64', memory_gib: '64'}}
+        - {match: [n2d-highcpu-80], values: {family: n2d, vcpus: '80', memory_gib: '80'}}
+        - {match: [n2d-highcpu-96], values: {family: n2d, vcpus: '96', memory_gib: '96'}}
+        - {match: [n2d-highcpu-128], values: {family: n2d, vcpus: '128', memory_gib: '128'}}
+        - {match: [n2d-highcpu-224], values: {family: n2d, vcpus: '224', memory_gib: '224'}}
+        - {match: [n2d-highmem-2], values: {family: n2d, vcpus: '2', memory_gib: '16'}}
+        - {match: [n2d-highmem-4], values: {family: n2d, vcpus: '4', memory_gib: '32'}}
+        - {match: [n2d-highmem-8], values: {family: n2d, vcpus: '8', memory_gib: '64'}}
+        - {match: [n2d-highmem-16], values: {family: n2d, vcpus: '16', memory_gib: '128'}}
+        - {match: [n2d-highmem-32], values: {family: n2d, vcpus: '32', memory_gib: '256'}}
+        - {match: [n2d-highmem-48], values: {family: n2d, vcpus: '48', memory_gib: '384'}}
+        - {match: [n2d-highmem-64], values: {family: n2d, vcpus: '64', memory_gib: '512'}}
+        - {match: [n2d-highmem-80], values: {family: n2d, vcpus: '80', memory_gib: '640'}}
+        - {match: [n2d-highmem-96], values: {family: n2d, vcpus: '96', memory_gib: '768'}}
+        - {match: [n2d-standard-2], values: {family: n2d, vcpus: '2', memory_gib: '8'}}
+        - {match: [n2d-standard-4], values: {family: n2d, vcpus: '4', memory_gib: '16'}}
+        - {match: [n2d-standard-8], values: {family: n2d, vcpus: '8', memory_gib: '32'}}
+        - {match: [n2d-standard-16], values: {family: n2d, vcpus: '16', memory_gib: '64'}}
+        - {match: [n2d-standard-32], values: {family: n2d, vcpus: '32', memory_gib: '128'}}
+        - {match: [n2d-standard-48], values: {family: n2d, vcpus: '48', memory_gib: '192'}}
+        - {match: [n2d-standard-64], values: {family: n2d, vcpus: '64', memory_gib: '256'}}
+        - {match: [n2d-standard-80], values: {family: n2d, vcpus: '80', memory_gib: '320'}}
+        - {match: [n2d-standard-96], values: {family: n2d, vcpus: '96', memory_gib: '384'}}
+        - {match: [n2d-standard-128], values: {family: n2d, vcpus: '128', memory_gib: '512'}}
+        - {match: [n2d-standard-224], values: {family: n2d, vcpus: '224', memory_gib: '896'}}
+        - {match: [t2d-standard-1], values: {family: t2d, vcpus: '1', memory_gib: '4'}}
+        - {match: [t2d-standard-2], values: {family: t2d, vcpus: '2', memory_gib: '8'}}
+        - {match: [t2d-standard-4], values: {family: t2d, vcpus: '4', memory_gib: '16'}}
+        - {match: [t2d-standard-8], values: {family: t2d, vcpus: '8', memory_gib: '32'}}
+        - {match: [t2d-standard-16], values: {family: t2d, vcpus: '16', memory_gib: '64'}}
+        - {match: [t2d-standard-32], values: {family: t2d, vcpus: '32', memory_gib: '128'}}
+        - {match: [t2d-standard-48], values: {family: t2d, vcpus: '48', memory_gib: '192'}}
+        - {match: [t2d-standard-60], values: {family: t2d, vcpus: '60', memory_gib: '240'}}
+        - {match: [c2d-highcpu-2], values: {family: c2d, vcpus: '2', memory_gib: '4'}}
+        - {match: [c2d-highcpu-4], values: {family: c2d, vcpus: '4', memory_gib: '8'}}
+        - {match: [c2d-highcpu-8], values: {family: c2d, vcpus: '8', memory_gib: '16'}}
+        - {match: [c2d-highcpu-16], values: {family: c2d, vcpus: '16', memory_gib: '32'}}
+        - {match: [c2d-highcpu-32], values: {family: c2d, vcpus: '32', memory_gib: '64'}}
+        - {match: [c2d-highcpu-56], values: {family: c2d, vcpus: '56', memory_gib: '112'}}
+        - {match: [c2d-highcpu-112], values: {family: c2d, vcpus: '112', memory_gib: '224'}}
+        - {match: [c2d-highmem-2], values: {family: c2d, vcpus: '2', memory_gib: '16'}}
+        - {match: [c2d-highmem-4], values: {family: c2d, vcpus: '4', memory_gib: '32'}}
+        - {match: [c2d-highmem-8], values: {family: c2d, vcpus: '8', memory_gib: '64'}}
+        - {match: [c2d-highmem-16], values: {family: c2d, vcpus: '16', memory_gib: '128'}}
+        - {match: [c2d-highmem-32], values: {family: c2d, vcpus: '32', memory_gib: '256'}}
+        - {match: [c2d-highmem-56], values: {family: c2d, vcpus: '56', memory_gib: '448'}}
+        - {match: [c2d-highmem-112], values: {family: c2d, vcpus: '112', memory_gib: '896'}}
+        - {match: [c2d-standard-2], values: {family: c2d, vcpus: '2', memory_gib: '8'}}
+        - {match: [c2d-standard-4], values: {family: c2d, vcpus: '4', memory_gib: '16'}}
+        - {match: [c2d-standard-8], values: {family: c2d, vcpus: '8', memory_gib: '32'}}
+        - {match: [c2d-standard-16], values: {family: c2d, vcpus: '16', memory_gib: '64'}}
+        - {match: [c2d-standard-32], values: {family: c2d, vcpus: '32', memory_gib: '128'}}
+        - {match: [c2d-standard-56], values: {family: c2d, vcpus: '56', memory_gib: '224'}}
+        - {match: [c2d-standard-112], values: {family: c2d, vcpus: '112', memory_gib: '448'}}
+        - {match: [c3-highcpu-4], values: {family: c3, vcpus: '4', memory_gib: '8'}}
+        - {match: [c3-highcpu-8], values: {family: c3, vcpus: '8', memory_gib: '16'}}
+        - {match: [c3-highcpu-22], values: {family: c3, vcpus: '22', memory_gib: '44'}}
+        - {match: [c3-highcpu-44], values: {family: c3, vcpus: '44', memory_gib: '88'}}
+        - {match: [c3-highcpu-88], values: {family: c3, vcpus: '88', memory_gib: '176'}}
+        - {match: [c3-highcpu-176], values: {family: c3, vcpus: '176', memory_gib: '352'}}
+        - {match: [c3-highmem-4], values: {family: c3, vcpus: '4', memory_gib: '32'}}
+        - {match: [c3-highmem-8], values: {family: c3, vcpus: '8', memory_gib: '64'}}
+        - {match: [c3-highmem-22], values: {family: c3, vcpus: '22', memory_gib: '176'}}
+        - {match: [c3-highmem-44], values: {family: c3, vcpus: '44', memory_gib: '352'}}
+        - {match: [c3-highmem-88], values: {family: c3, vcpus: '88', memory_gib: '704'}}
+        - {match: [c3-highmem-176], values: {family: c3, vcpus: '176', memory_gib: '1408'}}
+        - {match: [c3-standard-4], values: {family: c3, vcpus: '4', memory_gib: '16'}}
+        - {match: [c3-standard-8], values: {family: c3, vcpus: '8', memory_gib: '32'}}
+        - {match: [c3-standard-22], values: {family: c3, vcpus: '22', memory_gib: '88'}}
+        - {match: [c3-standard-44], values: {family: c3, vcpus: '44', memory_gib: '176'}}
+        - {match: [c3-standard-88], values: {family: c3, vcpus: '88', memory_gib: '352'}}
+        - {match: [c3-standard-176], values: {family: c3, vcpus: '176', memory_gib: '704'}}
+        - {match: [c3d-highcpu-4], values: {family: c3d, vcpus: '4', memory_gib: '8'}}
+        - {match: [c3d-highcpu-8], values: {family: c3d, vcpus: '8', memory_gib: '16'}}
+        - {match: [c3d-highcpu-16], values: {family: c3d, vcpus: '16', memory_gib: '32'}}
+        - {match: [c3d-highcpu-30], values: {family: c3d, vcpus: '30', memory_gib: '59'}}
+        - {match: [c3d-highcpu-60], values: {family: c3d, vcpus: '60', memory_gib: '118'}}
+        - {match: [c3d-highcpu-90], values: {family: c3d, vcpus: '90', memory_gib: '177'}}
+        - {match: [c3d-highcpu-180], values: {family: c3d, vcpus: '180', memory_gib: '354'}}
+        - {match: [c3d-highcpu-360], values: {family: c3d, vcpus: '360', memory_gib: '708'}}
+        - {match: [c3d-highmem-4], values: {family: c3d, vcpus: '4', memory_gib: '32'}}
+        - {match: [c3d-highmem-8], values: {family: c3d, vcpus: '8', memory_gib: '64'}}
+        - {match: [c3d-highmem-16], values: {family: c3d, vcpus: '16', memory_gib: '128'}}
+        - {match: [c3d-highmem-30], values: {family: c3d, vcpus: '30', memory_gib: '240'}}
+        - {match: [c3d-highmem-60], values: {family: c3d, vcpus: '60', memory_gib: '480'}}
+        - {match: [c3d-highmem-90], values: {family: c3d, vcpus: '90', memory_gib: '720'}}
+        - {match: [c3d-highmem-180], values: {family: c3d, vcpus: '180', memory_gib: '1440'}}
+        - {match: [c3d-highmem-360], values: {family: c3d, vcpus: '360', memory_gib: '2880'}}
+        - {match: [c3d-standard-4], values: {family: c3d, vcpus: '4', memory_gib: '16'}}
+        - {match: [c3d-standard-8], values: {family: c3d, vcpus: '8', memory_gib: '32'}}
+        - {match: [c3d-standard-16], values: {family: c3d, vcpus: '16', memory_gib: '64'}}
+        - {match: [c3d-standard-30], values: {family: c3d, vcpus: '30', memory_gib: '120'}}
+        - {match: [c3d-standard-60], values: {family: c3d, vcpus: '60', memory_gib: '240'}}
+        - {match: [c3d-standard-90], values: {family: c3d, vcpus: '90', memory_gib: '360'}}
+        - {match: [c3d-standard-180], values: {family: c3d, vcpus: '180', memory_gib: '720'}}
+        - {match: [c3d-standard-360], values: {family: c3d, vcpus: '360', memory_gib: '1440'}}
+  refusals:
+    - when:
+        - field_path: node_count
+          op: is_unset
+        - field_path: autoscaling
+          op: is_unset
+      reason: the pool sets neither node_count nor autoscaling, and Google does not publish how many nodes it creates then -- set one of them to see a price
+    - when:
+        - field_path: node_config.guest_accelerators
+          op: is_set
+      reason: nodes with attached GPUs bill the GPU on top of the machine, and GPU rates are not in the price book yet
+    - when:
+        - field_path: node_config.local_ssd_count
+          op: is_set
+        - field_path: node_config.local_ssd_count
+          op: not_equals
+          value: '0'
+      reason: local SSDs bill per disk on top of the machine, at rates that are not in the price book yet
+    - when:
+        - field_path: node_config.ephemeral_storage_local_ssd
+          op: is_set
+      reason: local SSDs bill per disk on top of the machine, at rates that are not in the price book yet
+    - when:
+        - field_path: node_config.local_nvme_ssd_block
+          op: is_set
+      reason: local SSDs bill per disk on top of the machine, at rates that are not in the price book yet
+    - when:
+        - field_path: node_config.linux_node_config.swap_config.dedicated_local_ssd_profile
+          op: is_set
+      reason: local SSDs bill per disk on top of the machine, at rates that are not in the price book yet
+    - when:
+        - field_path: node_config.secondary_boot_disks
+          op: is_set
+      reason: secondary boot disks bill per node by the size of their disk image, which is not in this manifest
+    - when:
+        - field_path: node_config.windows_os_version
+          op: is_set
+      reason: Windows nodes pay a Windows Server license per vCPU, which is not in the price book yet
+    - when:
+        - field_path: node_config.image_type
+          op: starts_with
+          value: WINDOWS
+      reason: Windows nodes pay a Windows Server license per vCPU, which is not in the price book yet
+    - when:
+        - field_path: network_config.total_egress_bandwidth_tier
+          op: equals
+          value: TIER_1
+      reason: Tier_1 networking adds an hourly premium that depends on the machine's bandwidth and is not in the price book yet
+    - when:
+        - field_path: node_config.disk_type
+          op: starts_with
+          value: hyperdisk
+      reason: Hyperdisk boot disks also bill the speed they are given, and Google does not say how a node's included speed is billed
+    - when:
+        - field_path: node_config.boot_disk.disk_type
+          op: starts_with
+          value: hyperdisk
+      reason: Hyperdisk boot disks also bill the speed they are given, and Google does not say how a node's included speed is billed
+    - when:
+        - field_path: node_config.enable_confidential_storage
+          op: equals
+          value: 'true'
+      reason: Hyperdisk boot disks also bill the speed they are given, and Google does not say how a node's included speed is billed
+    - when:
+        - field_path: node_config.storage_pools
+          op: is_set
+      reason: Hyperdisk boot disks also bill the speed they are given, and Google does not say how a node's included speed is billed
+    - when:
+        - field_path: node_config.boot_disk
+          op: is_set
+        - field_path: node_config.boot_disk.size_gb
+          op: is_unset
+        - field_path: node_config.disk_size_gb
+          op: is_set
+      reason: boot_disk sets no size while disk_size_gb does, so the size Google uses is not certain -- set boot_disk.size_gb
+    - when:
+        - field_path: node_config.boot_disk
+          op: is_set
+        - field_path: node_config.boot_disk.disk_type
+          op: is_unset
+        - field_path: node_config.disk_type
+          op: is_set
+      reason: boot_disk sets no type while disk_type does, so the type Google uses is not certain -- set boot_disk.disk_type
+    - when:
+        - field_path: node_config.confidential_nodes.enabled
+          op: equals
+          value: 'true'
+      reason: Confidential nodes add a charge per vCPU and GiB that is not in the price book yet
+    - when:
+        - field_path: node_config.machine_type
+          op: starts_with
+          value: n2d-
+        - field_path: $cluster.confidential_nodes.enabled
+          op: equals
+          value: 'true'
+      reason: the cluster makes its nodes Confidential, which adds a charge per vCPU and GiB that is not in the price book yet
+    - when:
+        - field_path: node_config.machine_type
+          op: starts_with
+          value: c2d-
+        - field_path: $cluster.confidential_nodes.enabled
+          op: equals
+          value: 'true'
+      reason: the cluster makes its nodes Confidential, which adds a charge per vCPU and GiB that is not in the price book yet
+    - when:
+        - field_path: node_config.machine_type
+          op: starts_with
+          value: c3
+        - field_path: $cluster.confidential_nodes.enabled
+          op: equals
+          value: 'true'
+      reason: the cluster makes its nodes Confidential, which adds a charge per vCPU and GiB that is not in the price book yet
+    - when:
+        - field_path: node_config.node_group
+          op: is_set
+      reason: sole-tenant nodes bill the whole physical host, not the machine type
+    - when:
+        - field_path: node_config.sole_tenant_config
+          op: is_set
+      reason: sole-tenant nodes bill the whole physical host, not the machine type
+    - when:
+        - field_path: node_config.reservation_affinity
+          op: is_set
+        - field_path: node_config.reservation_affinity.consume_reservation_type
+          op: not_equals
+          value: NO_RESERVATION
+      reason: nodes taken from a reservation bill through the reservation, which is bought outside this manifest
+    - when:
+        - field_path: node_config.flex_start
+          op: equals
+          value: 'true'
+      reason: flex-start nodes run for a limited time at a discounted rate, so there is no monthly figure
+    - when:
+        - field_path: queued_provisioning_enabled
+          op: equals
+          value: 'true'
+      reason: queued provisioning creates nodes only when a request is granted, at a discounted rate, so there is no monthly figure
+  lines:
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's vCPUs x 730 hours at the on-demand rate
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: the autoscaling floor (total_min_nodes across all zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x the machine type's vCPUs x 730 hours at the on-demand rate
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's vCPUs x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x the machine type's vCPUs x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's vCPUs x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's vCPUs x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x the machine type's vCPUs x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node vCPU
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: vCPU-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: vcpus
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's vCPUs x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's GiB of memory x 730 hours at the on-demand rate
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: the autoscaling floor (total_min_nodes across all zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x the machine type's GiB of memory x 730 hours at the on-demand rate
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's GiB of memory x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x the machine type's GiB of memory x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's GiB of memory x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's GiB of memory x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x the machine type's GiB of memory x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node memory
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-hours
+        attributes:
+          - key: machine_family
+            from_table:
+              table: machine_type
+              column: family
+              field_path: node_config.machine_type
+              default_when_unset: e2-medium
+      basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+      at_most_quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - from_table:
+            table: machine_type
+            column: memory_gib
+            field_path: node_config.machine_type
+            default_when_unset: e2-medium
+        - hours_in_month: true
+      at_most_basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's GiB of memory x 730 hours, at the on-demand price Spot never exceeds
+    - sku_meter: node boot disk storage
+      applies_when:
+        - field_path: node_config.boot_disk
+          op: is_unset
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - field_value:
+            field_path: node_config.disk_size_gb
+            default_when_unset: '100'
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-months
+        attributes:
+          - key: disk_type
+            from_field: node_config.disk_type
+            assumption_when_unset: pd-balanced
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the boot disk's GiB (100 when unset) at its disk type's rate (pd-balanced when unset)
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - field_value:
+            field_path: node_config.disk_size_gb
+            default_when_unset: '100'
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the boot disk's GiB
+    - sku_meter: node boot disk storage
+      applies_when:
+        - field_path: node_config.boot_disk
+          op: is_unset
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - field_value:
+            field_path: node_config.disk_size_gb
+            default_when_unset: '100'
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-months
+        attributes:
+          - key: disk_type
+            from_field: node_config.disk_type
+            assumption_when_unset: pd-balanced
+      basis: the autoscaling floor (total_min_nodes across all zones) x the boot disk's GiB (100 when unset) at its disk type's rate (pd-balanced when unset)
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - field_value:
+            field_path: node_config.disk_size_gb
+            default_when_unset: '100'
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x the boot disk's GiB
+    - sku_meter: node boot disk storage
+      applies_when:
+        - field_path: node_config.boot_disk
+          op: is_unset
+        - field_path: node_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - field_value:
+            field_path: node_config.disk_size_gb
+            default_when_unset: '100'
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-months
+        attributes:
+          - key: disk_type
+            from_field: node_config.disk_type
+            assumption_when_unset: pd-balanced
+      basis: a fixed pool (node_count per zone x the pool's zones) x the boot disk's GiB (100 when unset) at its disk type's rate (pd-balanced when unset)
+    - sku_meter: node boot disk storage
+      applies_when:
+        - field_path: node_config.boot_disk
+          op: is_set
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - field_value:
+            field_path: node_config.boot_disk.size_gb
+            default_when_unset: '100'
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-months
+        attributes:
+          - key: disk_type
+            from_field: node_config.boot_disk.disk_type
+            assumption_when_unset: pd-balanced
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the boot disk's GiB (100 when unset) at its disk type's rate (pd-balanced when unset)
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - field_value:
+            field_path: node_config.boot_disk.size_gb
+            default_when_unset: '100'
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the boot disk's GiB
+    - sku_meter: node boot disk storage
+      applies_when:
+        - field_path: node_config.boot_disk
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - field_value:
+            field_path: node_config.boot_disk.size_gb
+            default_when_unset: '100'
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-months
+        attributes:
+          - key: disk_type
+            from_field: node_config.boot_disk.disk_type
+            assumption_when_unset: pd-balanced
+      basis: the autoscaling floor (total_min_nodes across all zones) x the boot disk's GiB (100 when unset) at its disk type's rate (pd-balanced when unset)
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - field_value:
+            field_path: node_config.boot_disk.size_gb
+            default_when_unset: '100'
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x the boot disk's GiB
+    - sku_meter: node boot disk storage
+      applies_when:
+        - field_path: node_config.boot_disk
+          op: is_set
+        - field_path: node_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - field_value:
+            field_path: node_config.boot_disk.size_gb
+            default_when_unset: '100'
+      price_lookup:
+        service_name: Compute Engine
+        pricing_unit: GiB-months
+        attributes:
+          - key: disk_type
+            from_field: node_config.boot_disk.disk_type
+            assumption_when_unset: pd-balanced
+      basis: a fixed pool (node_count per zone x the pool's zones) x the boot disk's GiB (100 when unset) at its disk type's rate (pd-balanced when unset)
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: vm-external-ip
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - hours_in_month: true
+      price_slug: vm-external-ip
+      basis: the autoscaling floor (total_min_nodes across all zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: vm-external-ip
+      basis: a fixed pool (node_count per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: vm-external-ip
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - hours_in_month: true
+      price_slug: vm-external-ip
+      basis: the autoscaling floor (total_min_nodes across all zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: vm-external-ip
+      basis: a fixed pool (node_count per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: the autoscaling floor (total_min_nodes across all zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: a fixed pool (node_count per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: the autoscaling floor (total_min_nodes across all zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: a fixed pool (node_count per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: the autoscaling floor (total_min_nodes across all zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: equals
+          value: 'false'
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: a fixed pool (node_count per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+        - field_path: autoscaling.total_max_nodes
+          op: is_unset
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: autoscaling.min_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.max_nodes
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: autoscaling.total_max_nodes
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: autoscaling.total_min_nodes
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: the autoscaling floor (total_min_nodes across all zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+      at_most_quantity:
+        - field_value:
+            field_path: autoscaling.total_max_nodes
+        - hours_in_month: true
+      at_most_basis: the autoscaling ceiling (total_max_nodes across all zones) x one public IPv4 address per node x 730 hours
+    - sku_meter: node external IP address
+      applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+        - field_path: node_count
+          op: is_set
+        - field_path: network_config.enable_private_nodes
+          op: is_unset
+        - field_path: $cluster.private_cluster.enable_private_nodes
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: node_count
+        - zone_count:
+            lists:
+              - field_path: node_locations
+              - field_path: $cluster.node_locations
+                adds_to_location_zone: true
+            location_field: $cluster.location
+            regional_default: '3'
+        - hours_in_month: true
+      price_slug: spot-vm-external-ip
+      basis: a fixed pool (node_count per zone x the pool's zones) x one public IPv4 address per node x 730 hours -- neither this pool nor its cluster makes the nodes private
+  at_most_refusals:
+    - when:
+        - field_path: upgrade_settings.strategy
+          op: equals
+          value: BLUE_GREEN
+      reason: a blue-green upgrade runs a second set of nodes beside the first until the old one is removed, on top of the ceiling
+  exclusions:
+    - applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+      text: any Spot machine this pool keeps running bills Google's moving Spot price, which is not in the figure for now -- only its disk and address are
+    - applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+      text: any Spot machine this pool keeps running bills Google's moving Spot price, which is not in the figure for now -- only its disk and address are
+    - text: nodes added during upgrades (max_surge) bill at the same per-node rates while they run
+    - text: the cluster's management fee bills on the cluster
+    - text: network egress and the disks workloads attach follow workload behavior
+  notes:
+    - applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: autoscaling
+          op: is_set
+      text: 'Stated at the autoscaling floor: the pool never costs less than this while it exists.'
+    - applies_when:
+        - field_path: node_config.spot
+          op: equals
+          value: 'true'
+      text: Google can take Spot nodes back at any time. Their price moves, so only the most they can cost is stated.
+    - applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: equals
+          value: 'true'
+      text: Google can take Spot nodes back at any time. Their price moves, so only the most they can cost is stated.
+    - applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.machine_type
+          op: starts_with
+          value: n1-
+      text: 'List price: the sustained-use discount Google applies on its own to N1, N2 and N2D machines that run most of the month is not taken off.'
+    - applies_when:
+        - field_path: node_config.spot
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.preemptible
+          op: not_equals
+          value: 'true'
+        - field_path: node_config.machine_type
+          op: starts_with
+          value: n2
+      text: 'List price: the sustained-use discount Google applies on its own to N1, N2 and N2D machines that run most of the month is not taken off.'

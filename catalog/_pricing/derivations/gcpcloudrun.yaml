@@ -1,0 +1,1146 @@
+# Cost derivation: a Cloud Run service bills in one of two ways. By request
+# (CPU only while serving): warm instances bill the idle rate, and traffic
+# bills rates. Per instance: every running instance bills in full. Google
+# bills a container per instance when it states resources without cpu_idle.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: gcpcloudrun
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-central1
+  refusals:
+    - when:
+        - field_path: multi_region_settings.regions
+          op: is_set
+      reason: the service runs in several regions, each with instances and rates of its own
+    - when:
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      reason: some containers set cpu_idle and others do not, so how the instance is billed is not certain -- set resources.cpu_idle the same on every container
+    - when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_unset
+        - any_element_of: containers
+          field_path: resources
+          op: is_set
+      reason: some containers state resources and others do not, so how the instance is billed is not certain -- set resources.cpu_idle the same on every container
+    - when:
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+        - field_path: service_scaling.manual_instance_count
+          op: is_unset
+      reason: MANUAL scaling without manual_instance_count does not say how many instances run -- set it, 0 included
+    - when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: scaling.min_instance_count
+          op: not_equals
+          value: '0'
+      reason: both scaling and service_scaling keep instances warm, and Google uses the larger of the two -- set only one to see a price
+    - when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - any_element_of: traffic
+          field_path: revision
+          op: is_set
+        - field_path: scaling.min_instance_count
+          op: not_equals
+          value: '0'
+      reason: traffic points at a named revision, which keeps instances of its own running, and its size is not in this manifest
+    - when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - any_element_of: traffic
+          field_path: revision
+          op: is_set
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+      reason: traffic points at a named revision, which keeps instances of its own running, and its size is not in this manifest
+    - when:
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+        - any_element_of: traffic
+          field_path: revision
+          op: is_set
+        - field_path: service_scaling.manual_instance_count
+          op: not_equals
+          value: '0'
+      reason: traffic points at a named revision, which keeps instances of its own running, and its size is not in this manifest
+    - when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - field_path: node_selector.accelerator
+          op: not_equals
+          value: nvidia-l4
+      reason: this GPU type's rate is not in the price book yet -- only the NVIDIA L4 is priced
+    - when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - any_element_of: containers
+          field_path: resources
+          op: is_unset
+      reason: a GPU service must be billed per instance, and this one is billed by request -- set resources.cpu_idle to false
+    - when:
+        - field_path: node_selector.accelerator
+          op: is_set
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      reason: a GPU service must be billed per instance, and this one is billed by request -- set resources.cpu_idle to false
+  lines:
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-vcpu
+      basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-vcpu
+      basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.manual_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-vcpu
+      basis: manual_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-vcpu
+      basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-vcpu
+      basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.manual_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-vcpu
+      basis: manual_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-memory
+      basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-memory
+      basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.manual_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-memory
+      basis: manual_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-memory
+      basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-memory
+      basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: min-instance idle memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.manual_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-idle-min-instance-memory
+      basis: manual_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.service_scaling.max_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.scaling.max_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.service_scaling.max_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: the instances kept running (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.scaling.max_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance vCPU
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.manual_instance_count
+        - field_value:
+            field_path: resources.cpu
+            size_unit: cpu_cores
+            default_when_unset: '1'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-vcpu
+      basis: manual_instance_count x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.service_scaling.max_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.scaling.max_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.service_scaling.max_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.scaling.min_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: the instances kept running (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+      at_most_quantity:
+        - field_value:
+            field_path: $root.scaling.max_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month
+    - sku_meter: instance memory
+      applies_when:
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      expand_over: containers
+      element_applies_when:
+        - field_path: resources
+          op: is_set
+        - field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      quantity:
+        - field_value:
+            field_path: $root.service_scaling.manual_instance_count
+        - field_value:
+            field_path: resources.memory
+            size_unit: memory_gib
+            default_when_unset: '0.5'
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-instance-memory
+      basis: manual_instance_count x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) -- billed per instance, so idle time costs the same as busy time
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: service_scaling.min_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu
+      basis: the instances kept running (min_instance_count) x one L4 GPU without zonal redundancy x 2,628,000 seconds a month (730 hours)
+      at_most_quantity:
+        - field_value:
+            field_path: service_scaling.max_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x one L4 GPU without zonal redundancy x 2,628,000 seconds a month
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: service_scaling.min_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu
+      basis: the instances kept running (min_instance_count) x one L4 GPU without zonal redundancy x 2,628,000 seconds a month (730 hours)
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x one L4 GPU without zonal redundancy x 2,628,000 seconds a month
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: scaling.min_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu
+      basis: the instances kept running (min_instance_count) x one L4 GPU without zonal redundancy x 2,628,000 seconds a month (730 hours)
+      at_most_quantity:
+        - field_value:
+            field_path: service_scaling.max_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x one L4 GPU without zonal redundancy x 2,628,000 seconds a month
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: scaling.min_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu
+      basis: the instances kept running (min_instance_count) x one L4 GPU without zonal redundancy x 2,628,000 seconds a month (730 hours)
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x one L4 GPU without zonal redundancy x 2,628,000 seconds a month
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      quantity:
+        - field_value:
+            field_path: service_scaling.manual_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu
+      basis: manual_instance_count x one L4 GPU without zonal redundancy x 2,628,000 seconds a month (730 hours)
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: not_equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: service_scaling.min_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu-zonal-redundancy
+      basis: the instances kept running (min_instance_count) x one L4 GPU with zonal redundancy x 2,628,000 seconds a month (730 hours)
+      at_most_quantity:
+        - field_value:
+            field_path: service_scaling.max_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x one L4 GPU with zonal redundancy x 2,628,000 seconds a month
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: not_equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: not_equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: service_scaling.min_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu-zonal-redundancy
+      basis: the instances kept running (min_instance_count) x one L4 GPU with zonal redundancy x 2,628,000 seconds a month (730 hours)
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x one L4 GPU with zonal redundancy x 2,628,000 seconds a month
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: not_equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: scaling.min_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu-zonal-redundancy
+      basis: the instances kept running (min_instance_count) x one L4 GPU with zonal redundancy x 2,628,000 seconds a month (730 hours)
+      at_most_quantity:
+        - field_value:
+            field_path: service_scaling.max_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x one L4 GPU with zonal redundancy x 2,628,000 seconds a month
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: not_equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.min_instance_count
+          op: equals
+          value: '0'
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: scaling.min_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu-zonal-redundancy
+      basis: the instances kept running (min_instance_count) x one L4 GPU with zonal redundancy x 2,628,000 seconds a month (730 hours)
+      at_most_quantity:
+        - field_value:
+            field_path: scaling.max_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: max_instance_count x one L4 GPU with zonal redundancy x 2,628,000 seconds a month
+    - sku_meter: GPU seconds
+      applies_when:
+        - field_path: node_selector.accelerator
+          op: equals
+          value: nvidia-l4
+        - field_path: gpu_zonal_redundancy_disabled
+          op: not_equals
+          value: 'true'
+        - field_path: service_scaling.scaling_mode
+          op: equals
+          value: MANUAL
+      quantity:
+        - field_value:
+            field_path: service_scaling.manual_instance_count
+        - constant: '3600'
+        - hours_in_month: true
+      price_slug: cloudrun-l4-gpu-zonal-redundancy
+      basis: manual_instance_count x one L4 GPU with zonal redundancy x 2,628,000 seconds a month (730 hours)
+  at_most_refusals:
+    - when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_unset
+      reason: the service is billed by request, so its cost follows the traffic it serves
+    - when:
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      reason: the service is billed by request, so its cost follows the traffic it serves
+    - when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+        - field_path: scaling.max_instance_count
+          op: is_unset
+      reason: no max_instance_count is set, so nothing in this manifest caps how many instances run
+    - when:
+        - field_path: service_scaling.scaling_mode
+          op: not_equals
+          value: MANUAL
+        - field_path: service_scaling.max_instance_count
+          op: is_unset
+        - any_element_of: traffic
+          field_path: revision
+          op: is_set
+      reason: traffic points at a named revision, which scales on its own beside this one, and no service-wide maximum is set
+  rates:
+    - sku_meter: active vCPU
+      applies_when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_unset
+      price_slug: cloudrun-active-vcpu
+      basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
+    - sku_meter: active memory
+      applies_when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_unset
+      price_slug: cloudrun-active-memory
+      basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
+    - sku_meter: requests
+      applies_when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_unset
+      price_slug: cloudrun-requests
+      basis: every request the service serves
+    - sku_meter: active vCPU
+      applies_when:
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      price_slug: cloudrun-active-vcpu
+      basis: every vCPU-second an instance spends starting or serving requests, in place of the idle rate
+    - sku_meter: active memory
+      applies_when:
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      price_slug: cloudrun-active-memory
+      basis: every GiB-second an instance spends starting or serving requests, in place of the idle rate
+    - sku_meter: requests
+      applies_when:
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      price_slug: cloudrun-requests
+      basis: every request the service serves
+  exclusions:
+    - applies_when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_unset
+      text: Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
+    - applies_when:
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      text: Google's monthly free allowance per billing account (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests) is not taken off
+    - applies_when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_set
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      text: Google's monthly free allowance per billing account (240,000 vCPU-seconds and 450,000 GiB-seconds) is not taken off
+    - applies_when:
+        - any_element_of: volumes
+          field_path: empty_dir.medium
+          op: equals
+          value: DISK
+      text: scratch space on disk bills per GiB for as long as an instance runs
+    - applies_when:
+        - field_path: build_config
+          op: is_set
+      text: building the service from source bills on Cloud Build and Artifact Registry
+    - applies_when:
+        - field_path: vpc_access.connector
+          op: is_set
+      text: the VPC connector's own machines bill on the connector
+    - text: network egress to the internet and to other regions follows traffic
+  notes:
+    - applies_when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_set
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: not_equals
+          value: 'true'
+      text: 'Billed per instance: a container that states resources without cpu_idle set to true keeps its CPU for as long as the instance runs, so every running instance bills in full, busy or idle, and requests are free.'
+    - applies_when:
+        - any_element_of: containers
+          field_path: resources
+          op: is_unset
+      text: 'Billed by request: an instance kept warm bills the idle rate, and serving traffic bills the rates listed.'
+    - applies_when:
+        - any_element_of: containers
+          field_path: resources.cpu_idle
+          op: equals
+          value: 'true'
+      text: 'Billed by request: an instance kept warm bills the idle rate, and serving traffic bills the rates listed.'

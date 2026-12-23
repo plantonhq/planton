@@ -20,6 +20,10 @@ spec:
       sku_meter: node boot disk storage
       pricing_unit: GiB-months
       description: Each node carries a persistent boot disk billed per GiB-month at its disk type's rate.
+    - service_name: Compute Engine
+      sku_meter: node external IP address
+      pricing_unit: IP-hours
+      description: Every node with a public IPv4 address bills that address by the hour while it runs. Private nodes have none; the pool's own setting decides, then the cluster's.
   cost_drivers:
     - field_path: node_config.machine_type
       sku_meter: node vCPU
@@ -28,7 +32,7 @@ spec:
     - field_path: autoscaling.min_nodes
       sku_meter: node vCPU
       pricing_unit: vCPU-hours
-      impact: The autoscaling floor is the committed always-on spend -- the pool never bills below it, and min_nodes counts per zone, so a regional pool multiplies by its zone count. A floor of zero makes the idle pool free.
+      impact: The autoscaling floor is the committed always-on spend -- the pool never bills below it, and min_nodes counts per zone, so a regional pool multiplies by its zone count (total_min_nodes counts across all zones instead). A floor of zero makes the idle pool free.
     - field_path: autoscaling.max_nodes
       sku_meter: node vCPU
       pricing_unit: vCPU-hours
@@ -56,11 +60,15 @@ spec:
     - field_path: node_config.guest_accelerators
       sku_meter: GPU accelerators
       impact: Each attached GPU bills per GPU-hour on top of the machine type (G2 machine types embed their L4s in the machine price instead).
+    - field_path: network_config.enable_private_nodes
+      sku_meter: node external IP address
+      pricing_unit: IP-hours
+      impact: Private nodes carry no public address and owe nothing for one. Unset, the pool follows its cluster.
     - field_path: network_config.total_egress_bandwidth_tier
       sku_meter: Tier_1 networking premium
       impact: TIER_1 egress bandwidth is a premium networking capability billed on top of standard egress rates.
   estimate_exclusions:
-    - autoscaling above the floor bills per additional node while it runs
-    - spot node market pricing floats below the on-demand ceiling
+    - nodes added during upgrades bill at the same per-node rates while they run
+    - Spot machines bill a market price below the on-demand price, so only the most they can cost is stated
     - network egress, local SSDs, and ephemeral storage beyond the boot disk follow workload behavior
   notes: "The pool is where a GKE architecture's real money lives -- the cluster bills a flat management fee, the nodes bill like the fleet of VMs they are. GCP prices nodes as vCPU-hours plus GiB-hours (not per instance type), so the machine type is a ratio, and the floor-times-zones arithmetic is the committed spend."

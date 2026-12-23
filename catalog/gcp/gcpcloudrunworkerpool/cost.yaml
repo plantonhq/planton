@@ -11,11 +11,11 @@ spec:
     - service_name: Cloud Run
       sku_meter: instance vCPU
       pricing_unit: vCPU-seconds
-      description: A worker pool bills instance-based -- every running instance bills its allocated vCPUs for its whole lifetime, serving or idle ($0.000018 per vCPU-second in Tier 1 regions, per cloud.google.com/run/pricing read 2026-08-22); there is no request-based mode and no idle rate, because CPU is always allocated.
+      description: A worker pool bills instance-based -- every running instance bills its allocated vCPUs for its whole lifetime, serving or idle (at the worker pool rate, lower than a service's); there is no request-based mode and no idle rate, because CPU is always allocated.
     - service_name: Cloud Run
       sku_meter: instance memory
       pricing_unit: GiB-seconds
-      description: The same instances bill their allocated memory for their whole lifetime ($0.000002 per GiB-second in Tier 1, same source).
+      description: The same instances bill their allocated memory for their whole lifetime (at the worker pool rate).
   cost_drivers:
     - field_path: scaling.manual_instance_count
       sku_meter: instance vCPU
@@ -50,4 +50,4 @@ spec:
     - Secret Manager active versions for secret_value variables -- one per variable in the pool's region at $0.06 a month (first 6 per billing account free); cents at most, and the count of variables is the manifest's, the free allowance the billing account's
     - network egress follows what the workers talk to; direct VPC egress and Serverless VPC Access connectors bill under their own meters
     - Secret Manager access, Cloud SQL, GCS FUSE reads, and the queues the workers pull from bill under those components
-  notes: "The instances are the whole committed spend: instance count x (cpu + memory) at the instance-based rates, around the clock, because a worker pool allocates CPU for the instance's whole lifetime -- an idle worker bills like a busy one. Size the count for the work and park the pool (manual_instance_count 0) when nothing needs doing."
+  notes: "The instances are the whole committed spend: instance count x (cpu + memory) at the worker pool rates, around the clock, because a worker pool allocates CPU for the instance's whole lifetime -- an idle worker bills like a busy one. Size the count for the work and park the pool (manual_instance_count 0) when nothing needs doing."

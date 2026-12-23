@@ -24,6 +24,7 @@ type configuration struct {
 	Kind           string         `yaml:"kind"`
 	Spec           map[string]any `yaml:"spec"`
 	ParentRegion   string         `yaml:"parent_region"`
+	ParentSpec     map[string]any `yaml:"parent_spec"`
 	Region         string         `yaml:"region"`
 	Lines          []string       `yaml:"lines"`
 	Rates          []string       `yaml:"rates"`
@@ -114,7 +115,20 @@ func priceConfiguration(t *testing.T, root string, book *pricebook.Book, c confi
 			delete(links, name)
 			continue
 		}
-		parent.Set(parent.Descriptor().Fields().ByName("region"), protoreflect.ValueOfString(c.ParentRegion))
+		if len(c.ParentSpec) > 0 {
+			stated, err := yaml.Marshal(c.ParentSpec)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := protobufyaml.LoadYamlBytes(stated, parent.Interface()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		region := parent.Descriptor().Fields().ByName("region")
+		if region == nil {
+			region = parent.Descriptor().Fields().ByName("location")
+		}
+		parent.Set(region, protoreflect.ValueOfString(c.ParentRegion))
 	}
 	manifest, err := catalogkindreflect.NewInstance(catalogkindreflect.KindFromString(c.Kind))
 	if err != nil {

@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -19,51 +22,92 @@ spec:
         - service_name: Compute Engine
           sku_meter: node vCPU
           pricing_unit: vCPU-hours
-          pricing_quantity: "2920"
-          quantity_basis: 1 n2-standard-4 node at the autoscaling floor x 4 vCPUs x 730 hours -- min_nodes counts per zone and the zone list comes from the referenced cluster, so a single-zone placement is assumed; a three-zone regional pool triples every line
+          pricing_quantity: "8760"
+          quantity_basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate
           list_unit_price: "0.031611"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-23"
-          list_cost: "92.30412"
+          list_cost: "276.91236"
+          at_most_quantity: "43800"
+          at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's vCPUs x 730 hours at the on-demand rate
+          at_most_cost: "1384.5618"
         - service_name: Compute Engine
           sku_meter: node memory
           pricing_unit: GiB-hours
-          pricing_quantity: "11680"
-          quantity_basis: 1 node x 16 GiB (the n2-standard-4 ratio) x 730 hours at the floor, single-zone assumption as above
+          pricing_quantity: "35040"
+          quantity_basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate
           list_unit_price: "0.004237"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-23"
-          list_cost: "49.48816"
+          list_cost: "148.46448"
+          at_most_quantity: "175200"
+          at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's GiB of memory x 730 hours at the on-demand rate
+          at_most_cost: "742.3224"
         - service_name: Compute Engine
           sku_meter: node boot disk storage
           pricing_unit: GiB-months
-          pricing_quantity: "100"
-          quantity_basis: 1 node x the preset's 100 GiB pd-balanced boot disk, billed per GiB-month
+          pricing_quantity: "300"
+          quantity_basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the boot disk's GiB (100 when unset) at its disk type's rate (pd-balanced when unset)
           list_unit_price: "0.1"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-23"
-          list_cost: "10.0000"
-      total_list_cost: "151.79228"
+          list_cost: "30.0000"
+          at_most_quantity: "1500"
+          at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the boot disk's GiB
+          at_most_cost: "150.0000"
+      total_list_cost: "455.37684"
+      total_at_most_cost: "2276.8842"
       exclusions:
-        - autoscaling above the 1-node floor bills each additional node (up to 5 per zone) at the same per-node rates while it runs
-        - network egress and any local or ephemeral storage beyond the boot disk follow workload behavior
-      notes: Estimated at the autoscaling floor -- the committed always-on spend. The ceiling at max_nodes=5 per zone is roughly five times every line.
+        - nodes added during upgrades (max_surge) bill at the same per-node rates while they run
+        - the cluster's management fee bills on the cluster
+        - network egress and the disks workloads attach follow workload behavior
+      notes: "Stated at the autoscaling floor: the pool never costs less than this while it exists. List price: the sustained-use discount Google applies on its own to N1, N2 and N2D machines that run most of the month is not taken off."
     - preset: 02-spot-cost-optimized
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
+      line_items:
+        - service_name: Compute Engine
+          sku_meter: node vCPU
+          pricing_unit: vCPU-hours
+          pricing_quantity: "0"
+          quantity_basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+          list_unit_price: "0.02181159"
+          price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "87600"
+          at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's vCPUs x 730 hours, at the on-demand price Spot never exceeds
+          at_most_cost: "1910.695284"
+        - service_name: Compute Engine
+          sku_meter: node memory
+          pricing_unit: GiB-hours
+          pricing_quantity: "0"
+          quantity_basis: Spot nodes have no figure for now -- Google moves their price with spare capacity, never above the on-demand price
+          list_unit_price: "0.00292353"
+          price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "350400"
+          at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's GiB of memory x 730 hours, at the on-demand price Spot never exceeds
+          at_most_cost: "1024.404912"
+        - service_name: Compute Engine
+          sku_meter: node boot disk storage
+          pricing_unit: GiB-months
+          pricing_quantity: "0"
+          quantity_basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the boot disk's GiB (100 when unset) at its disk type's rate (pd-balanced when unset)
+          list_unit_price: "0.1"
+          price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
+          retrieved_on: "2026-12-23"
+          list_cost: "0.0000"
+          at_most_quantity: "3000"
+          at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the boot disk's GiB
+          at_most_cost: "300.0000"
       total_list_cost: "0.00"
+      total_at_most_cost: "3235.100196"
       exclusions:
-        - the pool scales to zero (min_nodes 0), so the committed always-on spend is exactly zero
-        - while scaled up, spot e2-standard-4 nodes bill at floating market rates below the on-demand price -- a market rate is not a list price, so no dollar figure is honest here
-        - each running node also bills its 100 GiB pd-balanced boot disk per GiB-month
-      notes: Scale-to-zero spot capacity is the cheapest honest shape -- zero committed, market-priced when busy, preemptible by design.
-    - preset: 03-gpu-accelerated
-      region_assumption: us-central1
-      currency: USD
-      hours_per_month: 730
-      total_list_cost: "0.00"
-      exclusions:
-        - the pool scales to zero (min_nodes 0), so the committed always-on spend is exactly zero
-        - while scaled up, each g2-standard-8 node bills the G2 machine rates (which embed the NVIDIA L4) plus its 200 GiB pd-ssd boot disk
-      notes: GPU capacity that scales to zero -- the preset's own comment says why -- so the estimate is zero committed and the real spend follows queued ML work.
+        - any Spot machine this pool keeps running bills Google's moving Spot price, which is not in the figure for now -- only its disk and address are
+        - nodes added during upgrades (max_surge) bill at the same per-node rates while they run
+        - the cluster's management fee bills on the cluster
+        - network egress and the disks workloads attach follow workload behavior
+      notes: Google can take Spot nodes back at any time. Their price moves, so only the most they can cost is stated.

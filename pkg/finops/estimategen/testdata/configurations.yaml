@@ -6,7 +6,10 @@
 #
 #   spec             the manifest's spec
 #   parent_region    the region of the resource the kind inherits it from;
-#                    absent means the parent is not at hand
+#                    absent means the parent is not at hand. It fills the
+#                    parent's region field, or its location when it has none
+#   parent_spec      that resource's other settings, in place of the ones the
+#                    rule's preset_spec states
 #   region           the region it is priced in
 #   lines            "slug x quantity", in rule order; "up to n" is the most,
 #                    "at slug" the most's own price
@@ -247,3 +250,1334 @@
   region: nyc3
   lines:
   - do-droplet-s-1vcpu-1gb-monthly x 1
+- name: a GKE pool sized in total, in Mumbai
+  kind: gcpgkenodepool
+  parent_region: asia-south1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 4
+    node_config:
+      machine_type: n2-standard-8
+  region: asia-south1
+  lines:
+  - n2-instance-core x 5840 up to 23360
+  - n2-instance-ram x 23360 up to 93440
+  - balanced-pd-capacity x 100 up to 400
+- name: a GKE pool on a regional cluster runs in three zones
+  kind: gcpgkenodepool
+  parent_region: europe-west3
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    node_count: 1
+    node_config:
+      machine_type: n2-standard-8
+  region: europe-west3
+  lines:
+  - n2-instance-core x 17520
+  - n2-instance-ram x 70080
+  - balanced-pd-capacity x 300
+- name: a GKE pool on a cluster that lists two zones
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  parent_spec:
+    private_cluster:
+      enable_private_nodes: true
+    node_locations:
+    - us-central1-a
+    - us-central1-b
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    node_count: 1
+    node_config:
+      machine_type: n2-standard-8
+  region: us-central1
+  lines:
+  - n2-instance-core x 11680
+  - n2-instance-ram x 46720
+  - balanced-pd-capacity x 200
+- name: a GKE pool on a zonal cluster runs in one zone
+  kind: gcpgkenodepool
+  parent_region: us-central1-a
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    node_count: 1
+    node_config:
+      machine_type: n2-standard-8
+  region: us-central1
+  lines:
+  - n2-instance-core x 5840
+  - n2-instance-ram x 23360
+  - balanced-pd-capacity x 100
+- name: a GKE pool on a zonal cluster with two more zones
+  kind: gcpgkenodepool
+  parent_region: us-central1-a
+  parent_spec:
+    private_cluster:
+      enable_private_nodes: true
+    node_locations:
+    - us-central1-b
+    - us-central1-c
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    node_count: 1
+    node_config:
+      machine_type: n2-standard-8
+  region: us-central1
+  lines:
+  - n2-instance-core x 17520
+  - n2-instance-ram x 70080
+  - balanced-pd-capacity x 300
+- name: a GKE pool's own zones win over its cluster's
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    node_count: 1
+    node_locations:
+    - us-central1-f
+    node_config:
+      machine_type: n2-standard-8
+  region: us-central1
+  lines:
+  - n2-instance-core x 5840
+  - n2-instance-ram x 23360
+  - balanced-pd-capacity x 100
+- name: a GKE pool that states everything needs no cluster
+  kind: gcpgkenodepool
+  spec:
+    location:
+      value: europe-west3
+    network_config:
+      enable_private_nodes: true
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+  region: europe-west3
+  lines:
+  - n2-instance-core x 5840
+  - n2-instance-ram x 23360
+  - balanced-pd-capacity x 100
+- name: a GKE pool sized per zone needs its cluster
+  kind: gcpgkenodepool
+  spec:
+    location:
+      value: europe-west3
+    network_config:
+      enable_private_nodes: true
+    node_count: 1
+    node_config:
+      machine_type: n2-standard-8
+  refused: GcpGkeCluster
+- name: a GKE pool whose region is only on its cluster
+  kind: gcpgkenodepool
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    network_config:
+      enable_private_nodes: true
+    node_config:
+      machine_type: n2-standard-8
+  refused: GcpGkeCluster
+- name: a GKE pool on a public cluster pays for node addresses
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  parent_spec:
+    enable_autopilot: false
+    node_locations:
+    - us-central1-a
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 4
+    node_config:
+      machine_type: n2-standard-8
+  region: us-central1
+  lines:
+  - n2-instance-core x 5840 up to 23360
+  - n2-instance-ram x 23360 up to 93440
+  - balanced-pd-capacity x 100 up to 400
+  - vm-external-ip x 730 up to 2920
+- name: a GKE pool that opts out of private nodes
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    network_config:
+      enable_private_nodes: false
+    node_config:
+      machine_type: n2-standard-8
+  region: us-central1
+  lines:
+  - n2-instance-core x 5840
+  - n2-instance-ram x 23360
+  - balanced-pd-capacity x 100
+  - vm-external-ip x 730
+- name: a Spot GKE pool that keeps a public node
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 2
+    network_config:
+      enable_private_nodes: false
+    node_config:
+      machine_type: n2-standard-8
+      spot: true
+  region: us-central1
+  lines:
+  - n2-instance-core x 0 up to 11680
+  - n2-instance-ram x 0 up to 46720
+  - balanced-pd-capacity x 100 up to 200
+  - spot-vm-external-ip x 730 up to 1460
+- name: a preemptible GKE pool is priced like Spot
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      preemptible: true
+  region: us-central1
+  lines:
+  - n2-instance-core x 0 up to 5840
+  - n2-instance-ram x 0 up to 23360
+  - balanced-pd-capacity x 0 up to 100
+- name: a GKE pool with no machine type gets e2-medium
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+  region: us-central1
+  lines:
+  - e2-instance-core x 730
+  - e2-instance-ram x 2920
+  - balanced-pd-capacity x 100
+- name: a GKE pool's boot_disk wins over the flat fields
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      disk_type: pd-ssd
+      disk_size_gb: 50
+      boot_disk:
+        disk_type: pd-standard
+        size_gb: 200
+  region: us-central1
+  lines:
+  - n2-instance-core x 5840
+  - n2-instance-ram x 23360
+  - standard-pd-capacity x 200
+- name: a GKE pool whose boot_disk leaves the size to the flat field
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      disk_size_gb: 50
+      boot_disk:
+        disk_type: pd-ssd
+  refused: boot_disk.size_gb
+- name: a GKE pool whose boot_disk leaves the type to the flat field
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      disk_type: pd-ssd
+      boot_disk:
+        size_gb: 50
+  refused: boot_disk.disk_type
+- name: a GKE pool parked at zero nodes
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    node_count: 0
+    node_config:
+      machine_type: n2-standard-8
+  region: us-central1
+  lines: []
+- name: a GKE pool upgraded blue-green has no known maximum
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 4
+    upgrade_settings:
+      strategy: BLUE_GREEN
+    node_config:
+      machine_type: n2-standard-8
+  region: us-central1
+  lines:
+  - n2-instance-core x 5840
+  - n2-instance-ram x 23360
+  - balanced-pd-capacity x 100
+  maximum_unknown: true
+- name: a GKE pool with no size
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    node_config:
+      machine_type: n2-standard-8
+  refused: neither node_count nor autoscaling
+- name: a GKE pool with GPUs
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n1-standard-8
+      guest_accelerators:
+      - type: nvidia-tesla-t4
+        count: 1
+  refused: GPU
+- name: a GKE pool with a GPU machine type
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: g2-standard-8
+  refused: g2-standard-8
+- name: a GKE pool with a custom machine type
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-custom-8-32768
+  refused: n2-custom-8-32768
+- name: a GKE pool with N4 machines
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n4-standard-8
+  refused: n4-standard-8
+- name: a GKE pool with local SSDs
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      local_ssd_count: 1
+  refused: local SSD
+- name: a GKE pool with ephemeral local SSDs
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      ephemeral_storage_local_ssd:
+        local_ssd_count: 1
+  refused: local SSD
+- name: a GKE pool with raw local SSDs
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      local_nvme_ssd_block:
+        local_ssd_count: 1
+  refused: local SSD
+- name: a GKE pool with swap on local SSDs
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      linux_node_config:
+        swap_config:
+          enabled: true
+          dedicated_local_ssd_profile:
+            disk_count: 1
+  refused: local SSD
+- name: a GKE pool with secondary boot disks
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      secondary_boot_disks:
+      - disk_image:
+          value: x
+  refused: secondary boot disks
+- name: a GKE pool with Windows nodes
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      image_type: WINDOWS_LTSC_CONTAINERD
+  refused: Windows
+- name: a GKE pool with a Windows version
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      windows_os_version: OS_VERSION_LTSC2022
+  refused: Windows
+- name: a GKE pool with a Hyperdisk boot disk
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      boot_disk:
+        disk_type: hyperdisk-balanced
+        size_gb: 100
+  refused: Hyperdisk
+- name: a GKE pool with a flat Hyperdisk type
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      disk_type: hyperdisk-balanced
+  refused: Hyperdisk
+- name: a GKE pool with a storage pool
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      storage_pools:
+      - p
+  refused: Hyperdisk
+- name: a GKE pool with confidential storage
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      enable_confidential_storage: true
+  refused: Hyperdisk
+- name: a GKE pool with Confidential nodes
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2d-standard-8
+      confidential_nodes:
+        enabled: true
+  refused: Confidential
+- name: a GKE pool with a node group
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      node_group: g
+  refused: sole-tenant
+- name: a GKE pool with sole tenancy
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      sole_tenant_config:
+        min_node_cpus: 2
+  refused: sole-tenant
+- name: a GKE pool with a reservation
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      reservation_affinity:
+        consume_reservation_type: ANY_RESERVATION
+  refused: reservation
+- name: a GKE pool with flex-start
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      flex_start: true
+  refused: flex-start
+- name: a GKE pool with queued provisioning
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    queued_provisioning_enabled: true
+    node_config:
+      machine_type: n2-standard-8
+  refused: queued provisioning
+- name: a GKE pool with Tier_1 networking
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 0
+      total_max_nodes: 1
+    network_config:
+      total_egress_bandwidth_tier: TIER_1
+    node_config:
+      machine_type: n2-standard-8
+  refused: Tier_1
+- name: a GKE pool on a cluster whose nodes are Confidential
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  parent_spec:
+    private_cluster:
+      enable_private_nodes: true
+    confidential_nodes:
+      enabled: true
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2d-standard-8
+  refused: Confidential
+- name: a GKE pool that keeps out of reservations
+  kind: gcpgkenodepool
+  parent_region: us-central1
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    node_config:
+      machine_type: n2-standard-8
+      reservation_affinity:
+        consume_reservation_type: NO_RESERVATION
+  region: us-central1
+  lines:
+  - n2-instance-core x 5840
+  - n2-instance-ram x 23360
+  - balanced-pd-capacity x 100
+- name: N1 machines in a region that does not sell them
+  kind: gcpgkenodepool
+  parent_region: europe-north2
+  spec:
+    location:
+      value_from:
+        kind: GcpGkeCluster
+        name: c
+        field_path: status.outputs.location
+    autoscaling:
+      total_min_nodes: 1
+      total_max_nodes: 1
+    node_config:
+      machine_type: n1-standard-4
+  refused: europe-north2
+- name: a Cloud Run service billed by request, one warm instance, in Frankfurt
+  kind: gcpcloudrun
+  spec:
+    region: europe-west3
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+        cpu_idle: true
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 5
+  region: europe-west3
+  lines:
+  - cloudrun-idle-min-instance-vcpu x 2628000
+  - cloudrun-idle-min-instance-memory x 2628000
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+  maximum_unknown: true
+- name: a Cloud Run service that states no resources is billed by request
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+    scaling:
+      min_instance_count: 1
+  region: us-central1
+  lines:
+  - cloudrun-idle-min-instance-vcpu x 2628000
+  - cloudrun-idle-min-instance-memory x 1314000
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+  maximum_unknown: true
+- name: a Cloud Run service that states resources without cpu_idle is billed per instance
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 5
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 2628000 up to 13140000
+  - cloudrun-instance-memory x 2628000 up to 13140000
+- name: a Cloud Run service with cpu_idle off
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: 500m
+        memory: 512Mi
+        cpu_idle: false
+    scaling:
+      min_instance_count: 2
+      max_instance_count: 4
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 2628000 up to 5256000
+  - cloudrun-instance-memory x 2628000 up to 5256000
+- name: a Cloud Run service billed per instance with no maximum
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      min_instance_count: 1
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 2628000
+  - cloudrun-instance-memory x 2628000
+  maximum_unknown: true
+- name: a Cloud Run service with service-wide limits
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    service_scaling:
+      min_instance_count: 1
+      max_instance_count: 3
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 2628000 up to 7884000
+  - cloudrun-instance-memory x 2628000 up to 7884000
+- name: a Cloud Run service whose service-wide maximum wins
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 9
+    service_scaling:
+      max_instance_count: 3
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 2628000 up to 7884000
+  - cloudrun-instance-memory x 2628000 up to 7884000
+- name: a Cloud Run service with two containers billed per instance
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    - image: x
+      resources:
+        cpu: '2'
+        memory: 512Mi
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 1
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 7884000
+  - cloudrun-instance-memory x 3942000
+- name: a Cloud Run service with two containers billed by request
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+        cpu_idle: true
+    - image: x
+      resources:
+        cpu: '2'
+        memory: 512Mi
+        cpu_idle: true
+    scaling:
+      min_instance_count: 1
+  region: us-central1
+  lines:
+  - cloudrun-idle-min-instance-vcpu x 7884000
+  - cloudrun-idle-min-instance-memory x 3942000
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+  maximum_unknown: true
+- name: a Cloud Run service whose containers disagree on cpu_idle
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+        cpu_idle: true
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      min_instance_count: 1
+  refused: set resources.cpu_idle the same
+- name: a Cloud Run service whose containers disagree, off and on
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+        cpu_idle: true
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+        cpu_idle: false
+    scaling:
+      min_instance_count: 1
+  refused: set resources.cpu_idle the same
+- name: a Cloud Run service with one container that states no resources
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    - image: x
+    scaling:
+      min_instance_count: 1
+  refused: set resources.cpu_idle the same
+- name: a fixed-size Cloud Run service billed per instance
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      min_instance_count: 5
+      max_instance_count: 9
+    service_scaling:
+      scaling_mode: MANUAL
+      manual_instance_count: 2
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 5256000
+  - cloudrun-instance-memory x 5256000
+- name: a fixed-size Cloud Run service billed by request
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+        cpu_idle: true
+    service_scaling:
+      scaling_mode: MANUAL
+      manual_instance_count: 2
+  region: us-central1
+  lines:
+  - cloudrun-idle-min-instance-vcpu x 5256000
+  - cloudrun-idle-min-instance-memory x 5256000
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+  maximum_unknown: true
+- name: a fixed-size Cloud Run service parked at zero
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    service_scaling:
+      scaling_mode: MANUAL
+      manual_instance_count: 0
+  region: us-central1
+  lines: []
+- name: a fixed-size Cloud Run service with no count
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    service_scaling:
+      scaling_mode: MANUAL
+  refused: manual_instance_count
+- name: a Cloud Run service with two minimums
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      min_instance_count: 1
+    service_scaling:
+      min_instance_count: 2
+  refused: larger of the two
+- name: a Cloud Run service that keeps an older revision warm
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    traffic:
+    - type: TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST
+      percent: 90
+    - type: TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION
+      revision: a-1
+      percent: 10
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 5
+  refused: named revision
+- name: a Cloud Run service that splits traffic and scales to zero
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    traffic:
+    - type: TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST
+      percent: 90
+    - type: TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION
+      revision: a-1
+      percent: 10
+    scaling:
+      min_instance_count: 0
+      max_instance_count: 5
+  region: us-central1
+  lines: []
+  maximum_unknown: true
+- name: a Cloud Run service with a preview tag on its latest revision
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    traffic:
+    - type: TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST
+      percent: 100
+      tag: preview
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 1
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 2628000
+  - cloudrun-instance-memory x 2628000
+- name: a Cloud Run service in two regions
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    multi_region_settings:
+      regions:
+      - us-central1
+      - us-east1
+  refused: several regions
+- name: a Cloud Run GPU service with zonal redundancy, the default
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '4'
+        memory: 16Gi
+        cpu_idle: false
+    node_selector:
+      accelerator: nvidia-l4
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 2
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 10512000 up to 21024000
+  - cloudrun-instance-memory x 42048000 up to 84096000
+  - cloudrun-l4-gpu-zonal-redundancy x 2628000 up to 5256000
+- name: a Cloud Run GPU service in a region without the GPU
+  kind: gcpcloudrun
+  spec:
+    region: us-west1
+    containers:
+    - image: x
+      resources:
+        cpu: '4'
+        memory: 16Gi
+        cpu_idle: false
+    node_selector:
+      accelerator: nvidia-l4
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 2
+  refused: us-west1
+- name: a Cloud Run service with another GPU
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '20'
+        memory: 80Gi
+        cpu_idle: false
+    node_selector:
+      accelerator: nvidia-rtx-pro-6000
+    scaling:
+      min_instance_count: 0
+      max_instance_count: 1
+  refused: only the NVIDIA L4
+- name: a Cloud Run GPU service billed by request
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '4'
+        memory: 16Gi
+        cpu_idle: true
+    node_selector:
+      accelerator: nvidia-l4
+    scaling:
+      min_instance_count: 1
+      max_instance_count: 1
+  refused: billed per instance
+- name: a Cloud Run worker in Frankfurt
+  kind: gcpcloudrunworkerpool
+  spec:
+    region: europe-west3
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      manual_instance_count: 1
+  region: europe-west3
+  lines:
+  - cloudrun-worker-pool-vcpu x 2628000
+  - cloudrun-worker-pool-memory x 2628000
+- name: a Cloud Run worker pool with a sidecar and no sizes
+  kind: gcpcloudrunworkerpool
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+    - image: x
+    scaling:
+      scaling_mode: MANUAL
+      manual_instance_count: 2
+  region: us-central1
+  lines:
+  - cloudrun-worker-pool-vcpu x 10512000
+  - cloudrun-worker-pool-memory x 5256000
+- name: a Cloud Run worker pool parked at zero
+  kind: gcpcloudrunworkerpool
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      manual_instance_count: 0
+  region: us-central1
+  lines: []
+- name: a Cloud Run worker pool with no scaling
+  kind: gcpcloudrunworkerpool
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+  refused: manual_instance_count
+- name: a Cloud Run worker pool with no count
+  kind: gcpcloudrunworkerpool
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      scaling_mode: MANUAL
+  refused: manual_instance_count
+- name: a Cloud Run worker pool split onto an older revision
+  kind: gcpcloudrunworkerpool
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    scaling:
+      manual_instance_count: 2
+    instance_splits:
+    - type: INSTANCE_SPLIT_ALLOCATION_TYPE_REVISION
+      revision: a-1
+      percent: 50
+  refused: named revision
+- name: a Cloud Run worker pool with another GPU
+  kind: gcpcloudrunworkerpool
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '20'
+        memory: 80Gi
+    scaling:
+      manual_instance_count: 1
+    node_selector:
+      accelerator: nvidia-rtx-pro-6000
+  refused: only the NVIDIA L4

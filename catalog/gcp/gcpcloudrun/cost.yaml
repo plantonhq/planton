@@ -16,11 +16,31 @@ spec:
       sku_meter: min-instance idle memory
       pricing_unit: GiB-seconds
       description: The same warm instances bill their allocated memory at the idle rate ($0.0000025 per GiB-second in Tier 1 regions, same source) for every idle second -- the second half of the min-instance commitment.
+    - service_name: Cloud Run
+      sku_meter: instance vCPU
+      pricing_unit: vCPU-seconds
+      description: Under instance-based billing every running instance bills its allocated vCPUs for its whole lifetime, busy or idle. Instances kept warm bill around the clock.
+    - service_name: Cloud Run
+      sku_meter: instance memory
+      pricing_unit: GiB-seconds
+      description: The same instances bill their allocated memory for their whole lifetime.
   cost_drivers:
     - field_path: scaling.min_instance_count
       sku_meter: min-instance idle vCPU
       pricing_unit: vCPU-seconds
-      impact: The committed-spend dial -- every unit above zero keeps one instance warm 24x7, billing its full vCPU and memory allocation at the idle rates even with zero traffic. Zero (the default) scales to zero and owes nothing at rest.
+      impact: The committed-spend dial -- every unit above zero keeps one instance warm 24x7, billing its full vCPU and memory allocation even with zero traffic, at the idle rates under request-based billing, at the full instance rates under instance-based billing. Zero (the default) scales to zero and owes nothing at rest.
+    - field_path: scaling.max_instance_count
+      sku_meter: instance vCPU
+      pricing_unit: vCPU-seconds
+      impact: The cost circuit breaker. Under instance-based billing it fixes the most the service can cost; under request-based billing traffic still decides.
+    - field_path: service_scaling.manual_instance_count
+      sku_meter: instance vCPU
+      pricing_unit: vCPU-seconds
+      impact: MANUAL scaling runs exactly this many instances around the clock, whatever the traffic.
+    - field_path: ingress
+      sku_meter: requests
+      pricing_unit: requests
+      impact: Under request-based billing every request the service serves bills a small fee beyond the monthly free allowance; instance-based billing has no request fee.
     - field_path: containers.resources.cpu
       sku_meter: active vCPU
       pricing_unit: vCPU-seconds
@@ -31,7 +51,7 @@ spec:
       impact: Each container's memory limit bills alongside the CPU -- $0.0000025 per GiB-second active (request-based) or $0.000002 per GiB-second (instance-based) in Tier 1 -- and multiplies the idle floor when min instances are set.
     - field_path: containers.resources.cpu_idle
       sku_meter: active vCPU
-      impact: The billing-model switch. True (the default) is request-based billing -- CPU billed only while requests are in flight (plus the idle rate on min instances). False is instance-based billing -- every instance bills its full lifetime at $0.000018 per vCPU-second and $0.000002 per GiB-second with no separate idle rate and no per-request fee.
+      impact: The billing-model switch. True is request-based billing -- CPU billed only while requests are in flight, plus the idle rate on min instances and a fee per request. False is instance-based billing -- every instance bills its full lifetime, with no separate idle rate and no per-request fee. A container that states resources and leaves cpu_idle out is billed by Google per instance, so set it to true to pay by request.
     - field_path: node_selector.accelerator
       sku_meter: GPU seconds
       pricing_unit: GPU-seconds
@@ -59,4 +79,4 @@ spec:
     - Cloud Build minutes and Artifact Registry storage for deploy-from-source services (build_config) bill on those services per deploy
     - Secret Manager access operations for secret env vars and volumes bill on the secret's project
     - ephemeral disk (empty_dir DISK volumes) bills $0.000109589 per GiB-hour in us-central1 while instances run
-  notes: "The manifest commits exactly one thing: the min-instance idle floor. Everything else -- requests, active compute, GPU seconds, egress -- follows traffic. The floor's arithmetic is min_instance_count x (vCPU x idle vCPU rate + memory GiB x idle memory rate) x seconds in the month, and it bills around the clock from deploy until the floor is lowered. cpu_idle false (instance-based billing) is the other commitment shape: paired with a min-instance floor it bills the full active-lifetime rates 24x7, not the idle rates."
+  notes: "What the manifest commits is the instances it keeps running: count x (vCPU + memory, and the GPU when there is one) x seconds in the month, at the idle rates under request-based billing and at the full instance rates under instance-based billing. Under request-based billing everything else -- requests, active compute, egress -- follows traffic. Under instance-based billing max_instance_count fixes the most it can cost."
