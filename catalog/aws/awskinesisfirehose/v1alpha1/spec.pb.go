@@ -712,8 +712,8 @@ func (x *AwsKinesisFirehoseS3Config) GetLogging() *AwsKinesisFirehoseCloudwatchL
 //     Extended S3 prefix).
 //   - Decompression + CloudWatch log processing (deliver CloudWatch Logs
 //     subscription data as clean JSON events).
-//   - Lambda + append delimiter (transform, then newline-delimit for JSON-lines
-//     consumers).
+//   - Lambda + append delimiter (transform, then put a newline between
+//     records for JSON-lines consumers).
 type AwsKinesisFirehoseProcessing struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Enable the processing pipeline. When true, at least one processor should
@@ -790,8 +790,9 @@ type AwsKinesisFirehoseProcessor struct {
 	// events. Use after a decompression processor when the source is a
 	// CloudWatch Logs subscription filter.
 	CloudwatchLogProcessing *AwsKinesisFirehoseCloudwatchLogProcessingProcessor `protobuf:"bytes,4,opt,name=cloudwatch_log_processing,json=cloudwatchLogProcessing,proto3" json:"cloudwatch_log_processing,omitempty"`
-	// Append a delimiter to every record. Use to produce newline-delimited
-	// JSON (JSON lines) output for query engines and log consumers.
+	// Put a newline between records, so JSON records land as JSON lines, the
+	// format Athena, Spark, and most log consumers expect. Write
+	// `append_delimiter: {}`: there is nothing to set.
 	//
 	// Only supported on the extended_s3 destination -- delimiting is an
 	// S3-object formatting concern; other destinations frame records
@@ -1145,13 +1146,13 @@ func (x *AwsKinesisFirehoseCloudwatchLogProcessingProcessor) GetDataMessageExtra
 	return false
 }
 
-// AwsKinesisFirehoseAppendDelimiterProcessor appends a delimiter to every
-// record, producing delimited output (typically JSON lines).
+// AwsKinesisFirehoseAppendDelimiterProcessor puts a newline between the
+// records of each S3 object; the last one has none after it. Its presence is
+// the whole configuration: AWS accepts a delimiter here, but ignores it,
+// always uses a newline, and never reports the value back, so the marker
+// carries no field. For any other separator, append it in a Lambda processor.
 type AwsKinesisFirehoseAppendDelimiterProcessor struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Delimiter appended to each record. Use "\\n" for newline-delimited
-	// output -- the format Athena, Spark, and most log consumers expect.
-	Delimiter     string `protobuf:"bytes,1,opt,name=delimiter,proto3" json:"delimiter,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1184,13 +1185,6 @@ func (x *AwsKinesisFirehoseAppendDelimiterProcessor) ProtoReflect() protoreflect
 // Deprecated: Use AwsKinesisFirehoseAppendDelimiterProcessor.ProtoReflect.Descriptor instead.
 func (*AwsKinesisFirehoseAppendDelimiterProcessor) Descriptor() ([]byte, []int) {
 	return file_catalog_aws_awskinesisfirehose_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *AwsKinesisFirehoseAppendDelimiterProcessor) GetDelimiter() string {
-	if x != nil {
-		return x.Delimiter
-	}
-	return ""
 }
 
 // AwsKinesisFirehoseRecordDeaggregationProcessor splits aggregated payloads
@@ -4013,9 +4007,8 @@ const file_catalog_aws_awskinesisfirehose_v1alpha1_spec_proto_rawDesc = "" +
 	"\x12compression_format\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x11compressionFormat:e\xbaHb\x1a`\n" +
 	"\x18compression_format_valid\x12!compression_format must be 'GZIP'\x1a!this.compression_format == 'GZIP'\"l\n" +
 	"2AwsKinesisFirehoseCloudwatchLogProcessingProcessor\x126\n" +
-	"\x17data_message_extraction\x18\x01 \x01(\bR\x15dataMessageExtraction\"S\n" +
-	"*AwsKinesisFirehoseAppendDelimiterProcessor\x12%\n" +
-	"\tdelimiter\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\tdelimiter\"\x9b\x03\n" +
+	"\x17data_message_extraction\x18\x01 \x01(\bR\x15dataMessageExtraction\",\n" +
+	"*AwsKinesisFirehoseAppendDelimiterProcessor\"\x9b\x03\n" +
 	".AwsKinesisFirehoseRecordDeaggregationProcessor\x12/\n" +
 	"\x0fsub_record_type\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\rsubRecordType\x12\x1c\n" +
 	"\tdelimiter\x18\x02 \x01(\tR\tdelimiter:\x99\x02\xbaH\x95\x02\x1au\n" +

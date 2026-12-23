@@ -12,7 +12,7 @@ spec:
   # scenarios run live: the dominant Direct PUT -> extended_s3 shape
   # (SSE with the AWS-owned CMK, GZIP, !{...} prefix expressions, and the
   # dynamic-partitioning pipeline -- de-aggregation + JQ metadata
-  # extraction + JSON-lines delimiter, the S3-only processor arms) and a
+  # extraction + JSON-lines newline, the S3-only processor arms) and a
   # Splunk destination against a placeholder HEC endpoint (AWS activates
   # the stream without probing the endpoint) carrying the CloudWatch-Logs
   # pipeline (decompression + message extraction) and Splunk's
@@ -31,12 +31,7 @@ spec:
   # proven offline via the canonical manifest and the
   # 04-s3-parquet-analytics preset on both engines).
   tier: 1
-  status: deferred
-  deferred_reason: >-
-    A stream deploys, but with an append_delimiter processor set to "\n",
-    the value its own docs recommend, every later plan shows a change
-    nobody made (measured live on OpenTofu on 2026-12-22). A stream
-    without that processor passed. It runs again once the module is fixed.
+  status: green
   validated_provisioners:
     - pulumi
     - terraform

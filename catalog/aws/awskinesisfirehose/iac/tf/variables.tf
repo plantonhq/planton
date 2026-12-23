@@ -334,17 +334,14 @@ variable "spec" {
             data_message_extraction = optional(bool, false)
           }))
 
-          # Append a delimiter to every record. Use to produce newline-delimited
-          # JSON (JSON lines) output for query engines and log consumers.
+          # Put a newline between records, so JSON records land as JSON lines, the
+          # format Athena, Spark, and most log consumers expect. Write
+          # `append_delimiter: {}`: there is nothing to set.
           #
           # Only supported on the extended_s3 destination -- delimiting is an
           # S3-object formatting concern; other destinations frame records
           # natively.
-          append_delimiter = optional(object({
-            # Delimiter appended to each record. Use "\\n" for newline-delimited
-            # output -- the format Athena, Spark, and most log consumers expect.
-            delimiter = string
-          }))
+          append_delimiter = optional(object({}))
 
           # Split multi-record aggregates (e.g., KPL-aggregated or delimited
           # payloads) into individual records before further processing. Required
@@ -813,17 +810,14 @@ variable "spec" {
             data_message_extraction = optional(bool, false)
           }))
 
-          # Append a delimiter to every record. Use to produce newline-delimited
-          # JSON (JSON lines) output for query engines and log consumers.
+          # Put a newline between records, so JSON records land as JSON lines, the
+          # format Athena, Spark, and most log consumers expect. Write
+          # `append_delimiter: {}`: there is nothing to set.
           #
           # Only supported on the extended_s3 destination -- delimiting is an
           # S3-object formatting concern; other destinations frame records
           # natively.
-          append_delimiter = optional(object({
-            # Delimiter appended to each record. Use "\\n" for newline-delimited
-            # output -- the format Athena, Spark, and most log consumers expect.
-            delimiter = string
-          }))
+          append_delimiter = optional(object({}))
 
           # Split multi-record aggregates (e.g., KPL-aggregated or delimited
           # payloads) into individual records before further processing. Required
@@ -1106,17 +1100,14 @@ variable "spec" {
             data_message_extraction = optional(bool, false)
           }))
 
-          # Append a delimiter to every record. Use to produce newline-delimited
-          # JSON (JSON lines) output for query engines and log consumers.
+          # Put a newline between records, so JSON records land as JSON lines, the
+          # format Athena, Spark, and most log consumers expect. Write
+          # `append_delimiter: {}`: there is nothing to set.
           #
           # Only supported on the extended_s3 destination -- delimiting is an
           # S3-object formatting concern; other destinations frame records
           # natively.
-          append_delimiter = optional(object({
-            # Delimiter appended to each record. Use "\\n" for newline-delimited
-            # output -- the format Athena, Spark, and most log consumers expect.
-            delimiter = string
-          }))
+          append_delimiter = optional(object({}))
 
           # Split multi-record aggregates (e.g., KPL-aggregated or delimited
           # payloads) into individual records before further processing. Required
@@ -1428,17 +1419,14 @@ variable "spec" {
             data_message_extraction = optional(bool, false)
           }))
 
-          # Append a delimiter to every record. Use to produce newline-delimited
-          # JSON (JSON lines) output for query engines and log consumers.
+          # Put a newline between records, so JSON records land as JSON lines, the
+          # format Athena, Spark, and most log consumers expect. Write
+          # `append_delimiter: {}`: there is nothing to set.
           #
           # Only supported on the extended_s3 destination -- delimiting is an
           # S3-object formatting concern; other destinations frame records
           # natively.
-          append_delimiter = optional(object({
-            # Delimiter appended to each record. Use "\\n" for newline-delimited
-            # output -- the format Athena, Spark, and most log consumers expect.
-            delimiter = string
-          }))
+          append_delimiter = optional(object({}))
 
           # Split multi-record aggregates (e.g., KPL-aggregated or delimited
           # payloads) into individual records before further processing. Required
@@ -1807,17 +1795,14 @@ variable "spec" {
             data_message_extraction = optional(bool, false)
           }))
 
-          # Append a delimiter to every record. Use to produce newline-delimited
-          # JSON (JSON lines) output for query engines and log consumers.
+          # Put a newline between records, so JSON records land as JSON lines, the
+          # format Athena, Spark, and most log consumers expect. Write
+          # `append_delimiter: {}`: there is nothing to set.
           #
           # Only supported on the extended_s3 destination -- delimiting is an
           # S3-object formatting concern; other destinations frame records
           # natively.
-          append_delimiter = optional(object({
-            # Delimiter appended to each record. Use "\\n" for newline-delimited
-            # output -- the format Athena, Spark, and most log consumers expect.
-            delimiter = string
-          }))
+          append_delimiter = optional(object({}))
 
           # Split multi-record aggregates (e.g., KPL-aggregated or delimited
           # payloads) into individual records before further processing. Required
@@ -2105,17 +2090,14 @@ variable "spec" {
             data_message_extraction = optional(bool, false)
           }))
 
-          # Append a delimiter to every record. Use to produce newline-delimited
-          # JSON (JSON lines) output for query engines and log consumers.
+          # Put a newline between records, so JSON records land as JSON lines, the
+          # format Athena, Spark, and most log consumers expect. Write
+          # `append_delimiter: {}`: there is nothing to set.
           #
           # Only supported on the extended_s3 destination -- delimiting is an
           # S3-object formatting concern; other destinations frame records
           # natively.
-          append_delimiter = optional(object({
-            # Delimiter appended to each record. Use "\\n" for newline-delimited
-            # output -- the format Athena, Spark, and most log consumers expect.
-            delimiter = string
-          }))
+          append_delimiter = optional(object({}))
 
           # Split multi-record aggregates (e.g., KPL-aggregated or delimited
           # payloads) into individual records before further processing. Required
@@ -2442,17 +2424,14 @@ variable "spec" {
             data_message_extraction = optional(bool, false)
           }))
 
-          # Append a delimiter to every record. Use to produce newline-delimited
-          # JSON (JSON lines) output for query engines and log consumers.
+          # Put a newline between records, so JSON records land as JSON lines, the
+          # format Athena, Spark, and most log consumers expect. Write
+          # `append_delimiter: {}`: there is nothing to set.
           #
           # Only supported on the extended_s3 destination -- delimiting is an
           # S3-object formatting concern; other destinations frame records
           # natively.
-          append_delimiter = optional(object({
-            # Delimiter appended to each record. Use "\\n" for newline-delimited
-            # output -- the format Athena, Spark, and most log consumers expect.
-            delimiter = string
-          }))
+          append_delimiter = optional(object({}))
 
           # Split multi-record aggregates (e.g., KPL-aggregated or delimited
           # payloads) into individual records before further processing. Required
@@ -2743,17 +2722,14 @@ variable "spec" {
             data_message_extraction = optional(bool, false)
           }))
 
-          # Append a delimiter to every record. Use to produce newline-delimited
-          # JSON (JSON lines) output for query engines and log consumers.
+          # Put a newline between records, so JSON records land as JSON lines, the
+          # format Athena, Spark, and most log consumers expect. Write
+          # `append_delimiter: {}`: there is nothing to set.
           #
           # Only supported on the extended_s3 destination -- delimiting is an
           # S3-object formatting concern; other destinations frame records
           # natively.
-          append_delimiter = optional(object({
-            # Delimiter appended to each record. Use "\\n" for newline-delimited
-            # output -- the format Athena, Spark, and most log consumers expect.
-            delimiter = string
-          }))
+          append_delimiter = optional(object({}))
 
           # Split multi-record aggregates (e.g., KPL-aggregated or delimited
           # payloads) into individual records before further processing. Required

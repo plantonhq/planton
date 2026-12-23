@@ -11,7 +11,7 @@
 # class flowing through both engines' variable plumbing), and the flagship
 # dynamic-partitioning pattern: a metadata-extraction processor defines the
 # partition key the prefix references, with the S3-only de-aggregation and
-# JSON-lines delimiter arms riding in the same ordered pipeline (AWS
+# JSON-lines newline arms riding in the same ordered pipeline (AWS
 # rejects them on every other destination -- CEL-guarded). Dynamic
 # partitioning requires a buffer of at least 64 MiB; no records are ever
 # put, so the lane cost is the create/delete cycle alone.
@@ -67,8 +67,7 @@ spec:
         - metadataExtraction:
             query: '{event_type: .type}'
             jsonParsingEngine: JQ-1.6
-        - appendDelimiter:
-            delimiter: "\\n"
+        - appendDelimiter: {}
     dynamicPartitioning:
       enabled: true
       retryDurationInSeconds: 300

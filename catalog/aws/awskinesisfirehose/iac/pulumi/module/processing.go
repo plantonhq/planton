@@ -124,12 +124,9 @@ func normalizeProcessors(processing *awskinesisfirehose.AwsKinesisFirehoseProces
 			})
 
 		case p.AppendDelimiter != nil:
-			normalized = append(normalized, normalizedProcessor{
-				Type: "AppendDelimiterToRecord",
-				Parameters: []processorParameter{
-					{Name: "Delimiter", Value: p.AppendDelimiter.Delimiter},
-				},
-			})
+			// AWS always uses a newline and never reports a Delimiter back,
+			// so sending one would show a change on every plan.
+			normalized = append(normalized, normalizedProcessor{Type: "AppendDelimiterToRecord"})
 
 		case p.RecordDeaggregation != nil:
 			params := []processorParameter{

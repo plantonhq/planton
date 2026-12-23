@@ -299,9 +299,7 @@ var _ = ginkgo.Describe("AwsKinesisFirehoseSpec validations", func() {
 				{CloudwatchLogProcessing: &AwsKinesisFirehoseCloudwatchLogProcessingProcessor{
 					DataMessageExtraction: true,
 				}},
-				{AppendDelimiter: &AwsKinesisFirehoseAppendDelimiterProcessor{
-					Delimiter: "\\n",
-				}},
+				{AppendDelimiter: &AwsKinesisFirehoseAppendDelimiterProcessor{}},
 			},
 		}
 		spec.DestinationConfig = &AwsKinesisFirehoseSpec_ExtendedS3{ExtendedS3: s3}
@@ -1040,7 +1038,7 @@ var _ = ginkgo.Describe("AwsKinesisFirehoseSpec validations", func() {
 		s3 := minimalExtendedS3()
 		s3.Processing = &AwsKinesisFirehoseProcessing{
 			Processors: []*AwsKinesisFirehoseProcessor{
-				{AppendDelimiter: &AwsKinesisFirehoseAppendDelimiterProcessor{Delimiter: "\\n"}},
+				{AppendDelimiter: &AwsKinesisFirehoseAppendDelimiterProcessor{}},
 			},
 		}
 		spec.DestinationConfig = &AwsKinesisFirehoseSpec_ExtendedS3{ExtendedS3: s3}
@@ -1068,7 +1066,7 @@ var _ = ginkgo.Describe("AwsKinesisFirehoseSpec validations", func() {
 					Lambda: &AwsKinesisFirehoseLambdaProcessor{
 						LambdaArn: strRef("arn:aws:lambda:us-east-1:123456789012:function:fn"),
 					},
-					AppendDelimiter: &AwsKinesisFirehoseAppendDelimiterProcessor{Delimiter: "\\n"},
+					AppendDelimiter: &AwsKinesisFirehoseAppendDelimiterProcessor{},
 				},
 			},
 		}
@@ -1235,7 +1233,7 @@ var _ = ginkgo.Describe("AwsKinesisFirehoseSpec validations", func() {
 		os.Processing = &AwsKinesisFirehoseProcessing{
 			Enabled: true,
 			Processors: []*AwsKinesisFirehoseProcessor{
-				{AppendDelimiter: &AwsKinesisFirehoseAppendDelimiterProcessor{Delimiter: "\\n"}},
+				{AppendDelimiter: &AwsKinesisFirehoseAppendDelimiterProcessor{}},
 			},
 		}
 		spec.DestinationConfig = &AwsKinesisFirehoseSpec_Opensearch{Opensearch: os}

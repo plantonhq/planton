@@ -137,10 +137,10 @@ locals {
         { name = "DataMessageExtraction", value = p.cloudwatch_log_processing.data_message_extraction ? "true" : "false" },
       ]
       } : p.append_delimiter != null ? {
-      type = "AppendDelimiterToRecord"
-      parameters = [
-        { name = "Delimiter", value = p.append_delimiter.delimiter },
-      ]
+      # AWS always uses a newline and never reports a Delimiter back, so
+      # sending one would show a change on every plan.
+      type       = "AppendDelimiterToRecord"
+      parameters = []
       } : {
       type = "RecordDeAggregation"
       parameters = concat(

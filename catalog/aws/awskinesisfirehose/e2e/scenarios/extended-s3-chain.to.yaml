@@ -45,8 +45,7 @@ spec:
       - metadataExtraction:
           query: '{event_type: .type}'
           jsonParsingEngine: JQ-1.6
-      - appendDelimiter:
-          delimiter: \n
+      - appendDelimiter: {}
     dynamicPartitioning:
       enabled: true
       retryDurationInSeconds: 300

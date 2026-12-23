@@ -65,7 +65,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**179 of 202 kinds are at total accounting; 181 proven live.**
+**179 of 202 kinds are at total accounting; 182 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -181,7 +181,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsIamSamlProvider | 4 | 1 | 0 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsIamUser | 15 | 3 | 4 | 8 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsInternetGateway | 4 | 2 | 0 | 2 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsKinesisFirehose | 337 | 1 | 268 | 68 | 0 | ✅ | partial: pulumi, terraform |
+| AwsKinesisFirehose | 337 | 1 | 268 | 68 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsKinesisStream | 17 | 8 | 3 | 6 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsKinesisStreamConsumer | 8 | 3 | 1 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsKmsKey | 29 | 15 | 6 | 8 | 0 | ✅ | ✅ pulumi, terraform |

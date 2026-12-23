@@ -248,7 +248,7 @@ Processor arms (exactly one per entry):
 | `metadata_extraction` | Extract partition keys with a JQ expression (drives dynamic partitioning) | `query` (required), `json_parsing_engine` (`"JQ-1.6"`) |
 | `decompression` | Decompress GZIP records (CloudWatch Logs subscriptions) | `compression_format` (`"GZIP"`) |
 | `cloudwatch_log_processing` | Unwrap CloudWatch Logs subscription envelopes | `data_message_extraction` (bool) |
-| `append_delimiter` | Append a delimiter per record (JSON lines) | `delimiter` (required, e.g. `"\\n"`). Extended S3 only. |
+| `append_delimiter` | Put a newline between records (JSON lines) | None: write `appendDelimiter: {}`. AWS always uses a newline; for any other separator, append it in a Lambda processor. Extended S3 only. |
 | `record_deaggregation` | Split aggregated payloads (KPL / delimited) | `sub_record_type` (`"JSON"`/`"DELIMITED"`), `delimiter` (base64, required for DELIMITED). Extended S3 only. |
 
 AWS restricts `append_delimiter` and `record_deaggregation` to the extended_s3 destination (rejected at creation elsewhere) — enforced as a validation rule.

@@ -192,7 +192,6 @@ spec:
 | `spec.extendedS3.processing.processors[].cloudwatchLogProcessing` | `AwsKinesisFirehoseCloudwatchLogProcessingProcessor` |  |  |  |
 | `spec.extendedS3.processing.processors[].cloudwatchLogProcessing.dataMessageExtraction` | `bool` |  |  |  |
 | `spec.extendedS3.processing.processors[].appendDelimiter` | `AwsKinesisFirehoseAppendDelimiterProcessor` |  |  |  |
-| `spec.extendedS3.processing.processors[].appendDelimiter.delimiter` | `string` | yes |  |  |
 | `spec.extendedS3.processing.processors[].recordDeaggregation` | `AwsKinesisFirehoseRecordDeaggregationProcessor` |  |  |  |
 | `spec.extendedS3.processing.processors[].recordDeaggregation.subRecordType` | `string` | yes |  |  |
 | `spec.extendedS3.processing.processors[].recordDeaggregation.delimiter` | `string` |  |  |  |
@@ -280,7 +279,6 @@ spec:
 | `spec.opensearch.processing.processors[].cloudwatchLogProcessing` | `AwsKinesisFirehoseCloudwatchLogProcessingProcessor` |  |  |  |
 | `spec.opensearch.processing.processors[].cloudwatchLogProcessing.dataMessageExtraction` | `bool` |  |  |  |
 | `spec.opensearch.processing.processors[].appendDelimiter` | `AwsKinesisFirehoseAppendDelimiterProcessor` |  |  |  |
-| `spec.opensearch.processing.processors[].appendDelimiter.delimiter` | `string` | yes |  |  |
 | `spec.opensearch.processing.processors[].recordDeaggregation` | `AwsKinesisFirehoseRecordDeaggregationProcessor` |  |  |  |
 | `spec.opensearch.processing.processors[].recordDeaggregation.subRecordType` | `string` | yes |  |  |
 | `spec.opensearch.processing.processors[].recordDeaggregation.delimiter` | `string` |  |  |  |
@@ -332,7 +330,6 @@ spec:
 | `spec.opensearchServerless.processing.processors[].cloudwatchLogProcessing` | `AwsKinesisFirehoseCloudwatchLogProcessingProcessor` |  |  |  |
 | `spec.opensearchServerless.processing.processors[].cloudwatchLogProcessing.dataMessageExtraction` | `bool` |  |  |  |
 | `spec.opensearchServerless.processing.processors[].appendDelimiter` | `AwsKinesisFirehoseAppendDelimiterProcessor` |  |  |  |
-| `spec.opensearchServerless.processing.processors[].appendDelimiter.delimiter` | `string` | yes |  |  |
 | `spec.opensearchServerless.processing.processors[].recordDeaggregation` | `AwsKinesisFirehoseRecordDeaggregationProcessor` |  |  |  |
 | `spec.opensearchServerless.processing.processors[].recordDeaggregation.subRecordType` | `string` | yes |  |  |
 | `spec.opensearchServerless.processing.processors[].recordDeaggregation.delimiter` | `string` |  |  |  |
@@ -388,7 +385,6 @@ spec:
 | `spec.httpEndpoint.processing.processors[].cloudwatchLogProcessing` | `AwsKinesisFirehoseCloudwatchLogProcessingProcessor` |  |  |  |
 | `spec.httpEndpoint.processing.processors[].cloudwatchLogProcessing.dataMessageExtraction` | `bool` |  |  |  |
 | `spec.httpEndpoint.processing.processors[].appendDelimiter` | `AwsKinesisFirehoseAppendDelimiterProcessor` |  |  |  |
-| `spec.httpEndpoint.processing.processors[].appendDelimiter.delimiter` | `string` | yes |  |  |
 | `spec.httpEndpoint.processing.processors[].recordDeaggregation` | `AwsKinesisFirehoseRecordDeaggregationProcessor` |  |  |  |
 | `spec.httpEndpoint.processing.processors[].recordDeaggregation.subRecordType` | `string` | yes |  |  |
 | `spec.httpEndpoint.processing.processors[].recordDeaggregation.delimiter` | `string` |  |  |  |
@@ -459,7 +455,6 @@ spec:
 | `spec.redshift.processing.processors[].cloudwatchLogProcessing` | `AwsKinesisFirehoseCloudwatchLogProcessingProcessor` |  |  |  |
 | `spec.redshift.processing.processors[].cloudwatchLogProcessing.dataMessageExtraction` | `bool` |  |  |  |
 | `spec.redshift.processing.processors[].appendDelimiter` | `AwsKinesisFirehoseAppendDelimiterProcessor` |  |  |  |
-| `spec.redshift.processing.processors[].appendDelimiter.delimiter` | `string` | yes |  |  |
 | `spec.redshift.processing.processors[].recordDeaggregation` | `AwsKinesisFirehoseRecordDeaggregationProcessor` |  |  |  |
 | `spec.redshift.processing.processors[].recordDeaggregation.subRecordType` | `string` | yes |  |  |
 | `spec.redshift.processing.processors[].recordDeaggregation.delimiter` | `string` |  |  |  |
@@ -511,7 +506,6 @@ spec:
 | `spec.splunk.processing.processors[].cloudwatchLogProcessing` | `AwsKinesisFirehoseCloudwatchLogProcessingProcessor` |  |  |  |
 | `spec.splunk.processing.processors[].cloudwatchLogProcessing.dataMessageExtraction` | `bool` |  |  |  |
 | `spec.splunk.processing.processors[].appendDelimiter` | `AwsKinesisFirehoseAppendDelimiterProcessor` |  |  |  |
-| `spec.splunk.processing.processors[].appendDelimiter.delimiter` | `string` | yes |  |  |
 | `spec.splunk.processing.processors[].recordDeaggregation` | `AwsKinesisFirehoseRecordDeaggregationProcessor` |  |  |  |
 | `spec.splunk.processing.processors[].recordDeaggregation.subRecordType` | `string` | yes |  |  |
 | `spec.splunk.processing.processors[].recordDeaggregation.delimiter` | `string` |  |  |  |
@@ -572,7 +566,6 @@ spec:
 | `spec.snowflake.processing.processors[].cloudwatchLogProcessing` | `AwsKinesisFirehoseCloudwatchLogProcessingProcessor` |  |  |  |
 | `spec.snowflake.processing.processors[].cloudwatchLogProcessing.dataMessageExtraction` | `bool` |  |  |  |
 | `spec.snowflake.processing.processors[].appendDelimiter` | `AwsKinesisFirehoseAppendDelimiterProcessor` |  |  |  |
-| `spec.snowflake.processing.processors[].appendDelimiter.delimiter` | `string` | yes |  |  |
 | `spec.snowflake.processing.processors[].recordDeaggregation` | `AwsKinesisFirehoseRecordDeaggregationProcessor` |  |  |  |
 | `spec.snowflake.processing.processors[].recordDeaggregation.subRecordType` | `string` | yes |  |  |
 | `spec.snowflake.processing.processors[].recordDeaggregation.delimiter` | `string` |  |  |  |
@@ -625,7 +618,6 @@ spec:
 | `spec.iceberg.processing.processors[].cloudwatchLogProcessing` | `AwsKinesisFirehoseCloudwatchLogProcessingProcessor` |  |  |  |
 | `spec.iceberg.processing.processors[].cloudwatchLogProcessing.dataMessageExtraction` | `bool` |  |  |  |
 | `spec.iceberg.processing.processors[].appendDelimiter` | `AwsKinesisFirehoseAppendDelimiterProcessor` |  |  |  |
-| `spec.iceberg.processing.processors[].appendDelimiter.delimiter` | `string` | yes |  |  |
 | `spec.iceberg.processing.processors[].recordDeaggregation` | `AwsKinesisFirehoseRecordDeaggregationProcessor` |  |  |  |
 | `spec.iceberg.processing.processors[].recordDeaggregation.subRecordType` | `string` | yes |  |  |
 | `spec.iceberg.processing.processors[].recordDeaggregation.delimiter` | `string` |  |  |  |
@@ -1204,21 +1196,13 @@ envelope intact.
 
 `AwsKinesisFirehoseAppendDelimiterProcessor`
 
-Append a delimiter to every record. Use to produce newline-delimited
-JSON (JSON lines) output for query engines and log consumers.
+Put a newline between records, so JSON records land as JSON lines, the
+format Athena, Spark, and most log consumers expect. Write
+`append_delimiter: {}`: there is nothing to set.
 
 Only supported on the extended_s3 destination -- delimiting is an
 S3-object formatting concern; other destinations frame records
 natively.
-
-### spec.extendedS3.processing.processors[].appendDelimiter.delimiter
-
-`string` · required
-
-Delimiter appended to each record. Use "\\n" for newline-delimited
-output -- the format Athena, Spark, and most log consumers expect.
-
-- rule: {"string":{"minLen":"1"}}
 
 ### spec.extendedS3.processing.processors[].recordDeaggregation
 
@@ -2042,21 +2026,13 @@ envelope intact.
 
 `AwsKinesisFirehoseAppendDelimiterProcessor`
 
-Append a delimiter to every record. Use to produce newline-delimited
-JSON (JSON lines) output for query engines and log consumers.
+Put a newline between records, so JSON records land as JSON lines, the
+format Athena, Spark, and most log consumers expect. Write
+`append_delimiter: {}`: there is nothing to set.
 
 Only supported on the extended_s3 destination -- delimiting is an
 S3-object formatting concern; other destinations frame records
 natively.
-
-### spec.opensearch.processing.processors[].appendDelimiter.delimiter
-
-`string` · required
-
-Delimiter appended to each record. Use "\\n" for newline-delimited
-output -- the format Athena, Spark, and most log consumers expect.
-
-- rule: {"string":{"minLen":"1"}}
 
 ### spec.opensearch.processing.processors[].recordDeaggregation
 
@@ -2563,21 +2539,13 @@ envelope intact.
 
 `AwsKinesisFirehoseAppendDelimiterProcessor`
 
-Append a delimiter to every record. Use to produce newline-delimited
-JSON (JSON lines) output for query engines and log consumers.
+Put a newline between records, so JSON records land as JSON lines, the
+format Athena, Spark, and most log consumers expect. Write
+`append_delimiter: {}`: there is nothing to set.
 
 Only supported on the extended_s3 destination -- delimiting is an
 S3-object formatting concern; other destinations frame records
 natively.
-
-### spec.opensearchServerless.processing.processors[].appendDelimiter.delimiter
-
-`string` · required
-
-Delimiter appended to each record. Use "\\n" for newline-delimited
-output -- the format Athena, Spark, and most log consumers expect.
-
-- rule: {"string":{"minLen":"1"}}
 
 ### spec.opensearchServerless.processing.processors[].recordDeaggregation
 
@@ -3127,21 +3095,13 @@ envelope intact.
 
 `AwsKinesisFirehoseAppendDelimiterProcessor`
 
-Append a delimiter to every record. Use to produce newline-delimited
-JSON (JSON lines) output for query engines and log consumers.
+Put a newline between records, so JSON records land as JSON lines, the
+format Athena, Spark, and most log consumers expect. Write
+`append_delimiter: {}`: there is nothing to set.
 
 Only supported on the extended_s3 destination -- delimiting is an
 S3-object formatting concern; other destinations frame records
 natively.
-
-### spec.httpEndpoint.processing.processors[].appendDelimiter.delimiter
-
-`string` · required
-
-Delimiter appended to each record. Use "\\n" for newline-delimited
-output -- the format Athena, Spark, and most log consumers expect.
-
-- rule: {"string":{"minLen":"1"}}
 
 ### spec.httpEndpoint.processing.processors[].recordDeaggregation
 
@@ -3808,21 +3768,13 @@ envelope intact.
 
 `AwsKinesisFirehoseAppendDelimiterProcessor`
 
-Append a delimiter to every record. Use to produce newline-delimited
-JSON (JSON lines) output for query engines and log consumers.
+Put a newline between records, so JSON records land as JSON lines, the
+format Athena, Spark, and most log consumers expect. Write
+`append_delimiter: {}`: there is nothing to set.
 
 Only supported on the extended_s3 destination -- delimiting is an
 S3-object formatting concern; other destinations frame records
 natively.
-
-### spec.redshift.processing.processors[].appendDelimiter.delimiter
-
-`string` · required
-
-Delimiter appended to each record. Use "\\n" for newline-delimited
-output -- the format Athena, Spark, and most log consumers expect.
-
-- rule: {"string":{"minLen":"1"}}
 
 ### spec.redshift.processing.processors[].recordDeaggregation
 
@@ -4329,21 +4281,13 @@ envelope intact.
 
 `AwsKinesisFirehoseAppendDelimiterProcessor`
 
-Append a delimiter to every record. Use to produce newline-delimited
-JSON (JSON lines) output for query engines and log consumers.
+Put a newline between records, so JSON records land as JSON lines, the
+format Athena, Spark, and most log consumers expect. Write
+`append_delimiter: {}`: there is nothing to set.
 
 Only supported on the extended_s3 destination -- delimiting is an
 S3-object formatting concern; other destinations frame records
 natively.
-
-### spec.splunk.processing.processors[].appendDelimiter.delimiter
-
-`string` · required
-
-Delimiter appended to each record. Use "\\n" for newline-delimited
-output -- the format Athena, Spark, and most log consumers expect.
-
-- rule: {"string":{"minLen":"1"}}
 
 ### spec.splunk.processing.processors[].recordDeaggregation
 
@@ -4927,21 +4871,13 @@ envelope intact.
 
 `AwsKinesisFirehoseAppendDelimiterProcessor`
 
-Append a delimiter to every record. Use to produce newline-delimited
-JSON (JSON lines) output for query engines and log consumers.
+Put a newline between records, so JSON records land as JSON lines, the
+format Athena, Spark, and most log consumers expect. Write
+`append_delimiter: {}`: there is nothing to set.
 
 Only supported on the extended_s3 destination -- delimiting is an
 S3-object formatting concern; other destinations frame records
 natively.
-
-### spec.snowflake.processing.processors[].appendDelimiter.delimiter
-
-`string` · required
-
-Delimiter appended to each record. Use "\\n" for newline-delimited
-output -- the format Athena, Spark, and most log consumers expect.
-
-- rule: {"string":{"minLen":"1"}}
 
 ### spec.snowflake.processing.processors[].recordDeaggregation
 
@@ -5454,21 +5390,13 @@ envelope intact.
 
 `AwsKinesisFirehoseAppendDelimiterProcessor`
 
-Append a delimiter to every record. Use to produce newline-delimited
-JSON (JSON lines) output for query engines and log consumers.
+Put a newline between records, so JSON records land as JSON lines, the
+format Athena, Spark, and most log consumers expect. Write
+`append_delimiter: {}`: there is nothing to set.
 
 Only supported on the extended_s3 destination -- delimiting is an
 S3-object formatting concern; other destinations frame records
 natively.
-
-### spec.iceberg.processing.processors[].appendDelimiter.delimiter
-
-`string` · required
-
-Delimiter appended to each record. Use "\\n" for newline-delimited
-output -- the format Athena, Spark, and most log consumers expect.
-
-- rule: {"string":{"minLen":"1"}}
 
 ### spec.iceberg.processing.processors[].recordDeaggregation
 

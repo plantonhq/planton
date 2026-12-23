@@ -59,3 +59,17 @@ func TestLambdaSettingsEqualToTheDefaultAreNotSent(t *testing.T) {
 		})
 	}
 }
+
+// AWS never reports a Delimiter back for this processor, so sending one shows
+// a change on every deploy.
+func TestAppendDelimiterSendsNoParameters(t *testing.T) {
+	got := normalizeProcessors(&awskinesisfirehose.AwsKinesisFirehoseProcessing{
+		Enabled: true,
+		Processors: []*awskinesisfirehose.AwsKinesisFirehoseProcessor{{
+			AppendDelimiter: &awskinesisfirehose.AwsKinesisFirehoseAppendDelimiterProcessor{},
+		}},
+	}, nil)
+	if len(got) != 1 || got[0].Type != "AppendDelimiterToRecord" || len(got[0].Parameters) != 0 {
+		t.Fatalf("sent %+v, want AppendDelimiterToRecord with no parameters", got)
+	}
+}

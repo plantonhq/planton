@@ -391,8 +391,8 @@ message AwsKinesisFirehoseS3Config {
 //   Extended S3 prefix).
 // - Decompression + CloudWatch log processing (deliver CloudWatch Logs
 //   subscription data as clean JSON events).
-// - Lambda + append delimiter (transform, then newline-delimit for JSON-lines
-//   consumers).
+// - Lambda + append delimiter (transform, then put a newline between
+//   records for JSON-lines consumers).
 message AwsKinesisFirehoseProcessing {
   // Enable the processing pipeline. When true, at least one processor should
   // be configured.
@@ -442,8 +442,9 @@ message AwsKinesisFirehoseProcessor {
   // CloudWatch Logs subscription filter.
   AwsKinesisFirehoseCloudwatchLogProcessingProcessor cloudwatch_log_processing = 4;
 
-  // Append a delimiter to every record. Use to produce newline-delimited
-  // JSON (JSON lines) output for query engines and log consumers.
+  // Put a newline between records, so JSON records land as JSON lines, the
+  // format Athena, Spark, and most log consumers expect. Write
+  // `append_delimiter: {}`: there is nothing to set.
   //
   // Only supported on the extended_s3 destination -- delimiting is an
   // S3-object formatting concern; other destinations frame records
@@ -593,13 +594,12 @@ message AwsKinesisFirehoseCloudwatchLogProcessingProcessor {
   bool data_message_extraction = 1;
 }
 
-// AwsKinesisFirehoseAppendDelimiterProcessor appends a delimiter to every
-// record, producing delimited output (typically JSON lines).
-message AwsKinesisFirehoseAppendDelimiterProcessor {
-  // Delimiter appended to each record. Use "\\n" for newline-delimited
-  // output -- the format Athena, Spark, and most log consumers expect.
-  string delimiter = 1 [(buf.validate.field).string.min_len = 1];
-}
+// AwsKinesisFirehoseAppendDelimiterProcessor puts a newline between the
+// records of each S3 object; the last one has none after it. Its presence is
+// the whole configuration: AWS accepts a delimiter here, but ignores it,
+// always uses a newline, and never reports the value back, so the marker
+// carries no field. For any other separator, append it in a Lambda processor.
+message AwsKinesisFirehoseAppendDelimiterProcessor {}
 
 // AwsKinesisFirehoseRecordDeaggregationProcessor splits aggregated payloads
 // into individual records. Producers using the Kinesis Producer Library (KPL)
