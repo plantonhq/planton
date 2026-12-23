@@ -36,6 +36,7 @@ func main() {
 	timeout := flag.String("timeout", "600m", "go test's timeout for the whole run; size a batch (--kinds) to fit under it")
 	tofuDir := flag.String("tofu", "", "a directory holding the tofu binary the lanes run, put first on their PATH (the release customers' runners pin)")
 	restamp := flag.Bool("restamp-import-digests", false, "rewrite every committed proof's import recipe digest from the files in the commit that wrote it, then exit")
+	recordFromDir := flag.String("record-from", "", "record a finished run again from its folder (build/e2e-prove/<run>), with this recorder and every usual check, then exit")
 	flag.Parse()
 	// The tool is prove mode: the profile rule it applies to pick kinds is
 	// the one the lanes apply under it.
@@ -53,6 +54,15 @@ func main() {
 		}
 		return
 	}
+	if *recordFromDir != "" {
+		summary, err := recordFrom(root, *provider, *recordFromDir, splitList(*kinds))
+		if err != nil {
+			fail(err)
+		}
+		fmt.Print(summary)
+		return
+	}
+	startedAt := headCommit(root)
 	state, err := readCheckout(root, *provider)
 	if err != nil {
 		fail(err)
@@ -100,6 +110,21 @@ func main() {
 			lanes.skipKinds = skipKinds
 		}
 		testErr = runLanes(lanes)
+	}
+	if now := headCommit(root); startedAt != "" && now != "" && now != startedAt {
+		// The tree moved while this run waited and ran: record with the
+		// recorder the tree holds now, which reads what the tree holds now.
+		fmt.Printf("the checkout moved from %s to %s during the run; recording with the current recorder\n", startedAt[:10], now[:10])
+		if err := writeSkipped(runDir, skipped); err != nil {
+			fail(err)
+		}
+		if err := recordWithCurrentRecorder(root, *provider, runDir, wanted); err != nil {
+			fail(err)
+		}
+		if testErr != nil {
+			fmt.Printf("\ngo test ended with: %v (the lanes above that failed say why)\n", testErr)
+		}
+		return
 	}
 	results, err := readResults(resultsDir)
 	if err != nil {

@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "main.go",
         "record.go",
+        "rerecord.go",
         "restamp.go",
         "run.go",
         "slot.go",
@@ -37,6 +38,7 @@ go_test(
     name = "e2eprove_test",
     srcs = [
         "record_test.go",
+        "rerecord_test.go",
         "scenarios_test.go",
         "slot_test.go",
     ],
