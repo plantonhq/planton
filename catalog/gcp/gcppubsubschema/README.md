@@ -11,7 +11,7 @@ Three properties define the operational model:
 - **Shared** — many topics, one schema; the contract is evolved in one place.
 - **Revisioned, not replaced** — changing the `definition` commits a new schema revision in place (a schema retains up to 20). Only renaming the schema replaces the resource.
 - **Delete-ordered** — deleting a schema while topics reference it leaves those topics validating against the `_deleted-schema_` sentinel, and publishes fail. Detach or recreate topics first.
-- **A destroy can report a refusal for a schema it deleted** — Google sometimes answers `Error 403: User not authorized to perform this action` while the provider checks that a just-deleted schema is gone. The schema is deleted; run the destroy again and it completes. No permission is missing.
+- **The deploying account needs `pubsub.schemas.list`, or a destroy can fail after the schema is gone** — without it, Google can answer `Error 403: User not authorized to perform this action` for minutes while the provider checks that a just-deleted schema is gone, where an account that can list gets "not found". A destroy refused this way means the account is missing `pubsub.schemas.list`; the kind's permissions include it.
 
 ## Quick Start
 
