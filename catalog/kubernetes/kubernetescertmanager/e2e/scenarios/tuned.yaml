@@ -11,6 +11,11 @@ spec:
   namespace:
     value: cert-manager
   createNamespace: true
+  # Off so the destroy leaves the cluster as it found it; minimal proves the
+  # kind's default keep.
+  crds:
+    install: true
+    keepOnUninstall: false
   replicas: 1
   logLevel: 4
   enableCertificateOwnerRef: true

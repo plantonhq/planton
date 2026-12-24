@@ -1361,6 +1361,7 @@ func GetVerifierFromManifest(manifestPath string) (ResourceVerifier, error) {
 		return &CertManagerInstallVerifier{
 			Namespace:     info.Namespace,
 			ComponentName: info.Name,
+			ManifestPath:  manifestPath,
 		}, nil
 
 	// Issuers with in-cluster backends (self-signed, CA) reach Ready with

@@ -3,11 +3,13 @@ package verify
 import (
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 	"time"
 
 	"github.com/pkg/errors"
+	"gopkg.in/yaml.v3"
 )
 
 // CertManagerInstallVerifier checks a cert-manager installation: the three
@@ -16,6 +18,19 @@ import (
 type CertManagerInstallVerifier struct {
 	Namespace     string
 	ComponentName string
+	// ManifestPath is read on destroy for spec.crds.keepOnUninstall, which
+	// decides whether the CRDs must be gone or must have survived.
+	ManifestPath string
+}
+
+// certManagerCRDs are the CRDs the cert-manager chart installs.
+var certManagerCRDs = []string{
+	"certificaterequests.cert-manager.io",
+	"certificates.cert-manager.io",
+	"challenges.acme.cert-manager.io",
+	"clusterissuers.cert-manager.io",
+	"issuers.cert-manager.io",
+	"orders.acme.cert-manager.io",
 }
 
 func (v *CertManagerInstallVerifier) VerifyExists(ctx context.Context, kubeconfig string) error {
@@ -42,12 +57,64 @@ func (v *CertManagerInstallVerifier) VerifyExists(ctx context.Context, kubeconfi
 	return nil
 }
 
+// VerifyAbsent checks the destroy: the namespace (created by the module when
+// create_namespace is set) is gone, and the CRDs did what the manifest's
+// crds.keepOnUninstall asked. A kept CRD set is proven to survive and is then
+// removed, so the shared cluster returns to zero: CRDs left behind with no
+// cert-manager running make other operators' cert-manager checks fail (the
+// Percona MongoDB operator parks every new cluster in error; see
+// kubernetesmongodb's GUIDE.md). Every other lane turns the keep off
+// (e2e/README.md, "kept CRDs outlive their lane").
 func (v *CertManagerInstallVerifier) VerifyAbsent(ctx context.Context, kubeconfig string) error {
-	// The namespace (created by the module when create_namespace is set)
-	// disappearing is the destroy signal; the CRDs deliberately survive
-	// uninstall (crds.keep_on_uninstall defaults true) so certificate data
-	// is never cascade-deleted by a release removal.
-	return KubectlResourceAbsent(ctx, kubeconfig, "namespace", v.Namespace, "")
+	if err := KubectlResourceAbsent(ctx, kubeconfig, "namespace", v.Namespace, ""); err != nil {
+		return err
+	}
+	keep, err := v.keepsCRDsOnUninstall()
+	if err != nil {
+		return err
+	}
+	if !keep {
+		for _, crd := range certManagerCRDs {
+			if err := KubectlResourceAbsent(ctx, kubeconfig, "crd", crd, ""); err != nil {
+				return errors.Wrapf(err, "CRD %q still present after destroy although crds.keepOnUninstall is false", crd)
+			}
+		}
+		return nil
+	}
+	for _, crd := range certManagerCRDs {
+		if err := KubectlResourceExists(ctx, kubeconfig, "crd", crd, ""); err != nil {
+			return errors.Wrapf(err, "CRD %q must survive the destroy of %q (crds.keepOnUninstall) but is gone", crd, v.ComponentName)
+		}
+	}
+	fmt.Printf("  [verify] DESTROY: the cert-manager CRDs of %q are kept, as asked; removing them\n", v.ComponentName)
+	args := append([]string{"--kubeconfig", kubeconfig, "delete", "crd", "--ignore-not-found"}, certManagerCRDs...)
+	if out, err := exec.CommandContext(ctx, "kubectl", args...).CombinedOutput(); err != nil {
+		return errors.Errorf("cleaning up the kept cert-manager CRDs of %q: %v: %s", v.ComponentName, err, string(out))
+	}
+	return nil
+}
+
+// keepsCRDsOnUninstall reads spec.crds.keepOnUninstall from the scenario's
+// manifest; unset means the kind's default, true.
+func (v *CertManagerInstallVerifier) keepsCRDsOnUninstall() (bool, error) {
+	data, err := os.ReadFile(v.ManifestPath)
+	if err != nil {
+		return false, errors.Wrapf(err, "reading the cert-manager manifest %s", v.ManifestPath)
+	}
+	var manifest struct {
+		Spec struct {
+			Crds struct {
+				KeepOnUninstall *bool `yaml:"keepOnUninstall"`
+			} `yaml:"crds"`
+		} `yaml:"spec"`
+	}
+	if err := yaml.Unmarshal(data, &manifest); err != nil {
+		return false, errors.Wrapf(err, "parsing the cert-manager manifest %s", v.ManifestPath)
+	}
+	if manifest.Spec.Crds.KeepOnUninstall == nil {
+		return true, nil
+	}
+	return *manifest.Spec.Crds.KeepOnUninstall, nil
 }
 
 // IssuerVerifier checks a cert-manager Issuer or ClusterIssuer reaches the

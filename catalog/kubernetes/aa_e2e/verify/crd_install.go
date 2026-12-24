@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
+	"strings"
 
 	"github.com/pkg/errors"
 )
@@ -62,5 +63,43 @@ func (v *CRDInstallVerifier) verifyKeptThenCleanUp(ctx context.Context, kubeconf
 	if out, err := exec.CommandContext(ctx, "kubectl", args...).CombinedOutput(); err != nil {
 		return errors.Errorf("cleaning up the kept CRDs of component %q: %v: %s", v.ComponentName, err, string(out))
 	}
+	return nil
+}
+
+// failureGatewayChannelSwitch is a switch from the standard to the
+// experimental channel while upstream's safe-upgrades policy is bound:
+// KubernetesGatewayApiCrds refuses it at plan time (preflight.tf,
+// preflight.go), before any CRD changes.
+const failureGatewayChannelSwitch = "gateway-channel-switch"
+
+// VerifyExpectedDeployFailure pins a refused deploy: the refusal's own words,
+// and the CRDs still on the standard channel, so nothing was sent.
+func (v *CRDInstallVerifier) VerifyExpectedDeployFailure(ctx context.Context, kubeconfig, expectation string, deployErr error) error {
+	if expectation != failureGatewayChannelSwitch {
+		return errors.Errorf("CRD install component %q has no expected failure %q", v.ComponentName, expectation)
+	}
+	if deployErr == nil {
+		return errors.Errorf("component %q: the channel switch was expected to be refused, but the deploy succeeded", v.ComponentName)
+	}
+	// OpenTofu wraps a precondition's message at 80 columns, so whitespace
+	// is collapsed before matching.
+	text := strings.Join(strings.Fields(deployErr.Error()), " ")
+	for _, phrase := range []string{
+		"upstream's safe-upgrades admission policy refuses experimental CRDs over standard ones",
+		"kubectl delete validatingadmissionpolicybinding safe-upgrades.gateway.networking.k8s.io",
+	} {
+		if !strings.Contains(text, phrase) {
+			return errors.Errorf("component %q: the refusal does not say %q; it said: %s", v.ComponentName, phrase, text)
+		}
+	}
+	out, err := exec.CommandContext(ctx, "kubectl", "--kubeconfig", kubeconfig, "get", "crd",
+		"gateways.gateway.networking.k8s.io", "-o", "jsonpath={.metadata.annotations.gateway\\.networking\\.k8s\\.io/channel}").CombinedOutput()
+	if err != nil {
+		return errors.Errorf("component %q: reading the CRDs' channel after the refusal: %v: %s", v.ComponentName, err, string(out))
+	}
+	if channel := strings.TrimSpace(string(out)); channel != "standard" {
+		return errors.Errorf("component %q: the refused switch changed the CRDs' channel to %q", v.ComponentName, channel)
+	}
+	fmt.Printf("  [verify] UPGRADE-EXPECT-FAIL: the channel switch of %q was refused before any CRD changed\n", v.ComponentName)
 	return nil
 }

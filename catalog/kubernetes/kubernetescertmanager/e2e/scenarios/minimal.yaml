@@ -1,6 +1,8 @@
 # Chart-default install: namespace + release, CRDs included (the Planton
 # default), nothing tuned. Verifies the three component Deployments become
-# Available and the core CRDs are Established.
+# Available and the core CRDs are Established. The one lane that keeps the
+# CRDs on uninstall (the kind's default): the verifier proves they survived
+# the destroy, then removes them.
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesCertManager
 metadata:

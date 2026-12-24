@@ -4,7 +4,11 @@
 # KubernetesClusterIssuer/KubernetesIssuer/KubernetesCertificate declare
 # `prerequisites: [KubernetesCertManager]`) before applying any issuer or
 # certificate scenario. Minimal install: chart defaults, CRDs included, the
-# namespace created and owned by the fixture.
+# namespace created and owned by the fixture. keepOnUninstall is off so the
+# teardown leaves no cert-manager CRDs on the shared cluster: stray CRDs with
+# no cert-manager running make the Percona MongoDB operator park every new
+# cluster in error (kubernetesmongodb's GUIDE.md), and the lanes leave the
+# cluster as they found it (e2e/README.md, "kept CRDs outlive their lane").
 apiVersion: kubernetes.planton.dev/v1alpha1
 kind: KubernetesCertManager
 metadata:
@@ -13,3 +17,6 @@ spec:
   namespace:
     value: cert-manager
   createNamespace: true
+  crds:
+    install: true
+    keepOnUninstall: false
