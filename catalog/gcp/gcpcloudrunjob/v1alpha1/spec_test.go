@@ -50,6 +50,32 @@ var _ = Describe("GcpCloudRunJobSpec validations", func() {
 		}
 	}
 
+	Context("Memory minimum and the execution environment", func() {
+		It("refuses 256Mi for a job, which runs only on the second generation", func() {
+			spec := makeValidSpec()
+			spec.Template.Containers[0].Resources = &GcpCloudRunJobContainerResources{Memory: "256Mi"}
+			Expect(violatedRules(protovalidate.Validate(spec))).To(ContainElement("memory.minimum"))
+		})
+
+		It("accepts 512Mi for a job", func() {
+			spec := makeValidSpec()
+			spec.Template.Containers[0].Resources = &GcpCloudRunJobContainerResources{Memory: "512Mi"}
+			Expect(protovalidate.Validate(spec)).To(BeNil())
+		})
+
+		It("refuses the first generation, which Google refuses for a job", func() {
+			spec := makeValidSpec()
+			spec.Template.ExecutionEnvironment = GcpCloudRunJobExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN1
+			Expect(violatedRules(protovalidate.Validate(spec))).To(ContainElement("execution_environment.gen2_only"))
+		})
+
+		It("accepts the second generation", func() {
+			spec := makeValidSpec()
+			spec.Template.ExecutionEnvironment = GcpCloudRunJobExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN2
+			Expect(protovalidate.Validate(spec)).To(BeNil())
+		})
+	})
+
 	Context("Required fields", func() {
 		It("accepts a minimal valid spec", func() {
 			Expect(protovalidate.Validate(makeValidSpec())).To(BeNil())

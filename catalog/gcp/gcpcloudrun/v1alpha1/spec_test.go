@@ -56,6 +56,64 @@ var _ = Describe("GcpCloudRunSpec validations", func() {
 		}
 	}
 
+	Context("Memory minimums", func() {
+		withMemory := func(memory string) *GcpCloudRunSpec {
+			spec := makeValidSpec()
+			spec.Containers[0].Resources = &GcpCloudRunContainerResources{Memory: memory}
+			return spec
+		}
+
+		It("refuses 256Mi on the second generation", func() {
+			spec := withMemory("256Mi")
+			spec.ExecutionEnvironment = GcpCloudRunExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN2
+			Expect(violatedRules(protovalidate.Validate(spec))).To(ContainElement("memory.gen2_minimum"))
+		})
+
+		It("refuses every unit's spelling under 512Mi on the second generation", func() {
+			for _, memory := range []string{"511.9Mi", "524287Ki", "535M", "536869k", "0.49Gi", "0.5G", "0.0004Ti", "0.0005T"} {
+				spec := withMemory(memory)
+				spec.ExecutionEnvironment = GcpCloudRunExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN2
+				Expect(violatedRules(protovalidate.Validate(spec))).To(ContainElement("memory.gen2_minimum"), memory)
+			}
+		})
+
+		It("accepts 512Mi and its spellings on the second generation", func() {
+			for _, memory := range []string{"512Mi", "0.5Gi", "524288Ki", "537M", "536871k", "1Gi", "0.00049Ti", "0.0006T"} {
+				spec := withMemory(memory)
+				spec.ExecutionEnvironment = GcpCloudRunExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN2
+				Expect(protovalidate.Validate(spec)).To(BeNil(), memory)
+			}
+		})
+
+		It("accepts 256Mi on the first generation billed by request", func() {
+			spec := withMemory("256Mi")
+			spec.ExecutionEnvironment = GcpCloudRunExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN1
+			Expect(protovalidate.Validate(spec)).To(BeNil())
+		})
+
+		It("refuses 256Mi billed per instance, on the first generation too", func() {
+			spec := withMemory("256Mi")
+			spec.ExecutionEnvironment = GcpCloudRunExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN1
+			spec.Containers[0].Resources.CpuIdle = proto.Bool(false)
+			Expect(violatedRules(protovalidate.Validate(spec))).To(ContainElement("memory.billed_per_instance_minimum"))
+		})
+
+		It("accepts 256Mi with no environment named, where Google picks one", func() {
+			Expect(protovalidate.Validate(withMemory("256Mi"))).To(BeNil())
+		})
+
+		It("accepts two containers whose total is 512Mi, which Google counts together", func() {
+			spec := withMemory("256Mi")
+			spec.ExecutionEnvironment = GcpCloudRunExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN2
+			spec.Containers = append(spec.Containers, &GcpCloudRunContainer{
+				Name:      "sidecar",
+				Image:     "us-docker.pkg.dev/my-project/repo/sidecar:v1",
+				Resources: &GcpCloudRunContainerResources{Memory: "256Mi"},
+			})
+			Expect(violatedRules(protovalidate.Validate(spec))).NotTo(ContainElement("memory.gen2_minimum"))
+		})
+	})
+
 	Context("Required fields", func() {
 		It("accepts a minimal valid spec", func() {
 			Expect(protovalidate.Validate(makeValidSpec())).To(BeNil())

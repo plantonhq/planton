@@ -56,6 +56,20 @@ var _ = ginkgo.Describe("GcpCloudRunWorkerPoolSpec", func() {
 		gomega.Expect(validator.Validate(minimal())).To(gomega.Succeed())
 	})
 
+	ginkgo.It("should refuse 256Mi, which the second generation refuses", func() {
+		msg := minimal()
+		msg.Spec.Containers[0].Resources = &GcpCloudRunWorkerPoolContainerResources{Memory: "256Mi"}
+		err := validator.Validate(msg)
+		gomega.Expect(err).To(gomega.HaveOccurred())
+		gomega.Expect(err.Error()).To(gomega.ContainSubstring("a worker pool needs at least 512Mi"))
+	})
+
+	ginkgo.It("should accept 512Mi", func() {
+		msg := minimal()
+		msg.Spec.Containers[0].Resources = &GcpCloudRunWorkerPoolContainerResources{Memory: "512Mi"}
+		gomega.Expect(validator.Validate(msg)).To(gomega.Succeed())
+	})
+
 	ginkgo.It("should accept a blank image slot for pipeline injection", func() {
 		msg := minimal()
 		msg.Spec.Containers[0].Image = ""

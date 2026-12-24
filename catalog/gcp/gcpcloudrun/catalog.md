@@ -125,7 +125,7 @@ These are the most important decisions when configuring a Cloud Run service. Exp
 
 **Traffic splitting** — The `traffic` list makes canary and blue/green declarative: `TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION` targets name a revision and a percentage (all percents must sum to 100), and a `tag` gives a target a stable `https://<tag>---<host>` preview URL. Pin `revision` names only when the traffic table routes by name.
 
-**Execution environment** — `EXECUTION_ENVIRONMENT_GEN2` (recommended) runs full Linux and is required for GCS/NFS volumes; `EXECUTION_ENVIRONMENT_GEN1` has faster cold starts with a gVisor-restricted syscall surface.
+**Execution environment** — `EXECUTION_ENVIRONMENT_GEN2` (recommended) runs full Linux, is required for GCS/NFS volumes, and needs at least 512Mi of memory per instance; `EXECUTION_ENVIRONMENT_GEN1` has faster cold starts with a gVisor-restricted syscall surface and accepts 128Mi when billed by request. A service billed per instance (`cpuIdle: false`) needs 512Mi on either.
 
 **Destroy semantics** — `deletionProtection` defaults to true: destroying the resource FAILS until you set it false, because deleting a service tears down its endpoint and every revision. `deletionPolicy: ABANDON` is the softer exit — the service leaves management but keeps serving in GCP.
 

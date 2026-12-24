@@ -26,6 +26,20 @@ import "shared/options/options.proto";
 // that runs to completion and exits; this kind for a process that should be
 // up all the time and pull its own work.
 message GcpCloudRunWorkerPoolSpec {
+  // The pattern in the memory rules below matches a memory quantity strictly
+  // under 512 MiB in every unit memory.quantity accepts (Mi, Ki, M, k, Gi,
+  // G, Ti, T). The control plane's validator has no string functions to
+  // parse a quantity, so the minimum is spelled out per unit; values just
+  // under the line in the decimal units are let through, never a valid size
+  // refused. Google counts memory across all of an instance's containers
+  // (measured), and CEL can't add a list, so the rule checks a
+  // single-container instance whose memory is set.
+  option (buf.validate.message).cel = {
+    id: "memory.minimum"
+    message: "a worker pool needs at least 512Mi of memory per instance: it runs only on the second generation execution environment, which refuses less"
+    expression: "!(size(this.containers) == 1 && has(this.containers[0].resources) && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))"
+  };
+
   option (buf.validate.message).cel = {
     id: "gpu.redundancy_requires_accelerator"
     message: "gpu_zonal_redundancy_disabled only applies to GPU worker pools -- set node_selector.accelerator"
@@ -533,8 +547,10 @@ message GcpCloudRunWorkerPoolContainerResources {
     }
   ];
 
-  // Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
-  // with CPU; GPU workers need at least "16Gi".
+  // Memory limit with unit suffix, e.g. "512Mi", "2Gi". Google counts it
+  // across all of an instance's containers, and an instance needs at least
+  // 512Mi (a worker pool runs only on the second generation); 4 CPU needs
+  // 2Gi, 6 or more 4Gi, and GPU workers 16Gi.
   string memory = 2 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
     (buf.validate.field).cel = {

@@ -30,7 +30,8 @@ type GcpCloudRunJobExecutionEnvironment int32
 const (
 	// Unspecified — GCP selects per workload.
 	GcpCloudRunJobExecutionEnvironment_EXECUTION_ENVIRONMENT_UNSPECIFIED GcpCloudRunJobExecutionEnvironment = 0
-	// First generation: gVisor-restricted, no network file systems.
+	// First generation. Google refuses it for a job; listed because the
+	// provider's argument takes it.
 	GcpCloudRunJobExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN1 GcpCloudRunJobExecutionEnvironment = 1
 	// Second generation: full Linux; required for GCS and NFS volumes.
 	GcpCloudRunJobExecutionEnvironment_EXECUTION_ENVIRONMENT_GEN2 GcpCloudRunJobExecutionEnvironment = 2
@@ -349,9 +350,9 @@ type GcpCloudRunJobTemplate struct {
 	// email or a reference to a GcpServiceAccount resource. If omitted, the
 	// project's Compute Engine default service account is used.
 	ServiceAccount *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
-	// Sandbox generation tasks execute in. GEN2 (recommended) offers full
-	// Linux compatibility (required for GCS/NFS volumes); GEN1 starts faster
-	// with a gVisor-restricted syscall surface.
+	// Sandbox generation tasks execute in. Jobs run only on the second
+	// generation (full Linux compatibility, required for GCS/NFS volumes):
+	// Google refuses GEN1 for a job, so leave this unset or choose GEN2.
 	ExecutionEnvironment GcpCloudRunJobExecutionEnvironment `protobuf:"varint,4,opt,name=execution_environment,json=executionEnvironment,proto3,enum=dev.planton.gcp.gcpcloudrunjob.v1alpha1.GcpCloudRunJobExecutionEnvironment" json:"execution_environment,omitempty"`
 	// Customer-managed encryption key (CMEK) encrypting deployed container
 	// images. Accepts a full crypto key ID or a reference to a GcpKmsKey
@@ -1211,7 +1212,10 @@ type GcpCloudRunJobContainerResources struct {
 	// CPU limit, e.g. "1", "2", "4", "8" or a fraction like "0.5"/"500m".
 	// GPU tasks need at least "4".
 	Cpu string `protobuf:"bytes,1,opt,name=cpu,proto3" json:"cpu,omitempty"`
-	// Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi".
+	// Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi". Google
+	// counts it across all of a task's containers, and a task needs at least
+	// 512Mi (jobs run only on the second generation). A container that
+	// leaves it out gets Google's default.
 	Memory        string `protobuf:"bytes,2,opt,name=memory,proto3" json:"memory,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2121,7 +2125,7 @@ const file_catalog_gcp_gcpcloudrunjob_v1alpha1_spec_proto_rawDesc = "" +
 	"\x1dexecution_token.start_xor_run\x12jstart_execution_token and run_execution_token conflict — a deploy triggers at most one kind of execution\x1aE!(this.start_execution_token != '' && this.run_execution_token != '')B\r\n" +
 	"\v_task_countB\x0e\n" +
 	"\f_parallelismB\x16\n" +
-	"\x14_deletion_protection\"\xd3\b\n" +
+	"\x14_deletion_protection\"\x99\x11\n" +
 	"\x16GcpCloudRunJobTemplate\x12j\n" +
 	"\n" +
 	"containers\x18\x01 \x03(\v2@.dev.planton.gcp.gcpcloudrunjob.v1alpha1.GcpCloudRunJobContainerB\b\xbaH\x05\x92\x01\x02\b\x01R\n" +
@@ -2135,7 +2139,9 @@ const file_catalog_gcp_gcpcloudrunjob_v1alpha1_spec_proto_rawDesc = "" +
 	"maxRetries\x88\x01\x01\x12_\n" +
 	"\n" +
 	"vpc_access\x18\b \x01(\v2@.dev.planton.gcp.gcpcloudrunjob.v1alpha1.GcpCloudRunJobVpcAccessR\tvpcAccess\x12h\n" +
-	"\rnode_selector\x18\t \x01(\v2C.dev.planton.gcp.gcpcloudrunjob.v1alpha1.GcpCloudRunJobNodeSelectorR\fnodeSelectorB\x12\n" +
+	"\rnode_selector\x18\t \x01(\v2C.dev.planton.gcp.gcpcloudrunjob.v1alpha1.GcpCloudRunJobNodeSelectorR\fnodeSelector:\xc3\b\xbaH\xbf\b\x1a\xbb\x06\n" +
+	"\x0ememory.minimum\x12\x88\x01a job needs at least 512Mi of memory per task instance: jobs run only on the second generation execution environment, which refuses less\x1a\x9d\x05!(size(this.containers) == 1 && has(this.containers[0].resources) && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))\x1a\xfe\x01\n" +
+	"\x1fexecution_environment.gen2_only\x12\xb9\x01jobs run only on the second generation execution environment: Google refuses EXECUTION_ENVIRONMENT_GEN1 for a job; leave execution_environment unset or choose EXECUTION_ENVIRONMENT_GEN2\x1a\x1fthis.execution_environment != 1B\x12\n" +
 	"\x10_timeout_secondsB\x0e\n" +
 	"\f_max_retries\"\xba\b\n" +
 	"\x17GcpCloudRunJobContainer\x12<\n" +

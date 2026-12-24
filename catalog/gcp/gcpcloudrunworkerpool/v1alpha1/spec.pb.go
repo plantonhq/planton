@@ -865,8 +865,10 @@ type GcpCloudRunWorkerPoolContainerResources struct {
 	// Google refuses below one CPU. 4 CPU needs at least 2Gi of memory; 6 or
 	// more need 4Gi. GPU workers need at least "4".
 	Cpu string `protobuf:"bytes,1,opt,name=cpu,proto3" json:"cpu,omitempty"`
-	// Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
-	// with CPU; GPU workers need at least "16Gi".
+	// Memory limit with unit suffix, e.g. "512Mi", "2Gi". Google counts it
+	// across all of an instance's containers, and an instance needs at least
+	// 512Mi (a worker pool runs only on the second generation); 4 CPU needs
+	// 2Gi, 6 or more 4Gi, and GPU workers 16Gi.
 	Memory        string `protobuf:"bytes,2,opt,name=memory,proto3" json:"memory,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2276,7 +2278,7 @@ var File_catalog_gcp_gcpcloudrunworkerpool_v1alpha1_spec_proto protoreflect.File
 
 const file_catalog_gcp_gcpcloudrunworkerpool_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"5catalog/gcp/gcpcloudrunworkerpool/v1alpha1/spec.proto\x12.dev.planton.gcp.gcpcloudrunworkerpool.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf4\"\n" +
+	"5catalog/gcp/gcpcloudrunworkerpool/v1alpha1/spec.proto\x12.dev.planton.gcp.gcpcloudrunworkerpool.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb4)\n" +
 	"\x19GcpCloudRunWorkerPoolSpec\x12u\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x127\n" +
@@ -2322,7 +2324,8 @@ const file_catalog_gcp_gcpcloudrunworkerpool_v1alpha1_spec_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
 	"\x18RevisionAnnotationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xed\x05\xbaH\xe9\x05\x1a\xc6\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xad\f\xbaH\xa9\f\x1a\xbd\x06\n" +
+	"\x0ememory.minimum\x12\x8a\x01a worker pool needs at least 512Mi of memory per instance: it runs only on the second generation execution environment, which refuses less\x1a\x9d\x05!(size(this.containers) == 1 && has(this.containers[0].resources) && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))\x1a\xc6\x01\n" +
 	"#gpu.redundancy_requires_accelerator\x12_gpu_zonal_redundancy_disabled only applies to GPU worker pools -- set node_selector.accelerator\x1a>!this.gpu_zonal_redundancy_disabled || has(this.node_selector)\x1a\xfc\x01\n" +
 	"5encryption.shutdown_duration_requires_shutdown_action\x12_encryption_key_shutdown_duration only applies when encryption_key_revocation_action is SHUTDOWN\x1abthis.encryption_key_shutdown_duration == '' || this.encryption_key_revocation_action == 'SHUTDOWN'\x1a\x9e\x02\n" +
 	")encryption.revocation_action_requires_key\x12Uencryption_key_revocation_action only applies to a worker pool with an encryption_key\x1a\x99\x01this.encryption_key_revocation_action == '' || (has(this.encryption_key.value) && this.encryption_key.value != '') || has(this.encryption_key.value_from)B\x16\n" +

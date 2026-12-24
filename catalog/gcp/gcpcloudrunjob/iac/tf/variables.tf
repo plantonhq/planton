@@ -113,7 +113,10 @@ variable "spec" {
           # GPU tasks need at least "4".
           cpu = optional(string, "")
 
-          # Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi".
+          # Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi". Google
+          # counts it across all of a task's containers, and a task needs at least
+          # 512Mi (jobs run only on the second generation). A container that
+          # leaves it out gets Google's default.
           memory = optional(string, "")
         }))
 
@@ -285,9 +288,9 @@ variable "spec" {
       # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
       service_account = optional(string, "")
 
-      # Sandbox generation tasks execute in. GEN2 (recommended) offers full
-      # Linux compatibility (required for GCS/NFS volumes); GEN1 starts faster
-      # with a gVisor-restricted syscall surface.
+      # Sandbox generation tasks execute in. Jobs run only on the second
+      # generation (full Linux compatibility, required for GCS/NFS volumes):
+      # Google refuses GEN1 for a job, so leave this unset or choose GEN2.
       execution_environment = optional(string, "")
 
       # Customer-managed encryption key (CMEK) encrypting deployed container

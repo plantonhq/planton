@@ -94,7 +94,7 @@ gcloud run jobs execute my-etl --region us-central1
 | `containers[]` | list | — | Worker and sidecar containers per task; each may declare `ports` and a `startupProbe` (HTTP/TCP/gRPC, 240-second startup window), plus `volumeMounts` with `subPath`. |
 | `volumes[]` | list | — | Cloud SQL, Secret, emptyDir, GCS (with gcsfuse `mountOptions`), NFS. |
 | `serviceAccount` | `StringValueOrRef` | Compute default SA | Runtime identity per task. |
-| `executionEnvironment` | enum | GEN2 | GEN1 (fast) vs GEN2 (full Linux, GCS/NFS). |
+| `executionEnvironment` | enum | GEN2 | Jobs run only on GEN2 (full Linux, GCS/NFS); Google refuses GEN1 for a job, and so does the spec. |
 | `encryptionKey` | `StringValueOrRef` | — | CMEK for container images (GcpKmsKey ref). |
 | `timeoutSeconds` | `int` | 600 | Per-attempt task timeout (1–86400). |
 | `maxRetries` | `int` | 3 | Retries per task before failure (≥ 0). |

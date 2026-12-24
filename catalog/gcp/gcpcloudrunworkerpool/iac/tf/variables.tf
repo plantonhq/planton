@@ -131,8 +131,10 @@ variable "spec" {
         # more need 4Gi. GPU workers need at least "4".
         cpu = optional(string, "")
 
-        # Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
-        # with CPU; GPU workers need at least "16Gi".
+        # Memory limit with unit suffix, e.g. "512Mi", "2Gi". Google counts it
+        # across all of an instance's containers, and an instance needs at least
+        # 512Mi (a worker pool runs only on the second generation); 4 CPU needs
+        # 2Gi, 6 or more 4Gi, and GPU workers 16Gi.
         memory = optional(string, "")
       }))
 

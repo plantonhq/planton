@@ -553,8 +553,12 @@ some features). GPU services need at least "4".
 
 `string`
 
-Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
-with CPU (1 CPU >= 128Mi, 4 CPU >= 2Gi, GPU >= 16Gi).
+Memory limit with unit suffix, e.g. "512Mi", "2Gi". Google counts it
+across all of an instance's containers. An instance needs at least
+512Mi on the second generation execution environment, and when billed
+per instance (cpu_idle: false) on either generation; on the first
+generation billed by request, 128Mi. 4 CPU needs at least 2Gi, and GPU
+services 16Gi. A container that leaves it out gets Google's default.
 
 - rule: memory must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)
 - rule: {"ignore":"IGNORE_IF_ZERO_VALUE"}
@@ -1278,8 +1282,10 @@ startup: an instance that cannot serve within this window is killed.
 
 Sandbox generation the revisions execute in. GEN2 (recommended) offers
 full Linux compatibility (required for GCS/NFS volumes and network file
-systems) at slightly slower cold starts; GEN1 starts faster with a
-gVisor-restricted syscall surface. If unset, GCP picks per workload.
+systems) at slightly slower cold starts and needs at least 512Mi of
+memory per instance; GEN1 starts faster with a gVisor-restricted
+syscall surface and accepts 128Mi when billed by request. If unset, GCP
+picks per workload.
 
 - default: `EXECUTION_ENVIRONMENT_GEN2`
 
@@ -1863,6 +1869,8 @@ tags only at create), so plan tag changes as a redeploy.
 
 - `auth.allow_unauthenticated_xor_invoker_disabled`: allow_unauthenticated grants public access through IAM; invoker_iam_disabled turns the IAM check off entirely — set at most one
 - `gpu.redundancy_requires_accelerator`: gpu_zonal_redundancy_disabled only applies to GPU services — set node_selector.accelerator
+- `memory.gen2_minimum`: the second generation execution environment needs at least 512Mi of memory per instance: raise memory, or choose EXECUTION_ENVIRONMENT_GEN1, which accepts 128Mi when billed by request
+- `memory.billed_per_instance_minimum`: a service billed per instance (cpu_idle: false) needs at least 512Mi of memory per instance on either generation: raise memory, or bill by request (cpu_idle: true)
 - `multi_region.requires_global_region`: multi-region services deploy through the global endpoint — set region to "global" when using multi_region_settings
 - `sandbox_templates_require_launcher`: sandbox_templates need a supervisor -- set sandbox_launcher on exactly one container
 

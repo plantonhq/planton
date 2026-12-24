@@ -182,6 +182,29 @@ message GcpCloudRunJobSpec {
 // identity, networking, and per-task limits stamped out for every task
 // in an execution.
 message GcpCloudRunJobTemplate {
+  // The pattern in the memory rules below matches a memory quantity strictly
+  // under 512 MiB in every unit memory.quantity accepts (Mi, Ki, M, k, Gi,
+  // G, Ti, T). The control plane's validator has no string functions to
+  // parse a quantity, so the minimum is spelled out per unit; values just
+  // under the line in the decimal units are let through, never a valid size
+  // refused. Google counts memory across all of an instance's containers
+  // (measured), and CEL can't add a list, so the rule checks a
+  // single-container instance whose memory is set.
+  option (buf.validate.message).cel = {
+    id: "memory.minimum"
+    message: "a job needs at least 512Mi of memory per task instance: jobs run only on the second generation execution environment, which refuses less"
+    expression: "!(size(this.containers) == 1 && has(this.containers[0].resources) && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))"
+  };
+
+  // Google runs jobs only on the second generation and refuses GEN1
+  // (measured: "value 'gen1' is not supported on resources of kind
+  // Execution").
+  option (buf.validate.message).cel = {
+    id: "execution_environment.gen2_only"
+    message: "jobs run only on the second generation execution environment: Google refuses EXECUTION_ENVIRONMENT_GEN1 for a job; leave execution_environment unset or choose EXECUTION_ENVIRONMENT_GEN2"
+    expression: "this.execution_environment != 1"
+  };
+
   // The containers that make up one task. The first container is the main
   // worker; additional containers are sidecars sharing the task's network
   // namespace (localhost) and volumes. Use depends_on for startup ordering.
@@ -199,9 +222,9 @@ message GcpCloudRunJobTemplate {
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.email"
   ];
 
-  // Sandbox generation tasks execute in. GEN2 (recommended) offers full
-  // Linux compatibility (required for GCS/NFS volumes); GEN1 starts faster
-  // with a gVisor-restricted syscall surface.
+  // Sandbox generation tasks execute in. Jobs run only on the second
+  // generation (full Linux compatibility, required for GCS/NFS volumes):
+  // Google refuses GEN1 for a job, so leave this unset or choose GEN2.
   GcpCloudRunJobExecutionEnvironment execution_environment = 4 [(dev.planton.shared.options.recommended_default) = "EXECUTION_ENVIRONMENT_GEN2"];
 
   // Customer-managed encryption key (CMEK) encrypting deployed container
@@ -522,7 +545,10 @@ message GcpCloudRunJobContainerResources {
     (buf.validate.field).string = {pattern: "^([0-9]+m|[0-9]+(\\.[0-9]+)?)$"}
   ];
 
-  // Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi".
+  // Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi". Google
+  // counts it across all of a task's containers, and a task needs at least
+  // 512Mi (jobs run only on the second generation). A container that
+  // leaves it out gets Google's default.
   string memory = 2 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
     (buf.validate.field).cel = {
@@ -786,7 +812,8 @@ enum GcpCloudRunJobExecutionEnvironment {
   // Unspecified — GCP selects per workload.
   EXECUTION_ENVIRONMENT_UNSPECIFIED = 0;
 
-  // First generation: gVisor-restricted, no network file systems.
+  // First generation. Google refuses it for a job; listed because the
+  // provider's argument takes it.
   EXECUTION_ENVIRONMENT_GEN1 = 1;
 
   // Second generation: full Linux; required for GCS and NFS volumes.

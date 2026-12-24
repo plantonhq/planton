@@ -41,6 +41,26 @@ message GcpCloudRunSpec {
     expression: "!this.gpu_zonal_redundancy_disabled || has(this.node_selector)"
   };
 
+  // The pattern in the memory rules below matches a memory quantity strictly
+  // under 512 MiB in every unit memory.quantity accepts (Mi, Ki, M, k, Gi,
+  // G, Ti, T). The control plane's validator has no string functions to
+  // parse a quantity, so the minimum is spelled out per unit; values just
+  // under the line in the decimal units are let through, never a valid size
+  // refused. Google counts memory across all of an instance's containers
+  // (measured), and CEL can't add a list, so the rule checks a
+  // single-container instance whose memory is set.
+  option (buf.validate.message).cel = {
+    id: "memory.gen2_minimum"
+    message: "the second generation execution environment needs at least 512Mi of memory per instance: raise memory, or choose EXECUTION_ENVIRONMENT_GEN1, which accepts 128Mi when billed by request"
+    expression: "!(this.execution_environment == 2 && size(this.containers) == 1 && has(this.containers[0].resources) && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "memory.billed_per_instance_minimum"
+    message: "a service billed per instance (cpu_idle: false) needs at least 512Mi of memory per instance on either generation: raise memory, or bill by request (cpu_idle: true)"
+    expression: "!(size(this.containers) == 1 && has(this.containers[0].resources) && has(this.containers[0].resources.cpu_idle) && !this.containers[0].resources.cpu_idle && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))"
+  };
+
   option (buf.validate.message).cel = {
     id: "multi_region.requires_global_region"
     message: "multi-region services deploy through the global endpoint — set region to \"global\" when using multi_region_settings"
@@ -149,8 +169,10 @@ message GcpCloudRunSpec {
 
   // Sandbox generation the revisions execute in. GEN2 (recommended) offers
   // full Linux compatibility (required for GCS/NFS volumes and network file
-  // systems) at slightly slower cold starts; GEN1 starts faster with a
-  // gVisor-restricted syscall surface. If unset, GCP picks per workload.
+  // systems) at slightly slower cold starts and needs at least 512Mi of
+  // memory per instance; GEN1 starts faster with a gVisor-restricted
+  // syscall surface and accepts 128Mi when billed by request. If unset, GCP
+  // picks per workload.
   GcpCloudRunExecutionEnvironment execution_environment = 13 [(dev.planton.shared.options.recommended_default) = "EXECUTION_ENVIRONMENT_GEN2"];
 
   // Routes requests from the same client to the same instance on a
@@ -648,8 +670,12 @@ message GcpCloudRunContainerResources {
     (buf.validate.field).string = {pattern: "^([0-9]+m|[0-9]+(\\.[0-9]+)?)$"}
   ];
 
-  // Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
-  // with CPU (1 CPU >= 128Mi, 4 CPU >= 2Gi, GPU >= 16Gi).
+  // Memory limit with unit suffix, e.g. "512Mi", "2Gi". Google counts it
+  // across all of an instance's containers. An instance needs at least
+  // 512Mi on the second generation execution environment, and when billed
+  // per instance (cpu_idle: false) on either generation; on the first
+  // generation billed by request, 128Mi. 4 CPU needs at least 2Gi, and GPU
+  // services 16Gi. A container that leaves it out gets Google's default.
   string memory = 2 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
     (buf.validate.field).cel = {

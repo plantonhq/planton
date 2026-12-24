@@ -266,6 +266,8 @@ The task template every execution runs: containers, volumes,
 networking, hardware, and per-task limits. Required.
 
 - rule: {"required":true}
+- rule: a job needs at least 512Mi of memory per task instance: jobs run only on the second generation execution environment, which refuses less
+- rule: jobs run only on the second generation execution environment: Google refuses EXECUTION_ENVIRONMENT_GEN1 for a job; leave execution_environment unset or choose EXECUTION_ENVIRONMENT_GEN2
 
 ### spec.template.containers
 
@@ -409,7 +411,10 @@ GPU tasks need at least "4".
 
 `string`
 
-Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi".
+Memory limit with unit suffix, e.g. "512Mi", "2Gi", "16Gi". Google
+counts it across all of a task's containers, and a task needs at least
+512Mi (jobs run only on the second generation). A container that
+leaves it out gets Google's default.
 
 - rule: memory must be a number and a unit Google accepts, like 512Mi, 1.5Gi or 512k (units: k, M, G, T, Ki, Mi, Gi, Ti)
 - rule: {"ignore":"IGNORE_IF_ZERO_VALUE"}
@@ -790,16 +795,16 @@ project's Compute Engine default service account is used.
 
 `enum`
 
-Sandbox generation tasks execute in. GEN2 (recommended) offers full
-Linux compatibility (required for GCS/NFS volumes); GEN1 starts faster
-with a gVisor-restricted syscall surface.
+Sandbox generation tasks execute in. Jobs run only on the second
+generation (full Linux compatibility, required for GCS/NFS volumes):
+Google refuses GEN1 for a job, so leave this unset or choose GEN2.
 
 - default: `EXECUTION_ENVIRONMENT_GEN2`
 
 Allowed values (use exactly as shown):
 
 - `EXECUTION_ENVIRONMENT_UNSPECIFIED` -- Unspecified — GCP selects per workload.
-- `EXECUTION_ENVIRONMENT_GEN1` -- First generation: gVisor-restricted, no network file systems.
+- `EXECUTION_ENVIRONMENT_GEN1` -- First generation. Google refuses it for a job; listed because the provider's argument takes it.
 - `EXECUTION_ENVIRONMENT_GEN2` -- Second generation: full Linux; required for GCS and NFS volumes.
 
 ### spec.template.encryptionKey

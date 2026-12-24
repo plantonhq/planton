@@ -225,8 +225,10 @@ type GcpCloudRunSpec struct {
 	TimeoutSeconds *int32 `protobuf:"varint,12,opt,name=timeout_seconds,json=timeoutSeconds,proto3,oneof" json:"timeout_seconds,omitempty"`
 	// Sandbox generation the revisions execute in. GEN2 (recommended) offers
 	// full Linux compatibility (required for GCS/NFS volumes and network file
-	// systems) at slightly slower cold starts; GEN1 starts faster with a
-	// gVisor-restricted syscall surface. If unset, GCP picks per workload.
+	// systems) at slightly slower cold starts and needs at least 512Mi of
+	// memory per instance; GEN1 starts faster with a gVisor-restricted
+	// syscall surface and accepts 128Mi when billed by request. If unset, GCP
+	// picks per workload.
 	ExecutionEnvironment GcpCloudRunExecutionEnvironment `protobuf:"varint,13,opt,name=execution_environment,json=executionEnvironment,proto3,enum=dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunExecutionEnvironment" json:"execution_environment,omitempty"`
 	// Routes requests from the same client to the same instance on a
 	// best-effort basis (session affinity cookie). Useful for local caches;
@@ -1282,8 +1284,12 @@ type GcpCloudRunContainerResources struct {
 	// (fractions below 1 require max_instance_request_concurrency <= 1 for
 	// some features). GPU services need at least "4".
 	Cpu string `protobuf:"bytes,1,opt,name=cpu,proto3" json:"cpu,omitempty"`
-	// Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
-	// with CPU (1 CPU >= 128Mi, 4 CPU >= 2Gi, GPU >= 16Gi).
+	// Memory limit with unit suffix, e.g. "512Mi", "2Gi". Google counts it
+	// across all of an instance's containers. An instance needs at least
+	// 512Mi on the second generation execution environment, and when billed
+	// per instance (cpu_idle: false) on either generation; on the first
+	// generation billed by request, 128Mi. 4 CPU needs at least 2Gi, and GPU
+	// services 16Gi. A container that leaves it out gets Google's default.
 	Memory string `protobuf:"bytes,2,opt,name=memory,proto3" json:"memory,omitempty"`
 	// Keep CPU allocated only while requests are in flight (true — the
 	// default, request-based billing) or allocate it for the instance's
@@ -3290,7 +3296,7 @@ var File_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"+catalog/gcp/gcpcloudrun/v1alpha1/spec.proto\x12$dev.planton.gcp.gcpcloudrun.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfa&\n" +
+	"+catalog/gcp/gcpcloudrun/v1alpha1/spec.proto\x12$dev.planton.gcp.gcpcloudrun.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd45\n" +
 	"\x0fGcpCloudRunSpec\x12u\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x12@\n" +
@@ -3353,9 +3359,11 @@ const file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
 	"\x18ResourceManagerTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xf6\x06\xbaH\xf2\x06\x1a\xf1\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xd0\x15\xbaH\xcc\x15\x1a\xf1\x01\n" +
 	"/auth.allow_unauthenticated_xor_invoker_disabled\x12\x81\x01allow_unauthenticated grants public access through IAM; invoker_iam_disabled turns the IAM check off entirely — set at most one\x1a:!(this.allow_unauthenticated && this.invoker_iam_disabled)\x1a\xc3\x01\n" +
-	"#gpu.redundancy_requires_accelerator\x12\\gpu_zonal_redundancy_disabled only applies to GPU services — set node_selector.accelerator\x1a>!this.gpu_zonal_redundancy_disabled || has(this.node_selector)\x1a\xd8\x01\n" +
+	"#gpu.redundancy_requires_accelerator\x12\\gpu_zonal_redundancy_disabled only applies to GPU services — set node_selector.accelerator\x1a>!this.gpu_zonal_redundancy_disabled || has(this.node_selector)\x1a\x92\a\n" +
+	"\x13memory.gen2_minimum\x12\xb7\x01the second generation execution environment needs at least 512Mi of memory per instance: raise memory, or choose EXECUTION_ENVIRONMENT_GEN1, which accepts 128Mi when billed by request\x1a\xc0\x05!(this.execution_environment == 2 && size(this.containers) == 1 && has(this.containers[0].resources) && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))\x1a\xc2\a\n" +
+	"\"memory.billed_per_instance_minimum\x12\xa3\x01a service billed per instance (cpu_idle: false) needs at least 512Mi of memory per instance on either generation: raise memory, or bill by request (cpu_idle: true)\x1a\xf5\x05!(size(this.containers) == 1 && has(this.containers[0].resources) && has(this.containers[0].resources.cpu_idle) && !this.containers[0].resources.cpu_idle && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))\x1a\xd8\x01\n" +
 	"#multi_region.requires_global_region\x12tmulti-region services deploy through the global endpoint — set region to \"global\" when using multi_region_settings\x1a;!has(this.multi_region_settings) || this.region == 'global'\x1a\xda\x01\n" +
 	"\"sandbox_templates_require_launcher\x12Tsandbox_templates need a supervisor -- set sandbox_launcher on exactly one container\x1a^size(this.sandbox_templates) == 0 || this.containers.filter(c, c.sandbox_launcher).size() == 1B#\n" +
 	"!_max_instance_request_concurrencyB\x12\n" +

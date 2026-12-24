@@ -144,8 +144,12 @@ variable "spec" {
         # some features). GPU services need at least "4".
         cpu = optional(string, "")
 
-        # Memory limit with unit suffix, e.g. "512Mi", "2Gi". Minimums scale
-        # with CPU (1 CPU >= 128Mi, 4 CPU >= 2Gi, GPU >= 16Gi).
+        # Memory limit with unit suffix, e.g. "512Mi", "2Gi". Google counts it
+        # across all of an instance's containers. An instance needs at least
+        # 512Mi on the second generation execution environment, and when billed
+        # per instance (cpu_idle: false) on either generation; on the first
+        # generation billed by request, 128Mi. 4 CPU needs at least 2Gi, and GPU
+        # services 16Gi. A container that leaves it out gets Google's default.
         memory = optional(string, "")
 
         # Keep CPU allocated only while requests are in flight (true — the
@@ -504,8 +508,10 @@ variable "spec" {
 
     # Sandbox generation the revisions execute in. GEN2 (recommended) offers
     # full Linux compatibility (required for GCS/NFS volumes and network file
-    # systems) at slightly slower cold starts; GEN1 starts faster with a
-    # gVisor-restricted syscall surface. If unset, GCP picks per workload.
+    # systems) at slightly slower cold starts and needs at least 512Mi of
+    # memory per instance; GEN1 starts faster with a gVisor-restricted
+    # syscall surface and accepts 128Mi when billed by request. If unset, GCP
+    # picks per workload.
     execution_environment = optional(string, "")
 
     # Routes requests from the same client to the same instance on a
