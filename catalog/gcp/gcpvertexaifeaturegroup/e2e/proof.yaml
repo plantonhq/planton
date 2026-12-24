@@ -32,14 +32,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_vertex_ai_feature_group.this.description (changed: [description labels terraform_labels]) -- not a declared config-only/write-normalized attribute of google_vertex_ai_feature_group nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3343588169/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 70e72204431b1cf361050b702ef12c96daa05241d9a49bdf0f4e3990112459cb
-            result: failed
+            recipe_digest: 5f816515b40502bd1c4b5035506c26613693d8cd546cfc32f9741a1d7f55a26d
+            result: round_tripped
           module_digest: d44971ef903e9f6fa71ada2ae71f9e829bcd5354f07bd57b34f771694be45b86
           proven_on: "2026-12-24"
           scenarios:
             - bigquery-source
-          source: e2e-prove run on 2026-12-24T12:27:01Z
+          source: e2e-prove run on 2026-12-24T18:35:42Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

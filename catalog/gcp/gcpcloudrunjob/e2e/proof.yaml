@@ -49,12 +49,12 @@ spec:
                 - secret_version
             recipe_digest: 6998e224f5f214e0043e2947b2b4e416d228875e5a494cc1ebd8454384872771
             result: round_tripped
-          module_digest: b189122ab2997d793de82026f693c5519fecc7958822162d696b68384966aa57
+          module_digest: 959670b8543f636ed93391a9205829e2c7c3a5473def9e7c45a3136f5167fce8
           proven_on: "2026-12-24"
           scenarios:
             - minimal
             - with-secret-env
-          source: e2e-prove run on 2026-12-24T09:43:04Z
+          source: e2e-prove run on 2026-12-24T18:35:42Z
         - engine: pulumi
           granted:
             - key: EnableRunApi

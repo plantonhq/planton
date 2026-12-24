@@ -32,16 +32,18 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_secret_manager_secret.this[0].ttl (changed: [annotations labels terraform_labels ttl]) -- not a declared config-only/write-normalized attribute of google_secret_manager_secret nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-980930573/terraform.tfstate.pre-roundtrip'
+            attributes_supplied:
+                - secret_version
+            reason: Google never says a version's value was given as base64 and a change to isBase64 replaces the version, so an import would write the value a second time; an adopted secret's manifest leaves initialVersion out
             recipe_digest: 60531cd55aab6c1cc1fbca4fd40c585dd4b0706c809d8fbe1866d8bceec8b1a4
-            result: failed
+            result: round_tripped
           module_digest: 491f390f23eb781ed560b6c332ab24f0cfdcdee1571be900009ea591599502ff
           proven_on: "2026-12-24"
           scenarios:
             - disable-destroy-window
             - minimal
             - regional
-          source: e2e-prove run on 2026-12-24T12:27:01Z
+          source: e2e-prove run on 2026-12-24T18:35:42Z
         - engine: pulumi
           granted:
             - key: EnableSecretManagerApi

@@ -27,14 +27,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_privateca_ca_pool_iam_member.certificatemanager_agent_requests_certificates -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-1384228765/terraform.tfstate.pre-roundtrip
+            reason: Google's provider ships no importer for Certificate Manager's own account, so the first deploy asks for it again and replaces the grant that names it; the grant itself comes back unchanged
             recipe_digest: ea70338d71f9b75fd4d5774942478abeada569a5a44e0e2190d6225902bb5070
-            result: failed
+            result: skipped
           module_digest: 32259de85890835bd998772328435f89879ce9d0c5784504a6c57b48a4037c46
           proven_on: "2026-12-24"
           scenarios:
             - devops-pool
-          source: e2e-prove run on 2026-12-24T14:31:49Z
+          source: e2e-prove run on 2026-12-24T18:35:42Z
         - engine: pulumi
           granted:
             - key: EnableCertificateManagerApi

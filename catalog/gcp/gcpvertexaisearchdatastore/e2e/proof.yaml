@@ -36,16 +36,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_discovery_engine_data_store.this.create_advanced_site_search (changed: [create_advanced_site_search skip_default_schema_creation]) -- not a declared config-only/write-normalized attribute of google_discovery_engine_data_store nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-2484761858/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 401d2cd7a2122aff3742ec3ea49a08e3b423bbae6a79b894416deeb1e5e85969
-            result: failed
+            recipe_digest: e0d938aa9064b5ead10fa6fca469e3597fb91533ca0aaef2518b0e79647dc7e4
+            result: round_tripped
           module_digest: 78b8b8531c4e7385a87d6e5f5001179d819713291239e54d9afe5ca1de8b728b
           proven_on: "2026-12-24"
           scenarios:
             - custom-schema-and-parsing
             - minimal
             - website-basic-site-search
-          source: e2e-prove run on 2026-12-24T14:31:50Z
+          source: e2e-prove run on 2026-12-24T18:35:42Z
         - engine: pulumi
           granted:
             - key: EnableDiscoveryEngineApi

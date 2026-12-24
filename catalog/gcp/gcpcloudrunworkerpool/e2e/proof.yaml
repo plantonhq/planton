@@ -49,13 +49,13 @@ spec:
                 - secret_version
             recipe_digest: eceba75dfb865bdd2d757a2d1744f0ed49db451dc95ebc7442ca1478c1a31b68
             result: round_tripped
-          module_digest: a27b49e6184dd3e593005b6c42f7e26c65c29306c69ca2d57a9556ff2d0f52aa
+          module_digest: 375196153b3b03c4da6f458cc8ec5d02642190d945263f2bd7aadb91399b001b
           proven_on: "2026-12-24"
           scenarios:
             - minimal
             - vpc-egress
             - with-secret-env
-          source: e2e-prove run on 2026-12-24T09:43:04Z
+          source: e2e-prove run on 2026-12-24T18:35:42Z
         - engine: pulumi
           granted:
             - key: EnableRunApi

@@ -685,6 +685,12 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azurevirtualmachine` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevirtualnetworkgateway` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevirtualnetworkgatewayconnection` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpsecretmanagersecret` | 2026-12-25, `disable-destroy-window`, `minimal`, `regional` (asks for `secret_version`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexaifeaturegroup` | 2026-12-25, `bigquery-source` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudsql` | 2026-12-25, `private-postgres`, `public-postgres` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpkmskey` | 2026-12-25, `symmetric-rotation` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexaiagentengine` | 2026-12-25, `memory-bank-secrets`, `minimal` (asks for `member`, `reasoning_engine_id`, `secret_id`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexaisearchdatastore` | 2026-12-25, `custom-schema-and-parsing`, `minimal`, `website-basic-site-search` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

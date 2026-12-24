@@ -39,15 +39,19 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_vertex_ai_reasoning_engine.this.spec (changed: [labels spec terraform_labels]) -- not a declared config-only/write-normalized attribute of google_vertex_ai_reasoning_engine nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-722153615/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 9a4fd8bbd8b9580650243737b98833ae4365387d088682d7926e2249ea8b5162
-            result: failed
+            attributes_supplied:
+                - secret_id
+                - member
+                - secret_version
+                - reasoning_engine_id
+            recipe_digest: accbd8bd91d0d0d829c8481e6f12ca5d974d15a0a36a934e71e5a85b54586de8
+            result: round_tripped
           module_digest: 72ca21bf614a981532fce46452422760f917cd875b06e4b4c859561f4a565251
           proven_on: "2026-12-24"
           scenarios:
             - memory-bank-secrets
             - minimal
-          source: e2e-prove run on 2026-12-24T14:31:50Z
+          source: e2e-prove run on 2026-12-24T18:35:42Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi
