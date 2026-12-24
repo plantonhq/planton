@@ -43,15 +43,18 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_cloud_run_v2_job.main.template (changed: [deletion_protection labels template terraform_labels]) -- not a declared config-only/write-normalized attribute of google_cloud_run_v2_job nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-747535014/terraform.tfstate.pre-roundtrip'
+            attributes_supplied:
+                - secret_id
+                - member
+                - secret_version
             recipe_digest: 6998e224f5f214e0043e2947b2b4e416d228875e5a494cc1ebd8454384872771
-            result: failed
+            result: round_tripped
           module_digest: b189122ab2997d793de82026f693c5519fecc7958822162d696b68384966aa57
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - with-secret-env
-          source: e2e-prove run on 2026-12-23T15:59:48Z
+          source: e2e-prove run on 2026-12-24T09:43:04Z
         - engine: pulumi
           granted:
             - key: EnableRunApi

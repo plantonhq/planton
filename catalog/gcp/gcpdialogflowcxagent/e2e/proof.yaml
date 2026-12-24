@@ -49,9 +49,16 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_dialogflow_cx_agent.this.delete_chat_engine_on_destroy (changed: [delete_chat_engine_on_destroy start_playbook]) -- not a declared config-only/write-normalized attribute of google_dialogflow_cx_agent nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3765343882/terraform.tfstate.pre-roundtrip'
-            recipe_digest: d87fd5d0d590be4b639bb63f83441cf842fcd970f129e035f955fb6a4cc18098
-            result: failed
+            attributes_supplied:
+                - agent_id
+                - agent_name
+                - environment_id
+                - flow_version_name
+                - tool_id
+                - tool_version_name
+                - webhook_id
+            recipe_digest: 27bee174142d7e0abc6f3ac407849be41c6ace0d02012009d74077a20242bb99
+            result: round_tripped
           module_digest: 1d8a55925fa2bd9a6d5e79586a320619333fd66d6eff125aac56d30eb0001ac2
           proven_on: "2026-12-24"
           scenarios:
@@ -59,7 +66,7 @@ spec:
             - version-and-environment
             - webhooks-and-tools
             - with-security-settings
-          source: e2e-prove run on 2026-12-24T05:07:12Z
+          source: e2e-prove run on 2026-12-24T09:43:04Z
         - engine: pulumi
           granted:
             - key: EnableDialogflowApi

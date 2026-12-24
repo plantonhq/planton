@@ -46,16 +46,19 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_cloudfunctions2_function.function.build_config (changed: [build_config labels terraform_labels]) -- not a declared config-only/write-normalized attribute of google_cloudfunctions2_function nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3799443143/terraform.tfstate.pre-roundtrip'
-            recipe_digest: af3e461f954d615ccb526758d033240dff36b531a381bf2b0698f2209c4868b6
-            result: failed
+            attributes_supplied:
+                - secret_id
+                - member
+                - secret_version
+            recipe_digest: be49d38cf9cd40c62eacaa00299859c963e1e2af10243fda23b07e92066115cb
+            result: round_tripped
           module_digest: d9e76fed765aa361512e6990b722a327fed36a38b580b29b6108ff720bb6f2ab
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-24"
           scenarios:
             - http-minimal
             - vpc-connector-egress
             - with-secret-env
-          source: e2e-prove run on 2026-12-23T17:34:23Z
+          source: e2e-prove run on 2026-12-24T09:43:04Z
         - engine: pulumi
           granted:
             - key: EnableServerlessApis

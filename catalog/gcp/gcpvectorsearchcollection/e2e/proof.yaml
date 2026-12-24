@@ -29,11 +29,11 @@ spec:
           import:
             recipe_digest: 88c6bee6238ae8945119eee7605ed9c3a96d82dd1c4acd73cb6a229b214203e2
             result: round_tripped
-          module_digest: 5adb71d0e17bcbf1fc6cfa71351e6e5812c270bef3c4e93b1e7642d514d61539
-          proven_on: "2026-12-23"
+          module_digest: ba9ee76af37d20195f1197f0c0ec55d12a9331400c3082faa6b390d2d4e7f4bd
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T20:00:33Z
+          source: e2e-prove run on 2026-12-24T09:43:05Z
         - engine: pulumi
           granted:
             - key: EnableVectorSearchApi

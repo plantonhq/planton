@@ -43,16 +43,19 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_cloud_run_v2_worker_pool.main.scaling (changed: [deletion_protection labels scaling terraform_labels]) -- not a declared config-only/write-normalized attribute of google_cloud_run_v2_worker_pool nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-2335286871/terraform.tfstate.pre-roundtrip'
+            attributes_supplied:
+                - secret_id
+                - member
+                - secret_version
             recipe_digest: eceba75dfb865bdd2d757a2d1744f0ed49db451dc95ebc7442ca1478c1a31b68
-            result: failed
+            result: round_tripped
           module_digest: a27b49e6184dd3e593005b6c42f7e26c65c29306c69ca2d57a9556ff2d0f52aa
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - vpc-egress
             - with-secret-env
-          source: e2e-prove run on 2026-12-23T15:59:48Z
+          source: e2e-prove run on 2026-12-24T09:43:04Z
         - engine: pulumi
           granted:
             - key: EnableRunApi

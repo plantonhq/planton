@@ -616,6 +616,15 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpgkecluster` | 2026-12-24, `autopilot`, `minimal`, `private-cluster` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpfirebasewebapp` | 2026-12-24, `debug-token`, `minimal` (asks for `app_id`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpdatastreamconnectionprofile` | 2026-12-24, `bigquery`, `gcs`, `postgresql-unvalidated` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbigqueryreservation` | 2026-12-24, `autoscale-with-assignment`, `in-group` (asks for `assignment_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudcomposerenvironment` | 2026-12-24, `small` (asks for `member`, `secret_id`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudfunction` | 2026-12-24, `http-minimal`, `vpc-connector-egress`, `with-secret-env` (asks for `member`, `secret_id`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudrunjob` | 2026-12-24, `minimal`, `with-secret-env` (asks for `member`, `secret_id`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudrunworkerpool` | 2026-12-24, `minimal`, `vpc-egress`, `with-secret-env` (asks for `member`, `secret_id`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdialogflowcxagent` | 2026-12-24, `minimal`, `version-and-environment`, `webhooks-and-tools`, `with-security-settings` (asks for `agent_id`, `agent_name`, `environment_id`, `flow_version_name`, `tool_id`, `tool_version_name`, `webhook_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpfirebaseandroidapp` | 2026-12-24, `minimal`, `play-integrity`, `with-api-key` (asks for `app_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpfirebaseappleapp` | 2026-12-24, `app-attest`, `minimal` (asks for `app_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexaisearchengine` | 2026-12-24, `chat-agent-creation`, `recommendation-generic`, `search-controls-and-widget`, `search-minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

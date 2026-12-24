@@ -21,19 +21,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: |-
-                Error: Error updating Cluster "projects/planton-catalog-e2e/locations/us-central1/clusters/e2e-rcl-ha-34c31398-t": googleapi: Error 400: unsupported path in fieldMask: psc_configs. Allowed values are replica_count, cluster_endpoints, acl_policy, auth_mode, authorization_mode, zonal_failure_emulation_spec, persistence_config, redis_configs, maintenance_window, automated_backup_config, simulate_maintenance_event, labels, maintenance_policy.weekly_maintenance_window, maintenance_policy.deny_maintenance_periods, maintenance_version, display_name, shard_count, deletion_protection_enabled, maintenance_policy, cross_cluster_replication_config, node_type, rotate_server_certificate
-                Details:
-                [
-                {
-            recipe_digest: 799c6cde85e01ab51ef96023618cebabef57dc2c1f9ee06a82efd33e598eb372
-            result: failed
+            reason: Google's provider never reads back psc_configs and Google refuses to update it, so the first deploy after an import of a cluster that sets it fails
+            recipe_digest: f99d0674fa8ff2de1b8084f0906f656fb83251faa20a53558ec0c6b051b5c7b3
+            result: skipped
           module_digest: f171c58772d048d47349f18d5b9353d5b503265f85346883a152f41b142b1523
           proven_on: "2026-12-24"
           scenarios:
             - ha-backups-aof
             - minimal
-          source: e2e-prove run on 2026-12-24T03:17:57Z
+          source: e2e-prove run on 2026-12-24T09:43:05Z
         - engine: pulumi
           granted:
             - key: EnableRedisApis

@@ -28,13 +28,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_firebase_app_check_debug_token.this["planton-e2e-emulator"] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-4059513766/terraform.tfstate.pre-roundtrip
+            attributes_supplied:
+                - app_id
             recipe_digest: 5c78286a795cb1ae9f747ad7f34268ac4b38993bab2ef2367441c3701a210cf9
-            result: failed
+            result: round_tripped
           module_digest: 128f491a202456b685ce4daf9696d2f59358795e9966fb58af2883a8123b33cf
           proven_on: "2026-12-24"
           scenarios:
             - minimal
             - play-integrity
             - with-api-key
-          source: e2e-prove run on 2026-12-24T03:17:56Z
+          source: e2e-prove run on 2026-12-24T09:43:04Z

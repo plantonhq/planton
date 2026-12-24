@@ -25,15 +25,16 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'Error: Import id "US/e2e-bqrs-1cddb180-t/locations/US/reservations/e2e-bqrs-1cddb180-t/assignments/16891916477844102950" doesn''t match any of the accepted formats: [^projects/(?P<project>[^/]+)/locations/(?P<location>[^/]+)/reservations/(?P<reservation>[^/]+)/assignments/(?P<name>[^/]+)$ ^(?P<project>[^/]+)/(?P<location>[^/]+)/(?P<reservation>[^/]+)/(?P<name>[^/]+)$ ^(?P<location>[^/]+)/(?P<reservation>[^/]+)/(?P<name>[^/]+)$]'
-            recipe_digest: 8e551a82b18a8962e32bb3b7a0c6cdbac5ddfb5bda9ad044301a49c791c54679
-            result: failed
-          module_digest: ab9fb0a9d1cb10a429e906ea25bfce506c854aac163aec9b35e790a673be5876
-          proven_on: "2026-12-23"
+            attributes_supplied:
+                - assignment_name
+            recipe_digest: 6176f85eb4662eb0661776055985615b95790965044e495ae95746cfbb24d69e
+            result: round_tripped
+          module_digest: 075f8253782ebec5463d2b531312bbb3c04950ec9d771027e3a086bb4d9e9439
+          proven_on: "2026-12-24"
           scenarios:
             - autoscale-with-assignment
             - in-group
-          source: e2e-prove run on 2026-12-23T12:26:45Z
+          source: e2e-prove run on 2026-12-24T09:43:04Z
         - engine: pulumi
           granted:
             - key: EnableApi
