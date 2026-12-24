@@ -133,3 +133,15 @@ func TestAnUnreadableImportCatalogIsABrokenLaneNotAFailedImport(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestADestroyCutOffByTheMachinesOwnNetworkIsRunAgain(t *testing.T) {
+	if !transientEngineError(errors.New("Error: deleting X: dial tcp 1.2.3.4:443: connect: network is unreachable")) {
+		t.Fatal("a dropped network is transient")
+	}
+	if transientEngineError(errors.New("AccessDenied: not authorized to perform iam:DeleteRole")) {
+		t.Fatal("a refusal is the cloud's answer, not transient")
+	}
+	if leftoverFixtureHint(errors.New("EntityAlreadyExists: Role with name x already exists.")) == "" {
+		t.Fatal("an existing fixture names its likely cause")
+	}
+}

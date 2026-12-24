@@ -723,7 +723,7 @@ func deployPulumiDependency(moduleDir string, dep Dependency, stackName, backend
 		ManifestName: manifestName,
 	}
 	if _, err := PulumiDeploy(moduleDir, stackName, backendURL, iacInputPath); err != nil {
-		return state, errors.Wrapf(err, "failed to deploy dependency %q", dep.KindSlug)
+		return state, errors.Wrapf(err, "failed to deploy dependency %q%s", dep.KindSlug, leftoverFixtureHint(err))
 	}
 
 	outputsJSON, err := PulumiOutputs(moduleDir, stackName, backendURL)
@@ -769,7 +769,7 @@ func deployTofuDependency(t testing.TB, moduleDir string, dep Dependency, stackN
 		t:                t,
 	}
 	if _, err := terraformDeployFn(t, opts); err != nil {
-		return state, errors.Wrapf(err, "failed to deploy dependency %q", dep.KindSlug)
+		return state, errors.Wrapf(err, "failed to deploy dependency %q%s", dep.KindSlug, leftoverFixtureHint(err))
 	}
 	outputs, err := terraformOutputsFn(t, opts)
 	if err != nil {
@@ -1361,4 +1361,18 @@ func dependencyHarness(kindProvider, slug string, kindHarness provider.Harness) 
 			depProvider, slug, depProvider)
 	}
 	return registered.harness, depProvider, nil
+}
+
+// leftoverFixtureHint names the likely cause when a dependency's create is
+// refused because its object already exists: an earlier lane's create was cut
+// off midway, so the object is in the cloud but in no state, and every later
+// lane that needs it fails the same way until it is removed.
+func leftoverFixtureHint(err error) string {
+	text := err.Error()
+	for _, p := range []string{"already exists", "AlreadyExists", "EntityAlreadyExists", "ResourceExistsException", "409"} {
+		if strings.Contains(text, p) {
+			return " (it already exists in the cloud but in no state: most likely an earlier lane's create was cut off midway; remove that object and run again)"
+		}
+	}
+	return ""
 }

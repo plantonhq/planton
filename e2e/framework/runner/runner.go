@@ -3,6 +3,7 @@ package runner
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"time"
 
 	tt "github.com/gruntwork-io/terratest/modules/terraform"
@@ -789,6 +790,19 @@ func runDestroyMaybeRetry(tc *provider.KindTestContext, prepare func() error) er
 	if err == nil {
 		return nil
 	}
+	// A destroy cut off by the machine itself (a dropped network, a lid
+	// closed on battery, a sign-in that lapsed for a moment) is run again
+	// while the resource is still there: tearing the dependencies down
+	// first only fails on them, since they cannot go before it.
+	for attempt := 1; err != nil && transientEngineError(err) && attempt <= transientDestroyRetries; attempt++ {
+		lanef(tc.T, "  [destroy-retry] the destroy was cut off by a passing network or sign-in failure; running it again in %s (retry %d): %v",
+			transientDestroyRetryInterval, attempt, err)
+		time.Sleep(transientDestroyRetryInterval)
+		err = destroyAttempt(prepare, destroy)
+	}
+	if err == nil {
+		return nil
+	}
 	reason, annErr := ManifestAnnotation(tc.ManifestPath, DestroyRetryAnnotation)
 	if annErr != nil || reason == "" {
 		return err
@@ -855,4 +869,32 @@ func parsePulumiOutputs(outputJSON string) (map[string]interface{}, error) {
 		return nil, err
 	}
 	return raw, nil
+}
+
+// Bounds on running a destroy again after a passing failure of the machine's
+// own network or sign-in (transientEngineError).
+var (
+	transientDestroyRetries       = 3
+	transientDestroyRetryInterval = 2 * time.Minute
+)
+
+// transientEnginePatterns are failures of the path to the cloud, not of the
+// cloud's answer: the engine never reached the provider, or its credentials
+// lapsed for a moment.
+var transientEnginePatterns = []string{
+	"dial tcp", "no such host", "i/o timeout", "connection reset by peer", "connection refused",
+	"TLS handshake timeout", "network is unreachable", "context deadline exceeded",
+	"ExpiredToken", "RequestExpired", "AADSTS7000215", "failed to refresh cached credentials",
+}
+
+// transientEngineError reports whether an engine step failed on the path to
+// the cloud rather than on the cloud's answer.
+func transientEngineError(err error) bool {
+	text := err.Error()
+	for _, p := range transientEnginePatterns {
+		if strings.Contains(text, p) {
+			return true
+		}
+	}
+	return false
 }
