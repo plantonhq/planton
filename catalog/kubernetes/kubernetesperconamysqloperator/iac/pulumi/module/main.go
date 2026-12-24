@@ -62,7 +62,7 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesperconamysqloperatorv1al
 		return errors.Wrap(err, "failed to build helm values")
 	}
 
-	_, err = helmv3.NewRelease(ctx, locals.ReleaseName, &helmv3.ReleaseArgs{
+	createdRelease, err := helmv3.NewRelease(ctx, locals.ReleaseName, &helmv3.ReleaseArgs{
 		Name:      pulumi.String(locals.ReleaseName),
 		Namespace: pulumi.String(locals.Namespace),
 		Chart:     pulumi.String(vars.HelmChartName),
@@ -86,6 +86,17 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesperconamysqloperatorv1al
 		dependsOn(operatorDeps)...)...)
 	if err != nil {
 		return errors.Wrap(err, "failed to install pxc-operator helm release")
+	}
+
+	// ------------------------------ readiness gate (widened watch) --------
+	// Only where the module registers the webhook: the release reports
+	// ready before the webhook listens, so the deploy ends only once it
+	// answers. See readiness_gate.go.
+	if createdWebhook != nil {
+		if err := readinessGate(ctx, locals, kubernetesProvider,
+			[]pulumi.Resource{createdRelease, createdWebhook}); err != nil {
+			return err
+		}
 	}
 
 	ctx.Export(OpNamespace, pulumi.String(locals.Namespace))

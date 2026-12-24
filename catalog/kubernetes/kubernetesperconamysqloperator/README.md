@@ -70,6 +70,15 @@ operator leaves the cluster clean. Own-namespace installs render nothing
 — there the chart's namespaced Role denies the registration and the
 webhook never exists, the upstream posture.
 
+The deploy ends only once that webhook answers. The chart's Deployment has
+no readiness probe, so the operator reports ready before its webhook
+listens, and a `KubernetesMysql` applied right after would be refused. In
+the widened-watch arms the module asks the API server for a dry-run
+`PerconaXtraDBCluster` until the webhook itself answers it, for up to five
+minutes, so a database deployed next in the same Infra Chart is admitted.
+`kubectl` must be on PATH where the deploy runs; the Planton runner image
+carries it.
+
 ## Configuration Surface
 
 Control-plane sizing (`replicas`, `resources`), reconcile concurrency

@@ -8,6 +8,7 @@ go_library(
         "main.go",
         "namespace.go",
         "outputs.go",
+        "readiness_gate.go",
         "values.go",
         "vars.go",
         "webhook.go",
