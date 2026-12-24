@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -12,24 +15,88 @@ metadata:
 spec:
   presets:
     - preset: 01-assistant-memory
-      region_assumption: us-east-1
+      region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: short-term memory events written
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: GB
+          list_unit_price: "1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of events an agent writes
+        - sku_meter: short-term memory events stored
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of events kept until event_expiry_days
+        - sku_meter: short-term memory events read
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: GB
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of events an agent reads back
+        - sku_meter: long-term memory records stored
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: record-months
+          list_unit_price: "0.00075"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every record that a built-in strategy keeps
+        - sku_meter: long-term memory retrievals
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: records
+          list_unit_price: "0.0005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every record an agent reads back
       exclusions:
-        - short-term memory bills $0.25 per 1,000 new events as agents write session activity -- volume the manifest cannot see
-        - both strategies (SEMANTIC facts, SUMMARIZATION summaries) are built-in, so every extracted record bills $0.75 per 1,000 records stored per month (billed hourly assuming a 31-day month) -- and the record count only grows until something deletes records
-        - long-term retrieval bills $0.50 per 1,000 memory record retrievals as agents read
-        - no permanent free allotment exists for memory meters -- the up-to-$200 AWS Free Tier credit for new customers is a one-time trial, not a tier
-      notes: Zero committed cost -- the memory object, its two strategies, and the 30-day event window bill nothing at rest; every meter starts with the first event an agent writes. The storage meter is the one that accumulates month over month.
+        - how much is written, kept and read follows the agents, so what it adds up to is not in the total
     - preset: 02-episodic-memory-with-streaming
-      region_assumption: us-east-1
+      region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: short-term memory events written
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: GB
+          list_unit_price: "1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of events an agent writes
+        - sku_meter: short-term memory events stored
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: GB-months
+          list_unit_price: "0.1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of events kept until event_expiry_days
+        - sku_meter: short-term memory events read
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: GB
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of events an agent reads back
+        - sku_meter: long-term memory records stored
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: record-months
+          list_unit_price: "0.00075"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every record that a built-in strategy keeps
+        - sku_meter: long-term memory retrievals
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: records
+          list_unit_price: "0.0005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every record an agent reads back
       exclusions:
-        - short-term memory bills $0.25 per 1,000 new events; the EPISODIC built-in strategy stores episodes and reflections at $0.75 per 1,000 records per month (billed hourly assuming a 31-day month); retrievals bill $0.50 per 1,000
-        - the Kinesis analytics stream is a REFERENCED component -- its shard or on-demand capacity meters bill on that AwsKinesisStream whether or not records flow; this memory adds no delivery meter of its own (none is published), and METADATA_ONLY keeps delivered payloads small
-        - the 90-day event window carries no published meter -- event retention length does not bill
-        - no permanent free allotment exists for memory meters -- the up-to-$200 AWS Free Tier credit for new customers is a one-time trial, not a tier
-      notes: Zero committed cost ON THIS COMPONENT -- the memory, strategy, indexed key, and delivery wiring bill nothing at rest. The referenced Kinesis stream carries its own always-on capacity meter, but that spend lives (and is estimated) on the AwsKinesisStream component, not here.
+        - how much is written, kept and read follows the agents, so what it adds up to is not in the total

@@ -10,16 +10,24 @@ spec:
   cost_drivers:
     - field_path: indexes
       sku_meter: S3 Vectors storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: "The bucket and its indexes carry no fee -- storage meters per logical GB-month from the first vector ($0.06 per GB in the pricing page's US East N. Virginia examples), where each vector's logical size is its data (4 bytes per dimension), its metadata, and its key (1 byte per character). One reclamation quirk: overwritten or deleted vectors can stay in the index's billable size for up to a day."
     - field_path: indexes.dimension
       sku_meter: S3 Vectors query data processed
-      pricing_unit: per TB
+      pricing_unit: GB
       impact: Dimension is fixed for life and multiplies BOTH meters -- 4 bytes per dimension per vector on storage, and the same bytes again in every query's data-processed charge (average vector size times vector count per query, tiered at $0.004/TB for the first 100K vectors, $0.002/TB to 10M, $0.0004/TB beyond, per the page). A 256-dimension index queries at a quarter of a 1024-dimension index's processed bytes.
     - field_path: indexes.non_filterable_metadata_keys
       sku_meter: S3 Vectors query data processed
-      pricing_unit: per TB
+      pricing_unit: GB
       impact: The cost-shaping lever the page calls out -- keys listed here are EXCLUDED from every query's data-processed bytes (non-filterable metadata is stored and returnable but never scanned). Parking bulky payloads (source text chunks, URLs) here keeps them off the per-query meter; they still bill storage and count toward data returned.
+    - field_path: indexes
+      sku_meter: S3 Vectors data written
+      pricing_unit: GB
+      impact: Every GB of vectors written bills, with a 128 KB minimum for each request.
+    - field_path: indexes
+      sku_meter: S3 Vectors query requests
+      pricing_unit: requests
+      impact: Every search bills, on top of the data it processes.
   free_tier: "No permanent free tier exists on the S3 Vectors meters except one: the first 512 KB of data returned per query is free (the pricing page's definitional prose says 512 KB; its worked examples compute with 500 KB -- the page disagrees with itself, so the definitional figure is quoted). What IS permanently free: the vector bucket itself (the page's bucket-types table prints 'Vector buckets: Free' verbatim), empty indexes, and the resource policy. New-account AWS Free Tier credits are a time-boxed trial, not an S3 Vectors allotment."
   estimate_exclusions:
     - S3 Vectors storage bills $0.06 per logical GB-month from the first vector (4 bytes per dimension plus metadata plus key) -- entirely driven by what the embedding pipeline uploads

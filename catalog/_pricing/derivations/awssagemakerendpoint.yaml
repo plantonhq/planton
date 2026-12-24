@@ -1,0 +1,631 @@
+# Cost derivation: a SageMaker endpoint pays for its machines every hour, by size,
+# and for their disks. Managed scaling moves the count between its two bounds, so
+# the fewest is the price now and the most is the maximum. A serverless variant
+# costs nothing while idle, except capacity it asks AWS to keep ready.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awssagemakerendpoint
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: ml_capacity_reservation_arn
+          op: is_set
+          any_element_of: production_variants
+      reason: this endpoint runs on reserved machines, whose price was agreed with AWS when they were reserved
+    - when:
+        - field_path: accelerator_type
+          op: is_set
+          any_element_of: production_variants
+      reason: this endpoint attaches an inference accelerator, which AWS no longer lists a price for
+    - when:
+        - field_path: ml_capacity_reservation_arn
+          op: is_set
+          any_element_of: shadow_variants
+      reason: this endpoint runs on reserved machines, whose price was agreed with AWS when they were reserved
+    - when:
+        - field_path: accelerator_type
+          op: is_set
+          any_element_of: shadow_variants
+      reason: this endpoint attaches an inference accelerator, which AWS no longer lists a price for
+  lines:
+    # A scaled variant needs both bounds. A bound left out reads the table with
+    # no row for it, so what it decides is refused and never counted as zero.
+    - sku_meter: hosting instance hours
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: not_equals
+          value: ENABLED
+      quantity:
+        - field_value:
+            field_path: initial_instance_count
+            default_when_unset: '1'
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: hosting
+          - key: instance_type
+            from_field: instance_type
+      basis: each variant's initial_instance_count (1 when unset) x 730 hours, at its instance type's hosting rate
+    - sku_meter: hosting instance hours
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_set
+        - field_path: managed_instance_scaling.max_instance_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: managed_instance_scaling.min_instance_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: hosting
+          - key: instance_type
+            from_field: instance_type
+      basis: each scaled variant's min_instance_count x 730 hours, at its instance type's hosting rate
+      at_most_quantity:
+        - field_value:
+            field_path: managed_instance_scaling.max_instance_count
+        - hours_in_month: true
+      at_most_basis: each scaled variant's max_instance_count x 730 hours, at its instance type's hosting rate
+    - sku_meter: hosting instance hours
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_set
+        - field_path: managed_instance_scaling.max_instance_count
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: managed_instance_scaling.min_instance_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: hosting
+          - key: instance_type
+            from_field: instance_type
+      basis: each scaled variant's min_instance_count x 730 hours, at its instance type's hosting rate
+      at_most_quantity:
+        - from_table:
+            table: unset_bound
+            column: count
+            field_path: managed_instance_scaling.max_instance_count
+        - hours_in_month: true
+      at_most_basis: each scaled variant's max_instance_count x 730 hours, at its instance type's hosting rate
+    - sku_meter: hosting instance hours
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_unset
+      quantity:
+        - from_table:
+            table: unset_bound
+            column: count
+            field_path: managed_instance_scaling.min_instance_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: hosting
+          - key: instance_type
+            from_field: instance_type
+      basis: each scaled variant's min_instance_count x 730 hours, at its instance type's hosting rate
+    - sku_meter: endpoint ML storage
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: not_equals
+          value: ENABLED
+        - field_path: volume_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: initial_instance_count
+            default_when_unset: '1'
+        - field_value:
+            field_path: volume_size_gb
+      price_slug: sagemaker-host-volume
+      basis: each variant's initial_instance_count (1 when unset) x volume_size_gb, billed full or empty
+    - sku_meter: endpoint ML storage
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_set
+        - field_path: managed_instance_scaling.max_instance_count
+          op: is_set
+        - field_path: volume_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: managed_instance_scaling.min_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      price_slug: sagemaker-host-volume
+      basis: each scaled variant's min_instance_count x volume_size_gb, billed full or empty
+      at_most_quantity:
+        - field_value:
+            field_path: managed_instance_scaling.max_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      at_most_basis: each scaled variant's max_instance_count x volume_size_gb, billed full or empty
+    - sku_meter: endpoint ML storage
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_set
+        - field_path: managed_instance_scaling.max_instance_count
+          op: is_unset
+        - field_path: volume_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: managed_instance_scaling.min_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      price_slug: sagemaker-host-volume
+      basis: each scaled variant's min_instance_count x volume_size_gb, billed full or empty
+      at_most_quantity:
+        - from_table:
+            table: unset_bound
+            column: count
+            field_path: managed_instance_scaling.max_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      at_most_basis: each scaled variant's max_instance_count x volume_size_gb, billed full or empty
+    - sku_meter: endpoint ML storage
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_unset
+        - field_path: volume_size_gb
+          op: is_set
+      quantity:
+        - from_table:
+            table: unset_bound
+            column: count
+            field_path: managed_instance_scaling.min_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      price_slug: sagemaker-host-volume
+      basis: each scaled variant's min_instance_count x volume_size_gb, billed full or empty
+    - sku_meter: hosting instance hours
+      expand_over: shadow_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: not_equals
+          value: ENABLED
+      quantity:
+        - field_value:
+            field_path: initial_instance_count
+            default_when_unset: '1'
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: hosting
+          - key: instance_type
+            from_field: instance_type
+      basis: each shadow variant's initial_instance_count (1 when unset) x 730 hours, at its instance type's hosting rate
+    - sku_meter: hosting instance hours
+      expand_over: shadow_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_set
+        - field_path: managed_instance_scaling.max_instance_count
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: managed_instance_scaling.min_instance_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: hosting
+          - key: instance_type
+            from_field: instance_type
+      basis: each scaled shadow variant's min_instance_count x 730 hours, at its instance type's hosting rate
+      at_most_quantity:
+        - field_value:
+            field_path: managed_instance_scaling.max_instance_count
+        - hours_in_month: true
+      at_most_basis: each scaled shadow variant's max_instance_count x 730 hours, at its instance type's hosting rate
+    - sku_meter: hosting instance hours
+      expand_over: shadow_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_set
+        - field_path: managed_instance_scaling.max_instance_count
+          op: is_unset
+      quantity:
+        - field_value:
+            field_path: managed_instance_scaling.min_instance_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: hosting
+          - key: instance_type
+            from_field: instance_type
+      basis: each scaled shadow variant's min_instance_count x 730 hours, at its instance type's hosting rate
+      at_most_quantity:
+        - from_table:
+            table: unset_bound
+            column: count
+            field_path: managed_instance_scaling.max_instance_count
+        - hours_in_month: true
+      at_most_basis: each scaled shadow variant's max_instance_count x 730 hours, at its instance type's hosting rate
+    - sku_meter: hosting instance hours
+      expand_over: shadow_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_unset
+      quantity:
+        - from_table:
+            table: unset_bound
+            column: count
+            field_path: managed_instance_scaling.min_instance_count
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: hosting
+          - key: instance_type
+            from_field: instance_type
+      basis: each scaled shadow variant's min_instance_count x 730 hours, at its instance type's hosting rate
+    - sku_meter: endpoint ML storage
+      expand_over: shadow_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: not_equals
+          value: ENABLED
+        - field_path: volume_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: initial_instance_count
+            default_when_unset: '1'
+        - field_value:
+            field_path: volume_size_gb
+      price_slug: sagemaker-host-volume
+      basis: each shadow variant's initial_instance_count (1 when unset) x volume_size_gb, billed full or empty
+    - sku_meter: endpoint ML storage
+      expand_over: shadow_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_set
+        - field_path: managed_instance_scaling.max_instance_count
+          op: is_set
+        - field_path: volume_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: managed_instance_scaling.min_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      price_slug: sagemaker-host-volume
+      basis: each scaled shadow variant's min_instance_count x volume_size_gb, billed full or empty
+      at_most_quantity:
+        - field_value:
+            field_path: managed_instance_scaling.max_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      at_most_basis: each scaled shadow variant's max_instance_count x volume_size_gb, billed full or empty
+    - sku_meter: endpoint ML storage
+      expand_over: shadow_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_set
+        - field_path: managed_instance_scaling.max_instance_count
+          op: is_unset
+        - field_path: volume_size_gb
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: managed_instance_scaling.min_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      price_slug: sagemaker-host-volume
+      basis: each scaled shadow variant's min_instance_count x volume_size_gb, billed full or empty
+      at_most_quantity:
+        - from_table:
+            table: unset_bound
+            column: count
+            field_path: managed_instance_scaling.max_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      at_most_basis: each scaled shadow variant's max_instance_count x volume_size_gb, billed full or empty
+    - sku_meter: endpoint ML storage
+      expand_over: shadow_variants
+      element_applies_when:
+        - field_path: instance_type
+          op: is_set
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+        - field_path: managed_instance_scaling.min_instance_count
+          op: is_unset
+        - field_path: volume_size_gb
+          op: is_set
+      quantity:
+        - from_table:
+            table: unset_bound
+            column: count
+            field_path: managed_instance_scaling.min_instance_count
+        - field_value:
+            field_path: volume_size_gb
+      price_slug: sagemaker-host-volume
+      basis: each scaled shadow variant's min_instance_count x volume_size_gb, billed full or empty
+    - sku_meter: serverless provisioned concurrency
+      expand_over: production_variants
+      element_applies_when:
+        - field_path: serverless.provisioned_concurrency
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: serverless.provisioned_concurrency
+        - constant: '3600'
+        - hours_in_month: true
+      price_lookup:
+        service_name: Amazon SageMaker
+        pricing_unit: seconds
+        attributes:
+          - key: component
+            constant: serverless-reserved
+          - key: memory
+            from_table:
+              table: serverless_memory
+              column: size
+              field_path: serverless.memory_size_mb
+      basis: provisioned_concurrency x every second of the month (730 hours x 3,600), at the rate of the memory size, with or without a call
+  rates:
+    - sku_meter: serverless inference duration
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '1024'
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-duration-1gb
+      basis: every second a serverless call runs, at 1 GB of memory
+    - sku_meter: serverless inference duration
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '2048'
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-duration-2gb
+      basis: every second a serverless call runs, at 2 GB of memory
+    - sku_meter: serverless inference duration
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '3072'
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-duration-3gb
+      basis: every second a serverless call runs, at 3 GB of memory
+    - sku_meter: serverless inference duration
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '4096'
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-duration-4gb
+      basis: every second a serverless call runs, at 4 GB of memory
+    - sku_meter: serverless inference duration
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '5120'
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-duration-5gb
+      basis: every second a serverless call runs, at 5 GB of memory
+    - sku_meter: serverless inference duration
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '6144'
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-duration-6gb
+      basis: every second a serverless call runs, at 6 GB of memory
+    - sku_meter: serverless inference duration on provisioned concurrency
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '1024'
+          any_element_of: production_variants
+        - field_path: serverless.provisioned_concurrency
+          op: is_set
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-reserved-duration-1gb
+      basis: the same, for calls served by the capacity kept ready, at 1 GB of memory, in place of the ordinary rate
+    - sku_meter: serverless inference duration on provisioned concurrency
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '2048'
+          any_element_of: production_variants
+        - field_path: serverless.provisioned_concurrency
+          op: is_set
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-reserved-duration-2gb
+      basis: the same, for calls served by the capacity kept ready, at 2 GB of memory, in place of the ordinary rate
+    - sku_meter: serverless inference duration on provisioned concurrency
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '3072'
+          any_element_of: production_variants
+        - field_path: serverless.provisioned_concurrency
+          op: is_set
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-reserved-duration-3gb
+      basis: the same, for calls served by the capacity kept ready, at 3 GB of memory, in place of the ordinary rate
+    - sku_meter: serverless inference duration on provisioned concurrency
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '4096'
+          any_element_of: production_variants
+        - field_path: serverless.provisioned_concurrency
+          op: is_set
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-reserved-duration-4gb
+      basis: the same, for calls served by the capacity kept ready, at 4 GB of memory, in place of the ordinary rate
+    - sku_meter: serverless inference duration on provisioned concurrency
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '5120'
+          any_element_of: production_variants
+        - field_path: serverless.provisioned_concurrency
+          op: is_set
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-reserved-duration-5gb
+      basis: the same, for calls served by the capacity kept ready, at 5 GB of memory, in place of the ordinary rate
+    - sku_meter: serverless inference duration on provisioned concurrency
+      applies_when:
+        - field_path: serverless.memory_size_mb
+          op: equals
+          value: '6144'
+          any_element_of: production_variants
+        - field_path: serverless.provisioned_concurrency
+          op: is_set
+          any_element_of: production_variants
+      price_slug: sagemaker-serverless-reserved-duration-6gb
+      basis: the same, for calls served by the capacity kept ready, at 6 GB of memory, in place of the ordinary rate
+    - sku_meter: endpoint data in
+      applies_when:
+        - field_path: instance_type
+          op: is_set
+          any_element_of: production_variants
+      price_slug: sagemaker-host-data-in
+      basis: every GB sent to the endpoint
+    - sku_meter: endpoint data out
+      applies_when:
+        - field_path: instance_type
+          op: is_set
+          any_element_of: production_variants
+      price_slug: sagemaker-host-data-out
+      basis: every GB returned by the endpoint
+  tables:
+    - name: serverless_memory
+      rows:
+        - {match: ['1024'], values: {size: 1GB}}
+        - {match: ['2048'], values: {size: 2GB}}
+        - {match: ['3072'], values: {size: 3GB}}
+        - {match: ['4096'], values: {size: 4GB}}
+        - {match: ['5120'], values: {size: 5GB}}
+        - {match: ['6144'], values: {size: 6GB}}
+    - name: unset_bound
+      rows:
+        - {match: [unset], values: {count: '0'}}
+  exclusions:
+    - applies_when:
+        - field_path: volume_size_gb
+          op: is_unset
+          any_element_of: production_variants
+        - field_path: instance_type
+          op: is_set
+          any_element_of: production_variants
+      text: a machine whose disk size is not set here gets the size AWS picks for its type, and that disk is not in the total
+    - applies_when:
+        - field_path: deployment.blue_green
+          op: is_set
+      text: a blue/green update runs a second full set of machines until the old one is removed
+    - text: captured data, async results and logs are stored, and billed, in the buckets, topics and log groups that receive them
+  notes:
+    - applies_when:
+        - field_path: managed_instance_scaling.status
+          op: equals
+          value: ENABLED
+          any_element_of: production_variants
+      text: The figure for now is the fewest machines the scaling keeps, and the most is the largest number it can reach.

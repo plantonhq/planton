@@ -28,6 +28,14 @@ spec:
       sku_meter: network data transfer
       pricing_unit: GB
       impact: Session traffic bills at standard EC2 data-transfer rates in either mode; VPC mode routes it through your subnets, where your VPC's own networking (NAT gateways especially) can meter the same bytes again on those components.
+    - field_path: browsers
+      sku_meter: Browser tool memory
+      pricing_unit: GB-hours
+      impact: Browser sessions bill the memory they use, by the second, beside their processor time.
+    - field_path: code_interpreters
+      sku_meter: Code Interpreter memory
+      pricing_unit: GB-hours
+      impact: Code sessions bill the memory they use, by the second, beside their processor time.
   free_tier: "AgentCore built-in tools publish no permanent free allotment -- browser and code-interpreter sessions bill from their first second and profile artifacts from their first byte. The up-to-$200 AWS Free Tier credit for new customers is a one-time trial credit, not a permanent tier. There are no minimum fees: a bundle whose tools no agent ever starts a session on bills nothing."
   estimate_exclusions:
     - session volume, duration, and sizing are entirely agent-driven -- the same manifest bills nothing idle and real money under a busy agent (the pricing page's own browser example runs to four figures monthly at 100K ten-minute sessions)

@@ -2678,7 +2678,19 @@
       image: nginx
       secret_environment:
         TOKEN: x
-  refused: secret
+        PASSWORD: y
+    - name: worker
+      image: nginx
+      secret_environment:
+        TOKEN: x
+    - name: proxy
+      image: envoy
+  region: us-east-1
+  lines:
+  - secretsmanager-secret x 3
+  rates:
+  - cloudwatch-logs-ingestion
+  - cloudwatch-logs-storage
 - name: Linux nodes with no disk size
   kind: awseksnodegroup
   spec:
@@ -2885,3 +2897,502 @@
       db_cluster_identifier:
         value: orders
   refused: cluster
+- name: an endpoint that scales between two and six machines
+  kind: awssagemakerendpoint
+  spec:
+    region: eu-west-1
+    production_variants:
+    - variant_name: main
+      instance_type: ml.m5.xlarge
+      volume_size_gb: 100
+      managed_instance_scaling:
+        status: ENABLED
+        min_instance_count: 2
+        max_instance_count: 6
+  region: eu-west-1
+  lines:
+  - sagemaker-host-ml-m5-xlarge x 1460 up to 4380
+  - sagemaker-host-volume x 200 up to 600
+  rates:
+  - sagemaker-host-data-in
+  - sagemaker-host-data-out
+- name: an endpoint that can scale to nothing
+  kind: awssagemakerendpoint
+  spec:
+    region: ap-south-1
+    production_variants:
+    - variant_name: main
+      instance_type: ml.m5.large
+      managed_instance_scaling:
+        status: ENABLED
+        min_instance_count: 0
+        max_instance_count: 4
+  region: ap-south-1
+  lines:
+  - sagemaker-host-ml-m5-large x 0 up to 2920
+- name: an endpoint that scales with no upper bound
+  kind: awssagemakerendpoint
+  spec:
+    region: us-east-1
+    production_variants:
+    - variant_name: main
+      instance_type: ml.m5.large
+      managed_instance_scaling:
+        status: ENABLED
+        min_instance_count: 1
+  region: us-east-1
+  lines:
+  - sagemaker-host-ml-m5-large x 730
+  maximum_unknown: true
+- name: an endpoint that scales with no lower bound
+  kind: awssagemakerendpoint
+  spec:
+    region: us-east-1
+    production_variants:
+    - variant_name: main
+      instance_type: ml.m5.large
+      managed_instance_scaling:
+        status: ENABLED
+        max_instance_count: 4
+  region: us-east-1
+  refused: min_instance_count
+- name: an endpoint with a shadow variant pays for both
+  kind: awssagemakerendpoint
+  spec:
+    region: us-east-1
+    production_variants:
+    - variant_name: main
+      instance_type: ml.m5.large
+      initial_instance_count: 2
+    shadow_variants:
+    - variant_name: next
+      instance_type: ml.c5.xlarge
+  region: us-east-1
+  lines:
+  - sagemaker-host-ml-m5-large x 1460
+  - sagemaker-host-ml-c5-xlarge x 730
+- name: a serverless endpoint that keeps capacity ready
+  kind: awssagemakerendpoint
+  spec:
+    region: eu-west-1
+    production_variants:
+    - variant_name: main
+      serverless:
+        memory_size_mb: 2048
+        max_concurrency: 20
+        provisioned_concurrency: 5
+  region: eu-west-1
+  lines:
+  - sagemaker-serverless-reserved-2gb x 13140000
+  rates:
+  - sagemaker-serverless-duration-2gb
+  - sagemaker-serverless-reserved-duration-2gb
+- name: an endpoint on reserved machines
+  kind: awssagemakerendpoint
+  spec:
+    region: us-east-1
+    production_variants:
+    - variant_name: main
+      instance_type: ml.p5.48xlarge
+      ml_capacity_reservation_arn: arn:aws:sagemaker:us-east-1:111122223333:training-plan/acme
+  region: us-east-1
+  refused: reserved machines
+- name: a feature group with reserved reads and writes
+  kind: awssagemakerfeaturegroup
+  spec:
+    region: eu-west-1
+    online_store:
+      enabled: true
+    throughput:
+      mode: Provisioned
+      provisioned_read_capacity_units: 10
+      provisioned_write_capacity_units: 5
+  region: eu-west-1
+  lines:
+  - sagemaker-feature-store-read-capacity x 7300
+  - sagemaker-feature-store-write-capacity x 3650
+  rates:
+  - sagemaker-feature-store-storage
+- name: an in-memory feature group pays for 5 GiB while empty
+  kind: awssagemakerfeaturegroup
+  spec:
+    region: us-east-1
+    online_store:
+      enabled: true
+      storage_type: InMemory
+  region: us-east-1
+  lines:
+  - sagemaker-feature-store-in-memory-storage x 3920.1
+  rates:
+  - sagemaker-feature-store-in-memory-storage
+  - sagemaker-feature-store-in-memory-reads
+  - sagemaker-feature-store-in-memory-writes
+- name: a domain with two workspaces
+  kind: awssagemakerdomain
+  spec:
+    region: eu-west-1
+    spaces:
+    - space_name: ada
+      space_settings:
+        space_storage_settings:
+          ebs_volume_size_in_gb: 25
+    - space_name: grace
+      space_settings:
+        space_storage_settings:
+          ebs_volume_size_in_gb: 50
+    - space_name: visitors
+  region: eu-west-1
+  lines:
+  - sagemaker-studio-volume-gb-months x 75
+- name: reserved Kafka pollers round up to whole units
+  kind: awslambdaeventsourcemapping
+  spec:
+    region: eu-west-1
+    provisioned_pollers:
+      minimum_pollers: 11
+      maximum_pollers: 45
+  region: eu-west-1
+  lines:
+  - lambda-event-poller-unit x 1460 up to 8760
+- name: reserved Kafka pollers left at AWS's bounds
+  kind: awslambdaeventsourcemapping
+  spec:
+    region: ap-south-1
+    provisioned_pollers:
+      poller_group_name: shared
+  region: ap-south-1
+  lines:
+  - lambda-event-poller-unit x 730 up to 36500
+- name: a check every hour that retries twice
+  kind: awscloudwatchsynthetics
+  spec:
+    region: eu-west-1
+    canary:
+      start_canary: true
+      schedule:
+        expression: rate(1 hour)
+        max_retries: 2
+  region: eu-west-1
+  lines:
+  - cloudwatch-canary-runs x 730 up to 2190
+- name: a check that is created but not started
+  kind: awscloudwatchsynthetics
+  spec:
+    region: us-east-1
+    canary:
+      schedule:
+        expression: cron(0 8 * * ? *)
+  region: us-east-1
+- name: a check on a cron timetable
+  kind: awscloudwatchsynthetics
+  spec:
+    region: us-east-1
+    canary:
+      start_canary: true
+      schedule:
+        expression: cron(0 8 * * ? *)
+  region: us-east-1
+  refused: cron
+- name: a check that keeps running once it starts
+  kind: awscloudwatchsynthetics
+  spec:
+    region: us-east-1
+    canary:
+      start_canary: true
+      schedule:
+        expression: rate(1 hour)
+        duration_in_seconds: 600
+  region: us-east-1
+  refused: keeps running
+- name: a public namespace with HTTPS health checks
+  kind: awscloudmapnamespace
+  spec:
+    region: eu-west-1
+    type: PUBLIC_DNS
+    services:
+    - name: web
+      health_check_config:
+        type: HTTPS
+      instances:
+      - instance_id: a
+      - instance_id: b
+    - name: worker
+      instances:
+      - instance_id: c
+  region: eu-west-1
+  lines:
+  - route53-hosted-zone x 1
+  - cloudmap-resource-months x 3
+  - route53-health-check-non-aws x 2
+  - route53-health-check-optional-feature-non-aws x 2
+- name: a firewall with two lists, one advanced rule and two networks
+  kind: awsroute53resolverfirewall
+  spec:
+    region: eu-west-1
+    domain_lists:
+    - name: ads
+      domains: [a.example., b.example., c.example.]
+    - name: malware
+      domains: [d.example.]
+    rules:
+    - name: ads
+      domain_list_name: ads
+    - name: tunnels
+      dns_threat_protection: DNS_TUNNELING
+    vpc_associations:
+    - name: one
+    - name: two
+  region: eu-west-1
+  lines:
+  - route53-firewall-domain-months x 4
+  - route53-firewall-advanced-association-hours x 1460
+- name: a GraphQL API with a cache
+  kind: awsappsyncapi
+  spec:
+    region: eu-west-1
+    graphql:
+      cache:
+        type: LARGE
+  region: eu-west-1
+  lines:
+  - appsync-cache-12-3gb x 730
+  rates:
+  - appsync-graphql-operations
+- name: a GraphQL API with a cache size AWS no longer lists
+  kind: awsappsyncapi
+  spec:
+    region: us-east-1
+    graphql:
+      cache:
+        type: R4_LARGE
+  region: us-east-1
+  refused: R4_LARGE
+- name: a build project with a Docker image server has only a maximum
+  kind: awscodebuildproject
+  spec:
+    region: eu-west-1
+    environment:
+      type: LINUX_CONTAINER
+      compute_type: BUILD_GENERAL1_LARGE
+      docker_server:
+        compute_type: BUILD_GENERAL1_MEDIUM
+  region: eu-west-1
+  lines:
+  - codebuild-docker-server-linux-medium x 0 up to 2628000
+  left_out_now:
+  - its Docker image server
+  rates:
+  - codebuild-linux-large
+- name: a build project on Lambda
+  kind: awscodebuildproject
+  spec:
+    region: us-east-1
+    environment:
+      type: ARM_LAMBDA_CONTAINER
+      compute_type: BUILD_LAMBDA_2GB
+  region: us-east-1
+  rates:
+  - codebuild-lambda-arm-2gb
+- name: a stream into a private search domain, over three zones
+  kind: awskinesisfirehose
+  spec:
+    region: eu-west-1
+    msk_source:
+      topic_name: orders
+    opensearch:
+      vpc_config:
+        subnet_ids:
+        - value: subnet-a
+        - value: subnet-b
+        - value: subnet-c
+  region: eu-west-1
+  lines:
+  - firehose-vpc-delivery-hours x 2190
+  rates:
+  - firehose-msk-source
+  - firehose-vpc-delivery-data
+- name: a serverless warehouse with its own password
+  kind: awsredshiftserverlessnamespace
+  spec:
+    region: eu-west-1
+  region: eu-west-1
+  rates:
+  - redshift-serverless-storage
+- name: a batch environment that keeps machines running
+  kind: awsbatchcomputeenvironment
+  spec:
+    region: us-east-1
+    compute_resources:
+      type: EC2
+      min_vcpus: 4
+      max_vcpus: 64
+  region: us-east-1
+  refused: keeps machines running
+- name: a batch environment that runs nothing between jobs
+  kind: awsbatchcomputeenvironment
+  spec:
+    region: eu-west-1
+    compute_resources:
+      type: SPOT
+      max_vcpus: 64
+  region: eu-west-1
+  maximum_unknown: true
+- name: a search domain with faster gp3 disks
+  kind: awsopensearchdomain
+  spec:
+    region: eu-west-1
+    cluster_config:
+      instance_type: m7g.large.search
+      instance_count: 2
+    ebs_options:
+      ebs_enabled: true
+      volume_type: gp3
+      volume_size: 150
+      iops: 6000
+      throughput: 250
+  region: eu-west-1
+  lines:
+  - opensearch-m7g-large-search x 1460
+  - opensearch-gp3-storage x 300
+  - opensearch-gp3-iops x 6000
+  - opensearch-gp3-throughput x 250
+- name: a search domain at the speed gp3 disks include, on large disks
+  kind: awsopensearchdomain
+  spec:
+    region: us-east-1
+    cluster_config:
+      instance_type: m7g.large.search
+    ebs_options:
+      ebs_enabled: true
+      volume_type: gp3
+      volume_size: 2048
+      iops: 3000
+      throughput: 125
+  region: us-east-1
+  lines:
+  - opensearch-m7g-large-search x 730
+  - opensearch-gp3-storage x 2048
+- name: a search domain with extra speed on disks whose free share grows
+  kind: awsopensearchdomain
+  spec:
+    region: us-east-1
+    cluster_config:
+      instance_type: m7g.large.search
+    ebs_options:
+      ebs_enabled: true
+      volume_type: gp3
+      volume_size: 2048
+      iops: 9000
+  region: us-east-1
+  refused: volume_size
+- name: a search domain on io1 disks
+  kind: awsopensearchdomain
+  spec:
+    region: ap-south-1
+    cluster_config:
+      instance_type: m7g.large.search
+      instance_count: 3
+    ebs_options:
+      ebs_enabled: true
+      volume_type: io1
+      volume_size: 100
+      iops: 2000
+  region: ap-south-1
+  lines:
+  - opensearch-m7g-large-search x 2190
+  - opensearch-io1-storage x 300
+  - opensearch-io1-iops x 6000
+- name: a search domain that leaves the disk type to AWS
+  kind: awsopensearchdomain
+  spec:
+    region: us-east-1
+    cluster_config:
+      instance_type: m7g.large.search
+    ebs_options:
+      ebs_enabled: true
+      volume_size: 100
+  region: us-east-1
+  refused: no disk type
+- name: an event store that keeps events for seven years
+  kind: awscloudtraileventdatastore
+  spec:
+    region: eu-west-1
+    billing_mode: FIXED_RETENTION_PRICING
+  region: eu-west-1
+  rates:
+  - cloudtrail-lake-ingestion-fixed-retention
+  - cloudtrail-lake-scanned
+- name: a recorder that writes once a day
+  kind: awsconfigrecorder
+  spec:
+    region: ap-south-1
+    recording_mode:
+      recording_frequency: DAILY
+  region: ap-south-1
+  rates:
+  - config-items-daily
+- name: a detector with four protection plans
+  kind: awsguardduty
+  spec:
+    region: ap-south-1
+    enable: true
+    features:
+    - name: EKS_AUDIT_LOGS
+    - name: EBS_MALWARE_PROTECTION
+    - name: RDS_LOGIN_EVENTS
+    - name: LAMBDA_NETWORK_LOGS
+  region: ap-south-1
+  rates:
+  - guardduty-cloudtrail-events
+  - guardduty-network-logs
+  - guardduty-eks-audit-logs
+  - guardduty-ebs-malware-scan
+  - guardduty-rds-logins
+  - guardduty-lambda-network-logs
+- name: a detector that is paused
+  kind: awsguardduty
+  spec:
+    region: us-east-1
+    enable: false
+  region: us-east-1
+- name: a V1 pipeline
+  kind: awscodepipeline
+  spec:
+    region: eu-west-1
+    pipeline_type: V1
+  region: eu-west-1
+  rates:
+  - codepipeline-active-pipeline
+- name: logs delivered to a bucket as Parquet
+  kind: awscloudwatchlogdelivery
+  spec:
+    region: eu-west-1
+    vended:
+      destinations:
+      - name: lake
+        delivery_destination_type: S3
+        output_format: parquet
+  region: eu-west-1
+  rates:
+  - cloudwatch-vended-logs-to-s3
+  - cloudwatch-parquet-conversion
+- name: a memory whose strategy is the team's own
+  kind: awsbedrockagentcorememory
+  spec:
+    region: us-east-1
+    strategies:
+    - name: preferences
+      type: CUSTOM
+  region: us-east-1
+  rates:
+  - agentcore-memory-records-custom
+- name: messages filtered by content and sent by email
+  kind: awssnssubscription
+  spec:
+    region: eu-west-1
+    protocol: email
+    filter_policy_scope: MessageBody
+  region: eu-west-1
+  rates:
+  - sns-deliveries-email
+  - sns-payload-filtering

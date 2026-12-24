@@ -53,6 +53,10 @@ spec:
       sku_meter: error log ingestion
       pricing_unit: GB
       impact: Delivery-error logging writes failure records to CloudWatch Logs at standard ingestion rates -- cheap insurance, priced by failure volume.
+    - field_path: opensearch.vpc_config
+      sku_meter: VPC delivery data
+      pricing_unit: GB
+      impact: Every GB delivered into the VPC bills on top of the hourly charge.
   free_tier: Amazon Data Firehose has no free allotment -- the first ingested byte bills at the tiered per-GB rate.
   estimate_exclusions:
     - ingestion volume is entirely producer-driven -- an idle stream with no VPC delivery bills nothing

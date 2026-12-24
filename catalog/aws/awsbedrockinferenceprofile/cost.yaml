@@ -7,6 +7,7 @@ metadata:
   name: awsbedrockinferenceprofile
 spec:
   billing_model: usage_based
+  billed_on: the model it points at
   cost_drivers:
     - field_path: source_arn
       sku_meter: on-demand model inference tokens

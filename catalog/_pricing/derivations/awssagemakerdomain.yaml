@@ -1,0 +1,34 @@
+# Cost derivation: a SageMaker domain is free. Each workspace it creates holds a
+# disk that bills around the clock, open or not. The machines behind notebooks bill
+# only while someone runs them.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awssagemakerdomain
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: provisioned ML storage
+      expand_over: spaces
+      element_applies_when:
+        - field_path: space_settings.space_storage_settings
+          op: is_set
+      quantity:
+        - field_value:
+            field_path: space_settings.space_storage_settings.ebs_volume_size_in_gb
+      price_slug: sagemaker-studio-volume-gb-months
+      basis: each workspace's ebs_volume_size_in_gb, billed whether or not anyone opens it
+  exclusions:
+    - applies_when:
+        - field_path: space_settings.space_storage_settings
+          op: is_unset
+          any_element_of: spaces
+      text: a workspace with no disk size here gets the domain's default size, or AWS's, and that disk is not in the total
+    - text: the machines that notebooks and editors run on bill by the hour while they are open, at the rate of the size each person picks
+    - text: people's home folders are stored on EFS and bill by the GB kept there
+    - text: workspaces people create themselves add their own disks

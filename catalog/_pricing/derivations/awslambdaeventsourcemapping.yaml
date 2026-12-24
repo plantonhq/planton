@@ -1,0 +1,592 @@
+# Cost derivation: an event source mapping is free, unless it reserves Kafka
+# pollers. Reserved pollers bill by the hour in event poller units. AWS packs up to
+# 10 pollers on a unit. A unit carries 20 MB a second and a poller up to 5, so at
+# the busiest only 4 fit.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awslambdaeventsourcemapping
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: provisioned event pollers
+      applies_when:
+        - field_path: provisioned_pollers
+          op: is_set
+        - field_path: provisioned_pollers.maximum_pollers
+          op: is_set
+      quantity:
+        - from_table:
+            table: fewest_units
+            column: units
+            field_path: provisioned_pollers.minimum_pollers
+        - hours_in_month: true
+      price_slug: lambda-event-poller-unit
+      basis: minimum_pollers (1 when unset) at 10 pollers to a unit, rounded up, x 730 hours, with or without traffic
+      at_most_quantity:
+        - from_table:
+            table: most_units
+            column: units
+            field_path: provisioned_pollers.maximum_pollers
+        - hours_in_month: true
+      at_most_basis: maximum_pollers at 4 pollers to a unit, as when every poller runs at its full 5 MB a second, rounded up, x 730 hours
+    - sku_meter: provisioned event pollers
+      applies_when:
+        - field_path: provisioned_pollers
+          op: is_set
+        - field_path: provisioned_pollers.maximum_pollers
+          op: is_unset
+      quantity:
+        - from_table:
+            table: fewest_units
+            column: units
+            field_path: provisioned_pollers.minimum_pollers
+        - hours_in_month: true
+      price_slug: lambda-event-poller-unit
+      basis: minimum_pollers (1 when unset) at 10 pollers to a unit, rounded up, x 730 hours, with or without traffic
+      at_most_quantity:
+        - constant: '50'
+        - hours_in_month: true
+      at_most_basis: the 200 pollers AWS allows when maximum_pollers is unset, at 4 pollers to a unit, as when every poller runs at its full 5 MB a second, x 730 hours
+  tables:
+    - name: fewest_units
+      rows:
+        - {up_to: '10', values: {units: '1'}}
+        - {up_to: '20', values: {units: '2'}}
+        - {up_to: '30', values: {units: '3'}}
+        - {up_to: '40', values: {units: '4'}}
+        - {up_to: '50', values: {units: '5'}}
+        - {up_to: '60', values: {units: '6'}}
+        - {up_to: '70', values: {units: '7'}}
+        - {up_to: '80', values: {units: '8'}}
+        - {up_to: '90', values: {units: '9'}}
+        - {up_to: '100', values: {units: '10'}}
+        - {up_to: '110', values: {units: '11'}}
+        - {up_to: '120', values: {units: '12'}}
+        - {up_to: '130', values: {units: '13'}}
+        - {up_to: '140', values: {units: '14'}}
+        - {up_to: '150', values: {units: '15'}}
+        - {up_to: '160', values: {units: '16'}}
+        - {up_to: '170', values: {units: '17'}}
+        - {up_to: '180', values: {units: '18'}}
+        - {up_to: '190', values: {units: '19'}}
+        - {up_to: '200', values: {units: '20'}}
+    - name: most_units
+      rows:
+        - {up_to: '4', values: {units: '1'}}
+        - {up_to: '8', values: {units: '2'}}
+        - {up_to: '12', values: {units: '3'}}
+        - {up_to: '16', values: {units: '4'}}
+        - {up_to: '20', values: {units: '5'}}
+        - {up_to: '24', values: {units: '6'}}
+        - {up_to: '28', values: {units: '7'}}
+        - {up_to: '32', values: {units: '8'}}
+        - {up_to: '36', values: {units: '9'}}
+        - {up_to: '40', values: {units: '10'}}
+        - {up_to: '44', values: {units: '11'}}
+        - {up_to: '48', values: {units: '12'}}
+        - {up_to: '52', values: {units: '13'}}
+        - {up_to: '56', values: {units: '14'}}
+        - {up_to: '60', values: {units: '15'}}
+        - {up_to: '64', values: {units: '16'}}
+        - {up_to: '68', values: {units: '17'}}
+        - {up_to: '72', values: {units: '18'}}
+        - {up_to: '76', values: {units: '19'}}
+        - {up_to: '80', values: {units: '20'}}
+        - {up_to: '84', values: {units: '21'}}
+        - {up_to: '88', values: {units: '22'}}
+        - {up_to: '92', values: {units: '23'}}
+        - {up_to: '96', values: {units: '24'}}
+        - {up_to: '100', values: {units: '25'}}
+        - {up_to: '104', values: {units: '26'}}
+        - {up_to: '108', values: {units: '27'}}
+        - {up_to: '112', values: {units: '28'}}
+        - {up_to: '116', values: {units: '29'}}
+        - {up_to: '120', values: {units: '30'}}
+        - {up_to: '124', values: {units: '31'}}
+        - {up_to: '128', values: {units: '32'}}
+        - {up_to: '132', values: {units: '33'}}
+        - {up_to: '136', values: {units: '34'}}
+        - {up_to: '140', values: {units: '35'}}
+        - {up_to: '144', values: {units: '36'}}
+        - {up_to: '148', values: {units: '37'}}
+        - {up_to: '152', values: {units: '38'}}
+        - {up_to: '156', values: {units: '39'}}
+        - {up_to: '160', values: {units: '40'}}
+        - {up_to: '164', values: {units: '41'}}
+        - {up_to: '168', values: {units: '42'}}
+        - {up_to: '172', values: {units: '43'}}
+        - {up_to: '176', values: {units: '44'}}
+        - {up_to: '180', values: {units: '45'}}
+        - {up_to: '184', values: {units: '46'}}
+        - {up_to: '188', values: {units: '47'}}
+        - {up_to: '192', values: {units: '48'}}
+        - {up_to: '196', values: {units: '49'}}
+        - {up_to: '200', values: {units: '50'}}
+        - {up_to: '204', values: {units: '51'}}
+        - {up_to: '208', values: {units: '52'}}
+        - {up_to: '212', values: {units: '53'}}
+        - {up_to: '216', values: {units: '54'}}
+        - {up_to: '220', values: {units: '55'}}
+        - {up_to: '224', values: {units: '56'}}
+        - {up_to: '228', values: {units: '57'}}
+        - {up_to: '232', values: {units: '58'}}
+        - {up_to: '236', values: {units: '59'}}
+        - {up_to: '240', values: {units: '60'}}
+        - {up_to: '244', values: {units: '61'}}
+        - {up_to: '248', values: {units: '62'}}
+        - {up_to: '252', values: {units: '63'}}
+        - {up_to: '256', values: {units: '64'}}
+        - {up_to: '260', values: {units: '65'}}
+        - {up_to: '264', values: {units: '66'}}
+        - {up_to: '268', values: {units: '67'}}
+        - {up_to: '272', values: {units: '68'}}
+        - {up_to: '276', values: {units: '69'}}
+        - {up_to: '280', values: {units: '70'}}
+        - {up_to: '284', values: {units: '71'}}
+        - {up_to: '288', values: {units: '72'}}
+        - {up_to: '292', values: {units: '73'}}
+        - {up_to: '296', values: {units: '74'}}
+        - {up_to: '300', values: {units: '75'}}
+        - {up_to: '304', values: {units: '76'}}
+        - {up_to: '308', values: {units: '77'}}
+        - {up_to: '312', values: {units: '78'}}
+        - {up_to: '316', values: {units: '79'}}
+        - {up_to: '320', values: {units: '80'}}
+        - {up_to: '324', values: {units: '81'}}
+        - {up_to: '328', values: {units: '82'}}
+        - {up_to: '332', values: {units: '83'}}
+        - {up_to: '336', values: {units: '84'}}
+        - {up_to: '340', values: {units: '85'}}
+        - {up_to: '344', values: {units: '86'}}
+        - {up_to: '348', values: {units: '87'}}
+        - {up_to: '352', values: {units: '88'}}
+        - {up_to: '356', values: {units: '89'}}
+        - {up_to: '360', values: {units: '90'}}
+        - {up_to: '364', values: {units: '91'}}
+        - {up_to: '368', values: {units: '92'}}
+        - {up_to: '372', values: {units: '93'}}
+        - {up_to: '376', values: {units: '94'}}
+        - {up_to: '380', values: {units: '95'}}
+        - {up_to: '384', values: {units: '96'}}
+        - {up_to: '388', values: {units: '97'}}
+        - {up_to: '392', values: {units: '98'}}
+        - {up_to: '396', values: {units: '99'}}
+        - {up_to: '400', values: {units: '100'}}
+        - {up_to: '404', values: {units: '101'}}
+        - {up_to: '408', values: {units: '102'}}
+        - {up_to: '412', values: {units: '103'}}
+        - {up_to: '416', values: {units: '104'}}
+        - {up_to: '420', values: {units: '105'}}
+        - {up_to: '424', values: {units: '106'}}
+        - {up_to: '428', values: {units: '107'}}
+        - {up_to: '432', values: {units: '108'}}
+        - {up_to: '436', values: {units: '109'}}
+        - {up_to: '440', values: {units: '110'}}
+        - {up_to: '444', values: {units: '111'}}
+        - {up_to: '448', values: {units: '112'}}
+        - {up_to: '452', values: {units: '113'}}
+        - {up_to: '456', values: {units: '114'}}
+        - {up_to: '460', values: {units: '115'}}
+        - {up_to: '464', values: {units: '116'}}
+        - {up_to: '468', values: {units: '117'}}
+        - {up_to: '472', values: {units: '118'}}
+        - {up_to: '476', values: {units: '119'}}
+        - {up_to: '480', values: {units: '120'}}
+        - {up_to: '484', values: {units: '121'}}
+        - {up_to: '488', values: {units: '122'}}
+        - {up_to: '492', values: {units: '123'}}
+        - {up_to: '496', values: {units: '124'}}
+        - {up_to: '500', values: {units: '125'}}
+        - {up_to: '504', values: {units: '126'}}
+        - {up_to: '508', values: {units: '127'}}
+        - {up_to: '512', values: {units: '128'}}
+        - {up_to: '516', values: {units: '129'}}
+        - {up_to: '520', values: {units: '130'}}
+        - {up_to: '524', values: {units: '131'}}
+        - {up_to: '528', values: {units: '132'}}
+        - {up_to: '532', values: {units: '133'}}
+        - {up_to: '536', values: {units: '134'}}
+        - {up_to: '540', values: {units: '135'}}
+        - {up_to: '544', values: {units: '136'}}
+        - {up_to: '548', values: {units: '137'}}
+        - {up_to: '552', values: {units: '138'}}
+        - {up_to: '556', values: {units: '139'}}
+        - {up_to: '560', values: {units: '140'}}
+        - {up_to: '564', values: {units: '141'}}
+        - {up_to: '568', values: {units: '142'}}
+        - {up_to: '572', values: {units: '143'}}
+        - {up_to: '576', values: {units: '144'}}
+        - {up_to: '580', values: {units: '145'}}
+        - {up_to: '584', values: {units: '146'}}
+        - {up_to: '588', values: {units: '147'}}
+        - {up_to: '592', values: {units: '148'}}
+        - {up_to: '596', values: {units: '149'}}
+        - {up_to: '600', values: {units: '150'}}
+        - {up_to: '604', values: {units: '151'}}
+        - {up_to: '608', values: {units: '152'}}
+        - {up_to: '612', values: {units: '153'}}
+        - {up_to: '616', values: {units: '154'}}
+        - {up_to: '620', values: {units: '155'}}
+        - {up_to: '624', values: {units: '156'}}
+        - {up_to: '628', values: {units: '157'}}
+        - {up_to: '632', values: {units: '158'}}
+        - {up_to: '636', values: {units: '159'}}
+        - {up_to: '640', values: {units: '160'}}
+        - {up_to: '644', values: {units: '161'}}
+        - {up_to: '648', values: {units: '162'}}
+        - {up_to: '652', values: {units: '163'}}
+        - {up_to: '656', values: {units: '164'}}
+        - {up_to: '660', values: {units: '165'}}
+        - {up_to: '664', values: {units: '166'}}
+        - {up_to: '668', values: {units: '167'}}
+        - {up_to: '672', values: {units: '168'}}
+        - {up_to: '676', values: {units: '169'}}
+        - {up_to: '680', values: {units: '170'}}
+        - {up_to: '684', values: {units: '171'}}
+        - {up_to: '688', values: {units: '172'}}
+        - {up_to: '692', values: {units: '173'}}
+        - {up_to: '696', values: {units: '174'}}
+        - {up_to: '700', values: {units: '175'}}
+        - {up_to: '704', values: {units: '176'}}
+        - {up_to: '708', values: {units: '177'}}
+        - {up_to: '712', values: {units: '178'}}
+        - {up_to: '716', values: {units: '179'}}
+        - {up_to: '720', values: {units: '180'}}
+        - {up_to: '724', values: {units: '181'}}
+        - {up_to: '728', values: {units: '182'}}
+        - {up_to: '732', values: {units: '183'}}
+        - {up_to: '736', values: {units: '184'}}
+        - {up_to: '740', values: {units: '185'}}
+        - {up_to: '744', values: {units: '186'}}
+        - {up_to: '748', values: {units: '187'}}
+        - {up_to: '752', values: {units: '188'}}
+        - {up_to: '756', values: {units: '189'}}
+        - {up_to: '760', values: {units: '190'}}
+        - {up_to: '764', values: {units: '191'}}
+        - {up_to: '768', values: {units: '192'}}
+        - {up_to: '772', values: {units: '193'}}
+        - {up_to: '776', values: {units: '194'}}
+        - {up_to: '780', values: {units: '195'}}
+        - {up_to: '784', values: {units: '196'}}
+        - {up_to: '788', values: {units: '197'}}
+        - {up_to: '792', values: {units: '198'}}
+        - {up_to: '796', values: {units: '199'}}
+        - {up_to: '800', values: {units: '200'}}
+        - {up_to: '804', values: {units: '201'}}
+        - {up_to: '808', values: {units: '202'}}
+        - {up_to: '812', values: {units: '203'}}
+        - {up_to: '816', values: {units: '204'}}
+        - {up_to: '820', values: {units: '205'}}
+        - {up_to: '824', values: {units: '206'}}
+        - {up_to: '828', values: {units: '207'}}
+        - {up_to: '832', values: {units: '208'}}
+        - {up_to: '836', values: {units: '209'}}
+        - {up_to: '840', values: {units: '210'}}
+        - {up_to: '844', values: {units: '211'}}
+        - {up_to: '848', values: {units: '212'}}
+        - {up_to: '852', values: {units: '213'}}
+        - {up_to: '856', values: {units: '214'}}
+        - {up_to: '860', values: {units: '215'}}
+        - {up_to: '864', values: {units: '216'}}
+        - {up_to: '868', values: {units: '217'}}
+        - {up_to: '872', values: {units: '218'}}
+        - {up_to: '876', values: {units: '219'}}
+        - {up_to: '880', values: {units: '220'}}
+        - {up_to: '884', values: {units: '221'}}
+        - {up_to: '888', values: {units: '222'}}
+        - {up_to: '892', values: {units: '223'}}
+        - {up_to: '896', values: {units: '224'}}
+        - {up_to: '900', values: {units: '225'}}
+        - {up_to: '904', values: {units: '226'}}
+        - {up_to: '908', values: {units: '227'}}
+        - {up_to: '912', values: {units: '228'}}
+        - {up_to: '916', values: {units: '229'}}
+        - {up_to: '920', values: {units: '230'}}
+        - {up_to: '924', values: {units: '231'}}
+        - {up_to: '928', values: {units: '232'}}
+        - {up_to: '932', values: {units: '233'}}
+        - {up_to: '936', values: {units: '234'}}
+        - {up_to: '940', values: {units: '235'}}
+        - {up_to: '944', values: {units: '236'}}
+        - {up_to: '948', values: {units: '237'}}
+        - {up_to: '952', values: {units: '238'}}
+        - {up_to: '956', values: {units: '239'}}
+        - {up_to: '960', values: {units: '240'}}
+        - {up_to: '964', values: {units: '241'}}
+        - {up_to: '968', values: {units: '242'}}
+        - {up_to: '972', values: {units: '243'}}
+        - {up_to: '976', values: {units: '244'}}
+        - {up_to: '980', values: {units: '245'}}
+        - {up_to: '984', values: {units: '246'}}
+        - {up_to: '988', values: {units: '247'}}
+        - {up_to: '992', values: {units: '248'}}
+        - {up_to: '996', values: {units: '249'}}
+        - {up_to: '1000', values: {units: '250'}}
+        - {up_to: '1004', values: {units: '251'}}
+        - {up_to: '1008', values: {units: '252'}}
+        - {up_to: '1012', values: {units: '253'}}
+        - {up_to: '1016', values: {units: '254'}}
+        - {up_to: '1020', values: {units: '255'}}
+        - {up_to: '1024', values: {units: '256'}}
+        - {up_to: '1028', values: {units: '257'}}
+        - {up_to: '1032', values: {units: '258'}}
+        - {up_to: '1036', values: {units: '259'}}
+        - {up_to: '1040', values: {units: '260'}}
+        - {up_to: '1044', values: {units: '261'}}
+        - {up_to: '1048', values: {units: '262'}}
+        - {up_to: '1052', values: {units: '263'}}
+        - {up_to: '1056', values: {units: '264'}}
+        - {up_to: '1060', values: {units: '265'}}
+        - {up_to: '1064', values: {units: '266'}}
+        - {up_to: '1068', values: {units: '267'}}
+        - {up_to: '1072', values: {units: '268'}}
+        - {up_to: '1076', values: {units: '269'}}
+        - {up_to: '1080', values: {units: '270'}}
+        - {up_to: '1084', values: {units: '271'}}
+        - {up_to: '1088', values: {units: '272'}}
+        - {up_to: '1092', values: {units: '273'}}
+        - {up_to: '1096', values: {units: '274'}}
+        - {up_to: '1100', values: {units: '275'}}
+        - {up_to: '1104', values: {units: '276'}}
+        - {up_to: '1108', values: {units: '277'}}
+        - {up_to: '1112', values: {units: '278'}}
+        - {up_to: '1116', values: {units: '279'}}
+        - {up_to: '1120', values: {units: '280'}}
+        - {up_to: '1124', values: {units: '281'}}
+        - {up_to: '1128', values: {units: '282'}}
+        - {up_to: '1132', values: {units: '283'}}
+        - {up_to: '1136', values: {units: '284'}}
+        - {up_to: '1140', values: {units: '285'}}
+        - {up_to: '1144', values: {units: '286'}}
+        - {up_to: '1148', values: {units: '287'}}
+        - {up_to: '1152', values: {units: '288'}}
+        - {up_to: '1156', values: {units: '289'}}
+        - {up_to: '1160', values: {units: '290'}}
+        - {up_to: '1164', values: {units: '291'}}
+        - {up_to: '1168', values: {units: '292'}}
+        - {up_to: '1172', values: {units: '293'}}
+        - {up_to: '1176', values: {units: '294'}}
+        - {up_to: '1180', values: {units: '295'}}
+        - {up_to: '1184', values: {units: '296'}}
+        - {up_to: '1188', values: {units: '297'}}
+        - {up_to: '1192', values: {units: '298'}}
+        - {up_to: '1196', values: {units: '299'}}
+        - {up_to: '1200', values: {units: '300'}}
+        - {up_to: '1204', values: {units: '301'}}
+        - {up_to: '1208', values: {units: '302'}}
+        - {up_to: '1212', values: {units: '303'}}
+        - {up_to: '1216', values: {units: '304'}}
+        - {up_to: '1220', values: {units: '305'}}
+        - {up_to: '1224', values: {units: '306'}}
+        - {up_to: '1228', values: {units: '307'}}
+        - {up_to: '1232', values: {units: '308'}}
+        - {up_to: '1236', values: {units: '309'}}
+        - {up_to: '1240', values: {units: '310'}}
+        - {up_to: '1244', values: {units: '311'}}
+        - {up_to: '1248', values: {units: '312'}}
+        - {up_to: '1252', values: {units: '313'}}
+        - {up_to: '1256', values: {units: '314'}}
+        - {up_to: '1260', values: {units: '315'}}
+        - {up_to: '1264', values: {units: '316'}}
+        - {up_to: '1268', values: {units: '317'}}
+        - {up_to: '1272', values: {units: '318'}}
+        - {up_to: '1276', values: {units: '319'}}
+        - {up_to: '1280', values: {units: '320'}}
+        - {up_to: '1284', values: {units: '321'}}
+        - {up_to: '1288', values: {units: '322'}}
+        - {up_to: '1292', values: {units: '323'}}
+        - {up_to: '1296', values: {units: '324'}}
+        - {up_to: '1300', values: {units: '325'}}
+        - {up_to: '1304', values: {units: '326'}}
+        - {up_to: '1308', values: {units: '327'}}
+        - {up_to: '1312', values: {units: '328'}}
+        - {up_to: '1316', values: {units: '329'}}
+        - {up_to: '1320', values: {units: '330'}}
+        - {up_to: '1324', values: {units: '331'}}
+        - {up_to: '1328', values: {units: '332'}}
+        - {up_to: '1332', values: {units: '333'}}
+        - {up_to: '1336', values: {units: '334'}}
+        - {up_to: '1340', values: {units: '335'}}
+        - {up_to: '1344', values: {units: '336'}}
+        - {up_to: '1348', values: {units: '337'}}
+        - {up_to: '1352', values: {units: '338'}}
+        - {up_to: '1356', values: {units: '339'}}
+        - {up_to: '1360', values: {units: '340'}}
+        - {up_to: '1364', values: {units: '341'}}
+        - {up_to: '1368', values: {units: '342'}}
+        - {up_to: '1372', values: {units: '343'}}
+        - {up_to: '1376', values: {units: '344'}}
+        - {up_to: '1380', values: {units: '345'}}
+        - {up_to: '1384', values: {units: '346'}}
+        - {up_to: '1388', values: {units: '347'}}
+        - {up_to: '1392', values: {units: '348'}}
+        - {up_to: '1396', values: {units: '349'}}
+        - {up_to: '1400', values: {units: '350'}}
+        - {up_to: '1404', values: {units: '351'}}
+        - {up_to: '1408', values: {units: '352'}}
+        - {up_to: '1412', values: {units: '353'}}
+        - {up_to: '1416', values: {units: '354'}}
+        - {up_to: '1420', values: {units: '355'}}
+        - {up_to: '1424', values: {units: '356'}}
+        - {up_to: '1428', values: {units: '357'}}
+        - {up_to: '1432', values: {units: '358'}}
+        - {up_to: '1436', values: {units: '359'}}
+        - {up_to: '1440', values: {units: '360'}}
+        - {up_to: '1444', values: {units: '361'}}
+        - {up_to: '1448', values: {units: '362'}}
+        - {up_to: '1452', values: {units: '363'}}
+        - {up_to: '1456', values: {units: '364'}}
+        - {up_to: '1460', values: {units: '365'}}
+        - {up_to: '1464', values: {units: '366'}}
+        - {up_to: '1468', values: {units: '367'}}
+        - {up_to: '1472', values: {units: '368'}}
+        - {up_to: '1476', values: {units: '369'}}
+        - {up_to: '1480', values: {units: '370'}}
+        - {up_to: '1484', values: {units: '371'}}
+        - {up_to: '1488', values: {units: '372'}}
+        - {up_to: '1492', values: {units: '373'}}
+        - {up_to: '1496', values: {units: '374'}}
+        - {up_to: '1500', values: {units: '375'}}
+        - {up_to: '1504', values: {units: '376'}}
+        - {up_to: '1508', values: {units: '377'}}
+        - {up_to: '1512', values: {units: '378'}}
+        - {up_to: '1516', values: {units: '379'}}
+        - {up_to: '1520', values: {units: '380'}}
+        - {up_to: '1524', values: {units: '381'}}
+        - {up_to: '1528', values: {units: '382'}}
+        - {up_to: '1532', values: {units: '383'}}
+        - {up_to: '1536', values: {units: '384'}}
+        - {up_to: '1540', values: {units: '385'}}
+        - {up_to: '1544', values: {units: '386'}}
+        - {up_to: '1548', values: {units: '387'}}
+        - {up_to: '1552', values: {units: '388'}}
+        - {up_to: '1556', values: {units: '389'}}
+        - {up_to: '1560', values: {units: '390'}}
+        - {up_to: '1564', values: {units: '391'}}
+        - {up_to: '1568', values: {units: '392'}}
+        - {up_to: '1572', values: {units: '393'}}
+        - {up_to: '1576', values: {units: '394'}}
+        - {up_to: '1580', values: {units: '395'}}
+        - {up_to: '1584', values: {units: '396'}}
+        - {up_to: '1588', values: {units: '397'}}
+        - {up_to: '1592', values: {units: '398'}}
+        - {up_to: '1596', values: {units: '399'}}
+        - {up_to: '1600', values: {units: '400'}}
+        - {up_to: '1604', values: {units: '401'}}
+        - {up_to: '1608', values: {units: '402'}}
+        - {up_to: '1612', values: {units: '403'}}
+        - {up_to: '1616', values: {units: '404'}}
+        - {up_to: '1620', values: {units: '405'}}
+        - {up_to: '1624', values: {units: '406'}}
+        - {up_to: '1628', values: {units: '407'}}
+        - {up_to: '1632', values: {units: '408'}}
+        - {up_to: '1636', values: {units: '409'}}
+        - {up_to: '1640', values: {units: '410'}}
+        - {up_to: '1644', values: {units: '411'}}
+        - {up_to: '1648', values: {units: '412'}}
+        - {up_to: '1652', values: {units: '413'}}
+        - {up_to: '1656', values: {units: '414'}}
+        - {up_to: '1660', values: {units: '415'}}
+        - {up_to: '1664', values: {units: '416'}}
+        - {up_to: '1668', values: {units: '417'}}
+        - {up_to: '1672', values: {units: '418'}}
+        - {up_to: '1676', values: {units: '419'}}
+        - {up_to: '1680', values: {units: '420'}}
+        - {up_to: '1684', values: {units: '421'}}
+        - {up_to: '1688', values: {units: '422'}}
+        - {up_to: '1692', values: {units: '423'}}
+        - {up_to: '1696', values: {units: '424'}}
+        - {up_to: '1700', values: {units: '425'}}
+        - {up_to: '1704', values: {units: '426'}}
+        - {up_to: '1708', values: {units: '427'}}
+        - {up_to: '1712', values: {units: '428'}}
+        - {up_to: '1716', values: {units: '429'}}
+        - {up_to: '1720', values: {units: '430'}}
+        - {up_to: '1724', values: {units: '431'}}
+        - {up_to: '1728', values: {units: '432'}}
+        - {up_to: '1732', values: {units: '433'}}
+        - {up_to: '1736', values: {units: '434'}}
+        - {up_to: '1740', values: {units: '435'}}
+        - {up_to: '1744', values: {units: '436'}}
+        - {up_to: '1748', values: {units: '437'}}
+        - {up_to: '1752', values: {units: '438'}}
+        - {up_to: '1756', values: {units: '439'}}
+        - {up_to: '1760', values: {units: '440'}}
+        - {up_to: '1764', values: {units: '441'}}
+        - {up_to: '1768', values: {units: '442'}}
+        - {up_to: '1772', values: {units: '443'}}
+        - {up_to: '1776', values: {units: '444'}}
+        - {up_to: '1780', values: {units: '445'}}
+        - {up_to: '1784', values: {units: '446'}}
+        - {up_to: '1788', values: {units: '447'}}
+        - {up_to: '1792', values: {units: '448'}}
+        - {up_to: '1796', values: {units: '449'}}
+        - {up_to: '1800', values: {units: '450'}}
+        - {up_to: '1804', values: {units: '451'}}
+        - {up_to: '1808', values: {units: '452'}}
+        - {up_to: '1812', values: {units: '453'}}
+        - {up_to: '1816', values: {units: '454'}}
+        - {up_to: '1820', values: {units: '455'}}
+        - {up_to: '1824', values: {units: '456'}}
+        - {up_to: '1828', values: {units: '457'}}
+        - {up_to: '1832', values: {units: '458'}}
+        - {up_to: '1836', values: {units: '459'}}
+        - {up_to: '1840', values: {units: '460'}}
+        - {up_to: '1844', values: {units: '461'}}
+        - {up_to: '1848', values: {units: '462'}}
+        - {up_to: '1852', values: {units: '463'}}
+        - {up_to: '1856', values: {units: '464'}}
+        - {up_to: '1860', values: {units: '465'}}
+        - {up_to: '1864', values: {units: '466'}}
+        - {up_to: '1868', values: {units: '467'}}
+        - {up_to: '1872', values: {units: '468'}}
+        - {up_to: '1876', values: {units: '469'}}
+        - {up_to: '1880', values: {units: '470'}}
+        - {up_to: '1884', values: {units: '471'}}
+        - {up_to: '1888', values: {units: '472'}}
+        - {up_to: '1892', values: {units: '473'}}
+        - {up_to: '1896', values: {units: '474'}}
+        - {up_to: '1900', values: {units: '475'}}
+        - {up_to: '1904', values: {units: '476'}}
+        - {up_to: '1908', values: {units: '477'}}
+        - {up_to: '1912', values: {units: '478'}}
+        - {up_to: '1916', values: {units: '479'}}
+        - {up_to: '1920', values: {units: '480'}}
+        - {up_to: '1924', values: {units: '481'}}
+        - {up_to: '1928', values: {units: '482'}}
+        - {up_to: '1932', values: {units: '483'}}
+        - {up_to: '1936', values: {units: '484'}}
+        - {up_to: '1940', values: {units: '485'}}
+        - {up_to: '1944', values: {units: '486'}}
+        - {up_to: '1948', values: {units: '487'}}
+        - {up_to: '1952', values: {units: '488'}}
+        - {up_to: '1956', values: {units: '489'}}
+        - {up_to: '1960', values: {units: '490'}}
+        - {up_to: '1964', values: {units: '491'}}
+        - {up_to: '1968', values: {units: '492'}}
+        - {up_to: '1972', values: {units: '493'}}
+        - {up_to: '1976', values: {units: '494'}}
+        - {up_to: '1980', values: {units: '495'}}
+        - {up_to: '1984', values: {units: '496'}}
+        - {up_to: '1988', values: {units: '497'}}
+        - {up_to: '1992', values: {units: '498'}}
+        - {up_to: '1996', values: {units: '499'}}
+        - {up_to: '2000', values: {units: '500'}}
+  exclusions:
+    - text: the function's calls and running time bill on the function
+    - text: reads from the queue, stream or cluster bill on the source
+    - applies_when:
+        - field_path: provisioned_pollers.poller_group_name
+          op: is_set
+      text: mappings in one poller group share their units, and AWS bills those once; each mapping's estimate shows its own
+  notes:
+    - applies_when:
+        - field_path: provisioned_pollers
+          op: is_unset
+      text: Without reserved pollers, reading from the source costs nothing here.

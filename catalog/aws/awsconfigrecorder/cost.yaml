@@ -28,6 +28,10 @@ spec:
       sku_meter: configuration items recorded
       pricing_unit: configuration items
       impact: The pause switch -- a configured-but-stopped recorder generates no items and bills nothing, without losing already-recorded history. Unset means running, because running is the reason this component exists.
+    - field_path: recording_mode.recording_frequency
+      sku_meter: configuration items recorded daily
+      pricing_unit: configuration items
+      impact: DAILY bills one item a day for each resource that changed, at its own, higher rate. It saves money when resources change several times a day.
   free_tier: AWS Config publishes no free tier -- there is no free allotment of configuration items; the pricing page's terms are pay-per-use with no minimums.
   estimate_exclusions:
     - item volume is workload-driven -- continuous recording follows the fleet's change rate, daily recording follows its size, and neither is visible in the manifest

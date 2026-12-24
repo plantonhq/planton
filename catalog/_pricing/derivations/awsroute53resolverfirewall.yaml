@@ -1,0 +1,38 @@
+# Cost derivation: a DNS firewall pays a little for each domain it lists, every
+# month. One rule that uses advanced threat protection starts an hourly fee for
+# every network the firewall protects.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsroute53resolverfirewall
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: firewall domain storage
+      expand_over: domain_lists
+      quantity:
+        - count_of: domains
+      price_slug: route53-firewall-domain-months
+      basis: each domain in the lists created here
+    - sku_meter: advanced threat protection hours
+      applies_when:
+        - field_path: dns_threat_protection
+          op: is_set
+          any_element_of: rules
+      quantity:
+        - count_of: vpc_associations
+        - hours_in_month: true
+      price_slug: route53-firewall-advanced-association-hours
+      basis: each protected network x 730 hours, because at least one rule uses advanced threat protection
+  rates:
+    - sku_meter: DNS queries inspected
+      price_slug: route53-firewall-queries
+      basis: every DNS query the firewall checks
+  exclusions:
+    - text: how many queries the networks make follows their workloads, so what they add up to is not in the total
+    - text: domain lists that AWS manages cost nothing to store

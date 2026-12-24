@@ -18,7 +18,7 @@ spec:
       impact: "The vector type's real monthly bill usually lives HERE, on whichever backend this block selects -- and the backends differ by orders of magnitude: OpenSearch Serverless bills always-on OCUs from creation, Aurora bills cluster hours, S3 Vectors bills only per-GB stored and per-query, and Pinecone/MongoDB/Redis bill on their own SaaS contracts entirely outside AWS. Each referenced store meters on ITS component; this manifest only decides which meter starts."
     - field_path: managed
       sku_meter: Managed Knowledge Base index storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: "The managed arm trades backend ops for two AWS meters: index storage at $5.00 per GB of raw data per month, and Standard Retrieval at $1.00 per 1,000 Retrieve API calls (Agentic Retrieval $4.00 per 1,000 calls plus the underlying retrieves). Parsing, built-in embedding, and built-in re-ranking are included at $0 -- so the bill tracks exactly two things: how much you store and how often you retrieve."
     - field_path: data_sources
       sku_meter: Bedrock model inference input tokens
@@ -36,6 +36,10 @@ spec:
       sku_meter: Amazon Kendra index hours
       pricing_unit: index-hours
       impact: The Kendra type delegates retrieval to an index that bills ALWAYS-ON hourly on Amazon Kendra's own pricing (Developer/Enterprise edition rates) regardless of query volume -- the knowledge base adds no meter of its own on top, but the referenced index is committed spend that exists whether or not anyone queries.
+    - field_path: managed
+      sku_meter: Managed Knowledge Base retrievals
+      pricing_unit: queries
+      impact: Every search of the managed index bills.
   free_tier: "Creating a knowledge base is free -- the Bedrock pricing page hangs every knowledge-base charge on storage, retrieval, parsing, and model usage, never on the object's existence, and none of those meters has a free allotment: embedding tokens bill from the first document, managed-KB index storage bills from the first GB, and Retrieve API calls bill from the first thousand. This is permanent pricing structure, not a trial."
   estimate_exclusions:
     - embedding-token volume is corpus- and traffic-driven -- ingestion syncs re-embed changed content and every query embeds the question, at the chosen embedding model's own rate

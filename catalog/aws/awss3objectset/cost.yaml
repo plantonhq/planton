@@ -7,6 +7,7 @@ metadata:
   name: awss3objectset
 spec:
   billing_model: usage_based
+  billed_on: the bucket it uploads to
   cost_drivers:
     - field_path: objects
       sku_meter: PUT requests

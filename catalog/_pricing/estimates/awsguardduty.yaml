@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,20 +19,73 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: foundational log analysis
+          service_name: Amazon GuardDuty
+          pricing_unit: events
+          list_unit_price: "0.000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonGuardDuty/20261216185955/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every management event in the account
+        - sku_meter: network log analysis
+          service_name: Amazon GuardDuty
+          pricing_unit: GB
+          list_unit_price: "1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonGuardDuty/20261216185955/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of network and DNS logs
+        - sku_meter: S3 protection
+          service_name: Amazon GuardDuty
+          pricing_unit: events
+          list_unit_price: "0.0000008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonGuardDuty/20261216185955/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every read and write of data in S3
+        - sku_meter: runtime monitoring vCPU analysis
+          service_name: Amazon GuardDuty
+          pricing_unit: vCPU-months
+          list_unit_price: "1.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonGuardDuty/20261216185955/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every vCPU watched from inside machines and containers
       exclusions:
-        - foundational analysis cannot be unbundled -- CloudTrail management events bill per million analyzed, VPC Flow Logs and DNS query logs per GB with volume discounts, all in proportion to account activity
-        - S3_DATA_EVENTS bills per million CloudTrail S3 data events analyzed (volume-tiered); RUNTIME_MONITORING bills per vCPU-month of agent-covered workloads, and agent-covered instances stop billing foundational VPC Flow Log analysis (AWS's anti-double-charge rule)
-        - EKS_ADDON_MANAGEMENT deploys the agent fleet-wide, widening the monitored-vCPU count runtime monitoring meters; its telemetry VPC endpoints are explicitly not charged
-        - the archive-low-severity filter suppresses findings AFTER analysis -- it saves attention, never money
-        - findings export bills S3 PUT requests and storage on the referenced AwsS3Bucket and encryption requests on the referenced AwsKmsKey
-      notes: Zero committed cost, but no idle state -- a new account gets a 30-day trial per region (each new plan its own trial), and after it the foundational meters run at whatever volume the account's activity emits; enable false is the only pause switch.
+        - how much is read follows the activity in the account, so what it adds up to is not in the total
+        - a protection plan that is listed here but turned off bills nothing
     - preset: 02-organization-admin
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: foundational log analysis
+          service_name: Amazon GuardDuty
+          pricing_unit: events
+          list_unit_price: "0.000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonGuardDuty/20261216185955/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every management event in the account
+        - sku_meter: network log analysis
+          service_name: Amazon GuardDuty
+          pricing_unit: GB
+          list_unit_price: "1"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonGuardDuty/20261216185955/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of network and DNS logs
+        - sku_meter: S3 protection
+          service_name: Amazon GuardDuty
+          pricing_unit: events
+          list_unit_price: "0.0000008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonGuardDuty/20261216185955/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every read and write of data in S3
+        - sku_meter: runtime monitoring vCPU analysis
+          service_name: Amazon GuardDuty
+          pricing_unit: vCPU-months
+          list_unit_price: "1.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonGuardDuty/20261216185955/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every vCPU watched from inside machines and containers
       exclusions:
-        - the admin account's own detector meters foundational analysis plus S3_DATA_EVENTS and RUNTIME_MONITORING exactly as a standalone detector would
-        - auto_enable_organization_members NEW turns GuardDuty on in every account that joins -- each member's analysis bills in that member's account, so fleet size multiplies the whole profile invisibly to this manifest
-        - org-wide feature auto-enablement (S3_DATA_EVENTS on ALL members, RUNTIME_MONITORING on NEW) turns those plans' meters on across the fleet, each member earning its own 30-day trial per not-yet-enabled plan
-      notes: Zero committed cost on this manifest -- but this is the multiplier preset; one field turns the per-account volume meters on across the organization, rolled up only by consolidated billing.
+        - how much is read follows the activity in the account, so what it adds up to is not in the total
+        - a protection plan that is listed here but turned off bills nothing
+        - member accounts bill for their own activity

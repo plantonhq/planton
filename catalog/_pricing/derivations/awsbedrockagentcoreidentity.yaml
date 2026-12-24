@@ -1,0 +1,23 @@
+# Cost derivation: identities and stored keys are free to keep. A policy engine
+# bills for each request it decides on.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsbedrockagentcoreidentity
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: authorization requests
+      applies_when:
+        - field_path: policy_engine
+          op: is_set
+      price_slug: agentcore-policy-authorizations
+      basis: every request the policy engine allows or refuses
+  exclusions:
+    - text: how many requests there are follows the traffic of the agents, so what it adds up to is not in the total
+    - text: each token or key an agent fetches for a service outside AWS bills by the request, at a rate AWS's price list doesn't carry

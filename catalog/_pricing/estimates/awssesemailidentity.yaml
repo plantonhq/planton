@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,18 +19,43 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: outbound email
+          service_name: Amazon Simple Email Service
+          pricing_unit: emails
+          list_unit_price: "0.0001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSES/20261218182116/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every email sent from this address or domain
+        - sku_meter: attachment data
+          service_name: Amazon Simple Email Service
+          pricing_unit: GB
+          list_unit_price: "0.12"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSES/20261218182116/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of attachments sent
       exclusions:
-        - domain verification and Easy DKIM (2048-bit, AWS-generated and rotated) carry no meter -- SES prices sending, not identities
-        - outbound sending from the verified domain bills $0.10 per 1,000 emails a la carte plus $0.12 per GB of attachment data, starting with the first message -- workload activity this manifest cannot see
-        - the three DKIM CNAME records bill as records and queries on the AwsRoute53DnsRecord components that publish them
-      notes: Zero committed cost -- a verified domain identity is free to hold forever; the zero is commitment-absence, and the per-1,000 sending meter belongs to the traffic the identity unlocks.
+        - how many emails are sent follows the applications, so what it adds up to is not in the total
     - preset: 02-domain-with-config-set
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: outbound email
+          service_name: Amazon Simple Email Service
+          pricing_unit: emails
+          list_unit_price: "0.0001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSES/20261218182116/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every email sent from this address or domain
+        - sku_meter: attachment data
+          service_name: Amazon Simple Email Service
+          pricing_unit: GB
+          list_unit_price: "0.12"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSES/20261218182116/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of attachments sent
       exclusions:
-        - outbound sending from the verified domain bills $0.10 per 1,000 emails a la carte plus $0.12 per GB of attachment data, starting with the first message
-        - the referenced configuration set decides each email's inherited cost posture -- any VDM per-email fee or dedicated IP pool spend bills per that set's own profile, not here
-        - the three DKIM CNAME records bill as records and queries on the AwsRoute53DnsRecord components that publish them
-      notes: Zero committed cost is commitment-absence, not "free" -- attaching a default configuration set costs nothing by itself, but it is the lever that decides what every future email from this domain costs.
+        - how many emails are sent follows the applications, so what it adds up to is not in the total
+        - the settings this address uses can add a fee for each email

@@ -1,0 +1,35 @@
+# Cost derivation: a policy is free. Two kinds of policy start a charge on the log
+# groups they cover.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscloudwatchlogaccountpolicy
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: log data scanned by data protection
+      applies_when:
+        - field_path: policy_type
+          op: equals
+          value: 'DATA_PROTECTION_POLICY'
+      price_slug: cloudwatch-logs-data-protection
+      basis: every GB scanned for sensitive data, in every log group the policy covers
+    - sku_meter: custom metrics
+      applies_when:
+        - field_path: policy_type
+          op: equals
+          value: 'METRIC_EXTRACTION_POLICY'
+      price_slug: cloudwatch-custom-metric
+      basis: every metric the policy makes from the logs
+  exclusions:
+    - text: how much is scanned or measured follows the account's logs, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: policy_type
+          op: equals
+          value: 'SUBSCRIPTION_FILTER_POLICY'
+      text: the stream or function that receives the logs bills on its own

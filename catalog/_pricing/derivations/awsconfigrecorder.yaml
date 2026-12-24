@@ -1,0 +1,59 @@
+# Cost derivation: a recorder bills for each change it writes down. Recording once a
+# day has its own rate. A stopped recorder writes nothing.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsconfigrecorder
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: configuration items recorded
+      applies_when:
+        - field_path: recording_enabled
+          op: is_unset
+        - field_path: recording_mode.recording_frequency
+          op: not_equals
+          value: 'DAILY'
+      price_slug: config-items-continuous
+      basis: every change to a resource
+    - sku_meter: configuration items recorded daily
+      applies_when:
+        - field_path: recording_enabled
+          op: is_unset
+        - field_path: recording_mode.recording_frequency
+          op: equals
+          value: 'DAILY'
+      price_slug: config-items-daily
+      basis: every resource that changed that day, once a day
+    - sku_meter: configuration items recorded
+      applies_when:
+        - field_path: recording_enabled
+          op: equals
+          value: 'true'
+        - field_path: recording_mode.recording_frequency
+          op: not_equals
+          value: 'DAILY'
+      price_slug: config-items-continuous
+      basis: every change to a resource
+    - sku_meter: configuration items recorded daily
+      applies_when:
+        - field_path: recording_enabled
+          op: equals
+          value: 'true'
+        - field_path: recording_mode.recording_frequency
+          op: equals
+          value: 'DAILY'
+      price_slug: config-items-daily
+      basis: every resource that changed that day, once a day
+  exclusions:
+    - text: how many changes there are follows the activity in the account, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: recording_mode.override
+          op: is_set
+      text: the resource types with their own frequency bill at the rate of that frequency
+    - text: the saved history is stored, and billed, in its S3 bucket

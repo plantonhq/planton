@@ -10,12 +10,12 @@ spec:
   baseline_charges:
     - service_name: AWS Secrets Manager
       sku_meter: Secrets Manager secrets
-      pricing_unit: secrets
+      pricing_unit: secret-months
       description: 'manage_admin_password keeps one secret that bills monthly for as long as the namespace exists. A password supplied by the manifest creates no secret.'
   cost_drivers:
     - field_path: region
       sku_meter: Redshift Managed Storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: Everything the warehouse stores bills Redshift Managed Storage at a fixed regional GB-month rate ($0.024 in us-east-1), computed hourly on the actual data present -- the same rate whether the bytes sit on RMS's SSDs or have been offloaded to S3. An empty-on-create namespace stores nothing and bills nothing; the meter starts with the first loaded row and grows with the data.
     - field_path: log_exports
       sku_meter: CloudWatch Logs ingestion
@@ -23,7 +23,7 @@ spec:
       impact: Each enabled export (connectionlog, useractivitylog, userlog) streams audit events to CloudWatch Logs, which bills its own per-GB ingestion and storage meters -- useractivitylog on a busy warehouse records every executed query and can dominate.
     - field_path: manage_admin_password
       sku_meter: Secrets Manager secrets
-      pricing_unit: secrets
+      pricing_unit: secret-months
       impact: "The AWS-managed admin password lives as a secret in Secrets Manager; any secret and API charges follow Secrets Manager's own pricing on that service -- the Redshift pricing page carries no meter for it."
     - field_path: kms_key_id
       sku_meter: KMS requests

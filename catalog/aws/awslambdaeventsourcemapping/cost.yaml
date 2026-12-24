@@ -20,7 +20,7 @@ spec:
     - field_path: provisioned_pollers.maximum_pollers
       sku_meter: provisioned event pollers
       pricing_unit: EPU-hours
-      impact: The autoscaling ceiling -- pollers above the minimum bill additional EPU-hours only while scaled up.
+      impact: The autoscaling ceiling -- pollers above the minimum bill additional EPU-hours only while scaled up. A busy poller moves up to 5 MB a second and a unit carries 20, so at full load only 4 pollers fit on a unit.
     - field_path: batch_size
       sku_meter: function invocations
       pricing_unit: requests

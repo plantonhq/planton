@@ -1,0 +1,77 @@
+# Cost derivation: a subscription is free. Its protocol decides whether each delivery
+# bills. Deliveries to a queue or a function do not.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awssnssubscription
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: notification deliveries
+      applies_when:
+        - field_path: protocol
+          op: equals
+          value: 'http'
+      price_slug: sns-deliveries-http
+      basis: every message sent to a web address
+    - sku_meter: notification deliveries
+      applies_when:
+        - field_path: protocol
+          op: equals
+          value: 'https'
+      price_slug: sns-deliveries-http
+      basis: every message sent to a web address
+    - sku_meter: notification deliveries
+      applies_when:
+        - field_path: protocol
+          op: equals
+          value: 'email'
+      price_slug: sns-deliveries-email
+      basis: every message sent by email
+    - sku_meter: notification deliveries
+      applies_when:
+        - field_path: protocol
+          op: equals
+          value: 'email-json'
+      price_slug: sns-deliveries-email
+      basis: every message sent by email
+    - sku_meter: notification deliveries
+      applies_when:
+        - field_path: protocol
+          op: equals
+          value: 'firehose'
+      price_slug: sns-deliveries-firehose
+      basis: every message sent to a Firehose stream
+    - sku_meter: notification deliveries
+      applies_when:
+        - field_path: protocol
+          op: equals
+          value: 'application'
+      price_slug: sns-deliveries-mobile-push
+      basis: every push message sent to a phone app
+    - sku_meter: payload filtering data scanned
+      applies_when:
+        - field_path: filter_policy_scope
+          op: equals
+          value: 'MessageBody'
+      price_slug: sns-payload-filtering
+      basis: every GB of messages read to filter them by their content
+    - sku_meter: archive processing
+      applies_when:
+        - field_path: replay_policy
+          op: is_set
+      price_slug: sns-archive-replay
+      basis: every GB of old messages sent again
+  exclusions:
+    - text: how many messages there are follows what is published, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: protocol
+          op: equals
+          value: 'sms'
+      text: text messages bill at a rate that depends on the country they go to
+    - text: what receives the messages bills on its own

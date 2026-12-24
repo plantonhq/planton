@@ -16,6 +16,14 @@ spec:
       sku_meter: Fargate pod compute
       pricing_unit: vCPU-hours
       impact: Labels narrow the match to explicitly opted-in pods -- the difference between a scoped experiment and a whole-namespace commitment is one map.
+    - field_path: selectors
+      sku_meter: Fargate pod memory
+      pricing_unit: GB-hours
+      impact: Every matched pod bills the memory it gets, for as long as it runs.
+    - field_path: selectors
+      sku_meter: Fargate pod ephemeral storage
+      pricing_unit: GB-hours
+      impact: Every GB of disk above the 20 GB each pod includes bills while the pod runs.
   estimate_exclusions:
     - matched pods bill Fargate vCPU and memory rates by their own resource requests (rounded up to Fargate's size combinations) -- workload-driven and invisible in this manifest
     - the profile requires private subnets, so matched pods' internet egress rides a NAT gateway billed on its AwsNatGateway component

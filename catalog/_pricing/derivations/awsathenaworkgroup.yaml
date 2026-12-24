@@ -1,0 +1,30 @@
+# Cost derivation: a workgroup is free. SQL bills by the data it scans, and Spark by
+# the time its sessions run.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsathenaworkgroup
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: data scanned
+      applies_when:
+        - field_path: state
+          op: not_equals
+          value: 'DISABLED'
+      price_slug: athena-data-scanned
+      basis: every TB a SQL query scans, with a 10 MB minimum for each query
+    - sku_meter: Spark code execution
+      applies_when:
+        - field_path: execution_role
+          op: is_set
+      price_slug: athena-spark-execution
+      basis: every hour of each processing unit (DPU) a Spark session uses
+  exclusions:
+    - text: how much is scanned follows the queries people run, so what it adds up to is not in the total
+    - text: the data being read and the results that are kept bill on their S3 buckets

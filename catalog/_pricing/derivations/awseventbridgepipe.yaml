@@ -1,0 +1,24 @@
+# Cost derivation: a pipe is free while nothing flows. Each request that passes its
+# filter bills.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awseventbridgepipe
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: Pipe requests
+      applies_when:
+        - field_path: desired_state
+          op: not_equals
+          value: 'STOPPED'
+      price_slug: eventbridge-pipe-requests
+      basis: every request that passes the filter, in units of 64 KB
+  exclusions:
+    - text: how many requests there are follows the source, so what it adds up to is not in the total
+    - text: the source, any enrichment step and the target bill on their own

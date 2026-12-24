@@ -1,0 +1,78 @@
+# Cost derivation: an API costs nothing while nobody calls it. Its one standing
+# charge is a cache, which bills every hour by size. Calls, live updates and
+# connections are rates, and GraphQL and Events APIs have their own.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsappsyncapi
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: cache instance hours
+      applies_when:
+        - field_path: graphql.cache
+          op: is_set
+      quantity:
+        - hours_in_month: true
+      price_lookup:
+        service_name: AWS AppSync
+        pricing_unit: hours
+        attributes:
+          - key: component
+            constant: cache
+          - key: memory
+            from_table:
+              table: cache_size
+              column: memory
+              field_path: graphql.cache.type
+      basis: one cache of the size in graphql.cache.type x 730 hours, whether or not a query reaches it
+  rates:
+    - sku_meter: GraphQL query and data modification operations
+      applies_when:
+        - field_path: graphql
+          op: is_set
+      price_slug: appsync-graphql-operations
+      basis: every query and every change
+    - sku_meter: real-time updates
+      applies_when:
+        - field_path: graphql
+          op: is_set
+      price_slug: appsync-real-time-updates
+      basis: every live update sent to a client, in units of 5 KB
+    - sku_meter: connection minutes
+      applies_when:
+        - field_path: graphql
+          op: is_set
+      price_slug: appsync-connection-minutes
+      basis: every minute a client stays connected for live updates
+    - sku_meter: Events API operations
+      applies_when:
+        - field_path: events
+          op: is_set
+      price_slug: appsync-event-operations
+      basis: every publish, delivery, handler call, connection, subscription and ping, in units of 5 KB
+    - sku_meter: Events API connection minutes
+      applies_when:
+        - field_path: events
+          op: is_set
+      price_slug: appsync-event-connection-minutes
+      basis: every minute a client stays connected
+  tables:
+    - name: cache_size
+      rows:
+        - {match: [SMALL], values: {memory: 1.55GB}}
+        - {match: [MEDIUM], values: {memory: 3.22GB}}
+        - {match: [LARGE], values: {memory: 12.3GB}}
+        - {match: [XLARGE], values: {memory: 25.05GB}}
+        - {match: [LARGE_2X], values: {memory: 50.47GB}}
+        - {match: [LARGE_4X], values: {memory: 101.38GB}}
+        - {match: [LARGE_8X], values: {memory: 203.26GB}}
+        - {match: [LARGE_12X], values: {memory: 317.77GB}}
+  exclusions:
+    - text: how much the API is used follows its clients, so what that adds up to is not in the total
+    - text: logs, extra metrics, traces and the data sources behind the API bill on their own services

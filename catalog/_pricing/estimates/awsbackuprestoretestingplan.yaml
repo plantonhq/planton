@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,20 +19,32 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: restore testing evaluations
+          service_name: AWS Backup
+          pricing_unit: recovery points
+          list_unit_price: "1.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSBackup/20261222222913/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every backup a test restores
       exclusions:
-        - every Monday run bills a flat evaluation fee per EBS recovery point it successfully orchestrates -- the count follows how many protected EBS volumes exist, invisible to this manifest
-        - restored data bills per GB at the regular restore-testing rates, and AWS's own pricing example prices EBS restore-testing storage at zero
-        - the random 30-day draw is the stronger recovery proof precisely because it exercises older points -- points that have moved to cold storage restore at the higher cold rate
-        - each restored volume is a real, temporary EBS resource billing its own rates for up to the 4-hour validation window before AWS deletes it
-      notes: Zero committed cost -- a drill schedule against an empty fleet bills nothing; the meters start when recovery points exist for the weekly draw to pick.
+        - how many backups are tested follows the schedule and what the selections match, so what it adds up to is not in the total
+        - the data restored for a test bills by the GB, at a rate that depends on the kind of resource
+        - the restored copy bills at its own rates until the test ends and AWS removes it
     - preset: 02-tag-scoped-drills
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: restore testing evaluations
+          service_name: AWS Backup
+          pricing_unit: recovery points
+          list_unit_price: "1.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSBackup/20261222222913/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every backup a test restores
       exclusions:
-        - the monthly run bills a flat evaluation fee per recovery point orchestrated, scoped to resources tagged tier=critical -- the tag condition is the quantity dial
-        - LATEST_WITHIN_WINDOW over 7 days draws the newest points, which sit in warm storage and avoid the cold-restore premium the random algorithm risks
-        - restored data bills per GB; each restored copy bills its own service's rates for up to the 8-hour validation window
-        - the recovery points being tested bill their storage on the AwsBackupPlan and vault components that created them
-      notes: Zero committed cost -- monthly cadence, tag scoping, and newest-point selection all shrink what each drill exercises, but the zero at creation is commitment-absence; the first tagged recovery point starts the meters.
+        - how many backups are tested follows the schedule and what the selections match, so what it adds up to is not in the total
+        - the data restored for a test bills by the GB, at a rate that depends on the kind of resource
+        - the restored copy bills at its own rates until the test ends and AWS removes it

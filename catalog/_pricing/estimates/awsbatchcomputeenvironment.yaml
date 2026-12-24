@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,28 +19,28 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: jobs can start capacity up to max_vcpus, and what that costs depends on what each job asks for
       exclusions:
-        - job compute bills as plain Fargate usage -- per vCPU-hour and per GB-hour for each job's duration, capped at 256 concurrent vCPUs by max_vcpus
-        - Batch itself adds no charge on top of the launched capacity
-        - job container logs bill CloudWatch Logs ingestion via the job definitions, and job-level spend attribution lives on the queue and job-definition components
-      notes: Zero committed cost -- with no vCPU floor, Fargate capacity exists only while jobs run; an environment with an empty queue bills nothing.
+        - the machines that run jobs bill at their own EC2 or Fargate rates, for as long as the jobs run
+        - job logs bill on CloudWatch
+      notes: With no minimum, nothing runs between jobs, so an idle environment costs nothing.
     - preset: 02-ec2-managed-batch
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: jobs can start capacity up to max_vcpus, and what that costs depends on what each job asks for
       exclusions:
-        - job compute bills as ordinary EC2 instance-hours from the optimal C/M/R families, scaling between the explicit 0-vCPU floor and the 512-vCPU ceiling on queue demand; Reserved Instances and Savings Plans apply at billing time
-        - BEST_FIT_PROGRESSIVE falls forward to pricier instance types to keep jobs moving -- a reliability choice that can raise the effective rate under capacity pressure
-        - EBS volumes attached through launch templates bill on their own meters, and inter-AZ data transfer between the two subnets bills at EC2 rates
-      notes: Zero committed cost -- min_vcpus 0 is the whole usage-based claim; a non-zero floor would be a standing EC2 bill wearing Batch's clothes, and this preset deliberately keeps it at zero.
+        - the machines that run jobs bill at their own EC2 or Fargate rates, for as long as the jobs run
+        - job logs bill on CloudWatch
+      notes: With no minimum, nothing runs between jobs, so an idle environment costs nothing.
     - preset: 03-spot-cost-optimized-batch
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      at_most_unknown_reason: jobs can start capacity up to max_vcpus, and what that costs depends on what each job asks for
       exclusions:
-        - job compute bills as EC2 Spot instance-hours across the five pinned M/C/R types, up to roughly 90% below On-Demand, capped at 1024 concurrent vCPUs
-        - Spot interruptions re-run (and re-bill) unfinished jobs -- SPOT_PRICE_CAPACITY_OPTIMIZED and the three-AZ subnet spread exist to keep that tax down
-        - inter-AZ data transfer bills at EC2 rates -- the price of the capacity diversity the AZ spread buys
-      notes: Zero committed cost -- the Spot discount only applies to capacity that launches, and with a zero vCPU floor nothing launches until jobs arrive.
+        - the machines that run jobs bill at their own EC2 or Fargate rates, for as long as the jobs run
+        - job logs bill on CloudWatch
+      notes: With no minimum, nothing runs between jobs, so an idle environment costs nothing.

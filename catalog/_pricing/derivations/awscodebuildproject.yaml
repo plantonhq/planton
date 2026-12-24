@@ -1,0 +1,233 @@
+# Cost derivation: a build project costs nothing between builds. Builds are a rate
+# by platform and size. A Docker image server is the one part that keeps billing,
+# at its running rate while it works and less while it rests, so it has a maximum
+# and no figure for now.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscodebuildproject
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: environment.docker_server
+          op: is_set
+        - field_path: environment.type
+          op: not_equals
+          value: LINUX_CONTAINER
+        - field_path: environment.type
+          op: not_equals
+          value: ARM_CONTAINER
+      reason: AWS lists a Docker image server's price for Linux and Arm containers only, and this project builds on neither
+  lines:
+    - sku_meter: Docker image server duration
+      applies_when:
+        - field_path: environment.docker_server
+          op: is_set
+        - field_path: environment.type
+          op: equals
+          value: LINUX_CONTAINER
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: seconds
+        attributes:
+          - key: platform
+            constant: docker-linux
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.docker_server.compute_type
+      left_out_now: its Docker image server
+      basis: the server has no figure for now, because AWS charges less while it rests and does not list that price
+      at_most_quantity:
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: one Linux server of its compute_type running every second of the month (730 hours x 3,600)
+    - sku_meter: Docker image server duration
+      applies_when:
+        - field_path: environment.docker_server
+          op: is_set
+        - field_path: environment.type
+          op: equals
+          value: ARM_CONTAINER
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: seconds
+        attributes:
+          - key: platform
+            constant: docker-arm
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.docker_server.compute_type
+      left_out_now: its Docker image server
+      basis: the server has no figure for now, because AWS charges less while it rests and does not list that price
+      at_most_quantity:
+        - constant: '3600'
+        - hours_in_month: true
+      at_most_basis: one Arm server of its compute_type running every second of the month (730 hours x 3,600)
+  rates:
+    - sku_meter: build duration
+      applies_when:
+        - field_path: environment.type
+          op: equals
+          value: LINUX_CONTAINER
+        - field_path: environment.fleet_arn
+          op: is_unset
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: build-minutes
+        attributes:
+          - key: platform
+            constant: linux
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.compute_type
+      basis: every minute a build runs, rounded up, at the rate of its compute_type
+    - sku_meter: build duration
+      applies_when:
+        - field_path: environment.type
+          op: equals
+          value: ARM_CONTAINER
+        - field_path: environment.fleet_arn
+          op: is_unset
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: build-minutes
+        attributes:
+          - key: platform
+            constant: arm
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.compute_type
+      basis: every minute a build runs, rounded up, at the rate of its compute_type
+    - sku_meter: build duration
+      applies_when:
+        - field_path: environment.type
+          op: equals
+          value: WINDOWS_CONTAINER
+        - field_path: environment.fleet_arn
+          op: is_unset
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: build-minutes
+        attributes:
+          - key: platform
+            constant: windows
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.compute_type
+      basis: every minute a build runs, rounded up, at the rate of its compute_type
+    - sku_meter: build duration
+      applies_when:
+        - field_path: environment.type
+          op: equals
+          value: WINDOWS_SERVER_2019_CONTAINER
+        - field_path: environment.fleet_arn
+          op: is_unset
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: build-minutes
+        attributes:
+          - key: platform
+            constant: windows
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.compute_type
+      basis: every minute a build runs, rounded up, at the rate of its compute_type
+    - sku_meter: build duration
+      applies_when:
+        - field_path: environment.type
+          op: equals
+          value: WINDOWS_SERVER_2022_CONTAINER
+        - field_path: environment.fleet_arn
+          op: is_unset
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: build-minutes
+        attributes:
+          - key: platform
+            constant: windows
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.compute_type
+      basis: every minute a build runs, rounded up, at the rate of its compute_type
+    - sku_meter: Lambda build duration
+      applies_when:
+        - field_path: environment.type
+          op: equals
+          value: LINUX_LAMBDA_CONTAINER
+        - field_path: environment.fleet_arn
+          op: is_unset
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: build-seconds
+        attributes:
+          - key: platform
+            constant: lambda-x86
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.compute_type
+      basis: every second a build runs, at the rate of its memory
+    - sku_meter: Lambda build duration
+      applies_when:
+        - field_path: environment.type
+          op: equals
+          value: ARM_LAMBDA_CONTAINER
+        - field_path: environment.fleet_arn
+          op: is_unset
+      price_lookup:
+        service_name: AWS CodeBuild
+        pricing_unit: build-seconds
+        attributes:
+          - key: platform
+            constant: lambda-arm
+          - key: compute_size
+            from_table:
+              table: compute_size
+              column: size
+              field_path: environment.compute_type
+      basis: every second a build runs, at the rate of its memory
+  tables:
+    - name: compute_size
+      rows:
+        - {match: [BUILD_GENERAL1_SMALL], values: {size: small}}
+        - {match: [BUILD_GENERAL1_MEDIUM], values: {size: medium}}
+        - {match: [BUILD_GENERAL1_LARGE], values: {size: large}}
+        - {match: [BUILD_GENERAL1_XLARGE], values: {size: xlarge}}
+        - {match: [BUILD_GENERAL1_2XLARGE], values: {size: 2xlarge}}
+        - {match: [BUILD_LAMBDA_1GB], values: {size: 1GB}}
+        - {match: [BUILD_LAMBDA_2GB], values: {size: 2GB}}
+        - {match: [BUILD_LAMBDA_4GB], values: {size: 4GB}}
+        - {match: [BUILD_LAMBDA_8GB], values: {size: 8GB}}
+        - {match: [BUILD_LAMBDA_10GB], values: {size: 10GB}}
+  exclusions:
+    - text: how many builds run, and for how long, follows the team's pushes, so what they add up to is not in the total
+    - applies_when:
+        - field_path: environment.fleet_arn
+          op: is_set
+      text: builds run on a reserved fleet, whose machines bill on the fleet and not here
+    - applies_when:
+        - field_path: environment.docker_server
+          op: is_set
+      text: while the Docker image server rests, AWS bills the image cache it stores, by size
+    - text: logs, saved files and caches bill on the services that store them

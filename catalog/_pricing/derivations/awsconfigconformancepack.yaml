@@ -1,0 +1,23 @@
+# Cost derivation: a pack is free. Each check its rules make bills.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsconfigconformancepack
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: conformance pack evaluations
+      price_slug: config-conformance-pack-evaluations
+      basis: every check of one resource against one rule in the pack
+  exclusions:
+    - text: how many checks run follows the number of resources in the account, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: organization_scope
+          op: equals
+          value: 'true'
+      text: every member account pays for its own checks

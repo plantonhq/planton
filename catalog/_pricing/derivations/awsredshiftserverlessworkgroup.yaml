@@ -1,0 +1,20 @@
+# Cost derivation: a workgroup costs nothing while no query runs. Compute bills
+# by the second while one does.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsredshiftserverlessworkgroup
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: RPU-hours
+      price_slug: redshift-serverless-compute
+      basis: every hour of each capacity unit (RPU) while queries run, by the second with a 60-second minimum
+  exclusions:
+    - text: how long queries run follows the people and tools using the warehouse, so what it adds up to is not in the total
+    - text: the data bills on the namespace that holds it

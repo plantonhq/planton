@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,19 +19,70 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: S3 Vectors storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.06"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of vectors kept
+        - sku_meter: S3 Vectors data written
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of vectors written, with a 128 KB minimum for each request
+        - sku_meter: S3 Vectors query requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.0000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every search
+        - sku_meter: S3 Vectors query data processed
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB
+          list_unit_price: "0.000003906"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB an index holds, each time it is searched
       exclusions:
-        - S3 Vectors storage bills $0.06 per logical GB-month from the first vector -- the 1024-dimension index prices at 4 KB of vector data per embedding plus metadata and key, and the manifest creates it EMPTY
-        - uploads bill $0.20 per logical GB with a 128 KB minimum per PUT -- driven by how much the knowledge base ingests, invisible to this manifest
-        - every knowledge-base retrieval queries the index -- $2.50 per million queries plus tiered data-processed charges ($0.004/TB first 100K vectors, $0.002/TB to 10M) plus data returned at $0.01/GB beyond the free first 512 KB per query; the source_text and source_uri keys are parked non-filterable, keeping the bulky payload OUT of every query's processed bytes
-        - read and list request meters are not yet published on the pricing page -- excluded as absence, not as $0
-      notes: Zero committed cost -- the zero is commitment-absence on an empty index, not a free tier; S3 Vectors has no permanent free allotment beyond the per-query data-returned allowance, and every meter starts with the first embedding the Bedrock knowledge base writes.
+        - how much is stored and searched follows the workload, so what it adds up to is not in the total
     - preset: 02-encrypted-multi-index
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: S3 Vectors storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.06"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of vectors kept
+        - sku_meter: S3 Vectors data written
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB
+          list_unit_price: "0.2"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of vectors written, with a 128 KB minimum for each request
+        - sku_meter: S3 Vectors query requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.0000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every search
+        - sku_meter: S3 Vectors query data processed
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB
+          list_unit_price: "0.000003906"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB an index holds, each time it is searched
       exclusions:
-        - the same storage, upload, and query meter family across BOTH indexes, each empty at creation -- and per-vector cost diverges by design, with docs-titan carrying 4 KB of vector data per embedding (1024 dimensions) against code-small's 1 KB (256 dimensions), a 4x slope difference on storage and query-processed bytes alike
-        - the aws:kms encryption choice routes KMS request and key charges to the referenced key, billed on its own AwsKmsKey component
-        - read and list request meters are not yet published on the pricing page -- excluded as absence, not as $0
-      notes: Zero committed cost -- KMS encryption is posture, not a meter, on this component; an idle encrypted store meters nothing here, and the first query or upload starts the same usage meters as the unencrypted preset.
+        - how much is stored and searched follows the workload, so what it adds up to is not in the total

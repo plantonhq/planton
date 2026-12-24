@@ -1,0 +1,221 @@
+# Cost derivation: GuardDuty bills for what it reads. Its basic checks start with the
+# detector, and each protection plan adds its own rate. A paused detector reads
+# nothing.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsguardduty
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: foundational log analysis
+      applies_when:
+        - field_path: enable
+          op: is_unset
+      price_slug: guardduty-cloudtrail-events
+      basis: every management event in the account
+    - sku_meter: network log analysis
+      applies_when:
+        - field_path: enable
+          op: is_unset
+      price_slug: guardduty-network-logs
+      basis: every GB of network and DNS logs
+    - sku_meter: S3 protection
+      applies_when:
+        - field_path: enable
+          op: is_unset
+        - field_path: name
+          op: equals
+          value: 'S3_DATA_EVENTS'
+          any_element_of: features
+      price_slug: guardduty-s3-events
+      basis: every read and write of data in S3
+    - sku_meter: EKS audit log analysis
+      applies_when:
+        - field_path: enable
+          op: is_unset
+        - field_path: name
+          op: equals
+          value: 'EKS_AUDIT_LOGS'
+          any_element_of: features
+      price_slug: guardduty-eks-audit-logs
+      basis: every event in the audit logs of EKS clusters
+    - sku_meter: EBS malware scanning
+      applies_when:
+        - field_path: enable
+          op: is_unset
+        - field_path: name
+          op: equals
+          value: 'EBS_MALWARE_PROTECTION'
+          any_element_of: features
+      price_slug: guardduty-ebs-malware-scan
+      basis: every GB of disk scanned after a suspicious finding
+    - sku_meter: RDS login analysis
+      applies_when:
+        - field_path: enable
+          op: is_unset
+        - field_path: name
+          op: equals
+          value: 'RDS_LOGIN_EVENTS'
+          any_element_of: features
+      price_slug: guardduty-rds-logins
+      basis: the processors of the databases whose sign-ins are watched
+    - sku_meter: Lambda network log analysis
+      applies_when:
+        - field_path: enable
+          op: is_unset
+        - field_path: name
+          op: equals
+          value: 'LAMBDA_NETWORK_LOGS'
+          any_element_of: features
+      price_slug: guardduty-lambda-network-logs
+      basis: every GB of network logs from Lambda functions
+    - sku_meter: runtime monitoring vCPU analysis
+      applies_when:
+        - field_path: enable
+          op: is_unset
+        - field_path: name
+          op: equals
+          value: 'EKS_RUNTIME_MONITORING'
+          any_element_of: features
+      price_slug: guardduty-runtime-monitoring
+      basis: every vCPU watched from inside EKS nodes
+    - sku_meter: runtime monitoring vCPU analysis
+      applies_when:
+        - field_path: enable
+          op: is_unset
+        - field_path: name
+          op: equals
+          value: 'RUNTIME_MONITORING'
+          any_element_of: features
+      price_slug: guardduty-runtime-monitoring
+      basis: every vCPU watched from inside machines and containers
+    - sku_meter: AI protection
+      applies_when:
+        - field_path: enable
+          op: is_unset
+        - field_path: name
+          op: equals
+          value: 'AI_PROTECTION'
+          any_element_of: features
+      price_slug: guardduty-ai-events
+      basis: every GB of AI activity logs
+    - sku_meter: foundational log analysis
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+      price_slug: guardduty-cloudtrail-events
+      basis: every management event in the account
+    - sku_meter: network log analysis
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+      price_slug: guardduty-network-logs
+      basis: every GB of network and DNS logs
+    - sku_meter: S3 protection
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+        - field_path: name
+          op: equals
+          value: 'S3_DATA_EVENTS'
+          any_element_of: features
+      price_slug: guardduty-s3-events
+      basis: every read and write of data in S3
+    - sku_meter: EKS audit log analysis
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+        - field_path: name
+          op: equals
+          value: 'EKS_AUDIT_LOGS'
+          any_element_of: features
+      price_slug: guardduty-eks-audit-logs
+      basis: every event in the audit logs of EKS clusters
+    - sku_meter: EBS malware scanning
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+        - field_path: name
+          op: equals
+          value: 'EBS_MALWARE_PROTECTION'
+          any_element_of: features
+      price_slug: guardduty-ebs-malware-scan
+      basis: every GB of disk scanned after a suspicious finding
+    - sku_meter: RDS login analysis
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+        - field_path: name
+          op: equals
+          value: 'RDS_LOGIN_EVENTS'
+          any_element_of: features
+      price_slug: guardduty-rds-logins
+      basis: the processors of the databases whose sign-ins are watched
+    - sku_meter: Lambda network log analysis
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+        - field_path: name
+          op: equals
+          value: 'LAMBDA_NETWORK_LOGS'
+          any_element_of: features
+      price_slug: guardduty-lambda-network-logs
+      basis: every GB of network logs from Lambda functions
+    - sku_meter: runtime monitoring vCPU analysis
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+        - field_path: name
+          op: equals
+          value: 'EKS_RUNTIME_MONITORING'
+          any_element_of: features
+      price_slug: guardduty-runtime-monitoring
+      basis: every vCPU watched from inside EKS nodes
+    - sku_meter: runtime monitoring vCPU analysis
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+        - field_path: name
+          op: equals
+          value: 'RUNTIME_MONITORING'
+          any_element_of: features
+      price_slug: guardduty-runtime-monitoring
+      basis: every vCPU watched from inside machines and containers
+    - sku_meter: AI protection
+      applies_when:
+        - field_path: enable
+          op: equals
+          value: 'true'
+        - field_path: name
+          op: equals
+          value: 'AI_PROTECTION'
+          any_element_of: features
+      price_slug: guardduty-ai-events
+      basis: every GB of AI activity logs
+  exclusions:
+    - text: how much is read follows the activity in the account, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: enabled
+          op: equals
+          value: 'false'
+          any_element_of: features
+      text: a protection plan that is listed here but turned off bills nothing
+    - applies_when:
+        - field_path: organization
+          op: is_set
+      text: member accounts bill for their own activity

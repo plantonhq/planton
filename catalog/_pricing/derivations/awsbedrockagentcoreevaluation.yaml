@@ -1,0 +1,34 @@
+# Cost derivation: evaluators and harnesses are free to keep. Each evaluation run
+# bills.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsbedrockagentcoreevaluation
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: custom evaluations
+      applies_when:
+        - field_path: evaluators
+          op: is_set
+      price_slug: agentcore-custom-evaluations
+      basis: every run of an evaluator you define
+  exclusions:
+    - text: how many evaluations run follows the traffic of the agents, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: online_evaluation_configs
+          op: is_set
+      text: AWS's built-in evaluators bill by the tokens they read and write, at a rate that depends on the evaluator
+    - applies_when:
+        - field_path: evaluators
+          op: is_set
+      text: the models that judge bill by token on Amazon Bedrock
+    - applies_when:
+        - field_path: harnesses
+          op: is_set
+      text: each harness run bills the processor and memory time of the runtime it uses

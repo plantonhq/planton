@@ -7,6 +7,7 @@ metadata:
   name: awsbedrockflow
 spec:
   billing_model: usage_based
+  billed_on: the models and tools its steps use
   cost_drivers:
     - field_path: definition.nodes.prompt
       sku_meter: on-demand model inference tokens

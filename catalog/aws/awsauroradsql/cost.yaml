@@ -14,7 +14,7 @@ spec:
       impact: "All database activity -- query compute, read and write I/O, even background statistics and index maintenance -- consolidates into one meter, the Distributed Processing Unit, billed at $8 per million in us-east-1. AWS's own words: 'When your cluster is idle, usage automatically scales to zero and you incur no DPU charges.' There are no capacity dials anywhere on this spec -- the workload alone decides the DPU bill."
     - field_path: region
       sku_meter: storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: Stored data bills $0.33 per GB-month in us-east-1 for ONE logical copy -- the three-Availability-Zone replication inside the region is included, not billed. The meter runs on actual bytes stored, so an empty-on-create cluster stores nothing and bills nothing.
     - field_path: multi_region
       sku_meter: DPUs
@@ -22,7 +22,7 @@ spec:
       impact: Pairing doubles the write-side metering surface -- every write replicated to a peered cluster bills MultiRegionWriteDPU equal to the cost of the originating write, in the originating region. Cross-region replication carries no separate data transfer charge; it is all DPUs.
     - field_path: multi_region.peer_cluster_arns
       sku_meter: storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: A multi-region pair stores a full copy in EACH peered region, and each region bills its own GB-month storage meter. This manifest is one half of the pair -- the peer cluster's DPUs and storage bill on its own manifest in its own region.
     - field_path: multi_region.witness_region
       sku_meter: DPUs

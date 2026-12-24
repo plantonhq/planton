@@ -1,0 +1,48 @@
+# Cost derivation: tools are free to keep. A session bills the processor and memory
+# it uses while it runs.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsbedrockagentcoretools
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: Browser tool CPU
+      applies_when:
+        - field_path: browsers
+          op: is_set
+      price_slug: agentcore-browser-cpu
+      basis: every vCPU a browser session uses, by the second
+    - sku_meter: Browser tool memory
+      applies_when:
+        - field_path: browsers
+          op: is_set
+      price_slug: agentcore-browser-memory
+      basis: every GB of memory a browser session uses, by the second
+    - sku_meter: Code Interpreter CPU
+      applies_when:
+        - field_path: code_interpreters
+          op: is_set
+      price_slug: agentcore-code-interpreter-cpu
+      basis: every vCPU a code session uses, by the second
+    - sku_meter: Code Interpreter memory
+      applies_when:
+        - field_path: code_interpreters
+          op: is_set
+      price_slug: agentcore-code-interpreter-memory
+      basis: every GB of memory a code session uses, by the second
+  exclusions:
+    - text: how long sessions run follows the agents, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: browser_profiles
+          op: is_set
+      text: saved browser profiles bill by the GB they store
+    - applies_when:
+        - field_path: browsers
+          op: is_set
+      text: recordings are stored, and billed, in the S3 bucket that receives them

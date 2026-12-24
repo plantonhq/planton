@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -17,17 +20,21 @@ spec:
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - each successful token or API key request an agent makes through the vaulted providers bills $0.010 per 1,000 -- but ONLY outside AgentCore Runtime and Gateway, where AWS waives the Identity charge entirely, so the same providers can serve unlimited waived traffic
-        - request volume is entirely workload-driven -- token-heavy OAuth patterns (short-lived tokens, per-call refresh) multiply requests without any manifest change
-        - AWS vaults the API key and OAuth client secret in Secrets Manager under the service's token vault at no charge surfacing on this kind
-      notes: Zero committed cost -- vaulted providers are free registrations; the credential-request meter waits for direct (non-Runtime, non-Gateway) agent traffic, and the zero is commitment-absence with no permanent request allotment behind it.
+        - how many requests there are follows the traffic of the agents, so what it adds up to is not in the total
+        - each token or key an agent fetches for a service outside AWS bills by the request, at a rate AWS's price list doesn't carry
     - preset: 02-cedar-authorization
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: authorization requests
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: requests
+          list_unit_price: "0.000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request the policy engine allows or refuses
       exclusions:
-        - policy authorization bills $0.000025 per request each time a gateway evaluates a tool call against this engine -- gateway traffic invisible to this manifest, with the first 100 temporal policies per engine incurring no additional authorization charges
-        - natural-language policy authoring bills $0.13 per 1,000 input tokens, a console workflow this preset never performs -- its two policies arrive as ready Cedar statements
-        - a customer-managed encryption key, if later referenced, would bill per-request on its own AwsKmsKey component; this preset uses the service-managed key at no charge
-      notes: Zero committed cost -- the engine and its two Cedar policies are free at rest; the authorization meter starts with the first policy-enforced tool call on a gateway, not with this manifest.
+        - how many requests there are follows the traffic of the agents, so what it adds up to is not in the total
+        - each token or key an agent fetches for a service outside AWS bills by the request, at a rate AWS's price list doesn't carry

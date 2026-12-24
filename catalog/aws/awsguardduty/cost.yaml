@@ -13,7 +13,7 @@ spec:
       pricing_unit: events
       impact: An enabled detector immediately analyzes the foundational sources AWS never lets you unbundle -- CloudTrail management events bill per million analyzed, and VPC Flow Logs plus DNS query logs bill per GB with volume discounts. In any active account those sources always flow, so enabling the detector starts the meter the same day; false suspends analysis (and all billing) without losing the detector, its findings, or its configuration.
     - field_path: features
-      sku_meter: protection plan analysis
+      sku_meter: S3 protection
       pricing_unit: events
       impact: Each listed plan starts its own meter -- S3_DATA_EVENTS bills per million CloudTrail S3 data events (volume-tiered), EKS_AUDIT_LOGS per million audit logs, RUNTIME_MONITORING and EKS_RUNTIME_MONITORING per vCPU-month of monitored workloads, EBS_MALWARE_PROTECTION per GB of volume replica scanned, RDS_LOGIN_EVENTS per protected-instance vCPU-month (ACU-months on Aurora Serverless v2), and LAMBDA_NETWORK_LOGS and AI_PROTECTION per GB of logs analyzed. AI_ANALYST carries no published meter -- it is in preview at no charge with usage quotas, and AWS has not announced its price. Remember the patch semantics -- delisting a feature reverts nothing, so its meter keeps running until the plan is explicitly disabled.
     - field_path: features.additional_configuration
@@ -30,12 +30,36 @@ spec:
       impact: Org-wide feature auto-enablement turns a plan's meter on in every NEW or ALL member account -- the plan-level multiplier on top of the account-level one.
     - field_path: members.features
       sku_meter: protection plan analysis
-      pricing_unit: events
+      pricing_unit: accounts
       impact: Per-member overrides start (or stop) individual plans' meters on individual member accounts -- the exception dial when org-wide auto-enablement is too coarse.
     - field_path: publishing_destination
       sku_meter: findings export delivery
       pricing_unit: requests
       impact: GuardDuty adds no meter for findings export, but every exported finding is an encrypted S3 write -- PUT requests and storage bill on the referenced AwsS3Bucket, and the mandatory encryption bills KMS requests on the referenced AwsKmsKey.
+    - field_path: enable
+      sku_meter: network log analysis
+      pricing_unit: GB
+      impact: VPC flow logs and DNS query logs are analyzed on every enabled detector and bill per GB.
+    - field_path: features
+      sku_meter: EKS audit log analysis
+      pricing_unit: events
+      impact: EKS_AUDIT_LOGS bills for every audit log event of the EKS clusters.
+    - field_path: features
+      sku_meter: EBS malware scanning
+      pricing_unit: GB
+      impact: EBS_MALWARE_PROTECTION bills for every GB of disk it scans after a suspicious finding.
+    - field_path: features
+      sku_meter: RDS login analysis
+      pricing_unit: vCPU-months
+      impact: RDS_LOGIN_EVENTS bills for the vCPUs of the databases it watches.
+    - field_path: features
+      sku_meter: Lambda network log analysis
+      pricing_unit: GB
+      impact: LAMBDA_NETWORK_LOGS bills for every GB of network logs from Lambda functions.
+    - field_path: features
+      sku_meter: AI protection
+      pricing_unit: GB
+      impact: AI_PROTECTION bills for every GB of AI activity logs.
   free_tier: A 30-day free trial -- a trial, not a permanent allotment -- covers each new account per region, and each not-yet-enabled protection plan earns its own fresh 30-day trial. The exceptions AWS names are Malware Protection's -- on-demand malware scanning and Malware Protection for AWS Backup have no trial, and S3 malware protection instead carries a permanent monthly free tier (1,000 objects and 1 GB scanned) that lives on the AwsGuardDutyMalwareProtectionPlan component, not this detector.
   estimate_exclusions:
     - every meter is volume-driven (log GB, event millions, monitored vCPUs) -- the same manifest bills near zero in a quiet account and real money in a busy one

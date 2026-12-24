@@ -7,6 +7,7 @@ metadata:
   name: awseventbridgerule
 spec:
   billing_model: usage_based
+  billed_on: the event bus it listens on and the targets it sends to
   cost_drivers:
     - field_path: event_pattern
       sku_meter: custom events published

@@ -1,0 +1,25 @@
+# Cost derivation: a profile is free. Each pod it matches bills for the processor,
+# memory and extra disk it asks for.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awseksfargateprofile
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: Fargate pod compute
+      price_slug: eks-fargate-vcpu-hours
+      basis: every vCPU a pod gets, for as long as it runs
+    - sku_meter: Fargate pod memory
+      price_slug: eks-fargate-memory-gb-hours
+      basis: every GB of memory a pod gets, for as long as it runs
+    - sku_meter: Fargate pod ephemeral storage
+      price_slug: eks-fargate-ephemeral-storage-gb-hours
+      basis: every GB of disk above the 20 GB each pod includes
+  exclusions:
+    - text: how many pods match follows what the cluster runs, so what it adds up to is not in the total

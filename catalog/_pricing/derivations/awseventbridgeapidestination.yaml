@@ -1,0 +1,25 @@
+# Cost derivation: a destination is free. Each event it sends bills.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awseventbridgeapidestination
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: API destination invocation events
+      applies_when:
+        - field_path: destination
+          op: is_set
+      price_slug: eventbridge-api-destination-calls
+      basis: every event sent to the destination, in units of 64 KB
+  exclusions:
+    - text: how many events are sent follows the rules that point here, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: connection.private_invocation_endpoint
+          op: is_set
+      text: events sent through a private connection also bill for the data they move

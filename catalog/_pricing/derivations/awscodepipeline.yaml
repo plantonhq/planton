@@ -1,0 +1,31 @@
+# Cost derivation: a V1 pipeline bills a flat price in each month it runs. A V2 one
+# bills the minutes its actions take.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscodepipeline
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: active pipeline-months
+      applies_when:
+        - field_path: pipeline_type
+          op: equals
+          value: 'V1'
+      price_slug: codepipeline-active-pipeline
+      basis: one month in which the pipeline runs at least once, after its first 30 days
+    - sku_meter: action execution duration
+      applies_when:
+        - field_path: pipeline_type
+          op: not_equals
+          value: 'V1'
+      price_slug: codepipeline-action-minutes
+      basis: every minute an action runs, rounded up, except manual approvals and custom actions
+  exclusions:
+    - text: how often the pipeline runs follows the pushes that start it, so what it adds up to is not in the total
+    - text: builds, deployments and stored files bill on the services that do them

@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,20 +19,106 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: S3 Tables Standard storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.0265"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB kept
+        - sku_meter: S3 Tables object monitoring
+          service_name: Amazon Simple Storage Service
+          pricing_unit: object-months
+          list_unit_price: "0.000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every file watched for upkeep
+        - sku_meter: S3 Tables compaction - objects processed
+          service_name: Amazon Simple Storage Service
+          pricing_unit: objects
+          list_unit_price: "0.000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every file merged into a larger one
+        - sku_meter: S3 Tables compaction - data processed
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB rewritten while merging
+        - sku_meter: S3 Tables write requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request that writes or lists
+        - sku_meter: S3 Tables read requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request that reads
       exclusions:
-        - S3 Tables Standard storage bills per GB-month from the first byte written into the events table ($0.0265/GB first 50 TB in the pricing page's US-West Oregon example) -- the manifest creates the table EMPTY
-        - PUT requests ($0.005 per 1,000) and GET requests ($0.0004 per 1,000) follow the ETL and query traffic, invisible to this manifest
-        - object monitoring ($0.025 per 1,000 objects-month) and compaction ($0.002 per 1,000 objects + $0.005 per GB processed, tuned here to 256 MiB targets) are the per-object maintenance meters -- exactly zero while the table is empty
-        - the 168-hour/3-snapshot retention holds a week of time travel; the storage those snapshots pin bills on the storage meter as data accumulates
-      notes: Zero committed cost -- the zero is commitment-absence on an empty Iceberg table, not a free tier; S3 Tables has no permanent free allotment, and every meter starts with the first object the lake ingests.
+        - how much is stored and changed follows the workload, so what it adds up to is not in the total
     - preset: 02-replicated-lake
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: S3 Tables Standard storage
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB-months
+          list_unit_price: "0.0265"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB kept
+        - sku_meter: S3 Tables object monitoring
+          service_name: Amazon Simple Storage Service
+          pricing_unit: object-months
+          list_unit_price: "0.000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every file watched for upkeep
+        - sku_meter: S3 Tables compaction - objects processed
+          service_name: Amazon Simple Storage Service
+          pricing_unit: objects
+          list_unit_price: "0.000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every file merged into a larger one
+        - sku_meter: S3 Tables compaction - data processed
+          service_name: Amazon Simple Storage Service
+          pricing_unit: GB
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB rewritten while merging
+        - sku_meter: S3 Tables write requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request that writes or lists
+        - sku_meter: S3 Tables read requests
+          service_name: Amazon Simple Storage Service
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request that reads
+        - sku_meter: S3 Tables replication table updates
+          service_name: Amazon Simple Storage Service
+          pricing_unit: table updates
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/20261214230727/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every table change copied to another bucket
       exclusions:
-        - the same storage, request, monitoring, and compaction meters as the single-region preset, all zero on the empty events table this manifest creates
-        - replication starts its meter family with the first write -- $0.010 per 1,000 table updates, destination PUT requests per replicated file, inter-Region Data Transfer OUT per GB to the us-west-2 replica, and the replica bucket's own storage and monitoring meters
-        - the aws:kms encryption choice routes KMS request charges (including the maintenance service's GenerateDataKey/Decrypt calls during compaction) to the referenced key, billed on its own AwsKmsKey component
-        - the replication IAM role is free and billed nowhere; it is authored as its own AwsIamRole component
-      notes: Zero committed cost -- KMS encryption and cross-region replication are POSTURE on this manifest, and both bill only per unit of data moved or key operation made; an idle replicated lake meters nothing on this component.
+        - how much is stored and changed follows the workload, so what it adds up to is not in the total
+        - copies bill for their storage and requests in the bucket that receives them

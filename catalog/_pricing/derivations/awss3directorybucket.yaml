@@ -1,0 +1,56 @@
+# Cost derivation: a bucket is free while empty. Files bill by the GB, and requests
+# by the count and the data they move.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awss3directorybucket
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: S3 Express One Zone storage
+      applies_when:
+        - field_path: zone_type
+          op: not_equals
+          value: 'LocalZone'
+      price_slug: s3-express-storage
+      basis: every GB kept
+    - sku_meter: S3 Express One Zone write requests
+      applies_when:
+        - field_path: zone_type
+          op: not_equals
+          value: 'LocalZone'
+      price_slug: s3-express-requests-write
+      basis: every request that writes, copies or lists
+    - sku_meter: S3 Express One Zone read requests
+      applies_when:
+        - field_path: zone_type
+          op: not_equals
+          value: 'LocalZone'
+      price_slug: s3-express-requests-read
+      basis: every request that reads
+    - sku_meter: S3 Express One Zone uploads
+      applies_when:
+        - field_path: zone_type
+          op: not_equals
+          value: 'LocalZone'
+      price_slug: s3-express-upload
+      basis: every GB uploaded
+    - sku_meter: S3 Express One Zone retrievals
+      applies_when:
+        - field_path: zone_type
+          op: not_equals
+          value: 'LocalZone'
+      price_slug: s3-express-retrieval
+      basis: every GB read
+  exclusions:
+    - text: how much is stored and moved follows the workload, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: zone_type
+          op: equals
+          value: 'LocalZone'
+      text: a bucket in a Local Zone bills at the rates of that zone, which are not listed here

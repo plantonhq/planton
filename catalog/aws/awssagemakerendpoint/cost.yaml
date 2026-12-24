@@ -41,6 +41,18 @@ spec:
       sku_meter: hosting instance hours
       pricing_unit: hours
       impact: Every blue/green update provisions a full parallel fleet and keeps the old one through the traffic shift and termination wait -- roughly double the hourly rate for the deployment window. The rolling policy replaces in batches and avoids the parallel-fleet cost.
+    - field_path: production_variants.serverless.memory_size_mb
+      sku_meter: serverless inference duration on provisioned concurrency
+      pricing_unit: seconds
+      impact: Calls served by the capacity kept ready bill their running time at a lower rate than ordinary serverless calls, and that rate follows the memory size.
+    - field_path: production_variants
+      sku_meter: endpoint data in
+      pricing_unit: GB
+      impact: Every GB of requests sent to a variant on dedicated instances bills on top of the instance hours.
+    - field_path: production_variants
+      sku_meter: endpoint data out
+      pricing_unit: GB
+      impact: Every GB of responses a variant on dedicated instances returns bills on top of the instance hours.
   estimate_exclusions:
     - endpoint data processing bills per GB in and per GB out of the endpoint on top of instance-hours, following invocation payload volume
     - serverless inference duration and provisioned-concurrency seconds follow traffic and configuration windows

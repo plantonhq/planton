@@ -7,6 +7,7 @@ metadata:
   name: awsbackupplan
 spec:
   billing_model: usage_based
+  billed_on: the vault that keeps its backups
   cost_drivers:
     - field_path: selections
       sku_meter: backup storage

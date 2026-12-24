@@ -1,0 +1,28 @@
+# Cost derivation: a vector bucket is free while empty. Vectors bill by the GB kept,
+# written and searched.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awss3vectorbucket
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: S3 Vectors storage
+      price_slug: s3-vectors-storage
+      basis: every GB of vectors kept
+    - sku_meter: S3 Vectors data written
+      price_slug: s3-vectors-written
+      basis: every GB of vectors written, with a 128 KB minimum for each request
+    - sku_meter: S3 Vectors query requests
+      price_slug: s3-vectors-query-requests
+      basis: every search
+    - sku_meter: S3 Vectors query data processed
+      price_slug: s3-vectors-query-data
+      basis: every GB an index holds, each time it is searched
+  exclusions:
+    - text: how much is stored and searched follows the workload, so what it adds up to is not in the total

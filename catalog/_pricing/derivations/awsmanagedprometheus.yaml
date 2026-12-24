@@ -1,0 +1,25 @@
+# Cost derivation: a workspace is free. Samples bill as they arrive, as they are kept
+# and as queries read them.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsmanagedprometheus
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: metric samples ingested
+      price_slug: prometheus-samples-ingested
+      basis: every sample written to the workspace
+    - sku_meter: metric samples and metadata stored
+      price_slug: prometheus-storage
+      basis: every GB of samples kept
+    - sku_meter: query samples processed
+      price_slug: prometheus-query-samples
+      basis: every sample a query, a rule or a dashboard reads
+  exclusions:
+    - text: how many samples there are follows what sends them, so what it adds up to is not in the total

@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -15,24 +18,53 @@ spec:
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
-      total_list_cost: "0.00"
+      line_items:
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the one secret AWS keeps the admin password in
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "0.4000"
+      rates:
+        - sku_meter: Redshift Managed Storage
+          service_name: Amazon Redshift
+          pricing_unit: GB-months
+          list_unit_price: "0.024"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of data the warehouse holds
       exclusions:
-        - Redshift Managed Storage bills on actual stored bytes, accrued hourly -- AWS's published rate is $0.024 per GB-month (US East N. Virginia); an empty-on-create namespace stores nothing and bills nothing until the first load
-        - the AWS-managed admin-password secret rides Secrets Manager, whose secret and API meters bill on that service -- the Redshift pricing page carries no meter for it
-        - manual snapshots bill at the region's snapshot rate on total unique data blocks; automatic recovery points inside the 24-hour window are free
-        - the first-time-user free offer is a $300 TRIAL credit expiring after 90 days, drawing down against compute and storage -- not a recurring tier
-        - all compute bills RPU-hours on the attaching AwsRedshiftServerlessWorkgroup components, never here
-      notes: Zero committed cost -- commitment-absence, not a free service. The preset pins only identity (db name, admin user) and the managed-password posture; storage meters start with the data, not the manifest.
+        - how much data is kept follows the workload, so what it adds up to is not in the total
+        - the queries bill on the workgroups that read this data
+        - snapshots kept by hand bill by the GB until they are deleted
     - preset: 02-customer-kms-and-roles
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
-      total_list_cost: "0.00"
+      line_items:
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the one secret AWS keeps the admin password in
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "0.4000"
+      rates:
+        - sku_meter: Redshift Managed Storage
+          service_name: Amazon Redshift
+          pricing_unit: GB-months
+          list_unit_price: "0.024"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRedshift/20261211183604/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of data the warehouse holds
       exclusions:
-        - Redshift Managed Storage bills on actual stored bytes, accrued hourly -- AWS's published rate is $0.024 per GB-month (US East N. Virginia); nothing accrues until data loads
-        - the customer-managed data key (my-data-key) bills its monthly rental and requests on the referenced AwsKmsKey component
-        - all three enabled log_exports (connectionlog, useractivitylog, userlog) stream to CloudWatch Logs, which bills per-GB ingestion and storage on the CloudWatch side -- useractivitylog records every executed query and scales with warehouse activity
-        - the AWS-managed admin-password secret rides Secrets Manager's own meters on that service
-        - manual snapshots bill on unique data blocks at the region's snapshot rate and keep billing after the namespace is deleted until they are
-        - the referenced engine IAM roles are free IAM primitives; the compute assuming them bills RPU-hours on the attaching workgroups
-      notes: Zero committed cost -- commitment-absence, not a free service. The hardened pins (CMK, full audit exports) change WHERE spend appears -- the KMS key on its own component, log volume on CloudWatch -- but nothing on this manifest commits a dollar on existence.
+        - how much data is kept follows the workload, so what it adds up to is not in the total
+        - the queries bill on the workgroups that read this data
+        - snapshots kept by hand bill by the GB until they are deleted

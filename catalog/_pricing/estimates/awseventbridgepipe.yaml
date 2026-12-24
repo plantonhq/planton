@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,19 +19,30 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: Pipe requests
+          service_name: Amazon EventBridge
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSEvents/20261210175414/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request that passes the filter, in units of 64 KB
       exclusions:
-        - requests bill $0.40 per million AFTER the order-type filter, in 64 KB chunks -- pipes have no free allotment, and this manifest commits zero volume; the filter and the 10-event batch are the two levers that shrink whatever volume arrives
-        - both SQS queues meter their own requests on their AwsSqsQueue components -- the intake queue's receives and the processing queue's sends are where an active pipeline's spend concentrates
-        - an idle pipe on an empty queue bills nothing at rest -- RUNNING state alone starts no meter
-      notes: Zero committed cost -- the pipe exists free; every dollar waits on order traffic actually flowing through the intake queue, a volume the manifest cannot see.
+        - how many requests there are follows the source, so what it adds up to is not in the total
+        - the source, any enrichment step and the target bill on their own
     - preset: 02-dynamodb-stream-to-lambda
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: Pipe requests
+          service_name: Amazon EventBridge
+          pricing_unit: requests
+          list_unit_price: "0.0000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSEvents/20261210175414/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every request that passes the filter, in units of 64 KB
       exclusions:
-        - requests bill $0.40 per million table-change batches delivered (unfiltered, batches of 100, 64 KB chunks) -- no free allotment; volume tracks the orders table's write rate, which the manifest cannot see
-        - the audit function's invocations and duration bill on the referenced AwsLambda -- REQUEST_RESPONSE waits for results and retries failures (up to 3 attempts with AUTOMATIC_BISECT), so a failing function multiplies ITS OWN invocation count, not the pipe's request count
-        - exhausted batches land in the dead-letter queue, billing SQS requests on the referenced AwsSqsQueue
-        - the DynamoDB table's own streams, storage, and throughput bill on the referenced AwsDynamodb component
-      notes: Zero committed cost -- the pipe carries no existence fee; the request meter starts with the first table change the stream emits, in proportion to write traffic the manifest cannot see.
+        - how many requests there are follows the source, so what it adds up to is not in the total
+        - the source, any enrichment step and the target bill on their own

@@ -10,15 +10,15 @@ spec:
   cost_drivers:
     - field_path: namespaces
       sku_meter: S3 Tables Standard storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: The bucket, its namespaces, and even empty tables carry no fee -- storage meters per GB-month from the first byte written into any table ($0.0265 per GB for the first 50 TB per month in the pricing page's US-West Oregon example, tiering down above that). Query engines write the bytes; the manifest only shapes where they land.
     - field_path: namespaces.tables
       sku_meter: S3 Tables object monitoring
-      pricing_unit: per 1,000 objects-month
+      pricing_unit: object-months
       impact: The always-on maintenance meter -- every object stored in a table bucket pays a monthly monitoring fee ($0.025 per 1,000 objects on the pricing page) so AWS can watch for optimization work. Exactly zero when tables are empty, and object COUNT is the lever, which is why compaction (fewer, larger objects) feeds back into a smaller monitoring bill.
     - field_path: namespaces.tables.compaction
       sku_meter: S3 Tables compaction - objects processed
-      pricing_unit: per 1,000 objects
+      pricing_unit: objects
       impact: On at AWS by default -- background compaction bills for the objects it processes ($0.002 per 1,000 objects for default binpack). Zero when nothing needs compacting; disabling it zeroes this meter but lets small-file buildup degrade queries and inflate the per-object monitoring meter instead.
     - field_path: namespaces.tables.compaction
       sku_meter: S3 Tables compaction - data processed
@@ -26,12 +26,20 @@ spec:
       impact: The second half of the compaction bill -- the bytes rewritten during compaction meter per GB ($0.005 per GB processed for default binpack). target_file_size_mb tunes how much rewriting a pass does; the meter follows ingest churn, not table size at rest.
     - field_path: replication
       sku_meter: S3 Tables replication table updates
-      pricing_unit: per 1,000 table updates
+      pricing_unit: table updates
       impact: "Turning replication on starts a meter family: each table update replicates for $0.010 per 1,000 updates, every replicated data file bills a destination PUT request, cross-region destinations add inter-Region Data Transfer OUT per GB, and the replica bucket runs its OWN storage and monitoring meters. Zero while no writes happen; the referenced IAM role is free."
     - field_path: unreferenced_file_removal
       sku_meter: S3 Tables Standard storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: A storage-accumulation lever, not a meter of its own -- this cleanup is on at AWS by default and unbilled; DISABLING it means files no snapshot references stay on the storage meter forever. The same logic applies to per-table snapshot_management, whose expiry keeps old snapshots from pinning dead bytes.
+    - field_path: namespaces.tables
+      sku_meter: S3 Tables write requests
+      pricing_unit: requests
+      impact: Every request that writes or lists bills.
+    - field_path: namespaces.tables
+      sku_meter: S3 Tables read requests
+      pricing_unit: requests
+      impact: Every request that reads bills.
   free_tier: "No permanent free tier exists for S3 Tables -- storage, requests, monitoring, and compaction all meter from the first object. What IS permanently free: the table bucket itself (the pricing page's bucket-types table prints 'Table buckets: Free' verbatim), namespaces, empty tables, and the maintenance FEATURES (compaction, snapshot expiry, unreferenced-file removal bill only for work actually processed -- zero on an idle lake). New-account AWS Free Tier credits are a time-boxed trial, not an S3 Tables allotment."
   estimate_exclusions:
     - S3 Tables Standard storage bills per GB-month from the first byte ($0.0265/GB first 50 TB in US-West Oregon) -- entirely driven by what query engines write

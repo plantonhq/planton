@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,19 +19,57 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: standard online store storage
+          service_name: Amazon SageMaker
+          pricing_unit: GB-months
+          list_unit_price: "0.45"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of records kept in the online store
+        - sku_meter: online store read request units
+          service_name: Amazon SageMaker
+          pricing_unit: read units
+          list_unit_price: "0.00000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every read, in units of 4 KB
+        - sku_meter: online store write request units
+          service_name: Amazon SageMaker
+          pricing_unit: write units
+          list_unit_price: "0.00000125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every write, in units of 1 KB
       exclusions:
-        - online-store writes bill write request units per KB of record and reads bill read request units per 4 KB returned -- pure traffic meters, zero when idle; the AWS Free Tier's 10 million units of each per month covers only the account's first 2 months, a trial, not a floor
-        - standard online-store storage bills per GB-month for records actually written; the 30-day TTL hard-deletes each record after its event time, capping the meter at roughly one month of write volume
-        - SSE-KMS request charges would apply only if a customer key were configured -- this preset uses the AWS-owned default at no charge
-      notes: Zero committed cost -- Standard storage and on-demand throughput mean the group bills nothing at rest; every meter starts with the serving workload's own reads and writes, which the manifest cannot see.
+        - how many records are kept, read and written follows the workload, so what they add up to is not in the total
     - preset: 02-training-and-serving-features
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: standard online store storage
+          service_name: Amazon SageMaker
+          pricing_unit: GB-months
+          list_unit_price: "0.45"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of records kept in the online store
+        - sku_meter: online store read request units
+          service_name: Amazon SageMaker
+          pricing_unit: read units
+          list_unit_price: "0.00000025"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every read, in units of 4 KB
+        - sku_meter: online store write request units
+          service_name: Amazon SageMaker
+          pricing_unit: write units
+          list_unit_price: "0.00000125"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every write, in units of 1 KB
       exclusions:
-        - online-store writes and reads bill request units exactly as in the 01 preset -- traffic-driven, zero when idle, trial free tier for the first 2 months only
-        - standard online-store storage bills per GB-month with the 30-day TTL as its cap
-        - the offline store appends every write under s3://my-feature-store/customers/ as full history with no expiry -- it bills as that bucket's S3 storage and requests (the bucket is named by URI, not managed here), and it grows monotonically with write volume
-        - Glue Data Catalog objects for the generated table and Athena/EMR query compute bill their own services when training jobs read the offline store
-      notes: "Zero committed cost -- the offline store adds no Feature Store meter of its own, so the zero is commitment-absence, never free: the real long-run spend of this preset is the append-only S3 history and the query engines that train against it."
+        - how many records are kept, read and written follows the workload, so what they add up to is not in the total
+        - the offline store keeps every record in an S3 bucket, and is billed there

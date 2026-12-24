@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -17,17 +20,22 @@ spec:
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - the suppression arm (BOUNCE + COMPLAINT) starts no meter -- no charge counts suppression-list entries or the sends they block; if anything it saves the per-1,000 sending fee on every suppressed recipient
-        - the account's outbound sending bills on its own meters ($0.10 per 1,000 emails a la carte plus $0.12 per GB of attachment data) and starts with the first send -- account activity, not this manifest
-      notes: Zero committed cost -- pure configuration with no billable arm enabled; the account object it configures exists for free either way.
+        - how many emails are sent follows the applications, so what it adds up to is not in the total
+        - the emails themselves bill on the addresses that send them
     - preset: 02-vdm-analytics
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: VDM per-email fee
+          service_name: Amazon Simple Email Service
+          pricing_unit: emails
+          list_unit_price: "0.00007"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSES/20261218182116/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every email the account sends while the Virtual Deliverability Manager is on
       exclusions:
-        - vdm.enabled starts the VDM per-email fee ($0.07 per 1,000 emails for the first 10M a month, stepping down at higher tiers) on every email the account sends in the region -- proportional to send volume, zero in an idle account, with no fixed monthly component
-        - VDM dashboard queries bill $0.0005 per 1,000 beyond the permanent 5,000-free-queries-per-month allotment
-        - VDM Global deliverability ($1,250 per month flat) is a separate console-purchased add-on this API never enables
-        - the account's outbound sending bills on its own meters ($0.10 per 1,000 emails plus $0.12 per GB of attachment data) regardless of VDM
-      notes: Zero committed cost is commitment-absence, not "free" -- VDM is a real billing decision whose per-email meter starts with the account's first send; AWS attaches no monthly minimum to enabling it, which is what keeps an idle account at zero.
+        - how many emails are sent follows the applications, so what it adds up to is not in the total
+        - looking things up in the dashboard bills past 5,000 lookups a month
+        - the emails themselves bill on the addresses that send them

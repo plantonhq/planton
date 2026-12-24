@@ -10,7 +10,7 @@ spec:
   cost_drivers:
     - field_path: configuration.retention_period_in_days
       sku_meter: metric samples and metadata stored
-      pricing_unit: GB
+      pricing_unit: GB-months
       impact: Storage bills $0.03 per GB-month, prorated by the hour and -- in AWS's own words -- "billed only when you send metrics", so an empty workspace stores nothing at any retention. Longer retention holds more sample-months on disk; AWS's default is 150 days, and the presets deliberately shorten it (90 and 30) to cap the standing GB a busy workspace accumulates.
     - field_path: configuration.limits_per_label_set
       sku_meter: metric samples ingested

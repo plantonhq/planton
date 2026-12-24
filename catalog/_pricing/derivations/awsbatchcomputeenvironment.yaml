@@ -1,0 +1,34 @@
+# Cost derivation: AWS Batch is free, and with no minimum capacity nothing runs
+# between jobs. A minimum above zero keeps machines running that AWS picks, so its
+# price is not known.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsbatchcomputeenvironment
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: compute_resources.min_vcpus
+          op: not_equals
+          value: '0'
+      reason: this environment keeps machines running all the time, and AWS picks which ones, so their price isn't known here
+  at_most_refusals:
+    - when:
+        - field_path: compute_resources.max_vcpus
+          op: not_equals
+          value: '0'
+      reason: jobs can start capacity up to max_vcpus, and what that costs depends on what each job asks for
+  exclusions:
+    - text: the machines that run jobs bill at their own EC2 or Fargate rates, for as long as the jobs run
+    - text: job logs bill on CloudWatch
+  notes:
+    - applies_when:
+        - field_path: compute_resources
+          op: is_set
+      text: With no minimum, nothing runs between jobs, so an idle environment costs nothing.

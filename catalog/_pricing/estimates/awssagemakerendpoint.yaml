@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,12 +19,16 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: serverless inference duration
+          service_name: Amazon SageMaker
+          pricing_unit: seconds
+          list_unit_price: "0.00004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every second a serverless call runs, at 2 GB of memory
       exclusions:
-        - invocations bill per second of compute duration at the 2 GB memory tier (memory_size_mb 2048) -- workload-driven, zero when idle
-        - endpoint data processing bills per GB in and per GB out of the endpoint, following payload volume
-        - CloudWatch ingestion for container logs follows model output volume
-        - the referenced SageMaker model and its S3 artifacts bill on their own components
-      notes: The single variant is serverless with no provisioned_concurrency -- the committed monthly cost of this endpoint existing is exactly zero. Configuring provisioned concurrency is the one serverless setting that would create a standing per-second charge.
+        - captured data, async results and logs are stored, and billed, in the buckets, topics and log groups that receive them
     - preset: 02-production-canary-endpoint
       region_assumption: us-west-2
       currency: USD
@@ -31,16 +38,28 @@ spec:
           sku_meter: hosting instance hours
           pricing_unit: hours
           pricing_quantity: "2190"
-          quantity_basis: 3 instances (stable variant ml.m5.large x2 + canary variant ml.m5.large x1, both variants the same instance type) x 730 hours
+          quantity_basis: each variant's initial_instance_count (1 when unset) x 730 hours, at its instance type's hosting rate
           list_unit_price: "0.115"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223193539/us-west-2/index.json
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
           retrieved_on: "2026-12-24"
           list_cost: "251.8500"
       total_list_cost: "251.8500"
+      rates:
+        - sku_meter: endpoint data in
+          service_name: Amazon SageMaker
+          pricing_unit: GB
+          list_unit_price: "0.016"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB sent to the endpoint
+        - sku_meter: endpoint data out
+          service_name: Amazon SageMaker
+          pricing_unit: GB
+          list_unit_price: "0.016"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223212829/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB returned by the endpoint
       exclusions:
-        - endpoint data processing bills per GB in and per GB out of the endpoint, following invocation payload volume
-        - data capture stores 20% of request and response payloads in the destination S3 bucket, which bills its own storage and requests
-        - each blue/green update runs a full parallel fleet through the canary shift, bake, and termination wait -- roughly double the hourly rate for the deployment window
-        - endpoint ML storage bills per GB-month at the instance family's AWS-default volume size (the preset sets no volume_size_gb)
-        - CloudWatch ingestion for container logs follows model output volume
-      notes: Both variants run ml.m5.large, so one hosting rate covers all three instances; the 0.9/0.1 traffic weights split invocations, never the hourly charge. The referenced models bill on their own components.
+        - a machine whose disk size is not set here gets the size AWS picks for its type, and that disk is not in the total
+        - a blue/green update runs a second full set of machines until the old one is removed
+        - captured data, async results and logs are stored, and billed, in the buckets, topics and log groups that receive them

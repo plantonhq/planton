@@ -1,0 +1,25 @@
+# Cost derivation: an idle cluster costs nothing. Work and stored data bill by use.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsauroradsql
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: DPUs
+      price_slug: aurora-dsql-processing
+      basis: every unit of database work (DPU) that queries, writes and upkeep use
+    - sku_meter: storage
+      price_slug: aurora-dsql-storage
+      basis: every GB of data the cluster holds
+  exclusions:
+    - text: how much work and data there is follows the application, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: multi_region
+          op: is_set
+      text: a paired cluster also bills its copy of every write, and keeps its own full copy of the data

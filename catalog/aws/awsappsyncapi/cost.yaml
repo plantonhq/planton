@@ -37,6 +37,14 @@ spec:
       sku_meter: X-Ray traces recorded
       pricing_unit: traces
       impact: Tracing sends every sampled request to AWS X-Ray, which bills on its own per-trace recording and retrieval meters -- a per-request companion charge that scales with the same traffic driving the operations meter.
+    - field_path: graphql.schema
+      sku_meter: connection minutes
+      pricing_unit: minutes
+      impact: Every minute a client stays connected for live updates bills.
+    - field_path: events
+      sku_meter: Events API connection minutes
+      pricing_unit: minutes
+      impact: Every minute a client stays connected bills.
   free_tier: "The AppSync free tier is a 12-month TRIAL, not a permanent allotment: 250,000 query or data modification operations, 250,000 real-time updates, and 600,000 connection-minutes per month, expiring 12 months after account sign-up. After expiry every operation bills from the first request."
   estimate_exclusions:
     - GraphQL query and mutation volume bills $4.00 per million operations and is entirely workload-driven -- invisible to the manifest

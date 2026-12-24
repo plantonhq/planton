@@ -1,0 +1,144 @@
+# Cost derivation: a delivery stream costs nothing while no data flows, unless it
+# delivers into a private network, which bills every hour for each zone. The rest
+# are rates by where the data comes from and where it goes.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awskinesisfirehose
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: VPC delivery
+      applies_when:
+        - field_path: opensearch.vpc_config
+          op: is_set
+      quantity:
+        - count_of: opensearch.vpc_config.subnet_ids
+        - hours_in_month: true
+      price_slug: firehose-vpc-delivery-hours
+      basis: one zone for each of opensearch.vpc_config's subnets x 730 hours, with or without records (AWS bills by zone, so two subnets in one zone cost one)
+    - sku_meter: VPC delivery
+      applies_when:
+        - field_path: opensearch_serverless.vpc_config
+          op: is_set
+      quantity:
+        - count_of: opensearch_serverless.vpc_config.subnet_ids
+        - hours_in_month: true
+      price_slug: firehose-vpc-delivery-hours
+      basis: one zone for each of opensearch_serverless.vpc_config's subnets x 730 hours, with or without records (AWS bills by zone, so two subnets in one zone cost one)
+  rates:
+    - sku_meter: data ingested
+      applies_when:
+        - field_path: kinesis_stream_source
+          op: is_unset
+        - field_path: msk_source
+          op: is_unset
+        - field_path: snowflake
+          op: is_unset
+        - field_path: iceberg
+          op: is_unset
+      price_slug: firehose-direct-put
+      basis: every GB sent straight to the stream, each record rounded up to 5 KB
+    - sku_meter: data ingested
+      applies_when:
+        - field_path: kinesis_stream_source
+          op: is_set
+        - field_path: snowflake
+          op: is_unset
+        - field_path: iceberg
+          op: is_unset
+      price_slug: firehose-kinesis-source
+      basis: every GB read from the Kinesis stream, each record rounded up to 5 KB
+    - sku_meter: data ingested
+      applies_when:
+        - field_path: msk_source
+          op: is_set
+        - field_path: snowflake
+          op: is_unset
+        - field_path: iceberg
+          op: is_unset
+      price_slug: firehose-msk-source
+      basis: every GB read from the Kafka cluster
+    - sku_meter: data processed to Snowflake
+      applies_when:
+        - field_path: snowflake
+          op: is_set
+        - field_path: kinesis_stream_source
+          op: is_unset
+        - field_path: msk_source
+          op: is_unset
+      price_slug: firehose-snowflake-direct-put
+      basis: every GB sent straight to the stream and on to Snowflake
+    - sku_meter: data processed to Snowflake
+      applies_when:
+        - field_path: snowflake
+          op: is_set
+        - field_path: kinesis_stream_source
+          op: is_set
+      price_slug: firehose-snowflake-kinesis-source
+      basis: every GB read from the Kinesis stream and sent on to Snowflake
+    - sku_meter: data processed to Iceberg tables
+      applies_when:
+        - field_path: iceberg
+          op: is_set
+        - field_path: kinesis_stream_source
+          op: is_unset
+        - field_path: msk_source
+          op: is_unset
+      price_slug: firehose-iceberg-direct-put
+      basis: every GB sent straight to the stream and on to Iceberg tables
+    - sku_meter: data processed to Iceberg tables
+      applies_when:
+        - field_path: iceberg
+          op: is_set
+        - field_path: kinesis_stream_source
+          op: is_set
+      price_slug: firehose-iceberg-kinesis-source
+      basis: every GB read from the Kinesis stream and sent on to Iceberg tables
+    - sku_meter: data processed to Iceberg tables
+      applies_when:
+        - field_path: iceberg
+          op: is_set
+        - field_path: msk_source
+          op: is_set
+      price_slug: firehose-iceberg-msk-source
+      basis: every GB read from the Kafka cluster and sent on to Iceberg tables
+    - sku_meter: format conversion
+      applies_when:
+        - field_path: extended_s3.data_format_conversion.enabled
+          op: equals
+          value: 'true'
+      price_slug: firehose-format-conversion
+      basis: every GB turned into Parquet or ORC
+    - sku_meter: dynamic partitioning data processed
+      applies_when:
+        - field_path: extended_s3.dynamic_partitioning.enabled
+          op: equals
+          value: 'true'
+      price_slug: firehose-dynamic-partitioning
+      basis: every GB sorted into partitions
+    - sku_meter: VPC delivery data
+      applies_when:
+        - field_path: opensearch.vpc_config
+          op: is_set
+      price_slug: firehose-vpc-delivery-data
+      basis: every GB delivered into the private network
+    - sku_meter: VPC delivery data
+      applies_when:
+        - field_path: opensearch_serverless.vpc_config
+          op: is_set
+      price_slug: firehose-vpc-delivery-data
+      basis: every GB delivered into the private network
+  exclusions:
+    - text: how much data flows through follows its senders, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: extended_s3.dynamic_partitioning.enabled
+          op: equals
+          value: 'true'
+      text: partitioning also bills for each object it writes and for the hours it spends reading partition keys
+    - text: the bucket, search domain or outside service that receives the data bills on its own

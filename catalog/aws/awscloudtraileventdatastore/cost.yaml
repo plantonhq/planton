@@ -32,6 +32,10 @@ spec:
       sku_meter: Lake data ingestion
       pricing_unit: GB
       impact: The pause switch -- suspended ingestion meters nothing new, while already-ingested events stay queryable and keep aging through retention (extended-retention charges continue on the extendable mode).
+    - field_path: region
+      sku_meter: Lake data scanned
+      pricing_unit: GB
+      impact: Every GB a query scans bills, on both pricing options. A narrower time range scans less.
   free_tier: New CloudTrail Lake customers get a 30-day free trial -- up to 5 GB ingested, 5 GB scanned, retention included -- which ends at 30 days or the usage caps, whichever comes first. A trial, not a permanent tier; there is no ongoing free allotment.
   estimate_exclusions:
     - ingestion volume is entirely workload-driven -- an empty store bills nothing on existence, and the same manifest meters whatever the account's activity generates

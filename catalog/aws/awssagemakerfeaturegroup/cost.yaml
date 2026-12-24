@@ -49,6 +49,14 @@ spec:
       sku_meter: S3 storage (offline store)
       pricing_unit: GB-months
       impact: The offline store adds no Feature Store meter of its own -- every write is appended under s3_uri and bills as that bucket's S3 storage and requests, growing without bound because the offline store keeps full history (there is no TTL on it). Glue Data Catalog and the query engines that read it (Athena, EMR) bill their own services.
+    - field_path: online_store.storage_type
+      sku_meter: in-memory read request units
+      pricing_unit: read units
+      impact: An InMemory store bills its reads at its own rate.
+    - field_path: online_store.storage_type
+      sku_meter: in-memory write request units
+      pricing_unit: write units
+      impact: An InMemory store bills its writes at its own rate.
   free_tier: "The AWS Free Tier grants 10 million write units, 10 million read units, and 25 GB of standard online-store storage per month -- but only for the first 2 months after the account's first SageMaker AI resource, a trial allotment, not a permanent one. After it lapses, every unit and GB bills from zero."
   estimate_exclusions:
     - read and write volume is entirely workload-driven -- the pricing page's example bills on-demand traffic at 1.25 dollars per million write units and 0.25 dollars per million read units, rates the manifest cannot predict

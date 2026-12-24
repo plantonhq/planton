@@ -17,9 +17,9 @@ spec:
       pricing_unit: record-months
       impact: Built-in-with-override and self-managed strategies store records at the LOWER $0.25 per 1,000 records per month rate -- but the extraction and consolidation models they run bill Bedrock inference in YOUR account on top, which usually dwarfs the storage discount.
     - field_path: event_expiry_days
-      sku_meter: short-term memory events
-      pricing_unit: events
-      impact: "Short-term memory bills per event CREATED -- $0.25 per 1,000 new events at write time -- and AWS publishes no meter on stored-event days, so stretching this window from 7 to 365 days changes what strategies can still extract from, not the bill. The cost lever is event volume, and it sits with the agents writing events, not with this field."
+      sku_meter: short-term memory events stored
+      pricing_unit: GB-months
+      impact: Short-term memory bills every GB of events it keeps, so a longer window keeps more and costs more. AWS's price list charges nothing for the event itself.
     - field_path: kinesis_delivery
       sku_meter: Kinesis stream capacity
       pricing_unit: shard-hours
@@ -28,13 +28,25 @@ spec:
       sku_meter: KMS requests
       pricing_unit: requests
       impact: A customer-managed key bills its per-request meter on the referenced AwsKmsKey for the memory's encrypt/decrypt traffic; unset means the service-managed key at no charge. Changing the key replaces the memory.
+    - field_path: memory_name
+      sku_meter: short-term memory events written
+      pricing_unit: GB
+      impact: Every GB of events an agent writes to the memory bills.
+    - field_path: memory_name
+      sku_meter: short-term memory events read
+      pricing_unit: GB
+      impact: Every GB of events an agent reads back bills.
+    - field_path: strategies
+      sku_meter: long-term memory retrievals
+      pricing_unit: records
+      impact: Every long-term record an agent reads back bills.
   free_tier: "AgentCore Memory publishes no permanent free allotment -- short-term events bill from the first event created, long-term records from the first record-month stored, retrievals from the first call. The up-to-$200 AWS Free Tier credit for new customers is a one-time trial credit, not a permanent tier. There are no minimum fees, so a memory nobody writes to bills nothing."
   estimate_exclusions:
     - event and record volume is entirely workload-driven -- the same manifest bills nothing for an idle agent and grows monthly with a busy one
-    - short-term memory bills $0.25 per 1,000 new events as agents write them
+    - short-term memory bills by the GB written, kept and read, as agents use it
     - long-term retrieval bills $0.50 per 1,000 memory record retrievals as agents read
     - long-term storage accrues monthly per stored record ($0.75 per 1,000 built-in, $0.25 per 1,000 override/self-managed, billed hourly assuming a 31-day month) and persists -- and bills -- until records are deleted
     - override and self-managed strategies run their extraction/consolidation/reflection models in your account, billing Bedrock inference separately
     - the Kinesis analytics stream bills its own capacity and ingest on the referenced AwsKinesisStream
     - customer-managed-key requests bill on the referenced AwsKmsKey
-  notes: "A memory's existence is free -- no meter counts the memory object, its strategies, or its indexed keys at rest. The bill has three usage legs: events in ($0.25 per 1,000 created), records held (per record per month, the one meter that ACCUMULATES -- a store that only ever grows converges on a steady monthly floor), and records out ($0.50 per 1,000 retrieved). The strategy-type choice is the real pricing decision: built-in strategies cost triple per stored record but include the extraction model; overrides and self-managed strategies store at a third of the rate but move model inference onto your own Bedrock bill. The common misconception is that a longer event_expiry_days window costs more -- event retention has no published meter; what compounds is the long-term record count."
+  notes: "A memory's existence is free -- no meter counts the memory object, its strategies, or its indexed keys at rest. The bill has three usage legs: events (per GB written, kept and read), records held (per record per month, the one meter that ACCUMULATES -- a store that only ever grows converges on a steady monthly floor), and records out ($0.50 per 1,000 retrieved). The strategy-type choice is the real pricing decision: built-in strategies cost triple per stored record but include the extraction model; overrides and self-managed strategies store at a third of the rate but move model inference onto your own Bedrock bill. The common misconception is that a longer event_expiry_days window costs more -- event retention has no published meter; what compounds is the long-term record count."

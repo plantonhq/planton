@@ -1,0 +1,44 @@
+# Cost derivation: a table bucket is free while empty. Storage, requests and the upkeep
+# AWS does on the files bill by use.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awss3tablebucket
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: S3 Tables Standard storage
+      price_slug: s3-tables-storage
+      basis: every GB kept
+    - sku_meter: S3 Tables object monitoring
+      price_slug: s3-tables-monitored-objects
+      basis: every file watched for upkeep
+    - sku_meter: S3 Tables compaction - objects processed
+      price_slug: s3-tables-compacted-objects
+      basis: every file merged into a larger one
+    - sku_meter: S3 Tables compaction - data processed
+      price_slug: s3-tables-compacted-data
+      basis: every GB rewritten while merging
+    - sku_meter: S3 Tables write requests
+      price_slug: s3-tables-requests-write
+      basis: every request that writes or lists
+    - sku_meter: S3 Tables read requests
+      price_slug: s3-tables-requests-read
+      basis: every request that reads
+    - sku_meter: S3 Tables replication table updates
+      applies_when:
+        - field_path: replication
+          op: is_set
+      price_slug: s3-tables-replicated-updates
+      basis: every table change copied to another bucket
+  exclusions:
+    - text: how much is stored and changed follows the workload, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: replication
+          op: is_set
+      text: copies bill for their storage and requests in the bucket that receives them

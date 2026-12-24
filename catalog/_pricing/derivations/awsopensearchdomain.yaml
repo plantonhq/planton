@@ -2,12 +2,12 @@
 # AwsOpenSearchDomain manifest's spec values into metered quantities and
 # price choices. Node hours are the committed spend, one line per tier --
 # data nodes, dedicated masters, UltraWarm -- each tier's instance type
-# selecting its rate, plus the per-node gp3 EBS volumes. UltraWarm and cold
-# managed storage bill per GB actually stored, so they are stated as rates.
-# Explicit gp3 IOPS/throughput dials REFUSE: the surcharge bills at
-# OpenSearch's own per-IOPS and per-MiBps rates, which this price book does
-# not yet carry, and an estimate without it would understate a committed
-# charge. The estimate generator replays the catalog presets through these
+# selecting its rate, plus each data node's disk at the rate of its type.
+# UltraWarm and cold managed storage bill per GB actually stored, so they are
+# stated as rates. Extra gp3 speed bills above a free share. That share is
+# fixed on smaller disks and grows with size on larger ones, and these rules
+# can't work out the growing part, so a larger disk with extra speed refuses.
+# The estimate generator replays the catalog presets through these
 # rules to emit ../estimates/awsopensearchdomain.yaml. Schema:
 # finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
@@ -30,19 +30,8 @@ spec:
           op: equals
           value: "true"
         - field_path: ebs_options.volume_type
-          op: not_equals
-          value: gp3
-      reason: the EBS volume type is not gp3 (or is left to the provider default), and only the gp3 storage rate is pinned in the price book
-    - when:
-        - field_path: ebs_options.iops
-          op: not_equals
-          value: "0"
-      reason: explicitly provisioned gp3 IOPS above the included 3000-IOPS baseline bill a monthly per-IOPS surcharge per data-node volume at OpenSearch's own rate, which this price book does not yet carry -- an estimate without it would understate a committed charge
-    - when:
-        - field_path: ebs_options.throughput
-          op: not_equals
-          value: "0"
-      reason: explicitly provisioned gp3 throughput above the included 125-MiB/s baseline bills a monthly per-MiBps surcharge per data-node volume at OpenSearch's own rate, which this price book does not yet carry -- an estimate without it would understate a committed charge
+          op: is_unset
+      reason: no disk type is set, and AWS's own choice decides the price of every node's disk
   lines:
     - sku_meter: data node hours
       quantity:
@@ -95,9 +84,6 @@ spec:
         - field_path: ebs_options.ebs_enabled
           op: equals
           value: "true"
-        - field_path: ebs_options.volume_type
-          op: equals
-          value: gp3
       quantity:
         - field_value:
             field_path: cluster_config.instance_count
@@ -109,8 +95,78 @@ spec:
         pricing_unit: GB-months
         attributes:
           - key: storage_media
-            constant: gp3
-      basis: one gp3 volume of volume_size GB per data node -- instance_count x volume_size at the OpenSearch gp3 rate, billing from creation full or empty
+            from_field: ebs_options.volume_type
+      basis: one volume of volume_size GB for each data node -- instance_count x volume_size at OpenSearch's rate for its volume_type, billing from creation full or empty
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: ebs_options.ebs_enabled
+          op: equals
+          value: "true"
+        - field_path: ebs_options.volume_type
+          op: equals
+          value: "gp3"
+        - field_path: ebs_options.iops
+          op: not_equals
+          value: "0"
+        - field_path: ebs_options.iops
+          op: not_equals
+          value: "3000"
+      quantity:
+        - field_value:
+            field_path: cluster_config.instance_count
+            default_when_unset: "1"
+        - subtract_baseline:
+            field_path: ebs_options.iops
+            baseline: "3000"
+        - from_table:
+            table: fixed_free_iops
+            column: billed
+            field_path: ebs_options.volume_size
+      price_slug: opensearch-gp3-iops
+      basis: the IOPS above the 3,000 each gp3 volume includes, for each data node
+    - sku_meter: provisioned throughput
+      applies_when:
+        - field_path: ebs_options.ebs_enabled
+          op: equals
+          value: "true"
+        - field_path: ebs_options.volume_type
+          op: equals
+          value: "gp3"
+        - field_path: ebs_options.throughput
+          op: not_equals
+          value: "0"
+        - field_path: ebs_options.throughput
+          op: not_equals
+          value: "125"
+      quantity:
+        - field_value:
+            field_path: cluster_config.instance_count
+            default_when_unset: "1"
+        - subtract_baseline:
+            field_path: ebs_options.throughput
+            baseline: "125"
+        - from_table:
+            table: fixed_free_throughput
+            column: billed
+            field_path: ebs_options.volume_size
+      price_slug: opensearch-gp3-throughput
+      basis: the MiB/s above the 125 each gp3 volume includes, for each data node
+    - sku_meter: provisioned IOPS
+      applies_when:
+        - field_path: ebs_options.ebs_enabled
+          op: equals
+          value: "true"
+        - field_path: ebs_options.volume_type
+          op: equals
+          value: "io1"
+      quantity:
+        - field_value:
+            field_path: cluster_config.instance_count
+            default_when_unset: "1"
+        - field_value:
+            field_path: ebs_options.iops
+      price_slug: opensearch-io1-iops
+      basis: every provisioned IOPS of an io1 volume, for each data node -- io1 includes none
   rates:
     - sku_meter: UltraWarm managed storage
       applies_when:
@@ -132,6 +188,15 @@ spec:
           op: is_set
       price_slug: cloudwatch-logs-ingestion
       basis: every GB of logs the domain publishes
+  tables:
+    # A size with no row refuses the figure: past it, AWS's free share grows
+    # with the size of the disk.
+    - name: fixed_free_iops
+      rows:
+        - {up_to: "1024", values: {billed: "1"}}
+    - name: fixed_free_throughput
+      rows:
+        - {up_to: "170", values: {billed: "1"}}
   exclusions:
     - text: data transfer out of the region is traffic-dependent
   notes:

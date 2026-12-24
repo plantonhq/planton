@@ -1,0 +1,61 @@
+# Cost derivation: a delivery is free to set up. Logs bill by the GB, at a rate that
+# depends on where they go.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscloudwatchlogdelivery
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: vended log data delivered
+      applies_when:
+        - field_path: delivery_destination_type
+          op: equals
+          value: 'CWL'
+          any_element_of: vended.destinations
+      price_slug: cloudwatch-vended-logs
+      basis: every GB delivered to CloudWatch Logs
+    - sku_meter: vended log data delivered
+      applies_when:
+        - field_path: delivery_destination_type
+          op: equals
+          value: 'S3'
+          any_element_of: vended.destinations
+      price_slug: cloudwatch-vended-logs-to-s3
+      basis: every GB delivered to an S3 bucket
+    - sku_meter: vended log data delivered
+      applies_when:
+        - field_path: delivery_destination_type
+          op: equals
+          value: 'FH'
+          any_element_of: vended.destinations
+      price_slug: cloudwatch-vended-logs-to-firehose
+      basis: every GB delivered to a Firehose stream
+    - sku_meter: Apache Parquet format conversion
+      applies_when:
+        - field_path: output_format
+          op: equals
+          value: 'parquet'
+          any_element_of: vended.destinations
+      price_slug: cloudwatch-parquet-conversion
+      basis: every GB turned into Parquet on its way to S3
+  exclusions:
+    - text: how much is delivered follows the service that writes the logs, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: delivery_destination_type
+          op: is_unset
+          any_element_of: vended.destinations
+      text: each GB delivered bills at a rate that depends on the kind of destination, and one here does not say its kind
+    - applies_when:
+        - field_path: vended
+          op: is_set
+      text: the bucket, log group or stream that receives the logs bills on its own
+    - applies_when:
+        - field_path: cross_account_destination
+          op: is_set
+      text: the stream that receives logs from other accounts bills on its own

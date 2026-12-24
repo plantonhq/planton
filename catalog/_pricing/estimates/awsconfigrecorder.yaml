@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,20 +19,31 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: configuration items recorded
+          service_name: AWS Config
+          pricing_unit: configuration items
+          list_unit_price: "0.003"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSConfig/20261210175357/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every change to a resource
       exclusions:
-        - every configuration change to an in-scope S3 bucket, security group, or IAM role records one billed item at the continuous per-item rate -- AWS Config publishes no free allotment, and the three-type inclusion list is the volume trim
-        - history and daily snapshot files delivered to the referenced bucket bill S3 storage and requests there
-        - the 365-day retention of recorded items carries no Config meter of its own
-        - rule and conformance-pack evaluations fed by these items bill on their own components
-      notes: Zero committed cost -- a recorder over resources that never change records nothing; the inclusion list keeps the meter tied to three deliberate types instead of the whole fleet.
+        - how many changes there are follows the activity in the account, so what it adds up to is not in the total
+        - the saved history is stored, and billed, in its S3 bucket
     - preset: 02-full-recording-posture
       region_assumption: us-east-1
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: configuration items recorded
+          service_name: AWS Config
+          pricing_unit: configuration items
+          list_unit_price: "0.003"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSConfig/20261210175357/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every change to a resource
       exclusions:
-        - the unrestricted scope records every supported resource type, so the item meter scales with the whole regional fleet's change rate at the continuous per-item rate
-        - global resources (IAM users, roles, policies) are recorded here too -- running this posture in more than one region bills the same IAM changes repeatedly, which is why global recording belongs in exactly one region
-        - the DAILY override parks EC2 instances and network interfaces at one item per resource per day -- a rate four times the continuous per-item price that wins exactly when those chatty types change more than four times daily
-        - snapshot and history files bill S3 storage on the referenced bucket
-      notes: Zero committed cost -- full-fleet recording commits nothing at creation, but this is the widest scope the kind offers, and every resource change in the region starts the meter.
+        - how many changes there are follows the activity in the account, so what it adds up to is not in the total
+        - the resource types with their own frequency bill at the rate of that frequency
+        - the saved history is stored, and billed, in its S3 bucket

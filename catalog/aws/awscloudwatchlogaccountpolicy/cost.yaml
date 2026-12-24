@@ -18,7 +18,7 @@ spec:
       impact: The blast-radius throttle -- unset applies the policy to EVERY log group in the region, so a data-protection policy scans the account's entire ingestion volume. A LogGroupNamePrefix selection shrinks the scanned (and billed) GB to the named prefix; tightening it is the single biggest lever on this component's bill.
     - field_path: policy_document
       sku_meter: custom metrics
-      pricing_unit: metrics
+      pricing_unit: metric-months
       impact: A METRIC_EXTRACTION_POLICY document turns matching log fields into CloudWatch custom metrics, and each unique metric it derives bills at the custom-metrics rate ($0.30 per metric-month in the first tier) -- account-wide extraction over high-cardinality fields can mint thousands of billable metrics from one document.
   free_tier: The policy object itself is never billed -- no meter counts account policies, and creating one in every region costs nothing while the covered log groups are silent. The data-protection scan meter has NO free allotment, permanent or trial -- it bills $0.12 per GB from the first byte scanned; CloudWatch Logs' permanent 5 GB free tier applies to the ingestion meter on the log groups, not to the scan.
   estimate_exclusions:

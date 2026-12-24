@@ -68,11 +68,11 @@ spec:
     - field_path: ebs_options.iops
       sku_meter: provisioned IOPS
       pricing_unit: IOPS-months
-      impact: Provisioned IOPS above the gp3 included baseline bill monthly, per data node volume.
+      impact: On gp3, IOPS above the included 3,000 bill monthly for each data node volume. On io1, every provisioned IOPS bills. A gp3 volume over 1,024 GiB includes more, 3 for every GiB.
     - field_path: ebs_options.throughput
       sku_meter: provisioned throughput
       pricing_unit: MiBps-months
-      impact: Provisioned throughput above the gp3 included 125 MiB/s bills monthly, per data node volume.
+      impact: Provisioned throughput above the gp3 included 125 MiB/s bills monthly, per data node volume. A volume over 170 GiB includes more.
     - field_path: cluster_config.multi_az_with_standby_enabled
       sku_meter: data node hours
       pricing_unit: hours
@@ -88,7 +88,6 @@ spec:
   free_tier: ""
   estimate_exclusions:
     - UltraWarm and cold managed storage bill per GB-month of data actually stored in those tiers
-    - gp3 IOPS and throughput above the included baselines bill as monthly surcharges set by the provisioned dials
     - published logs bill CloudWatch ingestion by query and indexing traffic
     - data transfer out of the region is traffic-dependent
   notes: "Node hours -- data, masters, UltraWarm, coordinators -- plus per-node EBS storage are the certainties at manifest time. Automated snapshots are stored free by the service; traffic between nodes in the domain, including cross-AZ, carries no transfer charge."

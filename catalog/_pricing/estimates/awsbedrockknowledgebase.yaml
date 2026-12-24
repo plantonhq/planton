@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -17,21 +20,28 @@ spec:
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - each ingestion sync embeds the changed manuals at amazon.titan-embed-text-v2:0's per-1M-input-token rate, and every retrieval query embeds the question at the same rate -- corpus- and traffic-driven, with no free allotment
-        - the S3 Vectors index (addressed by ARN, outside this manifest) bills per-GB vector storage and per-query on Amazon S3 Vectors' own pricing -- the lowest-idle store, but not this component's meter
-        - sync-time S3 GET requests against the referenced product-manuals bucket bill on that AwsS3Bucket
-        - RetrieveAndGenerate answers add generation-model tokens at whatever model the caller selects
-        - the default parser is free; upgrading this data source to Bedrock Data Automation or foundation-model parsing would start per-page or per-token parsing meters on every re-ingestion
-      notes: Zero committed cost -- the knowledge base and its S3 data source bill nothing at existence, and the zero is commitment-absence; the embedding meter starts with the first explicit sync, and the recurring store cost rides the external S3 Vectors index.
+        - how much is loaded and asked follows the documents and the people using them, so what it adds up to is not in the total
+        - turning text into vectors bills by token, at the rate of the embedding model
+        - the store that holds the vectors bills on its own, inside AWS or outside it
     - preset: 02-managed-store-web-crawl
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: Managed Knowledge Base index storage
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: GB-months
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of source data in the managed index
+        - sku_meter: Managed Knowledge Base retrievals
+          service_name: Amazon Bedrock AgentCore
+          pricing_unit: queries
+          list_unit_price: "0.001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockAgentCore/20261223202858/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every search of the managed index
       exclusions:
-        - the first crawl sync starts the managed store's index-storage meter at $5.00 per GB of raw data per month -- capped in practice by the crawl's maxPages 1000, but page weight decides the GB
-        - every retrieval bills Standard Retrieve API calls at $1.00 per 1,000 (Agentic Retrieval, if callers use it, $4.00 per 1,000 plus the underlying retrieves)
-        - managed parsing, built-in embedding, and built-in re-ranking are included at $0 on the managed arm -- no token meter starts unless a custom embedding model is brought
-        - RetrieveAndGenerate answers add generation-model tokens at the caller's chosen model
-        - the web crawler publishes no meter of its own; its cost effect is entirely the content volume it feeds into index storage
-      notes: Zero committed cost -- an uncrawled managed knowledge base stores nothing and bills nothing; the zero is commitment-absence, and the two managed-arm meters (GB-month storage, per-1,000 retrieves) start with the first sync and the first query respectively.
+        - how much is loaded and asked follows the documents and the people using them, so what it adds up to is not in the total

@@ -1,0 +1,29 @@
+# Cost derivation: these settings are free, except the deliverability dashboard, which
+# bills for every email the account sends.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awssesaccountsettings
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: VDM per-email fee
+      applies_when:
+        - field_path: vdm.enabled
+          op: equals
+          value: 'true'
+      price_slug: ses-deliverability-manager
+      basis: every email the account sends while the Virtual Deliverability Manager is on
+  exclusions:
+    - text: how many emails are sent follows the applications, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: vdm.enabled
+          op: equals
+          value: 'true'
+      text: looking things up in the dashboard bills past 5,000 lookups a month
+    - text: the emails themselves bill on the addresses that send them

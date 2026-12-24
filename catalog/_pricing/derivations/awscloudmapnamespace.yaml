@@ -1,0 +1,64 @@
+# Cost derivation: a namespace found through DNS pays for its Route 53 zone. Each
+# instance registered here bills by the month, and so does a health check for each
+# instance of a service that asks for one.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscloudmapnamespace
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: hosted zone months
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: HTTP
+      quantity:
+        - constant: '1'
+      price_slug: route53-hosted-zone
+      basis: the Route 53 zone behind the namespace, at the rate of an account's first 25 zones
+    - sku_meter: registered resource months
+      expand_over: services
+      quantity:
+        - count_of: instances
+      price_slug: cloudmap-resource-months
+      basis: each instance registered here, by service
+    - sku_meter: health checks
+      expand_over: services
+      element_applies_when:
+        - field_path: health_check_config
+          op: is_set
+      quantity:
+        - count_of: instances
+      price_slug: route53-health-check-non-aws
+      basis: one Route 53 health check for each instance of a service with health_check_config, at the rate for an endpoint outside AWS, because nothing here shows that it is inside
+    - sku_meter: optional health check features
+      expand_over: services
+      element_applies_when:
+        - field_path: health_check_config
+          op: is_set
+        - field_path: health_check_config.type
+          op: equals
+          value: HTTPS
+      quantity:
+        - count_of: instances
+      price_slug: route53-health-check-optional-feature-non-aws
+      basis: the HTTPS option of each of those health checks, at the same class of endpoint
+  rates:
+    - sku_meter: DNS queries
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: HTTP
+      price_slug: route53-dns-queries
+      basis: every lookup of a name in the namespace
+    - sku_meter: discovery calls
+      price_slug: cloudmap-discovery-calls
+      basis: every call that asks Cloud Map which instances a service has
+  exclusions:
+    - text: instances that register themselves while running, as ECS tasks do, bill the same monthly rate on top

@@ -7,6 +7,7 @@ metadata:
   name: awssagemakerpipeline
 spec:
   billing_model: usage_based
+  billed_on: the machines its steps run on
   cost_drivers:
     - field_path: definition
       sku_meter: step compute instance hours

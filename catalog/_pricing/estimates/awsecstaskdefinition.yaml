@@ -14,6 +14,47 @@ metadata:
   name: awsecstaskdefinition
 spec:
   presets:
+    - preset: 01-web-app
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: one secret for each secret_environment entry of this container, kept for as long as the task definition exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "0.4000"
+      rates:
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of container output written to CloudWatch Logs
+        - sku_meter: log storage
+          service_name: Amazon CloudWatch
+          pricing_unit: GB-months
+          list_unit_price: "0.03"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of that output kept, until retention_days pass
+        - sku_meter: secret retrievals
+          service_name: AWS Secrets Manager
+          pricing_unit: requests
+          list_unit_price: "0.000005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every secret a task reads when it starts
+      exclusions:
+        - each running task bills this definition's vCPUs and memory on the service that runs it
+        - parameters read from Systems Manager are free at the standard tier
+      notes: A task definition bills nothing by existing, apart from the secrets it keeps.
     - preset: 02-app-with-otel-sidecar
       region_assumption: us-east-1
       currency: USD
@@ -36,7 +77,7 @@ spec:
           basis: every GB of that output kept, until retention_days pass
       exclusions:
         - each running task bills this definition's vCPUs and memory on the service that runs it
-      notes: A task definition costs nothing by existing.
+      notes: A task definition bills nothing by existing, apart from the secrets it keeps.
     - preset: 03-arm64-worker
       region_assumption: us-east-1
       currency: USD
@@ -59,7 +100,7 @@ spec:
           basis: every GB of that output kept, until retention_days pass
       exclusions:
         - each running task bills this definition's vCPUs and memory on the service that runs it
-      notes: A task definition costs nothing by existing.
+      notes: A task definition bills nothing by existing, apart from the secrets it keeps.
     - preset: 04-launch-time-ebs-volume
       region_assumption: us-east-1
       currency: USD
@@ -83,4 +124,4 @@ spec:
       exclusions:
         - each running task bills this definition's vCPUs and memory on the service that runs it
         - file systems and buckets the volumes point at bill on their own components
-      notes: A task definition costs nothing by existing.
+      notes: A task definition bills nothing by existing, apart from the secrets it keeps.

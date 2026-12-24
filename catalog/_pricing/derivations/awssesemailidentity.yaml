@@ -1,0 +1,25 @@
+# Cost derivation: an address or domain is free to keep. Each email it sends bills.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awssesemailidentity
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: outbound email
+      price_slug: ses-emails-sent
+      basis: every email sent from this address or domain
+    - sku_meter: attachment data
+      price_slug: ses-attachments
+      basis: every GB of attachments sent
+  exclusions:
+    - text: how many emails are sent follows the applications, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: configuration_set
+          op: is_set
+      text: the settings this address uses can add a fee for each email

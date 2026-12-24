@@ -7,6 +7,7 @@ metadata:
   name: awsroute53dnsrecord
 spec:
   billing_model: usage_based
+  billed_on: the hosted zone it belongs to
   cost_drivers:
     - field_path: routing_policy
       sku_meter: DNS queries

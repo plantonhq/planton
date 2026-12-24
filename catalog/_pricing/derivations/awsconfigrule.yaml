@@ -1,0 +1,26 @@
+# Cost derivation: a rule is free. Each check it makes bills.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsconfigrule
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: Config rule evaluations
+      price_slug: config-rule-evaluations
+      basis: every check of one resource against this rule
+  exclusions:
+    - text: how many checks run follows the number of resources in scope and how often they change, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: custom_lambda
+          op: is_set
+      text: the function that does the check bills on its own
+    - applies_when:
+        - field_path: organization
+          op: is_set
+      text: every member account pays for its own checks

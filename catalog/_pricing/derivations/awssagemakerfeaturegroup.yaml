@@ -1,0 +1,123 @@
+# Cost derivation: a feature group costs nothing while empty, with two exceptions:
+# read and write capacity it reserves, and an in-memory store, which bills for at
+# least 5 GiB from the first hour.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awssagemakerfeaturegroup
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: provisioned read capacity units
+      applies_when:
+        - field_path: throughput.mode
+          op: equals
+          value: Provisioned
+      quantity:
+        - field_value:
+            field_path: throughput.provisioned_read_capacity_units
+        - hours_in_month: true
+      price_slug: sagemaker-feature-store-read-capacity
+      basis: provisioned_read_capacity_units x 730 hours, used or not
+    - sku_meter: provisioned write capacity units
+      applies_when:
+        - field_path: throughput.mode
+          op: equals
+          value: Provisioned
+      quantity:
+        - field_value:
+            field_path: throughput.provisioned_write_capacity_units
+        - hours_in_month: true
+      price_slug: sagemaker-feature-store-write-capacity
+      basis: provisioned_write_capacity_units x 730 hours, used or not
+    - sku_meter: in-memory online store storage
+      applies_when:
+        - field_path: online_store.enabled
+          op: equals
+          value: 'true'
+        - field_path: online_store.storage_type
+          op: equals
+          value: InMemory
+      quantity:
+        - constant: '5.37'
+        - hours_in_month: true
+      price_slug: sagemaker-feature-store-in-memory-storage
+      basis: the 5 GiB (5.37 GB) AWS bills as a minimum for an in-memory store x 730 hours, even while it is empty
+  rates:
+    - sku_meter: standard online store storage
+      applies_when:
+        - field_path: online_store.enabled
+          op: equals
+          value: 'true'
+        - field_path: online_store.storage_type
+          op: not_equals
+          value: InMemory
+      price_slug: sagemaker-feature-store-storage
+      basis: every GB of records kept in the online store
+    - sku_meter: online store read request units
+      applies_when:
+        - field_path: online_store.enabled
+          op: equals
+          value: 'true'
+        - field_path: online_store.storage_type
+          op: not_equals
+          value: InMemory
+        - field_path: throughput.mode
+          op: not_equals
+          value: Provisioned
+      price_slug: sagemaker-feature-store-reads
+      basis: every read, in units of 4 KB
+    - sku_meter: online store write request units
+      applies_when:
+        - field_path: online_store.enabled
+          op: equals
+          value: 'true'
+        - field_path: online_store.storage_type
+          op: not_equals
+          value: InMemory
+        - field_path: throughput.mode
+          op: not_equals
+          value: Provisioned
+      price_slug: sagemaker-feature-store-writes
+      basis: every write, in units of 1 KB
+    - sku_meter: in-memory online store storage
+      applies_when:
+        - field_path: online_store.enabled
+          op: equals
+          value: 'true'
+        - field_path: online_store.storage_type
+          op: equals
+          value: InMemory
+      price_slug: sagemaker-feature-store-in-memory-storage
+      basis: every GB kept above the 5.37 GB minimum
+    - sku_meter: in-memory read request units
+      applies_when:
+        - field_path: online_store.enabled
+          op: equals
+          value: 'true'
+        - field_path: online_store.storage_type
+          op: equals
+          value: InMemory
+      price_slug: sagemaker-feature-store-in-memory-reads
+      basis: every read from the in-memory store
+    - sku_meter: in-memory write request units
+      applies_when:
+        - field_path: online_store.enabled
+          op: equals
+          value: 'true'
+        - field_path: online_store.storage_type
+          op: equals
+          value: InMemory
+      price_slug: sagemaker-feature-store-in-memory-writes
+      basis: every write to the in-memory store
+  exclusions:
+    - text: how many records are kept, read and written follows the workload, so what they add up to is not in the total
+    - applies_when:
+        - field_path: offline_store
+          op: is_set
+      text: the offline store keeps every record in an S3 bucket, and is billed there

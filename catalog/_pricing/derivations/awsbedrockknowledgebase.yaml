@@ -1,0 +1,58 @@
+# Cost derivation: a knowledge base is free to keep. What it stores, searches and
+# parses bills by use, and depends on its type.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsbedrockknowledgebase
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: Managed Knowledge Base index storage
+      applies_when:
+        - field_path: managed
+          op: is_set
+      price_slug: agentcore-knowledge-base-storage
+      basis: every GB of source data in the managed index
+    - sku_meter: Managed Knowledge Base retrievals
+      applies_when:
+        - field_path: managed
+          op: is_set
+      price_slug: agentcore-knowledge-base-retrievals
+      basis: every search of the managed index
+    - sku_meter: Structured Data Retrieval SQL generation
+      applies_when:
+        - field_path: sql
+          op: is_set
+      price_slug: bedrock-sql-generation
+      basis: every question turned into a SQL query
+    - sku_meter: Bedrock Data Automation standard output pages
+      applies_when:
+        - field_path: vector_ingestion.parsing.strategy
+          op: equals
+          value: 'BEDROCK_DATA_AUTOMATION'
+          any_element_of: data_sources
+      price_slug: bedrock-data-automation-pages
+      basis: every page of a document that is parsed
+  exclusions:
+    - text: how much is loaded and asked follows the documents and the people using them, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: vector
+          op: is_set
+      text: turning text into vectors bills by token, at the rate of the embedding model
+    - applies_when:
+        - field_path: storage
+          op: is_set
+      text: the store that holds the vectors bills on its own, inside AWS or outside it
+    - applies_when:
+        - field_path: kendra
+          op: is_set
+      text: the Kendra index bills on Amazon Kendra, every hour
+    - applies_when:
+        - field_path: sql
+          op: is_set
+      text: the Redshift warehouse that answers the queries bills on its own

@@ -7,6 +7,7 @@ metadata:
   name: awssesconfigurationset
 spec:
   billing_model: usage_based
+  billed_on: the addresses that send with it
   cost_drivers:
     - field_path: delivery_options.sending_pool_name
       sku_meter: dedicated IP monthly charge

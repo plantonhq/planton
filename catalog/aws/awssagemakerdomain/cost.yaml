@@ -33,4 +33,4 @@ spec:
     - VpcOnly domains reach SageMaker/S3/STS through VPC interface endpoints billed on their own components
     - a customer-managed kms_key_id bills its monthly fee and per-request charges on the referenced AwsKmsKey component
     - Canvas workspaces store artifacts in the pinned S3 path, billing on that bucket's component
-  notes: "The one committed dollar lives in spaces[].spaceSettings.spaceStorageSettings.ebsVolumeSizeInGb -- a value nested inside a repeated field the derivation grammar cannot traverse, hence the hand model. defaultEbsVolumeSizeInGb in default_user_settings/default_space_settings is only a template for FUTURE volumes and commits nothing by itself."
+  notes: "The one committed dollar lives in spaces[].spaceSettings.spaceStorageSettings.ebsVolumeSizeInGb. Each space that sets it adds one volume. defaultEbsVolumeSizeInGb in default_user_settings/default_space_settings is only a template for FUTURE volumes and commits nothing by itself."

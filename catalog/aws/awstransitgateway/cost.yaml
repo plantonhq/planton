@@ -7,6 +7,7 @@ metadata:
   name: awstransitgateway
 spec:
   billing_model: usage_based
+  billed_on: the networks and connections attached to it
   cost_drivers:
     - field_path: auto_accept_shared_attachments
       sku_meter: Transit Gateway attachment hours

@@ -1,0 +1,44 @@
+# Cost derivation: a cluster is free. Its own settings can start one charge, for the
+# logs and measurements it writes.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsecscluster
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: Container Insights observability
+      applies_when:
+        - field_path: container_insights
+          op: equals
+          value: 'enabled'
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of measurements about the containers
+    - sku_meter: exec session log ingestion
+      applies_when:
+        - field_path: execute_command_configuration.log_configuration.cloud_watch_log_group_name
+          op: is_set
+      price_slug: cloudwatch-logs-ingestion
+      basis: every GB of logged command sessions
+  exclusions:
+    - text: how much is written follows the containers that run, so what it adds up to is not in the total
+    - text: containers bill on the services that run them, on Fargate or on the machines of a group
+    - applies_when:
+        - field_path: container_insights
+          op: equals
+          value: 'enabled'
+      text: Container Insights also bills for each metric it keeps
+    - applies_when:
+        - field_path: container_insights
+          op: equals
+          value: 'enhanced'
+      text: enhanced Container Insights bills for each measurement it takes
+    - applies_when:
+        - field_path: managed_instances_capacity_providers
+          op: is_set
+      text: machines that ECS starts and manages bill by the hour, at the rate of the size it picks plus a management fee

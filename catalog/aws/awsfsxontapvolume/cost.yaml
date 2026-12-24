@@ -7,6 +7,7 @@ metadata:
   name: awsfsxontapvolume
 spec:
   billing_model: usage_based
+  billed_on: the file system it belongs to
   cost_drivers:
     - field_path: tiering_policy
       sku_meter: capacity pool storage

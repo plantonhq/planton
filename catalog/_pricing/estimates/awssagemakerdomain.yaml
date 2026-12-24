@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -12,42 +15,41 @@ metadata:
 spec:
   presets:
     - preset: 01-basic-jupyter-domain
-      region_assumption: us-east-1
+      region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - apps users launch bill per instance-hour while running; the home EFS bills per GB-month of data stored, starting near zero
-      notes: "Zero committed: the domain is a free control-plane shell with no spaces and no provisioned storage. This preset even flips home_efs_retention_policy to Delete, closing the retained-EFS teardown trap. Region: the manifest pins us-west-2, but with no priced line the assumption is moot."
+        - the machines that notebooks and editors run on bill by the hour while they are open, at the rate of the size each person picks
+        - people's home folders are stored on EFS and bill by the GB kept there
+        - workspaces people create themselves add their own disks
     - preset: 02-production-vpc-only
-      region_assumption: us-east-1
+      region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - apps bill per instance-hour at the chosen type's rate while running (idle shutdown at 120 minutes caps the bleed); the home EFS bills per GB-month stored
-        - VpcOnly mode needs VPC interface endpoints to reach SageMaker, S3, and STS -- committed hourly charges on their own components
-        - the customer-managed KMS key bills on its own AwsKmsKey component
-      notes: "Zero committed on this component: spaceStorageSettings here only sets the DEFAULT (20 GB) and ceiling (200 GB) for volumes future spaces provision -- no space exists in the manifest, so nothing is provisioned. home_efs_retention_policy stays Retain (the default), so the EFS and its bill survive domain deletion."
+        - the machines that notebooks and editors run on bill by the hour while they are open, at the rate of the size each person picks
+        - people's home folders are stored on EFS and bill by the GB kept there
+        - workspaces people create themselves add their own disks
     - preset: 03-ml-team-with-custom-images
-      region_assumption: us-east-1
+      region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - JupyterLab apps on ml.m5.large and KernelGateway apps on ml.g4dn.xlarge (a GPU rate) bill per instance-hour while running -- the 180-minute idle shutdown is the control
-        - custom images live in ECR, billing storage on that component; notebook outputs land in the pinned S3 path
-        - VPC endpoints for VpcOnly mode and the customer-managed KMS key bill on their own components
-      notes: "Zero committed: no spaces exist -- defaultEbsVolumeSizeInGb 50 is a template for future volumes, not a provisioned one. The GPU KernelGateway default is the cost story to watch, but it is usage, not commitment."
+        - the machines that notebooks and editors run on bill by the hour while they are open, at the rate of the size each person picks
+        - people's home folders are stored on EFS and bill by the GB kept there
+        - workspaces people create themselves add their own disks
     - preset: 04-governed-canvas-workspace
-      region_assumption: us-east-1
+      region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
       exclusions:
-        - Canvas bills per session-hour while business users work, plus model-training charges when they build models -- governed here by registry-only deployment, but usage all the same
-        - Canvas artifacts land in the pinned S3 workspace path; Forecast jobs bill under Amazon Forecast on the dedicated role
-      notes: "Zero committed: a Canvas-only governance shell -- no spaces, no provisioned storage. Every dollar follows business-user sessions."
+        - the machines that notebooks and editors run on bill by the hour while they are open, at the rate of the size each person picks
+        - people's home folders are stored on EFS and bill by the GB kept there
+        - workspaces people create themselves add their own disks
     - preset: 05-team-workspaces
       region_assumption: us-east-1
       currency: USD
@@ -57,13 +59,13 @@ spec:
           sku_meter: provisioned ML storage
           pricing_unit: GB-months
           pricing_quantity: "25"
-          quantity_basis: the team-workspace space pins spaceStorageSettings.ebsVolumeSizeInGb 25 -- a 25 GB gp3 volume provisioned the moment the space is applied, billing every hour it exists whether or not anyone opens the shared notebook (~$2.80 a month)
+          quantity_basis: each workspace's ebs_volume_size_in_gb, billed whether or not anyone opens it
           list_unit_price: "0.112"
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonSageMaker/20261223193539/us-east-1/index.json
           retrieved_on: "2026-12-24"
           list_cost: "2.8000"
       total_list_cost: "2.8000"
       exclusions:
-        - the shared JupyterLab app on ml.t3.medium bills per instance-hour while the workspace is open (60-minute idle shutdown closes it); alice's and bob's own apps bill the same way under the 120-minute domain default
-        - the home EFS bills per GB-month of alice's and bob's stored files, starting near zero
-      notes: The manifest leaves region as a placeholder, so the estimate assumes us-east-1 (stated per the lane rule). The space's volume is the only committed spend; user profiles are free.
+        - the machines that notebooks and editors run on bill by the hour while they are open, at the rate of the size each person picks
+        - people's home folders are stored on EFS and bill by the GB kept there
+        - workspaces people create themselves add their own disks

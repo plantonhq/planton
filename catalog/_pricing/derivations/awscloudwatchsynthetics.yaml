@@ -1,0 +1,98 @@
+# Cost derivation: a monitoring check (canary) bills for every run, so its schedule
+# is its price. A check that is created but not started bills nothing. Groups are
+# free.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscloudwatchsynthetics
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  refusals:
+    - when:
+        - field_path: canary.start_canary
+          op: equals
+          value: 'true'
+        - field_path: canary.schedule.expression
+          op: starts_with
+          value: cron(
+      reason: this check runs on a cron timetable, and how many runs that makes in a month can't be worked out here
+    - when:
+        - field_path: canary.start_canary
+          op: equals
+          value: 'true'
+        - field_path: canary.schedule.duration_in_seconds
+          op: not_equals
+          value: '0'
+      reason: this check keeps running for a while each time it starts, and how many runs fit depends on how long its script takes
+  lines:
+    - sku_meter: canary runs
+      applies_when:
+        - field_path: canary.start_canary
+          op: equals
+          value: 'true'
+      quantity:
+        - from_table:
+            table: runs_a_month
+            column: runs
+            field_path: canary.schedule.expression
+      price_slug: cloudwatch-canary-runs
+      basis: the runs the schedule makes in 730 hours, whether they pass or fail
+      at_most_quantity:
+        - from_table:
+            table: runs_a_month
+            column: runs
+            field_path: canary.schedule.expression
+        - from_table:
+            table: runs_with_retries
+            column: runs
+            field_path: canary.schedule.max_retries
+            default_when_unset: '0'
+      at_most_basis: the same runs, each failing and using every one of its max_retries
+  tables:
+    - name: runs_a_month
+      rows:
+        - {match: [rate(0 minute), rate(0 minutes)], values: {runs: '0'}}
+        - {match: [rate(1 minute)], values: {runs: '43800'}}
+        - {match: [rate(2 minutes)], values: {runs: '21900'}}
+        - {match: [rate(3 minutes)], values: {runs: '14600'}}
+        - {match: [rate(4 minutes)], values: {runs: '10950'}}
+        - {match: [rate(5 minutes)], values: {runs: '8760'}}
+        - {match: [rate(6 minutes)], values: {runs: '7300'}}
+        - {match: [rate(8 minutes)], values: {runs: '5475'}}
+        - {match: [rate(10 minutes)], values: {runs: '4380'}}
+        - {match: [rate(12 minutes)], values: {runs: '3650'}}
+        - {match: [rate(15 minutes)], values: {runs: '2920'}}
+        - {match: [rate(20 minutes)], values: {runs: '2190'}}
+        - {match: [rate(24 minutes)], values: {runs: '1825'}}
+        - {match: [rate(25 minutes)], values: {runs: '1752'}}
+        - {match: [rate(30 minutes)], values: {runs: '1460'}}
+        - {match: [rate(40 minutes)], values: {runs: '1095'}}
+        - {match: [rate(50 minutes)], values: {runs: '876'}}
+        - {match: [rate(60 minutes), rate(1 hour)], values: {runs: '730'}}
+    - name: runs_with_retries
+      rows:
+        - {match: ['0'], values: {runs: '1'}}
+        - {match: ['1'], values: {runs: '2'}}
+        - {match: ['2'], values: {runs: '3'}}
+  exclusions:
+    - applies_when:
+        - field_path: canary
+          op: is_set
+      text: every run also uses a Lambda function, writes logs, metrics and files, and those bill on their own services
+    - applies_when:
+        - field_path: canary
+          op: is_unset
+      text: groups are free, and the checks placed in them bill on their own
+  notes:
+    - applies_when:
+        - field_path: canary
+          op: is_set
+        - field_path: canary.start_canary
+          op: not_equals
+          value: 'true'
+      text: This check is created but not started, so it makes no runs until someone starts it.

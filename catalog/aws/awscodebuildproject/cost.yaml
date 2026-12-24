@@ -53,6 +53,10 @@ spec:
       sku_meter: S3 storage
       pricing_unit: GB-months
       impact: Build artifacts land in the referenced S3 bucket, billing storage and requests on that component; encryption with a customer key adds KMS request charges.
+    - field_path: environment.type
+      sku_meter: Lambda build duration
+      pricing_unit: build-seconds
+      impact: LINUX_LAMBDA_CONTAINER and ARM_LAMBDA_CONTAINER builds bill every second at the rate of their memory, with no rounding up to a minute.
   free_tier: The first 100 build minutes each month on general1.small or arm1.small (on-demand EC2) and the first 6,000 build seconds on the 1GB Lambda compute types are free -- permanent allotments that do not expire with the 12-month AWS free-tier term. Reserved capacity, sandboxes, and the Docker image server have no free tier.
   estimate_exclusions:
     - build volume and duration are entirely workload-driven -- a project with no builds and no docker_server bills nothing

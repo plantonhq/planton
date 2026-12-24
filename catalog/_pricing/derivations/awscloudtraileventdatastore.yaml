@@ -1,0 +1,40 @@
+# Cost derivation: an event store bills for the data it takes in, keeps past its first
+# year and scans. The pricing option decides the rate.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awscloudtraileventdatastore
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: Lake data ingestion
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: 'FIXED_RETENTION_PRICING'
+      price_slug: cloudtrail-lake-ingestion
+      basis: every GB of events taken in, with the first year of keeping them
+    - sku_meter: Lake data ingestion
+      applies_when:
+        - field_path: billing_mode
+          op: equals
+          value: 'FIXED_RETENTION_PRICING'
+      price_slug: cloudtrail-lake-ingestion-fixed-retention
+      basis: every GB of events taken in, with seven years of keeping them
+    - sku_meter: Lake extended data retention
+      applies_when:
+        - field_path: billing_mode
+          op: not_equals
+          value: 'FIXED_RETENTION_PRICING'
+      price_slug: cloudtrail-lake-extended-retention
+      basis: every GB kept past the first year
+    - sku_meter: Lake data scanned
+      price_slug: cloudtrail-lake-scanned
+      basis: every GB a query scans
+  exclusions:
+    - text: how much is taken in follows the activity in the account, so what it adds up to is not in the total

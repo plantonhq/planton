@@ -1,0 +1,31 @@
+# Cost derivation: a serverless warehouse's data bills by what it holds, so an
+# empty one costs nothing. A password AWS manages is one secret, billed monthly.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsredshiftserverlessnamespace
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  lines:
+    - sku_meter: Secrets Manager secrets
+      applies_when:
+        - field_path: manage_admin_password
+          op: equals
+          value: 'true'
+      quantity:
+        - constant: '1'
+      price_slug: secretsmanager-secret
+      basis: the one secret AWS keeps the admin password in
+  rates:
+    - sku_meter: Redshift Managed Storage
+      price_slug: redshift-serverless-storage
+      basis: every GB of data the warehouse holds
+  exclusions:
+    - text: how much data is kept follows the workload, so what it adds up to is not in the total
+    - text: the queries bill on the workgroups that read this data
+    - text: snapshots kept by hand bill by the GB until they are deleted

@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,38 +19,69 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: data scanned
+          service_name: Amazon Athena
+          pricing_unit: TB
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonAthena/20261201160306/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every TB a SQL query scans, with a 10 MB minimum for each query
       exclusions:
-        - SQL queries bill per TB scanned with a 10 MB minimum per query, charged on successful and cancelled queries alike -- Athena publishes no free allotment
-        - result sets written to the configured S3 location bill storage and requests on that bucket, and nothing cleans them up unless the bucket's lifecycle rules do
-        - AWS Glue Data Catalog requests bill at Glue's rates when queries resolve tables through it
-      notes: Zero committed cost -- an idle workgroup is a free container of settings; the meter starts with the first query's first scanned byte.
+        - how much is scanned follows the queries people run, so what it adds up to is not in the total
+        - the data being read and the results that are kept bill on their S3 buckets
     - preset: 02-encrypted-production
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: data scanned
+          service_name: Amazon Athena
+          pricing_unit: TB
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonAthena/20261201160306/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every TB a SQL query scans, with a 10 MB minimum for each query
       exclusions:
-        - queries bill per TB scanned as they run; the enforced 10 GiB bytes_scanned_cutoff_per_query cancels any query that would scan past the limit, capping the worst single-query bill rather than starting a meter
-        - SSE-KMS result encryption bills the KMS key's requests on the key's own component -- Athena adds no encryption rate
-        - result sets bill S3 storage and requests on the configured results bucket
-      notes: Zero committed cost -- encryption and the scan cutoff are posture and brakes, not rates; spend still follows query volume alone.
+        - how much is scanned follows the queries people run, so what it adds up to is not in the total
+        - the data being read and the results that are kept bill on their S3 buckets
     - preset: 03-spark-workgroup
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: data scanned
+          service_name: Amazon Athena
+          pricing_unit: TB
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonAthena/20261201160306/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every TB a SQL query scans, with a 10 MB minimum for each query
+        - sku_meter: Spark code execution
+          service_name: Amazon Athena
+          pricing_unit: DPU-hours
+          list_unit_price: "0.35"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonAthena/20261201160306/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every hour of each processing unit (DPU) a Spark session uses
       exclusions:
-        - the wired execution role swaps the meter to Apache Spark -- sessions bill per DPU-hour while the driver and workers run, clocked by session lifetime rather than data scanned
-        - the customer-content KMS key bills its requests on the key's own component
-        - notebook results written to the configured S3 location bill on that bucket
-      notes: Zero committed cost -- a Spark-enabled workgroup with no sessions running bills nothing; the DPU-hour meter starts when a notebook opens a session and runs until it closes.
+        - how much is scanned follows the queries people run, so what it adds up to is not in the total
+        - the data being read and the results that are kept bill on their S3 buckets
     - preset: 04-managed-results-zero-bucket
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: data scanned
+          service_name: Amazon Athena
+          pricing_unit: TB
+          list_unit_price: "5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonAthena/20261201160306/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every TB a SQL query scans, with a 10 MB minimum for each query
       exclusions:
-        - queries bill per TB scanned as they run, capped per query by the enforced 10 GiB scan cutoff
-        - AWS-managed result storage carries no meter of its own -- results live in AWS-owned storage for 24 hours at no published charge, so this preset has no result-bucket S3 spend at all
-        - AWS Glue Data Catalog requests bill at Glue's rates when queries resolve tables through it
-      notes: Zero committed cost -- managed results remove even the adjacent S3 bill, leaving scan volume as the only meter, and it starts with the first query.
+        - how much is scanned follows the queries people run, so what it adds up to is not in the total
+        - the data being read and the results that are kept bill on their S3 buckets

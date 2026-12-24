@@ -1,10 +1,13 @@
 # GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
-# This file joins the kind's estimate model (../models/, the authored
-# quantities with their derivations) with the provider's price book
-# (../pricebook/, pinned unit prices with source URL and retrieval date):
-# every line cost and preset total is computed exactly, lines are ordered
-# largest cost first, and the catalog-data conformance gate re-verifies all
-# arithmetic. Schema: finops/catalogkindcostestimate/v1.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostEstimate
 metadata:
@@ -16,22 +19,51 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: GraphQL query and data modification operations
+          service_name: AWS AppSync
+          pricing_unit: operations
+          list_unit_price: "0.000004"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAppSync/20260911124525/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every query and every change
+        - sku_meter: real-time updates
+          service_name: AWS AppSync
+          pricing_unit: updates
+          list_unit_price: "0.000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAppSync/20260911124525/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every live update sent to a client, in units of 5 KB
+        - sku_meter: connection minutes
+          service_name: AWS AppSync
+          pricing_unit: minutes
+          list_unit_price: "0.00000008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAppSync/20260911124525/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every minute a client stays connected for live updates
       exclusions:
-        - this preset prices the GRAPHQL arm -- queries and mutations bill $4.00 per million operations from the first request once the 12-month free-tier TRIAL (250,000 operations per month) expires or is exhausted; volume is workload-driven and invisible to the manifest
-        - the schema declares queries and mutations only (no subscriptions), so the real-time update and connection-minute meters stay dormant unless the schema grows a subscription type
-        - no cache is pinned -- the preset's prose merely suggests a SMALL cache and itself warns it bills per hour ($0.044/hour on existence); adding graphql.cache would flip this manifest to committed hourly spend
-        - data transfer out bills at EC2 data transfer rates on top of the operations meter
-        - the DynamoDB backend bills on the referenced AwsDynamodb component, and the data source's IAM role is free on the referenced AwsIamRole
-      notes: Zero committed cost -- commitment-absence, not a free service. The API, its resolvers, and its data source bill nothing at rest; the operations meter starts with the first authenticated query.
+        - how much the API is used follows its clients, so what that adds up to is not in the total
+        - logs, extra metrics, traces and the data sources behind the API bill on their own services
     - preset: 02-events-realtime-channels
       region_assumption: us-west-2
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
+      rates:
+        - sku_meter: Events API operations
+          service_name: AWS AppSync
+          pricing_unit: operations
+          list_unit_price: "0.000001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAppSync/20260911124525/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every publish, delivery, handler call, connection, subscription and ping, in units of 5 KB
+        - sku_meter: Events API connection minutes
+          service_name: AWS AppSync
+          pricing_unit: minutes
+          list_unit_price: "0.00000008"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSAppSync/20260911124525/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          basis: every minute a client stays connected
       exclusions:
-        - this preset prices the EVENTS arm -- every operation bills $1.00 per million, and AWS counts inbound publishes, outbound broadcasts, handler invocations, client connections, subscription requests, and WebSocket pings as operations, metered per 5 KB of payload
-        - connected clients additionally bill $0.08 per million connection-minutes for as long as browsers stay on the WebSocket
-        - the chat namespace's inline code handler adds one operation per published event it filters -- a handler on a busy channel doubles that channel's publish-side metering, per AWS's own pricing example
-        - the 12-month free-tier TRIAL covers 250,000 real-time updates and 600,000 connection-minutes per month; after expiry every operation bills from the first connect
-        - the API key authenticates browsers but is itself free; data transfer out bills at EC2 data transfer rates
-      notes: Zero committed cost -- commitment-absence, not a free service. An Events API with no connected clients bills nothing; the meter starts with the first WebSocket connect, and cost scales with fan-out (every broadcast to every subscriber is an operation).
+        - how much the API is used follows its clients, so what that adds up to is not in the total
+        - logs, extra metrics, traces and the data sources behind the API bill on their own services

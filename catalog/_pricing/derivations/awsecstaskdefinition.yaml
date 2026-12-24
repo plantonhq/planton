@@ -1,5 +1,6 @@
 # Cost derivation: registering a task definition is free, and its size bills
-# on the service that runs it. Its logs and secret reads are rates. Schema:
+# on the service that runs it. Each secret_environment entry keeps a secret
+# that bills by the month. Its logs and secret reads are rates. Schema:
 # finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
@@ -11,12 +12,16 @@ spec:
   region:
     from_field: region
     assumption: us-east-1
-  refusals:
-    - when:
+  lines:
+    - sku_meter: Secrets Manager secrets
+      expand_over: containers
+      element_applies_when:
         - field_path: secret_environment
           op: is_set
-          any_element_of: containers
-      reason: each value in secret_environment keeps a secret that bills every month, and these rules cannot count them yet
+      quantity:
+        - count_of: secret_environment
+      price_slug: secretsmanager-secret
+      basis: one secret for each secret_environment entry of this container, kept for as long as the task definition exists
   rates:
     - sku_meter: log ingestion
       applies_when:
@@ -51,4 +56,4 @@ spec:
           any_element_of: containers
       text: parameters read from Systems Manager are free at the standard tier
   notes:
-    - text: A task definition costs nothing by existing.
+    - text: A task definition bills nothing by existing, apart from the secrets it keeps.

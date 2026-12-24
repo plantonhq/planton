@@ -1,0 +1,53 @@
+# Cost derivation: an empty memory costs nothing. Events bill by the GB written, kept
+# and read. Long-term records bill by the month and by the read.
+# Schema: finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsbedrockagentcorememory
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  rates:
+    - sku_meter: short-term memory events written
+      price_slug: agentcore-memory-events-written
+      basis: every GB of events an agent writes
+    - sku_meter: short-term memory events stored
+      price_slug: agentcore-memory-events-stored
+      basis: every GB of events kept until event_expiry_days
+    - sku_meter: short-term memory events read
+      price_slug: agentcore-memory-events-read
+      basis: every GB of events an agent reads back
+    - sku_meter: long-term memory records stored
+      applies_when:
+        - field_path: type
+          op: not_equals
+          value: 'CUSTOM'
+          any_element_of: strategies
+      price_slug: agentcore-memory-records
+      basis: every record that a built-in strategy keeps
+    - sku_meter: long-term memory records stored (override)
+      applies_when:
+        - field_path: type
+          op: equals
+          value: 'CUSTOM'
+          any_element_of: strategies
+      price_slug: agentcore-memory-records-custom
+      basis: every record that a custom strategy keeps
+    - sku_meter: long-term memory retrievals
+      applies_when:
+        - field_path: strategies
+          op: is_set
+      price_slug: agentcore-memory-retrievals
+      basis: every record an agent reads back
+  exclusions:
+    - text: how much is written, kept and read follows the agents, so what it adds up to is not in the total
+    - applies_when:
+        - field_path: type
+          op: equals
+          value: 'CUSTOM'
+          any_element_of: strategies
+      text: the models a custom strategy runs bill by token on Amazon Bedrock

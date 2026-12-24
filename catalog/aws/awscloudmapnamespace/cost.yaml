@@ -29,10 +29,25 @@ spec:
       sku_meter: registered resource months
       pricing_unit: resource-months
       impact: The per-resource and discovery-call rates are published per region; the hosted zone fee is global.
+    - field_path: services.health_check_config
+      sku_meter: health checks
+      pricing_unit: health-check-months
+      impact: Every instance of a service with health_check_config gets its own Route 53 health check, which bills a flat monthly fee. The fee is higher for an endpoint outside AWS. Custom heartbeats (health_check_custom_config) are free.
+    - field_path: services.health_check_config.type
+      sku_meter: optional health check features
+      pricing_unit: feature-months
+      impact: An HTTPS check carries a billed optional feature every month, on top of the check itself.
+    - field_path: type
+      sku_meter: DNS queries
+      pricing_unit: queries
+      impact: Lookups of names in a DNS namespace bill on its hosted zone.
+    - field_path: services
+      sku_meter: discovery calls
+      pricing_unit: requests
+      impact: Every call that asks Cloud Map which instances a service has bills per call.
   free_tier: "None. Every registered resource, hosted zone, and discovery call bills from the first."
   estimate_exclusions:
     - DiscoverInstances API calls bill $1.00 per million (us-east-1) -- discovery traffic is the consuming applications' behavior, unknowable to this manifest
     - DNS lookups against the namespace's records bill Route 53 query charges on the hosted zone -- resolver traffic, not a manifest value
     - runtime platforms (ECS service discovery) register and deregister instances into these services on their own -- each live registration bills its resource-month on this account, following fleet size
-    - services using health_check_config create Route 53 health checks billing on their own terms; custom heartbeats (health_check_custom_config) are free
-  notes: "The namespace itself is free -- the money follows what registers in it and who looks things up. A DNS namespace carries the one committed dollar (its hosted zone); HTTP namespaces are pure pay-per-use. The committed static-registration count lives in nested repeated fields (services[].instances[]), which the derivation grammar cannot count -- hence the hand model."
+  notes: "The namespace itself is free -- the money follows what registers in it and who looks things up. A DNS namespace carries the one committed dollar (its hosted zone); HTTP namespaces are pure pay-per-use. The committed static-registration count is the number of entries in services[].instances[]."

@@ -10,16 +10,32 @@ spec:
   cost_drivers:
     - field_path: zone_id
       sku_meter: S3 Express One Zone storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: The bucket object carries no fee -- the meter is every byte stored in the S3 Express One Zone class, from the first object, at rates the S3 pricing page publishes per zone location. The zone choice is simultaneously the performance model (co-locate with the compute) and the rate row.
     - field_path: zone_type
       sku_meter: S3 Express One Zone storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: A Local Zone bucket runs the same meter family from an edge location -- storage and request rates are published per location on the pricing page, and Local Zone locations carry their own rate rows. Same zero-on-empty behavior either way.
     - field_path: force_destroy
       sku_meter: S3 Express One Zone storage
-      pricing_unit: GB-month
+      pricing_unit: GB-months
       impact: "The teardown economics: DELETE and CANCEL requests are free on the S3 pricing page, so force_destroy empties a full scratch bucket at no request cost and ends the storage meter with it. What it buys is convenience, not savings -- and what it removes is the empty-bucket-only delete guard."
+    - field_path: zone_id
+      sku_meter: S3 Express One Zone write requests
+      pricing_unit: requests
+      impact: Every request that writes, copies or lists bills.
+    - field_path: zone_id
+      sku_meter: S3 Express One Zone read requests
+      pricing_unit: requests
+      impact: Every request that reads bills.
+    - field_path: zone_id
+      sku_meter: S3 Express One Zone uploads
+      pricing_unit: GB
+      impact: Every GB uploaded bills, on top of the request.
+    - field_path: zone_id
+      sku_meter: S3 Express One Zone retrievals
+      pricing_unit: GB
+      impact: Every GB read bills, on top of the request.
   free_tier: "No permanent free allotment exists on the S3 Express One Zone class -- every stored byte and every billable request meters from the first one. What IS permanently free: the bucket's existence (the pricing page's 'You pay for storing objects in your S3 buckets' framing starts the meter at data, and no per-bucket or per-zone existence fee appears anywhere on the page) and DELETE/CANCEL requests. New-account AWS Free Tier credits (up to $200) are a time-boxed trial that expires, not an S3 Express allotment."
   estimate_exclusions:
     - S3 Express One Zone storage bills per GB-month from the first byte -- entirely workload-driven, and this manifest creates an empty bucket

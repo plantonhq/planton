@@ -20,6 +20,10 @@ spec:
       sku_meter: outbound email
       pricing_unit: emails
       impact: "Each authorization policy lets another AWS account start this identity's sending meter -- and AWS bills those messages to the DELEGATE sender's account, counted against the delegate's quotas (per the SES sending-authorization attribution rules). The grant costs the identity owner nothing; what it spends is the domain's reputation, not the owner's dollars."
+    - field_path: email_identity
+      sku_meter: attachment data
+      pricing_unit: GB
+      impact: Every GB of attachments sent bills, on top of the emails.
   free_tier: "SES prices sending, not identities: verification, Easy DKIM (including AWS's key generation and rotation), BYODKIM, the custom MAIL FROM domain, feedback forwarding, and authorization policies carry no meter at any volume -- permanent, not a trial. The only trial on the pricing page is the new-account AWS Free Tier credit ($200, usable 6-12 months); there is no permanent free sending allotment a la carte."
   estimate_exclusions:
     - outbound sending bills $0.10 per 1,000 emails a la carte plus $0.12 per GB of attachment data -- entirely workload-driven, invisible to this manifest
