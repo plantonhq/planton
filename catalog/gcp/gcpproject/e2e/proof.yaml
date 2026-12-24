@@ -32,11 +32,11 @@ spec:
             recipe_digest: d0e6f257139e7febd42cb6b6b654f654311cbf76e587cf73bad45152c2497e58
             result: round_tripped
           module_digest: d9771d9ff58a5a21d00008bf34b7f27b39ff9ed323eefca40313e94c678023d5
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-24"
           scenarios:
             - folder-by-reference
             - organization-by-literal
-          source: e2e-prove run on 2026-12-22T00:52:04Z
+          source: e2e-prove run on 2026-12-24T12:43:21Z
         - engine: pulumi
           granted:
             - key: CreateProject

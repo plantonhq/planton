@@ -37,7 +37,7 @@ spec:
       - purpose: ResolveDefaultProject
         permissions:
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Only when spec.project_id is empty: the Terraform module reads data.google_client_config (count-gated on that case) and the Pulumi module calls organizations.GetClientConfig to make the provider's default project explicit, because this resource requires the project argument. Reading the client config itself needs no permission; projects.get is what the provider's project resolution may call."

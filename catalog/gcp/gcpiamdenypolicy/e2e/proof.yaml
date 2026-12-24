@@ -14,13 +14,15 @@ spec:
             - iam.denypolicies.get
             - iam.denypolicies.update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - deny_policy
+            recipe_digest: 7bcfc4bdb7540f82e7e5e35931f123ea769c224b2c92ed049e859cbc8322aef8
+            result: round_tripped
           module_digest: b9c96e8c3b6d635dd926bb81485670d2bfa7d1a67860cbe9c8d566228ee0382a
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-24T12:43:21Z
         - engine: pulumi
           granted:
             - key: ManageDenyPolicy

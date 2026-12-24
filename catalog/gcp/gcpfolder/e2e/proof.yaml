@@ -17,15 +17,14 @@ spec:
           import:
             attributes_supplied:
                 - folder_name
-                - folder_name
             recipe_digest: 00ef1c25d1ac257b5c77a87b09726a11b3d35ea3159a28f956e97b1936a43df1
             result: round_tripped
           module_digest: e7109e4496fbd5472cd418021613cea9eb7ad85c6f8faa0d7b65d73f1bf576ea
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - nested
-          source: e2e-prove run on 2026-12-22T00:52:04Z
+          source: e2e-prove run on 2026-12-24T12:43:21Z
         - engine: pulumi
           granted:
             - key: ManageFolder

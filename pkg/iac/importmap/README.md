@@ -662,6 +662,8 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpgkefleetfeature` | 2026-12-24, `configmanagement-fleet-default`, `multiclusterservicediscovery`, `policycontroller-membership-config` (asks for `service`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpsccbigqueryexport` | 2026-12-24, `project-to-dataset` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpcolabschedule` | 2026-12-24, `notebook-gcs` (asks for `schedule_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpiamdenypolicy` | 2026-12-24, `minimal` (asks for `deny_policy`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpsharedvpchost` | 2026-12-24, `project-by-literal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

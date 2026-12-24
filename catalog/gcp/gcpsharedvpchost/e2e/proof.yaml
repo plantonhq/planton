@@ -12,19 +12,22 @@ spec:
               reach: target
             - key: PollSharedVpcHostOperations
               reach: target
+            - key: ResolveDefaultProject
+              reach: target
           granted_permissions:
             - compute.globalOperations.get
             - compute.organizations.disableXpnHost
             - compute.organizations.enableXpnHost
             - compute.projects.get
+            - resourcemanager.projects.get
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: ab1a5ae41f45317eb2ce47e7acb4a7a62f86f1d01c0c897e40775ac055f1536c
+            result: round_tripped
           module_digest: 29fb8aa80ccdb4b25b27bbb2176d8b8de6bac20eb13e1e5160885d74167cc89b
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-24"
           scenarios:
             - project-by-literal
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-24T12:43:21Z
         - engine: pulumi
           granted:
             - key: ManageSharedVpcHost
