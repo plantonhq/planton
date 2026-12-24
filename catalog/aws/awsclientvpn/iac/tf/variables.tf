@@ -212,9 +212,13 @@ variable "spec" {
     session_timeout_hours = optional(number)
 
     # When true, sessions are hard-disconnected at the session timeout and
-    # the user is prompted to reconnect; when false (AWS default), the client
-    # attempts to reconnect automatically. Updates in place.
-    disconnect_on_session_timeout = optional(bool, false)
+    # the user is prompted to reconnect; when false, the client attempts to
+    # reconnect automatically. Leave unset for AWS's default, true, or to keep
+    # whatever the endpoint holds (an adopted endpoint imports unchanged).
+    # Updates in place. A false set when the endpoint is created takes effect
+    # on the next apply: the AWS provider leaves a false out of its create
+    # call, so AWS applies its default first.
+    disconnect_on_session_timeout = optional(bool)
 
     # Enable the self-service portal, where users download their own client
     # configuration and reset their certificates. Only supported with a

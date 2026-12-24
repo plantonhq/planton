@@ -146,9 +146,13 @@ type AwsClientVpnSpec struct {
 	// re-authenticate. Values: 8, 10, 12, 24 (default 24). Updates in place.
 	SessionTimeoutHours *int32 `protobuf:"varint,17,opt,name=session_timeout_hours,json=sessionTimeoutHours,proto3,oneof" json:"session_timeout_hours,omitempty"`
 	// When true, sessions are hard-disconnected at the session timeout and
-	// the user is prompted to reconnect; when false (AWS default), the client
-	// attempts to reconnect automatically. Updates in place.
-	DisconnectOnSessionTimeout bool `protobuf:"varint,18,opt,name=disconnect_on_session_timeout,json=disconnectOnSessionTimeout,proto3" json:"disconnect_on_session_timeout,omitempty"`
+	// the user is prompted to reconnect; when false, the client attempts to
+	// reconnect automatically. Leave unset for AWS's default, true, or to keep
+	// whatever the endpoint holds (an adopted endpoint imports unchanged).
+	// Updates in place. A false set when the endpoint is created takes effect
+	// on the next apply: the AWS provider leaves a false out of its create
+	// call, so AWS applies its default first.
+	DisconnectOnSessionTimeout *bool `protobuf:"varint,18,opt,name=disconnect_on_session_timeout,json=disconnectOnSessionTimeout,proto3,oneof" json:"disconnect_on_session_timeout,omitempty"`
 	// Enable the self-service portal, where users download their own client
 	// configuration and reset their certificates. Only supported with a
 	// federated (SAML) authentication option. Updates in place.
@@ -334,8 +338,8 @@ func (x *AwsClientVpnSpec) GetSessionTimeoutHours() int32 {
 }
 
 func (x *AwsClientVpnSpec) GetDisconnectOnSessionTimeout() bool {
-	if x != nil {
-		return x.DisconnectOnSessionTimeout
+	if x != nil && x.DisconnectOnSessionTimeout != nil {
+		return *x.DisconnectOnSessionTimeout
 	}
 	return false
 }
@@ -881,7 +885,7 @@ var File_catalog_aws_awsclientvpn_v1alpha1_spec_proto protoreflect.FileDescripto
 
 const file_catalog_aws_awsclientvpn_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	",catalog/aws/awsclientvpn/v1alpha1/spec.proto\x12%dev.planton.aws.awsclientvpn.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbd\x1c\n" +
+	",catalog/aws/awsclientvpn/v1alpha1/spec.proto\x12%dev.planton.aws.awsclientvpn.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe4\x1c\n" +
 	"\x10AwsClientVpnSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x8d\x01\n" +
@@ -907,8 +911,8 @@ const file_catalog_aws_awsclientvpn_v1alpha1_spec_proto_rawDesc = "" +
 	"\x06routes\x18\x10 \x03(\v28.dev.planton.aws.awsclientvpn.v1alpha1.AwsClientVpnRouteR\x06routes\x12L\n" +
 	"\x15session_timeout_hours\x18\x11 \x01(\x05B\x13\xbaH\n" +
 	"\x1a\b0\b0\n" +
-	"0\f0\x18\x8a\xa6\x1d\x0224H\x01R\x13sessionTimeoutHours\x88\x01\x01\x12A\n" +
-	"\x1ddisconnect_on_session_timeout\x18\x12 \x01(\bR\x1adisconnectOnSessionTimeout\x12=\n" +
+	"0\f0\x18\x8a\xa6\x1d\x0224H\x01R\x13sessionTimeoutHours\x88\x01\x01\x12F\n" +
+	"\x1ddisconnect_on_session_timeout\x18\x12 \x01(\bH\x02R\x1adisconnectOnSessionTimeout\x88\x01\x01\x12=\n" +
 	"\x1bself_service_portal_enabled\x18\x13 \x01(\bR\x18selfServicePortalEnabled\x12}\n" +
 	"\x16client_connect_options\x18\x14 \x01(\v2G.dev.planton.aws.awsclientvpn.v1alpha1.AwsClientVpnClientConnectOptionsR\x14clientConnectOptions\x12n\n" +
 	"\x13client_login_banner\x18\x15 \x01(\v2>.dev.planton.aws.awsclientvpn.v1alpha1.AwsClientVpnLoginBannerR\x11clientLoginBanner\x12G\n" +
@@ -926,7 +930,8 @@ const file_catalog_aws_awsclientvpn_v1alpha1_spec_proto_rawDesc = "" +
 	"&self_service_portal_requires_federated\x12Wthe self-service portal is only available with a federated (SAML) authentication option\x1ap!this.self_service_portal_enabled || this.authentication_options.exists(a, a.type == 'federated-authentication')\x1a\x8c\x01\n" +
 	"\x12dns_servers_format\x120dns_servers must be valid IPv4 addresses (max 2)\x1aDthis.dns_servers.all(s, s.matches(\"^([0-9]{1,3}\\\\.){3}[0-9]{1,3}$\"))B\v\n" +
 	"\t_vpn_portB\x18\n" +
-	"\x16_session_timeout_hours\"\xca\x0f\n" +
+	"\x16_session_timeout_hoursB \n" +
+	"\x1e_disconnect_on_session_timeout\"\xca\x0f\n" +
 	" AwsClientVpnAuthenticationOption\x12\x1a\n" +
 	"\x04type\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04type\x12\x91\x01\n" +
 	"\x1aroot_certificate_chain_arn\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB \x88\xd4a\xe9\a\x92\xd4a\x17status.outputs.cert_arnR\x17rootCertificateChainArn\x12.\n" +

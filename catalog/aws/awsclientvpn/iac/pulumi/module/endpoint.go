@@ -120,11 +120,14 @@ func endpoint(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResou
 	if spec.SessionTimeoutHours != nil {
 		args.SessionTimeoutHours = pulumi.Int(int(*spec.SessionTimeoutHours))
 	}
-	// Always sent explicitly in both states (matching the Terraform module):
-	// the provider declares this Optional+Computed, so an omitted value
-	// absorbs whatever AWS holds and a true->false manifest flip would never
-	// turn the setting off.
-	args.DisconnectOnSessionTimeout = pulumi.Bool(spec.DisconnectOnSessionTimeout)
+	// Optional+Computed on the provider: sent only when the manifest sets it,
+	// so an unset field keeps AWS's default (true) or the adopted endpoint's
+	// value (matching the Terraform module). The provider leaves a false out
+	// of its create call, so a false set at creation is applied by the next
+	// update.
+	if spec.DisconnectOnSessionTimeout != nil {
+		args.DisconnectOnSessionTimeout = pulumi.Bool(*spec.DisconnectOnSessionTimeout)
+	}
 	if spec.SelfServicePortalEnabled {
 		args.SelfServicePortal = pulumi.String("enabled")
 	}

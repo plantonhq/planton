@@ -505,11 +505,15 @@ re-authenticate. Values: 8, 10, 12, 24 (default 24). Updates in place.
 
 ### spec.disconnectOnSessionTimeout
 
-`bool`
+`bool` · optional (explicit presence)
 
 When true, sessions are hard-disconnected at the session timeout and
-the user is prompted to reconnect; when false (AWS default), the client
-attempts to reconnect automatically. Updates in place.
+the user is prompted to reconnect; when false, the client attempts to
+reconnect automatically. Leave unset for AWS's default, true, or to keep
+whatever the endpoint holds (an adopted endpoint imports unchanged).
+Updates in place. A false set when the endpoint is created takes effect
+on the next apply: the AWS provider leaves a false out of its create
+call, so AWS applies its default first.
 
 ### spec.selfServicePortalEnabled
 

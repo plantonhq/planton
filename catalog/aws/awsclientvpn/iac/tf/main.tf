@@ -74,6 +74,10 @@ resource "aws_ec2_client_vpn_endpoint" "this" {
 
   # Sessions and client experience (all update in place).
   session_timeout_hours         = var.spec.session_timeout_hours
+  # Optional+Computed on the provider: null when unset, so AWS's default
+  # (true) or the adopted endpoint's value stays. The provider leaves a
+  # false out of its create call, so a false set at creation is applied by
+  # the next apply's update.
   disconnect_on_session_timeout = var.spec.disconnect_on_session_timeout
   self_service_portal           = var.spec.self_service_portal_enabled ? "enabled" : "disabled"
 

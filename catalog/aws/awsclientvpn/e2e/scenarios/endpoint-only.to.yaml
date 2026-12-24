@@ -1,6 +1,8 @@
-# The second act of endpoint-only.yaml: the same object with one change in
-# place: the description and the session length. Not a scenario of its own:
-# the second-act annotation keeps discovery from running it as a lane.
+# The second act of endpoint-only.yaml: the same object with changes in
+# place: the description, the session length, and disconnectOnSessionTimeout
+# turned off (the update is the one call the provider sends a false on).
+# Not a scenario of its own: the second-act annotation keeps discovery from
+# running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsClientVpn
 metadata:
@@ -37,7 +39,7 @@ spec:
   transportProtocol: tcp
   vpnPort: 443
   sessionTimeoutHours: 10
-  disconnectOnSessionTimeout: true
+  disconnectOnSessionTimeout: false
   clientRouteEnforcementEnabled: true
   clientLoginBanner:
     bannerText: Planton E2E -- authorized use only.

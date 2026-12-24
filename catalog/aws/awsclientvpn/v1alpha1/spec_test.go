@@ -7,6 +7,7 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestAwsClientVpnSpec(t *testing.T) {
@@ -186,7 +187,7 @@ var _ = ginkgo.Describe("AwsClientVpnSpec validations", func() {
 			ginkgo.It("should not return a validation error", func() {
 				spec := certificateVpn()
 				spec.SessionTimeoutHours = int32Ptr(12)
-				spec.DisconnectOnSessionTimeout = true
+				spec.DisconnectOnSessionTimeout = proto.Bool(true)
 				spec.ClientRouteEnforcementEnabled = true
 				spec.SplitTunnel = true
 				spec.TransportProtocol = "tcp"
