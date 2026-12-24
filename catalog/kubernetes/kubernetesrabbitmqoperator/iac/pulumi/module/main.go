@@ -28,9 +28,17 @@ import (
 // (256 KB). The Terraform twin applies with server_side_apply = true for
 // the same reason.
 //
+// The manifest applies as two groups (manifest_documents.go): the CRD
+// through the upsert provider, which takes over a CRD the cluster already
+// carries, and every other document through the plain provider. The groups
+// apply side by side, as the single file did: the operator Deployment
+// becomes ready only once the CRD exists, so ordering the CRD after it
+// would wait forever on a fresh cluster.
+//
 // DESTROY SEMANTICS: every document deletes with the resource, INCLUDING
-// the CRD — which cascade-deletes every RabbitmqCluster on the cluster.
-// The spec's CRD-lifecycle note carries the warning.
+// the CRD (also one that was on the cluster before) — which cascade-deletes
+// every RabbitmqCluster on the cluster. The spec's CRD-lifecycle note
+// carries the warning.
 func Resources(ctx *pulumi.Context, iacInput *kubernetesrabbitmqoperatorv1alpha1.KubernetesRabbitMqOperatorIacInput) error {
 	locals := initializeLocals(ctx, iacInput)
 
@@ -40,22 +48,47 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesrabbitmqoperatorv1alpha1
 		return errors.Wrap(err, "failed to set up kubernetes provider")
 	}
 
+	// The CRDs alone go through the upsert provider, so a CRD the cluster
+	// already carries is taken over instead of failing "already exists":
+	// the twin of the Terraform module's kubectl_manifest with
+	// force_conflicts. A destroy still removes it, including one that was
+	// there before.
+	crdProvider, err := pulumikubernetesprovider.GetWithKubernetesProviderConfigUpsert(
+		ctx, iacInput.ProviderConfig, "rabbitmq-operator-crds")
+	if err != nil {
+		return errors.Wrap(err, "failed to set up the kubernetes provider for the cluster-operator CRDs")
+	}
+
 	patchDeployment, err := deploymentTransformation(locals.Spec)
 	if err != nil {
 		return errors.Wrap(err, "failed to render the operator Deployment overrides")
 	}
 
-	manifest, err := pulumiyaml.NewConfigFile(ctx, locals.ResourceName,
-		&pulumiyaml.ConfigFileArgs{
-			File: ManifestURL(),
+	partitions, err := fetchManifestPartitions(ManifestURL())
+	if err != nil {
+		return errors.Wrap(err, "failed to fetch the cluster-operator release manifest")
+	}
+
+	_, err = pulumiyaml.NewConfigGroup(ctx, locals.ResourceName,
+		&pulumiyaml.ConfigGroupArgs{
+			YAML: []string{partitions.WorkloadsYaml},
 			Transformations: []pulumiyaml.Transformation{
 				patchDeployment,
 			},
 		},
 		pulumi.Provider(kubernetesProvider))
 	if err != nil {
-		return errors.Wrap(err, "failed to apply the cluster-operator release manifest")
+		return errors.Wrap(err, "failed to apply the cluster-operator workloads")
 	}
 
-	return exportOutputs(ctx, locals, manifest)
+	crdsGroup, err := pulumiyaml.NewConfigGroup(ctx, locals.ResourceName+"-crds",
+		&pulumiyaml.ConfigGroupArgs{
+			YAML: []string{partitions.CrdsYaml},
+		},
+		pulumi.Provider(crdProvider))
+	if err != nil {
+		return errors.Wrap(err, "failed to apply the cluster-operator CRDs")
+	}
+
+	return exportOutputs(ctx, locals, crdsGroup)
 }

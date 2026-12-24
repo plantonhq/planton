@@ -40,8 +40,10 @@ cross-references (webhook Service, RBAC subjects). Exactly ONE
 install per cluster is the upstream contract.
 
 CRD LIFECYCLE: the `operator.tekton.dev` CRDs are documents of
-the applied manifest — they install and are REMOVED with the
-resource. Destroying the operator therefore deletes the CRDs, which
+the applied manifest — they install (taking over any the cluster
+already carries, on both engines) and are REMOVED with the resource,
+including ones that were there before. Destroying the operator
+therefore deletes the CRDs, which
 cascade-deletes any TektonConfig on the cluster. Always destroy the
 KubernetesTekton resource FIRST (its deletion waits for the
 operator to tear down the component installations cleanly); the

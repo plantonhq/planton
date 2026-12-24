@@ -24,6 +24,11 @@ every namespaced document (upstream expects kustomize to do this),
 and applies them as ordered groups so creation and teardown order
 correctly by construction.
 
+CRDS ALREADY ON THE CLUSTER are taken over, on both engines.
+Destroying the operator deletes the four CRDs, including ones that
+were there before, and with them every Keycloak, KeycloakRealmImport,
+KeycloakOidcClient and KeycloakSamlClient on the cluster.
+
 EVERY RESOURCE IS FIXED-NAME (`keycloak-operator` etc. — upstream's
 own names, not derived from this resource's name), so exactly ONE
 operator install fits per namespace. Installing the operator alone

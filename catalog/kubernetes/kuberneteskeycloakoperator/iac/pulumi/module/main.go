@@ -60,6 +60,17 @@ func Resources(ctx *pulumi.Context, iacInput *kuberneteskeycloakoperatorv1alpha1
 		return errors.Wrap(err, "failed to set up kubernetes provider")
 	}
 
+	// The CRDs alone go through the upsert provider, so CRDs the cluster
+	// already carries are taken over instead of failing "already exists":
+	// the twin of the Terraform module's kubectl_manifest with
+	// force_conflicts. A destroy still removes them, including ones that
+	// were there before.
+	crdProvider, err := pulumikubernetesprovider.GetWithKubernetesProviderConfigUpsert(
+		ctx, iacInput.ProviderConfig, "keycloak-operator-crds")
+	if err != nil {
+		return errors.Wrap(err, "failed to set up the kubernetes provider for the keycloak-operator CRDs")
+	}
+
 	partitions, err := fetchManifestPartitions(locals.Spec.GetClusterWide())
 	if err != nil {
 		return errors.Wrap(err, "failed to fetch the keycloak-operator release manifests")
@@ -115,7 +126,7 @@ func Resources(ctx *pulumi.Context, iacInput *kuberneteskeycloakoperatorv1alpha1
 			YAML:            []string{partitions.CrdsYaml},
 			Transformations: transformations,
 		},
-		pulumi.Provider(kubernetesProvider),
+		pulumi.Provider(crdProvider),
 		pulumi.DependsOn([]pulumi.Resource{workloadsGroup}))
 	if err != nil {
 		return errors.Wrap(err, "failed to apply the keycloak-operator CRDs")

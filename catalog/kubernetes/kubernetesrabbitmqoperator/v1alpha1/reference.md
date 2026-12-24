@@ -48,7 +48,9 @@ webhook certificate unissued and every RabbitmqCluster admission
 failing. Declare cert-manager with KubernetesCertManager first.
 
 CRD LIFECYCLE: the RabbitmqCluster CRD is one document of the
-applied manifest — it installs and is REMOVED with the resource.
+applied manifest — it installs (taking over one the cluster already
+carries, on both engines) and is REMOVED with the resource, even if
+it was there before.
 Destroying the operator therefore deletes the CRD, which
 cascade-deletes every RabbitmqCluster on the cluster. Never destroy
 the operator while KubernetesRabbitMq resources exist.
