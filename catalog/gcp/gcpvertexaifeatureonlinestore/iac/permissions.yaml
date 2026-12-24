@@ -42,3 +42,10 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers google_vertex_ai_feature_online_store_featureview (Pulumi vertex.AiFeatureOnlineStoreFeatureview) for every declared view. Creating a registry-sourced view reads the referenced feature groups and their features (aiplatform.featureGroups.get and aiplatform.features.get, both named by Google in a live refusal; roles/aiplatform.admin holds all of these). Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
+      - purpose: ReadBigQuerySource
+        permissions:
+          - bigquery.tables.get
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Creating a feature view, Vertex AI checks that the caller can read the BigQuery table behind it, named directly or through a feature group ("Caller does not have the required IAM permission(s) to access the BigQuery source", measured). Grant it where the table lives.
