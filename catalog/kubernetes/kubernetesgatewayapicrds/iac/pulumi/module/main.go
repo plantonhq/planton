@@ -35,14 +35,28 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesgatewayapicrdsv1alpha1.K
 	//   BackendTLSPolicy, plus upstream's safe-upgrades admission policy
 	// - Experimental: everything in standard (with experimental fields) plus
 	//   the x- experimental resources
+	//
+	// The CRDs stay in this ConfigFile, so their resource names never change
+	// (a move would delete every Gateway API CRD). The bundle's admission
+	// policy and its binding are left out of it and applied after the CRDs
+	// (policy.go).
 	// --------------------------------------------------------------------
+	if err := preflight(iacInput.ProviderConfig, locals); err != nil {
+		return err
+	}
+
 	crds, err := pulumiyaml.NewConfigFile(ctx, locals.ResourceName,
 		&pulumiyaml.ConfigFileArgs{
-			File: locals.ManifestURL,
+			File:            locals.ManifestURL,
+			Transformations: []pulumiyaml.Transformation{withoutPolicyDocuments},
 		},
 		pulumi.Provider(kubernetesProvider))
 	if err != nil {
 		return errors.Wrap(err, "failed to apply Gateway API CRDs")
+	}
+
+	if err := policy(ctx, locals, kubernetesProvider, crds); err != nil {
+		return err
 	}
 
 	// Export outputs

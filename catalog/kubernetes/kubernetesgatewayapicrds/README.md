@@ -91,6 +91,14 @@ This installs the full standard-channel CRD set:
 Destroying the component removes everything it applied, including CRDs that
 were on the cluster before it, and with them every object of their kinds.
 
+Moving a cluster from the standard to the experimental channel: upstream's
+safe-upgrades admission policy, which both channels ship, refuses
+experimental CRDs over standard ones. The deploy is refused before anything
+changes and names the one step to take: delete the policy's binding
+(`kubectl delete validatingadmissionpolicybinding
+safe-upgrades.gateway.networking.k8s.io`) and deploy again. The deploy then
+updates the CRDs first and puts the policy back after them.
+
 ## CRD Channels
 
 ### Standard Channel (Recommended)

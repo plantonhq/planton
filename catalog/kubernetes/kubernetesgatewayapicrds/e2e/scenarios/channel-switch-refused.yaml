@@ -1,0 +1,17 @@
+# The channel-switch refusal: install the standard channel, then attempt to
+# re-deploy from channel-switch-refused.to.yaml on the experimental channel.
+# Upstream's safe-upgrades policy refuses experimental CRDs over standard
+# ones, so the module refuses the switch at plan time, in upstream's words
+# and with the one step that works, while the policy's binding exists. The
+# verifier reads the CRDs afterwards: still standard.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesGatewayApiCrds
+metadata:
+  name: e2e-gwapi-crds-switch
+  annotations:
+    planton.dev/e2e-upgrade-manifest: channel-switch-refused.to.yaml
+    planton.dev/e2e-expect-upgrade-failure: gateway-channel-switch
+spec:
+  version: v1.6.1
+  install_channel:
+    channel: standard

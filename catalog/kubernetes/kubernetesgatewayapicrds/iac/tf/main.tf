@@ -39,8 +39,8 @@ data "http" "gateway_api_crds" {
 # GRPCRoute, and other Gateway API resources.
 # The bundle also carries upstream's
 # safe-upgrades ValidatingAdmissionPolicy and
-# its binding, applied with the rest, as
-# upstream's own install does.
+# its binding, applied after the CRDs
+# (gateway_api_policy below).
 #
 # Depending on the channel:
 # - Standard (GA/beta): GatewayClass, Gateway, ListenerSet, HTTPRoute,
@@ -55,16 +55,14 @@ data "http" "gateway_api_crds" {
 # including ones that were there before.
 ##############################################
 resource "kubectl_manifest" "gateway_api" {
-  # Keyed by each document's OWN kind and name, never its position in the
-  # file: a release that adds a document must not shift the others' keys,
-  # because a shifted key deletes and recreates its CRD, and deleting a CRD
-  # deletes every object of its kind. The kind is part of the key because
-  # the admission policy and its binding share one name. The split is on
-  # document separator lines, never a bare "---" inside a description.
+  # Keyed by each document's OWN kind and name (locals.tf, bundle_documents):
+  # a shifted key deletes and recreates its CRD, and deleting a CRD deletes
+  # every object of its kind.
+  # The bundle's admission policy and its binding are applied by
+  # gateway_api_policy below, after these.
   for_each = {
-    for doc in split("\n---", data.http.gateway_api_crds.response_body) :
-    "${yamldecode(doc).kind}/${yamldecode(doc).metadata.name}" => doc
-    if trimspace(doc) != "" && can(yamldecode(doc).metadata.name)
+    for key, doc in local.bundle_documents : key => doc
+    if !contains(local.policy_kinds, yamldecode(doc).kind)
   }
 
   yaml_body = each.value
@@ -72,6 +70,41 @@ resource "kubectl_manifest" "gateway_api" {
   server_side_apply = true
   field_manager     = "planton"
   force_conflicts   = true
+
+  depends_on = [terraform_data.preflight]
+}
+
+# Upstream's safe-upgrades ValidatingAdmissionPolicy and its binding, applied
+# AFTER the CRDs. The policy refuses experimental CRDs over standard ones, so
+# a channel switch can't update the CRDs while it is bound. After the person
+# deletes the binding (preflight.tf tells them to), this order lets one
+# deploy update the CRDs while no policy is active and then put the policy
+# back. A destroy removes it with the CRDs.
+resource "kubectl_manifest" "gateway_api_policy" {
+  for_each = {
+    for key, doc in local.bundle_documents : key => doc
+    if contains(local.policy_kinds, yamldecode(doc).kind)
+  }
+
+  yaml_body = each.value
+
+  server_side_apply = true
+  field_manager     = "planton"
+  force_conflicts   = true
+
+  depends_on = [kubectl_manifest.gateway_api]
+}
+
+# A state from before the policy was applied on its own holds the policy and
+# its binding under gateway_api; these move them in place, nothing deleted.
+moved {
+  from = kubectl_manifest.gateway_api["ValidatingAdmissionPolicy/safe-upgrades.gateway.networking.k8s.io"]
+  to   = kubectl_manifest.gateway_api_policy["ValidatingAdmissionPolicy/safe-upgrades.gateway.networking.k8s.io"]
+}
+
+moved {
+  from = kubectl_manifest.gateway_api["ValidatingAdmissionPolicyBinding/safe-upgrades.gateway.networking.k8s.io"]
+  to   = kubectl_manifest.gateway_api_policy["ValidatingAdmissionPolicyBinding/safe-upgrades.gateway.networking.k8s.io"]
 }
 
 # A state written before the bundle was keyed by name holds it under

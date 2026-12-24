@@ -155,6 +155,13 @@ func (x *KubernetesGatewayApiCrdsSpec) GetInstallChannel() *KubernetesGatewayApi
 // Installation channel determines which set of CRDs to install.
 // The standard channel includes stable Gateway API resources.
 // The experimental channel includes additional experimental resources.
+//
+// Moving a cluster from standard to experimental: upstream's safe-upgrades
+// admission policy, which both channels ship, refuses experimental CRDs
+// over standard ones. The deploy is refused before anything changes and
+// says the one step to take: delete the policy's binding
+// (safe-upgrades.gateway.networking.k8s.io), then deploy again, and the
+// deploy updates the CRDs first and puts the policy back after them.
 type KubernetesGatewayApiCrdsSpec_InstallChannel struct {
 	state         protoimpl.MessageState                                               `protogen:"open.v1"`
 	Channel       KubernetesGatewayApiCrdsSpec_InstallChannel_GatewayApiInstallChannel `protobuf:"varint,1,opt,name=channel,proto3,enum=dev.planton.kubernetes.kubernetesgatewayapicrds.v1alpha1.KubernetesGatewayApiCrdsSpec_InstallChannel_GatewayApiInstallChannel" json:"channel,omitempty"`

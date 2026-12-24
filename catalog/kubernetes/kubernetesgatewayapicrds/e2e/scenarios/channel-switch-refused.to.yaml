@@ -1,0 +1,13 @@
+# The second act of channel-switch-refused.yaml: the same object on the
+# experimental channel, which the module must refuse. Not a scenario of its
+# own: the second-act annotation keeps discovery from running it as a lane.
+apiVersion: kubernetes.planton.dev/v1alpha1
+kind: KubernetesGatewayApiCrds
+metadata:
+  name: e2e-gwapi-crds-switch
+  annotations:
+    planton.dev/e2e-second-act: channel-switch-refused.yaml
+spec:
+  version: v1.6.1
+  install_channel:
+    channel: experimental

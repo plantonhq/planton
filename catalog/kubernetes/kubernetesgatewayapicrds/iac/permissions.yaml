@@ -40,6 +40,24 @@ spec:
         resources:
           - customresourcedefinitions
         verbs:
+          - list
+        cluster_scoped: true
+        provenance: derived
+        notes: The channel-switch preflight (iac/tf/preflight.tf) reads the gateways.gateway.networking.k8s.io CRD with data.kubernetes_resources, a field-selected list, to learn the cluster's current channel. Both engines; the Pulumi twin (preflight.go) reads it with get.
+      - api_groups:
+          - admissionregistration.k8s.io
+        resources:
+          - validatingadmissionpolicybindings
+        verbs:
+          - list
+        cluster_scoped: true
+        provenance: derived
+        notes: The channel-switch preflight (iac/tf/preflight.tf) reads whether upstream's safe-upgrades.gateway.networking.k8s.io binding exists with data.kubernetes_resources, a field-selected list. Both engines; the Pulumi twin (preflight.go) reads it with get.
+      - api_groups:
+          - apiextensions.k8s.io
+        resources:
+          - customresourcedefinitions
+        verbs:
           - get
           - create
           - update
