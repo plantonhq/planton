@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpcloudtasksqueue
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableCloudTasksApi
+              reach: target
+            - key: ManageQueue
+              reach: target
+            - key: ActAsOidcTokenServiceAccount
+              reach: target
+          granted_permissions:
+            - cloudtasks.queues.create
+            - cloudtasks.queues.delete
+            - cloudtasks.queues.get
+            - cloudtasks.queues.pause
+            - cloudtasks.queues.resume
+            - cloudtasks.queues.update
+            - iam.serviceAccounts.actAs
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            recipe_digest: 88429210725f51bd1ac7d2441f345cdaeb4f4d4c60e7f7c8546c472b435c3e66
+            result: round_tripped
+          module_digest: d2035cac01b353d3fc1ba0b478da9359737e9d71b49dd49d732264691d3221cd
+          proven_on: "2026-12-24"
+          scenarios:
+            - http-target-oidc
+            - minimal
+          source: e2e-prove run on 2026-12-24T03:17:56Z

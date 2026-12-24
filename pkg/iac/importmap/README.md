@@ -594,6 +594,16 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azurefrontdoorsecuritypolicy` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuremachinelearningcomputecluster` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuremachinelearningonlineendpoint` | 2026-12-23, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpbackendbucket` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudtasksqueue` | 2026-12-24, `http-target-oidc`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcomputedisk` | 2026-12-24, `features`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpalloydbcluster` | 2026-12-24, `minimal` (asks for `cluster`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpalloydbuser` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpgkeworkloadidentitybinding` | 2026-12-24, `minimal` (asks for `member`, `service_account_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudcomposeruserworkloadssecret` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbigtableinstance` | 2026-12-24, `autoscaling`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpredisinstance` | 2026-12-24, `basic-direct-peering`, `private-service-access` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpgkenodepool` | 2026-12-24, `autoscaling-spot`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

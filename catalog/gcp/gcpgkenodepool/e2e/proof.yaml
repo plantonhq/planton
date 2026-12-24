@@ -24,15 +24,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_container_node_pool.this.ignore_node_count_changes (changed: [ignore_node_count_changes node_config]) -- not a declared config-only/write-normalized attribute of google_container_node_pool nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3784545513/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 91d8701339dd6e8bc54567c0dd029a059a887974bad30644592a23442ab94595
-            result: failed
-          module_digest: 62d2b7f05489bfb9a22e34846ca1a4c59f51637a1ce3ee8fc80271080e410d6e
-          proven_on: "2026-12-23"
+            recipe_digest: a133cc3782c9e32e9385281cebc59641b94e8b591add1ffcf0c42e80942b95bf
+            result: round_tripped
+          module_digest: 67f2868c8a5a987408179672ccd3747d624613c059fb106e0145d19ff768ff6c
+          proven_on: "2026-12-24"
           scenarios:
             - autoscaling-spot
             - minimal
-          source: e2e-prove run on 2026-12-23T04:20:51Z
+          source: e2e-prove run on 2026-12-24T03:17:56Z
         - engine: pulumi
           granted:
             - key: EnableContainerApi

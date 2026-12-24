@@ -21,15 +21,19 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_redis_cluster.this.psc_configs (changed: [labels psc_configs terraform_labels]) -- not a declared config-only/write-normalized attribute of google_redis_cluster nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-4046694931/terraform.tfstate.pre-roundtrip'
-            recipe_digest: f99d0674fa8ff2de1b8084f0906f656fb83251faa20a53558ec0c6b051b5c7b3
+            reason: |-
+                Error: Error updating Cluster "projects/planton-catalog-e2e/locations/us-central1/clusters/e2e-rcl-ha-34c31398-t": googleapi: Error 400: unsupported path in fieldMask: psc_configs. Allowed values are replica_count, cluster_endpoints, acl_policy, auth_mode, authorization_mode, zonal_failure_emulation_spec, persistence_config, redis_configs, maintenance_window, automated_backup_config, simulate_maintenance_event, labels, maintenance_policy.weekly_maintenance_window, maintenance_policy.deny_maintenance_periods, maintenance_version, display_name, shard_count, deletion_protection_enabled, maintenance_policy, cross_cluster_replication_config, node_type, rotate_server_certificate
+                Details:
+                [
+                {
+            recipe_digest: 799c6cde85e01ab51ef96023618cebabef57dc2c1f9ee06a82efd33e598eb372
             result: failed
           module_digest: f171c58772d048d47349f18d5b9353d5b503265f85346883a152f41b142b1523
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-24"
           scenarios:
             - ha-backups-aof
             - minimal
-          source: e2e-prove run on 2026-12-23T04:20:51Z
+          source: e2e-prove run on 2026-12-24T03:17:57Z
         - engine: pulumi
           granted:
             - key: EnableRedisApis

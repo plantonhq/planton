@@ -12,10 +12,10 @@ spec:
             - iam.serviceAccounts.getIamPolicy
             - iam.serviceAccounts.setIamPolicy
           import:
-            recipe_digest: 8bb7544e576a2d1b2291b9f13e4264830ecf65de6a05af1152e1f71fbe2d24cc
+            recipe_digest: 34712699660866e1d3b57573076553c5d05f6548c0a30d47967d5b0707f70049
             result: round_tripped
           module_digest: 16af43f378b586470c8d310217985def218c2af5b32ddd460a9eecf8d01c852e
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-24"
           scenarios:
             - token-creator-self
-          source: e2e-prove run on 2026-12-22T08:23:14Z
+          source: e2e-prove run on 2026-12-24T03:17:57Z

@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling cloudtasks.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -28,7 +28,7 @@ spec:
           - cloudtasks.queues.delete
           - cloudtasks.queues.pause
           - cloudtasks.queues.resume
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_cloud_tasks_queue -- create, read/refresh, in-place updates (rate limits, retry config, targets, logging), and destroy. The pause and resume entries exist because desired_state is declarative -- the provider calls the dedicated PauseQueue/ResumeQueue RPCs on a state transition, and Cloud Tasks defines cloudtasks.queues.pause and cloudtasks.queues.resume as distinct permissions. The committed action-inventory snapshot (pkg/iac/actioninventory/gcp.yaml) carries the cloudtasks service prefix and lists every cloudtasks.* permission here; the list was also verified live against Google's Cloud Tasks access-control documentation (https://cloud.google.com/tasks/docs/reference-access-control, which lists all six under roles/cloudtasks.queueAdmin).
@@ -44,7 +44,7 @@ spec:
       - purpose: ActAsOidcTokenServiceAccount
         permissions:
           - iam.serviceAccounts.actAs
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         condition:

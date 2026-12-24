@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpbackendbucket
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableComputeApi
+              reach: target
+            - key: ManageBackendBucket
+              reach: target
+            - key: ReadOriginBucket
+              reach: target
+          granted_permissions:
+            - compute.backendBuckets.create
+            - compute.backendBuckets.delete
+            - compute.backendBuckets.get
+            - compute.backendBuckets.update
+            - compute.globalOperations.get
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+            - storage.buckets.get
+          import:
+            recipe_digest: ab0610c0c34135e9b9bb2aae99f080c0b152e24adccc8792748d0bec72374a1f
+            result: round_tripped
+          module_digest: 0cf2840a40f914afcf58ac37b4b4d69ea8c2edd19dfd3f386b496250aceb9e97
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T03:17:56Z

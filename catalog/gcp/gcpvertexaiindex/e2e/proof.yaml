@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpvertexaiindex
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableVertexAiApi
+              reach: target
+            - key: ManageIndex
+              reach: target
+          granted_permissions:
+            - aiplatform.indexes.create
+            - aiplatform.indexes.delete
+            - aiplatform.indexes.get
+            - aiplatform.indexes.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            reason: Google never returns an index's feature_norm_type, so the first deploy after an import sends the index's settings again; whether Google accepts that is not proven
+            recipe_digest: f3222c3aa58d509cc7056bc579f9cf5cd1af2eeb07777bedd48972f5dd213a1c
+            result: skipped
+          module_digest: af034b88c380679c2d41ba99fd6e779ba110e0d04309ba76bd32e74ed94574c8
+          proven_on: "2026-12-24"
+          scenarios:
+            - stream-minimal
+          source: e2e-prove run on 2026-12-24T03:17:57Z

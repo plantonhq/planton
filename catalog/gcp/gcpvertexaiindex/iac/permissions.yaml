@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service (Terraform) / projects.Service (Pulumi) enabling aiplatform.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -26,7 +26,7 @@ spec:
           - aiplatform.indexes.get
           - aiplatform.indexes.update
           - aiplatform.indexes.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers google_vertex_ai_index (Terraform) / vertex.AiIndex (Pulumi) -- create, read/refresh, in-place updates (display_name, description, labels, and the single-field contents_delta_uri PATCH), and destroy; the provider polls the long-running operations each mutation returns under the same index-scoped authorization. When kms_key_name sets CMEK, the deployer needs no Cloud KMS permission -- the grant that matters is roles/cloudkms.cryptoKeyEncrypterDecrypter to the Vertex AI SERVICE AGENT on the key, a prerequisite made outside this module; likewise the service agent, not the deployer, reads the embedding files at contents_delta_uri during batch builds."

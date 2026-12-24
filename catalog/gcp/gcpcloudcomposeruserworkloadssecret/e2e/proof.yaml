@@ -14,11 +14,10 @@ spec:
             - composer.userworkloadssecrets.get
             - composer.userworkloadssecrets.update
           import:
-            reason: 'plan after blind re-import updates google_composer_user_workloads_secret.secret.data (changed: [data]) -- not a declared config-only/write-normalized attribute of google_composer_user_workloads_secret nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3915479992/terraform.tfstate.pre-roundtrip'
-            recipe_digest: f234f25957bdc377a6f389155e4170a8c46db615579c6c68d7a126b06036c5d6
-            result: failed
+            recipe_digest: e3f080482348f2eb433699b1691b063bf2757873acd1432d4f0c2e66b034b3c2
+            result: round_tripped
           module_digest: 14be4dac7037104c39a34f799be387a28aebab586e3dfc471dc171313658d821
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T21:14:59Z
+          source: e2e-prove run on 2026-12-24T03:17:56Z

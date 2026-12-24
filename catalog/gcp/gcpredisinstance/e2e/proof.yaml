@@ -25,12 +25,11 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_redis_instance.this -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-1203864882/terraform.tfstate.pre-roundtrip
             recipe_digest: 6ce5bf780967fa7459b53e944692c04c52b73e27bd06b973eb77ae77e2f12079
-            result: failed
+            result: round_tripped
           module_digest: c5bfe7df72921da1c57bc13a629fce27a759709411d7f58512db9487764fab6f
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-24"
           scenarios:
             - basic-direct-peering
             - private-service-access
-          source: e2e-prove run on 2026-12-23T01:45:48Z
+          source: e2e-prove run on 2026-12-24T03:17:57Z

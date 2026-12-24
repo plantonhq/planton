@@ -27,13 +27,11 @@ spec:
           import:
             attributes_supplied:
                 - email
-                - member
-                - email
-            recipe_digest: 8c84df9e9e42b1326918aa2fb61b7aa8639fd41b74cde09aee2a86bca3a25637
+            recipe_digest: 3b4e6e8fd9c3f96932e8336b9ace6517e4ca6dbc43e588eb64dc0259b04612af
             result: round_tripped
           module_digest: 9abebde013a8c2e61b1deb74c3edf142704e98b0f4a341066d8fb28a2d89b579
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - user-managed-key
-          source: e2e-prove run on 2026-12-22T08:23:14Z
+          source: e2e-prove run on 2026-12-24T03:17:57Z

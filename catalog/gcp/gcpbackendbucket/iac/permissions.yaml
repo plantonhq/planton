@@ -16,7 +16,7 @@ spec:
           - serviceusage.services.get
           - serviceusage.services.list
           - resourcemanager.projects.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_project_service enabling compute.googleapis.com on the target project. disable_on_destroy is false in the module, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live).
@@ -27,14 +27,14 @@ spec:
           - compute.backendBuckets.update
           - compute.backendBuckets.delete
           - compute.globalOperations.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers google_compute_backend_bucket -- create, read/refresh, in-place updates (origin bucket swaps, CDN enablement and policy, compression, response headers are all mutable; name and project changes replace), and destroy. Backend buckets are global resources, so every mutation returns a global operation the provider polls.
       - purpose: ReadOriginBucket
         permissions:
           - storage.buckets.get
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Google refuses to create a backend bucket when the caller has no access to the Cloud Storage bucket it serves (GCS_BUCKET_ACCESS_DENIED, measured live). It names no permission; reading the bucket is the one added for it.

@@ -27,11 +27,12 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_alloydb_cluster.cluster.skip_await_major_version_upgrade (changed: [deletion_protection labels skip_await_major_version_upgrade terraform_labels]) -- not a declared config-only/write-normalized attribute of google_alloydb_cluster nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-346252318/terraform.tfstate.pre-roundtrip'
-            recipe_digest: b70930234fff3f58cdcc8cb026f0bb9d264eeb9d1a3aa8592934445a2cd27189
-            result: failed
+            attributes_supplied:
+                - cluster
+            recipe_digest: 88cbbf08f51fc58036b8de6d2fcaeb8de3cabb9339679b543243f6434ee8f4ae
+            result: round_tripped
           module_digest: 615d6a284e0d00dcb58db08f8f88581e53982ac9f01dced19fa37172904d988f
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T18:30:16Z
+          source: e2e-prove run on 2026-12-24T03:17:56Z

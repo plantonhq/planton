@@ -29,9 +29,9 @@ spec:
           import:
             recipe_digest: ca20e02ccc720048193caccab82f01328bfd21e4c9b8a79e571066ad414ed319
             result: round_tripped
-          module_digest: 14d10409b760f83b6650766f594b270bedbdf53dc2d89402cf6e0c1ffd60bdd3
-          proven_on: "2026-12-22"
+          module_digest: c47acb73a545bc8a1d8602456832b7d5cdc365a461fa1e3fa002fb31e7bf2e93
+          proven_on: "2026-12-24"
           scenarios:
             - auto-allocate
             - manual-static-ip
-          source: e2e-prove run on 2026-12-22T16:24:10Z
+          source: e2e-prove run on 2026-12-24T03:17:57Z

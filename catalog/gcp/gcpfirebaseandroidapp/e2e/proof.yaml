@@ -28,13 +28,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'Error: Import id "1:251259095399:android:50cba18200e6efc2ef07c2/planton-catalog-e2e/apps/1:251259095399:android:50cba18200e6efc2ef07c2/debugTokens/M2RiMjFmNWYtMDRjNS00NDQ0LTlkZDQtMmY1YTQ1NDE2YjQ3" doesn''t match any of the accepted formats: [^projects/(?P<project>[^/]+)/apps/(?P<app_id>[^/]+)/debugTokens/(?P<debug_token_id>[^/]+)$ ^(?P<project>[^/]+)/(?P<app_id>[^/]+)/(?P<debug_token_id>[^/]+)$ ^(?P<app_id>[^/]+)/(?P<debug_token_id>[^/]+)$]'
-            recipe_digest: c70a3f8b9e51b422bc45f1980fc51605b7111e087432720e4ce92c11a710cd9d
+            reason: plan after blind re-import proposes [delete create] on google_firebase_app_check_debug_token.this["planton-e2e-emulator"] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-4059513766/terraform.tfstate.pre-roundtrip
+            recipe_digest: 5c78286a795cb1ae9f747ad7f34268ac4b38993bab2ef2367441c3701a210cf9
             result: failed
           module_digest: 128f491a202456b685ce4daf9696d2f59358795e9966fb58af2883a8123b33cf
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - play-integrity
             - with-api-key
-          source: e2e-prove run on 2026-12-23T01:45:47Z
+          source: e2e-prove run on 2026-12-24T03:17:56Z

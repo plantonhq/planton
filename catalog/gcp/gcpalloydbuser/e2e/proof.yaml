@@ -20,11 +20,10 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_alloydb_user.this.password (changed: [password]) -- not a declared config-only/write-normalized attribute of google_alloydb_user nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-4217498677/terraform.tfstate.pre-roundtrip'
-            recipe_digest: e6efb97df7692b074af509a79ea8a76dd4d4861ed44e66ee93e43183eb985367
-            result: failed
+            recipe_digest: c8cb300c1dbd721c8fd2befdc0e4d8fa79a7457e447702156ac3e6e096301d23
+            result: round_tripped
           module_digest: 30d7ce5b97b413c42bef2b7d0305bc21f9adc9dfe7f73e956d3bf1c499b06aa5
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T18:30:16Z
+          source: e2e-prove run on 2026-12-24T03:17:56Z

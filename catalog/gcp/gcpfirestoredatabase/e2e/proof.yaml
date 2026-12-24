@@ -25,10 +25,10 @@ spec:
           import:
             recipe_digest: 5f27aaa7495779c9db82a611740fd5805c8fabd11bd1c0b9f4b9374b07db1880
             result: round_tripped
-          module_digest: 5c478871fe0030fdff1e4a24ccaa5121e087c425bb915fe02e1a5c18d7c19403
-          proven_on: "2026-12-22"
+          module_digest: 3fb4064fe6b0f58ea26bf361be4a516f0eec91482b53bc8333c0face493f76ac
+          proven_on: "2026-12-24"
           scenarios:
             - enterprise
             - enterprise-realtime
             - minimal
-          source: e2e-prove run on 2026-12-22T14:11:38Z
+          source: e2e-prove run on 2026-12-24T03:17:56Z
