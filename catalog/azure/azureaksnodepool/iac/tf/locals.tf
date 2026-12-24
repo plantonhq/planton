@@ -69,6 +69,27 @@ locals {
     var.spec.spot_max_price != null && var.spec.spot_max_price != 0 ? var.spec.spot_max_price : -1
   )
 
+  # AKS marks every Spot pool with a taint and a label and reports both back.
+  # The provider keeps only the taints it sent and replaces the label map with
+  # what's configured, so a Spot pool sends both markers itself, as the
+  # provider's own guidance for Spot pools asks; otherwise every plan offers to
+  # remove them. Appended after the spec's own, never twice (twin of
+  # nodeTaints/nodeLabels in the Pulumi module).
+  spot_marker_key   = "kubernetes.azure.com/scalesetpriority"
+  spot_marker_taint = "kubernetes.azure.com/scalesetpriority=spot:NoSchedule"
+
+  node_taints = (
+    var.spec.priority == "SPOT" && !contains(var.spec.node_taints, local.spot_marker_taint)
+    ? concat(var.spec.node_taints, [local.spot_marker_taint])
+    : var.spec.node_taints
+  )
+
+  node_labels = (
+    var.spec.priority == "SPOT"
+    ? merge(var.spec.node_labels, { (local.spot_marker_key) = "spot" })
+    : var.spec.node_labels
+  )
+
   os_disk_type = (
     var.spec.os_disk_type == "MANAGED" ? "Managed" :
     var.spec.os_disk_type == "EPHEMERAL" ? "Ephemeral" : null

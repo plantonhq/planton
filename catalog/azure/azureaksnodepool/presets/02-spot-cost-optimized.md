@@ -11,7 +11,7 @@ This preset creates a cost-optimized AKS user node pool using Azure Spot VMs, wh
 
 ## Key Configuration Choices
 
-- **Spot priority** (`priority: SPOT`) -- 30-90% cost savings over on-demand; nodes can be evicted at any time and automatically carry the `scalesetpriority=spot:NoSchedule` taint
+- **Spot priority** (`priority: SPOT`) -- 30-90% cost savings over on-demand; nodes can be evicted at any time and carry AKS's `kubernetes.azure.com/scalesetpriority=spot:NoSchedule` taint and `kubernetes.azure.com/scalesetpriority: spot` label, which Planton sends for the pool
 - **Delete on eviction** (`evictionPolicy: EVICTION_DELETE`) -- evicted VMs are deleted and billing stops (vs. DEALLOCATE, which keeps disks billing)
 - **No price ceiling** (`spotMaxPrice` unset = -1) -- pay up to the on-demand price, never price-evicted; capacity eviction still applies
 - **Scale-to-zero** (`minCount: 0`) -- no cost when there are no pods to schedule

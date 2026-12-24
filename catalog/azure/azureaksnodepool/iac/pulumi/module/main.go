@@ -1,6 +1,9 @@
 package module
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/pkg/errors"
 	azureaksnodepoolv1alpha1 "github.com/plantonhq/planton/catalog/azure/azureaksnodepool/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/azure/pulumiazureprovider"
@@ -17,7 +20,8 @@ import (
 //     independent lifecycle. The cluster carries only its mandatory default
 //     (system) pool.
 //   - Spot pools (priority SPOT) trade 30-90% cost savings for evictability
-//     and automatically carry the scalesetpriority spot taint; AKS replaces
+//     and carry AKS's scalesetpriority spot taint and label, which the module
+//     sends itself so the plan stays clean; AKS replaces
 //     evicted nodes as capacity returns. Eviction policy and max price are
 //     fixed at creation.
 //   - Many shape changes (vm_size, os_disk_type, fips, host encryption)
@@ -83,11 +87,11 @@ func Resources(ctx *pulumi.Context, iacInput *azureaksnodepoolv1alpha1.AzureAksN
 		poolArgs.Priority = pulumi.String("Regular")
 	}
 
-	if len(spec.NodeLabels) > 0 {
-		poolArgs.NodeLabels = pulumi.ToStringMap(spec.NodeLabels)
+	if labels := nodeLabels(spec); len(labels) > 0 {
+		poolArgs.NodeLabels = pulumi.ToStringMap(labels)
 	}
-	if len(spec.NodeTaints) > 0 {
-		poolArgs.NodeTaints = pulumi.ToStringArray(spec.NodeTaints)
+	if taints := nodeTaints(spec); len(taints) > 0 {
+		poolArgs.NodeTaints = pulumi.ToStringArray(taints)
 	}
 
 	if subnetId := spec.VnetSubnetId.GetValue(); subnetId != "" {
@@ -210,6 +214,40 @@ func evictionPolicyToArm(v azureaksnodepoolv1alpha1.AzureAksNodePoolEvictionPoli
 		return "Deallocate"
 	}
 	return "Delete"
+}
+
+// AKS marks every Spot pool with this taint and label and reports both back.
+// The provider keeps only the taints it sent and replaces the label map with
+// what's configured, so a Spot pool sends both markers itself, as the
+// provider's own guidance for Spot pools asks; otherwise every plan offers to
+// remove them (twin of locals.tf).
+const (
+	spotMarkerKey   = "kubernetes.azure.com/scalesetpriority"
+	spotMarkerTaint = spotMarkerKey + "=spot:NoSchedule"
+)
+
+// nodeTaints is the spec's taints, with AKS's Spot taint appended on a Spot
+// pool that doesn't already list it.
+func nodeTaints(spec *azureaksnodepoolv1alpha1.AzureAksNodePoolSpec) []string {
+	taints := append([]string{}, spec.NodeTaints...)
+	if spec.Priority != azureaksnodepoolv1alpha1.AzureAksNodePoolPriority_SPOT || slices.Contains(taints, spotMarkerTaint) {
+		return taints
+	}
+	return append(taints, spotMarkerTaint)
+}
+
+// nodeLabels is the spec's labels, with AKS's Spot label merged in on a Spot
+// pool.
+func nodeLabels(spec *azureaksnodepoolv1alpha1.AzureAksNodePoolSpec) map[string]string {
+	labels := maps.Clone(spec.NodeLabels)
+	if spec.Priority != azureaksnodepoolv1alpha1.AzureAksNodePoolPriority_SPOT {
+		return labels
+	}
+	if labels == nil {
+		labels = map[string]string{}
+	}
+	labels[spotMarkerKey] = "spot"
+	return labels
 }
 
 // buildUpgradeSettings sends the spec's rollout settings. A pool that isn't

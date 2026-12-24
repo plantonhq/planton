@@ -96,6 +96,15 @@ var _ = ginkgo.Describe("AzureAksNodePoolSpec Validation Tests", func() {
 			gomega.Expect(err).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept a spot pool with its own taint and label, and AKS's markers listed", func() {
+			input := validResource()
+			input.Spec.Priority = AzureAksNodePoolPriority_SPOT
+			input.Spec.NodeTaints = []string{"workload=batch:NoSchedule", "kubernetes.azure.com/scalesetpriority=spot:NoSchedule"}
+			input.Spec.NodeLabels = map[string]string{"workload": "batch", "kubernetes.azure.com/scalesetpriority": "spot"}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept a spot pool paying up to the on-demand price", func() {
 			input := validResource()
 			input.Spec.Priority = AzureAksNodePoolPriority_SPOT
@@ -374,6 +383,36 @@ var _ = ginkgo.Describe("AzureAksNodePoolSpec Validation Tests", func() {
 				MaxSurge:       "10%",
 				MaxUnavailable: "1",
 			}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should return an error for the Spot taint with another effect", func() {
+			input := validResource()
+			input.Spec.Priority = AzureAksNodePoolPriority_SPOT
+			input.Spec.NodeTaints = []string{"kubernetes.azure.com/scalesetpriority=spot:PreferNoSchedule"}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should return an error for the Spot taint on a regular pool", func() {
+			input := validResource()
+			input.Spec.NodeTaints = []string{"kubernetes.azure.com/scalesetpriority=spot:NoSchedule"}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should return an error for the Spot label on a regular pool", func() {
+			input := validResource()
+			input.Spec.NodeLabels = map[string]string{"kubernetes.azure.com/scalesetpriority": "spot"}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("should return an error for the Spot label with another value", func() {
+			input := validResource()
+			input.Spec.Priority = AzureAksNodePoolPriority_SPOT
+			input.Spec.NodeLabels = map[string]string{"kubernetes.azure.com/scalesetpriority": "regular"}
 			err := protovalidate.Validate(input)
 			gomega.Expect(err).NotTo(gomega.BeNil())
 		})

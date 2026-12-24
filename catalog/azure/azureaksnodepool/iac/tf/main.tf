@@ -7,7 +7,8 @@
 #   independent lifecycle. The cluster carries only its mandatory default
 #   (system) pool.
 # - Spot pools (priority SPOT) trade 30-90% cost savings for evictability
-#   and automatically carry the scalesetpriority spot taint; AKS replaces
+#   and carry AKS's scalesetpriority spot taint and label, which the module
+#   sends itself so the plan stays clean; AKS replaces
 #   evicted nodes as capacity returns. Eviction policy and max price are
 #   fixed at creation.
 # - Many shape changes (vm_size, os_disk_type, fips, host encryption)
@@ -40,8 +41,9 @@ resource "azurerm_kubernetes_cluster_node_pool" "main" {
   eviction_policy = local.eviction_policy
   spot_max_price  = local.spot_max_price
 
-  node_labels = length(var.spec.node_labels) > 0 ? var.spec.node_labels : null
-  node_taints = length(var.spec.node_taints) > 0 ? var.spec.node_taints : null
+  # A Spot pool's markers are added in locals.tf.
+  node_labels = length(local.node_labels) > 0 ? local.node_labels : null
+  node_taints = length(local.node_taints) > 0 ? local.node_taints : null
   zones       = length(var.spec.zones) > 0 ? var.spec.zones : null
 
   # Unset inherits the cluster's node subnet -- correct for nearly every

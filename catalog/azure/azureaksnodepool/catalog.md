@@ -7,7 +7,7 @@ Adds a standalone node pool to an existing Azure Kubernetes Service (AKS) cluste
 When you deploy this Infra Component, the IaC module provisions:
 
 - **AKS Agent Pool** — a `containerservice.AgentPool` attached to the referenced cluster, with the VM size, fixed count or autoscaling bounds, OS family/image, and pool role (System / User) you choose
-- **Pricing posture** — on-demand (default) or Spot with eviction policy and max price; Spot pools arrive pre-tainted and skip surge upgrades
+- **Pricing posture** — on-demand (default) or Spot with eviction policy and max price; Spot pools carry AKS's Spot taint and label (Planton sends both) and skip surge upgrades
 - **Placement** — availability zones, optional node/pod subnets, instance-level public IPs, and dedicated-placement ARM IDs (proximity / host / capacity reservation groups)
 - **Scheduling handles** — node labels and taints so workloads select (or are repelled from) this pool
 - **Optional tuning** — surge upgrade settings, temporary rotation name, kubelet/Linux OS/node-network profiles, Windows outbound NAT
@@ -100,7 +100,7 @@ These are the most important decisions when configuring an AKS node pool. Explor
 
 **Scale** — exactly one scale mode applies: `nodeCount` (fixed, including 0 to park the pool) or `autoScalingEnabled` with `minCount`/`maxCount`. User pools may scale to zero; that is the modern cost posture for idle capacity.
 
-**Economics** — leave `priority` unset for on-demand. `priority: SPOT` enables eviction policy and max price (`-1` pays up to on-demand). Spot pools skip surge upgrades and arrive with Azure's Spot taint — workloads need the matching toleration.
+**Economics** — leave `priority` unset for on-demand. `priority: SPOT` enables eviction policy and max price (`-1` pays up to on-demand). Spot pools skip surge upgrades and carry AKS's Spot taint (`kubernetes.azure.com/scalesetpriority=spot:NoSchedule`) and label (`kubernetes.azure.com/scalesetpriority: spot`), which Planton sends beside your own — workloads need the matching toleration.
 
 **Scheduling** — `nodeLabels` and `nodeTaints` (`key=value:Effect`) dedicate the pool. Prefer one clear purpose label over many overlapping selectors.
 

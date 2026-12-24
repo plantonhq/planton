@@ -12,8 +12,9 @@ control.
 Many shape changes (vm_size, os_disk_type, fips, host encryption) rotate
 the pool; `temporary_name_for_rotation` lets AKS stand up a replacement
 pool first instead of tearing this one down. Spot pools trade 30-90% cost
-savings for evictability and automatically carry the scalesetpriority spot
-taint.
+savings for evictability and carry AKS's scalesetpriority spot taint and
+label, which the module sends itself beside the spec's own so the plan after
+a deploy stays clean.
 
 ## Resources Created
 

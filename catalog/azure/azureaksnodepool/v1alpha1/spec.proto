@@ -129,14 +129,17 @@ message AzureAksNodePoolSpec {
   double spot_max_price = 14;
 
   // Kubernetes labels applied to this pool's nodes, for scheduling
-  // (nodeSelector/affinity), e.g. {"workload": "gpu"}.
+  // (nodeSelector/affinity), e.g. {"workload": "gpu"}. A Spot pool also
+  // carries AKS's "kubernetes.azure.com/scalesetpriority": "spot", which
+  // Planton sends for it, so it never needs listing.
   map<string, string> node_labels = 15;
 
   // Kubernetes taints applied to this pool's nodes, each
   // "key=value:Effect", e.g. "sku=gpu:NoSchedule" -- the standard way to
   // reserve special-hardware pools for the workloads that need them.
-  // Spot pools automatically carry
-  // "kubernetes.azure.com/scalesetpriority=spot:NoSchedule" in addition.
+  // A Spot pool also carries AKS's
+  // "kubernetes.azure.com/scalesetpriority=spot:NoSchedule", which Planton
+  // sends for it after the taints listed here, so it never needs listing.
   repeated string node_taints = 16 [(buf.validate.field).repeated.items.string.pattern = "^[^=]+=[^:]*:(NoSchedule|PreferNoSchedule|NoExecute)$"];
 
   // Availability zones to spread nodes across, e.g. ["1", "2", "3"].
@@ -331,6 +334,18 @@ message AzureAksNodePoolSpec {
     id: "aks_node_pool_spot_price_valid"
     message: "spot_max_price is either -1 (pay up to the on-demand price) or a positive US-dollar amount, e.g. 0.27113"
     expression: "this.spot_max_price == 0.0 || this.spot_max_price == -1.0 || this.spot_max_price > 0.0"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "aks_node_pool_spot_taint_reserved"
+    message: "kubernetes.azure.com/scalesetpriority is AKS's own Spot marker: a SPOT pool carries it as \"kubernetes.azure.com/scalesetpriority=spot:NoSchedule\" (Planton sends it, so it needn't be listed), and a REGULAR pool can't carry it"
+    expression: "this.node_taints.all(t, !t.startsWith('kubernetes.azure.com/scalesetpriority=') || (this.priority == 2 && t == 'kubernetes.azure.com/scalesetpriority=spot:NoSchedule'))"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "aks_node_pool_spot_label_reserved"
+    message: "kubernetes.azure.com/scalesetpriority is AKS's own Spot label: a SPOT pool carries it as \"spot\" (Planton sends it, so it needn't be listed), and a REGULAR pool can't carry it"
+    expression: "!('kubernetes.azure.com/scalesetpriority' in this.node_labels) || (this.priority == 2 && this.node_labels['kubernetes.azure.com/scalesetpriority'] == 'spot')"
   };
 
   option (buf.validate.message).cel = {

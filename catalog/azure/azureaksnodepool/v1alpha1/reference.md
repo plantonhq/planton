@@ -334,7 +334,9 @@ creation.
 `map<string, string>`
 
 Kubernetes labels applied to this pool's nodes, for scheduling
-(nodeSelector/affinity), e.g. {"workload": "gpu"}.
+(nodeSelector/affinity), e.g. {"workload": "gpu"}. A Spot pool also
+carries AKS's "kubernetes.azure.com/scalesetpriority": "spot", which
+Planton sends for it, so it never needs listing.
 
 ### spec.nodeTaints
 
@@ -343,8 +345,9 @@ Kubernetes labels applied to this pool's nodes, for scheduling
 Kubernetes taints applied to this pool's nodes, each
 "key=value:Effect", e.g. "sku=gpu:NoSchedule" -- the standard way to
 reserve special-hardware pools for the workloads that need them.
-Spot pools automatically carry
-"kubernetes.azure.com/scalesetpriority=spot:NoSchedule" in addition.
+A Spot pool also carries AKS's
+"kubernetes.azure.com/scalesetpriority=spot:NoSchedule", which Planton
+sends for it after the taints listed here, so it never needs listing.
 
 - rule: {"repeated":{"items":{"string":{"pattern":"^[^=]+=[^:]*:(NoSchedule|PreferNoSchedule|NoExecute)$"}}}}
 
@@ -1119,6 +1122,8 @@ id); a user tag with the same key wins. Updatable in place.
 - `aks_node_pool_eviction_requires_spot`: eviction_policy is only valid for SPOT pools (priority SPOT)
 - `aks_node_pool_spot_price_requires_spot`: spot_max_price is only valid for SPOT pools (priority SPOT)
 - `aks_node_pool_spot_price_valid`: spot_max_price is either -1 (pay up to the on-demand price) or a positive US-dollar amount, e.g. 0.27113
+- `aks_node_pool_spot_taint_reserved`: kubernetes.azure.com/scalesetpriority is AKS's own Spot marker: a SPOT pool carries it as "kubernetes.azure.com/scalesetpriority=spot:NoSchedule" (Planton sends it, so it needn't be listed), and a REGULAR pool can't carry it
+- `aks_node_pool_spot_label_reserved`: kubernetes.azure.com/scalesetpriority is AKS's own Spot label: a SPOT pool carries it as "spot" (Planton sends it, so it needn't be listed), and a REGULAR pool can't carry it
 - `aks_node_pool_spot_no_surge`: Spot pools do not support upgrade_settings max_surge or max_unavailable (azurerm's contract)
 - `aks_node_pool_ip_prefix_requires_public_ip`: node_public_ip_prefix_id requires node_public_ip_enabled to be true
 - `aks_node_pool_os_sku_matches_os_type`: os_sku must match os_type: Ubuntu/Azure Linux SKUs for Linux pools, Windows SKUs for Windows pools

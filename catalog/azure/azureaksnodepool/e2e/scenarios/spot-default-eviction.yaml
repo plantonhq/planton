@@ -1,7 +1,9 @@
 # A zero-node Spot user pool that names no eviction policy. Azure applies
 # Delete when none is sent and the policy can't be edited, so the modules
 # send Delete themselves; this lane proves the plan after the deploy is
-# empty instead of a replacement of the pool. node_count: 0 launches no VMs,
+# empty instead of a replacement of the pool. Its own taint and label sit
+# beside AKS's Spot taint and label, which the modules send themselves, so the
+# same empty plan proves the markers' order and merge too. node_count: 0 launches no VMs,
 # so the lane uses none of the subscription's Spot core quota.
 # Standard_D2s_v3 because B-series sizes can't run as Spot.
 apiVersion: azure.planton.dev/v1alpha1
@@ -27,3 +29,7 @@ spec:
   nodeCount: 0
   mode: USER
   priority: SPOT
+  nodeTaints:
+    - workload=batch:NoSchedule
+  nodeLabels:
+    workload: batch
