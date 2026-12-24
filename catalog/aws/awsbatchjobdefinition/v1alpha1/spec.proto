@@ -748,16 +748,41 @@ message AwsBatchJobDefinitionEksContainer {
 // AwsBatchJobDefinitionEksResources sizes an EKS job container via
 // Kubernetes resource quantities.
 message AwsBatchJobDefinitionEksResources {
-  // Hard caps (Kubernetes limits): keys "cpu" (e.g. "1", "500m"),
-  // "memory" (e.g. "2Gi", "512Mi"), and "nvidia.com/gpu" for GPU nodes.
-  // Batch treats limits as the job's sizing; GPU quantities must be
+  // Hard caps (Kubernetes limits): keys "cpu" as a number of vCPUs in
+  // steps of 0.25 (e.g. "1", "0.5"; Batch on EKS refuses millicores such as
+  // "500m"), "memory" in whole MiB with the "Mi" suffix (e.g. "2048Mi"; it
+  // refuses any other unit, such as "2Gi"), and "nvidia.com/gpu" for GPU
+  // nodes. Batch treats limits as the job's sizing; GPU quantities must be
   // whole numbers.
   map<string, string> limits = 1;
 
   // Scheduling reservations (Kubernetes requests), same keys as limits.
-  // When both are set for a key, request must not exceed limit; Batch
-  // fills a missing request from the limit.
+  // When both are set: memory must be equal in the two, and a cpu request
+  // must not exceed its limit. Batch fills a missing request from the
+  // limit.
   map<string, string> requests = 2;
+
+  // Batch on EKS takes cpu only as a number of vCPUs in steps of 0.25.
+  option (buf.validate.message).cel = {
+    id: "eks_cpu_in_quarter_vcpus"
+    message: "cpu must be a number of vCPUs in steps of 0.25 (e.g. \"1\", \"0.25\"): Batch on EKS refuses millicores such as \"500m\""
+    expression: "(!('cpu' in this.limits) || this.limits['cpu'].matches('^[0-9]+([.](0+|25|50?|75))?$')) && (!('cpu' in this.requests) || this.requests['cpu'].matches('^[0-9]+([.](0+|25|50?|75))?$'))"
+  };
+
+  // Batch on EKS takes memory only in whole MiB with the "Mi" suffix.
+  option (buf.validate.message).cel = {
+    id: "eks_memory_in_mebibytes"
+    message: "memory must be whole MiB with the Mi suffix (e.g. \"2048Mi\"): Batch on EKS refuses any other unit"
+    expression: "(!('memory' in this.limits) || this.limits['memory'].matches('^[0-9]+Mi$')) && (!('memory' in this.requests) || this.requests['memory'].matches('^[0-9]+Mi$'))"
+  };
+
+  // Batch on EKS requires a memory limit and request to be equal when both
+  // are set.
+  option (buf.validate.message).cel = {
+    id: "eks_memory_limit_equals_request"
+    message: "memory in limits and requests must be equal when both are set: Batch on EKS refuses a request that differs from the limit"
+    expression: "!('memory' in this.limits) || !('memory' in this.requests) || this.limits['memory'] == this.requests['memory']"
+  };
 
   // An empty resources block describes no sizing -- Batch requires cpu
   // and memory through at least one of the two maps.

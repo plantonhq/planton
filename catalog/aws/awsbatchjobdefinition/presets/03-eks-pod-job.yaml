@@ -21,10 +21,10 @@ spec:
         resources:
           requests:
             cpu: "2"
-            memory: 4Gi
+            memory: 4096Mi
           limits:
             cpu: "2"
-            memory: 4Gi
+            memory: 4096Mi
         securityContext:
           runAsUser: 1000
           runAsGroup: 1000
@@ -46,7 +46,7 @@ spec:
           - echo reference data ready
         resources:
           requests:
-            cpu: 250m
+            cpu: "0.25"
             memory: 256Mi
     # An explicit false gives the pod its OWN network namespace (AWS's
     # Batch-pod default is hostNetwork true) -- required for VPC-CNI pod

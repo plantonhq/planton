@@ -57,7 +57,7 @@ func minimalEksSpec() *AwsBatchJobDefinitionSpec {
 				{
 					Image: "public.ecr.aws/amazonlinux/amazonlinux:2023",
 					Resources: &AwsBatchJobDefinitionEksResources{
-						Limits: map[string]string{"cpu": "1", "memory": "2Gi"},
+						Limits: map[string]string{"cpu": "1", "memory": "2048Mi"},
 					},
 				},
 			},
@@ -196,7 +196,7 @@ var _ = ginkgo.Describe("AwsBatchJobDefinitionSpec validations", func() {
 				spec.Eks.Containers[0].Args = []string{"process.py", "Ref::input_path"}
 				spec.Eks.Containers[0].Env = map[string]string{"MODE": "batch"}
 				spec.Eks.Containers[0].ImagePullPolicy = "IfNotPresent"
-				spec.Eks.Containers[0].Resources.Requests = map[string]string{"cpu": "500m", "memory": "1Gi"}
+				spec.Eks.Containers[0].Resources.Requests = map[string]string{"cpu": "0.5", "memory": "2048Mi"}
 				spec.Eks.Containers[0].SecurityContext = &AwsBatchJobDefinitionEksSecurityContext{
 					RunAsUser:                int64Ptr(1000),
 					RunAsGroup:               int64Ptr(1000),
@@ -213,7 +213,7 @@ var _ = ginkgo.Describe("AwsBatchJobDefinitionSpec validations", func() {
 						Image:     "public.ecr.aws/amazonlinux/amazonlinux:2023",
 						Name:      "fetch-data",
 						Command:   []string{"sh", "-c", "echo ready"},
-						Resources: &AwsBatchJobDefinitionEksResources{Requests: map[string]string{"cpu": "250m", "memory": "256Mi"}},
+						Resources: &AwsBatchJobDefinitionEksResources{Requests: map[string]string{"cpu": "0.25", "memory": "256Mi"}},
 					},
 				}
 				spec.Eks.HostNetwork = boolPtr(false)
@@ -294,6 +294,47 @@ var _ = ginkgo.Describe("AwsBatchJobDefinitionSpec validations", func() {
 				spec.Container.MemoryMib = 2
 				err := protovalidate.Validate(spec)
 				gomega.Expect(err).ToNot(gomega.BeNil())
+			})
+		})
+
+		ginkgo.Context("with EKS cpu or memory in a unit Batch refuses", func() {
+			ginkgo.It("should reject a memory limit in Gi", func() {
+				spec := minimalEksSpec()
+				spec.Eks.Containers[0].Resources.Limits["memory"] = "4Gi"
+				err := protovalidate.Validate(spec)
+				gomega.Expect(err).ToNot(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("memory must be whole MiB with the Mi suffix"))
+			})
+			ginkgo.It("should reject a memory request in plain bytes", func() {
+				spec := minimalEksSpec()
+				spec.Eks.Containers[0].Resources.Requests = map[string]string{"memory": "2147483648"}
+				err := protovalidate.Validate(spec)
+				gomega.Expect(err).ToNot(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("memory must be whole MiB with the Mi suffix"))
+			})
+			ginkgo.It("should reject a memory request that differs from the limit", func() {
+				spec := minimalEksSpec()
+				spec.Eks.Containers[0].Resources.Requests = map[string]string{"memory": "1024Mi"}
+				err := protovalidate.Validate(spec)
+				gomega.Expect(err).ToNot(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("memory in limits and requests must be equal"))
+			})
+			ginkgo.It("should reject a cpu request in millicores", func() {
+				spec := minimalEksSpec()
+				spec.Eks.Containers[0].Resources.Requests = map[string]string{"cpu": "500m"}
+				err := protovalidate.Validate(spec)
+				gomega.Expect(err).ToNot(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("cpu must be a number of vCPUs in steps of 0.25"))
+			})
+			ginkgo.It("should reject a cpu limit off the 0.25 step", func() {
+				spec := minimalEksSpec()
+				spec.Eks.Containers[0].Resources.Limits["cpu"] = "0.3"
+				gomega.Expect(protovalidate.Validate(spec)).ToNot(gomega.BeNil())
+			})
+			ginkgo.It("should accept an equal memory limit and request in Mi", func() {
+				spec := minimalEksSpec()
+				spec.Eks.Containers[0].Resources.Requests = map[string]string{"cpu": "0.5", "memory": "2048Mi"}
+				gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
 			})
 		})
 
@@ -590,7 +631,7 @@ var _ = ginkgo.Describe("AwsBatchJobDefinitionSpec validations", func() {
 				spec.Eks.InitContainers = []*AwsBatchJobDefinitionEksContainer{
 					{
 						Image:        "public.ecr.aws/amazonlinux/amazonlinux:2023",
-						Resources:    &AwsBatchJobDefinitionEksResources{Requests: map[string]string{"cpu": "250m"}},
+						Resources:    &AwsBatchJobDefinitionEksResources{Requests: map[string]string{"cpu": "0.25"}},
 						VolumeMounts: []*AwsBatchJobDefinitionEksVolumeMount{{Name: "missing", MountPath: "/mnt"}},
 					},
 				}

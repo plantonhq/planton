@@ -884,15 +884,20 @@ The container's compute sizing -- Kubernetes resource requests and
 limits. Batch schedules the job by these (its EKS counterpart of the
 container arm's vcpus/memory_mib/gpus).
 
+- rule: cpu must be a number of vCPUs in steps of 0.25 (e.g. "1", "0.25"): Batch on EKS refuses millicores such as "500m"
+- rule: memory must be whole MiB with the Mi suffix (e.g. "2048Mi"): Batch on EKS refuses any other unit
+- rule: memory in limits and requests must be equal when both are set: Batch on EKS refuses a request that differs from the limit
 - rule: resources must set at least one of limits or requests (Batch requires cpu and memory sizing for EKS jobs)
 
 ### spec.eks.containers[].resources.limits
 
 `map<string, string>`
 
-Hard caps (Kubernetes limits): keys "cpu" (e.g. "1", "500m"),
-"memory" (e.g. "2Gi", "512Mi"), and "nvidia.com/gpu" for GPU nodes.
-Batch treats limits as the job's sizing; GPU quantities must be
+Hard caps (Kubernetes limits): keys "cpu" as a number of vCPUs in
+steps of 0.25 (e.g. "1", "0.5"; Batch on EKS refuses millicores such as
+"500m"), "memory" in whole MiB with the "Mi" suffix (e.g. "2048Mi"; it
+refuses any other unit, such as "2Gi"), and "nvidia.com/gpu" for GPU
+nodes. Batch treats limits as the job's sizing; GPU quantities must be
 whole numbers.
 
 ### spec.eks.containers[].resources.requests
@@ -900,8 +905,9 @@ whole numbers.
 `map<string, string>`
 
 Scheduling reservations (Kubernetes requests), same keys as limits.
-When both are set for a key, request must not exceed limit; Batch
-fills a missing request from the limit.
+When both are set: memory must be equal in the two, and a cpu request
+must not exceed its limit. Batch fills a missing request from the
+limit.
 
 ### spec.eks.containers[].securityContext
 
@@ -1064,15 +1070,20 @@ The container's compute sizing -- Kubernetes resource requests and
 limits. Batch schedules the job by these (its EKS counterpart of the
 container arm's vcpus/memory_mib/gpus).
 
+- rule: cpu must be a number of vCPUs in steps of 0.25 (e.g. "1", "0.25"): Batch on EKS refuses millicores such as "500m"
+- rule: memory must be whole MiB with the Mi suffix (e.g. "2048Mi"): Batch on EKS refuses any other unit
+- rule: memory in limits and requests must be equal when both are set: Batch on EKS refuses a request that differs from the limit
 - rule: resources must set at least one of limits or requests (Batch requires cpu and memory sizing for EKS jobs)
 
 ### spec.eks.initContainers[].resources.limits
 
 `map<string, string>`
 
-Hard caps (Kubernetes limits): keys "cpu" (e.g. "1", "500m"),
-"memory" (e.g. "2Gi", "512Mi"), and "nvidia.com/gpu" for GPU nodes.
-Batch treats limits as the job's sizing; GPU quantities must be
+Hard caps (Kubernetes limits): keys "cpu" as a number of vCPUs in
+steps of 0.25 (e.g. "1", "0.5"; Batch on EKS refuses millicores such as
+"500m"), "memory" in whole MiB with the "Mi" suffix (e.g. "2048Mi"; it
+refuses any other unit, such as "2Gi"), and "nvidia.com/gpu" for GPU
+nodes. Batch treats limits as the job's sizing; GPU quantities must be
 whole numbers.
 
 ### spec.eks.initContainers[].resources.requests
@@ -1080,8 +1091,9 @@ whole numbers.
 `map<string, string>`
 
 Scheduling reservations (Kubernetes requests), same keys as limits.
-When both are set for a key, request must not exceed limit; Batch
-fills a missing request from the limit.
+When both are set: memory must be equal in the two, and a cpu request
+must not exceed its limit. Batch fills a missing request from the
+limit.
 
 ### spec.eks.initContainers[].securityContext
 

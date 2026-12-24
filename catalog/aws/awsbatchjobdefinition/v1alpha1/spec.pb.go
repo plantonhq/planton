@@ -1608,14 +1608,17 @@ func (x *AwsBatchJobDefinitionEksContainer) GetVolumeMounts() []*AwsBatchJobDefi
 // Kubernetes resource quantities.
 type AwsBatchJobDefinitionEksResources struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Hard caps (Kubernetes limits): keys "cpu" (e.g. "1", "500m"),
-	// "memory" (e.g. "2Gi", "512Mi"), and "nvidia.com/gpu" for GPU nodes.
-	// Batch treats limits as the job's sizing; GPU quantities must be
+	// Hard caps (Kubernetes limits): keys "cpu" as a number of vCPUs in
+	// steps of 0.25 (e.g. "1", "0.5"; Batch on EKS refuses millicores such as
+	// "500m"), "memory" in whole MiB with the "Mi" suffix (e.g. "2048Mi"; it
+	// refuses any other unit, such as "2Gi"), and "nvidia.com/gpu" for GPU
+	// nodes. Batch treats limits as the job's sizing; GPU quantities must be
 	// whole numbers.
 	Limits map[string]string `protobuf:"bytes,1,rep,name=limits,proto3" json:"limits,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Scheduling reservations (Kubernetes requests), same keys as limits.
-	// When both are set for a key, request must not exceed limit; Batch
-	// fills a missing request from the limit.
+	// When both are set: memory must be equal in the two, and a cpu request
+	// must not exceed its limit. Batch fills a missing request from the
+	// limit.
 	Requests      map[string]string `protobuf:"bytes,2,rep,name=requests,proto3" json:"requests,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2192,7 +2195,7 @@ const file_catalog_aws_awsbatchjobdefinition_v1alpha1_spec_proto_rawDesc = "" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xd1\x01\xbaH\xcd\x01\x1a\xca\x01\n" +
-	"\x1aeks_env_names_not_reserved\x12\x7fenvironment variable names must not start with 'AWS_BATCH' -- that prefix is reserved for variables AWS Batch sets on every job\x1a+this.env.all(k, !k.startsWith('AWS_BATCH'))\"\xcf\x04\n" +
+	"\x1aeks_env_names_not_reserved\x12\x7fenvironment variable names must not start with 'AWS_BATCH' -- that prefix is reserved for variables AWS Batch sets on every job\x1a+this.env.all(k, !k.startsWith('AWS_BATCH'))\"\xc6\v\n" +
 	"!AwsBatchJobDefinitionEksResources\x12u\n" +
 	"\x06limits\x18\x01 \x03(\v2].dev.planton.aws.awsbatchjobdefinition.v1alpha1.AwsBatchJobDefinitionEksResources.LimitsEntryR\x06limits\x12{\n" +
 	"\brequests\x18\x02 \x03(\v2_.dev.planton.aws.awsbatchjobdefinition.v1alpha1.AwsBatchJobDefinitionEksResources.RequestsEntryR\brequests\x1a9\n" +
@@ -2201,7 +2204,10 @@ const file_catalog_aws_awsbatchjobdefinition_v1alpha1_spec_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +
 	"\rRequestsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xbd\x01\xbaH\xb9\x01\x1a\xb6\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xb4\b\xbaH\xb0\b\x1a\xc6\x02\n" +
+	"\x18eks_cpu_in_quarter_vcpus\x12qcpu must be a number of vCPUs in steps of 0.25 (e.g. \"1\", \"0.25\"): Batch on EKS refuses millicores such as \"500m\"\x1a\xb6\x01(!('cpu' in this.limits) || this.limits['cpu'].matches('^[0-9]+([.](0+|25|50?|75))?$')) && (!('cpu' in this.requests) || this.requests['cpu'].matches('^[0-9]+([.](0+|25|50?|75))?$'))\x1a\x9c\x02\n" +
+	"\x17eks_memory_in_mebibytes\x12`memory must be whole MiB with the Mi suffix (e.g. \"2048Mi\"): Batch on EKS refuses any other unit\x1a\x9e\x01(!('memory' in this.limits) || this.limits['memory'].matches('^[0-9]+Mi$')) && (!('memory' in this.requests) || this.requests['memory'].matches('^[0-9]+Mi$'))\x1a\x8c\x02\n" +
+	"\x1feks_memory_limit_equals_request\x12ymemory in limits and requests must be equal when both are set: Batch on EKS refuses a request that differs from the limit\x1an!('memory' in this.limits) || !('memory' in this.requests) || this.limits['memory'] == this.requests['memory']\x1a\xb6\x01\n" +
 	"\x17eks_resources_not_empty\x12iresources must set at least one of limits or requests (Batch requires cpu and memory sizing for EKS jobs)\x1a0size(this.limits) > 0 || size(this.requests) > 0\"\x8d\x03\n" +
 	"'AwsBatchJobDefinitionEksSecurityContext\x12,\n" +
 	"\vrun_as_user\x18\x01 \x01(\x03B\a\xbaH\x04\"\x02(\x00H\x00R\trunAsUser\x88\x01\x01\x12.\n" +
