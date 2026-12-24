@@ -6,6 +6,7 @@ spec:
   values:
     - name: project_id
       derivations:
+        - from_spec_field: scope.project_id.value
         - from_connection: project_id
       where_to_find: >-
         IAM & Admin -> Manage resources (the project's ID, not its number), or
@@ -24,3 +25,16 @@ spec:
         organizations>/<id>/locations/<location>/notificationConfigs/<notification
         config id>, from Security Command Center -> Settings -> Continuous
         exports.
+    - name: location
+      derivations:
+        - from_spec_field: location
+        - literal: global
+      where_to_find: >-
+        The location in the resource's full name; global unless somebody chose
+        a region.
+    - name: notification_config_id
+      derivations:
+        - from_spec_field: config_id
+      where_to_find: >-
+        The notification config's ID, the last part of its name in Security
+        Command Center -> Settings -> Continuous exports.

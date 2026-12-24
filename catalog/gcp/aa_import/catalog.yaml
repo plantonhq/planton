@@ -435,7 +435,7 @@ spec:
     - terraform_type: google_colab_schedule
       pulumi_type: gcp:colab/schedule:Schedule
       id_format: "{location}/{schedule_id}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, desired_state]
     - terraform_type: google_composer_environment
       pulumi_type: gcp:composer/environment:Environment
       id_format: "projects/{project_id}/locations/{region}/environments/{environment_name}"
@@ -1124,17 +1124,23 @@ spec:
       pulumi_type: gcp:securitycenter/v2OrganizationSccBigQueryExport:V2OrganizationSccBigQueryExport
       id_format: "{big_query_export_name}"
       config_only_attributes: [deletion_policy]
+    # The name Google returns carries the project's number, which reads as
+    # another project and replaces the resource. The project's ID keeps it.
     - terraform_type: google_scc_v2_project_mute_config
       pulumi_type: gcp:securitycenter/v2ProjectMuteConfig:V2ProjectMuteConfig
-      id_format: "{mute_config_name}"
+      id_format: "projects/{project_id}/locations/{location}/muteConfigs/{mute_config_id}"
       config_only_attributes: [deletion_policy]
+    # The name Google returns carries the project's number, which reads as
+    # another project and replaces the resource. The project's ID keeps it.
     - terraform_type: google_scc_v2_project_notification_config
       pulumi_type: gcp:securitycenter/v2ProjectNotificationConfig:V2ProjectNotificationConfig
-      id_format: "{notification_config_name}"
+      id_format: "projects/{project_id}/locations/{location}/notificationConfigs/{notification_config_id}"
       config_only_attributes: [deletion_policy]
+    # The name Google returns carries the project's number, which reads as
+    # another project and replaces the resource. The project's ID keeps it.
     - terraform_type: google_scc_v2_project_scc_big_query_export
       pulumi_type: gcp:securitycenter/v2ProjectSccBigQueryExport:V2ProjectSccBigQueryExport
-      id_format: "{big_query_export_name}"
+      id_format: "projects/{project_id}/locations/{location}/bigQueryExports/{big_query_export_id}"
       config_only_attributes: [deletion_policy]
     - terraform_type: google_secret_manager_regional_secret
       pulumi_type: gcp:secretmanager/regionalSecret:RegionalSecret
@@ -1199,21 +1205,24 @@ spec:
       pulumi_type: gcp:sql/user:User
       id_format: "{project_id}/{instance}[/{host}]/{user_name}"
       config_only_attributes: [deletion_policy, password]
+    # Google returns a rule's condition without the provider's own zero flags,
+    # so the first deploy after an import sends the same rule again.
     - terraform_type: google_storage_bucket
       pulumi_type: gcp:storage/bucket:Bucket
       id_format: "{bucket}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, force_destroy]
+      write_normalized_attributes: [lifecycle_rule.condition]
     - terraform_type: google_storage_bucket_iam_member
       pulumi_type: gcp:storage/bucketIAMMember:BucketIAMMember
       id_format: "b/{bucket} {role} {member}[ {condition_title}]"
     - terraform_type: google_storage_folder
       pulumi_type: gcp:storage/folder:Folder
       id_format: "{bucket}/folders/{folder_name}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, force_destroy]
     - terraform_type: google_storage_managed_folder
       pulumi_type: gcp:storage/managedFolder:ManagedFolder
       id_format: "{bucket}/managedFolders/{folder_name}"
-      config_only_attributes: [deletion_policy]
+      config_only_attributes: [deletion_policy, force_destroy]
     - terraform_type: google_storage_notification
       pulumi_type: gcp:storage/notification:Notification
       id_format: "{bucket}/notificationConfigs/{notification_id}"

@@ -15,6 +15,10 @@ metadata:
     e2e-catalog-kind: gcpgkefleetfeature
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider never reads back a membership's location and a change
+      to it replaces the membership's settings, so every import plans a
+      replacement
     planton.dev/e2e-upgrade-manifest: policycontroller-membership-config.to.yaml # the in-place update: the audit interval
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e-identity-project: ${E2E_ENV:PLANTON_E2E_GCP_SECOND_PROJECT_ID} # the kind is granted, and runs, in the second test project
