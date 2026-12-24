@@ -56,12 +56,13 @@ spec:
           - storage.managedFolders.create
           - storage.managedFolders.get
           - storage.managedFolders.delete
+          - storage.managedFolders.setIamPolicy
         provenance: derived
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: managed_folders
-        notes: Covers google_storage_managed_folder, one per managed_folders entry, managed as its own resource.
+        notes: Covers google_storage_managed_folder, one per managed_folders entry, managed as its own resource. Deleting one with force_destroy needs storage.managedFolders.setIamPolicy as well, named by Google in a live refusal.
       - purpose: PublishNotificationsPrerequisite
         permissions:
           - pubsub.topics.getIamPolicy

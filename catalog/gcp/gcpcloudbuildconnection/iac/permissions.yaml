@@ -31,3 +31,10 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers google_cloudbuildv2_connection (Pulumi cloudbuildv2.Connection) -- long-running create, read on every refresh, in-place PATCH (annotations, disabled, credentials, the GitHub installation ID), and delete under deletion_policy DELETE (ABANDON and PREVENT call no delete API). roles/cloudbuild.connectionAdmin contains all five. The secret versions are read by Google's Cloud Build service agent, not by this identity, so no Secret Manager permission is needed here -- grant the agent roles/secretmanager.secretAccessor on each secret instead. Proven 2026-11-23 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
+      - purpose: ReadConnectionSecret
+        permissions:
+          - secretmanager.versions.access
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Creating the connection, Google reads the token's secret version as the caller ("could not access secret ... with End User Credentials", named by Google in a live refusal). Grant it on that secret, where it lives.

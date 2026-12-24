@@ -33,10 +33,11 @@ spec:
       - purpose: ReadBigQuerySource
         permissions:
           - bigquery.tables.get
-        provenance: proven
+          - bigquery.tables.getData
+        provenance: derived
         reach: target
         privilege: ordinary
-        notes: Creating the group, Vertex AI checks that the caller can read the source BigQuery table ("Caller does not have the required IAM permission(s) to access the BigQuery source", measured). Grant it where the table lives; the Vertex AI service agent's own read access, which serving needs later, is a separate grant. Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
+        notes: Creating the group, Vertex AI checks that the caller can read the source BigQuery table ("Caller does not have the required IAM permission(s) to access the BigQuery source", measured). Grant it where the table lives; the Vertex AI service agent's own read access, which serving needs later, is a separate grant. Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines. With bigquery.tables.get alone Google kept refusing for over five minutes after the grant (measured 2026-12-24).
       - purpose: ManageFeatures
         permissions:
           - aiplatform.features.create
