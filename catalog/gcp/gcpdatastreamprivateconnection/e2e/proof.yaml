@@ -25,13 +25,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: plan after blind re-import proposes [delete create] on google_datastream_private_connection.this -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3303257946/terraform.tfstate.pre-roundtrip
+            recipe_digest: 7a0fd2958cd541774433aff63a17b6c5900d61e4d57bf20f8525e8a2df6314c4
+            result: failed
           module_digest: 30cec751db4e06137997b22832e969a37984b2d7afd73681a6ddd3cf56ad1b4d
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - vpc-peering
-          source: backfill from commit 532bb60633
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: EnableApi

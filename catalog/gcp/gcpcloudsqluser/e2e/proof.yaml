@@ -15,14 +15,15 @@ spec:
             - cloudsql.users.list
             - cloudsql.users.update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: 'plan after blind re-import updates google_sql_user.this.database_roles (changed: [database_roles password]) -- not a declared config-only/write-normalized attribute of google_sql_user nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3057175462/terraform.tfstate.pre-roundtrip'
+            recipe_digest: b87bf5b37c01e2940ada2f20b201bae09e2946d760dfbe5a897a12eb49d659ac
+            result: failed
           module_digest: 2431afd057af2935aa6a33f09b587401c7f5b6cee4e6b3c054c1b8026394d313
-          proven_on: "2026-11-20"
+          proven_on: "2026-12-24"
           scenarios:
             - iam-service-account
             - minimal
-          source: backfill from commit 62fc998a14
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: ManageUser

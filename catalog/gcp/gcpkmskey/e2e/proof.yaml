@@ -23,13 +23,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: 'plan after blind re-import updates google_kms_crypto_key.this.skip_initial_version_creation (changed: [labels skip_initial_version_creation terraform_labels]) -- not a declared config-only/write-normalized attribute of google_kms_crypto_key nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3384844374/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 5762026e31d0eb86cc871c8691b0b70ebccd486fa1417647ccdd8eae7e8be633
+            result: failed
           module_digest: f2eb3a415cd09c786344c883688353987a1f90072bc2546080d1b63a85e56eb0
-          proven_on: "2026-10-20"
+          proven_on: "2026-12-24"
           scenarios:
             - symmetric-rotation
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: EnableCloudKmsApi

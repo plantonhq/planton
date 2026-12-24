@@ -25,15 +25,17 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - trigger_name
+            recipe_digest: 61390799b807ba0bc741df43f10eca7b671e26b9ec8db6943344f99084ce1aa8
+            result: round_tripped
           module_digest: 0e0be28558ec4018c46227e5c52fefe65284e3b56ca4c0ea1c5150175f7ed596
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - pubsub-inline-build
             - webhook-secret
             - worker-pool-build
-          source: backfill from commit b2074367fa
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: EnableCloudBuildApi

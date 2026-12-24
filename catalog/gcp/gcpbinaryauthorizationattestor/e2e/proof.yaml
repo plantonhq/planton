@@ -33,14 +33,17 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - note_name
+                - member
+            recipe_digest: 9913ecee1d179c05b760d6a75b7e8aed1dd617217e9627297303523461b7a077
+            result: round_tripped
           module_digest: 95cade8de48793d5a3517eaaf056fcfe0903e4f5aacd49d77340578bb472f5c9
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - kms-signer-created-note
             - pgp-created-note
-          source: backfill from commit 47b3087d0e
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: EnableAttestationApis

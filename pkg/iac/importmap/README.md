@@ -664,6 +664,17 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpcolabschedule` | 2026-12-24, `notebook-gcs` (asks for `schedule_id`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpiamdenypolicy` | 2026-12-24, `minimal` (asks for `deny_policy`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpsharedvpchost` | 2026-12-24, `project-by-literal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudbuildtrigger` | 2026-12-24, `pubsub-inline-build`, `webhook-secret`, `worker-pool-build` (asks for `trigger_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudbuildworkerpool` | 2026-12-24, `default-pool` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdnszone` | 2026-12-24, `private-vpc`, `public-zone` (asks for `zone_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpplantonrunner` | 2026-12-24, `minimal` (asks for `email`, `member`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexaitensorboard` | 2026-12-24, `experiments-and-runs`, `minimal` (asks for `tensorboard_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcptargethttpproxy` | 2026-12-24, `minimal`, `regional` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcptargethttpsproxy` | 2026-12-24, `hardened-frontend`, `minimal`, `regional` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpurlmap` | 2026-12-24, `features`, `minimal`, `regional` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbigqueryconnection` | 2026-12-24, `cloud-resource`, `spark` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbinaryauthorizationattestor` | 2026-12-24, `kms-signer-created-note`, `pgp-created-note` (asks for `member`, `note_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudarmorpolicy` | 2026-12-24, `basic-allowlist`, `regional-waf` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

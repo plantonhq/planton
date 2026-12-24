@@ -31,14 +31,16 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 9a186ac1125201963586a6109b644311c75cf5fdf71c2cd25b75d5c17a91c0ea
-          proven_on: "2026-11-20"
+            attributes_supplied:
+                - tensorboard_id
+            recipe_digest: 153e0c80a0295a42357be2523603c609574c22410f8261bf8e0f58ff8c5f6c5c
+            result: round_tripped
+          module_digest: a98ee780aa5e7a1701151ce84ec7dcdbaf66caf7da9b76498095ddf08c6bd086
+          proven_on: "2026-12-24"
           scenarios:
             - experiments-and-runs
             - minimal
-          source: backfill from commit c001cff8e2
+          source: e2e-prove run on 2026-12-24T14:31:50Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

@@ -33,7 +33,7 @@ spec:
       - purpose: BindPrivateZoneNetworks
         permissions:
           - dns.networks.bindPrivateDNSZone
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

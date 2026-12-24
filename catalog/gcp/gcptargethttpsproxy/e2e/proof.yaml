@@ -10,13 +10,13 @@ spec:
               reach: target
             - key: ManageTargetHttpsProxy
               reach: target
-            - key: ManageRegionalTargetHttpsProxy
-              reach: target
             - key: UseReferencedUrlMap
               reach: target
             - key: UseReferencedSslCertificates
               reach: target
             - key: UseReferencedSslPolicy
+              reach: target
+            - key: ManageRegionalTargetHttpsProxy
               reach: target
           granted_permissions:
             - compute.globalOperations.get
@@ -46,15 +46,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 6206c698668e2055ea1aea167814b68762cb666e642a1fb002f138f6cc593604
+            result: round_tripped
           module_digest: ce496bfe2512dadcff15379e8892ee5944a328610c0ad46e6b99cc7ae17af407
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-24"
           scenarios:
             - hardened-frontend
             - minimal
             - regional
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: EnableComputeApi

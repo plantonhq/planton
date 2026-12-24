@@ -41,14 +41,17 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: e39d3a5e5fa1de26a24cfa2873c969695f9e4534c4a7fd350d6c83e7259f3c03
-          proven_on: "2026-11-23"
+            attributes_supplied:
+                - member
+                - secret_version
+                - email
+            recipe_digest: d0011c620c9b90c05d789ca87a13c21775fd6bdc7debdc8e677590b922feeae0
+            result: round_tripped
+          module_digest: 8dc5d7ac2c4aca678a4417ccff8aaaad90972f0f92572f15590db3dced1b8e33
+          proven_on: "2026-12-24"
           scenarios:
-            - fake-token-failure-mode
             - minimal
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: EnableRunApi

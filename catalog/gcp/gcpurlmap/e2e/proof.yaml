@@ -10,9 +10,9 @@ spec:
               reach: target
             - key: ManageUrlMap
               reach: target
-            - key: ManageRegionalUrlMap
-              reach: target
             - key: UseReferencedBackends
+              reach: target
+            - key: ManageRegionalUrlMap
               reach: target
           granted_permissions:
             - compute.backendBuckets.use
@@ -33,15 +33,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 911ddd97ac4a498d81827734522aaf700b707fb1f59e586e6663398e323ae25f
+            result: round_tripped
           module_digest: e2948649b0be1868d491be82ec81d07d3d54731e7ef08f4ba3a8bbd5609d5a21
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-24"
           scenarios:
             - features
             - minimal
             - regional
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: EnableComputeApi

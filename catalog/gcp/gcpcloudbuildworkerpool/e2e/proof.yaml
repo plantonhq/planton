@@ -20,13 +20,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 5b04d21b10dff7a887064a20b1ed5778b1cd8cb9b324e384c596962d1ca366bd
+            result: round_tripped
           module_digest: 792abe5f9fc228aaaffa5b830594759168122ea545c8f7c98f1fba7463adf7a5
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - default-pool
-          source: backfill from commit b2074367fa
+          source: e2e-prove run on 2026-12-24T14:31:49Z
         - engine: pulumi
           granted:
             - key: EnableCloudBuildApi
