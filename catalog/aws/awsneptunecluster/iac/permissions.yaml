@@ -32,7 +32,7 @@ spec:
           - arn:aws:rds:*:*:db:*
           - arn:aws:rds:*:*:pg:*
           - arn:aws:rds:*:*:cluster-endpoint:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_neptune_cluster across its create shapes -- fresh cluster, snapshot restore, cross-cluster replica, and global-cluster join -- plus modify, tagging, and teardown. CreateDBCluster and RestoreDBClusterFromSnapshot authorize against the cluster parameter group and subnet group ARNs resolved for the request (defaults included), the source snapshot on snapshot restores, and the global cluster when global_cluster_identifier is set -- omitting those formats denies the create. Tagging (AddTagsToResource et al.) also authorizes against the instance (db), subnet-group, parameter-group (cluster-pg and the instance-level pg), and custom-endpoint ARNs the module tags.
@@ -46,7 +46,7 @@ spec:
           - arn:aws:rds:*:*:db:*
           - arn:aws:rds:*:*:cluster:*
           - arn:aws:rds:*:*:pg:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_neptune_cluster_instance -- one per spec.instances entry. CreateDBInstance/ModifyDBInstance authorize against the db and cluster ARNs plus the instance parameter group the module passes (neptune_parameter_group_name -- explicit, the managed instance group, or the engine default).
@@ -58,7 +58,7 @@ spec:
         resources:
           - arn:aws:rds:*:*:cluster-snapshot:*
           - arn:aws:rds:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Final snapshots on teardown (skip_final_snapshot=false) and reads of the source snapshot for restore-based creates.
@@ -82,7 +82,7 @@ spec:
           - arn:aws:rds:*:*:subgrp:*
           - arn:aws:rds:*:*:cluster-pg:*
           - arn:aws:rds:*:*:pg:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the conditional aws_neptune_subnet_group, aws_neptune_cluster_parameter_group (spec.parameters), and aws_neptune_parameter_group (spec.instance_parameters -- a DB-level parameter group) satellites -- each created only when the spec provides subnets or inline parameters.
@@ -95,7 +95,7 @@ spec:
         resources:
           - arn:aws:rds:*:*:cluster-endpoint:*
           - arn:aws:rds:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_neptune_cluster_endpoint -- one per spec.custom_endpoints entry.
@@ -106,7 +106,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Subnet-group creation and security-group attachment validate their references. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -118,7 +118,7 @@ spec:
         resources:
           - arn:aws:rds:*:*:cluster:*
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: Covers the cluster's inline iam_roles list (S3 bulk-loader and Neptune ML roles) -- Neptune assumes the referenced roles, and associating them passes them. Narrow the role ARN in a hardened deployment.
@@ -128,7 +128,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_id selects a customer-managed key -- the service creates grants against the key during cluster create.

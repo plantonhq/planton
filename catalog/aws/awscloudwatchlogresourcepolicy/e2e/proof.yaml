@@ -17,8 +17,8 @@ spec:
                 - policy_id
             recipe_digest: 92d2a7d45620f4d0f0ac028d48d3861de29bbe567e0a4aaa9ea9820e2997a75f
             result: round_tripped
-          module_digest: 80acd8b6a5bcff5456134ebd06b4bb45c9b45696e381b1c53ce0d64b33602230
-          proven_on: "2026-12-22"
+          module_digest: f6bd83f1aff4d3aac022374a3fce0a2e6b44512e469e28c3157a6d9a506f4c6b
+          proven_on: "2026-12-24"
           scenarios:
             - service-grant
-          source: e2e-prove run on 2026-12-22T15:49:54Z
+          source: e2e-prove run on 2026-12-24T04:49:45Z

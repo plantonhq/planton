@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsopensearchserverlesscollection
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCollection
+              reach: target
+            - key: ManageCollectionScopedPolicies
+              reach: target
+            - key: CreateAossServiceLinkedRole
+              reach: target
+            - key: UseCustomerManagedKeys
+              reach: target
+          granted_permissions:
+            - aoss:BatchGetCollection
+            - aoss:BatchGetLifecyclePolicy
+            - aoss:CreateAccessPolicy
+            - aoss:CreateCollection
+            - aoss:CreateLifecyclePolicy
+            - aoss:CreateSecurityPolicy
+            - aoss:DeleteAccessPolicy
+            - aoss:DeleteCollection
+            - aoss:DeleteLifecyclePolicy
+            - aoss:DeleteSecurityPolicy
+            - aoss:GetAccessPolicy
+            - aoss:GetSecurityPolicy
+            - aoss:ListAccessPolicies
+            - aoss:ListCollections
+            - aoss:ListLifecyclePolicies
+            - aoss:ListSecurityPolicies
+            - aoss:ListTagsForResource
+            - aoss:TagResource
+            - aoss:UntagResource
+            - aoss:UpdateAccessPolicy
+            - aoss:UpdateCollection
+            - aoss:UpdateLifecyclePolicy
+            - aoss:UpdateSecurityPolicy
+            - iam:CreateServiceLinkedRole
+            - kms:CreateGrant
+            - kms:DescribeKey
+          import:
+            attributes_supplied:
+                - collection_id
+            recipe_digest: 0c2b0f05e4382a46495ae5f7db84f16c40d53f50c4b56a2855d6f39119ed8588
+            result: round_tripped
+          module_digest: d99d7c3cfa65586c812f5100df4cf9dc2ddd89c957b19c74938fc938d5934310
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-24T04:49:46Z

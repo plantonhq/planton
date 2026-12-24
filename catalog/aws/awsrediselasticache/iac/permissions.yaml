@@ -27,7 +27,7 @@ spec:
           - arn:aws:elasticache:*:*:snapshot:*
           - arn:aws:elasticache:*:*:subnetgroup:*
           - arn:aws:elasticache:*:*:parametergroup:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_elasticache_replication_group -- creation (including joining a global datastore), layout and engine modifications, tagging, and teardown; the provider also describes the member cache clusters the group manages.
@@ -48,7 +48,7 @@ spec:
         resources:
           - arn:aws:elasticache:*:*:subnetgroup:*
           - arn:aws:elasticache:*:*:parametergroup:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the conditional aws_elasticache_subnet_group and aws_elasticache_parameter_group satellites -- each created only when the spec provides subnets or inline parameters.
@@ -58,7 +58,7 @@ spec:
           - ec2:DescribeSecurityGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Subnet-group creation and security-group attachment validate their references. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -67,7 +67,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/elasticache.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The first ElastiCache cluster in an account creates ElastiCache's service-linked role. Needed once per account."
@@ -77,7 +77,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when spec.kms_key_id selects a customer-managed at-rest key -- ElastiCache creates a grant against it during group creation.
@@ -88,7 +88,7 @@ spec:
           - sns:GetTopicAttributes
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Log delivery (spec.log_delivery_configurations) and the notification topic (spec.notification_topic_arn) validate their destinations at configure time; the destination-side resource policies are owned by those components.

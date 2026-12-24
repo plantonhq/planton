@@ -25,7 +25,7 @@ spec:
           - secretsmanager:UntagResource
         resources:
           - arn:aws:secretsmanager:*:*:secret:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers aws_secretsmanager_secret plus its aws_secretsmanager_secret_version -- creation with a zero-day recovery window, the version write (PutSecretValue) and read-back (GetSecretValue) during refresh, description/metadata updates, and tagging -- and the secret's own resource policy, which lets the module's execution role read it and no one else: written with PutResourcePolicy after the secret is created (the provider retries while IAM propagates the new role), read back with GetResourcePolicy on every refresh, removed with DeleteResourcePolicy when the policy leaves the secret. Granting one role access to the one secret this kind owns is part of managing that secret, so the entry stays ordinary. The secret name is \"<metadata.name>-token\" with an AWS-appended random suffix, so the ARN cannot be narrowed further in a static grant."
@@ -44,7 +44,7 @@ spec:
           - iam:ListInstanceProfilesForRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: grants_access
         assigned_roles:
@@ -60,7 +60,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: RegisterTaskDefinition passes two roles to ecs-tasks.amazonaws.com -- the module-created execution role and the runtime role (module-created or the referenced spec.task_role). Narrow the resource to the deployment's role naming convention where one exists.
@@ -74,7 +74,7 @@ spec:
           - logs:UntagResource
         resources:
           - arn:aws:logs:*:*:log-group:/ecs/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudwatch_log_group -- the modules name the group "/ecs/<metadata.name>", so the grant is scoped to that namespace. Retention is set explicitly from spec.log_retention_days.
@@ -83,7 +83,7 @@ spec:
           - logs:DescribeLogGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of the log group during plan/refresh. DescribeLogGroups supports no resource-level scoping (empty Resources list in the service reference), so the wildcard is the narrowest possible scope.
@@ -97,7 +97,7 @@ spec:
         resources:
           - arn:aws:ec2:*:*:security-group/*
           - arn:aws:ec2:*:*:vpc/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_security_group -- the outbound-only group (permissive egress, no ingress rules). CreateSecurityGroup authorizes on both the security-group and vpc ARN formats per the service reference; CreateTags applies the identity tags at creation.
@@ -110,7 +110,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The data.aws_subnet lookup that derives the VPC from the first referenced subnet, plus the security-group read-side during plan/refresh. EC2 Describe APIs support no resource-level scoping.
@@ -131,7 +131,7 @@ spec:
           - arn:aws:ecs:*:*:cluster/*
           - arn:aws:ecs:*:*:service/*/*
           - arn:aws:ecs:*:*:task-definition/*:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the dedicated aws_ecs_cluster, the Fargate aws_ecs_task_definition, and the aws_ecs_service with desired count one. The service ARN format nests the cluster name (service/<cluster>/<service>) and the task-definition format carries a revision suffix -- both wildcarded accordingly.
@@ -140,7 +140,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/ecs.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The first ECS use in an account creates ECS's service-linked role, AWSServiceRoleForECS, implicitly; without this the runner's service is refused with \"Unable to assume the service linked role\" in an account that never ran ECS (seen 2026-12-18). Required once per account, then dormant; scoped to exactly ECS's role path."
@@ -150,7 +150,7 @@ spec:
           - ecs:DeregisterTaskDefinition
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-back and deregistration of the task definition during refresh and destroy. Both actions support no resource-level scoping (empty Resources lists in the service reference), so the wildcard is the narrowest possible scope.

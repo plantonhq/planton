@@ -24,7 +24,7 @@ spec:
           - arn:aws:elasticache:*:*:serverlesscachesnapshot:*
           - arn:aws:elasticache:*:*:snapshot:*
           - arn:aws:elasticache:*:*:usergroup:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_elasticache_serverless_cache -- the module's single resource -- across create (including snapshot_arns_to_restore seeding), in-place modify of limits and snapshot settings, tagging, and teardown. CreateServerlessCache authorizes against the source snapshot ARNs the module forwards (serverless-cache snapshots or classic snapshots), and Create/ModifyServerlessCache authorize against the user group when user_group_id attaches one.
@@ -33,7 +33,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/elasticache.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The first ElastiCache resource in an account creates the ElastiCache service-linked role automatically (it manages the cache's VPC endpoints and network interfaces); scoped to exactly that role path.
@@ -46,7 +46,7 @@ spec:
           - arn:aws:ec2:*:*:vpc/*
           - arn:aws:ec2:*:*:subnet/*
           - arn:aws:ec2:*:*:security-group/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "ElastiCache puts a VPC endpoint in front of a serverless cache with the permissions of the identity that deploys. Without them the cache ends in create-failed, and only CloudTrail says why."
@@ -58,7 +58,7 @@ spec:
           - ec2:DescribeVpcEndpoints
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "ElastiCache checks the network it is about to use. EC2 lets no Describe action be scoped to a resource."
@@ -68,7 +68,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_id selects a customer-managed key -- ElastiCache creates grants against the key during cache create. Narrow the key ARN in a hardened deployment.

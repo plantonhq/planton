@@ -31,7 +31,7 @@ spec:
           - arn:aws:rds:*:*:cluster-snapshot:*
           - arn:aws:rds:*:*:global-cluster:*
           - arn:aws:rds:*:*:db:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_docdb_cluster across its create shapes -- fresh cluster, snapshot restore, point-in-time restore/clone, and global-cluster join -- plus modify, tagging, and teardown. CreateDBCluster and the Restore* calls authorize against the cluster parameter group and subnet group ARNs resolved for the request (defaults included), the source snapshot on snapshot restores, and the global cluster when global_cluster_identifier is set -- omitting those formats denies the create. Tagging (AddTagsToResource et al.) also authorizes against the instance (db), subnet-group, and parameter-group ARNs the module tags.
@@ -44,7 +44,7 @@ spec:
         resources:
           - arn:aws:rds:*:*:db:*
           - arn:aws:rds:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_docdb_cluster_instance -- one per spec.instances entry. Creating an instance inside a cluster authorizes against both the db and cluster ARNs.
@@ -56,7 +56,7 @@ spec:
         resources:
           - arn:aws:rds:*:*:cluster-snapshot:*
           - arn:aws:rds:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Final snapshots on teardown (skip_final_snapshot=false) and reads of the source snapshot for restore-based creates.
@@ -74,7 +74,7 @@ spec:
         resources:
           - arn:aws:rds:*:*:subgrp:*
           - arn:aws:rds:*:*:cluster-pg:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the conditional aws_docdb_subnet_group and aws_docdb_cluster_parameter_group satellites -- each created only when the spec provides subnets or inline parameters.
@@ -85,7 +85,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Subnet-group creation and security-group attachment validate their references. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -96,7 +96,7 @@ spec:
           - secretsmanager:DescribeSecret
         resources:
           - arn:aws:secretsmanager:*:*:secret:rds!*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -108,7 +108,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_id (or a per-instance performance_insights_kms_key_id) selects a customer-managed key -- the service creates grants against the key during cluster create.

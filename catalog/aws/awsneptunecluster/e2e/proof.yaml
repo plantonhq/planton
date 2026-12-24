@@ -1,0 +1,77 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsneptunecluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDbCluster
+              reach: target
+            - key: ManageClusterInstances
+              reach: target
+            - key: ManageClusterSnapshotsOnLifecycle
+              reach: target
+            - key: ManageSubnetAndParameterGroups
+              reach: target
+            - key: ManageCustomEndpoints
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+            - key: ManageIamRoleAssociations
+              reach: target
+            - key: UseCustomerManagedKeys
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - iam:PassRole
+            - kms:CreateGrant
+            - kms:DescribeKey
+            - rds:AddRoleToDBCluster
+            - rds:AddTagsToResource
+            - rds:CreateDBCluster
+            - rds:CreateDBClusterEndpoint
+            - rds:CreateDBClusterParameterGroup
+            - rds:CreateDBClusterSnapshot
+            - rds:CreateDBInstance
+            - rds:CreateDBParameterGroup
+            - rds:CreateDBSubnetGroup
+            - rds:DeleteDBCluster
+            - rds:DeleteDBClusterEndpoint
+            - rds:DeleteDBClusterParameterGroup
+            - rds:DeleteDBClusterSnapshot
+            - rds:DeleteDBInstance
+            - rds:DeleteDBParameterGroup
+            - rds:DeleteDBSubnetGroup
+            - rds:DescribeDBClusterEndpoints
+            - rds:DescribeDBClusterParameterGroups
+            - rds:DescribeDBClusterParameters
+            - rds:DescribeDBClusterSnapshots
+            - rds:DescribeDBClusters
+            - rds:DescribeDBInstances
+            - rds:DescribeDBParameterGroups
+            - rds:DescribeDBParameters
+            - rds:DescribeDBSubnetGroups
+            - rds:DescribeGlobalClusters
+            - rds:ListTagsForResource
+            - rds:ModifyDBCluster
+            - rds:ModifyDBClusterEndpoint
+            - rds:ModifyDBClusterParameterGroup
+            - rds:ModifyDBInstance
+            - rds:ModifyDBParameterGroup
+            - rds:ModifyDBSubnetGroup
+            - rds:RemoveRoleFromDBCluster
+            - rds:RemoveTagsFromResource
+            - rds:RestoreDBClusterFromSnapshot
+          import:
+            attributes_supplied:
+                - db_cluster_instance_identifier
+            recipe_digest: dd81599215381e48670e96342ea1c17d86950fb8d8f07c842804ecda73135a3c
+            result: round_tripped
+          module_digest: 2dd46314118ba68f512875fcc0d09115c4b787cdaca2c56311b87f03b36cafce
+          proven_on: "2026-12-24"
+          scenarios:
+            - serverless
+          source: e2e-prove run on 2026-12-24T04:49:46Z

@@ -1,0 +1,54 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsrediselasticache
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageReplicationGroup
+              reach: target
+            - key: ManageSubnetAndParameterGroups
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+            - key: CreateServiceLinkedRole
+              reach: target
+            - key: UseCustomerManagedKey
+              reach: target
+            - key: DeliverLogsAndNotifications
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - elasticache:AddTagsToResource
+            - elasticache:CreateCacheParameterGroup
+            - elasticache:CreateCacheSubnetGroup
+            - elasticache:CreateReplicationGroup
+            - elasticache:DeleteCacheParameterGroup
+            - elasticache:DeleteCacheSubnetGroup
+            - elasticache:DeleteReplicationGroup
+            - elasticache:DescribeCacheClusters
+            - elasticache:DescribeCacheParameterGroups
+            - elasticache:DescribeCacheParameters
+            - elasticache:DescribeCacheSubnetGroups
+            - elasticache:DescribeReplicationGroups
+            - elasticache:ListTagsForResource
+            - elasticache:ModifyCacheParameterGroup
+            - elasticache:ModifyCacheSubnetGroup
+            - elasticache:ModifyReplicationGroup
+            - elasticache:RemoveTagsFromResource
+            - firehose:DescribeDeliveryStream
+            - iam:CreateServiceLinkedRole
+            - kms:CreateGrant
+            - kms:DescribeKey
+            - logs:DescribeLogGroups
+            - sns:GetTopicAttributes
+          import:
+            recipe_digest: c8a091d8d8f7b439354718d01d9ceaa9befecb510eb4c9a8da26d8e9cadb7073
+            result: round_tripped
+          module_digest: 828f684bbe40641caa9353d7c11d75ea31ced3caed966ed2d351ba91ac4334dc
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:49:46Z

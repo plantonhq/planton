@@ -59,14 +59,14 @@ spec:
           import:
             attributes_supplied:
                 - table_arn
-            recipe_digest: 3b098cbc7074e6543ee1a1d20c3a28c7534129ae49ad7d4f1efbf71f152bafe2
+            recipe_digest: 5b508e62a91fe74114b7568d84da0c647191c1ac0afd33d78c5faec5f63087c4
             result: round_tripped
           module_digest: 12e80d72f23cf444e742acdbb059d568408527cad7f8f887fe8704e3df7684ef
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-24"
           scenarios:
             - on-demand-full-surface
             - provisioned-autoscaled
-          source: e2e-prove run on 2026-12-22T17:47:33Z
+          source: e2e-prove run on 2026-12-24T04:49:45Z
         - engine: pulumi
           granted:
             - key: ManageAutoscaling

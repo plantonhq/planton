@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbatchjobdefinition
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageJobDefinition
+              reach: target
+            - key: DescribeJobDefinitions
+              reach: target
+            - key: PassRolesToBatchJobs
+              reach: target
+          granted_permissions:
+            - batch:DeregisterJobDefinition
+            - batch:DescribeJobDefinitions
+            - batch:ListTagsForResource
+            - batch:RegisterJobDefinition
+            - batch:TagResource
+            - batch:UntagResource
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - job_definition_arn
+            recipe_digest: 04ccfc8beb24776d6c4d379c3b2b70d2ce405bd983c826eff624ebf77eb2d9d2
+            result: round_tripped
+          module_digest: 9a246c6c0871141068f73be6b72fb2ea1e15540a12b41caf35b8136a9517da83
+          proven_on: "2026-12-24"
+          scenarios:
+            - ec2-container
+            - eks-pod
+          source: e2e-prove run on 2026-12-24T04:49:45Z

@@ -24,12 +24,11 @@ spec:
           import:
             attributes_supplied:
                 - delivery_stream_arn
-                - delivery_stream_arn
             recipe_digest: adaf4dbcf01c976603123721eba3acac2ba95f9160187fee47ded8ad08e0ac76
             result: round_tripped
-          module_digest: e8cb824d6fd684d35ee5ac9ed808862beb872d220a6a570051bc135705e091d8
-          proven_on: "2026-12-23"
+          module_digest: 46e1a44d67d2c57baae35b6ebe8bc293ac135a54afcdde700bc2ce5bd05bf619
+          proven_on: "2026-12-24"
           scenarios:
             - extended-s3-chain
             - splunk-processors
-          source: e2e-prove run on 2026-12-23T16:06:48Z
+          source: e2e-prove run on 2026-12-24T04:49:45Z

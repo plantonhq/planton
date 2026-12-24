@@ -1,0 +1,82 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsrdscluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDbCluster
+              reach: target
+            - key: ManageClusterInstances
+              reach: target
+            - key: ManageClusterSnapshotsOnLifecycle
+              reach: target
+            - key: ManageSubnetAndParameterGroups
+              reach: target
+            - key: ManageCustomEndpoints
+              reach: target
+            - key: ManageActivityStream
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+            - key: ManageIamRoleAssociations
+              reach: target
+            - key: ManageMasterUserSecret
+              reach: target
+            - key: UseCustomerManagedKeys
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - iam:PassRole
+            - kms:CreateGrant
+            - kms:DescribeKey
+            - rds:AddRoleToDBCluster
+            - rds:AddTagsToResource
+            - rds:CreateDBCluster
+            - rds:CreateDBClusterEndpoint
+            - rds:CreateDBClusterParameterGroup
+            - rds:CreateDBClusterSnapshot
+            - rds:CreateDBInstance
+            - rds:CreateDBSubnetGroup
+            - rds:DeleteDBCluster
+            - rds:DeleteDBClusterEndpoint
+            - rds:DeleteDBClusterParameterGroup
+            - rds:DeleteDBClusterSnapshot
+            - rds:DeleteDBInstance
+            - rds:DeleteDBSubnetGroup
+            - rds:DescribeDBClusterEndpoints
+            - rds:DescribeDBClusterParameterGroups
+            - rds:DescribeDBClusterParameters
+            - rds:DescribeDBClusterSnapshots
+            - rds:DescribeDBClusters
+            - rds:DescribeDBInstances
+            - rds:DescribeDBSubnetGroups
+            - rds:DescribeGlobalClusters
+            - rds:ListTagsForResource
+            - rds:ModifyDBCluster
+            - rds:ModifyDBClusterEndpoint
+            - rds:ModifyDBClusterParameterGroup
+            - rds:ModifyDBInstance
+            - rds:ModifyDBSubnetGroup
+            - rds:RemoveRoleFromDBCluster
+            - rds:RemoveTagsFromResource
+            - rds:RestoreDBClusterFromS3
+            - rds:RestoreDBClusterFromSnapshot
+            - rds:RestoreDBClusterToPointInTime
+            - rds:StartActivityStream
+            - rds:StopActivityStream
+            - secretsmanager:CreateSecret
+            - secretsmanager:DescribeSecret
+            - secretsmanager:TagResource
+          import:
+            reason: 'plan after blind re-import updates aws_rds_cluster.this.enable_global_write_forwarding (changed: [allow_major_version_upgrade apply_immediately enable_global_write_forwarding enable_local_write_forwarding manage_master_user_password]) -- not a declared config-only/write-normalized attribute of aws_rds_cluster nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-4094779798/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 2234d552de575d811bb11cad7c6a48b377c9193440a031d0b130f46c254873fd
+            result: failed
+          module_digest: ae43cde4e1f29b625c71e3be05fcd9d544e19e7286134c46cd5af5cb61bebebd
+          proven_on: "2026-12-24"
+          scenarios:
+            - serverless-v2
+          source: e2e-prove run on 2026-12-24T04:49:46Z

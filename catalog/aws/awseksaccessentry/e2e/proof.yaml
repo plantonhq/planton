@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awseksaccessentry
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateAccessEntry
+              reach: target
+            - key: ManageAccessEntry
+              reach: target
+            - key: ManagePolicyAssociations
+              reach: target
+          granted_permissions:
+            - eks:AssociateAccessPolicy
+            - eks:CreateAccessEntry
+            - eks:DeleteAccessEntry
+            - eks:DescribeAccessEntry
+            - eks:DisassociateAccessPolicy
+            - eks:ListAssociatedAccessPolicies
+            - eks:TagResource
+            - eks:UntagResource
+            - eks:UpdateAccessEntry
+          import:
+            recipe_digest: 1f59bcc9b034061a336b6f78ce8a35b9ba8f379be37c0f39c23dbef97500083d
+            result: round_tripped
+          module_digest: e161507fef4002fa29cf972e2e2cf9abe7a8ce273805d9cb6e90661e9bc21964
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:49:45Z

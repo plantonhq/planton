@@ -1,0 +1,46 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsredshiftserverlessnamespace
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNamespace
+              reach: target
+            - key: TagNamespace
+              reach: target
+            - key: ManageAdminSecret
+              reach: target
+            - key: GenerateAdminPassword
+              reach: target
+            - key: PassEngineRoles
+              reach: target
+            - key: CreateServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+            - redshift-serverless:CreateNamespace
+            - redshift-serverless:DeleteNamespace
+            - redshift-serverless:GetNamespace
+            - redshift-serverless:ListTagsForResource
+            - redshift-serverless:TagResource
+            - redshift-serverless:UntagResource
+            - redshift-serverless:UpdateNamespace
+            - secretsmanager:CreateSecret
+            - secretsmanager:DeleteSecret
+            - secretsmanager:DescribeSecret
+            - secretsmanager:GetRandomPassword
+            - secretsmanager:RotateSecret
+            - secretsmanager:TagResource
+            - secretsmanager:UpdateSecret
+          import:
+            reason: 'plan after blind re-import updates aws_redshiftserverless_namespace.this.manage_admin_password (changed: [manage_admin_password]) -- not a declared config-only/write-normalized attribute of aws_redshiftserverless_namespace nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1297854579/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 5aec4c731df86f9c704a8e7e93eca0a41b0f987d16f2acf63eb47d3dcad6ca7e
+            result: failed
+          module_digest: ef92a64afcfe5615d4f0c5ea841f595926159c765c6e3f2046d3e21054bf8713
+          proven_on: "2026-12-24"
+          scenarios:
+            - managed-password
+          source: e2e-prove run on 2026-12-24T04:49:46Z

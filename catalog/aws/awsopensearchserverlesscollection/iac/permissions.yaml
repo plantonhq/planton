@@ -22,7 +22,7 @@ spec:
           - aoss:ListTagsForResource
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_opensearchserverless_collection. Collection ids are service-generated at create, so CreateCollection and ListCollections cannot be ARN-scoped; the collection ARN (arn:aws:aoss:*:*:collection/<id>) is only known after create. Scope post-create actions to the collection ARN in a hardened deployment.
@@ -45,7 +45,7 @@ spec:
           - aoss:ListLifecyclePolicies
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the two aws_opensearchserverless_security_policy resources (encryption, network), the conditional aws_opensearchserverless_access_policy, and the conditional aws_opensearchserverless_lifecycle_policy. OpenSearch Serverless policy objects are account-level named documents with no ARNs -- the policy APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -54,7 +54,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/observability.aoss.amazonaws.com/AWSServiceRoleForAmazonOpenSearchServerless
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The first collection in an account creates the OpenSearch Serverless service-linked role automatically (it publishes serverless CloudWatch metrics); scoped to exactly that role.
@@ -64,7 +64,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when encryption.kms_key_arn selects a customer-managed key -- AWS documents that the principal selecting the key needs kms:DescribeKey and kms:CreateGrant so OpenSearch Serverless can create grants against it. Narrow the key ARN in a hardened deployment.

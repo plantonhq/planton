@@ -45,14 +45,13 @@ spec:
           import:
             attributes_supplied:
                 - task_definition_arn
-                - task_definition_arn
                 - secret_arn
                 - version_id
             recipe_digest: 49231fceab72cdcbab3da4634117938809da3497795c89e4c5bdd1e4d5f69234
             result: round_tripped
-          module_digest: 32a87df3185259f72b205c01f7ddced9054081f3df9dd5627a36e2f4f1c171cd
-          proven_on: "2026-12-23"
+          module_digest: 89ba2dcfc44e7a6eec7038dde6ad35099e37e7a3dbabe942045fc84a2ef22ee0
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - with-secret-env
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: e2e-prove run on 2026-12-24T04:49:45Z

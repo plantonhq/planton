@@ -23,7 +23,7 @@ spec:
           - elasticloadbalancing:RemoveTags
         resources:
           - arn:aws:elasticloadbalancing:*:*:loadbalancer/app/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_lb -- creation, attribute updates (idle timeout, desync mitigation, logging attributes, deletion protection), capacity reservation, and tagging.
@@ -35,7 +35,7 @@ spec:
           - elasticloadbalancing:DescribeTags
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of aws_lb during plan/refresh. Elastic Load Balancing Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -47,7 +47,7 @@ spec:
         resources:
           - arn:aws:route53:::hostedzone/*
           - arn:aws:route53:::change/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_route53_record -- the optional alias records created when spec.dns is enabled. GetChange polls propagation status on the change id.
@@ -59,7 +59,7 @@ spec:
         resources:
           - arn:aws:wafv2:*:*:regional/webacl/*/*
           - arn:aws:elasticloadbalancing:*:*:loadbalancer/app/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_wafv2_web_acl_association -- created only when spec.web_acl_arn is set. The wafv2 association actions scope to the web ACL and load balancer ARNs; the companion elasticloadbalancing:SetWebAcl grant lives in its own statement because it cannot be resource-scoped.
@@ -68,7 +68,7 @@ spec:
           - elasticloadbalancing:SetWebAcl
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: WAFv2 association with an ALB additionally requires elasticloadbalancing:SetWebAcl. The service reference lists NO resource types for it (unlike the Describe and lifecycle actions, which scope), so IAM evaluates it against Resource "*" -- an ARN-scoped grant never matches and would deny the association at runtime. The wildcard is the narrowest possible scope.
@@ -77,7 +77,7 @@ spec:
           - wafv2:GetWebACL
         resources:
           - arn:aws:wafv2:*:*:regional/webacl/*/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

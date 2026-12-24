@@ -1,0 +1,96 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsplantonrunner
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTokenSecret
+              reach: target
+            - key: ManageIamRoles
+              reach: target
+            - key: PassRolesToEcsTasks
+              reach: target
+            - key: ManageLogGroup
+              reach: target
+            - key: DescribeLogGroups
+              reach: target
+            - key: ManageSecurityGroup
+              reach: target
+            - key: DescribeNetworking
+              reach: target
+            - key: ManageEcs
+              reach: target
+            - key: CreateEcsServiceLinkedRole
+              reach: target
+            - key: ReadTaskDefinitions
+              reach: target
+          granted_permissions:
+            - ec2:AuthorizeSecurityGroupEgress
+            - ec2:CreateSecurityGroup
+            - ec2:CreateTags
+            - ec2:DeleteSecurityGroup
+            - ec2:DescribeNetworkInterfaces
+            - ec2:DescribeSecurityGroupRules
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - ec2:RevokeSecurityGroupEgress
+            - ecs:CreateCluster
+            - ecs:CreateService
+            - ecs:DeleteCluster
+            - ecs:DeleteService
+            - ecs:DeregisterTaskDefinition
+            - ecs:DescribeClusters
+            - ecs:DescribeServices
+            - ecs:DescribeTaskDefinition
+            - ecs:ListTagsForResource
+            - ecs:RegisterTaskDefinition
+            - ecs:TagResource
+            - ecs:UntagResource
+            - ecs:UpdateService
+            - iam:AttachRolePolicy
+            - iam:CreateRole
+            - iam:CreateServiceLinkedRole
+            - iam:DeleteRole
+            - iam:DetachRolePolicy
+            - iam:GetRole
+            - iam:ListAttachedRolePolicies
+            - iam:ListInstanceProfilesForRole
+            - iam:ListRolePolicies
+            - iam:PassRole
+            - iam:PutRolePermissionsBoundary
+            - iam:TagRole
+            - iam:UntagRole
+            - logs:CreateLogGroup
+            - logs:DeleteLogGroup
+            - logs:DescribeLogGroups
+            - logs:ListTagsForResource
+            - logs:PutRetentionPolicy
+            - logs:TagResource
+            - logs:UntagResource
+            - secretsmanager:CreateSecret
+            - secretsmanager:DeleteResourcePolicy
+            - secretsmanager:DeleteSecret
+            - secretsmanager:DescribeSecret
+            - secretsmanager:GetResourcePolicy
+            - secretsmanager:GetSecretValue
+            - secretsmanager:PutResourcePolicy
+            - secretsmanager:PutSecretValue
+            - secretsmanager:TagResource
+            - secretsmanager:UntagResource
+            - secretsmanager:UpdateSecret
+          import:
+            attributes_supplied:
+                - task_definition_arn
+                - secret_arn
+                - version_id
+                - security_group_id
+            recipe_digest: a33e3d0cb50e75489c3dfcc7ae28b85f2ad515ef6fb90b6cffe1906ec00a7d44
+            result: round_tripped
+          module_digest: 1090ca44aca7496bda697365c8aa6ed2c503606bb35caf8244931f755eb3a743
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:49:46Z

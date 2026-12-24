@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsalb
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLoadBalancer
+              reach: target
+            - key: DescribeLoadBalancers
+              reach: target
+            - key: ManageDnsAliases
+              reach: target
+            - key: AssociateWebAcl
+              reach: target
+            - key: SetWebAclOnLoadBalancer
+              reach: target
+            - key: ReadAssociatedWebAcl
+              reach: target
+          granted_permissions:
+            - elasticloadbalancing:AddTags
+            - elasticloadbalancing:CreateLoadBalancer
+            - elasticloadbalancing:DeleteLoadBalancer
+            - elasticloadbalancing:DescribeCapacityReservation
+            - elasticloadbalancing:DescribeLoadBalancerAttributes
+            - elasticloadbalancing:DescribeLoadBalancers
+            - elasticloadbalancing:DescribeTags
+            - elasticloadbalancing:ModifyCapacityReservation
+            - elasticloadbalancing:ModifyLoadBalancerAttributes
+            - elasticloadbalancing:RemoveTags
+            - elasticloadbalancing:SetIpAddressType
+            - elasticloadbalancing:SetSecurityGroups
+            - elasticloadbalancing:SetSubnets
+            - elasticloadbalancing:SetWebAcl
+            - route53:ChangeResourceRecordSets
+            - route53:GetChange
+            - route53:ListResourceRecordSets
+            - wafv2:AssociateWebACL
+            - wafv2:DisassociateWebACL
+            - wafv2:GetWebACL
+            - wafv2:GetWebACLForResource
+          import:
+            attributes_supplied:
+                - load_balancer_arn
+                - api_arn
+            recipe_digest: f1c6dc7a88c000c374178d22b27e43a5e463f864171e91bcf85c5f8804bedc1c
+            result: round_tripped
+          module_digest: 674f2d39ea6b6757b5a4e225909cdf29dadb0e1848138482214701c651434bb2
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:49:44Z

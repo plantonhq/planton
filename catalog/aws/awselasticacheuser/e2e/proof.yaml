@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awselasticacheuser
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageUser
+              reach: target
+          granted_permissions:
+            - elasticache:AddTagsToResource
+            - elasticache:CreateUser
+            - elasticache:DeleteUser
+            - elasticache:DescribeUsers
+            - elasticache:ListTagsForResource
+            - elasticache:ModifyUser
+            - elasticache:RemoveTagsFromResource
+          import:
+            recipe_digest: cd7cc46289884790fced5cefb551a4143c52bedb6140e33fdb9b161053a14394
+            result: round_tripped
+          module_digest: 24c22f5182ce063b001bce15feb3457b2a9fa212503ff2348d4e6bd2910dbaf3
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:49:45Z

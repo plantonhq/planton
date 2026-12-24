@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsauroradsql
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: TagCluster
+              reach: target
+            - key: ManageMultiRegionPeering
+              reach: target
+          granted_permissions:
+            - dsql:AddPeerCluster
+            - dsql:CreateCluster
+            - dsql:DeleteCluster
+            - dsql:GetCluster
+            - dsql:GetVpcEndpointServiceName
+            - dsql:ListTagsForResource
+            - dsql:PutMultiRegionProperties
+            - dsql:PutWitnessRegion
+            - dsql:RemovePeerCluster
+            - dsql:TagResource
+            - dsql:UntagResource
+            - dsql:UpdateCluster
+          import:
+            attributes_supplied:
+                - dsql_cluster_identifier
+            recipe_digest: c498be4f8a1c941503c5caeaf49da7afc68fd67f60a2d5283d587dadd1a5a97e
+            result: round_tripped
+          module_digest: 66e8f0b93ef960187836659864c2c46391698fbc2a0580f6ccdb28d4b9dc2e72
+          proven_on: "2026-12-24"
+          scenarios:
+            - single-region
+          source: e2e-prove run on 2026-12-24T04:49:45Z

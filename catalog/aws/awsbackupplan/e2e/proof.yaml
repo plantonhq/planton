@@ -32,8 +32,8 @@ spec:
                 - selection_id
             recipe_digest: 260b36089e39e6be3b113c1f72ca3af0b53ad797af4179b5aa30ace62d089c1b
             result: round_tripped
-          module_digest: 71d929ac386e6a2c5661a176b9c2d4f5230ba1af077d90a3faf151f8e388ceb1
-          proven_on: "2026-12-22"
+          module_digest: cbc0bfa16c0b983aba1e5913c1f94a8554869c3884ce453108cbec83905e4bdc
+          proven_on: "2026-12-24"
           scenarios:
             - daily-tagged-plan
-          source: e2e-prove run on 2026-12-22T21:06:48Z
+          source: e2e-prove run on 2026-12-24T04:49:45Z

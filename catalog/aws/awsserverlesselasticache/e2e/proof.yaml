@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsserverlesselasticache
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageServerlessCache
+              reach: target
+            - key: CreateElastiCacheServiceLinkedRole
+              reach: target
+            - key: CreateCacheEndpoint
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+            - key: UseCustomerManagedKeys
+              reach: target
+          granted_permissions:
+            - ec2:CreateTags
+            - ec2:CreateVpcEndpoint
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcEndpoints
+            - ec2:DescribeVpcs
+            - elasticache:AddTagsToResource
+            - elasticache:CreateServerlessCache
+            - elasticache:DeleteServerlessCache
+            - elasticache:DescribeServerlessCaches
+            - elasticache:ListTagsForResource
+            - elasticache:ModifyServerlessCache
+            - elasticache:RemoveTagsFromResource
+            - iam:CreateServiceLinkedRole
+            - kms:CreateGrant
+            - kms:DescribeKey
+          import:
+            recipe_digest: 3a9a1d2a0acb1a1d520a8f77b568f2bba98ae91af4eca6447a0e33bb0e76da55
+            result: round_tripped
+          module_digest: c9fc38f8abbdade5d1140eacf222b71480aa70ca1c4a3c5f7f094e640c4f4220
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:49:46Z
