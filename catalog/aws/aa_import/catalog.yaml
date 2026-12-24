@@ -416,7 +416,7 @@ spec:
       pulumi_type: aws:bedrock/inferenceProfile:InferenceProfile
       id_format: "{inference_profile_id}"
       notes: >-
-        The application inference profile's id/name
+        The ID AWS gives the application inference profile, not its name
         (`aws bedrock list-inference-profiles
         --type-equals APPLICATION` shows inferenceProfileId).
       # model_source is create input AWS never echoes back (GetInferenceProfile

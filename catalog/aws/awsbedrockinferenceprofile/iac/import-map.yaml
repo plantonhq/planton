@@ -3,14 +3,12 @@ kind: CatalogKindImportMap
 metadata:
   name: awsbedrockinferenceprofile
 spec:
-  # The application inference profile imports by its id (the module names
-  # the profile after the Planton resource, and AWS uses the name as the
-  # application profile's id).
+  # The application inference profile imports by the ID AWS gives it, a short
+  # code. Its name is the Planton resource's, and AWS doesn't accept that here.
   values:
     - name: inference_profile_id
       derivations:
         - from_output: inference_profile_id
-        - from_metadata_name: true
       where_to_find: >-
         `aws bedrock list-inference-profiles --type-equals APPLICATION`
         (inferenceProfileId), or Bedrock console -> Cross-region inference

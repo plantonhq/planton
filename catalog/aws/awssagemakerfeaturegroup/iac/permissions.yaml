@@ -33,6 +33,23 @@ spec:
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh. The service reference scopes all three tagging actions to dozens of SageMaker resource formats; the feature-group format is the only one this component touches.
+      - sid: CatalogOfflineStore
+        actions:
+          - glue:GetDatabase
+          - glue:CreateDatabase
+          - glue:GetTable
+          - glue:CreateTable
+          - glue:UpdateTable
+        resources:
+          - arn:aws:glue:*:*:catalog
+          - arn:aws:glue:*:*:database/*
+          - arn:aws:glue:*:*:table/*/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: offline_store
+        notes: "SageMaker registers the offline store in the Glue catalog with the permissions of the identity that deploys."
       - sid: PassExecutionRole
         actions:
           - iam:PassRole

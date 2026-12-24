@@ -1818,8 +1818,11 @@ services:
       - "GetTokenVault"
       - "GetWorkloadIdentity"
       - "ListTagsForResource"
+      - "ManageAdminPolicy"
+      - "ManageResourceScopedPolicy"
       - "PutResourcePolicy"
       - "SetTokenVaultCMK"
+      - "SynchronizeGatewayTargets"
       - "TagResource"
       - "UntagResource"
       - "UpdateAgentRuntime"
@@ -1903,7 +1906,9 @@ services:
           - "GetGatewayTarget"
           - "GetResourcePolicy"
           - "ListTagsForResource"
+          - "ManageResourceScopedPolicy"
           - "PutResourcePolicy"
+          - "SynchronizeGatewayTargets"
           - "TagResource"
           - "UntagResource"
           - "UpdateGateway"
@@ -2481,7 +2486,7 @@ services:
           - "PutResourcePolicy"
   - prefix: codepipeline
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/codepipeline/codepipeline.json
-    source_modified: "2026-10-21"
+    source_modified: "2026-12-24"
     retrieved_on: "2026-12-24"
     actions:
       - "CreatePipeline"
@@ -5125,12 +5130,15 @@ services:
     retrieved_on: "2026-12-24"
     actions:
       - "CreateDatabase"
+      - "CreateTable"
       - "DeleteDatabase"
       - "GetDatabase"
+      - "GetTable"
       - "GetTags"
       - "TagResource"
       - "UntagResource"
       - "UpdateDatabase"
+      - "UpdateTable"
     resource_types:
       - name: "blueprint"
         arn_formats:
@@ -5144,12 +5152,15 @@ services:
           - "arn:${Partition}:glue:${Region}:${Account}:catalog/${CatalogName}"
         actions:
           - "CreateDatabase"
+          - "CreateTable"
           - "DeleteDatabase"
           - "GetDatabase"
+          - "GetTable"
           - "GetTags"
           - "TagResource"
           - "UntagResource"
           - "UpdateDatabase"
+          - "UpdateTable"
       - name: "connection"
         arn_formats:
           - "arn:${Partition}:glue:${Region}:${Account}:connection/${ConnectionName}"
@@ -5196,12 +5207,15 @@ services:
           - "arn:${Partition}:glue:${Region}:${Account}:database/${DatabaseName}"
         actions:
           - "CreateDatabase"
+          - "CreateTable"
           - "DeleteDatabase"
           - "GetDatabase"
+          - "GetTable"
           - "GetTags"
           - "TagResource"
           - "UntagResource"
           - "UpdateDatabase"
+          - "UpdateTable"
       - name: "devendpoint"
         arn_formats:
           - "arn:${Partition}:glue:${Region}:${Account}:devEndpoint/${DevEndpointName}"
@@ -5245,9 +5259,12 @@ services:
           - "arn:${Partition}:glue:${Region}:${Account}:catalog"
         actions:
           - "CreateDatabase"
+          - "CreateTable"
           - "DeleteDatabase"
           - "GetDatabase"
+          - "GetTable"
           - "UpdateDatabase"
+          - "UpdateTable"
       - name: "schema"
         arn_formats:
           - "arn:${Partition}:glue:${Region}:${Account}:schema/${SchemaName}"
@@ -5264,7 +5281,10 @@ services:
         arn_formats:
           - "arn:${Partition}:glue:${Region}:${Account}:table/${DatabaseName}/${TableName}"
         actions:
+          - "CreateTable"
           - "DeleteDatabase"
+          - "GetTable"
+          - "UpdateTable"
       - name: "trigger"
         arn_formats:
           - "arn:${Partition}:glue:${Region}:${Account}:trigger/${TriggerName}"
@@ -5424,7 +5444,7 @@ services:
           - "UntagResource"
   - prefix: iam
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/iam/iam.json
-    source_modified: "2026-12-23"
+    source_modified: "2026-12-24"
     retrieved_on: "2026-12-24"
     actions:
       - "AddClientIDToOpenIDConnectProvider"

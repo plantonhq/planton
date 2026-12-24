@@ -66,12 +66,38 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers the rest of aws_bedrockagentcore_policy_engine plus aws_bedrockagentcore_policy / bedrock.AgentcorePolicy. CreatePolicy IS scopable (to the parent engine ARN, which exists by then), unlike CreatePolicyEngine. The Get twins run on every plan/refresh; UpdatePolicyEngine reconciles description in place, while engine_name and encryption_key_arn changes replace the engine (and with it every child policy -- destroy-before-create ordering the modules encode).
+      - sid: ManagePolicyScope
+        actions:
+          - bedrock-agentcore:ManageAdminPolicy
+          - bedrock-agentcore:ManageResourceScopedPolicy
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: policy_engine
+        notes: "Creating a policy also needs the right to manage policies: for every gateway, or for the one the policy names. AWS checked it against the whole account."
+      - sid: StoreCredentialSecrets
+        actions:
+          - secretsmanager:CreateSecret
+          - secretsmanager:PutSecretValue
+          - secretsmanager:DeleteSecret
+          - secretsmanager:TagResource
+        resources:
+          - arn:aws:secretsmanager:*:*:secret:bedrock-agentcore*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AgentCore keeps an API key or an OAuth2 client secret in Secrets Manager, with the permissions of the identity that deploys, as AWS's own AgentCore policy grants."
       - sid: TagIdentityResources
         actions:
           - bedrock-agentcore:TagResource
           - bedrock-agentcore:UntagResource
           - bedrock-agentcore:ListTagsForResource
         resources:
+          - arn:aws:bedrock-agentcore:*:*:workload-identity-directory/*
+          - arn:aws:bedrock-agentcore:*:*:token-vault/*
           - arn:aws:bedrock-agentcore:*:*:token-vault/*/apikeycredentialprovider/*
           - arn:aws:bedrock-agentcore:*:*:token-vault/*/oauth2credentialprovider/*
           - arn:aws:bedrock-agentcore:*:*:policy-engine/*

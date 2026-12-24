@@ -42,6 +42,29 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_bedrockagentcore_gateway_target / bedrock.AgentcoreGatewayTarget -- one per targets entry. Targets have no ARN format of their own; the service reference scopes all four actions (including CreateGatewayTarget, unlike the gateway's own create) to the parent gateway ARN. AWS reads schema documents and reaches backends through the gateway's execution role, not the runner -- the referenced AwsIamRole's contract carries the s3/lambda/execute-api grants, so the runner needs none of them.
+      - sid: SynchronizeTargets
+        actions:
+          - bedrock-agentcore:SynchronizeGatewayTargets
+        resources:
+          - arn:aws:bedrock-agentcore:*:*:gateway/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AWS checks this when a gateway is created, before the gateway has an ID."
+      - sid: ManageOwnWorkloadIdentity
+        actions:
+          - bedrock-agentcore:CreateWorkloadIdentity
+          - bedrock-agentcore:GetWorkloadIdentity
+          - bedrock-agentcore:UpdateWorkloadIdentity
+          - bedrock-agentcore:DeleteWorkloadIdentity
+          - bedrock-agentcore:TagResource
+          - bedrock-agentcore:UntagResource
+        resources:
+          - arn:aws:bedrock-agentcore:*:*:workload-identity-directory/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AgentCore gives each gateway a workload identity, made and tagged with the permissions of the identity that deploys."
       - sid: TagGateway
         actions:
           - bedrock-agentcore:TagResource

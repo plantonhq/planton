@@ -16,6 +16,7 @@ spec:
           - bedrock-agentcore:GetTokenVault
         resources:
           - arn:aws:bedrock-agentcore:*:*:token-vault/*
+          - arn:aws:bedrock-agentcore:*:*:/identities/set-token-vault-cmk
         provenance: derived
         reach: target
         privilege: ordinary

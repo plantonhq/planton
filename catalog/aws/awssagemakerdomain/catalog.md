@@ -119,6 +119,8 @@ These are the most important decisions when configuring a SageMaker Domain. Expl
 
 **Home EFS retention** — `homeEfsRetentionPolicy` decides what happens to the auto-created home file system when the domain is deleted: `Retain` (the AWS default — it survives and keeps billing until deleted by hand) or `Delete` (right for dev/test domains). The decision is fixed at create time.
 
+**Adopting a domain you already run** — leave `homeEfsRetentionPolicy` out. AWS doesn't report the setting to an import, so with either value in the manifest the first plan replaces the domain: it deletes the one your team works in, its user profiles and shared spaces included, and creates an empty one. Don't apply a first plan that says `must be replaced`.
+
 **Canvas governance** — Each block under `defaultUserSettings.canvasAppSettings` is an independent capability. The governed pattern pairs `directDeployStatus: DISABLED` with `modelRegisterSettings.status: ENABLED`, so analyst-built models flow through the Model Registry instead of deploying straight to billable endpoints. Role-backed capabilities (Forecast, Bedrock, EMR Serverless) are enabled by wiring their IAM role.
 
 **RStudio Workbench** — Configuring `rStudioServerProDomainSettings` (its required `domainExecutionRoleArn` plus optional Connect/Package Manager URLs) is what activates the RStudio app plane; it requires a Posit license via AWS License Manager. The per-user switch lives in `defaultUserSettings.rStudioServerProAppSettings`, and `appSecurityGroupManagement` is only honored while RStudio is configured.

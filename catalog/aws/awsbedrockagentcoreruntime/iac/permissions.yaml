@@ -54,6 +54,30 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_bedrockagentcore_resource_policy / bedrock.AgentcoreResourcePolicy -- created only when resource_policy is set. All three actions scope to the runtime ARN (the service reference also lists gateway and runtime-endpoint formats, which this component never targets). GetResourcePolicy runs on every refresh of the policy resource; AWS requires each statement's Resource to be exactly the runtime's own ARN, which both modules set after create.
+      - sid: ManageOwnWorkloadIdentity
+        actions:
+          - bedrock-agentcore:CreateWorkloadIdentity
+          - bedrock-agentcore:GetWorkloadIdentity
+          - bedrock-agentcore:UpdateWorkloadIdentity
+          - bedrock-agentcore:DeleteWorkloadIdentity
+          - bedrock-agentcore:TagResource
+          - bedrock-agentcore:UntagResource
+        resources:
+          - arn:aws:bedrock-agentcore:*:*:workload-identity-directory/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AgentCore gives each runtime a workload identity, made and tagged with the permissions of the identity that deploys."
+      - sid: ReadRuntimeCode
+        actions:
+          - s3:GetObject
+          - s3:GetObjectVersion
+        resources:
+          - arn:aws:s3:::*/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "For a runtime deployed from a zip file, AgentCore reads the file with the permissions of the identity that deploys. Narrow this to the bucket that holds the code."
       - sid: TagRuntimeResources
         actions:
           - bedrock-agentcore:TagResource
