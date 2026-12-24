@@ -315,6 +315,7 @@ Details:
 ]`, []string{"pubsub.schemas.get"}},
 		{"Permission 'a.b.create' denied on resource 'x'. Permission 'a.b.create' denied on resource 'y'. Permission 'iam.serviceAccounts.getAccessToken' denied on resource (or it may not exist).", []string{"a.b.create", "iam.serviceAccounts.getAccessToken"}},
 		{"googleapi: Error 403: The caller does not have permission, forbidden", nil},
+		{"Error creating FeatureGroup: googleapi: Error 403: Caller does not have the required IAM permission(s) to access the BigQuery source: bq://p.d.t. Grant the caller access to this resource, or use a resource owned by your project.", nil},
 	}
 	for _, c := range cases {
 		got := GcpRefusedPermissions(c.output)
@@ -322,4 +323,14 @@ Details:
 			t.Errorf("%q: got %v, want %v", c.output, got, c.want)
 		}
 	}
+}
+
+func TestAGoogleRefusalOfABigQuerySourceReadsAsUnnamed(t *testing.T) {
+	text := "Error creating FeatureGroup: googleapi: Error 403: Caller does not have the required IAM permission(s) to access the BigQuery source: bq://p.d.t. Grant the caller access to this resource, or use a resource owned by your project."
+	for _, f := range Explain(text) {
+		if f.Refusal != nil && f.Refusal.Cloud == "gcp" && f.Refusal.Kind == RefusalUnnamed {
+			return
+		}
+	}
+	t.Fatal("not read as an unnamed Google refusal")
 }

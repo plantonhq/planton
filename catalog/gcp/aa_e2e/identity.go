@@ -287,8 +287,9 @@ func (h *Harness) HeldPermissionRefused(tc *provider.KindTestContext, deployErr 
 
 // unnamedPropagationWindow is how long after a lane's grant an unnamed
 // refusal is read as propagation. Measured refusals came 7 to 9 seconds after
-// the grant was confirmed.
-const unnamedPropagationWindow = 3 * time.Minute
+// the grant was confirmed, and a BigQuery source read was refused 81 seconds
+// after; one that outlasts the window is a permission the manifest lacks.
+const unnamedPropagationWindow = 5 * time.Minute
 
 func unnamedGcpRefusal(text string) bool {
 	for _, f := range failure.Explain(text) {

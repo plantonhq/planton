@@ -93,7 +93,8 @@ var (
 	// The JSON form of the same ErrorInfo names the permission before the
 	// reason, so the plain-text pattern above never reaches it.
 	gcpErrorInfoPermissionDenied = regexp.MustCompile(`"permission":\s*"((?:[\w-]+\.googleapis\.com/)?[\w.]+)"(?:,\s*"resource":\s*"([^"]+)")?[^{}]*\}\s*,\s*"reason":\s*"IAM_PERMISSION_DENIED"`)
-	gcpCallerNoPermissionPattern = regexp.MustCompile(`The caller does not have permission`)
+	// Error 403: Caller does not have the required IAM permission(s) to access the BigQuery source: bq://p.d.t.
+	gcpCallerNoPermissionPattern = regexp.MustCompile(`The caller does not have permission|Caller does not have the required IAM permission\(s\)`)
 	// Error 403: The principal (user or service account) lacks IAM permission "cloudtasks.queues.create" for the resource "projects/p/locations/l" (or the resource may not exist).
 	gcpLacksPermissionPattern = regexp.MustCompile(`lacks IAM permission "((?:[\w-]+\.googleapis\.com/)?[\w.]+)"(?: for the resource "([^"]+)")?`)
 	// Some APIs name a permission by its service host; IAM grants
