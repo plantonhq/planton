@@ -285,8 +285,8 @@ is out of date…"); post the new plan.
   "checkout-api in prod reads orders-db"). Name each to the user. A plan
   that would destroy something one of them reads is Blocked on that row,
   with Keep as the way through.
-- **The plan's impact** (cost, added permissions, security settings, the
-  deployment budget), as for any plan (`infra.deployed-stacks.md`). A
+- **The plan's impact** (cost, added permissions, security settings), as
+  for any plan (`infra.deployed-stacks.md`). A
   promotion that moves a chart version often moves the cost too: say it.
 - **Template changes**: each file added, removed or changed, and on an
   upgrade how it was decided.

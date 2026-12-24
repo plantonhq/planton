@@ -77,7 +77,7 @@ Before anything runs, a plan says what applying it costs and what it opens up. P
 - **Cost.** What the stack costs each month before and after, at the same prices, so the difference is the change: "$412 → $468 a month (+$56)", with each resource whose cost moves. A figure known only as a range shows no exact difference. A resource you keep leaves the stack's figures but keeps running and billing in your account, so the plan says so instead of counting it as a saving: "$412 → $380 a month for this stack; legacy-queue keeps running outside it, $32 a month".
 - **Added Permissions.** The cloud permissions the stack's resources need once the plan applies that they did not need before, by provider and in the provider's own words (`rds:CreateDBInstance`, `container.clusters.create`), each with the resources that need it: "Adds 4 Permissions This Stack Didn't Need Before". They are measured against what the stack needs today, never against what your runner's credential holds, because Planton cannot read a cloud account's grants. The runner's connection must allow them.
 - **Security Settings.** Each security or resilience setting the plan changes on a resource the stack already runs, named with its value before and after: "Changes 2 Security Settings: Network Exposure, Encryption at Rest". Settings are named, never graded: the catalog says which field sets a control, not which value is safer. Deletion protection is the exception, where the plan says the direction: "Turns Off Deletion Protection".
-- **Deployment budget.** Where an environment sets a deployment budget, each resource whose own monthly cost is over it is named: "2 resources are over prod's $300 deployment budget; each pauses for an approver when it runs".
+- **Monthly limit.** Where an environment has a monthly limit, each resource is checked against it when its job runs; one that would take the environment past it waits for a person, with the numbers on its record.
 
 In the console the plan's summary shows the cost and two chips, **Added Permissions** and **Security Settings**, each opening the full list. `planton infra stack plan`, `review` and `-o markdown` print the same sections, so a pull request carries them too, and `-o json` carries them as `impact`.
 
@@ -230,7 +230,7 @@ Every plan — an edit, a promotion, a roll back or an upgrade — shows above i
 
 - **where each value comes from**: set here, the chart's default, brought from another environment, or dropped;
 - **What Else This Affects**: everything that reads a resource the plan updates, replaces, destroys or may change — another stack, a service, a resource deployed on its own ("payments-infra in prod reads orders-db", "checkout-api in prod reads orders-db"). The readers are not blocked, but a destroy of something one of them reads is: that row reads Blocked, and Keep applies the plan around it;
-- **what it costs and opens up**: the monthly cost before and after, the permissions it adds, the security settings it changes and anything over budget (see [What a Plan Costs and Opens Up](#what-a-plan-costs-and-opens-up));
+- **what it costs and opens up**: the monthly cost before and after, the permissions it adds, and the security settings it changes (see [What a Plan Costs and Opens Up](#what-a-plan-costs-and-opens-up));
 - **the template files** it changes and the **chart version** it moves between;
 - **warnings**, which block nothing.
 

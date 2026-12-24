@@ -111,7 +111,7 @@ organization, its **Promotion Paths** (kind `PromotionPathSet`, slug
   is said aloud with its line ("→ Promoting to prod, the next stage on
   clusters."); several are chosen at a terminal, and refused without one with
   the command to rerun with `--to`.
-- **What stays per environment:** protection, the deployment budget, Promotion
+- **What stays per environment:** protection, the monthly limit, Promotion
   Only and every grant. A place on a path grants nothing.
 
 **Creating an environment is order-free; placing it is a second call**, made
