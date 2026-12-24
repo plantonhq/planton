@@ -146,7 +146,7 @@ func deployWhileGrantsPropagate(tc *provider.KindTestContext, harness provider.H
 			return err
 		}
 		lanef(tc.T, "  [identity] refused %s, which the lane's identity holds: the grant is still propagating; deploying again in %s (retry %d)",
-			permission, propagationRetryInterval, attempt)
+			refusedWhat(permission), propagationRetryInterval, attempt)
 		time.Sleep(propagationRetryInterval)
 		if untainted, untaintErr := untaintAfterRefusedRead(tc); untaintErr != nil {
 			return errors.Wrapf(err, "and keeping what the refused deploy created failed: %v", untaintErr)
@@ -228,4 +228,48 @@ func taintedAddresses(showJSON []byte) ([]string, error) {
 		}
 	}
 	return addresses, nil
+}
+
+// refusedWhat names a refusal for the lane's log: its permission, or, for a
+// refusal the harness judged as propagation without one (a sign-in secret
+// not yet everywhere), that.
+func refusedWhat(permission string) string {
+	if permission == "" {
+		return "a sign-in or permission"
+	}
+	return permission
+}
+
+// importWhileGrantsPropagate runs the import round-trip and, like
+// deployWhileGrantsPropagate, runs it again when its failure is one the
+// harness judges as the lane's identity still propagating: the round-trip
+// asks the cloud for tokens and reads of its own, and a server that has not
+// yet received the lane's new credential refuses them minutes after the
+// deploy succeeded. The deployed state is put back before each retry.
+func importWhileGrantsPropagate(tc *provider.KindTestContext, harness provider.Harness) ([]string, int, error) {
+	attributes, imported, err := runImportRoundTrip(tc)
+	judge, ok := harness.(provider.GrantPropagationJudge)
+	if err == nil || !ok || tc.IdentityProviderConfig == "" {
+		return attributes, imported, err
+	}
+	deadline := time.Now().Add(propagationRetryBudget)
+	for attempt := 1; err != nil && time.Now().Before(deadline); attempt++ {
+		var unreadable *importInputsUnreadableError
+		var notAdoptable *notAdoptableError
+		if errors.As(err, &unreadable) || errors.As(err, &notAdoptable) {
+			return attributes, imported, err
+		}
+		permission, held := judge.HeldPermissionRefused(tc, err)
+		if !held {
+			return attributes, imported, err
+		}
+		lanef(tc.T, "  [identity] the import was refused %s, which the lane's identity holds: importing again in %s (retry %d)",
+			refusedWhat(permission), propagationRetryInterval, attempt)
+		if restoreErr := restoreRoundTripState(tc); restoreErr != nil {
+			return attributes, imported, errors.Wrapf(err, "and putting the deployed state back for a retry failed: %v", restoreErr)
+		}
+		time.Sleep(propagationRetryInterval)
+		attributes, imported, err = runImportRoundTrip(tc)
+	}
+	return attributes, imported, err
 }

@@ -22,7 +22,10 @@ go_library(
 
 go_test(
     name = "aa_e2e_test",
-    srcs = ["identity_test.go"],
+    srcs = [
+        "identity_test.go",
+        "signin_refusal_test.go",
+    ],
     embed = [":aa_e2e"],
     deps = [
         "//iac/catalogkindpermissions/v1:catalogkindpermissions",

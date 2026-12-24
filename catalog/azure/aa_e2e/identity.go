@@ -157,6 +157,14 @@ func reportLeftovers(tc *provider.KindTestContext, left []string) {
 // assignment takes up to several minutes to reach every resource provider,
 // so a refusal of an action the lane's role holds is retried.
 func (h *Harness) HeldPermissionRefused(tc *provider.KindTestContext, deployErr error) (string, bool) {
+	// Microsoft Entra answers from several servers; one the lane's new
+	// secret has not reached refuses it (AADSTS7000215) even a minute after
+	// others accepted it. The refusal comes before anything is created, so
+	// the step runs again; it names no permission, so nothing is recorded
+	// as refused.
+	if strings.Contains(deployErr.Error(), "AADSTS7000215") {
+		return "", true
+	}
 	for _, f := range failure.Explain(deployErr.Error()) {
 		if f.Refusal == nil || f.Refusal.Permission == "" {
 			continue

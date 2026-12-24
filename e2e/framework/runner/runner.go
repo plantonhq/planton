@@ -372,7 +372,7 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		// proof that the blind import fully owns the resources.
 		if importRoundTripEnabled(tc) {
 			phases = append(phases, lifecyclePhase{PhaseImportRT, func() error {
-				attributes, imported, err := runImportRoundTrip(tc)
+				attributes, imported, err := importWhileGrantsPropagate(tc, harness)
 				switch {
 				case err != nil:
 				case imported == 0:
