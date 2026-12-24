@@ -34,7 +34,7 @@ spec:
         permissions:
           - storage.buckets.getIamPolicy
           - storage.buckets.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -45,7 +45,7 @@ spec:
           - storage.folders.create
           - storage.folders.get
           - storage.folders.delete
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -57,7 +57,7 @@ spec:
           - storage.managedFolders.get
           - storage.managedFolders.delete
           - storage.managedFolders.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -66,7 +66,7 @@ spec:
       - purpose: PublishNotificationsPrerequisite
         permissions:
           - pubsub.topics.getIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

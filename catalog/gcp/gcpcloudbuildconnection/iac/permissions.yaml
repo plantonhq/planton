@@ -34,7 +34,7 @@ spec:
       - purpose: ReadConnectionSecret
         permissions:
           - secretmanager.versions.access
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Creating the connection, Google reads the token's secret version as the caller ("could not access secret ... with End User Credentials", named by Google in a live refusal). Grant it on that secret, where it lives.

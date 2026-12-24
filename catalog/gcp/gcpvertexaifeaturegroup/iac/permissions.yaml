@@ -40,7 +40,7 @@ spec:
       - purpose: ReadBigQueryRows
         permissions:
           - bigquery.tables.getData
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The same check on the source BigQuery table wants its rows readable too. With bigquery.tables.get alone Google kept refusing for over five minutes after the grant (measured 2026-12-24). Grant it where the table lives.

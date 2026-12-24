@@ -16,10 +16,6 @@ spec:
               reach: target
             - key: ResolveDefaultRuntimeIdentity
               reach: target
-            - key: ManageEnvSecrets
-              reach: target
-            - key: ResolveDefaultRuntimeIdentity
-              reach: target
           granted_permissions:
             - iam.serviceAccounts.actAs
             - resourcemanager.projects.get
@@ -44,15 +40,16 @@ spec:
             - workflows.workflows.get
             - workflows.workflows.update
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 09a77f96767688d2fbb5ce0408bc90d9dbba90a2c9766b3972455ad746bfdd30
-          proven_on: "2026-11-19"
+            reason: 'google_workflows_workflow.this cannot be adopted: Google''s provider ships no importer for a workflow (8.7.0), and creating one whose name is taken is refused. An existing workflow is brought in by exporting its definition into the manifest, then deleting it before the first apply.'
+            recipe_digest: b493e4880494daf778674fb1b78b9ada22a36f4835126319e3d633d689af19f7
+            result: skipped
+          module_digest: 99edaba8aee5fc916385101349ac10dbae61bbcf6e706dbd8c4c7a806d29e0f0
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - revisions
             - with-secret-env
-          source: backfill from commit 7c2eeec7ff
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableWorkflowsApi

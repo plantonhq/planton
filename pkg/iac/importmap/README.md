@@ -646,6 +646,22 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpbinaryauthorizationpolicy` | 2026-12-24, `second-project-dry-run` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpcertmanagertrustconfig` | 2026-12-24, `self-signed-anchor` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpcloudrun` | 2026-12-24, `minimal`, `own-identity`, `with-secret-env` (asks for `member`, `secret_id`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcolabruntimetemplate` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdocumentaiprocessor` | 2026-12-24, `form-parser-eu`, `ocr` (asks for `processor_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpgcsbucketiammember` | 2026-12-24, `sink-writer` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpgkefleet` | 2026-12-24, `second-project-defaults` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpkmsautokeyconfig` | 2026-12-24, `project-same-project-storage` (asks for `autokey_config_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmodelarmorfloorsetting` | 2026-12-24, `project-inspect-only` (asks for `floor_setting_name`) | provider-only settings (config-only, see the catalog rows) |
+| `gcppubsubtopiciammember` | 2026-12-24, `service-account-subscriber`, `sink-publisher` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpsccmuteconfig` | 2026-12-24, `project-dynamic` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpsccnotificationconfig` | 2026-12-24, `project-to-topic` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvpcnetwork` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexaifeatureonlinestore` | 2026-12-24, `bigtable-registry-view` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudbuildconnection` | 2026-12-24, `github-connection` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpgcsbucket` | 2026-12-24, `features`, `folders`, `minimal`, `notifications` (asks for `notification_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpgkefleetfeature` | 2026-12-24, `configmanagement-fleet-default`, `multiclusterservicediscovery`, `policycontroller-membership-config` (asks for `service`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpsccbigqueryexport` | 2026-12-24, `project-to-dataset` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcolabschedule` | 2026-12-24, `notebook-gcs` (asks for `schedule_id`) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

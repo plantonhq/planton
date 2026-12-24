@@ -10,6 +10,8 @@ spec:
               reach: target
             - key: ManageConnection
               reach: target
+            - key: ReadConnectionSecret
+              reach: target
           granted_permissions:
             - cloudbuild.connections.create
             - cloudbuild.connections.delete
@@ -17,17 +19,18 @@ spec:
             - cloudbuild.connections.update
             - cloudbuild.operations.get
             - resourcemanager.projects.get
+            - secretmanager.versions.access
             - serviceusage.services.enable
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 9482903478f4cd386d51f3fa5c91225ab282644e9208b6c09bf48f661da20d09
+            result: round_tripped
           module_digest: b368e032b1f1ff430ebe39fcb16f0e8f1b672ac4f55f2a4f213cb288614641f1
-          proven_on: "2026-11-23"
+          proven_on: "2026-12-24"
           scenarios:
             - github-connection
-          source: backfill from commit ac05213200
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableCloudBuildApi

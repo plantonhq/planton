@@ -12,7 +12,10 @@ spec:
               reach: target
             - key: ManageFeatureViews
               reach: target
+            - key: ReadBigQuerySource
+              reach: target
           granted_permissions:
+            - aiplatform.featureGroups.get
             - aiplatform.featureOnlineStores.create
             - aiplatform.featureOnlineStores.delete
             - aiplatform.featureOnlineStores.get
@@ -21,18 +24,21 @@ spec:
             - aiplatform.featureViews.delete
             - aiplatform.featureViews.get
             - aiplatform.featureViews.update
+            - aiplatform.features.get
+            - bigquery.tables.get
+            - bigquery.tables.getData
             - resourcemanager.projects.get
             - serviceusage.services.enable
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 4cb0e8519e99bbbc1bbcc2204eaf4c4dc4e8c5d922b8e5c7e8f63423fa084341
-          proven_on: "2026-11-20"
+            recipe_digest: 5132bdf052afc3129ee3cd93fd3ef434d5cbd6e9e4208412824b67581a832a84
+            result: round_tripped
+          module_digest: 0fbf8078c0027abfa225cd6f3feb9e5df91f465bbe0971e71716933ee2ab90dc
+          proven_on: "2026-12-24"
           scenarios:
             - bigtable-registry-view
-          source: backfill from commit 5a4ce9c4b1
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

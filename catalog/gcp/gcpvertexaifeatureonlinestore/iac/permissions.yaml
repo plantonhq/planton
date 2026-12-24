@@ -46,7 +46,7 @@ spec:
         permissions:
           - bigquery.tables.get
           - bigquery.tables.getData
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Creating a feature view, Vertex AI checks that the caller can read the BigQuery table behind it, named directly or through a feature group ("Caller does not have the required IAM permission(s) to access the BigQuery source", measured). Grant it where the table lives. With bigquery.tables.get alone Google kept refusing for over five minutes after the grant (measured 2026-12-24).

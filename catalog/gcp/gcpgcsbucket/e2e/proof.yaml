@@ -10,7 +10,16 @@ spec:
               reach: target
             - key: ManageBucket
               reach: target
+            - key: GrantBucketIam
+              reach: target
+            - key: ManageFolders
+              reach: target
+            - key: ManageManagedFolders
+              reach: target
+            - key: PublishNotificationsPrerequisite
+              reach: target
           granted_permissions:
+            - pubsub.topics.getIamPolicy
             - resourcemanager.projects.get
             - serviceusage.services.enable
             - serviceusage.services.get
@@ -18,18 +27,29 @@ spec:
             - storage.buckets.create
             - storage.buckets.delete
             - storage.buckets.get
+            - storage.buckets.getIamPolicy
+            - storage.buckets.setIamPolicy
             - storage.buckets.update
+            - storage.folders.create
+            - storage.folders.delete
+            - storage.folders.get
+            - storage.managedFolders.create
+            - storage.managedFolders.delete
+            - storage.managedFolders.get
+            - storage.managedFolders.setIamPolicy
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - notification_id
+            recipe_digest: 384aaaf6bdc0dec2bf60d6f2a781d5dbc51cc6315dda39685e015780954f2c17
+            result: round_tripped
           module_digest: 58c1a1ec2045fe8be744c6e86921cfa45c53212f02c31eb2e14ddfb19f90db46
-          proven_on: "2026-10-20"
+          proven_on: "2026-12-24"
           scenarios:
             - features
             - folders
             - minimal
             - notifications
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableStorageApi

@@ -12,14 +12,14 @@ spec:
             - pubsub.topics.getIamPolicy
             - pubsub.topics.setIamPolicy
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: ccf3c8e7c466f0595e06994815e451d05077c92099a400a80e9c52ebae1575a9
+            result: round_tripped
           module_digest: e3f7d3cb244d5563d4f4f1b9e8969ff2b9a63b22ff38d2f58a92fabe5e5a8b66
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - service-account-subscriber
             - sink-publisher
-          source: backfill from commit 47b3087d0e
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: ManageTopicIamGrant

@@ -38,7 +38,7 @@ spec:
           - secretmanager.versions.enable
           - secretmanager.versions.disable
           - secretmanager.versions.destroy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -48,7 +48,7 @@ spec:
         permissions:
           - secretmanager.secrets.getIamPolicy
           - secretmanager.secrets.setIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

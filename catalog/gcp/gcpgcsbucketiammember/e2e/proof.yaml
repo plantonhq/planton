@@ -12,13 +12,13 @@ spec:
             - storage.buckets.getIamPolicy
             - storage.buckets.setIamPolicy
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: a905b97960a41d13546d3c3862ea42185d7a049b59d804e32c6ece8879c74617
+            result: round_tripped
           module_digest: 6cf75f6facd6e08e726363de20322c39fce2e77c6eb7e6159b2afad8e2d37d01
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - sink-writer
-          source: backfill from commit 47b3087d0e
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: ManageBucketIamGrant

@@ -26,14 +26,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_scc_v2_project_scc_big_query_export.this[0] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-2117295958/terraform.tfstate.pre-roundtrip
-            recipe_digest: a9dd038aa4ab3e47926f3a6e95cfbff6cb28d8feb1eca0374cee4a3335a8e78c
-            result: failed
+            recipe_digest: e2980e1df46fe4d7ccf94ce5c312b17aad35f7e808534adfaaa0f4d016cdd233
+            result: round_tripped
           module_digest: e3ff07798b86e024e136a2a53ef9b3c9c254be4ab706076c766d88495988bd2a
           proven_on: "2026-12-24"
           scenarios:
             - project-to-dataset
-          source: e2e-prove run on 2026-12-24T11:02:50Z
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableSecurityCenterApi

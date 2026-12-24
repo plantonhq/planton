@@ -24,16 +24,17 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_gke_hub_feature_membership.this["projects/planton-catalog-e2e-2/locations/global/memberships/e2e-gcpflft-3c3d47ba-t"] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-1732651934/terraform.tfstate.pre-roundtrip
+            attributes_supplied:
+                - service
             recipe_digest: 7ff7bc8994dbd9bca1abe21ccd8711d3769c71d76b55d2a4383cde67b006a42f
-            result: failed
+            result: round_tripped
           module_digest: e5e9c408d8cdb593dc8f29239e407b70ce7fcfbda561c490ef251e2160fc43b1
           proven_on: "2026-12-24"
           scenarios:
             - configmanagement-fleet-default
             - multiclusterservicediscovery
             - policycontroller-membership-config
-          source: e2e-prove run on 2026-12-24T11:02:50Z
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableFeatureApis

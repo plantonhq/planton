@@ -10,25 +10,38 @@ spec:
               reach: target
             - key: ManageSecret
               reach: target
+            - key: SeedInitialVersion
+              reach: target
+            - key: GrantSecretAccess
+              reach: target
           granted_permissions:
             - resourcemanager.projects.get
             - secretmanager.secrets.create
             - secretmanager.secrets.delete
             - secretmanager.secrets.get
+            - secretmanager.secrets.getIamPolicy
+            - secretmanager.secrets.setIamPolicy
             - secretmanager.secrets.update
+            - secretmanager.versions.access
+            - secretmanager.versions.add
+            - secretmanager.versions.destroy
+            - secretmanager.versions.disable
+            - secretmanager.versions.enable
+            - secretmanager.versions.get
             - serviceusage.services.enable
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: 'plan after blind re-import updates google_secret_manager_secret.this[0].ttl (changed: [annotations labels terraform_labels ttl]) -- not a declared config-only/write-normalized attribute of google_secret_manager_secret nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-980930573/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 60531cd55aab6c1cc1fbca4fd40c585dd4b0706c809d8fbe1866d8bceec8b1a4
+            result: failed
           module_digest: 491f390f23eb781ed560b6c332ab24f0cfdcdee1571be900009ea591599502ff
-          proven_on: "2026-10-20"
+          proven_on: "2026-12-24"
           scenarios:
             - disable-destroy-window
             - minimal
             - regional
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableSecretManagerApi

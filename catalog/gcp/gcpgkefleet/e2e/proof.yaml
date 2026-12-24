@@ -21,13 +21,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: ab8ac2c959e1a87f726ebfab252e3d3f5a7fdc87d2b26d70d477f153959b24b3
+            result: round_tripped
           module_digest: 899558469d52439e358e81306763ef0c1dd7a25ec179e4af111fc43d0828e9a8
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-24"
           scenarios:
             - second-project-defaults
-          source: backfill from commit cc7131a931
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableFleetApi

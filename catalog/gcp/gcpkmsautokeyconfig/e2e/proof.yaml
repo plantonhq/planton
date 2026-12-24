@@ -18,13 +18,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - autokey_config_name
+            recipe_digest: fe31d34caa995b6bac888ebf132cbf8cdc342de170af0471693fa1b73a7fccac
+            result: round_tripped
           module_digest: 12c7a59fe0203835549e68bbfd8d00d7c93d9e703f03012d64cb39e887f3f923
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - project-same-project-storage
-          source: backfill from commit 47b3087d0e
+          source: e2e-prove run on 2026-12-24T12:27:01Z
         - engine: pulumi
           granted:
             - key: EnableCloudKmsApi
