@@ -7,8 +7,9 @@ Provisions an Amazon Athena workgroup using Terraform.
 - `aws_athena_workgroup` — The Athena workgroup carrying the full
   configuration surface: result storage (customer S3 or AWS-managed),
   per-query spend limits, engine selection (SQL or Spark), Identity
-  Center integration, S3 Access Grants, and the three monitoring/logging
-  arms (CloudWatch, managed, S3).
+  Center integration, S3 Access Grants, and, on Apache Spark engines, the
+  three monitoring/logging arms (CloudWatch, managed, S3), with managed
+  logging always stated so AWS's own setting never shows as a change.
 
 ## Usage
 

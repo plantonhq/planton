@@ -157,10 +157,19 @@ type AwsAthenaWorkgroupSpec struct {
 	// calling identity) instead of the workgroup role's static S3 permissions --
 	// the fine-grained-access companion to the identity_center block.
 	S3AccessGrants *AwsAthenaWorkgroupS3AccessGrantsConfig `protobuf:"bytes,15,opt,name=s3_access_grants,json=s3AccessGrants,proto3" json:"s3_access_grants,omitempty"`
-	// Log delivery for queries and Spark sessions executed in this workgroup.
-	// Each destination arm is enabled by its presence: CloudWatch Logs for
-	// searchable operational logs, S3 for cheap long-term archive, and
+	// Log delivery for the Spark sessions run in this workgroup. AWS keeps it
+	// only on Apache Spark engines (selected_engine_version "Apache Spark
+	// version ..."); every other engine drops it silently, so the spec refuses
+	// it there. Each destination arm is enabled by its presence: CloudWatch
+	// Logs for searchable operational logs, S3 for cheap long-term archive, and
 	// Athena-managed storage for zero-setup retention.
+	//
+	// AWS turns managed logging on whenever an Apache Spark workgroup is
+	// created, so on those engines managed logging is always on unless
+	// managed_logging.enabled says false, with or without this block. A false
+	// set when the workgroup is created takes effect on the next apply,
+	// because AWS ignores it at creation. CloudWatch logging that names no log
+	// types delivers the driver's STDOUT and STDERR.
 	Monitoring *AwsAthenaWorkgroupMonitoringConfig `protobuf:"bytes,16,opt,name=monitoring,proto3" json:"monitoring,omitempty"`
 	// When true, all named queries and prepared statements associated with the
 	// workgroup are deleted when the workgroup is destroyed. When false (the
@@ -977,7 +986,7 @@ var File_catalog_aws_awsathenaworkgroup_v1alpha1_spec_proto protoreflect.FileDes
 
 const file_catalog_aws_awsathenaworkgroup_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"2catalog/aws/awsathenaworkgroup/v1alpha1/spec.proto\x12+dev.planton.aws.awsathenaworkgroup.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe4\x17\n" +
+	"2catalog/aws/awsathenaworkgroup/v1alpha1/spec.proto\x12+dev.planton.aws.awsathenaworkgroup.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xfa\x1b\n" +
 	"\x16AwsAthenaWorkgroupSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12*\n" +
 	"\vdescription\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bR\vdescription\x12>\n" +
@@ -998,13 +1007,13 @@ const file_catalog_aws_awsathenaworkgroup_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
 	"monitoring\x18\x10 \x01(\v2O.dev.planton.aws.awsathenaworkgroup.v1alpha1.AwsAthenaWorkgroupMonitoringConfigR\n" +
 	"monitoring\x12#\n" +
-	"\rforce_destroy\x18\x11 \x01(\bR\fforceDestroy:\xee\n" +
-	"\xbaH\xea\n" +
-	"\x1a\xcb\x01\n" +
+	"\rforce_destroy\x18\x11 \x01(\bR\fforceDestroy:\x84\x0f\xbaH\x80\x0f\x1a\xcb\x01\n" +
 	"\x1abytes_scanned_cutoff_range\x12Pbytes_scanned_cutoff_per_query must be 0 (no limit) or at least 10485760 (10 MB)\x1a[this.bytes_scanned_cutoff_per_query == 0 || this.bytes_scanned_cutoff_per_query >= 10485760\x1a\xa5\x02\n" +
 	"\x1eresult_encryption_option_valid\x12Yresult_configuration.encryption_option must be 'SSE_S3', 'SSE_KMS', or 'CSE_KMS' when set\x1a\xa7\x01!has(this.result_configuration) || this.result_configuration.encryption_option == '' || this.result_configuration.encryption_option in ['SSE_S3', 'SSE_KMS', 'CSE_KMS']\x1a\x83\x02\n" +
 	"\x13s3_acl_option_valid\x12Oresult_configuration.s3_acl_option must be 'BUCKET_OWNER_FULL_CONTROL' when set\x1a\x9a\x01!has(this.result_configuration) || this.result_configuration.s3_acl_option == '' || this.result_configuration.s3_acl_option == 'BUCKET_OWNER_FULL_CONTROL'\x1a\x9f\x03\n" +
-	"(managed_results_excludes_output_location\x12\xa3\x01managed_query_results cannot be combined with result_configuration.output_location; results are stored either in AWS-managed storage or in your S3 bucket, not both\x1a\xcc\x01!(has(this.managed_query_results) && (!has(this.managed_query_results.enabled) || this.managed_query_results.enabled)) || !has(this.result_configuration) || this.result_configuration.output_location == ''\x1a\xc9\x01\n" +
+	"(managed_results_excludes_output_location\x12\xa3\x01managed_query_results cannot be combined with result_configuration.output_location; results are stored either in AWS-managed storage or in your S3 bucket, not both\x1a\xcc\x01!(has(this.managed_query_results) && (!has(this.managed_query_results.enabled) || this.managed_query_results.enabled)) || !has(this.result_configuration) || this.result_configuration.output_location == ''\x1a\x92\x02\n" +
+	" monitoring_requires_spark_engine\x12\x9b\x01monitoring applies only to Apache Spark engines (selected_engine_version \"Apache Spark version ...\"): AWS drops log delivery silently on every other engine\x1aP!has(this.monitoring) || this.selected_engine_version.startsWith('Apache Spark')\x1a\xfe\x01\n" +
+	"*result_configuration_excludes_apache_spark\x12sresult_configuration is not supported on Apache Spark engines: AWS refuses a result location for them; leave it out\x1a[!has(this.result_configuration) || !this.selected_engine_version.startsWith('Apache Spark')\x1a\xc9\x01\n" +
 	"\x19execution_role_arn_format\x12>execution_role literal value must be an IAM role ARN (arn:...)\x1al!has(this.execution_role) || this.execution_role.value == '' || this.execution_role.value.startsWith('arn:')B\b\n" +
 	"\x06_stateB\"\n" +
 	" _enforce_workgroup_configurationB%\n" +

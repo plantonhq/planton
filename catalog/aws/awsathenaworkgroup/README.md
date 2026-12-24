@@ -22,8 +22,10 @@ Use an Athena workgroup to:
 - **Propagate workforce identity**: Integrate IAM Identity Center so queries
   run and audit as the signed-in user, with S3 Access Grants scoping result
   access per user.
-- **Deliver logs**: Publish query/Spark logs to CloudWatch Logs, S3, or
-  Athena-managed storage.
+- **Deliver logs**: Publish Apache Spark session logs to CloudWatch Logs, S3,
+  or Athena-managed storage (Apache Spark engines only; AWS drops log
+  delivery silently on SQL and PySpark engines, so the spec refuses it
+  there).
 
 ## Prerequisites
 
@@ -55,7 +57,7 @@ Use an Athena workgroup to:
 | `customer_content_encryption_kms_key` | StringValueOrRef | — | KMS key for Spark notebook/session content (→ AwsKmsKey) |
 | `identity_center` | object | — | IAM Identity Center trusted identity propagation (create-time) |
 | `s3_access_grants` | object | — | S3 Access Grants for query results (pairs with Identity Center) |
-| `monitoring` | object | — | Log delivery: CloudWatch / managed / S3 arms, each enabled by presence |
+| `monitoring` | object | — | Log delivery, Apache Spark engines only: CloudWatch / managed / S3 arms, each enabled by presence |
 | `force_destroy` | bool | false | Delete named queries on workgroup destroy |
 
 ### Result Configuration
@@ -70,9 +72,15 @@ Use an Athena workgroup to:
 
 ### Monitoring
 
+Apache Spark engines only (`selected_engine_version: Apache Spark version …`):
+AWS keeps log delivery on no other engine, and a result location is refused
+on Apache Spark. AWS turns managed logging on when an Apache Spark workgroup
+is created, so it stays on unless `managed_logging.enabled` is false, with or
+without the block; a false set at creation takes effect on the next apply.
+
 | Arm | Fields | Notes |
 |-----|--------|-------|
-| `cloud_watch_logging` | `log_group`, `log_stream_name_prefix`, `log_types` (worker type → streams, e.g. `SPARK_DRIVER` → `STDOUT`) | Searchable, alarmable logs |
+| `cloud_watch_logging` | `log_group`, `log_stream_name_prefix`, `log_types` (worker type → streams, e.g. `SPARK_DRIVER` → `STDOUT`) | Searchable, alarmable logs; no log types means the driver's `STDOUT` and `STDERR` |
 | `managed_logging` | `kms_key` | Zero-setup Athena-managed storage |
 | `s3_logging` | `log_location` (s3:// URI), `kms_key` | Cheap long-term archive |
 

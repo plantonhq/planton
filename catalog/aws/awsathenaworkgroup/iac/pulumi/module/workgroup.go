@@ -1,6 +1,8 @@
 package module
 
 import (
+	"strings"
+
 	"github.com/pkg/errors"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/athena"
@@ -166,15 +168,20 @@ func workgroup(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) erro
 	}
 
 	// -------------------------------------------------------------------
-	// Monitoring: the three log-delivery arms are independent and
-	// combinable; each is enabled by presence with its required `enabled`
-	// flag asserted.
+	// Monitoring, Apache Spark workgroups only: AWS keeps it on no other
+	// engine (the spec refuses it there), and turns managed logging on when
+	// a Spark workgroup is created. So every Spark workgroup sends the block
+	// with managed logging stated, on unless the manifest turns it off;
+	// leaving it out would show AWS's own setting as a change on every plan
+	// (twin of locals.tf). The three arms are independent and combinable;
+	// each is enabled by presence with its required `enabled` flag asserted.
 	// -------------------------------------------------------------------
 
-	if mon := spec.Monitoring; mon != nil {
+	mon := spec.Monitoring
+	if mon != nil || strings.HasPrefix(selectedEngineVersion, "Apache Spark") {
 		monArgs := &athena.WorkgroupConfigurationMonitoringConfigurationArgs{}
 
-		if cw := mon.CloudWatchLogging; cw != nil {
+		if cw := mon.GetCloudWatchLogging(); cw != nil {
 			cwArgs := &athena.WorkgroupConfigurationMonitoringConfigurationCloudWatchLoggingConfigurationArgs{
 				Enabled: pulumi.Bool(cw.GetEnabled()),
 			}
@@ -186,31 +193,39 @@ func workgroup(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) erro
 			}
 			// AWS models log selection as worker type -> log streams
 			// (e.g. SPARK_DRIVER -> [STDOUT, STDERR]); the spec's repeated
-			// entries map one-to-one onto the provider's logTypes list.
-			if len(cw.LogTypes) > 0 {
-				logTypes := athena.WorkgroupConfigurationMonitoringConfigurationCloudWatchLoggingConfigurationLogTypeArray{}
-				for _, entry := range cw.LogTypes {
-					logTypes = append(logTypes, &athena.WorkgroupConfigurationMonitoringConfigurationCloudWatchLoggingConfigurationLogTypeArgs{
-						Key:    pulumi.String(entry.Key),
-						Values: pulumi.ToStringArray(entry.Values),
-					})
-				}
-				cwArgs.LogTypes = logTypes
+			// entries map one-to-one onto the provider's logTypes list. With
+			// none named, AWS delivers the driver's two streams and reads
+			// back an empty executor entry beside them, which would show as
+			// a change; naming the driver's streams is what AWS keeps.
+			logTypes := athena.WorkgroupConfigurationMonitoringConfigurationCloudWatchLoggingConfigurationLogTypeArray{}
+			for _, entry := range cw.LogTypes {
+				logTypes = append(logTypes, &athena.WorkgroupConfigurationMonitoringConfigurationCloudWatchLoggingConfigurationLogTypeArgs{
+					Key:    pulumi.String(entry.Key),
+					Values: pulumi.ToStringArray(entry.Values),
+				})
 			}
+			if len(logTypes) == 0 {
+				logTypes = append(logTypes, &athena.WorkgroupConfigurationMonitoringConfigurationCloudWatchLoggingConfigurationLogTypeArgs{
+					Key:    pulumi.String("SPARK_DRIVER"),
+					Values: pulumi.ToStringArray([]string{"STDERR", "STDOUT"}),
+				})
+			}
+			cwArgs.LogTypes = logTypes
 			monArgs.CloudWatchLoggingConfiguration = cwArgs
 		}
 
-		if ml := mon.ManagedLogging; ml != nil {
-			mlArgs := &athena.WorkgroupConfigurationMonitoringConfigurationManagedLoggingConfigurationArgs{
-				Enabled: pulumi.Bool(ml.GetEnabled()),
-			}
-			if ml.KmsKey.GetValue() != "" {
-				mlArgs.KmsKey = pulumi.StringPtr(ml.KmsKey.GetValue())
-			}
-			monArgs.ManagedLoggingConfiguration = mlArgs
+		// Always stated: on unless the manifest's managed_logging says
+		// otherwise (an absent block reads as on, as AWS creates it).
+		ml := mon.GetManagedLogging()
+		mlArgs := &athena.WorkgroupConfigurationMonitoringConfigurationManagedLoggingConfigurationArgs{
+			Enabled: pulumi.Bool(ml == nil || ml.Enabled == nil || ml.GetEnabled()),
 		}
+		if ml.GetKmsKey().GetValue() != "" {
+			mlArgs.KmsKey = pulumi.StringPtr(ml.GetKmsKey().GetValue())
+		}
+		monArgs.ManagedLoggingConfiguration = mlArgs
 
-		if s3l := mon.S3Logging; s3l != nil {
+		if s3l := mon.GetS3Logging(); s3l != nil {
 			s3Args := &athena.WorkgroupConfigurationMonitoringConfigurationS3LoggingConfigurationArgs{
 				Enabled: pulumi.Bool(s3l.GetEnabled()),
 			}

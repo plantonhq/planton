@@ -214,10 +214,19 @@ variable "spec" {
       create_user_level_prefix = optional(bool, false)
     }))
 
-    # Log delivery for queries and Spark sessions executed in this workgroup.
-    # Each destination arm is enabled by its presence: CloudWatch Logs for
-    # searchable operational logs, S3 for cheap long-term archive, and
+    # Log delivery for the Spark sessions run in this workgroup. AWS keeps it
+    # only on Apache Spark engines (selected_engine_version "Apache Spark
+    # version ..."); every other engine drops it silently, so the spec refuses
+    # it there. Each destination arm is enabled by its presence: CloudWatch
+    # Logs for searchable operational logs, S3 for cheap long-term archive, and
     # Athena-managed storage for zero-setup retention.
+    #
+    # AWS turns managed logging on whenever an Apache Spark workgroup is
+    # created, so on those engines managed logging is always on unless
+    # managed_logging.enabled says false, with or without this block. A false
+    # set when the workgroup is created takes effect on the next apply,
+    # because AWS ignores it at creation. CloudWatch logging that names no log
+    # types delivers the driver's STDOUT and STDERR.
     monitoring = optional(object({
       # Delivers logs to a CloudWatch Logs log group -- the destination to pick
       # when logs must be searchable, alarmable, or subscription-filtered.

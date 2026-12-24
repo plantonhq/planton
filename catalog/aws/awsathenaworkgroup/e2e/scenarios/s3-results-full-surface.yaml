@@ -4,16 +4,15 @@
 # registry prerequisites because a bare workgroup deploys standalone) with
 # SSE_S3 encryption and the minimum-encryption compliance guardrail; the
 # per-query scan cutoff, enforced workgroup configuration, CloudWatch
-# metrics, and an explicit engine pin exercise the governance surface; the
-# managed and S3 log-delivery arms prove the monitoring fold. output_location
-# is a plain URI string (not a reference), so it names the fixture bucket's
-# fixed name directly.
+# metrics, and an explicit engine pin exercise the governance surface.
+# output_location is a plain URI string (not a reference), so it names the
+# fixture bucket's fixed name directly.
 #
-# Deliberately not exercised live: managed_query_results (mutually exclusive
+# Deliberately not exercised here: managed_query_results (mutually exclusive
 # with output_location by AWS's own rule -- it has its own lane),
 # identity_center / s3_access_grants (need an IAM Identity Center instance),
-# and the Spark-only surfaces (execution_role, content encryption,
-# CloudWatch Spark log types) -- see the profile.
+# and the Apache Spark surfaces (execution_role, monitoring), which the
+# spark-monitoring lane proves -- see the profile.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsAthenaWorkgroup
 metadata:
@@ -42,8 +41,4 @@ spec:
   publishCloudwatchMetricsEnabled: true
   enableMinimumEncryptionConfiguration: true
   selectedEngineVersion: AUTO
-  monitoring:
-    managedLogging: {}
-    s3Logging:
-      logLocation: s3://planton-oss-e2e-awss3bucket-prereq/athena-logs/
   forceDestroy: true

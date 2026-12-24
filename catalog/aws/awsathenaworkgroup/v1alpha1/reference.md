@@ -52,19 +52,11 @@ spec:
   region: us-west-2
   description: Test Athena workgroup exercising the full configuration surface
   state: ENABLED
-  resultConfiguration:
-    outputLocation: s3://test-athena-results/queries/
-    encryptionOption: SSE_KMS
-    kmsKeyArn:
-      value: arn:aws:kms:us-west-2:123456789012:key/00000000-0000-0000-0000-000000000000
-    expectedBucketOwner: "123456789012"
-    s3AclOption: BUCKET_OWNER_FULL_CONTROL
   bytesScannedCutoffPerQuery: 10737418240
   enforceWorkgroupConfiguration: true
   publishCloudwatchMetricsEnabled: true
   requesterPaysEnabled: false
-  enableMinimumEncryptionConfiguration: true
-  selectedEngineVersion: AUTO
+  selectedEngineVersion: Apache Spark version 3.5
   executionRole:
     value: arn:aws:iam::123456789012:role/athena-spark-execution
   customerContentEncryptionKmsKey:
@@ -455,10 +447,19 @@ users can only read their own query results.
 
 `AwsAthenaWorkgroupMonitoringConfig`
 
-Log delivery for queries and Spark sessions executed in this workgroup.
-Each destination arm is enabled by its presence: CloudWatch Logs for
-searchable operational logs, S3 for cheap long-term archive, and
+Log delivery for the Spark sessions run in this workgroup. AWS keeps it
+only on Apache Spark engines (selected_engine_version "Apache Spark
+version ..."); every other engine drops it silently, so the spec refuses
+it there. Each destination arm is enabled by its presence: CloudWatch
+Logs for searchable operational logs, S3 for cheap long-term archive, and
 Athena-managed storage for zero-setup retention.
+
+AWS turns managed logging on whenever an Apache Spark workgroup is
+created, so on those engines managed logging is always on unless
+managed_logging.enabled says false, with or without this block. A false
+set when the workgroup is created takes effect on the next apply,
+because AWS ignores it at creation. CloudWatch logging that names no log
+types delivers the driver's STDOUT and STDERR.
 
 ### spec.monitoring.cloudWatchLogging
 
@@ -605,6 +606,8 @@ statements will fail.
 - `result_encryption_option_valid`: result_configuration.encryption_option must be 'SSE_S3', 'SSE_KMS', or 'CSE_KMS' when set
 - `s3_acl_option_valid`: result_configuration.s3_acl_option must be 'BUCKET_OWNER_FULL_CONTROL' when set
 - `managed_results_excludes_output_location`: managed_query_results cannot be combined with result_configuration.output_location; results are stored either in AWS-managed storage or in your S3 bucket, not both
+- `monitoring_requires_spark_engine`: monitoring applies only to Apache Spark engines (selected_engine_version "Apache Spark version ..."): AWS drops log delivery silently on every other engine
+- `result_configuration_excludes_apache_spark`: result_configuration is not supported on Apache Spark engines: AWS refuses a result location for them; leave it out
 - `execution_role_arn_format`: execution_role literal value must be an IAM role ARN (arn:...)
 
 ## Outputs

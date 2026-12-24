@@ -3,23 +3,28 @@ kind: CatalogKindE2EProfile
 metadata:
   name: awsathenaworkgroup
 spec:
-  # An Athena workgroup under live E2E: two lanes because AWS's own rule
+  # An Athena workgroup under live E2E: two SQL lanes because AWS's own rule
   # makes the result-storage arms mutually exclusive -- a workgroup stores
   # query results either in a customer S3 bucket or in AWS-managed storage,
-  # never both, so one scenario physically cannot prove both arms.
+  # never both, so one scenario physically cannot prove both arms -- and an
+  # Apache Spark lane, the only engine AWS keeps log delivery on.
   #
   # - s3-results-full-surface: the customer-managed shape composed against
   #   the shared S3 bucket fixture (scenario-declared prerequisite), with
-  #   cost controls, governance dials, SSE_S3 result encryption, and the
-  #   managed + S3 log-delivery arms.
+  #   cost controls, governance dials, and SSE_S3 result encryption.
   # - managed-results: the AWS-managed storage arm (no bucket anywhere).
+  # - spark-monitoring: an Apache Spark 3.5 workgroup with its execution
+  #   role fixture, managed logging and CloudWatch logging with no log types
+  #   (the defaults the modules state); the second act turns managed
+  #   logging off.
   #
   # Excluded from live lanes with reasons (proven by spec tests + the
   # offline plan gate against e2e/manifest.yaml):
   # - identity_center + s3_access_grants: require an IAM Identity Center
   #   instance the e2e account does not run (the AMP-workspace class).
-  # - customer_content_encryption + cloud_watch_logging with a custom log
-  #   group: Spark-session surfaces; the e2e lanes run SQL workgroups.
+  # - customer_content_encryption, s3_logging, and cloud_watch_logging with
+  #   a custom log group or log types: the Spark lane proves the monitoring
+  #   wiring; these add fixtures without new module paths.
   # - KMS-encrypted results/logs: would add a KMS fixture for an arm whose
   #   wiring the SSE_S3 lane already proves end to end.
   #

@@ -1,0 +1,37 @@
+# AwsAthenaWorkgroup Apache Spark scenario: the only engine AWS keeps log
+# delivery on. An Apache Spark 3.5 workgroup with its execution role
+# (a consumer-scoped role fixture, e2e/prerequisites/awsiamrole.yaml), and
+# monitoring with managed logging and CloudWatch logging that names no log
+# types -- the two defaults the modules state so the plan after the deploy
+# is empty. No result_configuration: AWS refuses one on Apache Spark.
+#
+# The second act turns managed logging off in place.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsAthenaWorkgroup
+metadata:
+  name: planton-oss-e2e-awsathwg-spark
+  id: planton-oss-e2e-awsathwg-spark
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsathenaworkgroup
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: spark-monitoring.to.yaml # the in-place update
+    planton.dev/e2e-prerequisites: "AwsIamRole"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E Apache Spark Athena workgroup with log delivery
+  selectedEngineVersion: Apache Spark version 3.5
+  executionRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-athena-spark-role
+      fieldPath: status.outputs.role_arn
+  monitoring:
+    managedLogging: {}
+    cloudWatchLogging: {}
+  forceDestroy: true

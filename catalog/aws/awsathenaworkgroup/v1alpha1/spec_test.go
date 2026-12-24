@@ -53,6 +53,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("rejects a CloudWatch log group name with illegal characters", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			CloudWatchLogging: &AwsAthenaWorkgroupCloudWatchLoggingConfig{
 				LogGroup: "my log group",
@@ -63,6 +64,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("rejects an s3 logging location with an uppercase bucket", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			S3Logging: &AwsAthenaWorkgroupS3LoggingConfig{
 				LogLocation: "s3://My-Bucket/logs/",
@@ -302,6 +304,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("accepts every monitoring destination declared and switched off", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			CloudWatchLogging: &AwsAthenaWorkgroupCloudWatchLoggingConfig{Enabled: proto.Bool(false), LogGroup: "/athena/quiet"},
 			ManagedLogging:    &AwsAthenaWorkgroupManagedLoggingConfig{Enabled: proto.Bool(false)},
@@ -399,7 +402,55 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	// Monitoring
 	// -------------------------------------------------------------------------
 
+	ginkgo.It("fails when monitoring is set on an engine that is not Apache Spark", func() {
+		spec.SelectedEngineVersion = "Athena engine version 3"
+		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
+			ManagedLogging: &AwsAthenaWorkgroupManagedLoggingConfig{},
+		}
+		err := protovalidate.Validate(spec)
+		gomega.Expect(err).NotTo(gomega.BeNil())
+		gomega.Expect(err.Error()).To(gomega.ContainSubstring("monitoring applies only to Apache Spark engines"))
+	})
+
+	ginkgo.It("fails when monitoring is set and the engine is left to AUTO", func() {
+		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
+			ManagedLogging: &AwsAthenaWorkgroupManagedLoggingConfig{},
+		}
+		err := protovalidate.Validate(spec)
+		gomega.Expect(err).NotTo(gomega.BeNil())
+		gomega.Expect(err.Error()).To(gomega.ContainSubstring("monitoring applies only to Apache Spark engines"))
+	})
+
+	ginkgo.It("fails when monitoring is set on a PySpark engine", func() {
+		spec.SelectedEngineVersion = "PySpark engine version 3"
+		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
+			ManagedLogging: &AwsAthenaWorkgroupManagedLoggingConfig{},
+		}
+		err := protovalidate.Validate(spec)
+		gomega.Expect(err).NotTo(gomega.BeNil())
+		gomega.Expect(err.Error()).To(gomega.ContainSubstring("monitoring applies only to Apache Spark engines"))
+	})
+
+	ginkgo.It("fails when result_configuration is set on an Apache Spark engine", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
+		spec.ResultConfiguration = &AwsAthenaWorkgroupResultConfig{
+			OutputLocation: "s3://my-bucket/results/",
+		}
+		err := protovalidate.Validate(spec)
+		gomega.Expect(err).NotTo(gomega.BeNil())
+		gomega.Expect(err.Error()).To(gomega.ContainSubstring("result_configuration is not supported on Apache Spark engines"))
+	})
+
+	ginkgo.It("accepts monitoring on an Apache Spark engine", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
+		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
+			ManagedLogging: &AwsAthenaWorkgroupManagedLoggingConfig{},
+		}
+		gomega.Expect(protovalidate.Validate(spec)).To(gomega.Succeed())
+	})
+
 	ginkgo.It("accepts CloudWatch logging with log group, prefix, and Spark log types", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			CloudWatchLogging: &AwsAthenaWorkgroupCloudWatchLoggingConfig{
 				LogGroup:            "/athena/analytics-workgroup",
@@ -414,6 +465,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("fails when a log_types entry has an empty key", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			CloudWatchLogging: &AwsAthenaWorkgroupCloudWatchLoggingConfig{
 				LogTypes: []*AwsAthenaWorkgroupLogTypeEntry{
@@ -426,6 +478,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("fails when a log_types entry has no values", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			CloudWatchLogging: &AwsAthenaWorkgroupCloudWatchLoggingConfig{
 				LogTypes: []*AwsAthenaWorkgroupLogTypeEntry{
@@ -438,6 +491,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("accepts managed logging with a KMS key", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			ManagedLogging: &AwsAthenaWorkgroupManagedLoggingConfig{
 				KmsKey: strRef("arn:aws:kms:us-east-1:123456789012:key/mrk-abc123"),
@@ -448,6 +502,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("accepts S3 logging with an s3:// location", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			S3Logging: &AwsAthenaWorkgroupS3LoggingConfig{
 				LogLocation: "s3://my-log-archive/athena/",
@@ -458,6 +513,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("fails when s3_logging log_location is not an s3 URI", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			S3Logging: &AwsAthenaWorkgroupS3LoggingConfig{
 				LogLocation: "https://my-log-archive/athena/",
@@ -468,6 +524,7 @@ var _ = ginkgo.Describe("AwsAthenaWorkgroupSpec validations", func() {
 	})
 
 	ginkgo.It("accepts all three monitoring arms together", func() {
+		spec.SelectedEngineVersion = "Apache Spark version 3.5"
 		spec.Monitoring = &AwsAthenaWorkgroupMonitoringConfig{
 			CloudWatchLogging: &AwsAthenaWorkgroupCloudWatchLoggingConfig{
 				LogGroup: "/athena/wg",

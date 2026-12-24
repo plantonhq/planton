@@ -195,10 +195,19 @@ message AwsAthenaWorkgroupSpec {
   // Monitoring
   // ---------------------------------------------------------------------------
 
-  // Log delivery for queries and Spark sessions executed in this workgroup.
-  // Each destination arm is enabled by its presence: CloudWatch Logs for
-  // searchable operational logs, S3 for cheap long-term archive, and
+  // Log delivery for the Spark sessions run in this workgroup. AWS keeps it
+  // only on Apache Spark engines (selected_engine_version "Apache Spark
+  // version ..."); every other engine drops it silently, so the spec refuses
+  // it there. Each destination arm is enabled by its presence: CloudWatch
+  // Logs for searchable operational logs, S3 for cheap long-term archive, and
   // Athena-managed storage for zero-setup retention.
+  //
+  // AWS turns managed logging on whenever an Apache Spark workgroup is
+  // created, so on those engines managed logging is always on unless
+  // managed_logging.enabled says false, with or without this block. A false
+  // set when the workgroup is created takes effect on the next apply,
+  // because AWS ignores it at creation. CloudWatch logging that names no log
+  // types delivers the driver's STDOUT and STDERR.
   AwsAthenaWorkgroupMonitoringConfig monitoring = 16;
 
   // ---------------------------------------------------------------------------
@@ -242,6 +251,23 @@ message AwsAthenaWorkgroupSpec {
     id: "managed_results_excludes_output_location"
     message: "managed_query_results cannot be combined with result_configuration.output_location; results are stored either in AWS-managed storage or in your S3 bucket, not both"
     expression: "!(has(this.managed_query_results) && (!has(this.managed_query_results.enabled) || this.managed_query_results.enabled)) || !has(this.result_configuration) || this.result_configuration.output_location == ''"
+  };
+
+  // AWS keeps log delivery only on Apache Spark engines and drops it
+  // silently on the rest. The prefix covers every Apache Spark version.
+  option (buf.validate.message).cel = {
+    id: "monitoring_requires_spark_engine"
+    message: "monitoring applies only to Apache Spark engines (selected_engine_version \"Apache Spark version ...\"): AWS drops log delivery silently on every other engine"
+    expression: "!has(this.monitoring) || this.selected_engine_version.startsWith('Apache Spark')"
+  };
+
+  // AWS refuses a result location on an Apache Spark workgroup, at creation
+  // and on update ("ResultConfiguration is not supported for this engine
+  // configuration"). PySpark engines accept one.
+  option (buf.validate.message).cel = {
+    id: "result_configuration_excludes_apache_spark"
+    message: "result_configuration is not supported on Apache Spark engines: AWS refuses a result location for them; leave it out"
+    expression: "!has(this.result_configuration) || !this.selected_engine_version.startsWith('Apache Spark')"
   };
 
   // Literal values must be role ARNs (the provider validates ValidARN at

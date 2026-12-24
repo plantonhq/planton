@@ -1,0 +1,30 @@
+# Consumer-scoped AwsIamRole install profile for the Athena workgroup's
+# Apache Spark lane: ONE role trusting athena.amazonaws.com, the execution
+# role an Apache Spark workgroup requires. The lane creates and changes the
+# workgroup and runs no Spark session, so the role carries no policies.
+# Scoping the fixture to this role keeps the chain off the shared
+# fixed-name set and keeps DEPENDENCIES-UP to one role create.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamRole
+metadata:
+  name: planton-oss-e2e-athena-spark-role
+  id: planton-oss-e2e-athena-spark-role
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamrole
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E execution role for an Apache Spark Athena workgroup
+  trustPolicy:
+    Version: "2012-10-17"
+    Statement:
+      - Effect: Allow
+        Principal:
+          Service: athena.amazonaws.com
+        Action: sts:AssumeRole

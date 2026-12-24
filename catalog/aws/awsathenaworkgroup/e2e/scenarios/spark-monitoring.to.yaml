@@ -1,0 +1,35 @@
+# The second act of spark-monitoring.yaml: the same object with changes in
+# place: the description, and managed logging turned off. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a
+# lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsAthenaWorkgroup
+metadata:
+  name: planton-oss-e2e-awsathwg-spark
+  id: planton-oss-e2e-awsathwg-spark
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsathenaworkgroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamRole
+    planton.dev/e2e-second-act: spark-monitoring.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+  - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E Apache Spark Athena workgroup, managed logging off
+  selectedEngineVersion: Apache Spark version 3.5
+  executionRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-athena-spark-role
+      fieldPath: status.outputs.role_arn
+  monitoring:
+    managedLogging:
+      enabled: false
+    cloudWatchLogging: {}
+  forceDestroy: true

@@ -39,6 +39,25 @@ locals {
   # workgroup an explicit AUTO would.
   selected_engine_version = var.spec.selected_engine_version != "" ? var.spec.selected_engine_version : "AUTO"
 
+  # AWS keeps monitoring only on Apache Spark engines (the spec refuses it
+  # elsewhere), and turns managed logging on when such a workgroup is
+  # created. So every Spark workgroup sends its monitoring block with managed
+  # logging stated, on unless the manifest turns it off; leaving it out would
+  # show AWS's own setting as a change on every plan.
+  is_spark                = startswith(local.selected_engine_version, "Apache Spark")
+  send_monitoring         = local.has_monitoring || local.is_spark
+  managed_logging_enabled = local.has_managed_logging ? coalesce(var.spec.monitoring.managed_logging.enabled, true) : true
+  managed_logging_kms_key = local.has_managed_logging ? var.spec.monitoring.managed_logging.kms_key : ""
+
+  # With no log types named, AWS delivers the driver's two streams and reads
+  # back an empty executor entry beside them, which would show as a change.
+  # Naming the driver's streams is what AWS keeps, so that is the default.
+  cw_log_types = local.has_cw_logging ? (
+    length(var.spec.monitoring.cloud_watch_logging.log_types) > 0
+    ? var.spec.monitoring.cloud_watch_logging.log_types
+    : [{ key = "SPARK_DRIVER", values = ["STDERR", "STDOUT"] }]
+  ) : []
+
   # The spec defaults state to ENABLED; an omitted value must deploy the same
   # workgroup an explicit ENABLED would.
   workgroup_state = var.spec.state != null && var.spec.state != "" ? var.spec.state : "ENABLED"

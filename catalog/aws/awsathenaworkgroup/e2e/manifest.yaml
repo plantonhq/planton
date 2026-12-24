@@ -9,19 +9,11 @@ spec:
   region: us-west-2
   description: Test Athena workgroup exercising the full configuration surface
   state: ENABLED
-  resultConfiguration:
-    outputLocation: s3://test-athena-results/queries/
-    encryptionOption: SSE_KMS
-    kmsKeyArn:
-      value: arn:aws:kms:us-west-2:123456789012:key/00000000-0000-0000-0000-000000000000
-    expectedBucketOwner: "123456789012"
-    s3AclOption: BUCKET_OWNER_FULL_CONTROL
   bytesScannedCutoffPerQuery: 10737418240
   enforceWorkgroupConfiguration: true
   publishCloudwatchMetricsEnabled: true
   requesterPaysEnabled: false
-  enableMinimumEncryptionConfiguration: true
-  selectedEngineVersion: AUTO
+  selectedEngineVersion: Apache Spark version 3.5
   executionRole:
     value: arn:aws:iam::123456789012:role/athena-spark-execution
   customerContentEncryptionKmsKey:

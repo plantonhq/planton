@@ -125,10 +125,12 @@ resource "aws_athena_workgroup" "this" {
       }
     }
 
-    # Log delivery. The three arms are independent and combinable; each is
-    # enabled by presence with its required `enabled` flag asserted.
+    # Log delivery, Apache Spark workgroups only. The three arms are
+    # independent and combinable; each is enabled by presence with its
+    # required `enabled` flag asserted. Managed logging is always stated on a
+    # Spark workgroup (see locals.tf).
     dynamic "monitoring_configuration" {
-      for_each = local.has_monitoring ? [1] : []
+      for_each = local.send_monitoring ? [1] : []
       content {
         dynamic "cloud_watch_logging_configuration" {
           for_each = local.has_cw_logging ? [1] : []
@@ -141,7 +143,7 @@ resource "aws_athena_workgroup" "this" {
             # (e.g. SPARK -> [DRIVER, EXECUTOR]); the spec's repeated entries
             # map one-to-one onto the provider's log_type set.
             dynamic "log_type" {
-              for_each = var.spec.monitoring.cloud_watch_logging.log_types
+              for_each = local.cw_log_types
               content {
                 key    = log_type.value.key
                 values = log_type.value.values
@@ -150,12 +152,9 @@ resource "aws_athena_workgroup" "this" {
           }
         }
 
-        dynamic "managed_logging_configuration" {
-          for_each = local.has_managed_logging ? [1] : []
-          content {
-            enabled = coalesce(var.spec.monitoring.managed_logging.enabled, true)
-            kms_key = var.spec.monitoring.managed_logging.kms_key != "" ? var.spec.monitoring.managed_logging.kms_key : null
-          }
+        managed_logging_configuration {
+          enabled = local.managed_logging_enabled
+          kms_key = local.managed_logging_kms_key != "" ? local.managed_logging_kms_key : null
         }
 
         dynamic "s3_logging_configuration" {

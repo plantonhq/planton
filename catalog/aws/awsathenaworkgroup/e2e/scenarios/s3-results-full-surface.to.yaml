@@ -30,8 +30,4 @@ spec:
   publishCloudwatchMetricsEnabled: true
   enableMinimumEncryptionConfiguration: true
   selectedEngineVersion: AUTO
-  monitoring:
-    managedLogging: {}
-    s3Logging:
-      logLocation: s3://planton-oss-e2e-awss3bucket-prereq/athena-logs/
   forceDestroy: true

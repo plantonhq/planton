@@ -67,7 +67,7 @@ spec:
       evidence:
         type: spec_default
         reference: Defaults to true -- per-query metrics (data scanned, execution time) publish to CloudWatch, making cost and performance trends alarmable per workgroup; false goes dark.
-      notes: The monitoring block adds log delivery -- CloudWatch Logs for searchable operational logs, S3 for cheap archive, Athena-managed storage for zero-setup retention -- each arm enabled by presence and freely combinable.
+      notes: On Apache Spark engines the monitoring block adds log delivery -- CloudWatch Logs for searchable operational logs, S3 for cheap archive, Athena-managed storage (always on unless turned off) for zero-setup retention -- each arm enabled by presence and freely combinable. AWS keeps log delivery on no other engine, so the spec refuses the block there.
     - control_id: backup-recovery
       status: not_applicable
       notes: The workgroup stores configuration, not data -- it is recreated whole from the manifest. Query results are transient artifacts (24-hour retention in managed storage, bucket-lifecycle territory in S3), and the data being queried lives in S3 under its own components' durability.
