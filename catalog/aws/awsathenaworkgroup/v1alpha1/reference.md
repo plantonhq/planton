@@ -352,6 +352,11 @@ engine version in use is available in the effective_engine_version output.
 Valid values depend on the AWS region and change over time as AWS releases
 new engine versions. AWS validates at apply time.
 
+The engine family is fixed when the workgroup is created: AWS refuses to
+move a workgroup between an Apache Spark engine ("Apache Spark version
+...") and an SQL engine (AUTO, "Athena engine version ...") in place.
+To change family, create a new workgroup.
+
 ### spec.executionRole
 
 `string | valueFrom`
