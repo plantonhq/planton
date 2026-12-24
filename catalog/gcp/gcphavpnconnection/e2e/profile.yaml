@@ -3,7 +3,7 @@ kind: CatalogKindE2EProfile
 metadata:
   name: gcphavpnconnection
 spec:
-  # Awaiting the live proof lane. Offline bar met: both modules build and
+  # Proven live; proof.yaml says when and how. Offline bar met: both modules build and
   # validate, offline plans for the reference manifest, both scenarios, and
   # the three fixture manifests are clean on the pinned provider, and the
   # accounting is total. The live shape is Google-to-Google in one project:

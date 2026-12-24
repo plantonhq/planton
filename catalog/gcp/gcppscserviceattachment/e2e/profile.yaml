@@ -3,7 +3,7 @@ kind: CatalogKindE2EProfile
 metadata:
   name: gcppscserviceattachment
 spec:
-  # Awaiting the live proof lane. Both scenarios prove in the harness project
+  # Proven live; proof.yaml says when and how. Both scenarios prove in the harness project
   # with project-level roles/compute.networkAdmin: the producer chain
   # (private subnet, PSC NAT subnet, regional TCP health check, INTERNAL
   # backend service, INTERNAL forwarding rule) deploys as extra-instance

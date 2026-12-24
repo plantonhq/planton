@@ -3,7 +3,7 @@ kind: CatalogKindE2EProfile
 metadata:
   name: gcpcolabruntime
 spec:
-  # Awaiting the live proof lane. The scenario proves in the harness
+  # Not proven live; deferred_reason says why. The scenario proves in the harness
   # project with roles/aiplatform.admin plus a runtime user the owner
   # arranges (PLANTON_E2E_GCP_COLAB_RUNTIME_USER -- the email the runtime
   # is assigned to; whether a service-account principal may be its own

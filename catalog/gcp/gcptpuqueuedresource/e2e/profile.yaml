@@ -3,7 +3,7 @@ kind: CatalogKindE2EProfile
 metadata:
   name: gcptpuqueuedresource
 spec:
-  # Awaiting the live proof lane. The scenario proves in the harness
+  # Not proven live; deferred_reason says why. The scenario proves in the harness
   # project with roles/tpu.admin; the module enables tpu.googleapis.com
   # itself and attaches the request through google-beta under the
   # recorded admission. Offline bar met: both modules build and validate,

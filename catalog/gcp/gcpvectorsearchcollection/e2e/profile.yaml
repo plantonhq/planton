@@ -3,7 +3,7 @@ kind: CatalogKindE2EProfile
 metadata:
   name: gcpvectorsearchcollection
 spec:
-  # Awaiting the live proof lane. Both scenarios prove in the harness
+  # Proven live; proof.yaml says when and how. Both scenarios prove in the harness
   # project with roles/vectorsearch.admin (or the owner role) once
   # vectorsearch.googleapis.com is enabled: a dense collection whose
   # embeddings Vertex computes with one index, and a hybrid dense + sparse
