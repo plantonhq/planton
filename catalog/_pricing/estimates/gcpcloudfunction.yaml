@@ -18,8 +18,33 @@ spec:
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
+      line_items:
+        - service_name: Cloud Run Functions
+          sku_meter: min-instance idle vCPU
+          pricing_unit: vCPU-seconds
+          pricing_quantity: "0"
+          quantity_basis: min_instance_count warm instances x 0.167 vCPU, what Google's own pricing example gives a 256 MiB function that states no CPU x 2,628,000 seconds a month (730 hours) at the idle rate
+          list_unit_price: "0.000024"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "43887600"
+          at_most_basis: max_instance_count (Google's default of 100 when unset) x 0.167 vCPU, what Google's own pricing example gives a 256 MiB function that states no CPU x 2,628,000 seconds a month, every instance busy at the active rate
+          at_most_cost: "1053.3024"
+        - service_name: Cloud Run Functions
+          sku_meter: min-instance idle memory
+          pricing_unit: GiB-seconds
+          pricing_quantity: "0"
+          quantity_basis: min_instance_count warm instances x available_memory in GiB (Google's default of 256M, 0.238 GiB, when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+          list_unit_price: "0.0000025"
+          price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "62656402.587890625"
+          at_most_basis: max_instance_count (Google's default of 100 when unset) x available_memory in GiB (Google's default of 256M, 0.238 GiB, when unset) x 2,628,000 seconds a month, every instance busy at the active rate
+          at_most_cost: "156.6410064697265625"
       total_list_cost: "0.00"
-      at_most_unknown_reason: the function's cost follows the traffic it serves
+      total_at_most_cost: "1209.9434064697265625"
       rates:
         - sku_meter: active vCPU
           service_name: Cloud Run Functions
@@ -51,7 +76,7 @@ spec:
       currency: USD
       hours_per_month: 730
       total_list_cost: "0.00"
-      at_most_unknown_reason: the function's cost follows the traffic it serves
+      at_most_unknown_reason: available_cpu is unset, and Google does not publish how much CPU it gives a function of this memory -- set available_cpu to see the most it can cost
       rates:
         - sku_meter: active vCPU
           service_name: Cloud Run Functions
@@ -92,6 +117,12 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
           retrieved_on: "2026-12-24"
           list_cost: "1.566410064697265625"
+          at_most_quantity: "12531280.517578125"
+          at_most_basis: max_instance_count (Google's default of 100 when unset) x available_memory in GiB (Google's default of 256M, 0.238 GiB, when unset) x 2,628,000 seconds a month, every instance busy at the active rate
+          at_most_cost: "31.3282012939453125"
+          at_most_list_unit_price: "0.0000025"
+          at_most_price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          at_most_retrieved_on: "2026-12-24"
         - service_name: Cloud Run Functions
           sku_meter: min-instance idle vCPU
           pricing_unit: vCPU-seconds
@@ -101,8 +132,14 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
           retrieved_on: "2026-12-24"
           list_cost: "1.09719"
+          at_most_quantity: "8777520"
+          at_most_basis: max_instance_count (Google's default of 100 when unset) x 0.167 vCPU, what Google's own pricing example gives a 256 MiB function that states no CPU x 2,628,000 seconds a month, every instance busy at the active rate
+          at_most_cost: "210.66048"
+          at_most_list_unit_price: "0.000024"
+          at_most_price_source: https://cloudbilling.googleapis.com/v1/services/29E7-DA93-CA13/skus
+          at_most_retrieved_on: "2026-12-24"
       total_list_cost: "2.663600064697265625"
-      at_most_unknown_reason: the function's cost follows the traffic it serves
+      total_at_most_cost: "241.9886812939453125"
       rates:
         - sku_meter: active vCPU
           service_name: Cloud Run Functions

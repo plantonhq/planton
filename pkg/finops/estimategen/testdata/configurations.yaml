@@ -1075,13 +1075,12 @@
       max_instance_count: 5
   region: europe-west3
   lines:
-  - cloudrun-idle-min-instance-vcpu x 2628000
-  - cloudrun-idle-min-instance-memory x 2628000
+  - cloudrun-idle-min-instance-vcpu x 2628000 up to 13140000 at cloudrun-active-vcpu
+  - cloudrun-idle-min-instance-memory x 2628000 up to 13140000 at cloudrun-active-memory
   rates:
   - cloudrun-active-vcpu
   - cloudrun-active-memory
   - cloudrun-requests
-  maximum_unknown: true
 - name: a Cloud Run service that states no resources is billed by request
   kind: gcpcloudrun
   spec:
@@ -1092,13 +1091,12 @@
       min_instance_count: 1
   region: us-central1
   lines:
-  - cloudrun-idle-min-instance-vcpu x 2628000
-  - cloudrun-idle-min-instance-memory x 1314000
+  - cloudrun-idle-min-instance-vcpu x 2628000 up to 262800000 at cloudrun-active-vcpu
+  - cloudrun-idle-min-instance-memory x 1314000 up to 131400000 at cloudrun-active-memory
   rates:
   - cloudrun-active-vcpu
   - cloudrun-active-memory
   - cloudrun-requests
-  maximum_unknown: true
 - name: a Cloud Run service that states resources without cpu_idle is billed by request
   kind: gcpcloudrun
   spec:
@@ -1113,13 +1111,12 @@
       max_instance_count: 5
   region: us-central1
   lines:
-  - cloudrun-idle-min-instance-vcpu x 2628000
-  - cloudrun-idle-min-instance-memory x 2628000
+  - cloudrun-idle-min-instance-vcpu x 2628000 up to 13140000 at cloudrun-active-vcpu
+  - cloudrun-idle-min-instance-memory x 2628000 up to 13140000 at cloudrun-active-memory
   rates:
   - cloudrun-active-vcpu
   - cloudrun-active-memory
   - cloudrun-requests
-  maximum_unknown: true
 - name: a Cloud Run service with cpu_idle off
   kind: gcpcloudrun
   spec:
@@ -1151,9 +1148,8 @@
       min_instance_count: 1
   region: us-central1
   lines:
-  - cloudrun-instance-vcpu x 2628000
-  - cloudrun-instance-memory x 2628000
-  maximum_unknown: true
+  - cloudrun-instance-vcpu x 2628000 up to 262800000
+  - cloudrun-instance-memory x 2628000 up to 262800000
 - name: a Cloud Run service with service-wide limits
   kind: gcpcloudrun
   spec:
@@ -1231,13 +1227,12 @@
       min_instance_count: 1
   region: us-central1
   lines:
-  - cloudrun-idle-min-instance-vcpu x 7884000
-  - cloudrun-idle-min-instance-memory x 3942000
+  - cloudrun-idle-min-instance-vcpu x 7884000 up to 788400000 at cloudrun-active-vcpu
+  - cloudrun-idle-min-instance-memory x 3942000 up to 394200000 at cloudrun-active-memory
   rates:
   - cloudrun-active-vcpu
   - cloudrun-active-memory
   - cloudrun-requests
-  maximum_unknown: true
 - name: a Cloud Run service whose containers disagree on cpu_idle
   kind: gcpcloudrun
   spec:
@@ -1304,13 +1299,12 @@
       max_instance_count: 5
   region: us-central1
   lines:
-  - cloudrun-idle-min-instance-vcpu x 2628000
-  - cloudrun-idle-min-instance-memory x 1314000
+  - cloudrun-idle-min-instance-vcpu x 2628000 up to 13140000 at cloudrun-active-vcpu
+  - cloudrun-idle-min-instance-memory x 1314000 up to 6570000 at cloudrun-active-memory
   rates:
   - cloudrun-active-vcpu
   - cloudrun-active-memory
   - cloudrun-requests
-  maximum_unknown: true
 - name: a Cloud Run GPU service that leaves cpu_idle out is billed per instance
   kind: gcpcloudrun
   spec:
@@ -1360,13 +1354,12 @@
       min_instance_count: 1
   region: us-central1
   lines:
-  - cloudrun-idle-min-instance-vcpu x 5256000
-  - cloudrun-idle-min-instance-memory x 3942000
+  - cloudrun-idle-min-instance-vcpu x 5256000 up to 525600000 at cloudrun-active-vcpu
+  - cloudrun-idle-min-instance-memory x 3942000 up to 394200000 at cloudrun-active-memory
   rates:
   - cloudrun-active-vcpu
   - cloudrun-active-memory
   - cloudrun-requests
-  maximum_unknown: true
 - name: a fixed-size Cloud Run service billed per instance
   kind: gcpcloudrun
   spec:
@@ -1402,13 +1395,12 @@
       manual_instance_count: 2
   region: us-central1
   lines:
-  - cloudrun-idle-min-instance-vcpu x 5256000
+  - cloudrun-idle-min-instance-vcpu x 5256000 up to 5256000 at cloudrun-active-vcpu
   - cloudrun-idle-min-instance-memory x 5256000
   rates:
   - cloudrun-active-vcpu
   - cloudrun-active-memory
   - cloudrun-requests
-  maximum_unknown: true
 - name: a fixed-size Cloud Run service parked at zero
   kind: gcpcloudrun
   spec:
@@ -1593,6 +1585,59 @@
       min_instance_count: 1
       max_instance_count: 1
   refused: billed per instance
+- name: a Cloud Run service billed by request with a service-wide maximum
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '1'
+        memory: 1Gi
+    service_scaling:
+      min_instance_count: 1
+      max_instance_count: 4
+  region: us-central1
+  lines:
+  - cloudrun-idle-min-instance-vcpu x 2628000 up to 10512000 at cloudrun-active-vcpu
+  - cloudrun-idle-min-instance-memory x 2628000 up to 10512000 at cloudrun-active-memory
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+- name: a Cloud Run service that scales to zero and sets no maximum
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+  region: us-central1
+  lines:
+  - cloudrun-active-vcpu x 0 up to 262800000
+  - cloudrun-active-memory x 0 up to 131400000
+  rates:
+  - cloudrun-active-vcpu
+  - cloudrun-active-memory
+  - cloudrun-requests
+- name: a Cloud Run GPU service with no maximum
+  kind: gcpcloudrun
+  spec:
+    region: us-central1
+    containers:
+    - image: x
+      resources:
+        cpu: '4'
+        memory: 16Gi
+    node_selector:
+      accelerator: nvidia-l4
+    scaling:
+      min_instance_count: 1
+  region: us-central1
+  lines:
+  - cloudrun-instance-vcpu x 10512000
+  - cloudrun-instance-memory x 42048000
+  - cloudrun-l4-gpu-zonal-redundancy x 2628000
+  maximum_unknown: true
 - name: a Cloud Run worker in Frankfurt
   kind: gcpcloudrunworkerpool
   spec:
@@ -2125,12 +2170,13 @@
       scaling:
         max_instance_count: 10
   region: us-central1
-  lines: []
+  lines:
+  - cloudrunfunctions-active-vcpu x 0 up to 4388760
+  - cloudrunfunctions-active-memory x 0 up to 6265640.2587890625
   rates:
   - cloudrunfunctions-active-vcpu
   - cloudrunfunctions-active-memory
   - cloudrunfunctions-invocations
-  maximum_unknown: true
 - name: a warm function in Mumbai that states its CPU
   kind: gcpcloudfunction
   spec:
@@ -2144,13 +2190,12 @@
         max_instance_count: 10
   region: asia-south1
   lines:
-  - cloudrunfunctions-idle-min-instance-vcpu x 2628000
-  - cloudrunfunctions-idle-min-instance-memory x 2628000
+  - cloudrunfunctions-idle-min-instance-vcpu x 2628000 up to 26280000 at cloudrunfunctions-active-vcpu
+  - cloudrunfunctions-idle-min-instance-memory x 2628000 up to 26280000 at cloudrunfunctions-active-memory
   rates:
   - cloudrunfunctions-active-vcpu
   - cloudrunfunctions-active-memory
   - cloudrunfunctions-invocations
-  maximum_unknown: true
 - name: a warm function that states neither CPU nor memory
   kind: gcpcloudfunction
   spec:
@@ -2162,13 +2207,12 @@
         max_instance_count: 10
   region: us-central1
   lines:
-  - cloudrunfunctions-idle-min-instance-vcpu x 438876
-  - cloudrunfunctions-idle-min-instance-memory x 626564.02587890625
+  - cloudrunfunctions-idle-min-instance-vcpu x 438876 up to 4388760 at cloudrunfunctions-active-vcpu
+  - cloudrunfunctions-idle-min-instance-memory x 626564.02587890625 up to 6265640.2587890625 at cloudrunfunctions-active-memory
   rates:
   - cloudrunfunctions-active-vcpu
   - cloudrunfunctions-active-memory
   - cloudrunfunctions-invocations
-  maximum_unknown: true
 - name: a warm function whose CPU Google derives and does not publish
   kind: gcpcloudfunction
   spec:
@@ -2180,6 +2224,35 @@
         min_instance_count: 1
         max_instance_count: 10
   refused: does not publish
+- name: a function that scales to zero at 512M and states no CPU
+  kind: gcpcloudfunction
+  spec:
+    region: us-central1
+    function_name: f
+    service_config:
+      available_memory: 512M
+      scaling:
+        max_instance_count: 50
+  region: us-central1
+  lines: []
+  rates:
+  - cloudrunfunctions-active-vcpu
+  - cloudrunfunctions-active-memory
+  - cloudrunfunctions-invocations
+  maximum_unknown: true
+- name: a function with no scaling block
+  kind: gcpcloudfunction
+  spec:
+    region: us-central1
+    function_name: f
+  region: us-central1
+  lines:
+  - cloudrunfunctions-active-vcpu x 0 up to 43887600
+  - cloudrunfunctions-active-memory x 0 up to 62656402.587890625
+  rates:
+  - cloudrunfunctions-active-vcpu
+  - cloudrunfunctions-active-memory
+  - cloudrunfunctions-invocations
 - name: an AlloyDB read pool is priced where its cluster is
   kind: gcpalloydbinstance
   parent_region: europe-west2

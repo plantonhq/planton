@@ -32,7 +32,7 @@ spec:
     - field_path: scaling.max_instance_count
       sku_meter: instance vCPU
       pricing_unit: vCPU-seconds
-      impact: The cost circuit breaker. Under instance-based billing it fixes the most the service can cost; under request-based billing traffic still decides.
+      impact: The cost circuit breaker -- it fixes the most the service can cost, every instance up to it running all month under instance-based billing, or busy all month at the active rates under request-based billing. Left unset, Google's default of 100 per revision applies.
     - field_path: service_scaling.manual_instance_count
       sku_meter: instance vCPU
       pricing_unit: vCPU-seconds
@@ -74,9 +74,9 @@ spec:
     - Secret Manager active versions for secret_value variables -- one per variable per replica region at $0.06 a month (first 6 per billing account free); cents at most, and the count of variables is the manifest's, the free allowance the billing account's
     - requests -- $0.40 per million beyond the free 2 million under request-based billing, billed only for requests that pass authentication; volume is the workload's, not the manifest's
     - active-time upcharge on warm instances -- every second a min instance actually serves swaps the $0.0000025 idle vCPU rate for the $0.000024 active rate, so real traffic bills above the committed idle floor
-    - GPU seconds -- billed per instance lifetime; a GPU service that scales to zero owes nothing between requests, and instance counts follow traffic
+    - GPU seconds -- billed per instance lifetime; a GPU service that scales to zero owes nothing between requests, and its instance count follows traffic up to max_instance_count
     - network egress to the internet and to VPC networks follows Google Cloud networking pricing; same-region traffic to other GCP services is free
     - Cloud Build minutes and Artifact Registry storage for deploy-from-source services (build_config) bill on those services per deploy
     - Secret Manager access operations for secret env vars and volumes bill on the secret's project
     - ephemeral disk (empty_dir DISK volumes) bills $0.000109589 per GiB-hour in us-central1 while instances run
-  notes: "What the manifest commits is the instances it keeps running: count x (vCPU + memory, and the GPU when there is one) x seconds in the month, at the idle rates under request-based billing and at the full instance rates under instance-based billing. Under request-based billing everything else -- requests, active compute, egress -- follows traffic. Under instance-based billing max_instance_count fixes the most it can cost."
+  notes: "What the manifest commits is the instances it keeps running: count x (vCPU + memory, and the GPU when there is one) x seconds in the month, at the idle rates under request-based billing and at the full instance rates under instance-based billing. Under request-based billing everything else -- requests, active compute, egress -- follows traffic. max_instance_count fixes the most it can cost: every instance busy all month at the active rates under request-based billing, running all month under instance-based billing, with Google's default of 100 per revision when it is unset (a GPU service has no such default)."

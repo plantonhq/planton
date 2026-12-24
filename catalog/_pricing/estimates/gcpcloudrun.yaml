@@ -18,8 +18,33 @@ spec:
       region_assumption: us-central1
       currency: USD
       hours_per_month: 730
+      line_items:
+        - service_name: Cloud Run
+          sku_meter: min-instance idle vCPU
+          pricing_unit: vCPU-seconds
+          pricing_quantity: "0"
+          quantity_basis: the instances kept warm (min_instance_count) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+          list_unit_price: "0.000024"
+          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "52560000"
+          at_most_basis: the revision's max_instance_count (Google's default of 100 per revision when unset) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month, every instance busy at the active rate
+          at_most_cost: "1261.4400"
+        - service_name: Cloud Run
+          sku_meter: min-instance idle memory
+          pricing_unit: GiB-seconds
+          pricing_quantity: "0"
+          quantity_basis: the instances kept warm (min_instance_count) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month (730 hours) at the idle rate
+          list_unit_price: "0.0000025"
+          price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "26280000"
+          at_most_basis: the revision's max_instance_count (Google's default of 100 per revision when unset) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month, every instance busy at the active rate
+          at_most_cost: "65.7000"
       total_list_cost: "0.00"
-      at_most_unknown_reason: the service is billed by request, so its cost follows the traffic it serves
+      total_at_most_cost: "1327.1400"
       rates:
         - sku_meter: active vCPU
           service_name: Cloud Run
@@ -60,6 +85,12 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
           retrieved_on: "2026-12-24"
           list_cost: "6.5700"
+          at_most_quantity: "131400000"
+          at_most_basis: the revision's max_instance_count (Google's default of 100 per revision when unset) x this container's vCPUs (1 when unset) x 2,628,000 seconds a month, every instance busy at the active rate
+          at_most_cost: "3153.6000"
+          at_most_list_unit_price: "0.000024"
+          at_most_price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          at_most_retrieved_on: "2026-12-24"
         - service_name: Cloud Run
           sku_meter: min-instance idle memory
           pricing_unit: GiB-seconds
@@ -69,8 +100,14 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
           retrieved_on: "2026-12-24"
           list_cost: "6.5700"
+          at_most_quantity: "131400000"
+          at_most_basis: the revision's max_instance_count (Google's default of 100 per revision when unset) x this container's memory in GiB (0.5 when unset) x 2,628,000 seconds a month, every instance busy at the active rate
+          at_most_cost: "328.5000"
+          at_most_list_unit_price: "0.0000025"
+          at_most_price_source: https://cloudbilling.googleapis.com/v1/services/152E-C115-5142/skus
+          at_most_retrieved_on: "2026-12-24"
       total_list_cost: "13.1400"
-      at_most_unknown_reason: the service is billed by request, so its cost follows the traffic it serves
+      total_at_most_cost: "3482.1000"
       rates:
         - sku_meter: active vCPU
           service_name: Cloud Run
