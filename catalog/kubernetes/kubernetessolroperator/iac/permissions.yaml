@@ -16,13 +16,15 @@ spec:
           - jobs
         verbs:
           - get
+          - list
+          - watch
           - create
           - update
           - patch
           - delete
         cluster_scoped: false
         provenance: derived
-        notes: The chart's hooks run Jobs, which Helm creates with the release and deletes when it is removed. Live runs were refused delete, then create.
+        notes: The chart's hooks run Jobs, which Helm creates with the release and deletes when it is removed, and Helm waits for each hook Job by listing and watching it; without list and watch the wait never sees the Job finish and the install times out in post-install. Live runs were refused delete, then create, then timed out in the hook wait.
       - api_groups:
           - apps
         resources:
