@@ -672,7 +672,7 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcptargethttpproxy` | 2026-12-24, `minimal`, `regional` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcptargethttpsproxy` | 2026-12-24, `hardened-frontend`, `minimal`, `regional` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpurlmap` | 2026-12-24, `features`, `minimal`, `regional` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
-| `gcpbigqueryconnection` | 2026-12-24, `cloud-resource`, `spark` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbigqueryconnection` | 2026-12-24, both scenarios (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpbinaryauthorizationattestor` | 2026-12-24, `kms-signer-created-note`, `pgp-created-note` (asks for `member`, `note_name`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpcloudarmorpolicy` | 2026-12-24, `basic-allowlist`, `regional-waf` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
