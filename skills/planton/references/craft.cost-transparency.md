@@ -29,6 +29,10 @@ and are re-verified by machine.
   preset estimates, `get_catalog_kind_control_posture` and
   `get_catalog_kind_permissions` for the posture and permissions sides of the
   fact-sheet.
+- **What an environment costs now.** To learn what an environment costs
+  now, call `get_environment_cost` with its org and env. Each part says
+  whether the cloud's bill or a list price sets it; a `not_priced_count`
+  above zero means the total is incomplete.
 - **When neither instrument is reachable, say so.** "I can't reach the
   verified cost data from here" is a complete, honest answer. Never fill
   the gap with a remembered rate — a confident stale number costs the user
