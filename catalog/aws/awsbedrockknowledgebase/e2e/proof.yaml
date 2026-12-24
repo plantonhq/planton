@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockknowledgebase
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateKnowledgeBase
+              reach: target
+            - key: ManageKnowledgeBase
+              reach: target
+            - key: ManageDataSources
+              reach: target
+            - key: TagKnowledgeBase
+              reach: target
+            - key: PassKnowledgeBaseServiceRole
+              reach: target
+          granted_permissions:
+            - bedrock:CreateDataSource
+            - bedrock:CreateKnowledgeBase
+            - bedrock:DeleteDataSource
+            - bedrock:DeleteKnowledgeBase
+            - bedrock:GetDataSource
+            - bedrock:GetKnowledgeBase
+            - bedrock:ListTagsForResource
+            - bedrock:TagResource
+            - bedrock:UntagResource
+            - bedrock:UpdateDataSource
+            - bedrock:UpdateKnowledgeBase
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - data_source_id
+                - knowledge_base_id
+            recipe_digest: ea176949870586b035eac1165d405f3d96d8df4c402e028f206c0d2f13fbcd1d
+            result: round_tripped
+          module_digest: 0abc25270f1284c77c97d671f6daa4ac1fb9a0b6057546c6f984b16a691204ad
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

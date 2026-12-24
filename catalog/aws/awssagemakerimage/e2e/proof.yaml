@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssagemakerimage
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageImage
+              reach: target
+            - key: ManageImageVersions
+              reach: target
+            - key: PassImagePullRole
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - sagemaker:AddTags
+            - sagemaker:CreateImage
+            - sagemaker:CreateImageVersion
+            - sagemaker:DeleteImage
+            - sagemaker:DeleteImageVersion
+            - sagemaker:DeleteTags
+            - sagemaker:DescribeImage
+            - sagemaker:DescribeImageVersion
+            - sagemaker:ListAliases
+            - sagemaker:ListTags
+            - sagemaker:UpdateImage
+            - sagemaker:UpdateImageVersion
+          import:
+            attributes_supplied:
+                - image_name
+            recipe_digest: 56288513c02a852160b6365971574991674448505362f73be499814c658b6bd5
+            result: round_tripped
+          module_digest: 742134e0945fea3a89fc3b18b25b2929c353ee9554804176b3fb7e87055059a9
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

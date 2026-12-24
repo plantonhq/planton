@@ -1,0 +1,47 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockagentcoretools
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateTools
+              reach: target
+            - key: ManageBrowsers
+              reach: target
+            - key: ManageBrowserProfiles
+              reach: target
+            - key: ManageCodeInterpreters
+              reach: target
+            - key: TagTools
+              reach: target
+            - key: PassExecutionRoles
+              reach: target
+          granted_permissions:
+            - bedrock-agentcore:CreateBrowser
+            - bedrock-agentcore:CreateBrowserProfile
+            - bedrock-agentcore:CreateCodeInterpreter
+            - bedrock-agentcore:DeleteBrowser
+            - bedrock-agentcore:DeleteBrowserProfile
+            - bedrock-agentcore:DeleteCodeInterpreter
+            - bedrock-agentcore:GetBrowser
+            - bedrock-agentcore:GetBrowserProfile
+            - bedrock-agentcore:GetCodeInterpreter
+            - bedrock-agentcore:ListTagsForResource
+            - bedrock-agentcore:TagResource
+            - bedrock-agentcore:UntagResource
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - browser_id
+                - profile_id
+                - code_interpreter_id
+            recipe_digest: ccbbb3c279adb737302f0fcbc72113328494fc2564ebf0ac1191337ea3849bea
+            result: round_tripped
+          module_digest: 3177bab09380f04627ae4d3726a03387e785a081a3eee76fcadc7c478778cbdc
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

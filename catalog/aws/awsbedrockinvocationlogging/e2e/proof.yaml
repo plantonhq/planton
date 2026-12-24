@@ -1,0 +1,26 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockinvocationlogging
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageInvocationLoggingConfiguration
+              reach: target
+            - key: PassLogDeliveryRole
+              reach: target
+          granted_permissions:
+            - bedrock:DeleteModelInvocationLoggingConfiguration
+            - bedrock:GetModelInvocationLoggingConfiguration
+            - bedrock:PutModelInvocationLoggingConfiguration
+            - iam:PassRole
+          import:
+            recipe_digest: a619b141c744c3a459e970f617a1eefea6fc3ec0ae7d6999115d4d95eb786264
+            result: round_tripped
+          module_digest: 0f9ddb83cce0a2d9006d42c8290749ab3374ed9d31fb3ced4bfbf06be25eefe9
+          proven_on: "2026-12-24"
+          scenarios:
+            - cloudwatch-delivery
+            - full-delivery
+          source: e2e-prove run on 2026-12-24T14:02:10Z

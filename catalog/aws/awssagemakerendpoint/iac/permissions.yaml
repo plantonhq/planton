@@ -20,7 +20,7 @@ spec:
           - sagemaker:ListTags
         resources:
           - arn:aws:sagemaker:*:*:endpoint-config/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sagemaker_endpoint_configuration -- the module rolls suffixed configurations (name_prefix + create_before_destroy) on every capacity change, so create and delete both fire on routine updates, not just at endpoint creation and teardown. All three actions authorize on the endpoint-config ARN format per the service reference; the wildcard name segment is required because configuration names carry provider-generated suffixes.
@@ -36,7 +36,7 @@ spec:
         resources:
           - arn:aws:sagemaker:*:*:endpoint/*
           - arn:aws:sagemaker:*:*:endpoint-config/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sagemaker_endpoint across create, the repoint edge of every configuration roll (UpdateEndpoint, optionally shaped by deployment_config), tagging, and teardown. CreateEndpoint and UpdateEndpoint authorize against BOTH the endpoint and endpoint-config ARN formats per the service reference -- scoping this statement to only the endpoint format denies provisioning.
@@ -45,7 +45,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: Required only when spec.execution_role_arn is set (inference-component endpoints, where variants omit model) -- CreateEndpointConfig passes the role to SageMaker. Variants with models pass no role from this module; the models' own components pass theirs. Add an iam:PassedToService=sagemaker.amazonaws.com condition and narrow to the actual role ARN in a hardened deployment.

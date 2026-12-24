@@ -15,7 +15,7 @@ spec:
           - bedrock:CreateKnowledgeBase
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_bedrockagent_knowledge_base / bedrock.AgentKnowledgeBase creation. CreateKnowledgeBase is NON-SCOPABLE -- the bedrock service reference lists no resource types for it (the knowledge-base ID does not exist until the call returns), so the wildcard is the narrowest possible scope; an ARN-scoped grant would be a runtime DENY.
@@ -26,7 +26,7 @@ spec:
           - bedrock:DeleteKnowledgeBase
         resources:
           - arn:aws:bedrock:*:*:knowledge-base/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-back, in-place updates (description, role, supplemental storage), and destroy for the knowledge-base resource. Get runs on every plan/refresh. All three actions take the knowledge-base resource type per the service reference; narrow the region and account segments to the deployment's own in a hardened setup.
@@ -38,7 +38,7 @@ spec:
           - bedrock:DeleteDataSource
         resources:
           - arn:aws:bedrock:*:*:knowledge-base/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_bedrockagent_data_source / bedrock.AgentDataSource -- one per data_sources entry (for_each on the name). Data-source actions authorize against the PARENT knowledge-base ARN per the service reference (data sources have no ARN format of their own), so the same knowledge-base scoping serves the whole family.
@@ -49,7 +49,7 @@ spec:
           - bedrock:ListTagsForResource
         resources:
           - arn:aws:bedrock:*:*:knowledge-base/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The modules apply the platform tag set to the knowledge base (tags = local.aws_tags); ListTagsForResource is read back on every refresh. Tagging actions cover the knowledge-base resource type per the service reference.
@@ -58,7 +58,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateKnowledgeBase and UpdateKnowledgeBase pass the spec's required role_arn to Bedrock, which assumes it (trusting bedrock.amazonaws.com) to read data sources, call the embedding model, and read/write the vector store. Add an iam:PassedToService=bedrock.amazonaws.com condition and narrow to the actual role ARN in a hardened deployment. The role's OWN permissions (S3 reads, model invocation, store access) belong to the referenced AwsIamRole, not to the runner.

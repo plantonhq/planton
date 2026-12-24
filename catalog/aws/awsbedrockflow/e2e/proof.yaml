@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockflow
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateFlow
+              reach: target
+            - key: ManageFlow
+              reach: target
+            - key: TagFlow
+              reach: target
+            - key: PassFlowExecutionRole
+              reach: target
+          granted_permissions:
+            - bedrock:CreateFlow
+            - bedrock:DeleteFlow
+            - bedrock:GetFlow
+            - bedrock:ListTagsForResource
+            - bedrock:TagResource
+            - bedrock:UntagResource
+            - bedrock:UpdateFlow
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - flow_id
+            recipe_digest: 38c51799e48ab6c3f289d3ac601358c588c9c9d9692797f504ab2888eb151464
+            result: round_tripped
+          module_digest: 9e31f1e1d5cac270bc9e474d47a8ed335331613845cc6490f76210d625b5cf03
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

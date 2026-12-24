@@ -1,0 +1,37 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockagentcorememory
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateMemory
+              reach: target
+            - key: ManageMemory
+              reach: target
+            - key: TagMemory
+              reach: target
+            - key: PassExecutionRole
+              reach: target
+          granted_permissions:
+            - bedrock-agentcore:CreateMemory
+            - bedrock-agentcore:DeleteMemory
+            - bedrock-agentcore:GetMemory
+            - bedrock-agentcore:ListTagsForResource
+            - bedrock-agentcore:TagResource
+            - bedrock-agentcore:UntagResource
+            - bedrock-agentcore:UpdateMemory
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - memory_id
+                - memory_strategy_id
+            recipe_digest: bb5f54142155f0c30b5bb0ce1b6eab6de414da72b6f59ad2a82eb384b3b3146d
+            result: round_tripped
+          module_digest: b2a0201c42da6575f50d894627058763efab6b31b79705563732296bece93c44
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

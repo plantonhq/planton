@@ -15,7 +15,7 @@ spec:
           - bedrock:CreateGuardrail
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the create call of aws_bedrock_guardrail / bedrock.Guardrail. The service reference lists only REFERENCED resource types for CreateGuardrail (guardrail-profile when cross_region_profile is set, automated-reasoning-policy which this spec never uses) -- the guardrail's own ARN does not exist until the call returns, so AWS checks the create against "*" (pkg/iac/actioninventory/checked-on-star.yaml), as its own guardrails permission guide grants it. A grant on the guardrail's ARN pattern reads as not held for the create.
@@ -28,7 +28,7 @@ spec:
         resources:
           - arn:aws:bedrock:*:*:guardrail/*
           - arn:aws:bedrock:*:*:guardrail-profile/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_bedrock_guardrail (draft reads/updates/deletion) and aws_bedrock_guardrail_version for spec.versions entries -- deleting a numbered version is the same DeleteGuardrail API with a version parameter, so no separate action exists. GetGuardrail serves every plan/refresh of both resources. All four scope to the guardrail ARN; UpdateGuardrail additionally authorizes against the guardrail-profile ARN when cross_region_profile is set, which is why that format is granted too.
@@ -39,7 +39,7 @@ spec:
           - bedrock:ListTagsForResource
         resources:
           - arn:aws:bedrock:*:*:guardrail/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh (AWS's guardrails permission guide calls out bedrock:TagResource explicitly for tagged creates). The service reference scopes all three tagging actions to the guardrail ARN format among others; only the format this module tags is granted.

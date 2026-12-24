@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssagemakermodel
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageModel
+              reach: target
+            - key: TagModel
+              reach: target
+            - key: PassExecutionRole
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - sagemaker:AddTags
+            - sagemaker:CreateModel
+            - sagemaker:DeleteModel
+            - sagemaker:DeleteTags
+            - sagemaker:DescribeModel
+            - sagemaker:ListTags
+          import:
+            attributes_supplied:
+                - model_name
+            recipe_digest: 86633e8248228d9361113537898a2ec75babaa97cd6c72381004cd3753560bab
+            result: round_tripped
+          module_digest: 556ed45e9710cf3d385de6f4787233a62c4604a0b87a9bd56a77ad9cc291ae39
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

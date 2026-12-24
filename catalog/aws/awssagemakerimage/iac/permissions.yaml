@@ -21,7 +21,7 @@ spec:
           - sagemaker:ListTags
         resources:
           - arn:aws:sagemaker:*:*:image/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sagemaker_image / sagemaker.Image -- create (the provider sleeps ~1 minute first for IAM propagation, then calls CreateImage), the Describe read on every plan/refresh, in-place updates of display_name and description, tagging, and teardown. All four lifecycle actions scope to the image ARN format per the service reference; the tagging trio also accepts it (tags live on the image only -- image versions carry no tags upstream by provider design).
@@ -35,7 +35,7 @@ spec:
         resources:
           - arn:aws:sagemaker:*:*:image/*
           - arn:aws:sagemaker:*:*:image-version/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sagemaker_image_version for every spec.versions entry. Both ARN formats are required, not optional -- the service reference scopes CreateImageVersion to the IMAGE format but Describe/Update/Delete to the IMAGE-VERSION format, and ListAliases (the provider's alias read-back on every refresh) accepts either. UpdateImageVersion reconciles aliases and the compatibility metadata in place; a changed base_image instead deletes and re-creates the version under a NEW AWS-assigned number.
@@ -44,7 +44,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateImage passes the referenced role (role_arn, required by the spec) to SageMaker, which assumes it to pull version images from ECR when surfaces launch them -- and because the role is create-time only on this resource, changing it replaces the image and passes the new one. The provider's ~1 minute pre-create sleep for IAM propagation is a plain wait, not an IAM read, so no iam:GetRole grant is needed. Add an iam:PassedToService=sagemaker.amazonaws.com condition and narrow to the actual role ARN in a hardened deployment.

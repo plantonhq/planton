@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockprompt
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreatePrompt
+              reach: target
+            - key: ManagePrompt
+              reach: target
+            - key: TagPrompt
+              reach: target
+          granted_permissions:
+            - bedrock:CreatePrompt
+            - bedrock:DeletePrompt
+            - bedrock:GetPrompt
+            - bedrock:ListTagsForResource
+            - bedrock:TagResource
+            - bedrock:UntagResource
+            - bedrock:UpdatePrompt
+          import:
+            attributes_supplied:
+                - prompt_id
+            recipe_digest: b8e89577bced6503224089362ff4b40a1c67715ffdc22eda6bc38a86c9944af5
+            result: round_tripped
+          module_digest: d666285a6d917aa182a459d305d1ead6ef681d6c1708b7e9a40dbf4506e2a34a
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

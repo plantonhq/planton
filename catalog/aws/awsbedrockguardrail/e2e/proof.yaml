@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockguardrail
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateGuardrail
+              reach: target
+            - key: ManageGuardrail
+              reach: target
+            - key: TagGuardrail
+              reach: target
+          granted_permissions:
+            - bedrock:CreateGuardrail
+            - bedrock:CreateGuardrailVersion
+            - bedrock:DeleteGuardrail
+            - bedrock:GetGuardrail
+            - bedrock:ListTagsForResource
+            - bedrock:TagResource
+            - bedrock:UntagResource
+            - bedrock:UpdateGuardrail
+          import:
+            attributes_supplied:
+                - guardrail_id
+                - guardrail_arn
+                - version
+            recipe_digest: dcdc0a17c0cbc87ef311720716a1ec7bb97ca56c75c9db6326f5d88e537b8ebd
+            result: round_tripped
+          module_digest: 633100ff56f727efcb3f8a2db73e4de6a5231b28b78101ed5364d2098ef7409f
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

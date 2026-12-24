@@ -29,6 +29,7 @@ spec:
             - es:DescribeDomain
             - es:DescribeDomainChangeProgress
             - es:DescribeDomainConfig
+            - es:GetCompatibleVersions
             - es:GetUpgradeStatus
             - es:ListTags
             - es:ListVpcEndpointAccess
@@ -45,7 +46,7 @@ spec:
             recipe_digest: a207b157d4a276be9a02cf0abfaffd8dc82e19030f7db6a63d296263a64a1b8b
             result: round_tripped
           module_digest: c4ddfc2f947fb37bbdbd8d12f0dd4f3b4e1b066f88959a3c93586a4815465a22
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-24"
           scenarios:
             - public-single-node
-          source: e2e-prove run on 2026-12-23T21:18:41Z
+          source: e2e-prove run on 2026-12-24T14:02:10Z

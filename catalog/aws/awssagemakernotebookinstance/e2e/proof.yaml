@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssagemakernotebookinstance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNotebookInstance
+              reach: target
+            - key: ManageLifecycleConfiguration
+              reach: target
+            - key: PassExecutionRole
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - sagemaker:AddTags
+            - sagemaker:CreateNotebookInstance
+            - sagemaker:CreateNotebookInstanceLifecycleConfig
+            - sagemaker:DeleteNotebookInstance
+            - sagemaker:DeleteNotebookInstanceLifecycleConfig
+            - sagemaker:DeleteTags
+            - sagemaker:DescribeNotebookInstance
+            - sagemaker:DescribeNotebookInstanceLifecycleConfig
+            - sagemaker:ListTags
+            - sagemaker:StartNotebookInstance
+            - sagemaker:StopNotebookInstance
+            - sagemaker:UpdateNotebookInstance
+            - sagemaker:UpdateNotebookInstanceLifecycleConfig
+          import:
+            attributes_supplied:
+                - notebook_instance_name
+                - lifecycle_config_name
+            recipe_digest: 57041efb19cde445090822ca403f8cb31b5ec188aedd094a0ed81da590723e5b
+            result: round_tripped
+          module_digest: 7e72bbaa90de26e308b47ba1db58ff8ffc3caeef0217acdb7258f0df1251515e
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

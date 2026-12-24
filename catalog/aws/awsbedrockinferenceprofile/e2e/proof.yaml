@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockinferenceprofile
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageInferenceProfile
+              reach: target
+            - key: TagInferenceProfile
+              reach: target
+          granted_permissions:
+            - bedrock:CreateInferenceProfile
+            - bedrock:DeleteInferenceProfile
+            - bedrock:GetInferenceProfile
+            - bedrock:ListTagsForResource
+            - bedrock:TagResource
+            - bedrock:UntagResource
+          import:
+            reason: The import recipe changed after the run that tested it; it needs a new run.
+            recipe_digest: 063312385d6bcab93931f4ec0b16a6000758a7237caadb1252ef00f0ff7f201a
+            result: not_attempted
+          module_digest: e47f9a4e60aba4b68c8071acaae0e8c4acc281b79fed9e11db5ee2ce6d163347
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z

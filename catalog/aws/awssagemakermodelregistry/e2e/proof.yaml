@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssagemakermodelregistry
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageModelPackageGroup
+              reach: target
+            - key: ManageGroupResourcePolicy
+              reach: target
+            - key: TagModelPackageGroup
+              reach: target
+          granted_permissions:
+            - sagemaker:AddTags
+            - sagemaker:CreateModelPackageGroup
+            - sagemaker:DeleteModelPackageGroup
+            - sagemaker:DeleteModelPackageGroupPolicy
+            - sagemaker:DeleteTags
+            - sagemaker:DescribeModelPackageGroup
+            - sagemaker:GetModelPackageGroupPolicy
+            - sagemaker:ListTags
+            - sagemaker:PutModelPackageGroupPolicy
+          import:
+            attributes_supplied:
+                - model_package_group_name
+            recipe_digest: 040099bddceac8b8348c5d954b64b94364efe8557e962d9168ed5da4ec3b4975
+            result: round_tripped
+          module_digest: cf99b3a891a985ad0223ee501146ec37f5c750882a859e5935aace60d61145a5
+          proven_on: "2026-12-24"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-24T14:02:10Z
