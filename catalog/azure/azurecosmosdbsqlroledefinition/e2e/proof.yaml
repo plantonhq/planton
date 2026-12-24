@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecosmosdbsqlroledefinition
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSqlRoleDefinition
+              reach: target
+          granted_permissions:
+            - Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions/delete
+            - Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions/read
+            - Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions/write
+          import:
+            attributes_supplied:
+                - role_definition_id
+            recipe_digest: 72195c07b845dee93783db6e50747af993820ec25cc210697c05aa03430a2bb7
+            result: round_tripped
+          module_digest: 2893395205f297003741ab99caaafe57a03504cf52cc9e59b5bbd92ae059cd16
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T22:16:20Z

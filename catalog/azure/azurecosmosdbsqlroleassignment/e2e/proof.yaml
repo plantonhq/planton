@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecosmosdbsqlroleassignment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSqlRoleAssignment
+              reach: target
+          granted_permissions:
+            - Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments/delete
+            - Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments/read
+            - Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments/write
+          import:
+            attributes_supplied:
+                - role_assignment_id
+            recipe_digest: 702b5827614c0c46dd0a775ec373756707f60fcdfba27f7b8b8dfc36a4b1ef82
+            result: round_tripped
+          module_digest: 0f677106cbb22e24c7d872a02fcfcd639e08c3f67dc3ee1033e695f65d4709e9
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T22:16:20Z

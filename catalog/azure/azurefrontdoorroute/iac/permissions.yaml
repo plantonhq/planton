@@ -15,7 +15,7 @@ spec:
           - Microsoft.Cdn/profiles/originGroups/write
           - Microsoft.Cdn/profiles/ruleSets/write
           - Microsoft.Cdn/profiles/customDomains/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Azure lets a principal point a route at an origin group, a rule set or a custom domain only if it may change it, so it checks the matching action on each one's own scope when the route is written (service-side; the module never writes them). The live run was refused on the origin group; the other two were confirmed by hand on 2026-12-24. A route with no rule set or custom domain needs only the first.
       - purpose: ManageRoute
@@ -23,6 +23,6 @@ spec:
           - Microsoft.Cdn/profiles/afdendpoints/routes/read
           - Microsoft.Cdn/profiles/afdendpoints/routes/write
           - Microsoft.Cdn/profiles/afdendpoints/routes/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_cdn_frontdoor_route -- create, read/refresh, in-place updates (patterns, protocols, cache, rule-set and domain attachments), and destroy. The parent endpoint, the origin group, and every referenced rule set and custom domain are addressed by ARM IDs carried in the request payload; origin_ids are provider-side sequencing only and are never sent to Azure. The module performs no other API calls. Held via CDN Profile Contributor, Contributor, or narrower custom roles.

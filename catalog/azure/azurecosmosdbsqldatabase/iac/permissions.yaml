@@ -16,13 +16,13 @@ spec:
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/write
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/delete
           - Microsoft.DocumentDB/databaseAccounts/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Covers azurerm_cosmosdb_sql_database / cosmosdb.NewSqlDatabase -- create, refresh, and destroy of the one resource each module manages. Both modules parse the resource group and account names locally from the resolved cosmosdb_account_id -- then the provider reads the parent account on every refresh, to learn whether it is serverless -- and Cosmos child operations are long-running, so both providers poll the database until provisioning settles (read persists through creates, updates, and destroys). Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
       - purpose: ManageDatabaseThroughput
         actions:
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings/read
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Needed when the spec sets throughput or autoscale_max_throughput: the shared budget rides the create payload, but the provider reads the database's throughput settings on every refresh to detect drift and issues throughputSettings/write for in-place throughput changes. A pure-namespace database (both fields unset) has no throughput sub-resource, and these actions go unused."

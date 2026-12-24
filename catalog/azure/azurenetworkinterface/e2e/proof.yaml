@@ -1,0 +1,39 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurenetworkinterface
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNetworkInterface
+              reach: target
+            - key: JoinSubnetAndPublicIp
+              reach: target
+            - key: AttachSecurityGroups
+              reach: target
+            - key: JoinLoadBalancingPools
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/applicationGateways/backendAddressPools/join/action
+            - Microsoft.Network/applicationSecurityGroups/joinIpConfiguration/action
+            - Microsoft.Network/loadBalancers/backendAddressPools/join/action
+            - Microsoft.Network/loadBalancers/inboundNatRules/join/action
+            - Microsoft.Network/networkInterfaces/delete
+            - Microsoft.Network/networkInterfaces/read
+            - Microsoft.Network/networkInterfaces/write
+            - Microsoft.Network/networkSecurityGroups/join/action
+            - Microsoft.Network/publicIPAddresses/join/action
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - network_interface_id
+            recipe_digest: dea4019407a6ace590e4cc631c3223da76f90c65d0a0949d90af6389e35d4293
+            result: round_tripped
+          module_digest: 4cda0dc44e2626c9331109b7ab74b736d84f0780eb43bc06312b64f00443d341
+          proven_on: "2026-12-24"
+          scenarios:
+            - lb-membership
+            - minimal
+            - two-ip-configurations
+          source: e2e-prove run on 2026-12-24T22:16:20Z

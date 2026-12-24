@@ -23,8 +23,9 @@ spec:
                 - node_pool_id
             recipe_digest: ee3f7e9758423acbb1f5c4adc048a795826138dd184ee724471968bd97278426
             result: round_tripped
-          module_digest: 028e9f4fcc0dc9bbfcddec802da4cf1f6b2db13c14d7bc4c12f26141b57cb7b9
+          module_digest: c8b8ff677be56fc1786af62bc8ccf87dd48c10933cd3edf19ca07761bf90603b
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T04:03:46Z
+            - spot-default-eviction
+          source: e2e-prove run on 2026-12-24T22:16:20Z

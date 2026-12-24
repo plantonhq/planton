@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureexpressrouteport
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageExpressRoutePort
+              reach: target
+            - key: ManagePortAuthorizations
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/expressRoutePorts/authorizations/delete
+            - Microsoft.Network/expressRoutePorts/authorizations/read
+            - Microsoft.Network/expressRoutePorts/authorizations/write
+            - Microsoft.Network/expressRoutePorts/delete
+            - Microsoft.Network/expressRoutePorts/read
+            - Microsoft.Network/expressRoutePorts/write
+          import:
+            attributes_supplied:
+                - express_route_port_id
+            recipe_digest: e39c1b0d9268ca60f9aa8dec5b64ed1fbadf498afff469a004b29a5b25d6977c
+            result: round_tripped
+          module_digest: bfd3ca5f30a398a2acb3296330884657e52514f27c03e1bc526e7005df2821a4
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T18:36:23Z

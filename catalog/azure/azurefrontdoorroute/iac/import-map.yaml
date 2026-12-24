@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurefrontdoorroute
+spec:
+  # The route's identity is its full ARM resource ID.
+  values:
+    - name: route_id
+      derivations:
+        - from_output: route_id
+      where_to_find: >-
+        `az afd route show -g <rg> --profile-name <profile>
+        --endpoint-name <endpoint> --route-name <name> --query id`.

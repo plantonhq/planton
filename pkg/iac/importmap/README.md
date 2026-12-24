@@ -693,6 +693,14 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpvertexaisearchdatastore` | 2026-12-25, `custom-schema-and-parsing`, `minimal`, `website-basic-site-search` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcppubsubschema` | 2026-12-25, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpcloudsqluser` | 2026-12-25, `iam-service-account`, `minimal` (asks for `user_name`) | provider-only settings (config-only, see the catalog rows) |
+| `azurecosmosdbmongodatabase` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecosmosdbsqldatabase` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecosmosdbsqlroleassignment` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecosmosdbsqlroledefinition` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredataprotectionbackupinstance` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureexpressrouteport` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefrontdoorroute` | 2026-12-24, minimal, rule-set-attach (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurenetworkinterface` | 2026-12-24, lb-membership, minimal, two-ip-configurations (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

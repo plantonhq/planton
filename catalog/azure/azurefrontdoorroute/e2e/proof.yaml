@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurefrontdoorroute
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: AttachOriginsRulesAndDomains
+              reach: target
+            - key: ManageRoute
+              reach: target
+          granted_permissions:
+            - Microsoft.Cdn/profiles/afdendpoints/routes/delete
+            - Microsoft.Cdn/profiles/afdendpoints/routes/read
+            - Microsoft.Cdn/profiles/afdendpoints/routes/write
+            - Microsoft.Cdn/profiles/customDomains/write
+            - Microsoft.Cdn/profiles/originGroups/write
+            - Microsoft.Cdn/profiles/ruleSets/write
+          import:
+            attributes_supplied:
+                - route_id
+            recipe_digest: 8843b6bcaa3e54847e5210b4c52017d6e4d69e514275af91959c58afe0208da1
+            result: round_tripped
+          module_digest: d977f6ae03ddaad79380aa3f28548fa63bc32f9a0af2c7fd835fef1a5f96d25d
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+            - rule-set-attach
+          source: e2e-prove run on 2026-12-24T22:16:20Z

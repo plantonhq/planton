@@ -13,7 +13,7 @@ spec:
       - purpose: ReadProtectedDisk
         actions:
           - Microsoft.Compute/disks/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: For the disk variant. Azure checks this action on the disk's own scope when the backup instance is written (service-side). The other variants have their own data sources, and what Azure checks on those was not tried.
       - purpose: ManageBackupInstance
@@ -23,6 +23,6 @@ spec:
           - Microsoft.DataProtection/backupVaults/backupInstances/delete
           - Microsoft.DataProtection/backupVaults/backupInstances/operationResults/read
           - Microsoft.DataProtection/backupVaults/operationStatus/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Covers all six count-gated variant resources (azurerm_data_protection_backup_instance_blob_storage / _disk / _kubernetes_cluster / _mysql_flexible_server / _postgresql_flexible_server / _data_lake_storage and their classic-SDK Pulumi twins) -- exactly one materializes per deployment, and every variant is the same ARM child type under the vault, whichever argument names its provider resource uses. The vault, policy, and datasource references arrive as resolved literals in the payload, so the modules read no other API. The create and the delete are followed through the vault's operationStatus/read. Without it Azure creates the backup instance but the deploy fails and loses track of it, and the vault can't be deleted until it is removed. Lifecycle is create, read/refresh, in-place policy re-bind (backupInstances/write; the kubernetes_cluster variant instead replaces), and delete. Backup Contributor on the vault's resource group covers the group -- distinct from the VAULT IDENTITY's datasource grants (Disk Backup Reader, Disk Snapshot Contributor, Storage Account Backup Contributor, the AKS extension + trusted access, the flexible servers' backup roles), which Azure validates at create time against the vault's managed identity, not the deploying principal. All four actions are present in the committed operations inventory (Microsoft.DataProtection)."

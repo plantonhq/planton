@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecosmosdbmongodatabase
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageMongoDatabase
+              reach: target
+            - key: ManageDatabaseThroughput
+              reach: target
+          granted_permissions:
+            - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/delete
+            - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/read
+            - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings/read
+            - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/throughputSettings/write
+            - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/write
+            - Microsoft.DocumentDB/databaseAccounts/read
+          import:
+            attributes_supplied:
+                - mongo_database_id
+            recipe_digest: 4a732a4e2f63b411cb198084f05d6ddfcad9200ef3138c69c196314274fbe7ff
+            result: round_tripped
+          module_digest: 9d96fd78ed13a6063aff4dd6360d280f38e99d58ef2158bdd36bb311d91daf26
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T22:16:20Z

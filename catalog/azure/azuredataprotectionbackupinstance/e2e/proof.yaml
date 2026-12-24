@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredataprotectionbackupinstance
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ReadProtectedDisk
+              reach: target
+            - key: ManageBackupInstance
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/disks/read
+            - Microsoft.DataProtection/backupVaults/backupInstances/delete
+            - Microsoft.DataProtection/backupVaults/backupInstances/operationResults/read
+            - Microsoft.DataProtection/backupVaults/backupInstances/read
+            - Microsoft.DataProtection/backupVaults/backupInstances/write
+            - Microsoft.DataProtection/backupVaults/operationStatus/read
+          import:
+            attributes_supplied:
+                - backup_instance_id
+            recipe_digest: 35646694e225e43586596eab30dbb43d386b9112d79a57e4c5126578f7b6982d
+            result: round_tripped
+          module_digest: 27e8e5891a3499d88f902a7ed243adff26ff07cee0a0a922c03a67f7181a52a7
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T22:16:20Z

@@ -1,0 +1,69 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurenetworkinterface
+spec:
+  # The interface imports by its full ARM resource ID. Each association
+  # joins that ID to the ID of what the interface is attached to; the
+  # module keys a pool or NAT rule membership "<ip configuration>/<position>".
+  values:
+    - name: network_interface_id
+      derivations:
+        - from_output: network_interface_id
+      where_to_find: >-
+        Portal -> Network interfaces -> the interface -> Overview -> JSON
+        View -> Resource ID, or `az network nic show -g <rg> -n <name>
+        --query id`.
+    - name: network_security_group_id
+      derivations:
+        - from_spec_field: network_security_group_id.value
+      where_to_find: >-
+        The resource ID of the network security group on the interface;
+        `az network nic show -g <rg> -n <name> --query
+        networkSecurityGroup.id`.
+    - name: application_security_group_id
+      derivations:
+        - from_spec_element:
+            path: "application_security_group_ids[$index].value"
+      where_to_find: >-
+        The resource ID of an application security group the interface
+        joins; `az network nic show -g <rg> -n <name>` lists them under
+        each IP configuration's applicationSecurityGroups.
+    - name: ip_configuration_name
+      derivations:
+        - from_address_key_pattern:
+            pattern: '^(?P<config>[^/]+)/(?P<position>[0-9]+)$'
+            group: config
+      where_to_find: >-
+        The IP configuration that holds the membership; `az network nic
+        show -g <rg> -n <name>` lists them under ipConfigurations.
+    - name: load_balancer_backend_address_pool_id
+      derivations:
+        - from_spec_element:
+            path: "ip_configurations[name=$config].load_balancer_backend_address_pool_ids[$position].value"
+            key_pattern:
+              pattern: '^(?P<config>[^/]+)/(?P<position>[0-9]+)$'
+      where_to_find: >-
+        The resource ID of the load balancer pool the IP configuration
+        joins; `az network nic show -g <rg> -n <name>` lists them under
+        loadBalancerBackendAddressPools.
+    - name: inbound_nat_rule_id
+      derivations:
+        - from_spec_element:
+            path: "ip_configurations[name=$config].load_balancer_inbound_nat_rule_ids[$position].value"
+            key_pattern:
+              pattern: '^(?P<config>[^/]+)/(?P<position>[0-9]+)$'
+      where_to_find: >-
+        The resource ID of the load balancer NAT rule that targets the IP
+        configuration; `az network nic show -g <rg> -n <name>` lists them
+        under loadBalancerInboundNatRules.
+    - name: application_gateway_backend_address_pool_id
+      derivations:
+        - from_spec_element:
+            path: "ip_configurations[name=$config].application_gateway_backend_address_pool_ids[$position].value"
+            key_pattern:
+              pattern: '^(?P<config>[^/]+)/(?P<position>[0-9]+)$'
+      where_to_find: >-
+        The resource ID of the application gateway pool the IP
+        configuration joins; `az network nic show -g <rg> -n <name>` lists
+        them under applicationGatewayBackendAddressPools.
