@@ -207,18 +207,31 @@ func deterministicGUID(name string) string {
 // awaitServicePrincipal waits until Entra issues the new secret a token: an
 // app registration reaches the token service within a minute.
 func awaitServicePrincipal(ctx context.Context, tenantID, clientID, secret, subscriptionID string) error {
-	cred, err := azidentity.NewClientSecretCredential(tenantID, clientID, secret, nil)
-	if err != nil {
-		return err
-	}
+	// Microsoft Entra answers from several servers, and one the new secret
+	// has not reached yet refuses it (AADSTS7000215) after another accepted
+	// it. The secret counts as accepted only after several fresh sign-ins
+	// in a row succeed; each attempt builds its own credential, because a
+	// credential caches the token it got and would never ask again.
+	const needed = 3
 	deadline := time.Now().Add(3 * time.Minute)
+	accepted := 0
 	for {
-		_, err := cred.GetToken(ctx, policy.TokenRequestOptions{Scopes: []string{armEndpoint + "/.default"}})
-		if err == nil {
-			// The role assignment spreads a little after the token works.
-			time.Sleep(30 * time.Second)
-			return nil
+		cred, err := azidentity.NewClientSecretCredential(tenantID, clientID, secret, nil)
+		if err != nil {
+			return err
 		}
+		_, err = cred.GetToken(ctx, policy.TokenRequestOptions{Scopes: []string{armEndpoint + "/.default"}})
+		if err == nil {
+			accepted++
+			if accepted >= needed {
+				// The role assignment spreads a little after the token works.
+				time.Sleep(30 * time.Second)
+				return nil
+			}
+			time.Sleep(5 * time.Second)
+			continue
+		}
+		accepted = 0
 		if time.Now().After(deadline) {
 			return errors.Wrap(err, "the lane app's secret never yielded a token")
 		}
