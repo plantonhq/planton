@@ -24,6 +24,17 @@ spec:
   #   - annotations, a GKE cluster's resource_labels and a node pool's
   #     node_config.taint work the same way: effective_annotations,
   #     effective_labels and effective_taints stay checked.
+  #   - Google's own resource names often carry the project's NUMBER. Where the
+  #     project (or a parent built from it) replaces the resource on a change,
+  #     build the ID from {project_id} instead of taking the full name.
+  #   - Read the provider's code before declaring a setting config-only. A read
+  #     that returns d.Get(...), or no read at all, means nobody can see the
+  #     live value. When a change to such a setting REPLACES the resource, no
+  #     row can help: the scenario skips the import and says why, and the kind's
+  #     GUIDE.md says what to do instead.
+  #   - When the first deploy after an import would change something real (an
+  #     expiry that starts again, a value written twice), that is a skip too,
+  #     never a config-only setting.
   resource_types:
     # --- IAM -----------------------------------------------------------------
     - terraform_type: google_project_iam_custom_role
