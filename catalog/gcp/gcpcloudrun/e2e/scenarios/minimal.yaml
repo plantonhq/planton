@@ -38,7 +38,7 @@ spec:
         containerPort: 8080
       resources:
         cpu: "1"
-        memory: 256Mi # Google refuses under 512Mi when a service bills per instance, so this deploys only if leaving cpuIdle out means billed by request
+        memory: 256Mi # Google refuses under 512Mi when a service bills per instance, so this deploys only if leaving cpuIdle out means billed by request; it also refuses it on the second generation, so executionEnvironment stays out
         startupCpuBoost: true
       readinessProbe:
         periodSeconds: 10
@@ -51,6 +51,5 @@ spec:
     maxInstanceCount: 4
   allowUnauthenticated: true
   ingress: INGRESS_TRAFFIC_ALL
-  executionEnvironment: EXECUTION_ENVIRONMENT_GEN2
   deletionProtection: false
   deletionPolicy: DELETE
