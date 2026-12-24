@@ -690,7 +690,7 @@ spec:
     - terraform_type: google_dialogflow_cx_agent
       pulumi_type: gcp:diagflow/cxAgent:CxAgent
       id_format: "{location}/{agent_id}"
-      config_only_attributes: [deletion_policy, advanced_settings.logging_settings]
+      config_only_attributes: [deletion_policy, advanced_settings.logging_settings, start_playbook, delete_chat_engine_on_destroy]
     - terraform_type: google_dialogflow_cx_environment
       pulumi_type: gcp:diagflow/cxEnvironment:CxEnvironment
       id_format: "{agent_name}/environments/{environment_id}"
