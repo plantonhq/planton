@@ -1,0 +1,34 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurebackupprotectedvm
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageProtectedItem
+              reach: target
+            - key: ReadVaultAndPolicy
+              reach: target
+            - key: ReadSourceVm
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/virtualMachines/read
+            - Microsoft.Compute/virtualMachines/write
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/delete
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/operationsStatus/read
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/read
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/write
+            - Microsoft.RecoveryServices/Vaults/backupOperations/read
+            - Microsoft.RecoveryServices/Vaults/backupPolicies/read
+            - Microsoft.RecoveryServices/Vaults/read
+          import:
+            attributes_supplied:
+                - backup_protected_vm_id
+            recipe_digest: ead358cff7b2213a17ee2d3a83d356cdd7277ff12353d53d4d2d78bbaf8f6d01
+            result: round_tripped
+          module_digest: 2a46a4d09458189eb57c7e70796d17672c34e3b6a83cb2884fdf2c9d0276a4fc
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T16:43:37Z

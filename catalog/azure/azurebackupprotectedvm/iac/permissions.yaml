@@ -15,20 +15,22 @@ spec:
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/read
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/write
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/delete
-        provenance: derived
+          - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/operationsStatus/read
+          - Microsoft.RecoveryServices/Vaults/backupOperations/read
+        provenance: proven
         privilege: ordinary
-        notes: Covers azurerm_backup_protected_vm / backup.NewProtectedVM -- register the VM under the policy (write on the vault-scoped protected item ARM derives the name of), refresh, in-place updates (policy re-point, disk scoping, protection_state), and destroy (which stops protection AND deletes backup data -- the modules keep the engines' default). Typically held via Backup Contributor or Contributor on the VAULT's resource group. Providers poll the item after mutations, so read persists through creates and destroys.
+        notes: Covers azurerm_backup_protected_vm / backup.NewProtectedVM -- register the VM under the policy (write on the vault-scoped protected item ARM derives the name of), refresh, in-place updates (policy re-point, disk scoping, protection_state), and destroy (which stops protection AND deletes backup data -- the modules keep the engines' default). Typically held via Backup Contributor or Contributor on the VAULT's resource group. Providers poll the item after mutations, so read persists through creates and destroys. The create is followed through operationsStatus/read and the destroy through backupOperations/read. Without the first, Azure creates the backup but the deploy fails and loses track of it, and the vault can't be deleted until it is removed.
       - purpose: ReadVaultAndPolicy
         actions:
           - Microsoft.RecoveryServices/Vaults/read
           - Microsoft.RecoveryServices/Vaults/backupPolicies/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The providers address the protected item as a child of the named vault and validate the referenced backup_policy_id against it at plan and apply time -- reads on the vault and its policies, on the vault's scope.
       - purpose: ReadSourceVm
         actions:
           - Microsoft.Compute/virtualMachines/read
           - Microsoft.Compute/virtualMachines/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The modules never call the compute API -- the resolved source_vm_id rides the registration payload -- but ARM derives the protected item's identity from the VM's group and name and validates the VM exists in the vault's region, reading it on the VM's own scope (service-side). Azure also refuses the registration unless the caller may write the VM, though nothing on it changes. VMs in other resource groups need both there.

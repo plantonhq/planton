@@ -27,8 +27,8 @@ spec:
                 - search_service_id
             recipe_digest: 05a8cfe8c03b8392971012a8da68f6311e1894e1255b8c33df6009751b997285
             result: round_tripped
-          module_digest: 38a70d909a189ae4504d328921cda446f369d57f81a90ed1567fa36e20227344
+          module_digest: 9a689ddf8b34943d4de7505fc43caecacc7aea6db63264889139d80b5ece7ac5
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T04:03:46Z
+          source: e2e-prove run on 2026-12-24T16:56:44Z

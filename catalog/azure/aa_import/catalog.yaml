@@ -988,6 +988,11 @@ spec:
     - terraform_type: azurerm_cdn_frontdoor_route
       pulumi_type: azure:cdn/frontdoorRoute:FrontdoorRoute
       id_format: "{route_id}"
+      # The origins are listed on the route only so the engine creates and
+      # deletes things in the right order. The provider never sends them to
+      # Azure and can't read them back, so the first apply after an import
+      # writes them to the state and changes nothing in Azure.
+      config_only_attributes: [cdn_frontdoor_origin_ids]
     - terraform_type: azurerm_cdn_frontdoor_rule_set
       pulumi_type: azure:cdn/frontdoorRuleSet:FrontdoorRuleSet
       id_format: "{rule_set_id}"

@@ -15,9 +15,11 @@ spec:
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/read
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/write
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/delete
+          - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/operationsStatus/read
+          - Microsoft.RecoveryServices/Vaults/backupOperations/read
         provenance: derived
         privilege: ordinary
-        notes: Covers azurerm_backup_protected_file_share / backup.NewProtectedFileShare -- register the share under the policy (write on the vault-scoped protected item), refresh, the one in-place update the spec allows (policy re-point), and destroy (which stops protection AND deletes backup data -- the modules keep the engines' default). Typically held via Backup Contributor or Contributor on the VAULT's resource group.
+        notes: Covers azurerm_backup_protected_file_share / backup.NewProtectedFileShare -- register the share under the policy (write on the vault-scoped protected item), refresh, the one in-place update the spec allows (policy re-point), and destroy (which stops protection AND deletes backup data -- the modules keep the engines' default). Typically held via Backup Contributor or Contributor on the VAULT's resource group. The create is followed through operationsStatus/read and the destroy through backupOperations/read. Without the first, Azure creates the backup but the deploy fails and loses track of it, and the vault can't be deleted until it is removed.
       - purpose: DiscoverProtectableShares
         actions:
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/items/read
@@ -38,6 +40,7 @@ spec:
       - purpose: ReadStorageAccount
         actions:
           - Microsoft.Storage/storageAccounts/read
+          - Microsoft.Storage/storageAccounts/write
         provenance: derived
         privilege: ordinary
-        notes: The modules never call the storage API -- the resolved source_storage_account_id rides the payload -- but ARM validates the account (and that the named share lives in it) on the ACCOUNT's own scope at create time (service-side). Accounts in other resource groups need this read there.
+        notes: The modules never call the storage API -- the resolved source_storage_account_id rides the payload -- but ARM validates the account (and that the named share lives in it) on the ACCOUNT's own scope at create time (service-side). Azure also refuses the registration unless the caller may write the account, though nothing on it changes. Accounts in other resource groups need both there.

@@ -1,0 +1,49 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevirtualhub
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVirtualHub
+              reach: target
+            - key: JoinVirtualWan
+              reach: target
+            - key: ManageHubRouteTables
+              reach: target
+            - key: ManageRouteMaps
+              reach: target
+            - key: ManageBgpConnections
+              reach: target
+            - key: ManageRoutingIntent
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/azurefirewalls/read
+            - Microsoft.Network/virtualHubs/bgpConnections/delete
+            - Microsoft.Network/virtualHubs/bgpConnections/read
+            - Microsoft.Network/virtualHubs/bgpConnections/write
+            - Microsoft.Network/virtualHubs/delete
+            - Microsoft.Network/virtualHubs/hubRouteTables/delete
+            - Microsoft.Network/virtualHubs/hubRouteTables/read
+            - Microsoft.Network/virtualHubs/hubRouteTables/write
+            - Microsoft.Network/virtualHubs/hubVirtualNetworkConnections/read
+            - Microsoft.Network/virtualHubs/read
+            - Microsoft.Network/virtualHubs/routeMaps/delete
+            - Microsoft.Network/virtualHubs/routeMaps/read
+            - Microsoft.Network/virtualHubs/routeMaps/write
+            - Microsoft.Network/virtualHubs/routingIntent/delete
+            - Microsoft.Network/virtualHubs/routingIntent/read
+            - Microsoft.Network/virtualHubs/routingIntent/write
+            - Microsoft.Network/virtualHubs/write
+            - Microsoft.Network/virtualWans/join/action
+          import:
+            attributes_supplied:
+                - virtual_hub_id
+            recipe_digest: a955d9558158a8e1724271febf1d84800f637b122f87510de8c1424b5c8c0b73
+            result: round_tripped
+          module_digest: da6d10e5bcab3685ab6695324a336148488e12224856b6b926927df155b5825e
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T16:43:37Z

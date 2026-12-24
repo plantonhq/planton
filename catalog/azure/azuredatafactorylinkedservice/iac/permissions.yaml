@@ -15,12 +15,12 @@ spec:
           - Microsoft.DataFactory/factories/linkedServices/read
           - Microsoft.DataFactory/factories/linkedServices/write
           - Microsoft.DataFactory/factories/linkedServices/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers all 23 connection variants the module fans out to (azurerm_data_factory_linked_service_azure_blob_storage through _web plus azurerm_data_factory_linked_custom_service) -- Azure stores every type in the same factory-scoped linkedservices namespace, so create, read/refresh, update, and destroy are the same three child operations on the factory for each. Held at the factory's scope; Data Factory Contributor carries them. The module parses data_factory_id client-side and performs no factory read or key listing -- secrets travel write-only in the PUT payload, and Key-Vault-sourced references are resolved by Data Factory itself at run time (using the factory's identity), never by the deploying principal. Only the Key Vault variant needs more, in its own group. ARM's inventory spells the child segment camel-case (linkedServices).
       - purpose: ReadLinkedKeyVault
         actions:
           - Microsoft.KeyVault/vaults/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Only for the Key Vault variant. The provider reads the vault on the vault's own scope to learn its address before it writes the linked service, and on later plans finds the vault again by listing the vaults in the subscription. It reads no secret.

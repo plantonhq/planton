@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredatafactorylinkedservice
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageLinkedService
+              reach: target
+            - key: ReadLinkedKeyVault
+              reach: target
+          granted_permissions:
+            - Microsoft.DataFactory/factories/linkedServices/delete
+            - Microsoft.DataFactory/factories/linkedServices/read
+            - Microsoft.DataFactory/factories/linkedServices/write
+            - Microsoft.KeyVault/vaults/read
+          import:
+            attributes_supplied:
+                - linked_service_id
+            recipe_digest: bfd03f22dea22c7bb0d4b1863cc2974787bab468f30b134ad154ce7fbf462ef6
+            result: round_tripped
+          module_digest: 3c2eb9ba992ba732b6bdfbfecb7f180e98ed6195fc3103ab95a39a5488d6331b
+          proven_on: "2026-12-24"
+          scenarios:
+            - blob-managed-identity
+            - key-vault
+            - web-anonymous
+          source: e2e-prove run on 2026-12-24T16:56:44Z

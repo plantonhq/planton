@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevirtualmachine
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVirtualMachine
+              reach: target
+            - key: ManageDisks
+              reach: target
+            - key: JoinNetworkInterfaces
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/disks/delete
+            - Microsoft.Compute/disks/read
+            - Microsoft.Compute/disks/write
+            - Microsoft.Compute/virtualMachines/delete
+            - Microsoft.Compute/virtualMachines/read
+            - Microsoft.Compute/virtualMachines/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/networkInterfaces/join/action
+            - Microsoft.Network/networkInterfaces/read
+          import:
+            attributes_supplied:
+                - vm_id
+            recipe_digest: 06de24b8def34281a797da7b4f224807b9cac8ee5790de53031aaad72cfd4a00
+            result: round_tripped
+          module_digest: b5775061688328573cebbee694cc113453a70848b6a1fcecedb66c1866420a35
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T12:17:57Z

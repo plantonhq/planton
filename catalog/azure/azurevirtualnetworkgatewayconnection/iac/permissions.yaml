@@ -16,25 +16,25 @@ spec:
           - Microsoft.Network/connections/write
           - Microsoft.Network/connections/delete
           - Microsoft.Network/connections/sharedkey/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_virtual_network_gateway_connection / network.NewVirtualNetworkGatewayConnection -- create, refresh, in-place updates (routing weight, BGP, IPsec policy, NAT rule opt-ins, tags), and destroy. The pre-shared key travels inside the connection PUT payload (authorized by connections/write), but every provider REFRESH also calls the dedicated shared-key GET -- even on ExpressRoute connections, where ARM returns an empty body -- and Azure authorizes that read as its own action; without it, plan/refresh fails with LinkedAccessCheckFailed. Microsoft's providerOperations inventory spells that action all-lowercase (connections/sharedkey/action) while its read/write siblings are camel-cased (connections/sharedKey/read, connections/sharedKey/write) -- spelled verbatim as the inventory publishes them. Every action in this manifest is included in Azure's built-in Network Contributor role, the coarse grant this manifest replaces.
       - purpose: ReadReferencedGateways
         actions:
           - Microsoft.Network/virtualNetworkGateways/read
           - Microsoft.Network/virtualNetworkGateways/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The modules never call the gateway API -- they pass the resolved virtual_network_gateway_id (and, on VNET_TO_VNET connections, peer_virtual_network_gateway_id) in the connection payload -- but ARM validates every referenced gateway at create (service-side), which requires read and write on each gateway's scope (Azure refused the connection without the write in a test by hand on 2026-12-24; the gateway itself is not changed).
       - purpose: ReadLocalNetworkGateway
         actions:
           - Microsoft.Network/localnetworkgateways/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Needed for IPSEC (site-to-site) connections -- ARM validates the referenced local_network_gateway_id at create (service-side). Microsoft's providerOperations inventory spells this resource type in all-lowercase (localnetworkgateways), unlike its camel-cased siblings -- the action is spelled verbatim as the inventory publishes it.
       - purpose: JoinExpressRouteCircuit
         actions:
           - Microsoft.Network/expressRouteCircuits/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Needed for EXPRESS_ROUTE connections in the SAME subscription -- ARM authorizes linking a gateway to the referenced circuit with join/action on the circuit's scope (service-side). For a circuit in ANOTHER subscription the authorization_key redeems the circuit owner's issued authorization instead -- the key substitutes for RBAC the runner cannot hold on the foreign scope.

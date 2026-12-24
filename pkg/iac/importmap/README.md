@@ -675,6 +675,16 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpbigqueryconnection` | 2026-12-24, both scenarios (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpbinaryauthorizationattestor` | 2026-12-24, `kms-signer-created-note`, `pgp-created-note` (asks for `member`, `note_name`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpcloudarmorpolicy` | 2026-12-24, `basic-allowlist`, `regional-waf` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azurebackupprotectedvm` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredatafactoryintegrationruntime` | 2026-12-24, azure-dataflow-vnet, self-hosted-bridge, ssis-stopped (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredatafactorylinkedservice` | 2026-12-24, blob-managed-identity, key-vault, web-anonymous (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureprivatednsresolver` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureprivatednsresolverforwardingruleset` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualhub` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualhubconnection` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualmachine` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualnetworkgateway` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevirtualnetworkgatewayconnection` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

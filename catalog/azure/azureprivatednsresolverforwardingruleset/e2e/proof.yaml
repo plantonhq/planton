@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureprivatednsresolverforwardingruleset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRuleset
+              reach: target
+            - key: ManageForwardingRules
+              reach: target
+            - key: BindOutboundEndpoints
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/dnsForwardingRulesets/delete
+            - Microsoft.Network/dnsForwardingRulesets/forwardingRules/delete
+            - Microsoft.Network/dnsForwardingRulesets/forwardingRules/read
+            - Microsoft.Network/dnsForwardingRulesets/forwardingRules/write
+            - Microsoft.Network/dnsForwardingRulesets/read
+            - Microsoft.Network/dnsForwardingRulesets/write
+            - Microsoft.Network/dnsResolvers/outboundEndpoints/join/action
+          import:
+            attributes_supplied:
+                - dns_forwarding_ruleset_id
+            recipe_digest: dab7a345697c6a6e0c02069cb3fda3525439476b9e9912b11df1dd3b8e034357
+            result: round_tripped
+          module_digest: 319642d2fe15b77526433a888c708827ab0c11f1437ac677ca68118a1a24727c
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T12:17:57Z

@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureprivatednsresolver
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDnsResolver
+              reach: target
+            - key: ManageInboundEndpoints
+              reach: target
+            - key: ManageOutboundEndpoints
+              reach: target
+            - key: JoinVirtualNetwork
+              reach: target
+            - key: JoinEndpointSubnets
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/dnsResolvers/delete
+            - Microsoft.Network/dnsResolvers/inboundEndpoints/delete
+            - Microsoft.Network/dnsResolvers/inboundEndpoints/read
+            - Microsoft.Network/dnsResolvers/inboundEndpoints/write
+            - Microsoft.Network/dnsResolvers/outboundEndpoints/delete
+            - Microsoft.Network/dnsResolvers/outboundEndpoints/read
+            - Microsoft.Network/dnsResolvers/outboundEndpoints/write
+            - Microsoft.Network/dnsResolvers/read
+            - Microsoft.Network/dnsResolvers/write
+            - Microsoft.Network/virtualNetworks/join/action
+            - Microsoft.Network/virtualNetworks/read
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+            - Microsoft.Network/virtualNetworks/subnets/read
+            - Microsoft.Network/virtualNetworks/subnets/write
+          import:
+            attributes_supplied:
+                - dns_resolver_id
+            recipe_digest: 07dc36223e23ed303a3c406dede35b80eae240eab369236c22a114199a422a77
+            result: round_tripped
+          module_digest: f67633c96f0ede737d14d2f4ef148272749d6480bc02c67649c6f6411a4adc19
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T12:17:57Z

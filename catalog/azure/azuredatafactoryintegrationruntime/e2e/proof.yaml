@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredatafactoryintegrationruntime
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageIntegrationRuntime
+              reach: target
+            - key: ReadManagedVirtualNetwork
+              reach: target
+            - key: ReadSelfHostedAuthKeys
+              reach: target
+            - key: EnableInteractiveAuthoring
+              reach: target
+          granted_permissions:
+            - Microsoft.DataFactory/factories/integrationruntimes/delete
+            - Microsoft.DataFactory/factories/integrationruntimes/enableInteractiveQuery/action
+            - Microsoft.DataFactory/factories/integrationruntimes/getstatus/read
+            - Microsoft.DataFactory/factories/integrationruntimes/listauthkeys/action
+            - Microsoft.DataFactory/factories/integrationruntimes/read
+            - Microsoft.DataFactory/factories/integrationruntimes/write
+            - Microsoft.DataFactory/factories/managedVirtualNetworks/read
+          import:
+            attributes_supplied:
+                - integration_runtime_id
+            recipe_digest: 3d24fa687658e48678eb57527bffd88f4cdf123b98736862194fcf134f7cade9
+            result: round_tripped
+          module_digest: 9458ed2fe0f6c8c0e314e3c9d6b5e43bf023b9178a1e93a50d66bf0b96a2b670
+          proven_on: "2026-12-24"
+          scenarios:
+            - azure-dataflow-vnet
+            - self-hosted-bridge
+            - ssis-stopped
+          source: e2e-prove run on 2026-12-24T16:56:44Z

@@ -1,0 +1,36 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevirtualnetworkgateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVirtualNetworkGateway
+              reach: target
+            - key: ManageNatRules
+              reach: target
+            - key: JoinGatewaySubnetAndPublicIps
+              reach: target
+            - key: ReadLocalNetworkGateway
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/localnetworkgateways/read
+            - Microsoft.Network/publicIPAddresses/join/action
+            - Microsoft.Network/virtualNetworkGateways/delete
+            - Microsoft.Network/virtualNetworkGateways/natRules/delete
+            - Microsoft.Network/virtualNetworkGateways/natRules/read
+            - Microsoft.Network/virtualNetworkGateways/natRules/write
+            - Microsoft.Network/virtualNetworkGateways/read
+            - Microsoft.Network/virtualNetworkGateways/write
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - virtual_network_gateway_id
+            recipe_digest: ac22f0a406c538ea8740e929255b92c51fdd35fc68ff8259613c6ab9ab702d1d
+            result: round_tripped
+          module_digest: 7f7a104b70e23806d8c59855c41ab412fce761fcf5d9bf8fb555749468bd0eca
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T16:43:37Z

@@ -1,0 +1,24 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurevirtualmachine
+spec:
+  # The machine imports by its full ARM resource ID, whichever operating
+  # system the spec picks. Each attached disk is addressed under it by the
+  # disk's name, the end of the disk ID the spec attaches at that LUN.
+  values:
+    - name: vm_id
+      derivations:
+        - from_output: vm_id
+      where_to_find: >-
+        Portal -> Virtual machines -> the machine -> Overview -> JSON View
+        -> Resource ID, or `az vm show -g <rg> -n <name> --query id`.
+    - name: data_disk_name
+      derivations:
+        - from_spec_element:
+            path: "data_disk_attachments[lun=$key].managed_disk_id.value"
+            transform:
+              last_path_segment: true
+      where_to_find: >-
+        The attached disk's name; `az vm show -g <rg> -n <name>` lists
+        each with its LUN under storageProfile.dataDisks.

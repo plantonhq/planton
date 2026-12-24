@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevirtualhubconnection
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageHubConnection
+              reach: target
+            - key: PeerSpokeVirtualNetwork
+              reach: target
+            - key: ReadReferencedHubRouting
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/virtualHubs/hubRouteTables/read
+            - Microsoft.Network/virtualHubs/hubVirtualNetworkConnections/delete
+            - Microsoft.Network/virtualHubs/hubVirtualNetworkConnections/read
+            - Microsoft.Network/virtualHubs/hubVirtualNetworkConnections/write
+            - Microsoft.Network/virtualHubs/routeMaps/read
+            - Microsoft.Network/virtualNetworks/peer/action
+          import:
+            attributes_supplied:
+                - virtual_hub_connection_id
+            recipe_digest: 02b812553ee9bfe32329477b584282028cb27c2b47cd0ac761185e9f61ae497a
+            result: round_tripped
+          module_digest: 3401e49e8bb95e0c6a2a8c7b317f39b4b5b4f0e3ec70334e83e66357fee1eb39
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T16:43:37Z
