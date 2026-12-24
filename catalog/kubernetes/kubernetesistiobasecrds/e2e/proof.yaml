@@ -1,0 +1,23 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesistiobasecrds
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,get,patch,update
+              reach: target
+          granted_permissions:
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:patch
+            - apiextensions.k8s.io/customresourcedefinitions:update
+          import:
+            reason: The kind has no import recipe yet.
+            result: not_attempted
+          module_digest: 75666f8b95c81b7c2ba88f771d584b793cef5cc54ea7ec60e1ad49b5463b2efd
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T09:44:33Z

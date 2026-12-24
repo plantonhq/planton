@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesrequestauthentication
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: security.istio.io/requestauthentications:create,delete,get,patch,update
+              reach: target
+            - key: security.istio.io/requestauthentications:list,watch
+              reach: target
+          granted_permissions:
+            - security.istio.io/requestauthentications:create
+            - security.istio.io/requestauthentications:delete
+            - security.istio.io/requestauthentications:get
+            - security.istio.io/requestauthentications:list
+            - security.istio.io/requestauthentications:patch
+            - security.istio.io/requestauthentications:update
+            - security.istio.io/requestauthentications:watch
+          import:
+            recipe_digest: f215979584be28992884f321f48c87b277eaabf7ed8243218c2d428d0a48c840
+            result: round_tripped
+          module_digest: d2d940d16f8e0e2fe59db0581cae920bfb5140e33576f6d06bf160b002bc2c2b
+          proven_on: "2026-12-24"
+          scenarios:
+            - behavioral-jwt
+            - minimal
+          source: e2e-prove run on 2026-12-24T09:44:33Z

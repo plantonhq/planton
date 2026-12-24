@@ -20,5 +20,5 @@ spec:
           - update
           - patch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubectl_manifest.istio_base_crds -- one instance per CRD document in the pinned istio/base crd-all.gen.yaml bundle (fetched via the http data source, which needs no cluster permission), each applied cluster-scoped via server-side apply with force_conflicts. No delete -- a destroy keeps the CRDs on both engines (apply_only, RetainOnDelete), so it only forgets them.
