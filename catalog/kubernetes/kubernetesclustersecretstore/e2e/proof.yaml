@@ -32,8 +32,8 @@ spec:
           import:
             recipe_digest: db20a2dadacce5d7475dce888a166e0bf52636d89d315a956f7313e969d9a81a
             result: round_tripped
-          module_digest: a8f4b932ead9940272998e94799be5d241128337fcda903a8f85e9502b7e35f3
-          proven_on: "2026-12-22"
+          module_digest: 5266b13f2996332873c9910b1fc919a8b87d77e439b0731519dce2d34d6f9dfa
+          proven_on: "2026-12-24"
           scenarios:
             - fake-backend
-          source: e2e-prove run on 2026-12-22T17:09:09Z
+          source: e2e-prove run on 2026-12-24T14:12:03Z

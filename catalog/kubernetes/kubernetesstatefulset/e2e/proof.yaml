@@ -76,11 +76,11 @@ spec:
             - policy/poddisruptionbudgets:update
             - policy/poddisruptionbudgets:watch
           import:
-            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.rollout -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1973553615/terraform.tfstate.pre-roundtrip
+            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.rollout -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-2445710654/terraform.tfstate.pre-roundtrip
             recipe_digest: 31f65d52b6a0640d9db204670ab43666b536aac7c7e076407579a87c13d62869
             result: failed
-          module_digest: 5eb8031c619c53749d77143961ad250546bb9f4a2d305f151f0e038ae2811dfd
-          proven_on: "2026-12-23"
+          module_digest: 8bee4fa96de6adad58ec6e7a0c5a507b46e1a2c4adeb5c6444cdff908d13af0c
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-external-scaler-keeps-size
             - hardened-with-sidecar
@@ -97,4 +97,4 @@ spec:
             - with-pvc-retention
             - with-secrets
             - with-update-strategy
-          source: e2e-prove run on 2026-12-23T01:00:52Z
+          source: e2e-prove run on 2026-12-24T14:12:04Z

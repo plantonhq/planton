@@ -21,10 +21,10 @@ spec:
           import:
             recipe_digest: 1730ed03d13b08b96d0fe24f087506616283d6dc4dc593aae7be82b5187071b4
             result: round_tripped
-          module_digest: 2ded05590e1e01901aed841006e43ad52d6ea2ec700218af76b032fdf8524240
-          proven_on: "2026-12-22"
+          module_digest: dc8377a5b9d4c228fe57f6077263164ed88c6be294f6b558bbe2a084a65ee683
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-policy-refusal
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T14:32:17Z
+          source: e2e-prove run on 2026-12-24T14:12:03Z

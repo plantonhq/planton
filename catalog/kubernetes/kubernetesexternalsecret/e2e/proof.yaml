@@ -21,9 +21,9 @@ spec:
           import:
             recipe_digest: 248f3d240f3bb2d4c2de81ab3b2f1728328456a3dbe71057c1643f204c48bda2
             result: round_tripped
-          module_digest: 2f6a3355eda486b903eeb715d7759bd9936eeed32b2fed8f7158fa0223e8bed0
-          proven_on: "2026-12-22"
+          module_digest: 041f1f566b10e5826bb5bec5d8b9eb78dd352320e9ba8b7bb89384adf48d4eca
+          proven_on: "2026-12-24"
           scenarios:
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T17:09:10Z
+          source: e2e-prove run on 2026-12-24T14:12:04Z

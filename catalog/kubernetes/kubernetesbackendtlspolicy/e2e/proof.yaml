@@ -21,10 +21,10 @@ spec:
           import:
             recipe_digest: d51b12b9a6c797700805dd04a65730df10d4598af0f32b996b23139e148f543c
             result: round_tripped
-          module_digest: 4fce6114426a6bfa1d77d5b2f44ad9184be1f25332e200844802dacaaa086a67
-          proven_on: "2026-12-22"
+          module_digest: fa4058d333e9eda524f5082f470963897e0f52c0f193b9d5960fb12c9b52541e
+          proven_on: "2026-12-24"
           scenarios:
             - composed-target
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T14:32:18Z
+          source: e2e-prove run on 2026-12-24T14:12:03Z

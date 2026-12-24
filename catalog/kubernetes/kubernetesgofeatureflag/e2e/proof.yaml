@@ -118,9 +118,9 @@ spec:
           import:
             recipe_digest: 69277631ec3ac71006163f96d03ae8cc80871fd8a639ab0c252af30d44c8fca4
             result: round_tripped
-          module_digest: a633927afa1f90f79330b6b0e8b8f5c705b276b98ccaf3c9f7b7f0225fa8a759
-          proven_on: "2026-12-22"
+          module_digest: a06979e77fe00873bba2497cabe60717b3db55f1d811e5b3365c317f493a3cbd
+          proven_on: "2026-12-24"
           scenarios:
             - flagsets-mode
             - minimal
-          source: e2e-prove run on 2026-12-22T17:09:10Z
+          source: e2e-prove run on 2026-12-24T14:12:04Z

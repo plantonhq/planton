@@ -43,10 +43,10 @@ spec:
           import:
             recipe_digest: a71700736f20c9017ac9026330af59cf269ab2531263b7e963e0448b4f12d2d1
             result: round_tripped
-          module_digest: cb0a0528a7808c58f57f3a4bb60b8361230d01607a90e04ca63fe3c0fe62a512
-          proven_on: "2026-12-22"
+          module_digest: a75030df1d179a386556a3496877e297010ac82fad58dbdc39effa93ddec3cf5
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - oci-plugins
             - tuned-full
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-24T14:12:04Z

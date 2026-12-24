@@ -32,9 +32,9 @@ spec:
           import:
             recipe_digest: d7b386236eb2369bf7284dd1bbeac45e0a9e575d7ae1267936578381909432d9
             result: round_tripped
-          module_digest: 602ee8a5ddacb6bb04162d03fb30904d5355a495afa389a2561c75dc549f0d1d
-          proven_on: "2026-12-22"
+          module_digest: 6821169425caf16597b9bfb177704b57ad198aa9f3da6d63fa8e0d7385fb3d22
+          proven_on: "2026-12-24"
           scenarios:
             - ca-chain
             - self-signed
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-24T14:12:04Z

@@ -56,10 +56,10 @@ spec:
                 - password_value
             recipe_digest: 7baad1f87e4bc98718fd5a53e46cc3480b1723e1d6d269a37a6ec9ed77e486d1
             result: round_tripped
-          module_digest: beb3135da3928fdc5f6146e0657e15078be58e4afa0ee6f4d88828509d517501
-          proven_on: "2026-12-22"
+          module_digest: eb7a29df996622d7e0d462777e50d3cd96c5b946b3fbac5648d781e13dfa2db9
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-durability
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T14:32:18Z
+          source: e2e-prove run on 2026-12-24T14:12:03Z
