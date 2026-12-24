@@ -367,8 +367,9 @@ drawn inside the store it reads.
 `string`
 
 The approval-request message shown to the target resource's
-owner (the link sits "Pending" until they approve). Updates in
-place -- the only field on the link that does.
+owner (the link sits "Pending" until they approve). Azure requires
+one; left empty, the module sends "Please approve", as Azure's own
+CLI does. Updates in place -- the only field on the link that does.
 
 ## Validation Rules
 

@@ -71,7 +71,9 @@ resource "azurerm_search_shared_private_link_service" "links" {
   search_service_id  = azurerm_search_service.main.id
   subresource_name   = each.value.subresource_name
   target_resource_id = each.value.target_resource_id
-  request_message    = each.value.request_message != "" ? each.value.request_message : null
+  # Azure refuses a link without a request message, which its own CLI
+  # defaults to "Please approve"; an empty one sends the same.
+  request_message = each.value.request_message != "" ? each.value.request_message : "Please approve"
 
   depends_on = [time_sleep.links_removed]
 }

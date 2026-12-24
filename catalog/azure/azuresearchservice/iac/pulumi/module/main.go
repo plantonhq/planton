@@ -144,9 +144,14 @@ func Resources(ctx *pulumi.Context, iacInput *azuresearchservicev1alpha1.AzureSe
 			SubresourceName:  pulumi.String(link.SubresourceName),
 			TargetResourceId: pulumi.String(link.TargetResourceId.GetValue()),
 		}
-		if link.RequestMessage != "" {
-			linkArgs.RequestMessage = pulumi.String(link.RequestMessage)
+		// Azure refuses a link without a request message, which its own
+		// CLI defaults to "Please approve"; an empty one sends the same
+		// (twin of main.tf).
+		requestMessage := link.RequestMessage
+		if requestMessage == "" {
+			requestMessage = "Please approve"
 		}
+		linkArgs.RequestMessage = pulumi.String(requestMessage)
 		createdLink, err := search.NewSharedPrivateLinkService(ctx,
 			spec.Name+"-"+link.Name,
 			linkArgs,

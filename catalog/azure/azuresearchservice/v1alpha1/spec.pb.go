@@ -480,8 +480,9 @@ type AzureSearchServiceSharedPrivateLink struct {
 	// drawn inside the store it reads.
 	TargetResourceId *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=target_resource_id,json=targetResourceId,proto3" json:"target_resource_id,omitempty"`
 	// The approval-request message shown to the target resource's
-	// owner (the link sits "Pending" until they approve). Updates in
-	// place -- the only field on the link that does.
+	// owner (the link sits "Pending" until they approve). Azure requires
+	// one; left empty, the module sends "Please approve", as Azure's own
+	// CLI does. Updates in place -- the only field on the link that does.
 	RequestMessage string `protobuf:"bytes,4,opt,name=request_message,json=requestMessage,proto3" json:"request_message,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
