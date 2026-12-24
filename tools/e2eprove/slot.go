@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -20,7 +21,7 @@ import (
 // tool use the same slots and the same owner file.
 
 const (
-	defaultHeavySlots  = 3
+	defaultHeavySlots  = 5
 	defaultDiskFloorGB = 40
 	// ownerTimeLayout is how the owner file's started line is written.
 	ownerTimeLayout = "2006-01-02T15:04:05"
@@ -43,6 +44,10 @@ type machineShare struct {
 	freeBytes  func(path string) (uint64, error)
 	alive      func(pid int) bool
 	ancestors  func() []int
+	// loadLimit is the one-minute load average above which a free slot is
+	// not taken yet; load reads it. Zero or a nil load leaves it unchecked.
+	loadLimit float64
+	load      func() (float64, error)
 }
 
 // heldSlot is a slot this process took; release is safe to call more than
@@ -75,6 +80,17 @@ func newMachineShare(diskPath, what string) (*machineShare, error) {
 		}
 		floorGB = f
 	}
+	// Five slots let cloud-bound runs (which mostly wait on a provider's
+	// API) share the machine; the load gate keeps local-heavy work (kind
+	// lanes, Bazel, Java) from piling onto a saturated CPU.
+	loadLimit := 1.5 * float64(runtime.NumCPU())
+	if v := os.Getenv("PLANTON_LOAD_LIMIT"); v != "" {
+		f, err := strconv.ParseFloat(v, 64)
+		if err != nil || f < 0 {
+			return nil, fmt.Errorf("PLANTON_LOAD_LIMIT=%q is not a load average", v)
+		}
+		loadLimit = f
+	}
 	owner := os.Getenv("PLANTON_SESSION_NAME")
 	if owner == "" {
 		owner = "e2eprove"
@@ -94,6 +110,8 @@ func newMachineShare(diskPath, what string) (*machineShare, error) {
 		freeBytes:  diskFree,
 		alive:      pidAlive,
 		ancestors:  processAncestors,
+		loadLimit:  loadLimit,
+		load:       loadAverage,
 	}, nil
 }
 
@@ -137,6 +155,16 @@ func (m *machineShare) take() (*heldSlot, error) {
 			}
 			time.Sleep(m.poll)
 			continue
+		}
+		if m.load != nil && m.loadLimit > 0 {
+			if load, err := m.load(); err == nil && load > m.loadLimit {
+				if time.Since(lastSlots) >= m.report {
+					fmt.Fprintf(m.out, "waiting: the machine's load is %.1f, above %.1f (PLANTON_LOAD_LIMIT)\n", load, m.loadLimit)
+					lastSlots = time.Now()
+				}
+				time.Sleep(m.poll)
+				continue
+			}
 		}
 		slot, holders, err := m.tryTake()
 		if err != nil {
@@ -330,4 +358,17 @@ func processAncestors() []int {
 		pid = next
 	}
 	return out
+}
+
+// loadAverage is the machine's one-minute load average.
+func loadAverage() (float64, error) {
+	out, err := exec.Command("sysctl", "-n", "vm.loadavg").Output()
+	if err != nil {
+		return 0, err
+	}
+	fields := strings.Fields(strings.Trim(strings.TrimSpace(string(out)), "{}"))
+	if len(fields) == 0 {
+		return 0, fmt.Errorf("unreadable load average %q", out)
+	}
+	return strconv.ParseFloat(fields[0], 64)
 }

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -234,4 +235,24 @@ func TestATicketOfARunThatIsGoneHoldsNoOneBack(t *testing.T) {
 		t.Fatal("the dead run's ticket is removed")
 	}
 	s.release()
+}
+
+func TestAFreeSlotWaitsWhileTheMachineIsOverloaded(t *testing.T) {
+	m, out := testShare(t, 101, 100e9)
+	var calls atomic.Int32
+	m.loadLimit = 24
+	m.load = func() (float64, error) {
+		if calls.Add(1) < 3 {
+			return 31, nil
+		}
+		return 12, nil
+	}
+	slot, err := m.take()
+	if err != nil || slot == nil {
+		t.Fatalf("take: %v %v", slot, err)
+	}
+	defer slot.release()
+	if calls.Load() < 3 || !strings.Contains(out.String(), "above 24.0 (PLANTON_LOAD_LIMIT)") {
+		t.Fatalf("calls %d, out %q", calls.Load(), out.String())
+	}
 }
