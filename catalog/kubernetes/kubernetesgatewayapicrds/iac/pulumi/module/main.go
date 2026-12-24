@@ -13,8 +13,11 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesgatewayapicrdsv1alpha1.K
 	// Initialize locals with computed values
 	locals := initializeLocals(ctx, iacInput)
 
-	// Set up kubernetes provider from the supplied cluster credential
-	kubernetesProvider, err := pulumikubernetesprovider.GetWithKubernetesProviderConfig(
+	// The upsert provider takes over objects the cluster already carries
+	// instead of failing "already exists": a managed cluster often ships the
+	// Gateway API CRDs. Twin of the Terraform module's kubectl_manifest with
+	// force_conflicts. A destroy still removes them.
+	kubernetesProvider, err := pulumikubernetesprovider.GetWithKubernetesProviderConfigUpsert(
 		ctx, iacInput.ProviderConfig, "kubernetes")
 	if err != nil {
 		return errors.Wrap(err, "failed to set up kubernetes provider")
@@ -27,8 +30,11 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesgatewayapicrdsv1alpha1.K
 	// Gateway, HTTPRoute, GRPCRoute, and other Gateway API resources.
 	//
 	// Depending on the channel:
-	// - Standard: Gateway, GatewayClass, HTTPRoute, ReferenceGrant
-	// - Experimental: Standard + TCPRoute, UDPRoute, TLSRoute, GRPCRoute
+	// - Standard (GA/beta): GatewayClass, Gateway, ListenerSet, HTTPRoute,
+	//   GRPCRoute, TLSRoute, TCPRoute, UDPRoute, ReferenceGrant,
+	//   BackendTLSPolicy, plus upstream's safe-upgrades admission policy
+	// - Experimental: everything in standard (with experimental fields) plus
+	//   the x- experimental resources
 	// --------------------------------------------------------------------
 	crds, err := pulumiyaml.NewConfigFile(ctx, locals.ResourceName,
 		&pulumiyaml.ConfigFileArgs{

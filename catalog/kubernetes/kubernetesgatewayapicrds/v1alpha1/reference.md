@@ -13,6 +13,10 @@ The Gateway API is the next-generation Kubernetes API for managing ingress
 and service mesh traffic. Installing these CRDs enables Gateway, HTTPRoute,
 GRPCRoute, and other Gateway API resources to be used in the cluster.
 
+CRDs already on the cluster (many managed clusters ship them) are taken
+over. Destroying the component removes every CRD it applied, including
+ones that were there before, and with them every object of their kinds.
+
 ## Example
 
 ```yaml

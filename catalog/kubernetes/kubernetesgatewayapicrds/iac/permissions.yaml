@@ -23,7 +23,7 @@ spec:
           - delete
         cluster_scoped: true
         provenance: proven
-        notes: The pinned upstream release manifest ships a ValidatingAdmissionPolicy and its binding beside the CRDs (the safe-upgrades guard), and kubectl_manifest.gateway_api_crds applies every document in it with server-side apply. A live run was refused patch on the binding.
+        notes: The pinned upstream release manifest ships a ValidatingAdmissionPolicy and its binding beside the CRDs (the safe-upgrades guard), and kubectl_manifest.gateway_api applies every document in it with server-side apply. A live run was refused patch on the binding.
       - api_groups:
           - admissionregistration.k8s.io
         resources:
@@ -47,7 +47,7 @@ spec:
           - delete
         cluster_scoped: true
         provenance: proven
-        notes: Covers the kubectl_manifest.gateway_api_crds resources -- one per CRD document in the pinned upstream release manifest (fetched over HTTPS by the http data source, which needs no cluster permission), applied cluster-scoped via server-side apply with force_conflicts.
+        notes: Covers the kubectl_manifest.gateway_api resources -- one per CRD document in the pinned upstream release manifest (fetched over HTTPS by the http data source, which needs no cluster permission), applied cluster-scoped via server-side apply with force_conflicts.
       - api_groups:
           - apiextensions.k8s.io
         resources:

@@ -56,7 +56,7 @@ spec:
       notes: CRDs are control-plane records replicated by the cluster's etcd; there is no per-resource replication or zonal knob.
     - control_id: deletion-protection
       status: not_applicable
-      notes: Kubernetes offers no deletion-protection flag on CustomResourceDefinition; protection is operational (cluster RBAC, change review). The stakes are high -- deleting a CRD cascades deletion of every custom resource of that kind cluster-wide.
+      notes: Kubernetes offers no deletion-protection flag on CustomResourceDefinition; protection is operational (cluster RBAC, change review). The stakes are high -- deleting a CRD cascades deletion of every custom resource of that kind cluster-wide, and the module takes over CRDs that were on the cluster before it, so destroying the component removes those too. Each CRD is keyed by its own name, so a version that adds or reorders CRDs never deletes and recreates the others.
     - control_id: managed-patching
       status: configurable
       field_path: version

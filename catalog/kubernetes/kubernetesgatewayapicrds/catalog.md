@@ -19,7 +19,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Kubernetes Cluster
 
 - **Cluster admin access** required. CRDs are cluster-scoped resources that require elevated permissions to install.
-- **No existing Gateway API CRDs** at the target version. If a different version is already installed, remove it first or update the `version` field to match.
+- **Gateway API CRDs already on the cluster are taken over.** Many managed clusters ship them; the deploy applies the chosen version over them on either engine. Destroying the component removes the CRDs it applied, including ones that were there before, and with them every Gateway, route and policy of those kinds in the cluster.
 
 ## Deploy
 

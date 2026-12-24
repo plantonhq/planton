@@ -83,8 +83,13 @@ This installs the full standard-channel CRD set:
 
 1. **Deploy**: Apply a KubernetesGatewayApiCrds manifest
 2. **Fetch**: The module downloads the specified Gateway API version
-3. **Install**: CRDs are applied to the target cluster
+3. **Install**: the bundle (the CRDs and upstream's safe-upgrades admission
+   policy) is applied with server-side apply, taking over any of it the
+   cluster already carries
 4. **Ready**: Gateway API resources can now be created
+
+Destroying the component removes everything it applied, including CRDs that
+were on the cluster before it, and with them every object of their kinds.
 
 ## CRD Channels
 
