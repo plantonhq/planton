@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "pricebook",
     srcs = [
+        "discount.go",
         "pricebook.go",
         "table.go",
     ],
@@ -20,6 +21,7 @@ go_test(
     name = "pricebook_test",
     srcs = [
         "conformance_test.go",
+        "discount_test.go",
         "table_test.go",
     ],
     embed = [":pricebook"],

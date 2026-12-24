@@ -8,6 +8,15 @@ package dev.planton.finops.pricebook.v1;
 // date, and entry slugs are unique within the book -- derivation rules and
 // estimate models reference them by name.
 message PriceBookSpec {
+  // The discounts the provider takes off by itself, for every customer,
+  // with no contract and nothing to sign up for (Google's sustained-use
+  // discount). Each is declared once here and named by the entries it
+  // reduces, so every kind that bills those entries carries it and no rule
+  // mentions it. A discount an organization negotiated or committed to is
+  // never declared here: it is a fact about that organization, read from
+  // its own bill, and on the usage it covers it replaces these.
+  repeated AutomaticDiscount automatic_discounts = 3;
+
   // The pinned prices, one per provider SKU/meter the catalog estimates
   // from. Keep the book minimal: an entry no estimate model references is
   // dead weight, and the estimate generator's coherence checks reject it.
@@ -17,6 +26,53 @@ message PriceBookSpec {
   // size. A table is a compact way to write entries: each row reads exactly
   // as an entry does, by slug or by lookup.
   repeated PriceTable tables = 2;
+}
+
+// AutomaticDiscount is one published discount the provider applies by
+// itself, stated as the provider schedules it: the price multiplier that
+// applies once a resource has run a given share of the period. Estimates
+// are whole months, so they take the period's full schedule; a share of a
+// period (a resource created mid-month) earns only the steps it reaches.
+message AutomaticDiscount {
+  // The program's slug, unique within the book, named by the entries it
+  // reduces (e.g. "gcp-sustained-use-n2").
+  string id = 1;
+
+  // What a person reads beside the amount, e.g. "Google's sustained-use
+  // discount".
+  string name = 2;
+
+  // The period the usage share is counted over and the discount resets
+  // with, in words (e.g. "calendar month").
+  string period = 3;
+
+  // What usage counts toward the share, in one sentence (e.g. "usage of
+  // the machine family in one region, across the billing account, vCPUs
+  // and memory counted apart"). Pooling can only add discount, so a
+  // resource that runs the whole period earns the full schedule alone.
+  string scope = 4;
+
+  // The schedule, in order: the first step starts at share 0, each step's
+  // multiplier applies until the next step's share, the last until the
+  // period ends.
+  repeated AutomaticDiscountStep steps = 5;
+
+  // URL the schedule was read from.
+  string price_source = 6;
+
+  // The date the schedule was read (YYYY-MM-DD).
+  string retrieved_on = 7;
+}
+
+// AutomaticDiscountStep is one step of a discount schedule.
+message AutomaticDiscountStep {
+  // The share of the period, from 0 to below 1, from which this step's
+  // multiplier applies, as a decimal string (e.g. "0.25").
+  string from_share = 1;
+
+  // The share of the list price billed for usage in this step, above 0
+  // and at most 1, as a decimal string (e.g. "0.6").
+  string price_multiplier = 2;
 }
 
 // PriceTable pins one product across its sizes and regions. Each row is
@@ -152,6 +208,11 @@ message PriceBookEntry {
   // several entries is a refusal, never a pick. Empty for entries only
   // referenced by slug.
   map<string, string> attributes = 5;
+
+  // The id of the automatic discount the provider takes off this price by
+  // itself, when it has one (declared in the book's automatic_discounts).
+  // Empty means the list price is what everyone pays.
+  string automatic_discount = 7;
 
   // The price in each region it was verified for, one element per region.
   // Region "global" is the price everywhere that has no element of its own

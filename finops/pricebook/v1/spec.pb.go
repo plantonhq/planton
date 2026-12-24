@@ -28,6 +28,14 @@ const (
 // estimate models reference them by name.
 type PriceBookSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// The discounts the provider takes off by itself, for every customer,
+	// with no contract and nothing to sign up for (Google's sustained-use
+	// discount). Each is declared once here and named by the entries it
+	// reduces, so every kind that bills those entries carries it and no rule
+	// mentions it. A discount an organization negotiated or committed to is
+	// never declared here: it is a fact about that organization, read from
+	// its own bill, and on the usage it covers it replaces these.
+	AutomaticDiscounts []*AutomaticDiscount `protobuf:"bytes,3,rep,name=automatic_discounts,json=automaticDiscounts,proto3" json:"automatic_discounts,omitempty"`
 	// The pinned prices, one per provider SKU/meter the catalog estimates
 	// from. Keep the book minimal: an entry no estimate model references is
 	// dead weight, and the estimate generator's coherence checks reject it.
@@ -70,6 +78,13 @@ func (*PriceBookSpec) Descriptor() ([]byte, []int) {
 	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *PriceBookSpec) GetAutomaticDiscounts() []*AutomaticDiscount {
+	if x != nil {
+		return x.AutomaticDiscounts
+	}
+	return nil
+}
+
 func (x *PriceBookSpec) GetEntries() []*PriceBookEntry {
 	if x != nil {
 		return x.Entries
@@ -82,6 +97,175 @@ func (x *PriceBookSpec) GetTables() []*PriceTable {
 		return x.Tables
 	}
 	return nil
+}
+
+// AutomaticDiscount is one published discount the provider applies by
+// itself, stated as the provider schedules it: the price multiplier that
+// applies once a resource has run a given share of the period. Estimates
+// are whole months, so they take the period's full schedule; a share of a
+// period (a resource created mid-month) earns only the steps it reaches.
+type AutomaticDiscount struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The program's slug, unique within the book, named by the entries it
+	// reduces (e.g. "gcp-sustained-use-n2").
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// What a person reads beside the amount, e.g. "Google's sustained-use
+	// discount".
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The period the usage share is counted over and the discount resets
+	// with, in words (e.g. "calendar month").
+	Period string `protobuf:"bytes,3,opt,name=period,proto3" json:"period,omitempty"`
+	// What usage counts toward the share, in one sentence (e.g. "usage of
+	// the machine family in one region, across the billing account, vCPUs
+	// and memory counted apart"). Pooling can only add discount, so a
+	// resource that runs the whole period earns the full schedule alone.
+	Scope string `protobuf:"bytes,4,opt,name=scope,proto3" json:"scope,omitempty"`
+	// The schedule, in order: the first step starts at share 0, each step's
+	// multiplier applies until the next step's share, the last until the
+	// period ends.
+	Steps []*AutomaticDiscountStep `protobuf:"bytes,5,rep,name=steps,proto3" json:"steps,omitempty"`
+	// URL the schedule was read from.
+	PriceSource string `protobuf:"bytes,6,opt,name=price_source,json=priceSource,proto3" json:"price_source,omitempty"`
+	// The date the schedule was read (YYYY-MM-DD).
+	RetrievedOn   string `protobuf:"bytes,7,opt,name=retrieved_on,json=retrievedOn,proto3" json:"retrieved_on,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AutomaticDiscount) Reset() {
+	*x = AutomaticDiscount{}
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AutomaticDiscount) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AutomaticDiscount) ProtoMessage() {}
+
+func (x *AutomaticDiscount) ProtoReflect() protoreflect.Message {
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AutomaticDiscount.ProtoReflect.Descriptor instead.
+func (*AutomaticDiscount) Descriptor() ([]byte, []int) {
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AutomaticDiscount) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AutomaticDiscount) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AutomaticDiscount) GetPeriod() string {
+	if x != nil {
+		return x.Period
+	}
+	return ""
+}
+
+func (x *AutomaticDiscount) GetScope() string {
+	if x != nil {
+		return x.Scope
+	}
+	return ""
+}
+
+func (x *AutomaticDiscount) GetSteps() []*AutomaticDiscountStep {
+	if x != nil {
+		return x.Steps
+	}
+	return nil
+}
+
+func (x *AutomaticDiscount) GetPriceSource() string {
+	if x != nil {
+		return x.PriceSource
+	}
+	return ""
+}
+
+func (x *AutomaticDiscount) GetRetrievedOn() string {
+	if x != nil {
+		return x.RetrievedOn
+	}
+	return ""
+}
+
+// AutomaticDiscountStep is one step of a discount schedule.
+type AutomaticDiscountStep struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The share of the period, from 0 to below 1, from which this step's
+	// multiplier applies, as a decimal string (e.g. "0.25").
+	FromShare string `protobuf:"bytes,1,opt,name=from_share,json=fromShare,proto3" json:"from_share,omitempty"`
+	// The share of the list price billed for usage in this step, above 0
+	// and at most 1, as a decimal string (e.g. "0.6").
+	PriceMultiplier string `protobuf:"bytes,2,opt,name=price_multiplier,json=priceMultiplier,proto3" json:"price_multiplier,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *AutomaticDiscountStep) Reset() {
+	*x = AutomaticDiscountStep{}
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AutomaticDiscountStep) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AutomaticDiscountStep) ProtoMessage() {}
+
+func (x *AutomaticDiscountStep) ProtoReflect() protoreflect.Message {
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AutomaticDiscountStep.ProtoReflect.Descriptor instead.
+func (*AutomaticDiscountStep) Descriptor() ([]byte, []int) {
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *AutomaticDiscountStep) GetFromShare() string {
+	if x != nil {
+		return x.FromShare
+	}
+	return ""
+}
+
+func (x *AutomaticDiscountStep) GetPriceMultiplier() string {
+	if x != nil {
+		return x.PriceMultiplier
+	}
+	return ""
 }
 
 // PriceTable pins one product across its sizes and regions. Each row is
@@ -142,7 +326,7 @@ type PriceTable struct {
 
 func (x *PriceTable) Reset() {
 	*x = PriceTable{}
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[1]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -154,7 +338,7 @@ func (x *PriceTable) String() string {
 func (*PriceTable) ProtoMessage() {}
 
 func (x *PriceTable) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[1]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -167,7 +351,7 @@ func (x *PriceTable) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PriceTable.ProtoReflect.Descriptor instead.
 func (*PriceTable) Descriptor() ([]byte, []int) {
-	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{1}
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PriceTable) GetName() string {
@@ -301,7 +485,7 @@ type PriceTableRegion struct {
 
 func (x *PriceTableRegion) Reset() {
 	*x = PriceTableRegion{}
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[2]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -313,7 +497,7 @@ func (x *PriceTableRegion) String() string {
 func (*PriceTableRegion) ProtoMessage() {}
 
 func (x *PriceTableRegion) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[2]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -326,7 +510,7 @@ func (x *PriceTableRegion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PriceTableRegion.ProtoReflect.Descriptor instead.
 func (*PriceTableRegion) Descriptor() ([]byte, []int) {
-	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{2}
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *PriceTableRegion) GetRegion() string {
@@ -378,7 +562,7 @@ type PriceTableRow struct {
 
 func (x *PriceTableRow) Reset() {
 	*x = PriceTableRow{}
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[3]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -390,7 +574,7 @@ func (x *PriceTableRow) String() string {
 func (*PriceTableRow) ProtoMessage() {}
 
 func (x *PriceTableRow) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[3]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -403,7 +587,7 @@ func (x *PriceTableRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PriceTableRow.ProtoReflect.Descriptor instead.
 func (*PriceTableRow) Descriptor() ([]byte, []int) {
-	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{3}
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *PriceTableRow) GetSize() string {
@@ -466,6 +650,10 @@ type PriceBookEntry struct {
 	// several entries is a refusal, never a pick. Empty for entries only
 	// referenced by slug.
 	Attributes map[string]string `protobuf:"bytes,5,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The id of the automatic discount the provider takes off this price by
+	// itself, when it has one (declared in the book's automatic_discounts).
+	// Empty means the list price is what everyone pays.
+	AutomaticDiscount string `protobuf:"bytes,7,opt,name=automatic_discount,json=automaticDiscount,proto3" json:"automatic_discount,omitempty"`
 	// The price in each region it was verified for, one element per region.
 	// Region "global" is the price everywhere that has no element of its own
 	// (a provider that sells one SKU at one price except in its government
@@ -478,7 +666,7 @@ type PriceBookEntry struct {
 
 func (x *PriceBookEntry) Reset() {
 	*x = PriceBookEntry{}
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[4]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -490,7 +678,7 @@ func (x *PriceBookEntry) String() string {
 func (*PriceBookEntry) ProtoMessage() {}
 
 func (x *PriceBookEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[4]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -503,7 +691,7 @@ func (x *PriceBookEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PriceBookEntry.ProtoReflect.Descriptor instead.
 func (*PriceBookEntry) Descriptor() ([]byte, []int) {
-	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{4}
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *PriceBookEntry) GetName() string {
@@ -539,6 +727,13 @@ func (x *PriceBookEntry) GetAttributes() map[string]string {
 		return x.Attributes
 	}
 	return nil
+}
+
+func (x *PriceBookEntry) GetAutomaticDiscount() string {
+	if x != nil {
+		return x.AutomaticDiscount
+	}
+	return ""
 }
 
 func (x *PriceBookEntry) GetPrices() []*RegionalPrice {
@@ -587,7 +782,7 @@ type RegionalPrice struct {
 
 func (x *RegionalPrice) Reset() {
 	*x = RegionalPrice{}
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[5]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -599,7 +794,7 @@ func (x *RegionalPrice) String() string {
 func (*RegionalPrice) ProtoMessage() {}
 
 func (x *RegionalPrice) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[5]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -612,7 +807,7 @@ func (x *RegionalPrice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegionalPrice.ProtoReflect.Descriptor instead.
 func (*RegionalPrice) Descriptor() ([]byte, []int) {
-	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{5}
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RegionalPrice) GetRegion() string {
@@ -737,7 +932,7 @@ type AwsPriceSelector struct {
 
 func (x *AwsPriceSelector) Reset() {
 	*x = AwsPriceSelector{}
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[6]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -749,7 +944,7 @@ func (x *AwsPriceSelector) String() string {
 func (*AwsPriceSelector) ProtoMessage() {}
 
 func (x *AwsPriceSelector) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[6]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -762,7 +957,7 @@ func (x *AwsPriceSelector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwsPriceSelector.ProtoReflect.Descriptor instead.
 func (*AwsPriceSelector) Descriptor() ([]byte, []int) {
-	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{6}
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AwsPriceSelector) GetOfferCode() string {
@@ -859,7 +1054,7 @@ type AzurePriceSelector struct {
 
 func (x *AzurePriceSelector) Reset() {
 	*x = AzurePriceSelector{}
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[7]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -871,7 +1066,7 @@ func (x *AzurePriceSelector) String() string {
 func (*AzurePriceSelector) ProtoMessage() {}
 
 func (x *AzurePriceSelector) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[7]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -884,7 +1079,7 @@ func (x *AzurePriceSelector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzurePriceSelector.ProtoReflect.Descriptor instead.
 func (*AzurePriceSelector) Descriptor() ([]byte, []int) {
-	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{7}
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *AzurePriceSelector) GetServiceName() string {
@@ -985,7 +1180,7 @@ type GcpPriceSelector struct {
 
 func (x *GcpPriceSelector) Reset() {
 	*x = GcpPriceSelector{}
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[8]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -997,7 +1192,7 @@ func (x *GcpPriceSelector) String() string {
 func (*GcpPriceSelector) ProtoMessage() {}
 
 func (x *GcpPriceSelector) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[8]
+	mi := &file_finops_pricebook_v1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1010,7 +1205,7 @@ func (x *GcpPriceSelector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcpPriceSelector.ProtoReflect.Descriptor instead.
 func (*GcpPriceSelector) Descriptor() ([]byte, []int) {
-	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{8}
+	return file_finops_pricebook_v1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GcpPriceSelector) GetServiceId() string {
@@ -1038,10 +1233,23 @@ var File_finops_pricebook_v1_spec_proto protoreflect.FileDescriptor
 
 const file_finops_pricebook_v1_spec_proto_rawDesc = "" +
 	"\n" +
-	"\x1efinops/pricebook/v1/spec.proto\x12\x1fdev.planton.finops.pricebook.v1\"\x9f\x01\n" +
-	"\rPriceBookSpec\x12I\n" +
+	"\x1efinops/pricebook/v1/spec.proto\x12\x1fdev.planton.finops.pricebook.v1\"\x84\x02\n" +
+	"\rPriceBookSpec\x12c\n" +
+	"\x13automatic_discounts\x18\x03 \x03(\v22.dev.planton.finops.pricebook.v1.AutomaticDiscountR\x12automaticDiscounts\x12I\n" +
 	"\aentries\x18\x01 \x03(\v2/.dev.planton.finops.pricebook.v1.PriceBookEntryR\aentries\x12C\n" +
-	"\x06tables\x18\x02 \x03(\v2+.dev.planton.finops.pricebook.v1.PriceTableR\x06tables\"\xde\x05\n" +
+	"\x06tables\x18\x02 \x03(\v2+.dev.planton.finops.pricebook.v1.PriceTableR\x06tables\"\xf9\x01\n" +
+	"\x11AutomaticDiscount\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
+	"\x06period\x18\x03 \x01(\tR\x06period\x12\x14\n" +
+	"\x05scope\x18\x04 \x01(\tR\x05scope\x12L\n" +
+	"\x05steps\x18\x05 \x03(\v26.dev.planton.finops.pricebook.v1.AutomaticDiscountStepR\x05steps\x12!\n" +
+	"\fprice_source\x18\x06 \x01(\tR\vpriceSource\x12!\n" +
+	"\fretrieved_on\x18\a \x01(\tR\vretrievedOn\"a\n" +
+	"\x15AutomaticDiscountStep\x12\x1d\n" +
+	"\n" +
+	"from_share\x18\x01 \x01(\tR\tfromShare\x12)\n" +
+	"\x10price_multiplier\x18\x02 \x01(\tR\x0fpriceMultiplier\"\xde\x05\n" +
 	"\n" +
 	"PriceTable\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
@@ -1077,7 +1285,7 @@ const file_finops_pricebook_v1_spec_proto_rawDesc = "" +
 	"\x06prices\x18\x04 \x03(\v2:.dev.planton.finops.pricebook.v1.PriceTableRow.PricesEntryR\x06prices\x1a9\n" +
 	"\vPricesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xee\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9d\x03\n" +
 	"\x0ePriceBookEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fservice_name\x18\x02 \x01(\tR\vserviceName\x12!\n" +
@@ -1085,7 +1293,8 @@ const file_finops_pricebook_v1_spec_proto_rawDesc = "" +
 	"\bcurrency\x18\x04 \x01(\tR\bcurrency\x12_\n" +
 	"\n" +
 	"attributes\x18\x05 \x03(\v2?.dev.planton.finops.pricebook.v1.PriceBookEntry.AttributesEntryR\n" +
-	"attributes\x12F\n" +
+	"attributes\x12-\n" +
+	"\x12automatic_discount\x18\a \x01(\tR\x11automaticDiscount\x12F\n" +
 	"\x06prices\x18\x06 \x03(\v2..dev.planton.finops.pricebook.v1.RegionalPriceR\x06prices\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1143,40 +1352,44 @@ func file_finops_pricebook_v1_spec_proto_rawDescGZIP() []byte {
 	return file_finops_pricebook_v1_spec_proto_rawDescData
 }
 
-var file_finops_pricebook_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_finops_pricebook_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_finops_pricebook_v1_spec_proto_goTypes = []any{
-	(*PriceBookSpec)(nil),      // 0: dev.planton.finops.pricebook.v1.PriceBookSpec
-	(*PriceTable)(nil),         // 1: dev.planton.finops.pricebook.v1.PriceTable
-	(*PriceTableRegion)(nil),   // 2: dev.planton.finops.pricebook.v1.PriceTableRegion
-	(*PriceTableRow)(nil),      // 3: dev.planton.finops.pricebook.v1.PriceTableRow
-	(*PriceBookEntry)(nil),     // 4: dev.planton.finops.pricebook.v1.PriceBookEntry
-	(*RegionalPrice)(nil),      // 5: dev.planton.finops.pricebook.v1.RegionalPrice
-	(*AwsPriceSelector)(nil),   // 6: dev.planton.finops.pricebook.v1.AwsPriceSelector
-	(*AzurePriceSelector)(nil), // 7: dev.planton.finops.pricebook.v1.AzurePriceSelector
-	(*GcpPriceSelector)(nil),   // 8: dev.planton.finops.pricebook.v1.GcpPriceSelector
-	nil,                        // 9: dev.planton.finops.pricebook.v1.PriceTable.AttributesEntry
-	nil,                        // 10: dev.planton.finops.pricebook.v1.PriceTableRow.PricesEntry
-	nil,                        // 11: dev.planton.finops.pricebook.v1.PriceBookEntry.AttributesEntry
+	(*PriceBookSpec)(nil),         // 0: dev.planton.finops.pricebook.v1.PriceBookSpec
+	(*AutomaticDiscount)(nil),     // 1: dev.planton.finops.pricebook.v1.AutomaticDiscount
+	(*AutomaticDiscountStep)(nil), // 2: dev.planton.finops.pricebook.v1.AutomaticDiscountStep
+	(*PriceTable)(nil),            // 3: dev.planton.finops.pricebook.v1.PriceTable
+	(*PriceTableRegion)(nil),      // 4: dev.planton.finops.pricebook.v1.PriceTableRegion
+	(*PriceTableRow)(nil),         // 5: dev.planton.finops.pricebook.v1.PriceTableRow
+	(*PriceBookEntry)(nil),        // 6: dev.planton.finops.pricebook.v1.PriceBookEntry
+	(*RegionalPrice)(nil),         // 7: dev.planton.finops.pricebook.v1.RegionalPrice
+	(*AwsPriceSelector)(nil),      // 8: dev.planton.finops.pricebook.v1.AwsPriceSelector
+	(*AzurePriceSelector)(nil),    // 9: dev.planton.finops.pricebook.v1.AzurePriceSelector
+	(*GcpPriceSelector)(nil),      // 10: dev.planton.finops.pricebook.v1.GcpPriceSelector
+	nil,                           // 11: dev.planton.finops.pricebook.v1.PriceTable.AttributesEntry
+	nil,                           // 12: dev.planton.finops.pricebook.v1.PriceTableRow.PricesEntry
+	nil,                           // 13: dev.planton.finops.pricebook.v1.PriceBookEntry.AttributesEntry
 }
 var file_finops_pricebook_v1_spec_proto_depIdxs = []int32{
-	4,  // 0: dev.planton.finops.pricebook.v1.PriceBookSpec.entries:type_name -> dev.planton.finops.pricebook.v1.PriceBookEntry
-	1,  // 1: dev.planton.finops.pricebook.v1.PriceBookSpec.tables:type_name -> dev.planton.finops.pricebook.v1.PriceTable
-	9,  // 2: dev.planton.finops.pricebook.v1.PriceTable.attributes:type_name -> dev.planton.finops.pricebook.v1.PriceTable.AttributesEntry
-	6,  // 3: dev.planton.finops.pricebook.v1.PriceTable.aws_selector:type_name -> dev.planton.finops.pricebook.v1.AwsPriceSelector
-	7,  // 4: dev.planton.finops.pricebook.v1.PriceTable.azure_selector:type_name -> dev.planton.finops.pricebook.v1.AzurePriceSelector
-	2,  // 5: dev.planton.finops.pricebook.v1.PriceTable.regions:type_name -> dev.planton.finops.pricebook.v1.PriceTableRegion
-	3,  // 6: dev.planton.finops.pricebook.v1.PriceTable.rows:type_name -> dev.planton.finops.pricebook.v1.PriceTableRow
-	10, // 7: dev.planton.finops.pricebook.v1.PriceTableRow.prices:type_name -> dev.planton.finops.pricebook.v1.PriceTableRow.PricesEntry
-	11, // 8: dev.planton.finops.pricebook.v1.PriceBookEntry.attributes:type_name -> dev.planton.finops.pricebook.v1.PriceBookEntry.AttributesEntry
-	5,  // 9: dev.planton.finops.pricebook.v1.PriceBookEntry.prices:type_name -> dev.planton.finops.pricebook.v1.RegionalPrice
-	6,  // 10: dev.planton.finops.pricebook.v1.RegionalPrice.aws_selector:type_name -> dev.planton.finops.pricebook.v1.AwsPriceSelector
-	7,  // 11: dev.planton.finops.pricebook.v1.RegionalPrice.azure_selector:type_name -> dev.planton.finops.pricebook.v1.AzurePriceSelector
-	8,  // 12: dev.planton.finops.pricebook.v1.RegionalPrice.gcp_selector:type_name -> dev.planton.finops.pricebook.v1.GcpPriceSelector
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	1,  // 0: dev.planton.finops.pricebook.v1.PriceBookSpec.automatic_discounts:type_name -> dev.planton.finops.pricebook.v1.AutomaticDiscount
+	6,  // 1: dev.planton.finops.pricebook.v1.PriceBookSpec.entries:type_name -> dev.planton.finops.pricebook.v1.PriceBookEntry
+	3,  // 2: dev.planton.finops.pricebook.v1.PriceBookSpec.tables:type_name -> dev.planton.finops.pricebook.v1.PriceTable
+	2,  // 3: dev.planton.finops.pricebook.v1.AutomaticDiscount.steps:type_name -> dev.planton.finops.pricebook.v1.AutomaticDiscountStep
+	11, // 4: dev.planton.finops.pricebook.v1.PriceTable.attributes:type_name -> dev.planton.finops.pricebook.v1.PriceTable.AttributesEntry
+	8,  // 5: dev.planton.finops.pricebook.v1.PriceTable.aws_selector:type_name -> dev.planton.finops.pricebook.v1.AwsPriceSelector
+	9,  // 6: dev.planton.finops.pricebook.v1.PriceTable.azure_selector:type_name -> dev.planton.finops.pricebook.v1.AzurePriceSelector
+	4,  // 7: dev.planton.finops.pricebook.v1.PriceTable.regions:type_name -> dev.planton.finops.pricebook.v1.PriceTableRegion
+	5,  // 8: dev.planton.finops.pricebook.v1.PriceTable.rows:type_name -> dev.planton.finops.pricebook.v1.PriceTableRow
+	12, // 9: dev.planton.finops.pricebook.v1.PriceTableRow.prices:type_name -> dev.planton.finops.pricebook.v1.PriceTableRow.PricesEntry
+	13, // 10: dev.planton.finops.pricebook.v1.PriceBookEntry.attributes:type_name -> dev.planton.finops.pricebook.v1.PriceBookEntry.AttributesEntry
+	7,  // 11: dev.planton.finops.pricebook.v1.PriceBookEntry.prices:type_name -> dev.planton.finops.pricebook.v1.RegionalPrice
+	8,  // 12: dev.planton.finops.pricebook.v1.RegionalPrice.aws_selector:type_name -> dev.planton.finops.pricebook.v1.AwsPriceSelector
+	9,  // 13: dev.planton.finops.pricebook.v1.RegionalPrice.azure_selector:type_name -> dev.planton.finops.pricebook.v1.AzurePriceSelector
+	10, // 14: dev.planton.finops.pricebook.v1.RegionalPrice.gcp_selector:type_name -> dev.planton.finops.pricebook.v1.GcpPriceSelector
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_finops_pricebook_v1_spec_proto_init() }
@@ -1184,11 +1397,11 @@ func file_finops_pricebook_v1_spec_proto_init() {
 	if File_finops_pricebook_v1_spec_proto != nil {
 		return
 	}
-	file_finops_pricebook_v1_spec_proto_msgTypes[1].OneofWrappers = []any{
+	file_finops_pricebook_v1_spec_proto_msgTypes[3].OneofWrappers = []any{
 		(*PriceTable_AwsSelector)(nil),
 		(*PriceTable_AzureSelector)(nil),
 	}
-	file_finops_pricebook_v1_spec_proto_msgTypes[5].OneofWrappers = []any{
+	file_finops_pricebook_v1_spec_proto_msgTypes[7].OneofWrappers = []any{
 		(*RegionalPrice_AwsSelector)(nil),
 		(*RegionalPrice_AzureSelector)(nil),
 		(*RegionalPrice_GcpSelector)(nil),
@@ -1199,7 +1412,7 @@ func file_finops_pricebook_v1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finops_pricebook_v1_spec_proto_rawDesc), len(file_finops_pricebook_v1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

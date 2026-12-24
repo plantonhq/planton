@@ -128,6 +128,9 @@ func checkMonetaryPreset(t *testing.T, preset *costestimatev1.PresetEstimate, me
 	total := parseDecimal(t, "total_list_cost", preset.GetTotalListCost())
 	sum := new(big.Rat)
 	atMostSum := new(big.Rat)
+	discountSum := new(big.Rat)
+	atMostDiscountSum := new(big.Rat)
+	discounted := false
 	previous := (*big.Rat)(nil)
 	for _, line := range preset.GetLineItems() {
 		if strings.TrimSpace(line.GetServiceName()) == "" {
@@ -198,6 +201,16 @@ func checkMonetaryPreset(t *testing.T, preset *costestimatev1.PresetEstimate, me
 		}
 		atMostSum.Add(atMostSum, atMostCost)
 
+		if d := line.GetAutomaticDiscount(); d != nil {
+			discounted = true
+			amount, atMostAmount, ok := checkLineDiscount(t, meter, line, d, cost, atMostCost)
+			if !ok {
+				return
+			}
+			discountSum.Add(discountSum, amount)
+			atMostDiscountSum.Add(atMostDiscountSum, atMostAmount)
+		}
+
 		if previous != nil && cost.Cmp(previous) > 0 {
 			t.Errorf("line %q is larger than the line above it -- order line items largest cost first", meter)
 		}
@@ -217,6 +230,7 @@ func checkMonetaryPreset(t *testing.T, preset *costestimatev1.PresetEstimate, me
 	case atMostSum.Cmp(sum) > 0:
 		t.Error("a line can grow but the preset states no total_at_most_cost")
 	}
+	checkPublishedTotals(t, preset, discounted, new(big.Rat).Sub(sum, discountSum), new(big.Rat).Sub(atMostSum, atMostDiscountSum))
 	for _, rate := range preset.GetRates() {
 		if !meters[strings.TrimSpace(rate.GetSkuMeter())] {
 			t.Errorf("rate sku_meter %q is not declared by the kind's cost.yaml", rate.GetSkuMeter())
@@ -224,6 +238,68 @@ func checkMonetaryPreset(t *testing.T, preset *costestimatev1.PresetEstimate, me
 		if (rate.GetListUnitPrice() == "") != (rate.GetUnpricedReason() != "") {
 			t.Errorf("rate %q must carry a price or the reason it has none", rate.GetSkuMeter())
 		}
+	}
+}
+
+// checkLineDiscount verifies a line's automatic discount: named, sourced
+// and dated, its amounts exactly the line's costs times its rate. It
+// returns what the discount takes off now and at the line's maximum (the
+// same when the line cannot grow).
+func checkLineDiscount(t *testing.T, meter string, line *costestimatev1.LineItem, d *costestimatev1.LineDiscount, cost, atMostCost *big.Rat) (*big.Rat, *big.Rat, bool) {
+	t.Helper()
+	if strings.TrimSpace(d.GetName()) == "" || strings.TrimSpace(d.GetSource()) == "" || !datePattern.MatchString(d.GetRetrievedOn()) {
+		t.Errorf("line %q: the automatic discount needs a name, a source and a YYYY-MM-DD date", meter)
+	}
+	rate := parseDecimal(t, meter+" automatic_discount.rate", d.GetRate())
+	amount := parseDecimal(t, meter+" automatic_discount.amount", d.GetAmount())
+	if rate == nil || amount == nil {
+		return nil, nil, false
+	}
+	if rate.Sign() <= 0 || rate.Cmp(big.NewRat(1, 1)) >= 0 {
+		t.Errorf("line %q: automatic discount rate %s is not between 0 and 1", meter, d.GetRate())
+	}
+	if new(big.Rat).Mul(cost, rate).Cmp(amount) != 0 {
+		t.Errorf("line %q: %s x %s does not equal the discount's amount %s", meter, line.GetListCost(), d.GetRate(), d.GetAmount())
+	}
+	if line.GetAtMostQuantity() == "" {
+		if d.GetAtMostAmount() != "" {
+			t.Errorf("line %q: the discount states an amount at most, but the line cannot grow", meter)
+		}
+		return amount, amount, true
+	}
+	atMostAmount := parseDecimal(t, meter+" automatic_discount.at_most_amount", d.GetAtMostAmount())
+	if atMostAmount == nil {
+		return nil, nil, false
+	}
+	if new(big.Rat).Mul(atMostCost, rate).Cmp(atMostAmount) != 0 {
+		t.Errorf("line %q: %s x %s does not equal the discount's amount at most %s", meter, line.GetAtMostCost(), d.GetRate(), d.GetAtMostAmount())
+	}
+	return amount, atMostAmount, true
+}
+
+// checkPublishedTotals verifies the totals after automatic discounts: set
+// exactly when a line carries one, and equal to the list totals less every
+// line's discount.
+func checkPublishedTotals(t *testing.T, preset *costestimatev1.PresetEstimate, discounted bool, published, atMostPublished *big.Rat) {
+	t.Helper()
+	if !discounted {
+		if preset.GetTotalPublishedCost() != "" || preset.GetTotalAtMostPublishedCost() != "" {
+			t.Error("a total after automatic discounts is stated, but no line carries one")
+		}
+		return
+	}
+	if got := parseDecimal(t, "total_published_cost", preset.GetTotalPublishedCost()); got != nil && got.Cmp(published) != 0 {
+		t.Errorf("list costs less discounts come to %s, but total_published_cost claims %s", published.FloatString(6), preset.GetTotalPublishedCost())
+	}
+	if (preset.GetTotalAtMostCost() != "") != (preset.GetTotalAtMostPublishedCost() != "") {
+		t.Error("total_at_most_published_cost must be stated exactly when total_at_most_cost is")
+		return
+	}
+	if preset.GetTotalAtMostPublishedCost() == "" {
+		return
+	}
+	if got := parseDecimal(t, "total_at_most_published_cost", preset.GetTotalAtMostPublishedCost()); got != nil && got.Cmp(atMostPublished) != 0 {
+		t.Errorf("maximums less discounts come to %s, but total_at_most_published_cost claims %s", atMostPublished.FloatString(6), preset.GetTotalAtMostPublishedCost())
 	}
 }
 

@@ -38,6 +38,7 @@ go_test(
     srcs = [
         "aws_rules_test.go",
         "configurations_test.go",
+        "discount_test.go",
         "drift_test.go",
         "replay_test.go",
     ],
@@ -50,6 +51,7 @@ go_test(
         "//finops/catalogkindcostderivation/v1:catalogkindcostderivation",
         "//finops/catalogkindcostestimate/v1:catalogkindcostestimate",
         "//finops/catalogkindcostestimatemodel/v1:catalogkindcostestimatemodel",
+        "//finops/pricebook/v1:pricebook",
         "//pkg/catalogkindreflect",
         "//pkg/finops/costderivation",
         "//pkg/finops/costestimate",

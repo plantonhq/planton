@@ -1840,7 +1840,7 @@ spec:
         - field_path: node_config.machine_type
           op: starts_with
           value: n1-
-      text: 'List price: the sustained-use discount Google applies on its own to N1, N2 and N2D machines that run most of the month is not taken off.'
+      text: Google's sustained-use discount is taken off as it is for a machine that runs the whole month. A node that runs part of the month earns less of it.
     - applies_when:
         - field_path: node_config.spot
           op: not_equals
@@ -1851,4 +1851,4 @@ spec:
         - field_path: node_config.machine_type
           op: starts_with
           value: n2
-      text: 'List price: the sustained-use discount Google applies on its own to N1, N2 and N2D machines that run most of the month is not taken off.'
+      text: Google's sustained-use discount is taken off as it is for a machine that runs the whole month. A node that runs part of the month earns less of it.

@@ -31,6 +31,13 @@ spec:
           at_most_quantity: "43800"
           at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's vCPUs x 730 hours at the on-demand rate
           at_most_cost: "1384.5618"
+          automatic_discount:
+            name: Google's sustained-use discount
+            rate: "0.2"
+            amount: "55.382472"
+            at_most_amount: "276.91236"
+            source: https://docs.cloud.google.com/compute/docs/sustained-use-discounts
+            retrieved_on: "2026-12-24"
         - service_name: Compute Engine
           sku_meter: node memory
           pricing_unit: GiB-hours
@@ -43,6 +50,13 @@ spec:
           at_most_quantity: "175200"
           at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the machine type's GiB of memory x 730 hours at the on-demand rate
           at_most_cost: "742.3224"
+          automatic_discount:
+            name: Google's sustained-use discount
+            rate: "0.2"
+            amount: "29.692896"
+            at_most_amount: "148.46448"
+            source: https://docs.cloud.google.com/compute/docs/sustained-use-discounts
+            retrieved_on: "2026-12-24"
         - service_name: Compute Engine
           sku_meter: node boot disk storage
           pricing_unit: GiB-months
@@ -56,12 +70,14 @@ spec:
           at_most_basis: the autoscaling ceiling (max_nodes per zone x the pool's zones) x the boot disk's GiB
           at_most_cost: "150.0000"
       total_list_cost: "455.37684"
+      total_published_cost: "370.301472"
       total_at_most_cost: "2276.8842"
+      total_at_most_published_cost: "1851.50736"
       exclusions:
         - nodes added during upgrades (max_surge) bill at the same per-node rates while they run
         - the cluster's management fee bills on the cluster
         - network egress and the disks workloads attach follow workload behavior
-      notes: "Stated at the autoscaling floor: the pool never costs less than this while it exists. List price: the sustained-use discount Google applies on its own to N1, N2 and N2D machines that run most of the month is not taken off."
+      notes: "Stated at the autoscaling floor: the pool never costs less than this while it exists. Google's sustained-use discount is taken off as it is for a machine that runs the whole month. A node that runs part of the month earns less of it."
     - preset: 02-spot-cost-optimized
       region_assumption: us-central1
       currency: USD

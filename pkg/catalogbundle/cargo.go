@@ -445,7 +445,8 @@ func applyCargoSummaries(entry *CatalogEntry, c *kindCargo) error {
 
 // computeCostSummary derives the entry's cost summary from the cost
 // profile's billing model and, when the kind ships priced preset
-// estimates, the min/max of their monthly totals. The bounds echo the
+// estimates, the min/max of their monthly totals -- what anyone pays,
+// list price less the provider's automatic discounts. The bounds echo the
 // estimate's own decimal strings verbatim -- the projection never
 // re-renders money. Priced presets must agree on one currency; a
 // disagreement is a build failure, never a published range.
@@ -457,7 +458,10 @@ func computeCostSummary(cost *costprofilev1.CatalogKindCostProfile, estimate *co
 
 	var minRat, maxRat *big.Rat
 	for _, preset := range estimate.GetSpec().GetPresets() {
-		total := preset.GetTotalListCost()
+		total := preset.GetTotalPublishedCost()
+		if total == "" {
+			total = preset.GetTotalListCost()
+		}
 		if total == "" {
 			// Capacity-footprint presets state no dollars -- they never
 			// bound a monetary range.

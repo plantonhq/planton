@@ -152,6 +152,10 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 	b.WriteString("metadata:\n")
 	yamlemit.WriteKV(&b, 2, "name", book.GetMetadata().GetName(), false)
 	b.WriteString("spec:\n")
+	// Automatic discounts are hand-authored from the provider's published
+	// schedule, never fetched -- a refresh rewrites the whole book, so they
+	// and every entry's automatic_discount are written back as read.
+	writeAutomaticDiscounts(&b, book.GetSpec().GetAutomaticDiscounts())
 	if len(book.GetSpec().GetEntries()) > 0 {
 		b.WriteString("  entries:\n")
 	}
@@ -165,6 +169,7 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 		// would silently destroy every value-keyed price. Sorted keys keep
 		// the rendering deterministic.
 		writeAttributes(&b, entry.GetAttributes())
+		writeSet(&b, 6, "automatic_discount", entry.GetAutomaticDiscount())
 		b.WriteString("      prices:\n")
 		for _, regional := range entry.GetPrices() {
 			yamlemit.WriteKV(&b, 8, "- region", regional.GetRegion(), false)
@@ -190,6 +195,27 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 		writeTable(&b, table)
 	}
 	return b.String()
+}
+
+// writeAutomaticDiscounts renders the book's automatic discounts, each
+// step on one line.
+func writeAutomaticDiscounts(b *strings.Builder, discounts []*pricebookv1.AutomaticDiscount) {
+	if len(discounts) == 0 {
+		return
+	}
+	b.WriteString("  automatic_discounts:\n")
+	for _, discount := range discounts {
+		yamlemit.WriteKV(b, 4, "- id", discount.GetId(), false)
+		yamlemit.WriteKV(b, 6, "name", discount.GetName(), false)
+		yamlemit.WriteKV(b, 6, "period", discount.GetPeriod(), false)
+		yamlemit.WriteKV(b, 6, "scope", discount.GetScope(), false)
+		b.WriteString("      steps:\n")
+		for _, step := range discount.GetSteps() {
+			b.WriteString("        - {from_share: " + yamlemit.Quote(step.GetFromShare()) + ", price_multiplier: " + yamlemit.Quote(step.GetPriceMultiplier()) + "}\n")
+		}
+		yamlemit.WriteKV(b, 6, "price_source", discount.GetPriceSource(), strings.Contains(discount.GetPriceSource(), " "))
+		yamlemit.WriteKV(b, 6, "retrieved_on", discount.GetRetrievedOn(), true)
+	}
 }
 
 // writeTable renders a price table, each row's prices on one line: a

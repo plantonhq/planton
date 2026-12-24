@@ -231,12 +231,18 @@ func evaluateLines(sc scope, book *pricebook.Book, region string) (*bill, error)
 				continue
 			}
 
-			key := rule.GetSkuMeter() + "\x00" + charge.price + "\x00" + charge.atMostPrice
+			// A rule whose usage has no figure now (Spot) prices only the
+			// ceiling that usage never exceeds; a ceiling never takes the
+			// price's automatic discount, so it never merges with a line
+			// that bills the price itself.
+			ceiling := rule.GetLeftOutNow() != ""
+			key := fmt.Sprintf("%s\x00%s\x00%s\x00%t", rule.GetSkuMeter(), charge.price, charge.atMostPrice, ceiling)
 			m, ok := mergedByKey[key]
 			if !ok {
 				m = &merged{
 					line: &estimatemodelv1.QuantityLine{
 						SkuMeter: rule.GetSkuMeter(), Price: charge.price, AtMostPrice: charge.atMostPrice,
+						PricedAsCeiling: ceiling,
 					},
 					now:    new(big.Rat),
 					atMost: new(big.Rat),

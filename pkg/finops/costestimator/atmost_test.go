@@ -240,3 +240,33 @@ func TestWhatNowLeavesOutIsSaidOnce(t *testing.T) {
 		}
 	}
 }
+
+// A rule whose usage has no figure now prices only the ceiling it never
+// exceeds; that ceiling takes no automatic discount, so its line is marked
+// and never merges with a line billing the same price.
+func TestALeftOutRuleIsPricedAsACeiling(t *testing.T) {
+	spot := nodeHours(false)
+	spot.LeftOutNow = "its Spot machines"
+	billed := nodeHours(true)
+	billed.SkuMeter = "hours"
+	spec := nodeSpec(spot)
+	spec.Lines = append(spec.Lines, billed)
+	lines := mustEvaluate(t, nodeGroup(2, 10, "cheap"), spec).GetQuantityLines()
+	var ceilings, priced int
+	for _, line := range lines {
+		if line.GetSkuMeter() != "hours" {
+			if line.GetPricedAsCeiling() {
+				t.Errorf("line %q is marked a ceiling", line.GetSkuMeter())
+			}
+			continue
+		}
+		if line.GetPricedAsCeiling() {
+			ceilings++
+		} else {
+			priced++
+		}
+	}
+	if ceilings != 1 || priced != 1 {
+		t.Errorf("hours lines: %d ceilings and %d priced, want one of each kept apart", ceilings, priced)
+	}
+}

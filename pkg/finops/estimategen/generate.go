@@ -470,7 +470,7 @@ func renderKind(
 				}
 			}
 		} else {
-			lines, total, atMostTotal, linesOK := priceLines(summary, kindDir, preset, book, meterUnits, meterService, referenced)
+			lines, totals, linesOK := priceLines(summary, kindDir, preset, book, meterUnits, meterService, referenced)
 			ok = ok && linesOK
 			if len(lines) > 0 {
 				b.WriteString("      line_items:\n")
@@ -497,11 +497,28 @@ func renderKind(
 							yamlemit.WriteKV(&b, 10, "at_most_retrieved_on", line.atMostRetrievedOn, true)
 						}
 					}
+					if d := line.discount; d != nil {
+						b.WriteString("          automatic_discount:\n")
+						yamlemit.WriteKV(&b, 12, "name", d.name, false)
+						yamlemit.WriteKV(&b, 12, "rate", d.rate, true)
+						yamlemit.WriteKV(&b, 12, "amount", d.amount, true)
+						if d.atMostAmount != "" {
+							yamlemit.WriteKV(&b, 12, "at_most_amount", d.atMostAmount, true)
+						}
+						yamlemit.WriteKV(&b, 12, "source", d.source, strings.Contains(d.source, " "))
+						yamlemit.WriteKV(&b, 12, "retrieved_on", d.retrievedOn, true)
+					}
 				}
 			}
-			yamlemit.WriteKV(&b, 6, "total_list_cost", total, true)
-			if atMostTotal != "" {
-				yamlemit.WriteKV(&b, 6, "total_at_most_cost", atMostTotal, true)
+			yamlemit.WriteKV(&b, 6, "total_list_cost", totals.list, true)
+			if totals.published != "" {
+				yamlemit.WriteKV(&b, 6, "total_published_cost", totals.published, true)
+			}
+			if totals.atMost != "" {
+				yamlemit.WriteKV(&b, 6, "total_at_most_cost", totals.atMost, true)
+			}
+			if totals.atMostPublished != "" {
+				yamlemit.WriteKV(&b, 6, "total_at_most_published_cost", totals.atMostPublished, true)
 			}
 			if preset.GetAtMostUnknownReason() != "" {
 				yamlemit.WriteKV(&b, 6, "at_most_unknown_reason", preset.GetAtMostUnknownReason(), false)
@@ -565,7 +582,21 @@ type renderedLine struct {
 	atMostListUnitPrice string
 	atMostPriceSource   string
 	atMostRetrievedOn   string
-	cost                *big.Rat
+	// Set when the provider takes an automatic discount off the line.
+	discount *renderedDiscount
+	cost     *big.Rat
+}
+
+// renderedDiscount is the automatic discount taken off one line, for the
+// whole month every estimate states.
+type renderedDiscount struct {
+	name, rate, amount, atMostAmount, source, retrievedOn string
+}
+
+// pricedTotals are one preset's totals: at list price, at most, and both
+// less the automatic discounts (empty when no line carries one).
+type pricedTotals struct {
+	list, atMost, published, atMostPublished string
 }
 
 // priceRef is one place a derivation names a price.
@@ -642,11 +673,14 @@ func priceLines(
 	meterUnits map[string]map[string]bool,
 	meterService map[string]string,
 	referenced map[string]bool,
-) ([]renderedLine, string, string, bool) {
+) ([]renderedLine, pricedTotals, bool) {
 	ok := true
 	var lines []renderedLine
 	total := new(big.Rat)
 	atMostTotal := new(big.Rat)
+	discounted := false
+	discountTotal := new(big.Rat)
+	atMostDiscountTotal := new(big.Rat)
 
 	for _, quantity := range preset.GetQuantityLines() {
 		where := fmt.Sprintf("%s preset %s line %q", kindDir, preset.GetPreset(), quantity.GetSkuMeter())
@@ -716,19 +750,51 @@ func priceLines(
 			line.atMostCost = exactDecimal(atMostCost, 4)
 		}
 		atMostTotal.Add(atMostTotal, atMostCost)
+
+		// The provider's automatic discount comes off the price billed,
+		// for the whole month the quantity states. A ceiling (Spot's
+		// on-demand bound) is not a price billed, so it takes none.
+		if discount := book.DiscountOf(entry); discount != nil && !quantity.GetPricedAsCeiling() {
+			if slug := quantity.GetAtMostPrice(); slug != "" && book.DiscountOf(book.Entry(slug)) != discount {
+				summary.problemf("%s: the price at most carries another automatic discount than the price now", where)
+				ok = false
+				continue
+			}
+			amount := new(big.Rat).Mul(cost, discount.Rate)
+			atMostAmount := new(big.Rat).Mul(atMostCost, discount.Rate)
+			line.discount = &renderedDiscount{
+				name:        discount.Program.GetName(),
+				rate:        exactDecimal(discount.Rate, 0),
+				amount:      exactDecimal(amount, 4),
+				source:      discount.Program.GetPriceSource(),
+				retrievedOn: discount.Program.GetRetrievedOn(),
+			}
+			if line.atMostQuantity != "" {
+				line.discount.atMostAmount = exactDecimal(atMostAmount, 4)
+			}
+			discounted = true
+			discountTotal.Add(discountTotal, amount)
+			atMostDiscountTotal.Add(atMostDiscountTotal, atMostAmount)
+		}
 		lines = append(lines, line)
 	}
 
 	sort.SliceStable(lines, func(i, j int) bool { return lines[i].cost.Cmp(lines[j].cost) > 0 })
 
-	atMost := ""
+	totals := pricedTotals{list: "0.00"}
+	if total.Sign() != 0 {
+		totals.list = exactDecimal(total, 4)
+	}
 	if atMostTotal.Cmp(total) > 0 {
-		atMost = exactDecimal(atMostTotal, 4)
+		totals.atMost = exactDecimal(atMostTotal, 4)
 	}
-	if total.Sign() == 0 {
-		return lines, "0.00", atMost, ok
+	if discounted {
+		totals.published = exactDecimal(new(big.Rat).Sub(total, discountTotal), 4)
+		if totals.atMost != "" {
+			totals.atMostPublished = exactDecimal(new(big.Rat).Sub(atMostTotal, atMostDiscountTotal), 4)
+		}
 	}
-	return lines, exactDecimal(total, 4), atMost, ok
+	return lines, totals, ok
 }
 
 // priceEntry resolves one price reference and proves the three-source
@@ -796,6 +862,13 @@ func priceRates(
 			where := fmt.Sprintf("%s preset %s rate %q", kindDir, preset.GetPreset(), line.GetSkuMeter())
 			entry, price, entryOK := priceEntry(summary, where, line.GetSkuMeter(), line.GetPrice(), preset, book, meterUnits, meterService, referenced)
 			if !entryOK {
+				ok = false
+				continue
+			}
+			if book.DiscountOf(entry) != nil {
+				// A per-unit rate cannot say how much of a month the use
+				// runs, so it cannot say what the discount takes off.
+				summary.problemf("%s: price %q carries an automatic discount, which a rate cannot state", where, entry.GetName())
 				ok = false
 				continue
 			}

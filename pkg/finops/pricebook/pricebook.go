@@ -91,6 +91,7 @@ type Book struct {
 	bySlug     map[string]*pricebookv1.PriceBookEntry
 	byIdentity map[string]*pricebookv1.PriceBookEntry
 	tableOf    map[string]string
+	discounts  map[string]*Discount
 }
 
 // NewBook indexes a price book. Two entries or rows wearing one slug or
@@ -113,6 +114,9 @@ func NewBook(spec *pricebookv1.PriceBookSpec) (*Book, error) {
 			}
 			book.tableOf[entry.GetName()] = table.GetName()
 		}
+	}
+	if err := book.indexDiscounts(spec); err != nil {
+		return nil, err
 	}
 	return book, nil
 }

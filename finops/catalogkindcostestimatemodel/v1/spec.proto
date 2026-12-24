@@ -128,4 +128,10 @@ message QuantityLine {
   // The PriceBook entry that values at_most_quantity, when growing also
   // changes the rate. Empty means price values both.
   string at_most_price = 7;
+
+  // The line bills nothing now that is known (Spot machines, whose price
+  // moves), and price values its maximum only as the ceiling that usage
+  // never exceeds. A ceiling is never reduced by the price's automatic
+  // discount, since what it bounds does not earn it.
+  bool priced_as_ceiling = 8;
 }

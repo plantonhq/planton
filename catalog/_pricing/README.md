@@ -30,6 +30,14 @@ A product sold in many sizes is one **table**: what every size shares is written
 - **Regions.** A region's own price wins. A price the provider sells the same everywhere is written under `global`, and answers for every region without its own. A charge the provider prices by zone (ExpressRoute) is written under `zone-1`, `zone-2` and so on. A region with neither refuses.
 - **Refreshing.** Azure answers one request per row with every region. AWS publishes one list per region, so an AWS table names its regions under `regions`, and the refresh reads each list once. A price that has disappeared from its region's list is an error, never a silent gap: check that AWS stopped selling it, then remove the price by hand. A table is refreshed whole or not at all, so a failed refresh never leaves half of it old. When the provider lists several prices that disagree for one region, the refresh stops and says so: narrow the selector, never pick one. `unit_of_measure` narrows it to one billing unit when the provider sells the same thing in two.
 
+## A discount the provider takes off by itself
+
+Some providers take a published discount off for everyone, with no contract: Google's sustained-use discount on N1, N2 and N2D machines that run all month. A book declares each one once under `automatic_discounts`, as the provider schedules it: the price multiplier that applies from each share of the period, with its source and date. The entries it reduces name it in `automatic_discount`. No rule mentions it, so every kind that bills those entries carries it.
+
+An estimate keeps each line's true quantity, list price and `list_cost`. The discount is its own part of the line (`automatic_discount`: its name, its whole-month `rate` and its `amount`), the way the provider's bill shows it as credits on the same SKU. `total_published_cost` is the total less every discount: what anyone pays. A line priced only as a ceiling (Spot's on-demand bound, marked by `left_out_now`) takes none, and a rate cannot carry one.
+
+A discount an organization negotiated or committed to never goes here. It is a fact about that organization, read from its own bill, and on the usage it covers it replaces these.
+
 ## What a rule can read
 
 - **The kind's own settings**, by path (`vm_size`, `storage.size_gb`). Inside a rule that repeats per element (`expand_over: containers`), a plain path reads that element, and `$root.` reads the whole resource.

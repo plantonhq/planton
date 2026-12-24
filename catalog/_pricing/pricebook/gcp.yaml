@@ -7,11 +7,40 @@
 # fetcher (make generate-price-book; needs GCP_BILLING_API_KEY or gcloud
 # application-default credentials). Entries without a selector are
 # refreshed by hand. Schema: finops/pricebook/v1.
+#
+# The automatic discounts are Google's sustained-use discounts, written by
+# hand from Google's page. Its N2 table prints 86.78% and 73.3%; its own
+# dollar column, and our bill of November 2026 day by day, apply 86.67% and
+# 73.33%, which make the 20% the page states for a whole month. The steps
+# below are those the bill applies.
 apiVersion: finops.planton.dev/v1
 kind: PriceBook
 metadata:
   name: gcp
 spec:
+  automatic_discounts:
+    - id: gcp-sustained-use-n1
+      name: Google's sustained-use discount
+      period: calendar month
+      scope: the usage of N1 machines in one region across the billing account, vCPUs and memory counted apart
+      steps:
+        - {from_share: "0", price_multiplier: "1"}
+        - {from_share: "0.25", price_multiplier: "0.8"}
+        - {from_share: "0.5", price_multiplier: "0.6"}
+        - {from_share: "0.75", price_multiplier: "0.4"}
+      price_source: https://docs.cloud.google.com/compute/docs/sustained-use-discounts
+      retrieved_on: "2026-12-24"
+    - id: gcp-sustained-use-n2
+      name: Google's sustained-use discount
+      period: calendar month
+      scope: the usage of N2, N2D and C2 machines in one region across the billing account, by family, vCPUs and memory counted apart
+      steps:
+        - {from_share: "0", price_multiplier: "1"}
+        - {from_share: "0.25", price_multiplier: "0.8667"}
+        - {from_share: "0.5", price_multiplier: "0.7333"}
+        - {from_share: "0.75", price_multiplier: "0.6"}
+      price_source: https://docs.cloud.google.com/compute/docs/sustained-use-discounts
+      retrieved_on: "2026-12-24"
   entries:
     - name: gke-cluster-management-fee
       service_name: Google Kubernetes Engine
@@ -44,6 +73,7 @@ spec:
       currency: USD
       attributes:
         machine_family: n2
+      automatic_discount: gcp-sustained-use-n2
       prices:
         - region: us-central1
           list_unit_price: "0.031611"
@@ -338,6 +368,7 @@ spec:
       currency: USD
       attributes:
         machine_family: n2
+      automatic_discount: gcp-sustained-use-n2
       prices:
         - region: us-central1
           list_unit_price: "0.004237"
@@ -13350,6 +13381,7 @@ spec:
       currency: USD
       attributes:
         machine_family: n1
+      automatic_discount: gcp-sustained-use-n1
       prices:
         - region: us-central1
           list_unit_price: "0.031611"
@@ -13644,6 +13676,7 @@ spec:
       currency: USD
       attributes:
         machine_family: n1
+      automatic_discount: gcp-sustained-use-n1
       prices:
         - region: us-central1
           list_unit_price: "0.004237"
@@ -13952,6 +13985,7 @@ spec:
       currency: USD
       attributes:
         machine_family: n2d
+      automatic_discount: gcp-sustained-use-n2
       prices:
         - region: us-central1
           list_unit_price: "0.027502"
@@ -14246,6 +14280,7 @@ spec:
       currency: USD
       attributes:
         machine_family: n2d
+      automatic_discount: gcp-sustained-use-n2
       prices:
         - region: us-central1
           list_unit_price: "0.003686"

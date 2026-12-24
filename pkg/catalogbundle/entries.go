@@ -117,7 +117,8 @@ type CatalogEntryCostSummary struct {
 	// kinds state no dollar figure -- an honest absence, never 0).
 	Currency string `json:"currency,omitempty"`
 	// MonthlyMin and MonthlyMax bound the monthly totals across the
-	// kind's priced preset estimates, as decimal strings. A genuine
+	// kind's priced preset estimates, as decimal strings: list price less
+	// the provider's automatic discounts, what anyone pays. A genuine
 	// zero-committed preset yields "0.00" -- that is a verified number, not
 	// a missing one.
 	MonthlyMin string `json:"monthlyMin,omitempty"`

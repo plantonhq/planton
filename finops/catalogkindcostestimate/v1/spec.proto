@@ -16,9 +16,10 @@ message CatalogKindCostEstimateSpec {
   repeated PresetEstimate presets = 1;
 }
 
-// PresetEstimate is the monthly list-price estimate for one preset: what
-// the preset's manifest values cost per month at published list prices,
-// with the usage-dependent dimensions excluded and named.
+// PresetEstimate is the monthly estimate for one preset: what the preset's
+// manifest values cost per month at published list prices, and less the
+// discounts the provider takes off by itself where it has any, with the
+// usage-dependent dimensions excluded and named.
 message PresetEstimate {
   // The preset's file stem under the kind's presets/ directory, e.g.
   // "02-production-ha" for presets/02-production-ha.yaml. The conformance
@@ -82,6 +83,17 @@ message PresetEstimate {
   // out, as words that complete "without ..." ("its Spot machines").
   // Surfaces must say this beside the total.
   repeated string left_out_now = 13;
+
+  // total_list_cost less every line's automatic discount: what any
+  // customer pays, before anything an organization negotiated. Set only
+  // when a line carries an automatic discount; otherwise total_list_cost
+  // is what everyone pays.
+  string total_published_cost = 14;
+
+  // total_at_most_cost less every line's automatic discount at its
+  // ceiling. Set exactly when total_at_most_cost and total_published_cost
+  // both are.
+  string total_at_most_published_cost = 15;
 }
 
 // Rate is the list price of one usage meter, for a charge whose quantity
@@ -181,6 +193,36 @@ message LineItem {
   // The date at_most_list_unit_price was read (YYYY-MM-DD). Set exactly
   // when it is.
   string at_most_retrieved_on = 15;
+
+  // The discount the provider takes off this line by itself (FOCUS bills
+  // show it as credit rows on the same SKU). Unset when the price has
+  // none.
+  LineDiscount automatic_discount = 16;
+}
+
+// LineDiscount is a published discount taken off one line.
+message LineDiscount {
+  // What a person reads beside the amount, e.g. "Google's sustained-use
+  // discount".
+  string name = 1;
+
+  // The share of list_cost taken off for the whole month, as a decimal
+  // string (e.g. "0.2").
+  string rate = 2;
+
+  // list_cost x rate, as a decimal string. The conformance gate
+  // re-computes it.
+  string amount = 3;
+
+  // at_most_cost x rate, as a decimal string. Set exactly when
+  // at_most_cost is and the ceiling is a price billed, not a bound.
+  string at_most_amount = 4;
+
+  // URL the discount's schedule was read from.
+  string source = 5;
+
+  // The date the schedule was read (YYYY-MM-DD).
+  string retrieved_on = 6;
 }
 
 // CapacityFootprint states what a cluster-capacity preset reserves from

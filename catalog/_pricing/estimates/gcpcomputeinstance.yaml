@@ -106,6 +106,12 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-24"
           list_cost: "92.30412"
+          automatic_discount:
+            name: Google's sustained-use discount
+            rate: "0.2"
+            amount: "18.460824"
+            source: https://docs.cloud.google.com/compute/docs/sustained-use-discounts
+            retrieved_on: "2026-12-24"
         - service_name: Compute Engine
           sku_meter: instance memory
           pricing_unit: GiB-hours
@@ -115,6 +121,12 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-24"
           list_cost: "49.48816"
+          automatic_discount:
+            name: Google's sustained-use discount
+            rate: "0.2"
+            amount: "9.897632"
+            source: https://docs.cloud.google.com/compute/docs/sustained-use-discounts
+            retrieved_on: "2026-12-24"
         - service_name: Compute Engine
           sku_meter: boot disk storage
           pricing_unit: GiB-months
@@ -125,6 +137,7 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "5.0000"
       total_list_cost: "146.79228"
+      total_published_cost: "118.433824"
       exclusions:
         - attached data disks are first-class GcpComputeDisk resources with their own estimates
         - external IPv4 usage bills hourly per interface holding an access config while the VM runs -- the per-interface configs live inside the repeated NIC list, beyond these rules' reach

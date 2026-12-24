@@ -75,9 +75,10 @@ func (x *CatalogKindCostEstimateSpec) GetPresets() []*PresetEstimate {
 	return nil
 }
 
-// PresetEstimate is the monthly list-price estimate for one preset: what
-// the preset's manifest values cost per month at published list prices,
-// with the usage-dependent dimensions excluded and named.
+// PresetEstimate is the monthly estimate for one preset: what the preset's
+// manifest values cost per month at published list prices, and less the
+// discounts the provider takes off by itself where it has any, with the
+// usage-dependent dimensions excluded and named.
 type PresetEstimate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The preset's file stem under the kind's presets/ directory, e.g.
@@ -129,9 +130,18 @@ type PresetEstimate struct {
 	// What may be running now and has no figure, so total_list_cost leaves it
 	// out, as words that complete "without ..." ("its Spot machines").
 	// Surfaces must say this beside the total.
-	LeftOutNow    []string `protobuf:"bytes,13,rep,name=left_out_now,json=leftOutNow,proto3" json:"left_out_now,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	LeftOutNow []string `protobuf:"bytes,13,rep,name=left_out_now,json=leftOutNow,proto3" json:"left_out_now,omitempty"`
+	// total_list_cost less every line's automatic discount: what any
+	// customer pays, before anything an organization negotiated. Set only
+	// when a line carries an automatic discount; otherwise total_list_cost
+	// is what everyone pays.
+	TotalPublishedCost string `protobuf:"bytes,14,opt,name=total_published_cost,json=totalPublishedCost,proto3" json:"total_published_cost,omitempty"`
+	// total_at_most_cost less every line's automatic discount at its
+	// ceiling. Set exactly when total_at_most_cost and total_published_cost
+	// both are.
+	TotalAtMostPublishedCost string `protobuf:"bytes,15,opt,name=total_at_most_published_cost,json=totalAtMostPublishedCost,proto3" json:"total_at_most_published_cost,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *PresetEstimate) Reset() {
@@ -253,6 +263,20 @@ func (x *PresetEstimate) GetLeftOutNow() []string {
 		return x.LeftOutNow
 	}
 	return nil
+}
+
+func (x *PresetEstimate) GetTotalPublishedCost() string {
+	if x != nil {
+		return x.TotalPublishedCost
+	}
+	return ""
+}
+
+func (x *PresetEstimate) GetTotalAtMostPublishedCost() string {
+	if x != nil {
+		return x.TotalAtMostPublishedCost
+	}
+	return ""
 }
 
 // Rate is the list price of one usage meter, for a charge whose quantity
@@ -421,6 +445,10 @@ type LineItem struct {
 	// The date at_most_list_unit_price was read (YYYY-MM-DD). Set exactly
 	// when it is.
 	AtMostRetrievedOn string `protobuf:"bytes,15,opt,name=at_most_retrieved_on,json=atMostRetrievedOn,proto3" json:"at_most_retrieved_on,omitempty"`
+	// The discount the provider takes off this line by itself (FOCUS bills
+	// show it as credit rows on the same SKU). Unset when the price has
+	// none.
+	AutomaticDiscount *LineDiscount `protobuf:"bytes,16,opt,name=automatic_discount,json=automaticDiscount,proto3" json:"automatic_discount,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -560,6 +588,108 @@ func (x *LineItem) GetAtMostRetrievedOn() string {
 	return ""
 }
 
+func (x *LineItem) GetAutomaticDiscount() *LineDiscount {
+	if x != nil {
+		return x.AutomaticDiscount
+	}
+	return nil
+}
+
+// LineDiscount is a published discount taken off one line.
+type LineDiscount struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What a person reads beside the amount, e.g. "Google's sustained-use
+	// discount".
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The share of list_cost taken off for the whole month, as a decimal
+	// string (e.g. "0.2").
+	Rate string `protobuf:"bytes,2,opt,name=rate,proto3" json:"rate,omitempty"`
+	// list_cost x rate, as a decimal string. The conformance gate
+	// re-computes it.
+	Amount string `protobuf:"bytes,3,opt,name=amount,proto3" json:"amount,omitempty"`
+	// at_most_cost x rate, as a decimal string. Set exactly when
+	// at_most_cost is and the ceiling is a price billed, not a bound.
+	AtMostAmount string `protobuf:"bytes,4,opt,name=at_most_amount,json=atMostAmount,proto3" json:"at_most_amount,omitempty"`
+	// URL the discount's schedule was read from.
+	Source string `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
+	// The date the schedule was read (YYYY-MM-DD).
+	RetrievedOn   string `protobuf:"bytes,6,opt,name=retrieved_on,json=retrievedOn,proto3" json:"retrieved_on,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LineDiscount) Reset() {
+	*x = LineDiscount{}
+	mi := &file_finops_catalogkindcostestimate_v1_spec_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LineDiscount) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LineDiscount) ProtoMessage() {}
+
+func (x *LineDiscount) ProtoReflect() protoreflect.Message {
+	mi := &file_finops_catalogkindcostestimate_v1_spec_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LineDiscount.ProtoReflect.Descriptor instead.
+func (*LineDiscount) Descriptor() ([]byte, []int) {
+	return file_finops_catalogkindcostestimate_v1_spec_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *LineDiscount) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *LineDiscount) GetRate() string {
+	if x != nil {
+		return x.Rate
+	}
+	return ""
+}
+
+func (x *LineDiscount) GetAmount() string {
+	if x != nil {
+		return x.Amount
+	}
+	return ""
+}
+
+func (x *LineDiscount) GetAtMostAmount() string {
+	if x != nil {
+		return x.AtMostAmount
+	}
+	return ""
+}
+
+func (x *LineDiscount) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *LineDiscount) GetRetrievedOn() string {
+	if x != nil {
+		return x.RetrievedOn
+	}
+	return ""
+}
+
 // CapacityFootprint states what a cluster-capacity preset reserves from
 // its cluster, summed across all replicas/instances. Values are Kubernetes
 // resource quantities ("2", "500m", "4Gi", "300Gi").
@@ -586,7 +716,7 @@ type CapacityFootprint struct {
 
 func (x *CapacityFootprint) Reset() {
 	*x = CapacityFootprint{}
-	mi := &file_finops_catalogkindcostestimate_v1_spec_proto_msgTypes[4]
+	mi := &file_finops_catalogkindcostestimate_v1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -598,7 +728,7 @@ func (x *CapacityFootprint) String() string {
 func (*CapacityFootprint) ProtoMessage() {}
 
 func (x *CapacityFootprint) ProtoReflect() protoreflect.Message {
-	mi := &file_finops_catalogkindcostestimate_v1_spec_proto_msgTypes[4]
+	mi := &file_finops_catalogkindcostestimate_v1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -611,7 +741,7 @@ func (x *CapacityFootprint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CapacityFootprint.ProtoReflect.Descriptor instead.
 func (*CapacityFootprint) Descriptor() ([]byte, []int) {
-	return file_finops_catalogkindcostestimate_v1_spec_proto_rawDescGZIP(), []int{4}
+	return file_finops_catalogkindcostestimate_v1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CapacityFootprint) GetCpuRequests() string {
@@ -662,7 +792,7 @@ const file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc = "" +
 	"\n" +
 	",finops/catalogkindcostestimate/v1/spec.proto\x12-dev.planton.finops.catalogkindcostestimate.v1\"v\n" +
 	"\x1bCatalogKindCostEstimateSpec\x12W\n" +
-	"\apresets\x18\x01 \x03(\v2=.dev.planton.finops.catalogkindcostestimate.v1.PresetEstimateR\apresets\"\x8f\x05\n" +
+	"\apresets\x18\x01 \x03(\v2=.dev.planton.finops.catalogkindcostestimate.v1.PresetEstimateR\apresets\"\x81\x06\n" +
 	"\x0ePresetEstimate\x12\x16\n" +
 	"\x06preset\x18\x01 \x01(\tR\x06preset\x12+\n" +
 	"\x11region_assumption\x18\x02 \x01(\tR\x10regionAssumption\x12\x1a\n" +
@@ -681,7 +811,9 @@ const file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc = "" +
 	"\x16at_most_unknown_reason\x18\v \x01(\tR\x13atMostUnknownReason\x12I\n" +
 	"\x05rates\x18\f \x03(\v23.dev.planton.finops.catalogkindcostestimate.v1.RateR\x05rates\x12 \n" +
 	"\fleft_out_now\x18\r \x03(\tR\n" +
-	"leftOutNow\"\x96\x02\n" +
+	"leftOutNow\x120\n" +
+	"\x14total_published_cost\x18\x0e \x01(\tR\x12totalPublishedCost\x12>\n" +
+	"\x1ctotal_at_most_published_cost\x18\x0f \x01(\tR\x18totalAtMostPublishedCost\"\x96\x02\n" +
 	"\x04Rate\x12!\n" +
 	"\fservice_name\x18\x01 \x01(\tR\vserviceName\x12\x1b\n" +
 	"\tsku_meter\x18\x02 \x01(\tR\bskuMeter\x12!\n" +
@@ -690,7 +822,7 @@ const file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc = "" +
 	"\fprice_source\x18\x05 \x01(\tR\vpriceSource\x12!\n" +
 	"\fretrieved_on\x18\x06 \x01(\tR\vretrievedOn\x12\x14\n" +
 	"\x05basis\x18\a \x01(\tR\x05basis\x12'\n" +
-	"\x0funpriced_reason\x18\b \x01(\tR\x0eunpricedReason\"\xd2\x04\n" +
+	"\x0funpriced_reason\x18\b \x01(\tR\x0eunpricedReason\"\xbe\x05\n" +
 	"\bLineItem\x12!\n" +
 	"\fservice_name\x18\x01 \x01(\tR\vserviceName\x12\x1b\n" +
 	"\tsku_meter\x18\x02 \x01(\tR\bskuMeter\x12!\n" +
@@ -708,7 +840,15 @@ const file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc = "" +
 	"atMostCost\x124\n" +
 	"\x17at_most_list_unit_price\x18\r \x01(\tR\x13atMostListUnitPrice\x12/\n" +
 	"\x14at_most_price_source\x18\x0e \x01(\tR\x11atMostPriceSource\x12/\n" +
-	"\x14at_most_retrieved_on\x18\x0f \x01(\tR\x11atMostRetrievedOn\"\xe8\x01\n" +
+	"\x14at_most_retrieved_on\x18\x0f \x01(\tR\x11atMostRetrievedOn\x12j\n" +
+	"\x12automatic_discount\x18\x10 \x01(\v2;.dev.planton.finops.catalogkindcostestimate.v1.LineDiscountR\x11automaticDiscount\"\xaf\x01\n" +
+	"\fLineDiscount\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04rate\x18\x02 \x01(\tR\x04rate\x12\x16\n" +
+	"\x06amount\x18\x03 \x01(\tR\x06amount\x12$\n" +
+	"\x0eat_most_amount\x18\x04 \x01(\tR\fatMostAmount\x12\x16\n" +
+	"\x06source\x18\x05 \x01(\tR\x06source\x12!\n" +
+	"\fretrieved_on\x18\x06 \x01(\tR\vretrievedOn\"\xe8\x01\n" +
 	"\x11CapacityFootprint\x12!\n" +
 	"\fcpu_requests\x18\x01 \x01(\tR\vcpuRequests\x12'\n" +
 	"\x0fmemory_requests\x18\x02 \x01(\tR\x0ememoryRequests\x12\x1d\n" +
@@ -731,24 +871,26 @@ func file_finops_catalogkindcostestimate_v1_spec_proto_rawDescGZIP() []byte {
 	return file_finops_catalogkindcostestimate_v1_spec_proto_rawDescData
 }
 
-var file_finops_catalogkindcostestimate_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_finops_catalogkindcostestimate_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_finops_catalogkindcostestimate_v1_spec_proto_goTypes = []any{
 	(*CatalogKindCostEstimateSpec)(nil), // 0: dev.planton.finops.catalogkindcostestimate.v1.CatalogKindCostEstimateSpec
 	(*PresetEstimate)(nil),              // 1: dev.planton.finops.catalogkindcostestimate.v1.PresetEstimate
 	(*Rate)(nil),                        // 2: dev.planton.finops.catalogkindcostestimate.v1.Rate
 	(*LineItem)(nil),                    // 3: dev.planton.finops.catalogkindcostestimate.v1.LineItem
-	(*CapacityFootprint)(nil),           // 4: dev.planton.finops.catalogkindcostestimate.v1.CapacityFootprint
+	(*LineDiscount)(nil),                // 4: dev.planton.finops.catalogkindcostestimate.v1.LineDiscount
+	(*CapacityFootprint)(nil),           // 5: dev.planton.finops.catalogkindcostestimate.v1.CapacityFootprint
 }
 var file_finops_catalogkindcostestimate_v1_spec_proto_depIdxs = []int32{
 	1, // 0: dev.planton.finops.catalogkindcostestimate.v1.CatalogKindCostEstimateSpec.presets:type_name -> dev.planton.finops.catalogkindcostestimate.v1.PresetEstimate
 	3, // 1: dev.planton.finops.catalogkindcostestimate.v1.PresetEstimate.line_items:type_name -> dev.planton.finops.catalogkindcostestimate.v1.LineItem
-	4, // 2: dev.planton.finops.catalogkindcostestimate.v1.PresetEstimate.capacity_footprint:type_name -> dev.planton.finops.catalogkindcostestimate.v1.CapacityFootprint
+	5, // 2: dev.planton.finops.catalogkindcostestimate.v1.PresetEstimate.capacity_footprint:type_name -> dev.planton.finops.catalogkindcostestimate.v1.CapacityFootprint
 	2, // 3: dev.planton.finops.catalogkindcostestimate.v1.PresetEstimate.rates:type_name -> dev.planton.finops.catalogkindcostestimate.v1.Rate
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	4, // 4: dev.planton.finops.catalogkindcostestimate.v1.LineItem.automatic_discount:type_name -> dev.planton.finops.catalogkindcostestimate.v1.LineDiscount
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_finops_catalogkindcostestimate_v1_spec_proto_init() }
@@ -762,7 +904,7 @@ func file_finops_catalogkindcostestimate_v1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc), len(file_finops_catalogkindcostestimate_v1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

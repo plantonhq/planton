@@ -74,6 +74,12 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-24"
           list_cost: "1476.86592"
+          automatic_discount:
+            name: Google's sustained-use discount
+            rate: "0.2"
+            amount: "295.373184"
+            source: https://docs.cloud.google.com/compute/docs/sustained-use-discounts
+            retrieved_on: "2026-12-24"
         - service_name: Compute Engine
           sku_meter: node memory
           pricing_unit: GiB-hours
@@ -83,6 +89,12 @@ spec:
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-24"
           list_cost: "791.81056"
+          automatic_discount:
+            name: Google's sustained-use discount
+            rate: "0.2"
+            amount: "158.362112"
+            source: https://docs.cloud.google.com/compute/docs/sustained-use-discounts
+            retrieved_on: "2026-12-24"
         - service_name: Compute Engine
           sku_meter: node boot disk storage
           pricing_unit: GiB-months
@@ -111,6 +123,7 @@ spec:
           retrieved_on: "2026-12-24"
           list_cost: "300.0000"
       total_list_cost: "3562.87648"
+      total_published_cost: "3109.141184"
       exclusions:
         - network egress and Cloud Logging/Monitoring ingestion follow what the jobs do
         - internal-only nodes need Cloud NAT for internet egress -- a separate component with its own hourly and per-GB charges
