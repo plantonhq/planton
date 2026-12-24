@@ -20,14 +20,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 550ea2cdc25791cf2c9a80d1d79be3d57d173deb6980e30e532b19e9b5f743c0
+            result: round_tripped
           module_digest: efa975547dd7996168aebd0a7afbb7772126bf0d659a65d1c6cf59a592875827
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - sdp-and-metadata
-          source: backfill from commit b60bb75cea
+          source: e2e-prove run on 2026-12-24T11:02:50Z
         - engine: pulumi
           granted:
             - key: EnableModelArmorApi

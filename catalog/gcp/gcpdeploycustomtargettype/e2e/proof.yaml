@@ -21,14 +21,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: f0ec61db9fad8d3643e85aee89204fa31643b19f7a8cceca1bbb8d8a6f827a63
+            result: round_tripped
           module_digest: de12b2334545eba23a491d75d54ab927c614a159e52afcc9cccbf3e46457d5ef
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - container-tasks
             - skaffold-actions
-          source: backfill from commit b2074367fa
+          source: e2e-prove run on 2026-12-24T11:02:49Z
         - engine: pulumi
           granted:
             - key: EnableCloudDeployApi

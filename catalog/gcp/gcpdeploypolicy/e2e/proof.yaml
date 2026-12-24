@@ -21,13 +21,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 60916c15166646504ac780101e274adb35a7d5770104311cd27423fb11bb0258
+            result: round_tripped
           module_digest: b5ed034d4ffc69043eb78f0ba91751a57828f70db816aed6b6b03344d3f1649c
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - suspended-freeze
-          source: backfill from commit b2074367fa
+          source: e2e-prove run on 2026-12-24T11:02:49Z
         - engine: pulumi
           granted:
             - key: EnableCloudDeployApi

@@ -30,13 +30,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            reason: 'plan after blind re-import updates google_colab_schedule.this.desired_state (changed: [desired_state]) -- not a declared config-only/write-normalized attribute of google_colab_schedule nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-2293581044/terraform.tfstate.pre-roundtrip'
+            recipe_digest: e5e45dd4e2791df0a63cd0494b6b392426804114cb0cb58887d36ec6f3c8301d
+            result: failed
           module_digest: 27b25b38eb56133970aee7973d41f3119ca5daa64ccfc66a0fd10fdfd1f00109
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-24"
           scenarios:
             - notebook-gcs
-          source: backfill from commit 088052d03b
+          source: e2e-prove run on 2026-12-24T11:02:49Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

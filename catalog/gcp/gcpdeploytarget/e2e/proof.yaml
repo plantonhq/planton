@@ -21,16 +21,16 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: d1fdf1d685d16000d0c044291d4ef3ad8508756ae766960b945875f90ea4603e
+            result: round_tripped
           module_digest: 92ef136b66dd3cdfafece446158a93b4b0e7f95b0abf9f107681be9db66a5ead
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - cloud-run-target
             - custom-target
             - execution-configs
             - multi-target
-          source: backfill from commit b2074367fa
+          source: e2e-prove run on 2026-12-24T11:02:50Z
         - engine: pulumi
           granted:
             - key: EnableCloudDeployApi

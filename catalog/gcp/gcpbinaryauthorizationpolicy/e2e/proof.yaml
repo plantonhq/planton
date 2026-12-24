@@ -21,13 +21,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 2fe5f5eba31c5cc9b246f7f476b054ecdab8230b3eaee4422dd11a1d4c9e9965
+            result: round_tripped
           module_digest: 695a413ba49710667890574ed789ba6f8efc6ac186e7d489498d2be0440dacf3
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - second-project-dry-run
-          source: backfill from commit 9f45c6d1e5
+          source: e2e-prove run on 2026-12-24T11:02:49Z
         - engine: pulumi
           granted:
             - key: EnableBinaryAuthorizationApi

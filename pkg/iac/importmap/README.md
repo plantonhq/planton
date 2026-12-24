@@ -632,6 +632,20 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azuremonitordatacollectionruleassociation` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurenatgateway` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azureprivatednsresolvervirtualnetworklink` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpcomputeimage` | 2026-12-24, `from-disk`, `from-public-image` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdeploycustomtargettype` | 2026-12-24, `container-tasks`, `skaffold-actions` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdeploypolicy` | 2026-12-24, `suspended-freeze` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdeploytarget` | 2026-12-24, `cloud-run-target`, `custom-target`, `execution-configs`, `multi-target` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdialogflowcxsecuritysettings` | 2026-12-24, `audio-export`, `minimal` (asks for `security_settings_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpkmskeyhandle` | 2026-12-24, `storage-bucket-key` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpmodelarmortemplate` | 2026-12-24, `minimal`, `sdp-and-metadata` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpprivatecapool` | 2026-12-24, `devops-minimal`, `enterprise-policy` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexainotebook` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpvertexairagengineconfig` | 2026-12-24, `basic` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbigqueryreservationgroup` | 2026-12-24, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpbinaryauthorizationpolicy` | 2026-12-24, `second-project-dry-run` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcertmanagertrustconfig` | 2026-12-24, `self-signed-anchor` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpcloudrun` | 2026-12-24, `minimal`, `own-identity`, `with-secret-env` (asks for `member`, `secret_id`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

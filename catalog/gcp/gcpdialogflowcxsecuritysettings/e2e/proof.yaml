@@ -24,14 +24,16 @@ spec:
             - storage.buckets.getIamPolicy
             - storage.buckets.setIamPolicy
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            attributes_supplied:
+                - security_settings_id
+            recipe_digest: 2789454dc3c14c15a85275865a3a4f5752aed980c9aa69bc2ca44d48f054a0dd
+            result: round_tripped
           module_digest: 232cb29062faea2e90c94b8abbde0b8c4293505468689b250e3083a6a8542c24
-          proven_on: "2026-11-19"
+          proven_on: "2026-12-24"
           scenarios:
             - audio-export
             - minimal
-          source: backfill from commit 7a4eebfc18
+          source: e2e-prove run on 2026-12-24T11:02:50Z
         - engine: pulumi
           granted:
             - key: EnableDialogflowApi

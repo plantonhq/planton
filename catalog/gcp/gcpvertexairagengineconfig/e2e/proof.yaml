@@ -18,13 +18,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
+            recipe_digest: 853dd0504466c6606cd9a2c6395da909eb452cebbbbb69c5bb16e98ab9a56029
+            result: round_tripped
           module_digest: aa5e26442cf9a970c76aaacc71944d75d47792bac4bbcaa0175e9f60b83fe4c5
-          proven_on: "2026-11-21"
+          proven_on: "2026-12-24"
           scenarios:
             - basic
-          source: backfill from commit 088052d03b
+          source: e2e-prove run on 2026-12-24T11:02:50Z
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

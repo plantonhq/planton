@@ -49,16 +49,19 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_cloud_run_v2_service.main.annotations (changed: [annotations deletion_protection labels terraform_labels]) -- not a declared config-only/write-normalized attribute of google_cloud_run_v2_service nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3770866724/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 07aedb80e3a7f5b9d3a1c3cbe6d47845ffe9a6495e8edd7df5ad7752b4135542
-            result: failed
-          module_digest: 54f071fbe7f4bd0183203b656a928ee3f3139c28dd2079cf84af1c656f01ab86
-          proven_on: "2026-12-23"
+            attributes_supplied:
+                - secret_id
+                - member
+                - secret_version
+            recipe_digest: 90b8676066a935bbcd78643616b0e1a58b962a302a9304b23655f213107648b0
+            result: round_tripped
+          module_digest: e7f975afa0cc3c9aec7a68335b4bf8465ce0034cfa352ee4712e3073c19b5387
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - own-identity
             - with-secret-env
-          source: e2e-prove run on 2026-12-23T04:20:51Z
+          source: e2e-prove run on 2026-12-24T11:02:49Z
         - engine: pulumi
           granted:
             - key: EnableRunApi
