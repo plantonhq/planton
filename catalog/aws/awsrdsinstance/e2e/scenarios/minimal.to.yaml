@@ -1,6 +1,7 @@
 # The second act of minimal.yaml: the same object with one change in place:
-# the backup retention and a parameter. Not a scenario of its own: the second-
-# act annotation keeps discovery from running it as a lane.
+# the backup retention. Only that: AWS refuses a second change to an instance
+# while it is still taking in a changed parameter. Not a scenario of its own:
+# the second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsRdsInstance
 metadata:
@@ -40,7 +41,7 @@ spec:
   engineLifecycleSupport: open-source-rds-extended-support-disabled
   parameters:
   - name: log_min_duration_statement
-    value: '2000'
+    value: '1000'
     applyMethod: immediate
   iamRoles:
   - role:
