@@ -664,7 +664,7 @@ spec:
     - terraform_type: google_container_cluster
       pulumi_type: gcp:container/cluster:Cluster
       id_format: "{location}/{cluster_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, resource_labels, remove_default_node_pool]
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, resource_labels, remove_default_node_pool, ignore_node_count_changes, skip_node_pool_refresh]
     - terraform_type: google_container_node_pool
       pulumi_type: gcp:container/nodePool:NodePool
       id_format: "{location}/{cluster}/{node_pool_name}"
@@ -1095,7 +1095,7 @@ spec:
     - terraform_type: google_redis_cluster
       pulumi_type: gcp:redis/cluster:Cluster
       id_format: "{region}/{cluster_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, psc_configs]
+      config_only_attributes: [deletion_policy, labels, terraform_labels]
     - terraform_type: google_redis_instance
       pulumi_type: gcp:redis/instance:Instance
       id_format: "{region}/{instance_name}"
