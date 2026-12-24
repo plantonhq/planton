@@ -103,6 +103,8 @@ These are the most important decisions when configuring a WAF Web ACL. Explore t
 
 **Logging** — destination may be CloudWatch Logs, S3, or Firehose; the name must start with `aws-waf-logs-`, and AWS allows exactly one destination per web ACL. Redact Authorization and Cookie headers in production (URI path, query string, and method can be redacted too). A logging filter keeps or drops records by the action WAF applied or by request labels — keeping only BLOCK/COUNT records is the standard cost control for high-traffic ACLs.
 
+**Adopting a web ACL you already run** — compare the manifest's rules with the live ones by hand before the first apply. The first plan can't do it for you: it shows the rules as changed even when they match, and the apply replaces the live rules with the manifest's. A rule you left out stops protecting the application. List the live rules with `aws wafv2 get-web-acl`.
+
 ## Outputs and Dependencies
 
 ### What This Kind Consumes
