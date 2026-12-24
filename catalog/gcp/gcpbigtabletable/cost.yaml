@@ -7,6 +7,7 @@ metadata:
   name: gcpbigtabletable
 spec:
   billing_model: usage_based
+  billed_on: the instance it belongs to
   cost_drivers:
     - field_path: instance
       sku_meter: table storage

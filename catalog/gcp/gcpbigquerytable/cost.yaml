@@ -7,6 +7,7 @@ metadata:
   name: gcpbigquerytable
 spec:
   billing_model: usage_based
+  billed_on: the dataset it belongs to and the projects that query it
   cost_drivers:
     - field_path: time_partitioning
       sku_meter: on-demand analysis
