@@ -115,9 +115,11 @@ type AwsOpenSearchServerlessCollectionSpec struct {
 	DataAccess []*AwsOpenSearchServerlessCollectionAccessRule `protobuf:"bytes,9,rep,name=data_access,json=dataAccess,proto3" json:"data_access,omitempty"`
 	// Index retention rules for this collection (lifecycle policy of type
 	// "retention"). Each rule sets how long documents in matching indexes
-	// are retained; without rules, data is retained indefinitely. Mostly
-	// used with TIMESERIES collections. Updates in place; removing all
-	// rules deletes the policy (retention becomes indefinite again).
+	// are retained; without rules, data is retained indefinitely. TIMESERIES
+	// collections only: AWS keeps data lifecycle policies on no other type
+	// (it accepts one at creation without applying it, then refuses every
+	// change). Updates in place; removing all rules deletes the policy
+	// (retention becomes indefinite again).
 	RetentionRules []*AwsOpenSearchServerlessCollectionRetentionRule `protobuf:"bytes,10,rep,name=retention_rules,json=retentionRules,proto3" json:"retention_rules,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -507,7 +509,7 @@ var File_catalog_aws_awsopensearchserverlesscollection_v1alpha1_spec_proto proto
 
 const file_catalog_aws_awsopensearchserverlesscollection_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Acatalog/aws/awsopensearchserverlesscollection/v1alpha1/spec.proto\x12:dev.planton.aws.awsopensearchserverlesscollection.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xf5\t\n" +
+	"Acatalog/aws/awsopensearchserverlesscollection/v1alpha1/spec.proto\x12:dev.planton.aws.awsopensearchserverlesscollection.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd7\v\n" +
 	"%AwsOpenSearchServerlessCollectionSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12*\n" +
 	"\vdescription\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\xe8\aR\vdescription\x12N\n" +
@@ -524,7 +526,8 @@ const file_catalog_aws_awsopensearchserverlesscollection_v1alpha1_spec_proto_raw
 	"\vdata_access\x18\t \x03(\v2g.dev.planton.aws.awsopensearchserverlesscollection.v1alpha1.AwsOpenSearchServerlessCollectionAccessRuleR\n" +
 	"dataAccess\x12\x93\x01\n" +
 	"\x0fretention_rules\x18\n" +
-	" \x03(\v2j.dev.planton.aws.awsopensearchserverlesscollection.v1alpha1.AwsOpenSearchServerlessCollectionRetentionRuleR\x0eretentionRules:\xd7\x01\xbaH\xd3\x01\x1a\xd0\x01\n" +
+	" \x03(\v2j.dev.planton.aws.awsopensearchserverlesscollection.v1alpha1.AwsOpenSearchServerlessCollectionRetentionRuleR\x0eretentionRules:\xb9\x03\xbaH\xb5\x03\x1a\xdf\x01\n" +
+	"\"retention_rules_require_timeseries\x12hretention_rules apply only to TIMESERIES collections: AWS keeps data lifecycle policies on no other type\x1aOsize(this.retention_rules) == 0 || !has(this.type) || this.type == 'TIMESERIES'\x1a\xd0\x01\n" +
 	")vector_acceleration_requires_vectorsearch\x12Eserverless_vector_acceleration only applies when type is VECTORSEARCH\x1a\\this.serverless_vector_acceleration == '' || (has(this.type) && this.type == 'VECTORSEARCH')B\a\n" +
 	"\x05_typeB\x13\n" +
 	"\x11_standby_replicas\"\xa2\x01\n" +

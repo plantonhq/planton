@@ -99,7 +99,7 @@ These are the most important decisions when configuring a collection. Explore th
 
 **Public means reachable, not open** — an omitted `network` block renders the public posture for both the collection and Dashboards endpoints: reachable over the internet, but every request still needs SigV4 signing plus a data-access rule. For private access, set `allowFromPublic: false` with `vpcEndpointIds` — and note these must be OpenSearch Serverless's own VPC endpoint objects; a vpce- ID from an ordinary Interface Endpoint will not authorize.
 
-**Retention is for TIMESERIES discipline** — without `retentionRules`, indexes retain data indefinitely and OCU-backed storage grows unbounded. Log-analytics collections should pair a broad pattern rule (`logs-*` at `30d`) with `unlimited: true` exemptions for the indexes that must survive. Removing all rules deletes the policy and retention becomes indefinite again.
+**Retention is for TIMESERIES collections only** — AWS keeps data lifecycle policies on no other type, so `retentionRules` on a SEARCH or VECTORSEARCH collection is refused before anything is created. Without `retentionRules`, indexes retain data indefinitely and OCU-backed storage grows unbounded. Log-analytics collections should pair a broad pattern rule (`logs-*` at `30d`) with `unlimited: true` exemptions for the indexes that must survive. Removing all rules deletes the policy and retention becomes indefinite again.
 
 **VECTORSEARCH is a distinct type, not a setting** — Bedrock knowledge bases require it, and `serverlessVectorAcceleration` (GPU-backed vector capacity) applies only to it. Since `type` is ForceNew, a SEARCH collection can never become the vector store later.
 

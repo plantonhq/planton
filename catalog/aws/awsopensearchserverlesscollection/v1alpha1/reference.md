@@ -58,7 +58,7 @@ metadata:
 spec:
   region: us-west-2
   description: Full-surface OpenSearch Serverless hack manifest
-  type: SEARCH
+  type: TIMESERIES
   standbyReplicas: DISABLED
   encryption:
     kmsKeyArn:
@@ -318,9 +318,11 @@ wildcard, e.g. "logs-*".
 
 Index retention rules for this collection (lifecycle policy of type
 "retention"). Each rule sets how long documents in matching indexes
-are retained; without rules, data is retained indefinitely. Mostly
-used with TIMESERIES collections. Updates in place; removing all
-rules deletes the policy (retention becomes indefinite again).
+are retained; without rules, data is retained indefinitely. TIMESERIES
+collections only: AWS keeps data lifecycle policies on no other type
+(it accepts one at creation without applying it, then refuses every
+change). Updates in place; removing all rules deletes the policy
+(retention becomes indefinite again).
 
 - rule: set exactly one of min_index_retention (e.g. "24h", "30d") or unlimited: true
 
@@ -354,6 +356,7 @@ Mutually exclusive with `min_index_retention`.
 
 ## Validation Rules
 
+- `retention_rules_require_timeseries`: retention_rules apply only to TIMESERIES collections: AWS keeps data lifecycle policies on no other type
 - `vector_acceleration_requires_vectorsearch`: serverless_vector_acceleration only applies when type is VECTORSEARCH
 
 ## Outputs

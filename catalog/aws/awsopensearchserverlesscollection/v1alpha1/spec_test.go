@@ -68,7 +68,7 @@ var _ = ginkgo.Describe("AwsOpenSearchServerlessCollectionSpec validations", fun
 				spec := &AwsOpenSearchServerlessCollectionSpec{
 					Region:              "us-west-2",
 					Description:         "Application search collection",
-					Type:                strPtr("SEARCH"),
+					Type:                strPtr("TIMESERIES"),
 					StandbyReplicas:     strPtr("ENABLED"),
 					CollectionGroupName: "shared-capacity",
 					Encryption: &AwsOpenSearchServerlessCollectionEncryption{
@@ -265,6 +265,35 @@ var _ = ginkgo.Describe("AwsOpenSearchServerlessCollectionSpec validations", fun
 					{IndexPatterns: []string{"*"}},
 				}
 				gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+			})
+
+			ginkgo.It("should reject retention rules on a SEARCH collection", func() {
+				spec := minimalCollection()
+				spec.Type = strPtr("SEARCH")
+				spec.RetentionRules = []*AwsOpenSearchServerlessCollectionRetentionRule{
+					{IndexPatterns: []string{"*"}, MinIndexRetention: "24h"},
+				}
+				err := protovalidate.Validate(spec)
+				gomega.Expect(err).NotTo(gomega.BeNil())
+				gomega.Expect(err.Error()).To(gomega.ContainSubstring("retention_rules apply only to TIMESERIES collections"))
+			})
+
+			ginkgo.It("should reject retention rules on a VECTORSEARCH collection", func() {
+				spec := minimalCollection()
+				spec.Type = strPtr("VECTORSEARCH")
+				spec.RetentionRules = []*AwsOpenSearchServerlessCollectionRetentionRule{
+					{IndexPatterns: []string{"*"}, MinIndexRetention: "24h"},
+				}
+				gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+			})
+
+			ginkgo.It("should accept retention rules when the type is left to the TIMESERIES default", func() {
+				spec := minimalCollection()
+				spec.Type = nil
+				spec.RetentionRules = []*AwsOpenSearchServerlessCollectionRetentionRule{
+					{IndexPatterns: []string{"*"}, MinIndexRetention: "24h"},
+				}
+				gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
 			})
 
 			ginkgo.It("should reject a malformed retention period", func() {

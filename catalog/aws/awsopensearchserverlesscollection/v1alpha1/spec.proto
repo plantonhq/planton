@@ -149,10 +149,20 @@ message AwsOpenSearchServerlessCollectionSpec {
 
   // Index retention rules for this collection (lifecycle policy of type
   // "retention"). Each rule sets how long documents in matching indexes
-  // are retained; without rules, data is retained indefinitely. Mostly
-  // used with TIMESERIES collections. Updates in place; removing all
-  // rules deletes the policy (retention becomes indefinite again).
+  // are retained; without rules, data is retained indefinitely. TIMESERIES
+  // collections only: AWS keeps data lifecycle policies on no other type
+  // (it accepts one at creation without applying it, then refuses every
+  // change). Updates in place; removing all rules deletes the policy
+  // (retention becomes indefinite again).
   repeated AwsOpenSearchServerlessCollectionRetentionRule retention_rules = 10;
+
+  // AWS keeps data lifecycle (retention) policies only on TIMESERIES
+  // collections; an unset type is the TIMESERIES default.
+  option (buf.validate.message).cel = {
+    id: "retention_rules_require_timeseries"
+    message: "retention_rules apply only to TIMESERIES collections: AWS keeps data lifecycle policies on no other type"
+    expression: "size(this.retention_rules) == 0 || !has(this.type) || this.type == 'TIMESERIES'"
+  };
 
   // serverless_vector_acceleration only applies to VECTORSEARCH collections.
   option (buf.validate.message).cel = {

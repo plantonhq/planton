@@ -8,7 +8,7 @@ metadata:
 spec:
   region: us-west-2
   description: Full-surface OpenSearch Serverless hack manifest
-  type: SEARCH
+  type: TIMESERIES
   standbyReplicas: DISABLED
   encryption:
     kmsKeyArn:

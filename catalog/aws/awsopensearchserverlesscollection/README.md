@@ -20,7 +20,7 @@ OpenSearch Serverless separates the collection from three account-level POLICY o
 - **Collection** — SEARCH, TIMESERIES (default), or VECTORSEARCH, with optional standby replicas (default on; disable for the half-cost dev floor) and optional collection-group membership
 - **Network Security Policy** — public reachability by default (SigV4-authenticated; see below), or VPC-endpoint-restricted
 - **Data Access Policy** — created from your `dataAccess` rules; without at least one rule nothing can read or write data
-- **Lifecycle Policy** — created from your `retentionRules` (index retention; indefinite without rules)
+- **Lifecycle Policy** — created from your `retentionRules` (index retention; indefinite without rules; TIMESERIES collections only)
 
 ## "Public" Network Access Is Not Public Data
 
