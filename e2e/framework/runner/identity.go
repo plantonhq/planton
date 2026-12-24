@@ -128,9 +128,11 @@ var (
 	propagationRetryBudget   = 6 * time.Minute
 )
 
-// deployWhileGrantsPropagate runs deploy and, when the harness judges its
-// failure a refusal of a permission the lane's identity holds, waits and runs
-// it again until it succeeds, fails another way, or the budget is spent.
+// deployWhileGrantsPropagate runs an engine step (a deploy, the second plan,
+// a drift plan, a recovery or a destroy) and, when the harness judges its
+// failure a refusal of a permission the lane's identity holds, or of its
+// sign-in still spreading, waits and runs it again until it succeeds, fails
+// another way, or the budget is spent.
 // Lanes without a declared identity, and harnesses without the capability,
 // deploy once.
 func deployWhileGrantsPropagate(tc *provider.KindTestContext, harness provider.Harness, deploy func() error) error {
@@ -145,7 +147,7 @@ func deployWhileGrantsPropagate(tc *provider.KindTestContext, harness provider.H
 		if !held {
 			return err
 		}
-		lanef(tc.T, "  [identity] refused %s, which the lane's identity holds: the grant is still propagating; deploying again in %s (retry %d)",
+		lanef(tc.T, "  [identity] refused %s, which the lane's identity holds: the grant is still propagating; running the step again in %s (retry %d)",
 			refusedWhat(permission), propagationRetryInterval, attempt)
 		time.Sleep(propagationRetryInterval)
 		if untainted, untaintErr := untaintAfterRefusedRead(tc); untaintErr != nil {

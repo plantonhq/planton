@@ -352,7 +352,9 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		// assert_apply_idempotency; prerequisite fixtures are deliberately outside
 		// its scope (they belong to other kinds' contracts).
 		if tc.AssertApplyIdempotency {
-			phases = append(phases, lifecyclePhase{PhaseIdempotency, func() error { return runIdempotency(tc) }})
+			phases = append(phases, lifecyclePhase{PhaseIdempotency, func() error {
+				return deployWhileGrantsPropagate(tc, harness, func() error { return runIdempotency(tc) })
+			}})
 		}
 		phases = append(phases,
 			lifecyclePhase{PhaseVerifyOut, func() error { return runVerifyOutputs(tc) }},
@@ -396,8 +398,12 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 			recovery := lifecycle.outOfBand
 			phases = append(phases,
 				lifecyclePhase{PhaseOutOfBandDelete, func() error { return runOutOfBandDelete(verifyCtx, tc, harness) }},
-				lifecyclePhase{PhaseDriftPlan, func() error { return runDriftPlan(tc, recovery) }},
-				lifecyclePhase{PhaseRecover, func() error { return runRecover(tc, recovery) }},
+				lifecyclePhase{PhaseDriftPlan, func() error {
+					return deployWhileGrantsPropagate(tc, harness, func() error { return runDriftPlan(tc, recovery) })
+				}},
+				lifecyclePhase{PhaseRecover, func() error {
+					return deployWhileGrantsPropagate(tc, harness, func() error { return runRecover(tc, recovery) })
+				}},
 				lifecyclePhase{PhaseVerifyRecovered, func() error {
 					if err := runVerifyOutputs(tc); err != nil {
 						return err
@@ -440,7 +446,9 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 			}
 		}
 		phases = append(phases,
-			lifecyclePhase{PhaseDestroy, func() error { return runDestroyMaybeRetry(tc, prepareDestroy) }},
+			lifecyclePhase{PhaseDestroy, func() error {
+				return deployWhileGrantsPropagate(tc, harness, func() error { return runDestroyMaybeRetry(tc, prepareDestroy) })
+			}},
 			lifecyclePhase{PhaseVerifyCln, func() error { return runVerifyCleanup(cleanupCtx, tc, harness) }},
 		)
 		// The third act: the same manifest again, or the reinstall's second
@@ -467,7 +475,9 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 					}
 					return runVerifyResources(reinstallCtx, tc, harness)
 				}},
-				lifecyclePhase{PhaseDestroyAgain, func() error { return runDestroyMaybeRetry(tc, prepareDestroy) }},
+				lifecyclePhase{PhaseDestroyAgain, func() error {
+					return deployWhileGrantsPropagate(tc, harness, func() error { return runDestroyMaybeRetry(tc, prepareDestroy) })
+				}},
 				lifecyclePhase{PhaseVerifyClnAgain, func() error { return runVerifyCleanup(reinstallCtx, tc, harness) }},
 			)
 		}
