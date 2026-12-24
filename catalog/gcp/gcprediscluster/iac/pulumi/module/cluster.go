@@ -26,16 +26,14 @@ const (
 // consumers register their own forwarding rules through
 // GcpRedisClusterEndpointSet.
 //
-// The immutables (a change replaces the cluster): project, name, region,
-// authorizationMode, transitEncryptionMode, the seed sources (removing one
-// counts as a change), and pscConfigs. The provider marks all but
-// pscConfigs ForceNew; Google fixes pscConfigs at creation and refuses an
-// update that sends it, so the module replaces on it (see NewCluster
-// below). zoneDistributionConfig is ForceNew on the block only, not on
+// The immutables (ForceNew in the provider, a change replaces the
+// cluster): project, name, region, authorizationMode,
+// transitEncryptionMode, and the seed sources (removing one counts as a
+// change). zoneDistributionConfig is ForceNew on the block only, not on
 // mode or zone, so a changed value plans in place, sends nothing, and
 // re-plans on every deploy. shardCount, replicaCount, nodeType,
-// redisConfigs, kmsKey, persistence, backups, maintenance, the replication
-// role, labels, and deletion protection all update in place.
+// redisConfigs, kmsKey, pscConfigs, persistence, backups, maintenance, the
+// replication role, labels, and deletion protection all update in place.
 func cluster(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) error {
 	spec := locals.GcpRedisCluster.Spec
 
@@ -276,16 +274,7 @@ func cluster(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) err
 
 	createdCluster, err := redis.NewCluster(ctx, "redis-cluster", args,
 		pulumi.Provider(gcpProvider),
-		pulumi.DependsOn([]pulumi.Resource{createdRedisApi, createdNetworkConnectivityApi}),
-		// Google fixes the private network at creation and refuses an
-		// update that sends pscConfigs, which the provider would plan in
-		// place. A changed network therefore replaces the cluster, visibly
-		// in the preview, and the new one is created on the new network.
-		// Every replacement keeps the cluster's name, which Google holds
-		// while the old one exists, so the old one goes first, and its data
-		// with it. Deletion protection, when on, makes Google refuse it.
-		pulumi.ReplaceOnChanges([]string{"pscConfigs"}),
-		pulumi.DeleteBeforeReplace(true))
+		pulumi.DependsOn([]pulumi.Resource{createdRedisApi, createdNetworkConnectivityApi}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create redis cluster")
 	}

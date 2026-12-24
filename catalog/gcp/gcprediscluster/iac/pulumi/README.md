@@ -25,8 +25,6 @@ project APIs it depends on enabled.
   zone-distribution leaf** -- sent only when set (Optional+Computed on the
   provider).
 - **`PscConfigs`** -- the network as the VPC's relative resource path.
-  Google fixes it at creation, so a change replaces the cluster
-  (`ReplaceOnChanges`, old cluster deleted first).
 - **Maintenance window** -- `Day` and `StartTime.Hours` only; Google
   exposes the window start by the hour.
 - **`DeletionPolicy`** -- sent only when set.
