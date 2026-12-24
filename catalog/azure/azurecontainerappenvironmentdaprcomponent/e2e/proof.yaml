@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecontainerappenvironmentdaprcomponent
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDaprComponent
+              reach: target
+          granted_permissions:
+            - Microsoft.App/managedenvironments/daprcomponents/delete
+            - Microsoft.App/managedenvironments/daprcomponents/listsecrets/action
+            - Microsoft.App/managedenvironments/daprcomponents/read
+            - Microsoft.App/managedenvironments/daprcomponents/write
+          import:
+            attributes_supplied:
+                - dapr_component_id
+            recipe_digest: 492743cf798209165814576286c9d1f1225c7dd41356e446294424292b401736
+            result: round_tripped
+          module_digest: 26aec451783e23e9dbd13f3ca6925987f54e14aa68c0366a9ddd5bace586acfa
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:03:46Z

@@ -1,0 +1,27 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuredatafactorydataset
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDataset
+              reach: target
+          granted_permissions:
+            - Microsoft.DataFactory/factories/datasets/delete
+            - Microsoft.DataFactory/factories/datasets/read
+            - Microsoft.DataFactory/factories/datasets/write
+          import:
+            attributes_supplied:
+                - dataset_id
+            recipe_digest: 8aad8708a7c1c1fe213ecffc81a69b19fd0a85a63d3335f598f6549c5d6b9a4c
+            result: round_tripped
+          module_digest: 086df3e22b77bd5aee05ae3758147f30444a5681268a9e7f0b7e0de768be44bc
+          proven_on: "2026-12-24"
+          scenarios:
+            - azure-blob-flat
+            - custom-excel-blob
+            - delimited-text-blob
+            - sql-table-by-id
+          source: e2e-prove run on 2026-12-24T04:03:46Z

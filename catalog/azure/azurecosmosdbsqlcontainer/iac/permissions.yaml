@@ -15,9 +15,10 @@ spec:
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/read
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/write
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/delete
+          - Microsoft.DocumentDB/databaseAccounts/read
         provenance: derived
         privilege: ordinary
-        notes: "Covers azurerm_cosmosdb_sql_container / cosmosdb.NewSqlContainer -- create with the partition key, indexing policy, TTL, unique keys, and conflict-resolution policy riding the container payload; refresh; in-place updates (indexing policy, TTL); and destroy. Both modules parse the resource group, account, and database names locally from the resolved sql_database_id -- no API call reads the parents -- and Cosmos child operations are long-running, so both providers poll the container until provisioning settles (read persists through creates, updates, and destroys). Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
+        notes: "Covers azurerm_cosmosdb_sql_container / cosmosdb.NewSqlContainer -- create with the partition key, indexing policy, TTL, unique keys, and conflict-resolution policy riding the container payload; refresh; in-place updates (indexing policy, TTL); and destroy. Both modules parse the resource group, account, and database names locally from the resolved sql_database_id -- then the provider reads the account (never the database) on every refresh, to learn whether it is serverless -- and Cosmos child operations are long-running, so both providers poll the container until provisioning settles (read persists through creates, updates, and destroys). Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
       - purpose: ManageContainerThroughput
         actions:
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings/read

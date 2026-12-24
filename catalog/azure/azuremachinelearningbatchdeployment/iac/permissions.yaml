@@ -17,7 +17,7 @@ spec:
           - Microsoft.MachineLearningServices/workspaces/endpoints/pipelines/write
           - Microsoft.MachineLearningServices/workspaces/metadata/snapshots/write
           - Microsoft.MachineLearningServices/workspaces/metadata/artifacts/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Azure's batch service needs these to create a model deployment. Without any one of them Azure accepts the deployment, then fails it with no message. Found by hand on 2026-12-23 by taking away one action at a time, with an MLflow model that brings no scoring code or environment; a deployment that brings its own was not tried.
       - purpose: ManageBatchDeployment
@@ -26,6 +26,6 @@ spec:
           - Microsoft.MachineLearningServices/workspaces/batchEndpoints/deployments/write
           - Microsoft.MachineLearningServices/workspaces/batchEndpoints/deployments/delete
           - Microsoft.MachineLearningServices/workspaces/models/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers the azapi_resource at Microsoft.MachineLearningServices/workspaces/batchEndpoints/deployments@2025-06-01 and the Pulumi module's azure-native machinelearningservices/v3 BatchDeployment -- create and every update travel as a full PUT (write), refresh reads the deployment, destroy deletes it. The parent endpoint is addressed by the ARM ID resolved from endpoint_id (azapi's parent_id; the Pulumi module parses the same ID into resource group, workspace and endpoint names) and is never read; azapi's schema validation runs locally against its embedded ARM schemas, adding no API call. The referenced compute pool, model, code and environment assets ride the payload as resolved IDs -- the ML service reads the model as the deploying principal, which is what models/read covers. Held via Contributor on the workspace's resource group or an AzureML custom role carrying these verbs.

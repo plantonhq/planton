@@ -12,8 +12,9 @@
 # managed-network mode (no isolation, no VNet provisioning) so the
 # dependents' lanes stay fast; the smoke scenario is where the managed
 # network is proven. Deletion is a SOFT delete: the ghost holds the
-# workspace name until purged -- the module purges on destroy so
-# per-lane fixture cycles never collide on the name.
+# workspace name until purged. The module purges on destroy, but when
+# the group is deleted with the workspace still in it the ghost stays,
+# so the cloud-side name carries ${E2E_RUN_ID} and no run can meet one.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureMachineLearningWorkspace
 metadata:
@@ -33,7 +34,7 @@ spec:
   resourceGroup:
     valueFrom:
       name: planton-oss-e2e-azure-fixture-rg
-  name: planton-oss-e2e-fixture-mlw
+  name: pe2e-mlw-${E2E_RUN_ID}
   applicationInsightsId:
     valueFrom:
       name: planton-oss-e2e-azure-fixture-appi

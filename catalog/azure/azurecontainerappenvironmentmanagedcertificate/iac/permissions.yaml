@@ -15,6 +15,7 @@ spec:
           - Microsoft.App/managedenvironments/managedcertificates/read
           - Microsoft.App/managedenvironments/managedcertificates/write
           - Microsoft.App/managedenvironments/managedcertificates/delete
+          - Microsoft.App/managedEnvironments/read
         provenance: derived
         privilege: ordinary
-        notes: Covers azurerm_container_app_environment_managed_certificate -- create (the write polls until Azure's domain validation succeeds, or fails around the 30-minute mark), in-place tag updates (every other change re-issues), read/refresh, and destroy. The parent environment is addressed by the ARM ID resolved from container_app_environment_id; the module performs no environment read and no other API calls. No key material ever crosses the API, so no secret-listing action exists for this collection. Verified against Microsoft.App's published operations; held via Contributor on the environment's resource group.
+        notes: Covers azurerm_container_app_environment_managed_certificate -- create (the write polls until Azure's domain validation succeeds, or fails around the 30-minute mark), in-place tag updates (every other change re-issues), read/refresh, and destroy. The parent environment is addressed by the ARM ID resolved from container_app_environment_id; the provider reads that environment for its location before it creates the certificate, which is what managedEnvironments/read is for, and makes no other API calls. No key material ever crosses the API, so no secret-listing action exists for this collection. Verified against Microsoft.App's published operations; held via Contributor on the environment's resource group.

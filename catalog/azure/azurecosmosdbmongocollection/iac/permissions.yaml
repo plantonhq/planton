@@ -15,9 +15,10 @@ spec:
           - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/read
           - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/write
           - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/delete
+          - Microsoft.DocumentDB/databaseAccounts/read
         provenance: derived
         privilege: ordinary
-        notes: "Covers azurerm_cosmosdb_mongo_collection / cosmosdb.NewMongoCollection -- create with the shard key, TTL, and index list riding the collection payload; refresh; in-place updates (indexes, TTL); and destroy. Both modules parse the resource group, account, and database names locally from the resolved mongo_database_id -- no API call reads the parents -- and Cosmos child operations are long-running, so both providers poll the collection until provisioning settles (read persists through creates, updates, and destroys). Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
+        notes: "Covers azurerm_cosmosdb_mongo_collection / cosmosdb.NewMongoCollection -- create with the shard key, TTL, and index list riding the collection payload; refresh; in-place updates (indexes, TTL); and destroy. Both modules parse the resource group, account, and database names locally from the resolved mongo_database_id -- then the provider reads the account (never the database) on every refresh, to learn whether it is serverless -- and Cosmos child operations are long-running, so both providers poll the collection until provisioning settles (read persists through creates, updates, and destroys). Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
       - purpose: ManageCollectionThroughput
         actions:
           - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings/read

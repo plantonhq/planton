@@ -54,7 +54,7 @@ spec:
       name: planton-oss-e2e-azure-fixture-mlcc
   model:
     id:
-      assetId: /subscriptions/${E2E_ENV:PLANTON_E2E_AZURE_SUBSCRIPTION_ID}/resourceGroups/planton-oss-e2e-azure-fixture-rg/providers/Microsoft.MachineLearningServices/workspaces/planton-oss-e2e-fixture-mlw/models/planton-oss-e2e-sklearn/versions/1
+      assetId: /subscriptions/${E2E_ENV:PLANTON_E2E_AZURE_SUBSCRIPTION_ID}/resourceGroups/planton-oss-e2e-azure-fixture-rg/providers/Microsoft.MachineLearningServices/workspaces/pe2e-mlw-${E2E_RUN_ID}/models/planton-oss-e2e-sklearn/versions/1
   tags:
     e2e-suite: azure
     purpose: smoke

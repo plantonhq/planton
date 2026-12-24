@@ -21,10 +21,11 @@ spec:
       - purpose: ReadAccountCredentials
         actions:
           - Microsoft.DocumentDB/databaseAccounts/listKeys/action
+          - Microsoft.DocumentDB/databaseAccounts/readonlykeys/action
           - Microsoft.DocumentDB/databaseAccounts/listConnectionStrings/action
         provenance: derived
         privilege: ordinary
-        notes: "Both modules export the account keys and ready-made connection strings as (sensitive) outputs -- the provider fetches them on every refresh. ListKeys returns all four keys (primary/secondary read-write AND read-only), and ListConnectionStrings returns the SQL and MongoDB connection-string families, so these two POST actions cover every credential output without the separate readonlykeys action. When the spec disables local authentication the fetched keys stop authenticating but the API calls still succeed."
+        notes: "Both modules export the account keys and ready-made connection strings as (sensitive) outputs -- the provider fetches them on every refresh. ListKeys returns all four keys (primary/secondary read-write AND read-only), and ListConnectionStrings returns the SQL and MongoDB connection-string families, but the provider still calls the separate read-only key API on every refresh, so readonlykeys/action is needed as well. When the spec disables local authentication the fetched keys stop authenticating but the API calls still succeed."
       - purpose: JoinSubnetsViaServiceEndpoint
         actions:
           - Microsoft.Network/virtualNetworks/subnets/read

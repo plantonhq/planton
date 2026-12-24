@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurestoragetable
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTable
+              reach: target
+            - key: TableDataPlaneSharedKey
+              reach: target
+          granted_permissions:
+            - Microsoft.Storage/storageAccounts/listkeys/action
+            - Microsoft.Storage/storageAccounts/read
+            - Microsoft.Storage/storageAccounts/tableServices/tables/delete
+            - Microsoft.Storage/storageAccounts/tableServices/tables/read
+            - Microsoft.Storage/storageAccounts/tableServices/tables/write
+          import:
+            attributes_supplied:
+                - table_id
+            recipe_digest: 726c3eb679eb943d7e7d560bf2d3a8be4b922337e6217742de616ff3d1a1759c
+            result: round_tripped
+          module_digest: 92a5180700e5cfb034d36420ea22454b973b2a0008bfcc725476daaaa8b858c7
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:03:46Z

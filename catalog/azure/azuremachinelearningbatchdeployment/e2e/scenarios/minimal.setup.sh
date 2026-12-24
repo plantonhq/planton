@@ -24,7 +24,7 @@ set -euo pipefail
 # The workspace's CLOUD-SIDE name (its fixture profile's spec.name), not the
 # manifest metadata.name -- az ml addresses ARM objects.
 RESOURCE_GROUP="planton-oss-e2e-azure-fixture-rg"
-WORKSPACE="planton-oss-e2e-fixture-mlw"
+WORKSPACE="pe2e-mlw-${E2E_RUN_ID}"
 MODEL_NAME="planton-oss-e2e-sklearn"
 MODEL_VERSION="1"
 
@@ -77,13 +77,25 @@ fetch_and_verify model.pkl f1dd186b2cbeba89cef192493d6d7df9c55f629f9a5ce107e55fd
 fetch_and_verify requirements.txt 83f19c94f2f64485f7c8dc306e870e17e52113cbd6b4bc304a6352e60bfe66f7
 echo "[setup] fetched and verified 4 model files (pin ${PIN_COMMIT:0:8})"
 
-az ml model create \
-  --name "${MODEL_NAME}" \
-  --version "${MODEL_VERSION}" \
-  --type mlflow_model \
-  --path "${WORK_DIR}" \
-  --resource-group "${RESOURCE_GROUP}" \
-  --workspace-name "${WORKSPACE}" \
-  --only-show-errors >/dev/null
+# Azure ML's model registry can take a few minutes to see a workspace that was
+# just created, and until then answers "Unable to find workspace".
+for attempt in 1 2 3 4 5 6 7 8; do
+  if az ml model create \
+    --name "${MODEL_NAME}" \
+    --version "${MODEL_VERSION}" \
+    --type mlflow_model \
+    --path "${WORK_DIR}" \
+    --resource-group "${RESOURCE_GROUP}" \
+    --workspace-name "${WORKSPACE}" \
+    --only-show-errors >/dev/null; then
+    break
+  fi
+  if [ "${attempt}" = 8 ]; then
+    echo "[setup] could not register the model after ${attempt} attempts" >&2
+    exit 1
+  fi
+  echo "[setup] attempt ${attempt} failed; trying again in 30 seconds"
+  sleep 30
+done
 
 echo "[setup] registered ${MODEL_NAME}:${MODEL_VERSION} in ${WORKSPACE}"

@@ -1,0 +1,15 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecontainerappenvironment
+spec:
+  # The environment's identity is its full ARM resource ID. Its custom DNS
+  # suffix has no ID of its own and imports by the same one.
+  values:
+    - name: environment_id
+      derivations:
+        - from_output: environment_id
+      where_to_find: >-
+        Portal -> Container Apps Environments -> the environment ->
+        Overview -> JSON View -> Resource ID, or `az containerapp env show
+        -g <rg> -n <name> --query id`.

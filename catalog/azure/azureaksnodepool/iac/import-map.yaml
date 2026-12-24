@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azureaksnodepool
+spec:
+  # The node pool's identity is its full ARM resource ID.
+  values:
+    - name: node_pool_id
+      derivations:
+        - from_output: node_pool_id
+      where_to_find: >-
+        `az aks nodepool show -g <rg> --cluster-name <cluster> -n <name>
+        --query id`.

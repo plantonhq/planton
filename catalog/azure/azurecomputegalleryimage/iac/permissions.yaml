@@ -29,12 +29,13 @@ spec:
       - purpose: ReadVersionSources
         actions:
           - Microsoft.Compute/snapshots/read
+          - Microsoft.Compute/snapshots/write
           - Microsoft.Compute/images/read
           - Microsoft.Compute/virtualMachines/read
           - Microsoft.Storage/storageAccounts/read
         provenance: derived
         privilege: ordinary
-        notes: "The modules never call the source APIs -- each version's single source rides the payload as a resolved ARM ID -- but ARM authorizes reading the REFERENCED source on its own scope at version-create time (service-side): snapshots/read for os_disk_snapshot_id (the Image With Version preset's shape), images/read or virtualMachines/read for managed_image_id (which admits a legacy managed image OR a VM to capture), and storageAccounts/read for blob_uri's account (storage_account_id carries the read grant). Grant only the entries matching the source kinds a pipeline actually uses."
+        notes: "The modules never call the source APIs -- each version's single source rides the payload as a resolved ARM ID -- but ARM authorizes reading the REFERENCED source on its own scope at version-create time (service-side): snapshots/read and snapshots/write for os_disk_snapshot_id (the Image With Version preset's shape; the live run was refused without the write, and nothing is written to the snapshot), images/read or virtualMachines/read for managed_image_id (which admits a legacy managed image OR a VM to capture), and storageAccounts/read for blob_uri's account (storage_account_id carries the read grant). Grant only the entries matching the source kinds a pipeline actually uses."
       - purpose: ReadRegionEncryption
         actions:
           - Microsoft.Compute/diskEncryptionSets/read

@@ -604,6 +604,15 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpbigtableinstance` | 2026-12-24, `autoscaling`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpredisinstance` | 2026-12-24, `basic-direct-peering`, `private-service-access` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpgkenodepool` | 2026-12-24, `autoscaling-spot`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azureakscluster` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureaksnodepool` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurebastionhost` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecontainerappenvironment` | 2026-12-24, minimal, minimal.to (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecontainerappenvironmentdaprcomponent` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecontainerappenvironmentstorage` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredatafactorydataset` | 2026-12-24, azure-blob-flat, custom-excel-blob, delimited-text-blob, sql-table-by-id (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremachinelearningbatchdeployment` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurestoragetable` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecontainerappenvironmentstorage
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEnvironmentStorage
+              reach: target
+          granted_permissions:
+            - Microsoft.App/managedenvironments/storages/delete
+            - Microsoft.App/managedenvironments/storages/read
+            - Microsoft.App/managedenvironments/storages/write
+          import:
+            attributes_supplied:
+                - storage_id
+            recipe_digest: d9e90446d8dc29053d3bcedae68332ba16bfbe27458b79249ad02e821e08b937
+            result: round_tripped
+          module_digest: 9face4b862790640b6d78e9f325a13316da47cfcd15eb688be4d9842ff97e880
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:03:46Z

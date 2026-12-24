@@ -24,13 +24,15 @@ spec:
             - Microsoft.ContainerService/managedClusters/read
             - Microsoft.ContainerService/managedClusters/write
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 4488dc00d66e1c38b4865a357c5743e7a8143f1450c02613b0f724482b73d6ef
-          proven_on: "2026-10-20"
+            attributes_supplied:
+                - cluster_id
+            recipe_digest: ea75fa32a8acb739e3f57a5ef65630dc2c82c05f9cc1f01d3184c1e624d2e4f1
+            result: round_tripped
+          module_digest: 0c5705e391fe20af03a2f10ecffe1fc3781704b544dcf3e8b517fb31d58888e3
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-24T04:03:46Z
         - engine: pulumi
           granted:
             - key: ManageCluster

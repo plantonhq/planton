@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecontainerappenvironmentdaprcomponent
+spec:
+  # The Dapr component's identity is its full ARM resource ID.
+  values:
+    - name: dapr_component_id
+      derivations:
+        - from_output: dapr_component_id
+      where_to_find: >-
+        `az containerapp env dapr-component show -g <rg> -n <environment>
+        --dapr-component-name <name> --query id`.

@@ -15,9 +15,10 @@ spec:
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/read
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/write
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/delete
+          - Microsoft.DocumentDB/databaseAccounts/read
         provenance: derived
         privilege: ordinary
-        notes: "Covers azurerm_cosmosdb_sql_database / cosmosdb.NewSqlDatabase -- create, refresh, and destroy of the one resource each module manages. Both modules parse the resource group and account names locally from the resolved cosmosdb_account_id -- no API call reads the parent account -- and Cosmos child operations are long-running, so both providers poll the database until provisioning settles (read persists through creates, updates, and destroys). Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
+        notes: "Covers azurerm_cosmosdb_sql_database / cosmosdb.NewSqlDatabase -- create, refresh, and destroy of the one resource each module manages. Both modules parse the resource group and account names locally from the resolved cosmosdb_account_id -- then the provider reads the parent account on every refresh, to learn whether it is serverless -- and Cosmos child operations are long-running, so both providers poll the database until provisioning settles (read persists through creates, updates, and destroys). Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
       - purpose: ManageDatabaseThroughput
         actions:
           - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/throughputSettings/read

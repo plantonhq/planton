@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurebastionhost
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageBastionHost
+              reach: target
+            - key: JoinBastionSubnet
+              reach: target
+            - key: JoinPublicAddress
+              reach: target
+            - key: ReadVirtualNetwork
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/bastionHosts/delete
+            - Microsoft.Network/bastionHosts/read
+            - Microsoft.Network/bastionHosts/write
+            - Microsoft.Network/publicIPAddresses/join/action
+            - Microsoft.Network/virtualNetworks/read
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - bastion_host_id
+            recipe_digest: adcfe96e495e608b7b820d80c7c77a7ffa1fe616e57aaa9b8b7efa04ba24c64f
+            result: round_tripped
+          module_digest: 8ce4dd0d1dfd770852a5033ce84cdca88fa2de2e1bb42dd1b122c740fe809ede
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:03:46Z

@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremachinelearningbatchdeployment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateScoringPipeline
+              reach: target
+            - key: ManageBatchDeployment
+              reach: target
+          granted_permissions:
+            - Microsoft.MachineLearningServices/workspaces/batchEndpoints/deployments/delete
+            - Microsoft.MachineLearningServices/workspaces/batchEndpoints/deployments/read
+            - Microsoft.MachineLearningServices/workspaces/batchEndpoints/deployments/write
+            - Microsoft.MachineLearningServices/workspaces/endpoints/pipelines/write
+            - Microsoft.MachineLearningServices/workspaces/environments/write
+            - Microsoft.MachineLearningServices/workspaces/metadata/artifacts/read
+            - Microsoft.MachineLearningServices/workspaces/metadata/snapshots/write
+            - Microsoft.MachineLearningServices/workspaces/models/read
+            - Microsoft.MachineLearningServices/workspaces/modules/write
+          import:
+            attributes_supplied:
+                - arm_resource_id
+            recipe_digest: 0e1d7f11b284c57857ddeac0079c9e61357bf4c4b386671a1727719ac652ccf7
+            result: round_tripped
+          module_digest: 81af756e03c0313507da7ee54b7e49c38357a15d236bd51aab04c5ae9cb3fcea
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T04:03:46Z

@@ -15,6 +15,6 @@ spec:
           - Microsoft.DataFactory/factories/datasets/read
           - Microsoft.DataFactory/factories/datasets/write
           - Microsoft.DataFactory/factories/datasets/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers all 13 dataset shapes the module fans out to (azurerm_data_factory_dataset_azure_blob through _sql_server_table plus azurerm_data_factory_custom_dataset) -- Azure stores every shape in the same factory-scoped dataset namespace, so create, read/refresh, update, and destroy are the same three child operations on the factory for each. Held at the factory's scope; Data Factory Contributor carries them. The module parses data_factory_id client-side and performs no factory read or other secondary calls -- the linked service reference travels unresolved in the payload (a name for 11 shapes, an ARM ID for azure_sql_table, a name-plus-parameters block for custom), and Azure validates it at save time.
