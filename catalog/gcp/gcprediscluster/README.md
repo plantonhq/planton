@@ -70,7 +70,7 @@ planton apply -f redis-cluster.yaml
 | `replicaCount` | `int32` | `0` | Replicas per shard (0-5). Resizes in place. |
 | `nodeType` | `string` | Google's default (`REDIS_HIGHMEM_MEDIUM`) | `REDIS_SHARED_CORE_NANO`, `REDIS_STANDARD_SMALL`, `REDIS_HIGHCPU_MEDIUM`, `REDIS_HIGHMEM_MEDIUM`, `REDIS_STANDARD_LARGE`, `REDIS_HIGHMEM_XLARGE`, `REDIS_HIGHMEM_2XLARGE`. Removing it later keeps the current type. |
 | `redisConfigs` | `map<string,string>` | — | Native Redis parameters from Google's supported subset. |
-| `pscConfigs` | `[]object` | — | At most one consumer network for Google-placed endpoints (`GcpVpcNetwork` reference). Empty publishes service attachments only. |
+| `pscConfigs` | `[]object` | — | At most one consumer network for Google-placed endpoints (`GcpVpcNetwork` reference). Empty publishes service attachments only. Fixed at creation: a change replaces the cluster, and its data goes with it. |
 | `authorizationMode` | `string` | `AUTH_MODE_DISABLED` | Or `AUTH_MODE_IAM_AUTH`. Immutable (the provider replaces the cluster on a change); always sent explicitly, so removing it from an IAM cluster plans a replacement. |
 | `transitEncryptionMode` | `string` | `TRANSIT_ENCRYPTION_MODE_DISABLED` | Or `TRANSIT_ENCRYPTION_MODE_SERVER_AUTHENTICATION`. Immutable (the provider replaces the cluster on a change); always sent explicitly, so removing it from a TLS cluster plans a replacement. |
 | `serverCaMode` | `string` | Google's default | Which CA signs the server certificate under TLS: `SERVER_CA_MODE_GOOGLE_MANAGED_PER_INSTANCE_CA`, `SERVER_CA_MODE_GOOGLE_MANAGED_SHARED_CA`, `SERVER_CA_MODE_CUSTOMER_MANAGED_CAS_CA`. |

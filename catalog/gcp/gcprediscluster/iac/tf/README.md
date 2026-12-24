@@ -35,7 +35,12 @@ two project APIs it depends on enabled.
   only when set so Google's own defaults are never fought.
 - **`psc_configs`** -- the network as the VPC's relative resource path (the
   `GcpVpcNetwork` `network_id` output), the only form the Service
-  Connectivity API accepts; empty means no Google-placed endpoints.
+  Connectivity API accepts; empty means no Google-placed endpoints. Google
+  fixes it at creation and the provider never reads it back, so the cluster
+  ignores it and `terraform_data.psc_configs` carries it: a change replaces
+  the cluster. An import creates the tracker on its own before the plan:
+  OpenTofu replaces the cluster when the tracker is created in the same
+  plan.
 - **Maintenance window** -- `day` and `start_time.hours` only. Google
   exposes the Redis Cluster window start by the hour; the TimeOfDay's
   finer fields are never sent.

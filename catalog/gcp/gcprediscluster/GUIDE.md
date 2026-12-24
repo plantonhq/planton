@@ -41,6 +41,14 @@ already exists on that network in the cluster's region: deploy the policy
 first, or creation fails with a connectivity error. Clients bootstrap from
 `discovery_endpoint_address`.
 
+The network is fixed when the cluster is created. Google refuses to move a
+running cluster to another network, so changing `pscConfigs` replaces the
+cluster: the plan shows it, the old cluster is deleted first, and its data
+goes with it. Deletion protection, when on, makes Google refuse that
+replacement. To move clients to another network without losing data,
+create a second cluster there, seed it from a backup
+(`managedBackupSource`), and switch clients over.
+
 With `pscConfigs` empty, the cluster publishes service attachments and
 nothing else. Consumers in any VPC or project then reserve an address,
 create a regional `GcpGlobalForwardingRule` (empty scheme) targeting each
