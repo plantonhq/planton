@@ -39,3 +39,31 @@ spec:
         Present only when watch.cluster_wide or watch.namespaces widens
         the operator's scope; always "percona-xtradbcluster-webhook" —
         `kubectl get validatingwebhookconfigurations`.
+    # The readiness gate (widened-watch arms only): a ConfigMap the module
+    # applies through kubectl_manifest after the operator, named after the
+    # release, which waits until the operator's webhook answers.
+    - name: api_version
+      tofu_resource_name: readiness_gate
+      derivations:
+        - literal: v1
+      where_to_find: Always "v1" -- the gate is a core ConfigMap.
+    - name: kind
+      tofu_resource_name: readiness_gate
+      derivations:
+        - literal: ConfigMap
+      where_to_find: Always "ConfigMap".
+    - name: name
+      tofu_resource_name: readiness_gate
+      derivations:
+        - from_metadata_name_suffix: -readiness
+      where_to_find: >-
+        "<resource name>-readiness" --
+        `kubectl get configmaps -n <namespace>` in the operator's namespace.
+    - name: namespace
+      tofu_resource_name: readiness_gate
+      derivations:
+        - from_output: namespace
+        - from_spec_field: namespace.value
+      where_to_find: >-
+        The operator's installation namespace -- `helm list -A`
+        (NAMESPACE column).
