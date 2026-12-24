@@ -13,12 +13,6 @@ metadata:
     e2e-catalog-kind: gcppubsubschema
   annotations:
     planton.dev/e2e: "true"
-    # Google's provider waits for a deleted schema to read as 404, and Google
-    # sometimes answers 403 for a schema it has just deleted, so the destroy
-    # fails although the schema is gone (resource_pubsub_schema.go,
-    # PollCheckForAbsence; PollCheckForAbsenceWith403 is the fix upstream).
-    # README.md tells a person to destroy again; so does this lane.
-    planton.dev/e2e-destroy-retry: "Google answers 'Error waiting to delete Schema: googleapi: Error 403: User not authorized' for a schema it deleted seconds earlier (measured 2026-12-24: DeleteSchema logged at 11:57:42, the 403 at 11:57:46, the second destroy found it gone at 11:57:54); a second destroy finds nothing left"
   tags:
     - planton-e2e
 spec:
