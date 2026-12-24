@@ -121,6 +121,10 @@ cat aws/awsalb/iac/permissions.yaml         # least-privilege runner manifest
 - Estimate money fields (`list_unit_price`, `list_cost`, totals) are exact
   decimal strings -- quote them verbatim; each line's `price_source` +
   `retrieved_on` is the citation to hand the user.
+- A line a provider discounts for every customer carries `automatic_discount`
+  (name, rate, amount, source); `total_published_cost` is the total after
+  those discounts and is the figure to quote. `total_list_cost` is before
+  them.
 - Some Azure entries in `permissions.yaml` apply to a resource the spec points
   at (a network, a storage account, a vault), not to the one being created. The
   entry's `notes` say so. When that resource lives in another resource group or

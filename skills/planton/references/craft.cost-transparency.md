@@ -31,7 +31,7 @@ and are re-verified by machine.
   fact-sheet.
 - **What an environment costs now.** To learn what an environment costs
   now, call `get_environment_cost` with its org and env. Each part says
-  whether the cloud's bill or a list price sets it; a `not_priced_count`
+  whether the cloud's bill or a published price sets it; a `not_priced_count`
   above zero means the total is incomplete.
 - **When neither instrument is reachable, say so.** "I can't reach the
   verified cost data from here" is a complete, honest answer. Never fill
@@ -48,7 +48,7 @@ and are re-verified by machine.
   — `catalog-availability.md`.) One
   short block, not a rate card:
 
-  > Rough monthly cost: ~$150 at list prices. The EKS control plane and the
+  > Rough monthly cost: ~$150 at published prices. The EKS control plane and the
   > NAT gateway dominate; the rest is nodes and storage. (Figures from the
   > catalog's verified estimates — I can show the per-line breakdown with
   > sources.)
@@ -63,10 +63,20 @@ and are re-verified by machine.
 
 ## Honesty rules
 
-- Numbers are **estimates at list prices** — say "roughly" / "~", state the
-  region assumption, and note the exclusions the estimate document itself
+- Numbers are **estimates at published prices** — say "roughly" / "~", state
+  the region assumption, and note the exclusions the estimate document itself
   declares (traffic, data transfer, usage variance). Never present an
   estimate as a quote or a bill prediction.
+- **A published price is the list price, less any discount the cloud gives
+  every customer without a contract.** Google's sustained-use discount on
+  N1, N2 and N2D machines is one: a line it reduces carries
+  `automatic_discount` (its name, the share it takes off for a full month,
+  the amount, and its source), and `total_published_cost` is the total after
+  every such discount. Quote `total_published_cost` (and
+  `total_at_most_published_cost`) when present, and say the discount as its
+  own line: "~$118/mo: $146.79 at list price, less Google's sustained-use
+  discount of $28.36 for a machine that runs the whole month." A company's
+  own negotiated rates or commitments are not in it; its bill can be lower.
 - **Quote money verbatim.** Estimate figures are exact decimal strings;
   round only when presenting a total, and keep the exact figures available
   ("$16.4250/mo on the estimate" may read as "~$16/mo" with the exact line
@@ -76,7 +86,9 @@ and are re-verified by machine.
   and never a guess.** Coverage is kind by kind; some covered
   kinds deliberately ship no estimate because their rate lives on a
   referenced resource — their cost.yaml notes say where the honest estimate
-  happens. Relay that honesty instead of papering over it.
+  happens. When the kind's `cost.yaml` names `billed_on`, say which resource
+  carries its bill ("an ECS cluster's use is billed on the services that run
+  on it"). Relay that honesty instead of papering over it.
 - **Say the most it can cost, when the estimate knows it.**
   `total_at_most_cost` is the bill with everything the manifest allows
   running, such as an autoscaler at its ceiling: "about $30 a month now, at

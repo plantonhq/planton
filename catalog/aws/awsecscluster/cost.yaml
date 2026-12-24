@@ -7,6 +7,7 @@ metadata:
   name: awsecscluster
 spec:
   billing_model: usage_based
+  billed_on: the services that run on it, the capacity it scales, and CloudWatch for Container Insights
   cost_drivers:
     - field_path: container_insights
       sku_meter: Container Insights observability

@@ -23,10 +23,11 @@ const (
 )
 
 // CatalogKindCostEstimate carries a kind's per-preset monthly cost
-// estimates at published list prices. It is the VOLATILE half of cost
+// estimates at published prices. It is the VOLATILE half of cost
 // knowledge: the kind's cost.yaml declares WHAT bills (the stable
 // shape); this document declares what those meters cost TODAY, priced from
-// the providers' published list prices. Prices churn, so these documents
+// the providers' list prices less the discounts they give every customer
+// without a contract. Prices churn, so these documents
 // live centrally under catalog/_pricing/estimates/ (one file per kind,
 // filename = kind directory name) rather than beside the kind.
 // Follows the KRM pattern (apiVersion + kind + metadata + spec).
@@ -35,9 +36,13 @@ const (
 // date of its unit price, every preset states what the estimate excludes,
 // and the conformance gate re-computes all arithmetic -- a figure that does
 // not equal quantity x unit price, or a total that does not equal the sum
-// of its lines, fails CI. Estimates carry FOCUS list-price semantics
-// (provider-published, discount-exclusive): the pre-deploy counterpart of
-// post-deploy billed/effective cost, joinable on the same charge identity.
+// of its lines, fails CI. Each line keeps FOCUS list-price semantics
+// (list_cost, before any discount); a discount the provider applies to
+// everyone with no contract (Google's sustained-use discount) is stated on
+// the line it reduces, and total_published_cost is what anyone pays. What an
+// organization negotiated or committed to is not here: it comes from its own
+// bill. The estimate is the pre-deploy counterpart of post-deploy billed and
+// effective cost, joinable on the same charge identity.
 //
 // Example:
 //
