@@ -7,7 +7,9 @@ spec:
   # the prerequisite chain (fixture RG -> AKS cluster, ~5-10 minutes for
   # the control plane), then deploys a ZERO-NODE user pool -- AKS
   # validates the cluster wiring and creates the agent pool without
-  # launching instances. Timeout is sized for both teardowns.
+  # launching instances. A second zero-node lane makes the pool Spot with
+  # no eviction policy, proving the module's Delete default plans no
+  # replacement. Timeout is sized for both teardowns.
   tier: 1
   status: green
   validated_provisioners:

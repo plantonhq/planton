@@ -52,10 +52,13 @@ locals {
   # Regular pools (spec-level validation enforces the pairing too).
   priority = var.spec.priority == "SPOT" ? "Spot" : null
 
+  # A Spot pool always sends its policy. Azure applies Delete when none is
+  # sent, and the attribute can't be edited, so leaving it out would plan a
+  # replacement of the pool on every deploy. An unspecified policy therefore
+  # sends Azure's own default.
   eviction_policy = (
     var.spec.priority != "SPOT" ? null :
-    var.spec.eviction_policy == "EVICTION_DELETE" ? "Delete" :
-    var.spec.eviction_policy == "EVICTION_DEALLOCATE" ? "Deallocate" : null
+    var.spec.eviction_policy == "EVICTION_DEALLOCATE" ? "Deallocate" : "Delete"
   )
 
   # Unset spot_max_price on a spot pool means -1: pay up to the on-demand

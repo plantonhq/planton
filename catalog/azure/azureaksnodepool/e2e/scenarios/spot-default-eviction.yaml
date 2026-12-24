@@ -1,0 +1,29 @@
+# A zero-node Spot user pool that names no eviction policy. Azure applies
+# Delete when none is sent and the policy can't be edited, so the modules
+# send Delete themselves; this lane proves the plan after the deploy is
+# empty instead of a replacement of the pool. node_count: 0 launches no VMs,
+# so the lane uses none of the subscription's Spot core quota.
+# Standard_D2s_v3 because B-series sizes can't run as Spot.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureAksNodePool
+metadata:
+  name: planton-oss-e2e-aksnp-spot
+  id: planton-oss-e2e-aksnp-spot
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azureaksnodepool
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  kubernetesClusterId:
+    valueFrom:
+      name: planton-oss-e2e-aks-cluster-prereq
+  name: e2espot
+  vmSize: Standard_D2s_v3
+  nodeCount: 0
+  mode: USER
+  priority: SPOT

@@ -73,9 +73,7 @@ func Resources(ctx *pulumi.Context, iacInput *azureaksnodepoolv1alpha1.AzureAksN
 	// Regular pools (spec-level validation enforces the pairing too).
 	if spec.Priority == azureaksnodepoolv1alpha1.AzureAksNodePoolPriority_SPOT {
 		poolArgs.Priority = pulumi.String("Spot")
-		if v := evictionPolicyToArm(spec.EvictionPolicy); v != "" {
-			poolArgs.EvictionPolicy = pulumi.String(v)
-		}
+		poolArgs.EvictionPolicy = pulumi.String(evictionPolicyToArm(spec.EvictionPolicy))
 		if spec.SpotMaxPrice != 0 {
 			poolArgs.SpotMaxPrice = pulumi.Float64(spec.SpotMaxPrice)
 		} else {
@@ -203,15 +201,15 @@ func osTypeToArm(v azureaksnodepoolv1alpha1.AzureAksNodePoolOsType) string {
 	}
 }
 
+// evictionPolicyToArm maps a Spot pool's policy. Unspecified sends Azure's
+// own default, Delete: Azure applies it when none is sent and the attribute
+// can't be edited, so leaving it out would plan a replacement of the pool on
+// every deploy (twin of locals.tf).
 func evictionPolicyToArm(v azureaksnodepoolv1alpha1.AzureAksNodePoolEvictionPolicy) string {
-	switch v {
-	case azureaksnodepoolv1alpha1.AzureAksNodePoolEvictionPolicy_EVICTION_DEALLOCATE:
+	if v == azureaksnodepoolv1alpha1.AzureAksNodePoolEvictionPolicy_EVICTION_DEALLOCATE {
 		return "Deallocate"
-	case azureaksnodepoolv1alpha1.AzureAksNodePoolEvictionPolicy_EVICTION_DELETE:
-		return "Delete"
-	default:
-		return ""
 	}
+	return "Delete"
 }
 
 // buildUpgradeSettings sends the spec's rollout settings. A pool that isn't

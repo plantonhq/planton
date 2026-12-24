@@ -1071,7 +1071,8 @@ type AzureAksNodePoolSpec struct {
 	// cannot change priority in place.
 	Priority AzureAksNodePoolPriority `protobuf:"varint,12,opt,name=priority,proto3,enum=dev.planton.azure.azureaksnodepool.v1alpha1.AzureAksNodePoolPriority" json:"priority,omitempty"`
 	// What eviction does to a SPOT node. Unspecified applies Azure's
-	// default (EVICTION_DELETE): the VM is deleted and billing stops.
+	// default (EVICTION_DELETE), which the module sends explicitly: the VM is
+	// deleted and billing stops.
 	// EVICTION_DEALLOCATE stops the VM but keeps its disks -- faster
 	// return when capacity comes back, but disks bill while stopped.
 	// Only valid for SPOT pools; fixed at creation.

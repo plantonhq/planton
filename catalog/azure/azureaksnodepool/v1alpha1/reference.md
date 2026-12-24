@@ -307,7 +307,8 @@ Allowed values (use exactly as shown):
 `enum`
 
 What eviction does to a SPOT node. Unspecified applies Azure's
-default (EVICTION_DELETE): the VM is deleted and billing stops.
+default (EVICTION_DELETE), which the module sends explicitly: the VM is
+deleted and billing stops.
 EVICTION_DEALLOCATE stops the VM but keeps its disks -- faster
 return when capacity comes back, but disks bill while stopped.
 Only valid for SPOT pools; fixed at creation.
