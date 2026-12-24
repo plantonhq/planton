@@ -239,6 +239,41 @@ Using the CLI:
 planton kubectl delete pod payments-api-7d8f9c6b4d-x2k9m -r my-org/prod/KubernetesDeployment/payments-api
 ```
 
+## Who Did What: the Cluster Access Log
+
+Every look, log read, change, delete, shell and Secret reveal you or a coding agent do in a cluster through Planton is written down before it reaches the cluster, and finished when it ends. If Planton can't write it down, it doesn't do it. Refusals are written down too.
+
+```bash
+# Every shell opened in the last day
+planton kubectl access-log --act shell --since 24h
+
+# One person's acts on one cluster
+planton kubectl access-log --connection prod-eks --person kofi@acme.example
+```
+
+Each line says who acted (and whether an agent acted for them), where, when it began and ended, how it ended, and the identity the cluster saw. Organization Owners, Infrastructure Admins and Auditors read every line; everyone else reads their own. Planton's staff access never reaches the log. A line never holds an object's content or a Secret's value.
+
+## Let the Cluster Check Every Act: Team Access
+
+By default, everything Planton does in a cluster runs as the connection's own identity, and Planton alone decides what each person may do. With Team Access, the cluster checks every act too:
+
+- Planton acts as one identity per act: `planton:look`, `planton:logs`, `planton:change`, `planton:delete`, `planton:shell` and `planton:reveal`, each holding only that act's rights.
+- The cluster's own audit log names the person (`planton.ai/person`), the agent (`planton.ai/agent`) and the access log's line (`planton.ai/entry`) beside each request, so one act is found by the same number in both records.
+
+Team Access is one file of plain Kubernetes RBAC that Planton writes for your cluster. It holds no secret. Read it, apply it, then turn Team Access on:
+
+```bash
+planton kubectl team-access --connection prod-eks > team-access.yaml
+kubectl apply -f team-access.yaml
+planton kubectl team-access --connection prod-eks --turn-on
+```
+
+Turning it on checks that the connection may act as each identity and that each holds its rights, and names anything missing. Once it is on, Planton never acts as the connection's own identity in that cluster: if the file is removed or narrowed, the cluster refuses, in its own words. Add `--secret-names` when printing the file to let Secrets tables show Secrets' names (never their values).
+
+For the cluster to stop a mistake in Planton itself, give the connection's identity nothing but the right to act as these identities. A connection that also deploys can still do anything its own role allows; then Team Access guards against Planton's mistakes, not against Planton.
+
+A kind in an API group the cluster starts serving later is refused under Team Access until you print the file again and apply it.
+
 ## CLI Reference
 
 All `planton kubectl` subcommands share three persistent flags that control the access mode:
@@ -259,6 +294,8 @@ All `planton kubectl` subcommands share three persistent flags that control the 
 | `kubectl delete` | `<kind> <name>` | Delete a resource |
 | `kubectl logs` | `<pod-manager-kind> <name>` | Stream pod logs |
 | `kubectl exec` | `<pod-name> <container-name>` | Exec into a container |
+| `kubectl access-log` | | Who did what in your clusters through Planton |
+| `kubectl team-access` | `--connection <slug>` | Print the Team Access file; turn Team Access on or off |
 
 ## Best Practices
 
