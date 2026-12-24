@@ -30,3 +30,10 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers google_pubsub_schema -- create, read/refresh, and destroy. GCP defines NO pubsub.schemas.update permission (verified against IAM's testable-permissions inventory) because schemas are never edited in place -- a definition change commits a new REVISION, authorized as pubsub.schemas.commit, which is exactly how the module behaves (definition changes revise in place, up to 20 revisions; only renaming replaces the resource). pubsub.schemas.attach exists in the inventory but belongs to the TOPIC side -- attaching a schema is authorized on the topic mutation, not on this resource.
+      - purpose: ReadDeletedSchema
+        permissions:
+          - pubsub.schemas.list
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: After a delete, Google's provider reads the schema until Google says it is gone. An account without this permission was answered "User not authorized" for 16 minutes after a delete, while an administrator was told "not found" (measured 2026-12-24).
