@@ -55,13 +55,13 @@ spec:
                 - secret_version
             recipe_digest: 90b8676066a935bbcd78643616b0e1a58b962a302a9304b23655f213107648b0
             result: round_tripped
-          module_digest: e7f975afa0cc3c9aec7a68335b4bf8465ce0034cfa352ee4712e3073c19b5387
+          module_digest: db6cd9c4169ab697e22ad08af775ad7ccb64720086d1891abc6877387aeda3fe
           proven_on: "2026-12-24"
           scenarios:
             - minimal
             - own-identity
             - with-secret-env
-          source: e2e-prove run on 2026-12-24T11:02:49Z
+          source: e2e-prove run on 2026-12-24T19:42:04Z
         - engine: pulumi
           granted:
             - key: EnableRunApi
