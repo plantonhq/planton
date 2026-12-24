@@ -1,0 +1,28 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremonitordatacollectionruleassociation
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRuleAssociation
+              reach: target
+            - key: ReadLinkedRuleOrEndpoint
+              reach: target
+          granted_permissions:
+            - Microsoft.Insights/DataCollectionEndpoints/Read
+            - Microsoft.Insights/DataCollectionRuleAssociations/Delete
+            - Microsoft.Insights/DataCollectionRuleAssociations/Read
+            - Microsoft.Insights/DataCollectionRuleAssociations/Write
+            - Microsoft.Insights/DataCollectionRules/Read
+          import:
+            attributes_supplied:
+                - data_collection_rule_association_id
+            recipe_digest: 93d68f5eb341b1e9900de584a17b90fcbeb15dd5c98a2c411b295e10aa1e2c58
+            result: round_tripped
+          module_digest: 0db0ab04f010e2371990558d6ad67a2791296cee372c445b5ca02b1db270678e
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T10:55:15Z

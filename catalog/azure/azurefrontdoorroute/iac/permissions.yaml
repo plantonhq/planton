@@ -10,6 +10,14 @@ metadata:
 spec:
   azure:
     groups:
+      - purpose: AttachOriginsRulesAndDomains
+        actions:
+          - Microsoft.Cdn/profiles/originGroups/write
+          - Microsoft.Cdn/profiles/ruleSets/write
+          - Microsoft.Cdn/profiles/customDomains/write
+        provenance: derived
+        privilege: ordinary
+        notes: Azure lets a principal point a route at an origin group, a rule set or a custom domain only if it may change it, so it checks the matching action on each one's own scope when the route is written (service-side; the module never writes them). The live run was refused on the origin group; the other two were confirmed by hand on 2026-12-24. A route with no rule set or custom domain needs only the first.
       - purpose: ManageRoute
         actions:
           - Microsoft.Cdn/profiles/afdendpoints/routes/read

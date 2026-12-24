@@ -10,6 +10,12 @@ metadata:
 spec:
   azure:
     groups:
+      - purpose: ReadProtectedDisk
+        actions:
+          - Microsoft.Compute/disks/read
+        provenance: derived
+        privilege: ordinary
+        notes: For the disk variant. Azure checks this action on the disk's own scope when the backup instance is written (service-side). The other variants have their own data sources, and what Azure checks on those was not tried.
       - purpose: ManageBackupInstance
         actions:
           - Microsoft.DataProtection/backupVaults/backupInstances/read

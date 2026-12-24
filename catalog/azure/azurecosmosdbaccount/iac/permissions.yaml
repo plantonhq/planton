@@ -15,7 +15,7 @@ spec:
           - Microsoft.DocumentDB/databaseAccounts/read
           - Microsoft.DocumentDB/databaseAccounts/write
           - Microsoft.DocumentDB/databaseAccounts/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Covers azurerm_cosmosdb_account / cosmosdb.NewAccount -- both modules create exactly one resource: the account, with its regions, consistency, capabilities, network posture, identity, CMK, backup, and restore configuration all riding the account payload. Account creation and updates are long-running; both providers poll the account itself until provisioning settles, so read persists through creates, updates, and destroys. Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
       - purpose: ReadAccountCredentials
@@ -23,13 +23,13 @@ spec:
           - Microsoft.DocumentDB/databaseAccounts/listKeys/action
           - Microsoft.DocumentDB/databaseAccounts/readonlykeys/action
           - Microsoft.DocumentDB/databaseAccounts/listConnectionStrings/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Both modules export the account keys and ready-made connection strings as (sensitive) outputs -- the provider fetches them on every refresh. ListKeys returns all four keys (primary/secondary read-write AND read-only), and ListConnectionStrings returns the SQL and MongoDB connection-string families, but the provider still calls the separate read-only key API on every refresh, so readonlykeys/action is needed as well. When the spec disables local authentication the fetched keys stop authenticating but the API calls still succeed."
       - purpose: JoinSubnetsViaServiceEndpoint
         actions:
           - Microsoft.Network/virtualNetworks/subnets/read
           - Microsoft.Network/virtualNetworks/subnets/joinViaServiceEndpoint/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "The modules never call the network API -- resolved subnet IDs ride the account payload as virtual_network_rules -- but ARM authorizes the caller against joinViaServiceEndpoint/action on every configured subnet's scope, service-side. Microsoft documents that once service endpoints are configured, ANY account settings change revalidates this action for all configured VNets (the control plane sets the account's complete state), so the grant must persist for the account's lifetime, not just the create. Needed only when the spec declares virtual_network_rules; the CMK grants (get/wrapKey/unwrapKey on the Key Vault key) belong to the account's default identity, not the runner."

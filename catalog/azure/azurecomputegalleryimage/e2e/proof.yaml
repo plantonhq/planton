@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecomputegalleryimage
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageImageDefinition
+              reach: target
+            - key: ManageImageVersions
+              reach: target
+            - key: ReadVersionSources
+              reach: target
+            - key: ReadRegionEncryption
+              reach: target
+          granted_permissions:
+            - Microsoft.Compute/diskEncryptionSets/read
+            - Microsoft.Compute/galleries/images/delete
+            - Microsoft.Compute/galleries/images/read
+            - Microsoft.Compute/galleries/images/versions/delete
+            - Microsoft.Compute/galleries/images/versions/read
+            - Microsoft.Compute/galleries/images/versions/write
+            - Microsoft.Compute/galleries/images/write
+            - Microsoft.Compute/images/read
+            - Microsoft.Compute/snapshots/read
+            - Microsoft.Compute/snapshots/write
+            - Microsoft.Compute/virtualMachines/read
+            - Microsoft.Storage/storageAccounts/read
+          import:
+            attributes_supplied:
+                - image_id
+            recipe_digest: a6c133ac476232af634ad0d46e63fa0134a15055e4eaf483011133ed9cb3d643
+            result: round_tripped
+          module_digest: 500dda5d98e3c9722ae48a8001dda29a004554aa18f359296342cdc9a39728ab
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+            - version-from-snapshot
+          source: e2e-prove run on 2026-12-24T07:42:48Z

@@ -18,6 +18,12 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: Covers both engines' writes of the same ARM shape -- the Terraform module's azapi_resource at Microsoft.MachineLearningServices/workspaces/onlineEndpoints/deployments@2025-06-01 and the Pulumi module's azure-native OnlineDeployment. Create and update go through full PUT; only the SKU capacity (instance_count) updates without rolling containers.
+      - purpose: ReadModel
+        actions:
+          - Microsoft.MachineLearningServices/workspaces/models/read
+        provenance: derived
+        privilege: ordinary
+        notes: Azure reads the deployment's model as the deploying principal when the deployment is written, and refuses the deployment without this. A deployment that brings its own code or environment was not tried.
       - purpose: PollDeploymentOperations
         actions:
           - Microsoft.MachineLearningServices/locations/mfeOperationsStatus/read

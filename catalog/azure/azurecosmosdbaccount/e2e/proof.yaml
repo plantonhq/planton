@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecosmosdbaccount
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCosmosdbAccount
+              reach: target
+            - key: ReadAccountCredentials
+              reach: target
+            - key: JoinSubnetsViaServiceEndpoint
+              reach: target
+          granted_permissions:
+            - Microsoft.DocumentDB/databaseAccounts/delete
+            - Microsoft.DocumentDB/databaseAccounts/listConnectionStrings/action
+            - Microsoft.DocumentDB/databaseAccounts/listKeys/action
+            - Microsoft.DocumentDB/databaseAccounts/read
+            - Microsoft.DocumentDB/databaseAccounts/readonlykeys/action
+            - Microsoft.DocumentDB/databaseAccounts/write
+            - Microsoft.Network/virtualNetworks/subnets/joinViaServiceEndpoint/action
+            - Microsoft.Network/virtualNetworks/subnets/read
+          import:
+            attributes_supplied:
+                - cosmosdb_account_id
+            recipe_digest: a7da635fe924e5cf5e5a93db5807155bf77db9ad87dbfa5d5764d5dc8b8fcc92
+            result: round_tripped
+          module_digest: 9605a8a396ef408838bf1c0bb246df7639a26d2aa5ec3e59906d18b0a5a6f772
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T07:42:48Z

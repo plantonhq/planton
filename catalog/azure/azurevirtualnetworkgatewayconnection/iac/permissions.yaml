@@ -22,9 +22,10 @@ spec:
       - purpose: ReadReferencedGateways
         actions:
           - Microsoft.Network/virtualNetworkGateways/read
+          - Microsoft.Network/virtualNetworkGateways/write
         provenance: derived
         privilege: ordinary
-        notes: The modules never call the gateway API -- they pass the resolved virtual_network_gateway_id (and, on VNET_TO_VNET connections, peer_virtual_network_gateway_id) in the connection payload -- but ARM validates every referenced gateway at create (service-side), which requires read on each gateway's scope.
+        notes: The modules never call the gateway API -- they pass the resolved virtual_network_gateway_id (and, on VNET_TO_VNET connections, peer_virtual_network_gateway_id) in the connection payload -- but ARM validates every referenced gateway at create (service-side), which requires read and write on each gateway's scope (Azure refused the connection without the write in a test by hand on 2026-12-24; the gateway itself is not changed).
       - purpose: ReadLocalNetworkGateway
         actions:
           - Microsoft.Network/localnetworkgateways/read

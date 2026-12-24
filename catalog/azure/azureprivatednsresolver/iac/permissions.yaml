@@ -45,6 +45,7 @@ spec:
         actions:
           - Microsoft.Network/virtualNetworks/subnets/read
           - Microsoft.Network/virtualNetworks/subnets/join/action
+          - Microsoft.Network/virtualNetworks/subnets/write
         provenance: derived
         privilege: ordinary
-        notes: Each endpoint occupies its own dedicated subnet, passed as a resolved ID in the endpoint payload -- ARM authorizes occupying it with subnets/join/action on each SUBNET's scope, service-side. The subnet's delegation to Microsoft.Network/dnsResolvers is subnet-side state validated at deploy time, not an RBAC grant -- it lives on the referenced AzureSubnet component.
+        notes: Each endpoint occupies its own dedicated subnet, passed as a resolved ID in the endpoint payload -- ARM authorizes occupying it with subnets/join/action on each SUBNET's scope, service-side, and refuses the endpoint without subnets/write there too (the modules themselves never write the subnet). The subnet's delegation to Microsoft.Network/dnsResolvers is subnet-side state validated at deploy time, not an RBAC grant -- it lives on the referenced AzureSubnet component.

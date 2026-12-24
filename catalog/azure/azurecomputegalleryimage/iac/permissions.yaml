@@ -15,7 +15,7 @@ spec:
           - Microsoft.Compute/galleries/images/read
           - Microsoft.Compute/galleries/images/write
           - Microsoft.Compute/galleries/images/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Covers azurerm_shared_image / compute.NewSharedImage -- create under the referenced gallery (ARM authorizes the write on the gallery's images child path; the modules never read the gallery itself), refresh, the small in-place update set (description, sizing, disk-type exclusions, release notes, end-of-life, tags), and destroy. Azure refuses to delete a definition that still has versions -- destroy order is versions first, which the modules' dependency graph handles."
       - purpose: ManageImageVersions
@@ -23,7 +23,7 @@ spec:
           - Microsoft.Compute/galleries/images/versions/read
           - Microsoft.Compute/galleries/images/versions/write
           - Microsoft.Compute/galleries/images/versions/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "One ARM child per versions entry, keyed by version name -- azurerm_shared_image_version and its Pulumi twin create each version from its single source, poll reads through the (potentially hours-long) regional replication, update target-region membership and exclude-from-latest in place, and destroy. Version writes are the expensive, slow operations in this component's lifecycle; the runner holds these on the gallery's scope."
       - purpose: ReadVersionSources
@@ -33,12 +33,12 @@ spec:
           - Microsoft.Compute/images/read
           - Microsoft.Compute/virtualMachines/read
           - Microsoft.Storage/storageAccounts/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "The modules never call the source APIs -- each version's single source rides the payload as a resolved ARM ID -- but ARM authorizes reading the REFERENCED source on its own scope at version-create time (service-side): snapshots/read and snapshots/write for os_disk_snapshot_id (the Image With Version preset's shape; the live run was refused without the write, and nothing is written to the snapshot), images/read or virtualMachines/read for managed_image_id (which admits a legacy managed image OR a VM to capture), and storageAccounts/read for blob_uri's account (storage_account_id carries the read grant). Grant only the entries matching the source kinds a pipeline actually uses."
       - purpose: ReadRegionEncryption
         actions:
           - Microsoft.Compute/diskEncryptionSets/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Only when a target region sets disk_encryption_set_id: ARM validates the referenced disk encryption set service-side at version create. The DES's own key-access plumbing (its identity's wrap/unwrap on the vault) belongs to the AzureDiskEncryptionSet component, not the deploying principal."

@@ -625,6 +625,13 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpfirebaseandroidapp` | 2026-12-24, `minimal`, `play-integrity`, `with-api-key` (asks for `app_id`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpfirebaseappleapp` | 2026-12-24, `app-attest`, `minimal` (asks for `app_id`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpvertexaisearchengine` | 2026-12-24, `chat-agent-creation`, `recommendation-generic`, `search-controls-and-widget`, `search-minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `azurecomputegalleryimage` | 2026-12-24, minimal, version-from-snapshot (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecosmosdbaccount` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuredatafactorytrigger` | 2026-12-24, blob-event, custom-event, schedule, tumbling-window (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurefirewall` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremonitordatacollectionruleassociation` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurenatgateway` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureprivatednsresolvervirtualnetworklink` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

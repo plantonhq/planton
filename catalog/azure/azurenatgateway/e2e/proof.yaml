@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurenatgateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNatGateway
+              reach: target
+            - key: AssociatePublicAddresses
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/natGateways/delete
+            - Microsoft.Network/natGateways/read
+            - Microsoft.Network/natGateways/write
+            - Microsoft.Network/publicIPAddresses/join/action
+            - Microsoft.Network/publicIPAddresses/read
+            - Microsoft.Network/publicIPPrefixes/join/action
+            - Microsoft.Network/publicIPPrefixes/read
+          import:
+            attributes_supplied:
+                - nat_gateway_id
+            recipe_digest: a704197e63366b55c271bca85ade16020a9c0114bf4cbbd25c35e97c8a39090f
+            result: round_tripped
+          module_digest: 27bf0aac81d4571cca02ea4f860cf1f66c4208ea09c576a94d001d8cafe3b19d
+          proven_on: "2026-12-24"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-24T09:44:18Z

@@ -1,0 +1,32 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurenatgateway
+spec:
+  # The gateway imports by its full ARM resource ID. Each public IP and
+  # prefix association joins that ID to the attached address's ID, which
+  # the spec lists in the order of the module's numbered instances.
+  values:
+    - name: nat_gateway_id
+      derivations:
+        - from_output: nat_gateway_id
+      where_to_find: >-
+        Portal -> NAT gateways -> the gateway -> Overview -> JSON View ->
+        Resource ID, or `az network nat gateway show -g <rg> -n <name>
+        --query id`.
+    - name: public_ip_id
+      derivations:
+        - from_spec_element:
+            path: "public_ip_ids[$index].value"
+      where_to_find: >-
+        The resource ID of the public IP address attached to the gateway;
+        `az network nat gateway show -g <rg> -n <name>` lists them under
+        publicIpAddresses.
+    - name: public_ip_prefix_id
+      derivations:
+        - from_spec_element:
+            path: "public_ip_prefix_ids[$index].value"
+      where_to_find: >-
+        The resource ID of the public IP prefix attached to the gateway;
+        `az network nat gateway show -g <rg> -n <name>` lists them under
+        publicIpPrefixes.

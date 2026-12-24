@@ -1,0 +1,14 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecosmosdbaccount
+spec:
+  # The account's identity is its full ARM resource ID.
+  values:
+    - name: cosmosdb_account_id
+      derivations:
+        - from_output: cosmosdb_account_id
+      where_to_find: >-
+        Portal -> Azure Cosmos DB -> the account -> Overview -> JSON View
+        -> Resource ID, or `az cosmosdb show -g <rg> -n <name> --query
+        id`.

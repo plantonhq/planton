@@ -28,6 +28,7 @@ spec:
       - purpose: ReadSourceVm
         actions:
           - Microsoft.Compute/virtualMachines/read
+          - Microsoft.Compute/virtualMachines/write
         provenance: derived
         privilege: ordinary
-        notes: The modules never call the compute API -- the resolved source_vm_id rides the registration payload -- but ARM derives the protected item's identity from the VM's group and name and validates the VM exists in the vault's region, reading it on the VM's own scope (service-side). VMs in other resource groups need this read there.
+        notes: The modules never call the compute API -- the resolved source_vm_id rides the registration payload -- but ARM derives the protected item's identity from the VM's group and name and validates the VM exists in the vault's region, reading it on the VM's own scope (service-side). Azure also refuses the registration unless the caller may write the VM, though nothing on it changes. VMs in other resource groups need both there.

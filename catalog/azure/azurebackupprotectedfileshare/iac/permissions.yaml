@@ -22,9 +22,12 @@ spec:
         actions:
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/items/read
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/inquire/action
+          - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/operationResults/read
+          - Microsoft.RecoveryServices/Vaults/backupProtectableItems/read
+          - Microsoft.RecoveryServices/Vaults/backupProtectedItems/read
         provenance: derived
         privilege: ordinary
-        notes: Azure discovers protectable shares only inside a storage account already registered with the vault (the AzureBackupContainerStorageAccount component's job) -- the provider lists the registered container's items to locate the named share and can trigger an inquiry when discovery is stale, both on the vault's scope.
+        notes: Azure discovers protectable shares only inside a storage account already registered with the vault (the AzureBackupContainerStorageAccount component's job) -- the provider lists the registered container's items to locate the named share and can trigger an inquiry when discovery is stale, both on the vault's scope. It then waits for the inquiry's result (operationResults/read) and lists the vault's protectable and protected items to find the share.
       - purpose: ReadVaultAndPolicy
         actions:
           - Microsoft.RecoveryServices/Vaults/read

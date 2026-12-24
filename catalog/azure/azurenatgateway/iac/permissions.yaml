@@ -15,7 +15,7 @@ spec:
           - Microsoft.Network/natGateways/read
           - Microsoft.Network/natGateways/write
           - Microsoft.Network/natGateways/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_nat_gateway -- create, read/refresh, in-place updates (idle timeout), and destroy. Held via Network Contributor, Contributor, or Owner, matching the module README's prose.
       - purpose: AssociatePublicAddresses
@@ -24,6 +24,6 @@ spec:
           - Microsoft.Network/publicIPAddresses/join/action
           - Microsoft.Network/publicIPPrefixes/read
           - Microsoft.Network/publicIPPrefixes/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers the public-IP and prefix association resources -- attaching an address or prefix the gateway does not own demands join on it; the provider also reads each referenced resource.
