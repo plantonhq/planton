@@ -1,6 +1,7 @@
 # The second act of ec2-capacity.yaml: the same object with one change in
-# place: the capacity provider's target. Not a scenario of its own: the
-# second-act annotation keeps discovery from running it as a lane.
+# place: Container Insights, turned off. The capacity provider stays as it is:
+# AWS refused a change to it half a minute after the deploy. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsEcsCluster
 metadata:
@@ -20,7 +21,7 @@ metadata:
   - planton-e2e
 spec:
   region: us-west-2
-  containerInsights: enabled
+  containerInsights: disabled
   capacityProviders:
   - FARGATE
   ec2CapacityProviders:
@@ -32,7 +33,7 @@ spec:
         fieldPath: status.outputs.autoscaling_group_arn
     managedScaling:
       status: ENABLED
-      targetCapacity: 90
+      targetCapacity: 80
     managedDraining: ENABLED
   defaultCapacityProviderStrategy:
   - capacityProvider: planton-oss-e2e-general

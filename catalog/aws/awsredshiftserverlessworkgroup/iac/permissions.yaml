@@ -66,6 +66,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_redshiftserverless_endpoint_access / redshiftserverless.EndpointAccess -- one managed VPC endpoint per endpoint_accesses entry. All four actions scope to the managedvpcendpoint ARN per the service reference (AWS-generated endpoint ID, hence the wildcard).
+      - sid: CreateEndpointForWorkgroup
+        actions:
+          - redshift-serverless:CreateEndpointAccess
+        resources:
+          - arn:aws:redshift-serverless:*:*:workgroup/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AWS checks a new endpoint against the workgroup it opens. A live create was refused on the workgroup."
       - sid: VpcEndpointPlumbing
         actions:
           - ec2:CreateVpcEndpoint
