@@ -691,6 +691,7 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `gcpkmskey` | 2026-12-25, `symmetric-rotation` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpvertexaiagentengine` | 2026-12-25, `memory-bank-secrets`, `minimal` (asks for `member`, `reasoning_engine_id`, `secret_id`, `secret_version`) | provider-only settings (config-only, see the catalog rows) |
 | `gcpvertexaisearchdatastore` | 2026-12-25, `custom-schema-and-parsing`, `minimal`, `website-basic-site-search` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcppubsubschema` | 2026-12-25, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):
