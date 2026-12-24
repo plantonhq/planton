@@ -30,10 +30,10 @@ spec:
           import:
             recipe_digest: 94bce6024a898330a2e1206b73e40ef52c95202ecc71e487786e08ab70487ec6
             result: round_tripped
-          module_digest: 6a278cca132c2c9df803fba64b50aa5fc9b87b72e346cbfc2a03af84043ce07a
-          proven_on: "2026-12-22"
+          module_digest: 90cf6ad3a9d4479c7017a1511c6c80569a2a9e4d5d52c6c9b0df7eaab2fa88f3
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-durability
             - minimal
             - tuned-full
-          source: e2e-prove run on 2026-12-22T05:52:33Z
+          source: e2e-prove run on 2026-12-24T17:29:24Z

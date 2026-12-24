@@ -21,9 +21,9 @@ spec:
           import:
             recipe_digest: a73f0fd3a93ad13194528a7532f5df8ec24d026cba8814ed103968921f301272
             result: round_tripped
-          module_digest: 57ee67668c420ce55748ec6b79b3f695c66cc1716a4f88054c22cf4f2ef10fe4
-          proven_on: "2026-12-22"
+          module_digest: a80bb1ceb7a9c9fc246a8b563148b1a04c2ae7d51a50fa5c11f9364b1ff0b770
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-auth
             - minimal
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-24T17:29:24Z

@@ -21,10 +21,10 @@ spec:
           import:
             recipe_digest: 51a578f399fc906837d995d28e3689cb0b9252c38e10b9d4590d0a44be0ff6a9
             result: round_tripped
-          module_digest: 4feb34ddedbc0d8b1381c5430fd5309e8b46207d5a598cfb269d739c50c16c68
-          proven_on: "2026-12-22"
+          module_digest: 28f1be3bda3c589aa392a64702eaa74a25cceb331a77c3516d8ff7b3c770b38c
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-evaluation
             - behavioral-fence
             - minimal
-          source: e2e-prove run on 2026-12-22T05:52:33Z
+          source: e2e-prove run on 2026-12-24T17:29:24Z

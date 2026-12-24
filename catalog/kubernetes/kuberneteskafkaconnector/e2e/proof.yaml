@@ -21,9 +21,9 @@ spec:
           import:
             recipe_digest: e44ccc4c75a77f23a0fc11d1fe4583108c1a28015867d5dce8c02b79adcd2fc6
             result: round_tripped
-          module_digest: e4f596101a97dbf74a27d62ee976d951b8343164203f9552e84ddb00fc7345be
-          proven_on: "2026-12-22"
+          module_digest: 4523e1162aeb0c775718a985cce7ee6aa0666bd4f1da31ac3b920a27df4378e4
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-dataflow
             - minimal
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-24T17:29:24Z

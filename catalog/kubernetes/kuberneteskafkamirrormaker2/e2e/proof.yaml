@@ -43,9 +43,9 @@ spec:
           import:
             recipe_digest: 4222190ae61e8cc4df836f3cf4c2a2624feebb0b1d6ac831b3c37d8cc0ef76d4
             result: round_tripped
-          module_digest: 4d6be495fb28a487cce4fb74b8e364910200c416edeaf9fc765c16eb3b4c089d
-          proven_on: "2026-12-22"
+          module_digest: 04534dbd700593c2adb635dc758f2cb27ba5b52a021b736fdffa727cd837518b
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-migration
             - minimal
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-24T17:29:24Z

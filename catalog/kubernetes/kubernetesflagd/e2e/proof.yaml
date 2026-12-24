@@ -116,11 +116,11 @@ spec:
             - rbac.authorization.k8s.io/roles:update
             - rbac.authorization.k8s.io/roles:watch
           import:
-            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.rollout -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-2575519085/terraform.tfstate.pre-roundtrip
+            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.rollout -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-4145611551/terraform.tfstate.pre-roundtrip
             recipe_digest: 7d668992172c2d9d6c32fd231cbe3196419e054987301f448c642b1a4fcb23bf
             result: failed
-          module_digest: f7d657377f88113233727138e1f4d67c66e8adffbcecc038a896e87883c1e658
-          proven_on: "2026-12-22"
+          module_digest: 6b937659e3530f5da3bf77d3fa48620797e9fbfcc02668d01dd549bf49bdde6b
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T17:09:10Z
+          source: e2e-prove run on 2026-12-24T17:29:24Z

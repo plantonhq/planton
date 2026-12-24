@@ -24,7 +24,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders a Role and RoleBinding for Velero's server in its namespace, which Helm creates, updates and deletes with the release; the Role grants rights the runner doesn't hold, so writing and binding it needs escalate and bind. Live runs were refused get on the Role, then escalate.
       - api_groups:
           - ""
@@ -37,7 +37,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The chart renders the repository-maintenance ConfigMap (velero-repo-maintenance), which Helm creates, updates and deletes with the release. A live run was refused get on it.
       - api_groups:
           - apps
@@ -46,7 +46,7 @@ spec:
         verbs:
           - list
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Helm's readiness wait -- helm_release.velero installs with wait on, and Helm finds each Deployment's newest ReplicaSet by listing them in the release namespace before it counts the release ready. A live run found this gap in other Helm kinds as the first list the wait makes.
       - api_groups:
           - ""
@@ -59,7 +59,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Covers kubernetes_namespace_v1.velero -- created and owned only when spec.create_namespace is true; get is needed for refresh either way. delete applies only to module-owned namespaces.
       - api_groups:
           - apiextensions.k8s.io
@@ -74,7 +74,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart installs the Velero CRDs (Backup, Restore, Schedule, BackupStorageLocation, ...) from its crds/ directory through helm_release.velero, and the crds.upgrade_on_install job (chart default true) re-applies them on every upgrade. Helm never deletes crds/-directory CRDs on uninstall; delete matters only for the destructive crds.cleanup_on_uninstall opt-in.
       - api_groups:
           - ""
@@ -91,7 +91,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the release-owned core objects -- the velero-server ServiceAccount (serviceAccount.server.create stays true; keyless identity annotations ride it), the credentials Secret rendered from credentials.secretContents when a static-credential arm is set (the modules' isolated sensitive values document), and the in-cluster metrics Service.
       - api_groups:
           - apps
@@ -107,7 +107,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the Velero server Deployment (always) and the node-agent DaemonSet -- rendered only when spec.fs_backup.deploy_node_agent is true (the modules map it to the chart's deployNodeAgent). The node-agent pods run privileged host-path mounts of the kubelet pod directory; admitting them is the target cluster's pod-security posture, not a runner permission.
       - api_groups:
           - batch
@@ -122,7 +122,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart's CRD-upgrade Job (crds.upgrade_on_install, chart default true -- the modules set wait_for_jobs so the apply blocks on it) and the CRD-cleanup Job rendered only for the destructive crds.cleanup_on_uninstall opt-in.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -139,7 +139,7 @@ spec:
           - escalate
           - bind
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: The chart's CRD-upgrade hook (crds.upgrade_on_install, on by default) runs under its own ClusterRole, velero-upgrade-crds, which Helm deletes before each hook and creates again; it grants CRD rights, so writing and binding it needs escalate and bind. A live run was refused delete on it.
       - api_groups:
           - rbac.authorization.k8s.io
@@ -154,7 +154,7 @@ spec:
           - patch
           - delete
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: "The chart binds the velero-server ServiceAccount to the built-in cluster-admin ClusterRole by default (Velero must read and restore every resource type in the cluster). Kubernetes escalation prevention makes this the manifest's largest grant: the runner must itself hold cluster-admin-equivalent permissions or carry the bind verb on that ClusterRole to create the binding."
       - api_groups:
           - velero.io
@@ -171,7 +171,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the chart-rendered Velero configuration objects -- the default BackupStorageLocation (from the backup_storage backend arm), the default VolumeSnapshotLocation (volume_snapshots.enabled, chart default true), and one Schedule per spec.schedules entry. All land in the install namespace.
       - api_groups:
           - monitoring.coreos.com
@@ -186,7 +186,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers the ServiceMonitor rendered only when spec.prometheus.service_monitor is true (the release FAILS without the Prometheus operator CRDs on the cluster). The helm_values overlay (spec.helm_values, merged last) can extend the chart's object surface beyond these rules generally; grants for such extensions ride the operator's review of the overlay, not this manifest.
       - api_groups:
           - ""
@@ -196,5 +196,5 @@ spec:
           - list
           - watch
         cluster_scoped: true
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the Namespace in namespace.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.

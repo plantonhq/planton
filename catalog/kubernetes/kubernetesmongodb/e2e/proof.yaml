@@ -25,11 +25,11 @@ spec:
           import:
             recipe_digest: 5b557791098f68eda0535159ec753e43830f8f7504c7449948f2b0886f7281c6
             result: round_tripped
-          module_digest: 492e3e34936ed63b5815fddb73a2092bdb55711ce6c429c90e1d4b3f13a6da34
-          proven_on: "2026-12-22"
+          module_digest: 692811c2d8ec375d50d6e49881a44983a28a2277089bb0733bc14d2818c27bbe
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-failover
             - minimal
             - sharded
             - with-backup
-          source: e2e-prove run on 2026-12-22T05:08:17Z
+          source: e2e-prove run on 2026-12-24T17:29:24Z

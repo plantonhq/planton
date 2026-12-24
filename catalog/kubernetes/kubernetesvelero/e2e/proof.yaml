@@ -1,0 +1,166 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesvelero
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: rbac.authorization.k8s.io/rolebindings,roles:bind,create,delete,escalate,get,patch,update
+              reach: target
+            - key: /configmaps:create,delete,get,patch,update
+              reach: target
+            - key: apps/replicasets:list
+              reach: target
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /secrets,serviceaccounts,services:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: apps/daemonsets,deployments:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: batch/jobs:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterroles:bind,create,delete,escalate,get,list,patch,update,watch
+              reach: target
+            - key: rbac.authorization.k8s.io/clusterrolebindings:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: velero.io/backupstoragelocations,schedules,volumesnapshotlocations:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: monitoring.coreos.com/servicemonitors:create,delete,get,list,patch,update,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /configmaps:create
+            - /configmaps:delete
+            - /configmaps:get
+            - /configmaps:patch
+            - /configmaps:update
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - /serviceaccounts:create
+            - /serviceaccounts:delete
+            - /serviceaccounts:get
+            - /serviceaccounts:list
+            - /serviceaccounts:patch
+            - /serviceaccounts:update
+            - /serviceaccounts:watch
+            - /services:create
+            - /services:delete
+            - /services:get
+            - /services:list
+            - /services:patch
+            - /services:update
+            - /services:watch
+            - apiextensions.k8s.io/customresourcedefinitions:create
+            - apiextensions.k8s.io/customresourcedefinitions:delete
+            - apiextensions.k8s.io/customresourcedefinitions:get
+            - apiextensions.k8s.io/customresourcedefinitions:list
+            - apiextensions.k8s.io/customresourcedefinitions:patch
+            - apiextensions.k8s.io/customresourcedefinitions:update
+            - apiextensions.k8s.io/customresourcedefinitions:watch
+            - apps/daemonsets:create
+            - apps/daemonsets:delete
+            - apps/daemonsets:get
+            - apps/daemonsets:list
+            - apps/daemonsets:patch
+            - apps/daemonsets:update
+            - apps/daemonsets:watch
+            - apps/deployments:create
+            - apps/deployments:delete
+            - apps/deployments:get
+            - apps/deployments:list
+            - apps/deployments:patch
+            - apps/deployments:update
+            - apps/deployments:watch
+            - apps/replicasets:list
+            - batch/jobs:create
+            - batch/jobs:delete
+            - batch/jobs:get
+            - batch/jobs:list
+            - batch/jobs:patch
+            - batch/jobs:update
+            - batch/jobs:watch
+            - monitoring.coreos.com/servicemonitors:create
+            - monitoring.coreos.com/servicemonitors:delete
+            - monitoring.coreos.com/servicemonitors:get
+            - monitoring.coreos.com/servicemonitors:list
+            - monitoring.coreos.com/servicemonitors:patch
+            - monitoring.coreos.com/servicemonitors:update
+            - monitoring.coreos.com/servicemonitors:watch
+            - rbac.authorization.k8s.io/clusterrolebindings:create
+            - rbac.authorization.k8s.io/clusterrolebindings:delete
+            - rbac.authorization.k8s.io/clusterrolebindings:get
+            - rbac.authorization.k8s.io/clusterrolebindings:list
+            - rbac.authorization.k8s.io/clusterrolebindings:patch
+            - rbac.authorization.k8s.io/clusterrolebindings:update
+            - rbac.authorization.k8s.io/clusterrolebindings:watch
+            - rbac.authorization.k8s.io/clusterroles:bind
+            - rbac.authorization.k8s.io/clusterroles:create
+            - rbac.authorization.k8s.io/clusterroles:delete
+            - rbac.authorization.k8s.io/clusterroles:escalate
+            - rbac.authorization.k8s.io/clusterroles:get
+            - rbac.authorization.k8s.io/clusterroles:list
+            - rbac.authorization.k8s.io/clusterroles:patch
+            - rbac.authorization.k8s.io/clusterroles:update
+            - rbac.authorization.k8s.io/clusterroles:watch
+            - rbac.authorization.k8s.io/rolebindings:bind
+            - rbac.authorization.k8s.io/rolebindings:create
+            - rbac.authorization.k8s.io/rolebindings:delete
+            - rbac.authorization.k8s.io/rolebindings:escalate
+            - rbac.authorization.k8s.io/rolebindings:get
+            - rbac.authorization.k8s.io/rolebindings:patch
+            - rbac.authorization.k8s.io/rolebindings:update
+            - rbac.authorization.k8s.io/roles:bind
+            - rbac.authorization.k8s.io/roles:create
+            - rbac.authorization.k8s.io/roles:delete
+            - rbac.authorization.k8s.io/roles:escalate
+            - rbac.authorization.k8s.io/roles:get
+            - rbac.authorization.k8s.io/roles:patch
+            - rbac.authorization.k8s.io/roles:update
+            - velero.io/backupstoragelocations:create
+            - velero.io/backupstoragelocations:delete
+            - velero.io/backupstoragelocations:get
+            - velero.io/backupstoragelocations:list
+            - velero.io/backupstoragelocations:patch
+            - velero.io/backupstoragelocations:update
+            - velero.io/backupstoragelocations:watch
+            - velero.io/schedules:create
+            - velero.io/schedules:delete
+            - velero.io/schedules:get
+            - velero.io/schedules:list
+            - velero.io/schedules:patch
+            - velero.io/schedules:update
+            - velero.io/schedules:watch
+            - velero.io/volumesnapshotlocations:create
+            - velero.io/volumesnapshotlocations:delete
+            - velero.io/volumesnapshotlocations:get
+            - velero.io/volumesnapshotlocations:list
+            - velero.io/volumesnapshotlocations:patch
+            - velero.io/volumesnapshotlocations:update
+            - velero.io/volumesnapshotlocations:watch
+          import:
+            attributes_supplied:
+                - release_name
+            recipe_digest: b57b9cc47cb2a8a71bc3885a207df0f6f29d9a3a64befe711247740228f0a18a
+            result: round_tripped
+          module_digest: 6e87f0c1a6debeca9cb972a33e64439e6175c77109dc72db3e3d3daf20146797
+          proven_on: "2026-12-24"
+          scenarios:
+            - behavioral-backup-restore
+            - minimal
+          source: e2e-prove run on 2026-12-24T17:29:24Z
