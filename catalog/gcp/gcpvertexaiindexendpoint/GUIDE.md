@@ -66,3 +66,7 @@ The endpoint serves nothing by itself: compute sizing, auth on the
 private query path, and reserved-range pinning all live on
 `GcpVertexAiDeployedIndex` — the resource that joins an index to this
 endpoint.
+
+## Bringing an existing one under Planton
+
+The first plan after an import of a public endpoint replaces it, and the new endpoint has a new address. Google's provider never reads back that the endpoint is public. Create a new endpoint here, deploy the index to it, and move the callers.

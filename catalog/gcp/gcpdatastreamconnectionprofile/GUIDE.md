@@ -19,3 +19,7 @@ Use a database user that can only replicate: REPLICATION SLAVE, REPLICATION CLIE
 ## Validation
 
 Google tests connectivity at create. `createWithoutValidation: true` skips the test -- useful while a database or network is still being built -- but a wrong host or password then surfaces only when a stream starts.
+
+## Bringing an existing one under Planton
+
+Leave `createWithoutValidation` out of the manifest of a profile you import. Google never returns it, and setting it replaces the profile. Without it, an import changes nothing.

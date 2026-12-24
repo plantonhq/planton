@@ -14,3 +14,7 @@ Peering is not transitive. A private Cloud SQL or AlloyDB instance lives in a ne
 ## Lifecycle
 
 Delete the profiles that use a connection before the connection. The default `deletionPolicy` of `FORCE` also removes the routes Datastream created on it.
+
+## Bringing an existing one under Planton
+
+Don't deploy the first plan after an import: it replaces the connection, even when nothing in the manifest differs, and the streams that use it lose their source meanwhile. Google's provider never records `createWithoutValidation` on an import, and any difference there is a replacement.

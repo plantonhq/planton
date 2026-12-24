@@ -114,3 +114,7 @@ same destroy run never reaches Google. Both engines send the protection
 value explicitly so a manifest that never mentions it behaves the same
 everywhere. The maintenance window, when set, starts
 on the hour -- Google exposes no finer setting.
+
+## Bringing an existing one under Planton
+
+An imported cluster that uses `pscConfigs` can't be deployed again. Google's provider never reads that setting back, so every plan wants to send it, and Google refuses to change it. The cluster itself is not harmed.

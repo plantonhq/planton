@@ -60,3 +60,7 @@ Google refuses to delete a group a backend service still uses: detach it
 from the backend service first. `deletionPolicy` unset means DELETE (the
 group and its endpoints go); `PREVENT` makes destroy fail; `ABANDON` leaves
 the group serving but unmanaged.
+
+## Bringing an existing one under Planton
+
+A zonal group imports cleanly. For a global internet group, Planton can't work out the ID of each endpoint, so the import asks you for it.

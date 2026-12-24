@@ -58,3 +58,7 @@ Like the host, attaching needs `roles/compute.xpnAdmin` on the
 organization or a folder above BOTH projects. The connection that
 deploys this block is the network administrator's, not the application
 team's.
+
+## What has been tested live
+
+The live test attaches a project to its host and detaches it on destroy. Leaving it attached with `deletionPolicy: ABANDON` has not been run.

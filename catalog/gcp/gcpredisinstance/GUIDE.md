@@ -59,3 +59,7 @@ cache) but the cold-start load on whatever it was protecting.
 Sharded, cluster-protocol Redis is a different resource
 (`google_redis_cluster`) and a different product generation — that need
 is served by `GcpMemorystoreInstance`, not by widening this kind.
+
+## Bringing an existing one under Planton
+
+Leave `reservedIpRange` empty in the manifest of an instance you import. Google's provider never reads back which range the instance was given, and setting it replaces the instance.

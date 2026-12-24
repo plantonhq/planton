@@ -21,3 +21,7 @@ Google assigns the dataset a numeric id at creation. The `name` output is the fu
 ## Encryption and destroy
 
 `kmsKeyName` encrypts the dataset and every imported item under your key, and the Vertex AI Service Agent needs `roles/cloudkms.cryptoKeyEncrypterDecrypter` on it. The key is fixed at creation. `deletionPolicy` decides what a destroy does: `DELETE` removes the dataset and its items and annotations, `PREVENT` makes destroy fail, and `ABANDON` leaves it in place. Labeling costs money and time, so a labeled dataset should carry `PREVENT`.
+
+## Bringing an existing one under Planton
+
+An existing dataset can't be taken over: Google's provider has no way to import one, and a deploy would create a second, empty dataset beside it. Declare a new dataset here and load the data into it.

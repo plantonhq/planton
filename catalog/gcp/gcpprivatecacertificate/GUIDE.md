@@ -24,3 +24,7 @@ Certificate Authority Service writes no Admin Activity audit entry when a certif
 ## Lifetimes
 
 The effective lifetime is the shortest of `lifetime`, the pool's and template's maximums, and what remains of the signing authority's own certificate. Plan subordinate rotation so leaves are never cut short unexpectedly.
+
+## Bringing an existing one under Planton
+
+A certificate issued through one named authority can't be taken over. Google never returns which authority was asked to sign, so the first plan after an import issues a new certificate. Issue one here, move its users over, then revoke the old one.

@@ -94,6 +94,13 @@ aws s3api list-buckets --query 'Buckets[].Name'   # bucket name IS the id
 az resource list --name <name> --query '[].id'
 ```
 
+**On Google Cloud, write the project's ID, never its number.** Google's own
+resource names often carry the number (`projects/123456789012/...`), and so do
+some `gcloud` outputs. Imported that way, the resource can read as belonging to
+another project, and the next plan replaces it (measured on Secret Manager
+versions and Security Command Center exports). Swap the number for the ID before
+you import.
+
 **First ask whether this kind's import is proven.** `planton catalog get
 <Kind>` (or `get_catalog_kind`) carries an adoption line beside the
 permission verdicts. Tell the user which one it is:

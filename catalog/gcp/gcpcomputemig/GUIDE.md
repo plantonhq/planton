@@ -109,3 +109,7 @@ material does not belong in manifests or state — use CMEK). Legacy
 preemptible-only VMs are not modeled: set
 `scheduling.provisioningModel: SPOT` and both engines derive the legacy
 flag the API still requires.
+
+## Bringing an existing one under Planton
+
+Treat an import as a rollout. The module names each instance template by a prefix that Google's provider never reads back, so the first plan makes a new template and moves the group to it. The group then replaces its instances under its update policy.

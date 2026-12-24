@@ -60,6 +60,10 @@ kind's entire operational burden.
 - `deletionPolicy: PREVENT` suits a certificate whose replacement is not
   yet serving — it blocks the IaC destroy outright.
 
+## Bringing an existing one under Planton
+
+An existing certificate can't be taken over. Google never returns its private key, so the first plan after an import replaces the certificate. Create a new certificate here, point the proxy at it, then delete the old one.
+
 ## Pairs well with
 
 - `GcpTargetHttpsProxy` — presents this certificate; its certificate

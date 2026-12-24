@@ -67,6 +67,8 @@ Import requires different identifiers depending on which IaC provisioner manages
 
 **Provider ID** is the cloud provider's unique identifier for the resource — the value you would see in the provider's console or API. For a Cloudflare DNS zone, this is the zone ID. For an AWS VPC, it is the VPC ID.
 
+On Google Cloud, use your project's **ID** in a provider ID, not its number. Google often shows names with the number in them, such as `projects/123456789012/secrets/api-key/versions/1`. Imported that way, some resources look like they belong to another project, and the next preview plans to replace them. When the wizard works out the ID for you, it already uses the project's ID.
+
 ## Using the Web Console
 
 The import wizard works out as much as it can and asks you only for the rest.

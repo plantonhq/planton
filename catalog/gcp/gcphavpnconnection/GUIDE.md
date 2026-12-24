@@ -110,3 +110,11 @@ Each tunnel bills per hour from the moment it exists, up or down, plus
 the traffic that leaves Google through it at internet egress rates. Two
 tunnels are two tunnel-hours per hour; four are four. Idle tunnels are
 not free.
+
+## Bringing an existing one under Planton
+
+An existing tunnel can't be taken over. Google never returns its shared secret, so the first plan after an import replaces the tunnel and its traffic stops meanwhile. Create a second connection here beside the old one, wait for its sessions to come up, then remove the old one.
+
+## What has been tested live
+
+The live test connects two Google networks. A connection to an on-premises device has only been checked by its plan, so test yours before production depends on it.

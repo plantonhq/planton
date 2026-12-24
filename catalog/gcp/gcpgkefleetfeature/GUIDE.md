@@ -19,3 +19,7 @@ Creating a feature that is already on adopts it: its settings are replaced by th
 ## What is not offered
 
 Hierarchy Controller and Policy Controller through Config Management are turned down by Google (Config Sync 1.20 and 1.21); configuring them would block Config Sync upgrades or install nothing. Use the `policycontroller` feature for Policy Controller.
+
+## Bringing an existing one under Planton
+
+A fleet's feature imports cleanly. The settings of a single membership don't: Google's provider never reads back the membership's location, so the first plan after an import removes those settings and applies them again.

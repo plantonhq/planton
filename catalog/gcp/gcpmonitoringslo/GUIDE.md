@@ -65,3 +65,7 @@ survive). `PREVENT` is the right posture once burn-rate alerts reference
 the SLO — a deleted SLO silently breaks every alert built on it. The
 kind's deletion policy also covers any service it created; a service
 consumed by OTHER SLOs refuses deletion server-side until they go.
+
+## Bringing an existing one under Planton
+
+The first plan after an import replaces the SLO, because Google's provider doesn't record which service an imported SLO belongs to. An SLO is only a definition, so it is simpler to declare it here, point its alerts at the new one, and delete the old one.

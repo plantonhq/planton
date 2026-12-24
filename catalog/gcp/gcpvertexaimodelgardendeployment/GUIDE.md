@@ -70,3 +70,7 @@ it. `privateServiceConnectConfig` removes the public host altogether: the
 endpoint is published only to the allowlisted `GcpProject`s, and
 `pscAutomationConfig` has Vertex AI create the consumer endpoint in one
 named project and network.
+
+## Bringing an existing one under Planton
+
+An existing deployment can't be taken over: Google's provider has no import for it, and a deploy would deploy the model a second time beside it. Deploy the new one here, move the callers, then remove the old one.

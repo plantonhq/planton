@@ -110,3 +110,7 @@ enablement stay on the GA provider. Pulumi's SDK is bridged from the beta
 provider, so one provider instance serves everything there. Both engines
 set `user_project_override` -- the Firebase Management API attributes quota
 to the caller's project on user-credential calls.
+
+## Bringing an existing one under Planton
+
+The app imports cleanly. Its App Check debug tokens don't: Google never returns a token, so the first plan after an import replaces each one. Put the token in use today in the manifest.

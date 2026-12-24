@@ -70,3 +70,7 @@ deletion_protection=false and running `terraform apply`" and the
 workflow is untouched. Disarming is a TWO-step operation by design —
 apply the `false` first, then destroy; there is no single-shot
 override.
+
+## Bringing an existing one under Planton
+
+An existing workflow can't be imported: Google's provider has no import for it, and creating one whose name is taken is refused. Copy its definition into the manifest, delete the old workflow, then deploy.

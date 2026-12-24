@@ -135,3 +135,7 @@ UNFILTERED — deletion is a security event, not a cleanup. GCP refuses to
 delete a policy still attached, and `PREVENT` also covers the window
 after detachment. `ABANDON` keeps the policy enforcing while dropping
 management.
+
+## What has been tested live
+
+The live tests cover global and regional web policies. A network policy needs Cloud Armor's Enterprise tier, so that one has only been checked by its plan.

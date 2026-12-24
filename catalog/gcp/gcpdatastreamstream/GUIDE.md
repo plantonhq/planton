@@ -25,3 +25,7 @@ Avro keeps types exactly; JSON (optionally gzip, optionally with an Avro schema 
 ## Grants
 
 Datastream acts as `service-{project-number}@gcp-sa-datastream.iam.gserviceaccount.com`. Grant it BigQuery Data Editor where it writes, object access on Cloud Storage destinations, and `roles/cloudkms.cryptoKeyEncrypterDecrypter` on any key -- each on the resource being accessed.
+
+## Bringing an existing one under Planton
+
+Don't deploy the first plan after an import when it says the stream will be replaced. Google never returns `createWithoutValidation`, and any difference there is a replacement.

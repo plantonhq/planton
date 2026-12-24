@@ -60,3 +60,7 @@ Feed `initialVersion.data` by valueFrom from a producing resource's
 sensitive output (a generated key, an OAuth client credential) — the
 payload then never transits a human. Consumers take `secret_name` for
 mounts and `latest_version_name` for version pinning.
+
+## Bringing an existing one under Planton
+
+Leave `initialVersion` out of the manifest of a secret that already holds its value. Google never says whether a value was given as base64, so with `isBase64` set, the first deploy after an import would write the value a second time.

@@ -45,3 +45,7 @@ A `PUBLIC_WEBSITE` store crawls the URL patterns in `targetSites` (`INCLUDE` to 
 `kmsKeyName` encrypts the store under a Cloud KMS key in the store's location (a multi-region key for `global`, `us`, or `eu`); it is the one setting besides the display name that updates in place. The Discovery Engine service agent needs encrypt/decrypt on the key, and the location needs Google's CMEK registration.
 
 `deletionPolicy` is fanned to the schema, target sites, and sitemaps: `DELETE` (default) removes everything, documents included; `PREVENT` fails any destroying plan; `ABANDON` leaves everything in Google Cloud. Google refuses to delete a store an engine still uses -- destroy the engine first -- and may reserve a deleted store's id for a while.
+
+## Bringing an existing one under Planton
+
+A data store and its schema import cleanly. Its `targetSites` don't: Google's provider never reads back the pattern a site was given, so the first plan after an import removes each site and adds it again.

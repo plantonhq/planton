@@ -21,3 +21,7 @@ A job must use the same network as the resource it runs on. Two paths reach a VP
 ## Destroy
 
 `deletionPolicy` decides what a destroy does: `DELETE` releases the machines and stops billing, `PREVENT` makes destroy fail, and `ABANDON` leaves the resource running -- and billing -- outside management. Running jobs lose their machines on delete, so drain them first.
+
+## Bringing an existing one under Planton
+
+An import works, but the first deploy after it fails: it sends the labels again, and Google answers that update with 404. The resource itself is not harmed.

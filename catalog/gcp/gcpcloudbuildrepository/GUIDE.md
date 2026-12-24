@@ -13,3 +13,7 @@ Google links a repository only through a connection whose installation is comple
 ## Lifecycle
 
 Every field is immutable: a new `remoteUri` or `repositoryId` replaces the link. Destroy removes the link from Cloud Build -- triggers that reference it stop working -- and never touches the repository on the host.
+
+## Bringing an existing one under Planton
+
+The first plan after an import replaces the link to the repository, because Google's provider records the parent connection in another form than the module sends. Create a new link here and point the triggers at it, then delete the old one.

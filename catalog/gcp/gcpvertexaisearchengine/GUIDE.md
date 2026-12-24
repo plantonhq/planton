@@ -42,3 +42,7 @@ Controls belong to one engine and nothing else references them, so they are fold
 ## Encryption, the chat agent, and destroy
 
 `kmsKeyName` encrypts a search engine under a Cloud KMS key in its location (the chat and recommendation resources offer none). A chat engine that creates its agent makes Google create a Dialogflow CX agent as the caller, so the identity that applies needs `dialogflow.agents.create`; the module enables the Dialogflow API so a fresh project works. That agent is Dialogflow's, not the engine's: it takes the engine's display name, and deleting the engine leaves it behind, so a second engine created later under the same display name is refused ("Agent with display name ... already exists") until the first agent is deleted. Delete the agent after destroying an engine that created one, or give each engine a display name of its own. `deletionPolicy` is fanned to the controls and assistants: `DELETE` (default), `PREVENT`, or `ABANDON`. Destroy the engine before its data stores -- Google refuses to delete a store an engine still uses -- and expect Google to reserve a deleted engine's id for a while.
+
+## Bringing an existing one under Planton
+
+A search engine imports cleanly. A chat or recommendation engine doesn't: Google's provider never reads back the settings it was created with, so the first plan after an import replaces the engine. Create a new one here on the same data stores.

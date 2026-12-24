@@ -64,3 +64,7 @@ in review.
 recycle bin. The linked BigQuery dataset and views go with it (the
 kind's deletion policy fans out). `PREVENT` is the honest posture for
 any bucket a compliance clause names.
+
+## Bringing an existing one under Planton
+
+Don't deploy the first plan after an import: it replaces the bucket, and its stored entries go with it. Google's provider records the bucket's project in another form than the module sends, and any difference there is a replacement. Create a new bucket here, point the sinks at it, and let the old one age out.

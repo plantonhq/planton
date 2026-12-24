@@ -63,3 +63,7 @@ Serving configuration lives elsewhere by design: the endpoint
 (`GcpVertexAiIndexEndpoint`) owns connectivity and the deployment
 (`GcpVertexAiDeployedIndex`) owns compute. An index alone costs storage
 and serves nothing.
+
+## Bringing an existing one under Planton
+
+The first deploy after an import sends the index's settings again, because Google never returns its feature norm type. Whether Google accepts that has not been tested, so try it on an index you can rebuild.

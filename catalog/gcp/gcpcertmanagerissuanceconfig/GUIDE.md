@@ -33,6 +33,10 @@ The pool, key algorithm, lifetime, window, and location are all immutable, and s
 - Google refuses to delete a config while a certificate references it. Set `deletionPolicy: PREVENT` while certificates depend on it.
 - Each issued certificate counts toward the pool's Certificate Authority Service issuance billing.
 
+## Bringing an existing one under Planton
+
+The first deploy after an import takes away the grant that lets Certificate Manager request certificates from the pool, and gives the same grant back at once. Don't deploy it while a certificate is being issued.
+
 ## Pairs well with
 
 - `GcpPrivateCaPool` — the pool; its `name` feeds `caPool`.

@@ -101,6 +101,10 @@ and — on the virtual arm — a `GcpGkeCluster` and its node pools. Its
 `cluster_id` output feeds Spark History Server composition on other
 clusters.
 
+## Bringing an existing one under Planton
+
+An existing cluster can't be taken over: Google's provider has no import for it, and creating one whose name is taken is refused. Deploy a new cluster beside it and move the jobs.
+
 ## Pairs well with
 
 - `GcpDataprocAutoscalingPolicy` — scaling behavior, tuned once, shared

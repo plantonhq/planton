@@ -53,6 +53,10 @@ nodes; a `GcpGkeWorkloadIdentityBinding` node renders the KSA→GSA edge.
 Role-list grants render as part of THIS node — invisible as dependencies.
 Grants that should be visible edges belong in first-class IAM member kinds.
 
+## Bringing an existing one under Planton
+
+The account imports cleanly. A key doesn't: Google never returns a private key again, so a deploy that declares one creates a second key beside the old one. Move whatever uses the old key to the new one, then delete the old key.
+
 ## Pairs well with
 
 - `GcpProjectIamMember` — conditioned or independently-owned grants against

@@ -59,3 +59,7 @@ for regulated data.
 Backup schedules are `GcpSpannerBackupSchedule` (many per database).
 Labels do not exist at the database level in GCP — organize at the
 instance.
+
+## Bringing an existing one under Planton
+
+Leave `ddl` empty in the manifest of a database that already has its tables. Google's provider never reads the statements back, so the first deploy after an import would run them again on tables that exist. An import with `ddl` empty has not been tested live, so read its preview closely.
