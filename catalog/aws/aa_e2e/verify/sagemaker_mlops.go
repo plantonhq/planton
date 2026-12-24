@@ -186,7 +186,9 @@ func (v *sageMakerImageVerifier) VerifyAbsent(ctx context.Context, cfg aws.Confi
 
 // sageMakerMlflowServerVerifier verifies an AwsSagemakerMlflowServer
 // via DescribeMlflowTrackingServer, keyed on the tracking_server_name
-// output. Exists means Created; Deleting counts as absent.
+// output. Exists means a settled, serving status (Created, or Updated after
+// an in-place update, Started after a start, MaintenanceComplete after
+// AWS's own maintenance); Deleting counts as absent.
 type sageMakerMlflowServerVerifier struct{}
 
 func (*sageMakerMlflowServerVerifier) IDOutputKey() string { return "tracking_server_name" }
@@ -201,8 +203,11 @@ func (v *sageMakerMlflowServerVerifier) VerifyExists(ctx context.Context, cfg aw
 		}
 		return pkgerrors.Wrapf(err, "awssagemakermlflowserver verify-exists failed for %q", id)
 	}
-	if out.TrackingServerStatus != sagemakertypes.TrackingServerStatusCreated {
-		return pkgerrors.Errorf("awssagemakermlflowserver %q is %s, want Created", id, out.TrackingServerStatus)
+	switch out.TrackingServerStatus {
+	case sagemakertypes.TrackingServerStatusCreated, sagemakertypes.TrackingServerStatusUpdated,
+		sagemakertypes.TrackingServerStatusStarted, sagemakertypes.TrackingServerStatusMaintenanceComplete:
+	default:
+		return pkgerrors.Errorf("awssagemakermlflowserver %q is %s, want Created, Updated, Started or MaintenanceComplete", id, out.TrackingServerStatus)
 	}
 	return nil
 }
@@ -241,8 +246,9 @@ func (v *sageMakerMlflowAppVerifier) VerifyExists(ctx context.Context, cfg aws.C
 		}
 		return pkgerrors.Wrapf(err, "awssagemakermlflowapp verify-exists failed for %q", id)
 	}
-	if out.Status != sagemakertypes.MlflowAppStatusCreated {
-		return pkgerrors.Errorf("awssagemakermlflowapp %q is %s, want Created", id, out.Status)
+	// Updated is the settled status after an in-place update.
+	if out.Status != sagemakertypes.MlflowAppStatusCreated && out.Status != sagemakertypes.MlflowAppStatusUpdated {
+		return pkgerrors.Errorf("awssagemakermlflowapp %q is %s, want Created or Updated", id, out.Status)
 	}
 	return nil
 }
