@@ -113,6 +113,8 @@ These are the most important decisions when configuring an RDS instance. Explore
 
 **Credentials** — `manageMasterUserPassword: true` (recommended) keeps the master password in Secrets Manager, generated and rotated by AWS, exported as the `master_user_secret_arn` output. A supplied `password` is mutually exclusive with the managed strategy.
 
+**Adopting an instance whose password you hold** — `manageMasterUserPassword: true` hands the password to AWS, which replaces it on the first apply, and applications using the old one stop connecting. Leave it `false` and set the password you have. If AWS already manages the password, keep it `true`: AWS doesn't report the setting to an import, so the first plan shows it as a change either way. Give `engineVersion` in full too, as AWS shows it (`16.13`, not `16`).
+
 **Instance sizing** — Choose `instanceClass` per workload (burstable `db.t4g.*` for dev, `db.m6g.*` general purpose, `db.r6g.*` memory-heavy). `allocatedStorageGb` sets the initial size; `maxAllocatedStorageGb` enables storage autoscaling; `storageType: gp3` tunes `iops` and `storageThroughput` independently.
 
 **High availability** — Set `multiAz: true` for production to deploy a synchronous standby replica in a different Availability Zone. Failover is automatic and typically completes within 60 seconds. Multi-AZ roughly doubles the instance cost.

@@ -26,6 +26,25 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_eks_node_group -- the module's only resource. CreateNodegroup authorizes against the cluster ARN; config updates carry scaling, labels, taints, repair, and update settings; version updates roll AMIs.
+      - sid: ReadUpdates
+        actions:
+          - eks:DescribeUpdate
+        resources:
+          - arn:aws:eks:*:*:cluster/*
+          - arn:aws:eks:*:*:nodegroup/*/*/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "EKS changes a node group in the background, and the provider reads that update until it is done."
+      - sid: CheckNodeRole
+        actions:
+          - iam:ListAttachedRolePolicies
+        resources:
+          - arn:aws:iam::*:role/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "EKS checks which policies the node role has, with the permissions of the identity that deploys."
       - sid: PassNodeRole
         actions:
           - iam:PassRole

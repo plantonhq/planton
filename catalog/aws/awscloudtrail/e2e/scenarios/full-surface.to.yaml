@@ -1,5 +1,5 @@
 # The second act of full-surface.yaml: the same object with one change in
-# place: log file validation and the insight types. Not a scenario of its own:
+# place: the insight types. Not a scenario of its own:
 # the second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsCloudTrail
@@ -27,7 +27,7 @@ spec:
       fieldPath: status.outputs.bucket_id
   s3KeyPrefix: audit
   isMultiRegionTrail: true
-  enableLogFileValidation: false
+  enableLogFileValidation: true
   cloudwatchLogs:
     logGroupArn:
       valueFrom:

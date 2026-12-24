@@ -95,6 +95,19 @@ spec:
         reach: target
         privilege: ordinary
         notes: Creating a workspace with tags is checked against the address /workspaces, because the workspace has no ID yet. The modules tag three taggable resource types (workspace, rule-group namespaces, anomaly detectors -- tags = local.aws_tags), so tag reconciliation and the tag read on every refresh need all three ARN formats, each listed for the tagging trio in the service reference. The other satellites (configuration, alertmanager, query logging, resource policy) are untaggable.
+      - sid: DeliverLogs
+        actions:
+          - logs:CreateLogDelivery
+          - logs:GetLogDelivery
+          - logs:UpdateLogDelivery
+          - logs:DeleteLogDelivery
+          - logs:ListLogDeliveries
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "Turning on a workspace's logs sets up a log delivery with the permissions of the identity that deploys. AWS publishes this list, and lets none of it be scoped to a resource."
       - sid: LogGroupDeliveryPolicy
         actions:
           - logs:PutResourcePolicy

@@ -32,6 +32,25 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_prometheus_scraper after create -- DescribeScraper on every plan/refresh and as the long create/delete waiter (creates run up to 30 minutes, deletes drain up to 20), UpdateScraper for in-place alias/destination/configuration changes (it also authorizes against the workspace ARN when the destination changes), DeleteScraper on destroy.
+      - sid: DescribeSourceCluster
+        actions:
+          - eks:DescribeCluster
+        resources:
+          - arn:aws:eks:*:*:cluster/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AWS reads the cluster it will collect from with the permissions of the identity that deploys, as its managed Prometheus policy grants."
+      - sid: DescribeVpcContext
+        actions:
+          - ec2:DescribeSubnets
+          - ec2:DescribeSecurityGroups
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AWS checks the network the scraper joins. EC2 lets no Describe action be scoped to a resource."
       - sid: ManageScraperLogging
         actions:
           - aps:UpdateScraperLoggingConfiguration
@@ -58,6 +77,7 @@ spec:
           - aps:UntagResource
           - aps:ListTagsForResource
         resources:
+          - arn:aws:aps:*:*:/scrapers
           - arn:aws:aps:*:*:scraper/*
         provenance: derived
         reach: target

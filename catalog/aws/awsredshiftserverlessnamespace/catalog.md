@@ -89,6 +89,8 @@ These are the most important decisions when configuring a serverless namespace. 
 
 **Managed password first** — with `manageAdminPassword: true` (the recommended default), AWS generates the password, stores it in Secrets Manager, and rotates it on schedule; applications fetch credentials at runtime through the `admin_password_secret_arn` output. A supplied password is stored in IaC state — reserve it for external systems that must own the credential lifecycle. The two strategies are mutually exclusive, and unlike the provisioned cluster, a namespace may also run adminless: IAM identities can use temporary credentials (GetCredentials) without an admin user.
 
+**Adopting a namespace whose password you hold** — `manageAdminPassword: true` hands the password to AWS, which replaces it on the first apply, and applications using the old one stop connecting. Leave it `false` and set the password you have. If AWS already manages the password, keep it `true`: AWS doesn't report the setting to an import, so the first plan shows it as a change either way.
+
 **Encryption ownership** — empty `kmsKeyId` uses the AWS-owned Redshift service key; referencing an [AWS KMS Key](/infra-catalog/aws-kms-key) adds your rotation policy, access audit, and revocation kill switch. Switching keys on a live namespace is an in-place but long-running re-encryption.
 
 **Engine roles and the default** — COPY from S3, UNLOAD, Spectrum queries, and CREATE EXTERNAL FUNCTION run under a role from `iamRoles`. The `defaultIamRoleArn` answers SQL that says `IAM_ROLE default` and must also be one of the associated roles — the console offers it only from the declared list, so the rule cannot be violated there.

@@ -117,6 +117,8 @@ These are the most important decisions when configuring an Aurora cluster. Explo
 
 **Password management** — Set `manageMasterUserPassword: true` (recommended) to let AWS Secrets Manager store and automatically rotate the master password; its ARN is exported as `master_user_secret_arn`. A supplied `masterPassword` is mutually exclusive and must be an org-secret reference.
 
+**Adopting a cluster whose password you hold** — `manageMasterUserPassword: true` hands the password to AWS, which replaces it on the first apply, and applications using the old one stop connecting. Leave it `false` and set the password you have. If AWS already manages the password, keep it `true`: AWS doesn't report the setting to an import, so the first plan shows it as a change either way. Give `enableGlobalWriteForwarding` and `enableLocalWriteForwarding` their live settings: an import can't read them, so the plan can't warn you that it would turn one off.
+
 **Networking** — Provide either `subnetIds` (at least two subnets in distinct AZs) or `dbSubnetGroupName` (an existing subnet group). Attach security groups via `securityGroupIds` — database ingress rules belong on the referenced AWS Security Group node.
 
 **Encryption and compliance** — Set `storageEncrypted: true` (create-time only) and optionally `kmsKeyId` for a customer-managed key. Enable `deletionProtection`, keep `skipFinalSnapshot: false` with a `finalSnapshotIdentifier`, and enable `iamDatabaseAuthenticationEnabled` for IAM-based authentication. `backtrackWindowSeconds` (Aurora MySQL only) enables in-place rewind.

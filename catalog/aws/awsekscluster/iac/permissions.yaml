@@ -24,6 +24,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: "Covers aws_eks_cluster -- the module's only resource. UpdateClusterConfig carries endpoint access, logging, Auto Mode, zonal shift, and deletion-protection changes; UpdateClusterVersion carries in-place upgrades. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
+      - sid: ReadUpdates
+        actions:
+          - eks:DescribeUpdate
+        resources:
+          - arn:aws:eks:*:*:cluster/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "EKS changes a cluster in the background, and the provider reads that update until it is done."
       - sid: CreateCluster
         actions:
           - eks:CreateCluster

@@ -111,6 +111,8 @@ These are the most important decisions when configuring a DocumentDB cluster. Ex
 
 **Credentials** — `masterUsername` is required for a fresh cluster (AWS has no default). Keep `manageMasterUserPassword: true`: the password lives only in Secrets Manager and its ARN is exported as `master_user_secret_arn`. A literal `masterPassword` is mutually exclusive and stored in IaC state.
 
+**Adopting a cluster whose password you hold** — `manageMasterUserPassword: true` hands the password to AWS, which replaces it on the first apply, and applications using the old one stop connecting. Leave it `false` and set the password you have. If AWS already manages the password, keep it `true`: AWS doesn't report the setting to an import, so the first plan shows it as a change either way.
+
 **Encryption and lifecycle** — `storageEncrypted` is create-time only (an unencrypted cluster can never be encrypted in place). `deletionProtection` plus the final-snapshot contract (`skipFinalSnapshot: false` requires `finalSnapshotIdentifier`) are what stand between a wrong command and data loss.
 
 **Audit logging has two halves** — the `audit` entry in `enabledCloudwatchLogsExports` AND the `audit_logs` cluster parameter; the export ships empty without the parameter. The same pairing applies to `profiler`. Inline `parameters` require a pinned `engineVersion` (the managed group's family derives from it).

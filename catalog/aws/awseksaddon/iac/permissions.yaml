@@ -35,6 +35,25 @@ spec:
         reach: target
         privilege: ordinary
         notes: Lifecycle of aws_eks_addon after creation, common to both source arms (the Pulumi module drives the same provider through the pulumi-aws bridge). Describe serves plan/refresh; Update changes version, configuration_values, conflict handling, and the IAM wiring in place (addon_name and namespace_config are create-time immutable and replace via Delete+Create); Tag/Untag/ListTags reconcile and read the platform's identity tags on the addon ARN (cluster/addon-name/uuid path -- the single trailing wildcard covers it). Update and Delete additionally authorize on the podidentityassociation ARN when associations are managed, so that pattern stays granted here too.
+      - sid: TagOnCreate
+        actions:
+          - eks:TagResource
+        resources:
+          - arn:aws:eks:*:*:cluster/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "An add-on created with tags is checked against its cluster, because the add-on does not exist yet."
+      - sid: ReadUpdates
+        actions:
+          - eks:DescribeUpdate
+        resources:
+          - arn:aws:eks:*:*:cluster/*
+          - arn:aws:eks:*:*:addon/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "EKS changes an add-on in the background, and the provider reads that update until it is done."
       - sid: ManageAddonPodIdentityAssociations
         actions:
           - eks:CreatePodIdentityAssociation

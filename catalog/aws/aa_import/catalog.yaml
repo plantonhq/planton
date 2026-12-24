@@ -2532,7 +2532,15 @@ spec:
     - terraform_type: aws_db_instance
       pulumi_type: aws:rds/instance:Instance
       id_format: "{db_instance_identifier}"
-      config_only_attributes: [allow_major_version_upgrade, apply_immediately, delete_automated_backups, final_snapshot_identifier, password, skip_final_snapshot]
+      config_only_attributes: [allow_major_version_upgrade, apply_immediately, delete_automated_backups, final_snapshot_identifier, password, skip_final_snapshot, manage_master_user_password]
+      # An import reads the full version (16.13); a manifest may give only the
+      # major version it follows (16).
+      write_normalized_attributes: [engine_version]
+      notes: >-
+        AWS doesn't report who manages the admin password in a form an import
+        reads, so the first plan always shows that flag. Applying it to a
+        database whose password you hold hands the password to AWS, which
+        replaces it.
     - terraform_type: aws_db_instance_role_association
       pulumi_type: aws:rds/roleAssociation:RoleAssociation
       id_format: "{db_instance_identifier},{role_arn}"
@@ -2550,7 +2558,13 @@ spec:
     - terraform_type: aws_rds_cluster
       pulumi_type: aws:rds/cluster:Cluster
       id_format: "{db_cluster_identifier}"
-      config_only_attributes: [allow_major_version_upgrade, apply_immediately, delete_automated_backups, final_snapshot_identifier, master_password, skip_final_snapshot]
+      config_only_attributes: [allow_major_version_upgrade, apply_immediately, delete_automated_backups, final_snapshot_identifier, master_password, skip_final_snapshot, enable_global_write_forwarding, enable_local_write_forwarding, manage_master_user_password]
+      notes: >-
+        AWS doesn't report who manages the admin password in a form an import
+        reads, so the first plan always shows that flag. Applying it to a
+        database whose password you hold hands the password to AWS, which
+        replaces it. Write forwarding isn't read back either: give its live
+        setting in the manifest.
     - terraform_type: aws_rds_cluster_activity_stream
       pulumi_type: aws:rds/clusterActivityStream:ClusterActivityStream
       id_format: "{db_cluster_arn}"
@@ -2572,11 +2586,16 @@ spec:
     - terraform_type: aws_docdb_cluster
       pulumi_type: aws:docdb/cluster:Cluster
       id_format: "{db_cluster_identifier}"
-      config_only_attributes: [allow_major_version_upgrade, apply_immediately, final_snapshot_identifier, master_password, skip_final_snapshot]
+      config_only_attributes: [allow_major_version_upgrade, apply_immediately, final_snapshot_identifier, master_password, skip_final_snapshot, manage_master_user_password]
+      notes: >-
+        AWS doesn't report who manages the admin password in a form an import
+        reads, so the first plan always shows that flag. Applying it to a
+        database whose password you hold hands the password to AWS, which
+        replaces it.
     - terraform_type: aws_docdb_cluster_instance
       pulumi_type: aws:docdb/clusterInstance:ClusterInstance
       id_format: "{db_cluster_instance_identifier}"
-      config_only_attributes: [apply_immediately]
+      config_only_attributes: [apply_immediately, certificate_rotation_restart]
     - terraform_type: aws_docdb_cluster_parameter_group
       pulumi_type: aws:docdb/clusterParameterGroup:ClusterParameterGroup
       id_format: "{db_cluster_parameter_group_name}"
@@ -3006,7 +3025,12 @@ spec:
     - terraform_type: aws_redshift_cluster
       pulumi_type: aws:redshift/cluster:Cluster
       id_format: "{redshift_cluster_identifier}"
-      config_only_attributes: [apply_immediately, final_snapshot_identifier, master_password, skip_final_snapshot]
+      config_only_attributes: [apply_immediately, final_snapshot_identifier, master_password, skip_final_snapshot, manage_master_password]
+      notes: >-
+        AWS doesn't report who manages the admin password in a form an import
+        reads, so the first plan always shows that flag. Applying it to a
+        database whose password you hold hands the password to AWS, which
+        replaces it.
     - terraform_type: aws_redshift_endpoint_access
       pulumi_type: aws:redshift/endpointAccess:EndpointAccess
       id_format: "{endpoint_name}"
@@ -3044,7 +3068,12 @@ spec:
     - terraform_type: aws_redshiftserverless_namespace
       pulumi_type: aws:redshiftserverless/namespace:Namespace
       id_format: "{namespace_name}"
-      config_only_attributes: [admin_user_password]
+      config_only_attributes: [admin_user_password, manage_admin_password]
+      notes: >-
+        AWS doesn't report who manages the admin password in a form an import
+        reads, so the first plan always shows that flag. Applying it to a
+        database whose password you hold hands the password to AWS, which
+        replaces it.
     - terraform_type: aws_redshiftserverless_usage_limit
       pulumi_type: aws:redshiftserverless/usageLimit:UsageLimit
       id_format: "{usage_limit_id}"

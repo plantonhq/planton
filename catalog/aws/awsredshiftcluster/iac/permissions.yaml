@@ -133,6 +133,35 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_redshift_endpoint_access (spec.endpoint_accesses) and aws_redshift_endpoint_authorization (spec.endpoint_authorizations) -- the managed VPC endpoints and their cross-account grants. Endpoint operations validate against cluster and account scopes the provider addresses by name.
+      - sid: CreateEndpointNetwork
+        actions:
+          - ec2:CreateVpcEndpoint
+          - ec2:ModifyVpcEndpoint
+        resources:
+          - arn:aws:ec2:*:*:vpc-endpoint/*
+          - arn:aws:ec2:*:*:vpc/*
+          - arn:aws:ec2:*:*:subnet/*
+          - arn:aws:ec2:*:*:security-group/*
+          - arn:aws:ec2:*:*:route-table/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: endpoint_accesses
+        notes: "A Redshift-managed endpoint is a VPC endpoint, made with the permissions of the identity that deploys."
+      - sid: RunScheduledActions
+        actions:
+          - redshift:PauseCluster
+          - redshift:ResumeCluster
+          - redshift:ResizeCluster
+        resources:
+          - arn:aws:redshift:*:*:cluster:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: scheduled_actions
+        notes: "Redshift refuses a scheduled action from an identity that could not take the action itself."
       - sid: PassRolesToRedshift
         actions:
           - iam:PassRole
