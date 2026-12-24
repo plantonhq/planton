@@ -22,7 +22,6 @@ go_test(
     deps = [
         "//finops/catalogkindcostderivation/v1:catalogkindcostderivation",
         "//finops/catalogkindcostprofile/v1:catalogkindcostprofile",
-        "//finops/pricebook/v1:pricebook",
         "//pkg/catalogkindreflect",
         "//pkg/finops/costestimator",
         "//pkg/finops/costprofile",
