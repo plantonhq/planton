@@ -21,6 +21,10 @@ metadata:
     e2e-catalog-kind: gcpsecretmanagersecret
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google never says a version's value was given as base64 and a change to
+      isBase64 replaces the version, so an import would write the value a
+      second time; an adopted secret's manifest leaves initialVersion out
   tags:
     - planton-e2e
 spec:

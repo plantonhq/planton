@@ -16,6 +16,9 @@ metadata:
   annotations:
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      Google's provider never reads back the address pattern a site was given
+      and a change to it replaces the site, so every import plans a new one
   tags:
     - planton-e2e
 spec:

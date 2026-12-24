@@ -3,7 +3,7 @@ kind: CatalogKindE2EProfile
 metadata:
   name: gcpcloudarmorpolicy
 spec:
-  # Awaiting the live proof lane. The leaf global policy (~1–2 minutes) arms
+  # Proven live; proof.yaml says when and how. The leaf global policy (~1–2 minutes) arms
   # user labels and the flagship advanced-options pairing (STANDARD JSON
   # parsing + 16KB request-body inspection -- the Optional+Computed echo
   # proven diff-free under the idempotency gate in an earlier proof). Both
