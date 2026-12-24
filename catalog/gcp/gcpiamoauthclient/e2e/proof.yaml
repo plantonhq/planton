@@ -28,9 +28,9 @@ spec:
           import:
             recipe_digest: 80d08358c3f80b243e377ec2dc2bd93177f2dafea887cf5914d5d6358645a824
             result: round_tripped
-          module_digest: d284db60bbe5d7d4b2bae2ef3d2c13161c4b84e303ae84e99d71e4a6966bef08
-          proven_on: "2026-12-22"
+          module_digest: 11d5ad0b5be3cd85c72c9a80a7ec84052ee0e0400d12eaf5edbe81491071185c
+          proven_on: "2026-12-24"
           scenarios:
             - confidential-credential
             - minimal
-          source: e2e-prove run on 2026-12-22T16:24:10Z
+          source: e2e-prove run on 2026-12-24T05:07:12Z

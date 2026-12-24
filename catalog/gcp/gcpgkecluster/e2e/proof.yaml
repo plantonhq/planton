@@ -24,16 +24,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'plan after blind re-import updates google_container_cluster.this.ignore_node_count_changes (changed: [deletion_protection ignore_node_count_changes remove_default_node_pool resource_labels skip_node_pool_refresh terraform_labels]) -- not a declared config-only/write-normalized attribute of google_container_cluster nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-159816089/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 73781e6cf6b96c2d298a9045cdae3fa8b430811e05ec8c9dcc9ca7a3513cc631
-            result: failed
+            recipe_digest: 718334e7f5a7ee9f598401c2d5c77776e7af85551c6fc9a7a53548e94ee60191
+            result: round_tripped
           module_digest: ec613e22a79de610d377fd539358890b727771d305a388b1c5e2d30dfd79966c
           proven_on: "2026-12-24"
           scenarios:
             - autopilot
             - minimal
             - private-cluster
-          source: e2e-prove run on 2026-12-24T03:17:56Z
+          source: e2e-prove run on 2026-12-24T05:07:12Z
         - engine: pulumi
           granted:
             - key: EnableClusterApis

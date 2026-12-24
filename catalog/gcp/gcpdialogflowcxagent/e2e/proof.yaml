@@ -49,17 +49,17 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: 'Error: Error when reading or editing DialogflowCXGenerativeSettings "projects/planton-catalog-e2e/locations/global/agents/7be66b97-b328-45d9-a800-f1d8cf7139ad/generativeSettings?languageCode=": googleapi: Error 400: com.google.apps.framework.request.BadRequestException: Agent generative settings language code should be specified.'
+            reason: 'plan after blind re-import updates google_dialogflow_cx_agent.this.delete_chat_engine_on_destroy (changed: [delete_chat_engine_on_destroy start_playbook]) -- not a declared config-only/write-normalized attribute of google_dialogflow_cx_agent nor an import-normalized sub-path of the kind map; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-3765343882/terraform.tfstate.pre-roundtrip'
             recipe_digest: d87fd5d0d590be4b639bb63f83441cf842fcd970f129e035f955fb6a4cc18098
             result: failed
-          module_digest: 4e605e6bd2328594e409b22838de4630ba7e920a6479af4ddb44acee4b63dddc
-          proven_on: "2026-12-23"
+          module_digest: 1d8a55925fa2bd9a6d5e79586a320619333fd66d6eff125aac56d30eb0001ac2
+          proven_on: "2026-12-24"
           scenarios:
             - minimal
             - version-and-environment
             - webhooks-and-tools
             - with-security-settings
-          source: e2e-prove run on 2026-12-23T15:59:48Z
+          source: e2e-prove run on 2026-12-24T05:07:12Z
         - engine: pulumi
           granted:
             - key: EnableDialogflowApi

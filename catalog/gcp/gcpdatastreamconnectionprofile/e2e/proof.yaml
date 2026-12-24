@@ -21,16 +21,15 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_datastream_connection_profile.this -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-1203712667/terraform.tfstate.pre-roundtrip
             recipe_digest: 73af7fce17f22b316ebe255734d4e6d46f9c59707d68e62da9d984d32ad8fb15
-            result: failed
+            result: round_tripped
           module_digest: d44bfa0d36e3e20a921feb13e7cc117280294347325e9e000aca8a184ef42a3d
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-24"
           scenarios:
             - bigquery
             - gcs
             - postgresql-unvalidated
-          source: e2e-prove run on 2026-12-23T15:59:48Z
+          source: e2e-prove run on 2026-12-24T05:07:12Z
         - engine: pulumi
           granted:
             - key: EnableApi

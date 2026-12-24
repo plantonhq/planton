@@ -613,6 +613,9 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azuredatafactorydataset` | 2026-12-24, azure-blob-flat, custom-excel-blob, delimited-text-blob, sql-table-by-id (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuremachinelearningbatchdeployment` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurestoragetable` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `gcpgkecluster` | 2026-12-24, `autopilot`, `minimal`, `private-cluster` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
+| `gcpfirebasewebapp` | 2026-12-24, `debug-token`, `minimal` (asks for `app_id`) | provider-only settings (config-only, see the catalog rows) |
+| `gcpdatastreamconnectionprofile` | 2026-12-24, `bigquery`, `gcs`, `postgresql-unvalidated` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

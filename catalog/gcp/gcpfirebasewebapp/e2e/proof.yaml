@@ -24,12 +24,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: plan after blind re-import proposes [delete create] on google_firebase_app_check_debug_token.this["planton-e2e-localhost"] -- the recipes imported the wrong resource or missed one; deployed state kept at /Users/swarup/planton-e2e-tmp/planton-e2e-tf-4014260102/terraform.tfstate.pre-roundtrip
+            attributes_supplied:
+                - app_id
+            reason: Google never returns a debug token and a change to it replaces the token, so every import plans a new one
             recipe_digest: 9ec674f1aaeb3f0312cc07fe26a5e1ba07e82b8d3dcac79ca066812aad1e3287
-            result: failed
+            result: round_tripped
           module_digest: 463acd2b78cb90840dd4fff28edd8175300f30c31a5ae784c17463d6f28b7860
           proven_on: "2026-12-24"
           scenarios:
             - debug-token
             - minimal
-          source: e2e-prove run on 2026-12-24T03:17:56Z
+          source: e2e-prove run on 2026-12-24T05:07:12Z
