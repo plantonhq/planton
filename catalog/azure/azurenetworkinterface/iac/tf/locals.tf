@@ -37,8 +37,11 @@ locals {
       private_ip_address   = c.private_ip_address
       version              = c.private_ip_version == "IPV6" ? "IPv6" : "IPv4"
       public_ip_address_id = c.public_ip_address_id
-      primary              = c.primary
-      gateway_lb_fip_id    = c.gateway_load_balancer_frontend_ip_configuration_id
+      # Azure makes a lone configuration primary and reports it back as
+      # true, so a lone configuration always sends true; with several, the
+      # spec's marks (the first, and only the first) are what Azure holds.
+      primary           = length(var.spec.ip_configurations) == 1 ? true : c.primary
+      gateway_lb_fip_id = c.gateway_load_balancer_frontend_ip_configuration_id
     }
   ]
 

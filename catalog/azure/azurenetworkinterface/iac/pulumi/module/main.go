@@ -51,7 +51,11 @@ func Resources(ctx *pulumi.Context, iacInput *azurenetworkinterfacev1alpha1.Azur
 			Name:                       pulumi.String(config.Name),
 			PrivateIpAddressAllocation: pulumi.String(allocation),
 			PrivateIpAddressVersion:    pulumi.String(version),
-			Primary:                    pulumi.Bool(config.Primary),
+			// Azure makes a lone configuration primary and reports it back
+			// as true, so a lone configuration always sends true; with
+			// several, the spec's marks (the first, and only the first) are
+			// what Azure holds (twin of locals.tf).
+			Primary: pulumi.Bool(config.Primary || len(spec.IpConfigurations) == 1),
 		}
 		if config.SubnetId.GetValue() != "" {
 			configArgs.SubnetId = pulumi.String(config.SubnetId.GetValue())

@@ -231,8 +231,8 @@ NICs -- the production shape behind a load balancer or NAT gateway.
 `bool`
 
 Whether this is the NIC's primary configuration. Exactly one
-configuration is primary; with a single configuration ARM treats it
-as primary automatically, and with multiple the FIRST must be marked
+configuration is primary. A lone configuration is always primary;
+leave it unmarked. With several, the FIRST must be marked
 (spec-level validation enforces both).
 
 ### spec.ipConfigurations[].gatewayLoadBalancerFrontendIpConfigurationId

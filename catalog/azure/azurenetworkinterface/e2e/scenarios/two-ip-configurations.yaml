@@ -1,0 +1,35 @@
+# AzureNetworkInterface with two IPv4 configurations in the fixture subnet,
+# the first marked primary as the spec requires. Proves that Azure reads
+# the second back as not primary, so an interface with several
+# configurations plans no change after its deploy, as a lone unmarked
+# configuration does in the minimal scenario.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureNetworkInterface
+metadata:
+  name: planton-oss-e2e-azurenetworkinterface-twoip
+  id: planton-oss-e2e-azurenetworkinterface-twoip
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurenetworkinterface
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: eastus
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  name: planton-oss-e2e-nic-twoip
+  ipConfigurations:
+    - name: primary
+      primary: true
+      subnetId:
+        valueFrom:
+          name: planton-oss-e2e-azure-fixture-subnet
+    - name: secondary
+      subnetId:
+        valueFrom:
+          name: planton-oss-e2e-azure-fixture-subnet

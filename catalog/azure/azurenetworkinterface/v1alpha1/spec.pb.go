@@ -512,8 +512,8 @@ type AzureNetworkInterfaceIpConfiguration struct {
 	// NICs -- the production shape behind a load balancer or NAT gateway.
 	PublicIpAddressId *v1.StringValueOrRef `protobuf:"bytes,6,opt,name=public_ip_address_id,json=publicIpAddressId,proto3" json:"public_ip_address_id,omitempty"`
 	// Whether this is the NIC's primary configuration. Exactly one
-	// configuration is primary; with a single configuration ARM treats it
-	// as primary automatically, and with multiple the FIRST must be marked
+	// configuration is primary. A lone configuration is always primary;
+	// leave it unmarked. With several, the FIRST must be marked
 	// (spec-level validation enforces both).
 	Primary bool `protobuf:"varint,7,opt,name=primary,proto3" json:"primary,omitempty"`
 	// The frontend IP configuration of a Gateway-SKU load balancer that

@@ -9,6 +9,9 @@ spec:
   # networking on, verifies it via the ARM API (generic GetByID on the
   # NIC's ARM id), destroys it, and verifies it is gone -- on both
   # provisioners. A detached NIC is free; the run holds it for minutes.
+  # A two-ip-configurations lane proves an interface with several
+  # configurations plans no change after its deploy, as a lone unmarked one
+  # does.
   tier: 1
   status: green
   validated_provisioners:
