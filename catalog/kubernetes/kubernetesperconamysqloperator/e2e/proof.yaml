@@ -113,12 +113,11 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.readiness_gate[0] -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3428362971/terraform.tfstate.pre-roundtrip
             recipe_digest: 873bb3bb46423fe8fd6699113ffd4e21cf969ea0a17cbdf207ab780c36509ba1
-            result: failed
+            result: round_tripped
           module_digest: 9535536f94d6e61442523f3c88cb590418aed28ae1827f549de51673864c5986
           proven_on: "2026-12-25"
           scenarios:
             - minimal
             - tuned-full
-          source: e2e-prove run on 2026-12-25T05:01:11Z
+          source: e2e-prove run on 2026-12-25T12:58:27Z

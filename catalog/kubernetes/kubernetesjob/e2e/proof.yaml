@@ -54,11 +54,10 @@ spec:
             - external-secrets.io/externalsecrets:update
             - external-secrets.io/externalsecrets:watch
           import:
-            reason: plan after blind re-import proposes [delete create] on kubectl_manifest.this -- the recipes imported the wrong resource or missed one; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1105667210/terraform.tfstate.pre-roundtrip
             recipe_digest: 3769cd64b4bcf8aed56302f28f51caf11c9bcfa45e5374be388890f9637c4446
-            result: failed
+            result: round_tripped
           module_digest: 02899e3e5ec4324494555d2c2a003300d4f122b4323b964a9cdee0b9d499fb27
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-25"
           scenarios:
             - indexed-parallel
             - minimal
@@ -66,4 +65,4 @@ spec:
             - with-external-secret-delivery
             - with-failure-policy
             - with-sidecar-init
-          source: e2e-prove run on 2026-12-24T17:29:24Z
+          source: e2e-prove run on 2026-12-25T12:58:27Z
