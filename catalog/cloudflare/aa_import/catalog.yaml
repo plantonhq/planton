@@ -726,15 +726,15 @@ spec:
       pulumi_type: cloudflare:index/customSsl:CustomSsl
       id_format: "{zone_id}/{certificate_id}"
       notes: >-
-        certificate and private_key are write-only (never returned by the
-        API) AND RequiresReplace (v5.23.0 schema) -- a blind import lands
+        certificate, private_key and type are never returned by the API,
+        which offers no fingerprint to confirm them, and type replaces the
+        upload when configured (v5.30.0 schema) -- a blind import lands
         without them, the config supplies them, and the only reconcile plan
-        is a REPLACE, so the automated round-trip is scenario-skipped
-        (rotating certificate material is SUPPOSED to replace the upload;
-        ignore_changes must never paper over it). Adopt an existing upload
-        by importing, then accepting the one replace on the next apply --
-        Cloudflare serves the previous certificate until the replacement
-        deploys. Deployment status is asynchronous (pending before active).
+        is a REPLACE, so the automated round-trip is scenario-skipped.
+        Adopt an existing upload by importing, then accepting the one
+        replace on the next apply -- Cloudflare serves the previous
+        certificate until the replacement deploys. Deployment status is
+        asynchronous (pending before active).
     - terraform_type: cloudflare_mtls_certificate
       pulumi_type: cloudflare:index/mtlsCertificate:MtlsCertificate
       id_format: "{account_id}/{certificate_id}"
@@ -768,28 +768,26 @@ spec:
       pulumi_type: cloudflare:index/authenticatedOriginPullsCertificate:AuthenticatedOriginPullsCertificate
       id_format: "{zone_id}/{certificate_id}"
       notes: >-
-        certificate and private_key are write-only, and this ZONE-scoped
+        private_key is never returned; the certificate is. The import
+        records the configured key when its public half matches the
+        returned certificate (pkg/iac/tofu/importsettle). This ZONE-scoped
         surface ships an EMPTY provider Update whose private_key does not
-        force replacement (measured defect at v5.23.0) -- a post-import
-        re-assert of the key silently no-ops, so never adopt this surface
-        expecting the write to converge; replace the whole upload instead
-        (key and certificate always rotate together). Deletion is
+        force replacement (measured defect at v5.23.0), so key and
+        certificate always rotate together. Deletion is
         asynchronous (pending_deletion/deleted statuses answer 200 before
         the record goes).
     - terraform_type: cloudflare_authenticated_origin_pulls_hostname_certificate
       pulumi_type: cloudflare:index/authenticatedOriginPullsHostnameCertificate:AuthenticatedOriginPullsHostnameCertificate
       id_format: "{zone_id}/{certificate_id}"
       notes: >-
-        certificate and private_key are write-only AND RequiresReplace
-        (v5.23.0 schema) -- a blind import lands without them, the config
-        supplies them, and the only reconcile plan is a REPLACE, so the
-        automated round-trip is scenario-skipped (rotating key material is
-        SUPPOSED to replace the upload; ignore_changes must never paper over
-        it, and key and certificate must always rotate together -- the
-        zone-scoped surface silently ignores key-only changes). Adopt an
-        existing upload by importing, then accepting the one replace on the
-        next apply. Deletion is asynchronous (pending_deletion/deleted
-        statuses answer 200 before the record goes).
+        private_key is never returned; the certificate is. The import
+        records the configured key when its public half matches the
+        returned certificate (pkg/iac/tofu/importsettle), so an adopted
+        upload plans no change and keeps its certificate id. Key and
+        certificate must still rotate together -- the zone-scoped surface
+        silently ignores key-only changes. Deletion is asynchronous
+        (pending_deletion/deleted statuses answer 200 before the record
+        goes).
     # --- Zone security ------------------------------------------------------------
     # Access rules are dual-scope: the documented import ID carries a literal
     # "accounts/" or "zones/" prefix. Live scenarios are account-scoped.

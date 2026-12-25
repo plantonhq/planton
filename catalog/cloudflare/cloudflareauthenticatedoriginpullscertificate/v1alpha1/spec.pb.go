@@ -55,10 +55,9 @@ type CloudflareAuthenticatedOriginPullsCertificateSpec struct {
 	Certificate string `protobuf:"bytes,3,opt,name=certificate,proto3" json:"certificate,omitempty"`
 	// The certificate's private key in PEM form. Provide a managed-secret
 	// reference; the platform resolves it just-in-time at deploy and never
-	// stores it in plaintext. The API never returns the key, and on the
-	// hostname surface it forces replacement -- an imported resource cannot
-	// restore it, so the first post-import apply replaces the upload under a
-	// new certificate id (re-point associations; see the import catalog).
+	// stores it in plaintext. The API never returns the key; an import
+	// records the configured key when its public half matches the
+	// certificate the API returns, so adopting an upload plans no change.
 	PrivateKey    *v1.StringValueOrRef `protobuf:"bytes,4,opt,name=private_key,json=privateKey,proto3" json:"private_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

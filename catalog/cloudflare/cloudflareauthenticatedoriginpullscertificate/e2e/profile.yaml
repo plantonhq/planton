@@ -17,19 +17,15 @@ spec:
   # private_key does not force replacement -- a key-only rotation silently
   # no-ops (measured provider defect at v5.23.0; the GUIDE teaches
   # rotate-cert-and-key-together); (c) the private key never returns from
-  # the API AND is RequiresReplace on the hostname surface, so a blind
-  # import's only reconcile is a replace -- the round-trip is
-  # scenario-skipped with the reason (measured live 2026-08-28; the
-  # adoption recipe lives on the import catalog row). Deployment status is
+  # the API, but the certificate does, so the import records the
+  # configured key once its public half matches it and the round trip
+  # plans no change. Deployment status is
   # asynchronous and deliberately NOT an output (it flips
   # pending_deployment -> active on the first refresh and would re-plan
   # forever -- measured live 2026-08-28).
   tier: 1
   # Proven live 2026-08-28: both engines through the full lifecycle on the
-  # real account (hostname-upload with a leaf client certificate). The
-  # round-trip is scenario-skipped with the recorded reason: private_key is
-  # write-only AND RequiresReplace, so a blind import's only reconcile is a
-  # replace (the adoption recipe lives on the import catalog row).
+  # real account (hostname-upload with a leaf client certificate).
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 10

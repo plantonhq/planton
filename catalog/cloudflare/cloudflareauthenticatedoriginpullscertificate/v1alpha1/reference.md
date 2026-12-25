@@ -102,10 +102,9 @@ the upload.
 
 The certificate's private key in PEM form. Provide a managed-secret
 reference; the platform resolves it just-in-time at deploy and never
-stores it in plaintext. The API never returns the key, and on the
-hostname surface it forces replacement -- an imported resource cannot
-restore it, so the first post-import apply replaces the upload under a
-new certificate id (re-point associations; see the import catalog).
+stores it in plaintext. The API never returns the key; an import
+records the configured key when its public half matches the
+certificate the API returns, so adopting an upload plans no change.
 
 - rule: {"required":true}
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}

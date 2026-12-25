@@ -28,9 +28,9 @@ openssl req -x509 -newkey rsa:2048 -keyout client-key.pem -out client-cert.pem \
 
 Keep the PEM byte-stable (trailing newline included): the provider replaces on semantic certificate changes, and formatting churn is a replacement for nothing.
 
-## Importing cannot restore the key
+## Adopting an existing upload keeps its id
 
-The API never returns `private_key`, and on the hostname surface the key forces replacement -- so the first apply after importing an existing upload REPLACES it under a NEW certificate id, and every association referencing the old id must be re-pointed. Prefer the create-new / re-point / delete-old path over import when adopting existing material.
+The API never returns `private_key`, but it returns the certificate, so an import records the manifest's key once its public half matches that certificate. The first plan after adopting an upload then changes nothing, and every association keeps pointing at the same certificate id. A manifest holding a different key or certificate plans the change honestly.
 
 ## Pairs well with
 
