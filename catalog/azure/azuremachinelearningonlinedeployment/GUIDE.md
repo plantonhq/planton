@@ -20,7 +20,7 @@ Every instance bills around the clock while the deployment exists. `instanceCoun
 
 ## The endpoint's identity does the pulling, not the deployment
 
-Provisioning failures that read like image or artifact errors (`unable to pull image`, model download failures) are almost always missing grants on the ENDPOINT's identity -- AcrPull on the registry, Storage Blob Data Reader on the model store. Fix the grants and retry; nothing in the deployment spec is wrong. This is why charts prefer a pre-granted user-assigned identity on the endpoint.
+Provisioning failures that read like image or artifact errors (`unable to pull image`, model download failures) are almost always missing grants on the ENDPOINT's identity -- AcrPull on the registry, Storage Blob Data Reader on the model store. Fix the grants and retry; nothing in the deployment spec is wrong. An image BUILD failure is different: Azure builds the image as the identity that DEPLOYS. Without the build permissions in this kind's permission list, Azure accepts the deployment, then hangs for the full timeout or ends in a bare `Internal error` or `ImageBuildFailure` that names no permission (live-proven, December 2026). This is why charts prefer a pre-granted user-assigned identity on the endpoint.
 
 ## Probes: trust the defaults until your container proves otherwise
 
