@@ -17,11 +17,11 @@ rejected at the API. Custom certificates are a Business/Enterprise zone
 feature; Cloudflare enforces the plan gate at create -- the API, not this
 spec, is the wall.
 
-Rotation is replacement: changing the certificate or private key
-destroys and re-creates the upload (the certificate id changes). Cloudflare
-serves the previous certificate until the replacement deploys, so rotation
-is not an outage, but anything referencing the old certificate id must
-follow the new one.
+Rotation depends on the type: a legacy_custom upload takes a new
+certificate and key in place and keeps its certificate id; an sni_custom
+upload is re-created, and anything referencing the old certificate id
+must follow the new one. Cloudflare serves the previous certificate until
+the new one deploys, so rotation is not an outage.
 
 ## Example
 

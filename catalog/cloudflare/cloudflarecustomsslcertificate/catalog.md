@@ -1,6 +1,6 @@
 # Cloudflare Custom SSL Certificate
 
-Uploads a bring-your-own TLS certificate to a zone — Cloudflare presents it to visitors instead of a Universal SSL or Advanced certificate. The certificate must be issued by a CA on Cloudflare's trust list (self-signed is rejected), and custom certificates are a Business/Enterprise zone feature enforced at create. This is the manual-renewal path: unlike Universal SSL and Certificate Packs, a custom certificate expires on your calendar, and rotation is replacement — the certificate ID changes, with Cloudflare serving the old certificate until the new one deploys.
+Uploads a bring-your-own TLS certificate to a zone — Cloudflare presents it to visitors instead of a Universal SSL or Advanced certificate. The certificate must be issued by a CA on Cloudflare's trust list (self-signed is rejected), and custom certificates are a Business/Enterprise zone feature enforced at create. This is the manual-renewal path: unlike Universal SSL and Certificate Packs, a custom certificate expires on your calendar, and Cloudflare serves the old certificate until a rotated one deploys (a `legacy_custom` upload keeps its certificate ID; an `sni_custom` upload gets a new one).
 
 ## What Gets Created
 
@@ -86,7 +86,7 @@ The InfraPipeline resolves the dependency graph, deploys the zone first, then up
 
 These are the most important decisions when configuring a custom SSL certificate. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**You own the renewal now** — Universal SSL and Certificate Packs renew themselves; a custom certificate expires on your calendar. Watch the `expires_on` output and rotate before it. Rotation is replacement: the upload is destroyed and re-created, the `certificate_id` changes, and anything referencing the old ID must follow. Cloudflare keeps serving the previous certificate until the replacement deploys, so a timely rotation is not an outage.
+**You own the renewal now** — Universal SSL and Certificate Packs renew themselves; a custom certificate expires on your calendar. Watch the `expires_on` output and rotate before it. A `legacy_custom` upload takes the new certificate and key in place and keeps its `certificate_id`; an `sni_custom` upload is re-created, and anything referencing the old ID must follow. Cloudflare keeps serving the previous certificate until the new one deploys, so a timely rotation is not an outage.
 
 **legacy_custom or sni_custom** — `legacy_custom` (the default) works on every TLS client but occupies the zone's single legacy slot; a second legacy upload is rejected. `sni_custom` requires SNI-capable clients — every modern browser — and allows multiple uploads. Changing `type` on an existing upload replaces it. Prefer `sni_custom` unless you have measured legacy-client traffic.
 
@@ -112,7 +112,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 | Output | Description | Common Downstream Use |
 |--------|-------------|----------------------|
-| `certificate_id` | The uploaded certificate's ID (changes on every rotation) | Referencing the upload in TLS tooling and audits |
+| `certificate_id` | The uploaded certificate's ID (changes when an `sni_custom` upload rotates) | Referencing the upload in TLS tooling and audits |
 | `zone_id` | The zone the certificate belongs to | Confirming the upload landed in the intended zone |
 | `expires_on` | Expiry timestamp (RFC3339) | Rotation scheduling and expiry alerting — the renewal is yours |
 

@@ -83,7 +83,7 @@ Destroy is a real delete (deployment states settle asynchronously). The zone fal
 
 ## Rotation
 
-Rotation is replacement: changing the certificate or private key destroys and re-creates the upload, and the certificate ID changes. Cloudflare serves the previous certificate until the replacement deploys, so rotation is not an outage. Certificate priority is NOT manageable at provider v5.23.0 (the field is read-only).
+A `legacy_custom` upload takes a new certificate and key in place and keeps its certificate ID. An `sni_custom` upload is destroyed and re-created, and its certificate ID changes. Cloudflare serves the previous certificate until the new one deploys, so rotation is not an outage. Certificate priority is NOT manageable at provider v5.23.0 (the field is read-only).
 
 ## Related Resources
 

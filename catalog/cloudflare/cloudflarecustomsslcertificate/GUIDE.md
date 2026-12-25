@@ -8,11 +8,15 @@ Cloudflare enforces both walls at create, not here: a zone below Business is rej
 
 ## You own the renewal now
 
-Universal SSL and `CloudflareCertificatePack` renew themselves. A custom certificate expires on YOUR calendar -- watch the `expires_on` output and rotate before it. Rotation is replacement: the upload is destroyed and re-created, the `certificate_id` changes, and anything referencing the old ID must follow. Cloudflare keeps serving the previous certificate until the replacement deploys, so a timely rotation is not an outage.
+Universal SSL and `CloudflareCertificatePack` renew themselves. A custom certificate expires on YOUR calendar -- watch the `expires_on` output and rotate before it. A `legacy_custom` upload takes the new certificate and key in place and keeps its `certificate_id`; an `sni_custom` upload is destroyed and re-created, its `certificate_id` changes, and anything referencing the old ID must follow. Cloudflare keeps serving the previous certificate until the new one deploys, so a timely rotation is not an outage.
 
 ## legacy_custom vs sni_custom
 
 `legacy_custom` (the API default) works on every TLS client but occupies the zone's single legacy slot -- a second legacy upload is rejected. `sni_custom` requires SNI (every modern browser) and allows multiple uploads. Changing `type` on an existing upload replaces it. Prefer `sni_custom` unless you have measured legacy-client traffic.
+
+## Adopting an existing upload replaces it once
+
+Cloudflare never returns an upload's certificate, private key or `type`, and returns no fingerprint that could confirm them, so the first plan after an import replaces the upload under a new `certificate_id`. To move an existing certificate under Planton, upload it here, let the new upload deploy, then delete the old one.
 
 ## Priority is not manageable
 
