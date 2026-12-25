@@ -25,14 +25,13 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Google's provider never records createWithoutValidation on an import and a change to it replaces the connection, so every import plans a replacement
             recipe_digest: 7a0fd2958cd541774433aff63a17b6c5900d61e4d57bf20f8525e8a2df6314c4
-            result: skipped
-          module_digest: 30cec751db4e06137997b22832e969a37984b2d7afd73681a6ddd3cf56ad1b4d
-          proven_on: "2026-12-24"
+            result: round_tripped
+          module_digest: c0c923ecf1ea9a12fbfc380899e948ecf55cfdef2b3be62356cb6d76cf2a0866
+          proven_on: "2026-12-25"
           scenarios:
             - vpc-peering
-          source: e2e-prove run on 2026-12-24T18:35:42Z
+          source: e2e-prove run on 2026-12-25T07:08:47Z
         - engine: pulumi
           granted:
             - key: EnableApi
