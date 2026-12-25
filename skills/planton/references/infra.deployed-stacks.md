@@ -200,8 +200,7 @@ Beside the rows, a plan says:
   readers themselves are not blocked, but a destroy of something one of
   them reads is: that row is Blocked, with Keep as the way through.
 - **Its impact** (below): what the stack costs each month, the cloud
-  permissions it adds, the security settings it changes, and the
-  resources over the environment's deployment budget.
+  permissions it adds, the security settings it changes.
 - **Template changes** and the **chart change** ("app-infra v4 → v5").
 - **Warnings**: a template that names another environment literally, a
   direct edit in an environment that changes only by promotion, a
@@ -217,12 +216,13 @@ catalog release's own cost, permission and control data. The CLI's
 `impact`, and the MCP plan and review tools return it as is. Read it
 from there; never estimate it yourself.
 
-- **Cost**: what the stack costs each month before and after, at the
-  same prices, so the difference is the change: "$412 → $468 a month
-  (+$56)", with each resource whose cost moves. The plan's cost sentence
-  says what the figures are; relay it as it is. A figure that is only a
-  range has no exact difference, and the plan prints none, so never
-  subtract one. A resource the plan **keeps** leaves the stack's figures
+- **Cost**: what applying adds each month, part by part, and what the
+  environment costs before and after: "+$176 a month · dev goes from
+  $361 to $537", with each resource whose cost moves and what it adds.
+  Each part's figure is exact; a part billed by use states its rate,
+  and a part with no price says why, so the change says what it leaves
+  out. Relay the plan's cost sentence as it is, and never add figures
+  up yourself. A resource the plan **keeps** leaves the stack's figures
   but keeps running and billing in the account, so it is listed apart
   ("legacy-queue keeps running outside it, $32 a month"): never present
   its departure as a saving.
@@ -241,10 +241,13 @@ from there; never estimate it yourself.
   value is safer, so do not call a change safer or riskier. Deletion
   protection is the one the plan judges: "Turns Off Deletion Protection"
   is worth saying first.
-- **Deployment budget**: the budget is per deployment, compared with each
-  resource's own monthly figure. Each resource over it is listed ("2
-  resources are over prod's $300 deployment budget"); each one's job
-  pauses for an approver when it runs, so say so before the user agrees.
+- **Monthly limit**: an environment may have one monthly limit in US
+  dollars. Each resource's job is checked against it when it runs: what
+  the environment costs now, what is being built, and that change. A job
+  that would take the environment past it, or that Planton can't price,
+  waits for a person, and its record says why in one sentence; relay
+  that sentence. Applying the same thing again waits again. A change that
+  adds nothing or makes something smaller never waits.
 
 In the console the plan opens **View Architecture** (`F`): the stack's
 graph as the run will walk it, each resource marked with what the plan
