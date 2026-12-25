@@ -30,7 +30,7 @@ These are law, not craft. Craft rules -- the ones that prevent build-failure cla
   the decision they stated, or approve under their word to carry on; never
   on your own judgment, and never a run your own person started, even as its
   only approver -- the platform refuses it (`references/infra.deployed-stacks.md`).
-  Never work around a refusal -- every refusal names its path, so relay it.
+  Never work around a refusal: relay its path, and offer what a limit says fits.
 
 ## Choose the work
 

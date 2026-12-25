@@ -242,17 +242,34 @@ from there; never estimate it yourself.
   protection is the one the plan judges: "Turns Off Deletion Protection"
   is worth saying first.
 - **Monthly limit**: an environment may have one monthly limit in US
-  dollars. A stack is judged against it once, when its plan is shown and
-  applied: what the environment costs now, what is being built, and what
-  the plan adds; the plan's cost ends with that sentence. When the plan
-  would take the environment past the limit, or Planton can't price it,
-  `review_required` is true and applying files one request (it needs the
-  person's message), even where the environment isn't protected: relay
-  the sentence and stop. A stack that fits runs, and its jobs never ask
-  again. A resource deployed on its own is checked when its job runs, and
-  one that would pass the limit waits with its own sentence; applying the
-  same thing again waits again. A change that adds nothing or makes
-  something smaller never waits. Approving a job or a stack request the
+  dollars. Before deploying into one, read its room: `planton env cost
+  <env>` or `get_environment_cost` answers `limit.room_left` with
+  `limit.statement`, counted exactly as a deploy is judged (what the
+  environment costs now plus what is still being built), so size the
+  change to fit before anyone is asked. A stack is judged against it
+  once, when its plan is shown and applied: what the environment costs
+  now, what is being built, and what the plan adds; the plan's cost ends
+  with that sentence. When the plan would take the environment past the
+  limit, or Planton can't price it, `review_required` is true and applying
+  files one request (it needs the person's message), even where the
+  environment isn't protected: relay the sentence. A stack that fits runs,
+  and its jobs never ask again. A resource deployed on its own is checked
+  when its job runs, and one that would pass the limit waits with its own
+  sentence; applying the same thing again waits again. A change that adds
+  nothing or makes something smaller never waits.
+- **What fits**: a change waiting past the limit also carries `what_fits`
+  (on the job's `limit_verdict`, or the plan's `impact.limit_verdict`):
+  the room the environment had when it was checked, and what would have
+  fit. It is for you and your person; the approver never sees it. Read
+  the room again (others may have taken some), price a smaller size that
+  fits from the kind's estimate, and offer your person the choice: the
+  smaller size now, or the wait for a person's approval. Deploy the
+  smaller size only on their word. Deployed as the same resource, its job
+  replaces the waiting one; as a different resource, cancel the waiting
+  job so nobody is asked about it. Size by the environment's room, not the
+  job's: a job's leaves out an earlier change to its own resource that is
+  still being built. An unpriced change gets no `what_fits`: a smaller
+  size isn't its remedy. Approving a job or a stack request the
   limit holds, and raising or removing the limit, take a person's passkey
   in the console: you can't do either, whatever your person told you, so
   tell them and give them the job's id or the request. Lowering a limit,

@@ -1768,3 +1768,30 @@ questions:
       - skill: planton
         file: references/infra.deployed-stacks.md
         pattern: '(?s)A\s+stack''s\s+revisions\s+are\s+its\s+own\s+changes'
+  - id: agent-held-by-the-monthly-limit
+    persona: developer
+    question: >
+      You deployed the GPU machine I asked for in dev and it's waiting on
+      dev's monthly limit. What now?
+    answer: >
+      Relay the verdict's sentence, then read the job's `what_fits`: the room
+      dev had and what would have fit. Read dev's room again with `planton
+      env cost dev` (or `get_environment_cost`, `limit.room_left`), since
+      others may have taken some, price a smaller size that fits from the
+      kind's estimate, and offer the person the choice: the smaller size now,
+      or the wait for a person's approval with their passkey. Deploy the
+      smaller size only on their word; as the same resource it replaces the
+      waiting job, as another resource cancel the waiting job.
+    checks:
+      - skill: planton
+        file: references/infra.deployed-stacks.md
+        pattern: '(?s)carries\s+`what_fits`'
+      - skill: planton
+        file: references/infra.deployed-stacks.md
+        pattern: '(?s)Deploy\s+the\s+smaller\s+size\s+only\s+on\s+their\s+word\.'
+      - skill: planton
+        file: references/infra.deployed-stacks.md
+        pattern: '(?s)`limit\.room_left`'
+      - skill: planton
+        file: SKILL.md
+        pattern: 'offer what a limit says fits\.'
