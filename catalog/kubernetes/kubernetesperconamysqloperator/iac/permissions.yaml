@@ -131,7 +131,7 @@ spec:
           - patch
           - delete
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Covers kubectl_manifest.readiness_gate (iac/tf/readiness_gate.tf) and its Pulumi twin (readiness_gate.go) -- the module's own <release>-readiness ConfigMap in the operator namespace, the stand-in whose creation waits for the operator's validating webhook to answer. Rendered only in the widened-watch arms, where the module registers that webhook.
       - api_groups:
           - pxc.percona.com
@@ -140,7 +140,7 @@ spec:
         verbs:
           - create
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: The readiness gate's server-side dry run (kubectl create --dry-run=server) of a PerconaXtraDBCluster in the operator namespace, which passes through the operator's webhook and writes nothing; a dry run needs the create verb. Widened-watch arms only.
       - api_groups:
           - ""
@@ -150,7 +150,7 @@ spec:
           - list
           - watch
         cluster_scoped: false
-        provenance: derived
+        provenance: proven
         notes: Pulumi only -- list and watch, which pulumi-kubernetes v4.33.0 reads while it waits and OpenTofu, polling the one object with get, never needs. Destroying the ConfigMap in readiness_gate.go waits on an informer of the deleted object's kind until it is gone, at provider/pkg/await/await.go:984-1006 and condition/deleted.go:69-96. An informer whose list is forbidden never syncs, so the deploy or destroy hangs with no error instead of failing.
       - api_groups:
           - apiextensions.k8s.io
