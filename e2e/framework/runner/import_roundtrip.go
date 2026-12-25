@@ -20,7 +20,7 @@ import (
 	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/iac/importmap"
-	"github.com/plantonhq/planton/pkg/iac/tofu/importdefaults"
+	"github.com/plantonhq/planton/pkg/iac/tofu/importsettle"
 	"github.com/plantonhq/planton/pkg/protobufyaml"
 )
 
@@ -97,10 +97,15 @@ func restoreRoundTripState(tc *provider.KindTestContext) error {
 	return os.Rename(asidePath, statePath)
 }
 
-// recordImportDefaults fills the unsettled defaults into the re-imported
-// state. The lane's state is a local file no one else writes, so it is
-// rewritten in place.
-func recordImportDefaults(tc *provider.KindTestContext, statePath string, addresses []string) error {
+// settleImport records into the re-imported state what the provider can't
+// read back (importsettle says which attributes, and why), exactly as the
+// platform's import job does. A type whose values are confirmed against the
+// configuration is planned first, targeted and without a refresh, from the
+// lane's own work folder: the deployed state set aside is never read, so the
+// proof stays blind. That plan holds secrets (a certificate and its password),
+// so it is run without the lane's logger and its file is removed at once. The
+// lane's state is a local file no one else writes, so it is rewritten in place.
+func settleImport(tc *provider.KindTestContext, opts *tt.Options, statePath string, addresses []string) error {
 	document, err := os.ReadFile(statePath)
 	if os.IsNotExist(err) {
 		return nil // every address was one the provider can't import
@@ -108,15 +113,54 @@ func recordImportDefaults(tc *provider.KindTestContext, statePath string, addres
 	if err != nil {
 		return errors.Wrap(err, "reading the re-imported state")
 	}
-	settled, recorded, err := importdefaults.Record(document, addresses)
+	planned, err := plannedValues(tc, opts, importsettle.PlannedAddresses(addresses))
 	if err != nil {
-		return errors.Wrap(err, "recording the import's defaults")
+		return err
+	}
+	settled, recorded, err := importsettle.Settle(document, addresses, planned)
+	if err != nil {
+		return errors.Wrap(err, "settling the import")
 	}
 	if len(recorded) == 0 {
 		return nil
 	}
-	lanef(tc.T, "  [import-rt] recorded the provider's default for %v", recorded)
+	lanef(tc.T, "  [import-rt] recorded what the provider can't read back: %v", importsettle.Attributes(recorded))
 	return errors.Wrap(os.WriteFile(statePath, settled, 0o600), "writing the re-imported state")
+}
+
+// plannedValues plans the given addresses alone, with no refresh, and returns
+// each one's planned values; nil when there are none to plan.
+func plannedValues(tc *provider.KindTestContext, opts *tt.Options, addresses []string) (map[string]map[string]any, error) {
+	if len(addresses) == 0 {
+		return nil, nil
+	}
+	silenced := *opts
+	silenced.Logger = logger.Discard
+	silenced.PlanFilePath = filepath.Join(tc.TerraformWorkDir, "settle.tfplan")
+	defer os.Remove(silenced.PlanFilePath)
+	args := []string{"plan", "-input=false", "-refresh=false", "-out=" + silenced.PlanFilePath}
+	for _, varFile := range opts.VarFiles {
+		args = append(args, "-var-file="+varFile)
+	}
+	for _, address := range addresses {
+		args = append(args, "-target="+address)
+	}
+	if _, err := tt.RunTerraformCommandE(tc.T, &silenced, args...); err != nil {
+		return nil, errors.Wrap(err, "planning the imported values the cloud confirms")
+	}
+	plan, err := tt.ShowWithStructE(tc.T, &silenced)
+	if err != nil {
+		return nil, errors.Wrap(err, "reading the plan of the imported values the cloud confirms")
+	}
+	planned := map[string]map[string]any{}
+	for _, address := range addresses {
+		if change, ok := plan.ResourceChangesMap[address]; ok && change.Change != nil {
+			if after, ok := change.Change.After.(map[string]any); ok {
+				planned[address] = after
+			}
+		}
+	}
+	return planned, nil
 }
 
 func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
@@ -332,9 +376,9 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 		}
 	}
 
-	// 3a. The defaults a provider can't settle after an import are recorded as
-	// part of it, exactly as the platform's import job does.
-	if err := recordImportDefaults(tc, statePath, addresses); err != nil {
+	// 3a. What a provider can't read back after an import is recorded as part
+	// of it, exactly as the platform's import job does.
+	if err := settleImport(tc, opts, statePath, addresses); err != nil {
 		return nil, 0, err
 	}
 

@@ -1,0 +1,24 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "importsettle",
+    srcs = [
+        "importsettle.go",
+        "pfx.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/iac/tofu/importsettle",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_github_pkg_errors//:errors",
+        "@com_sslmate_software_src_go_pkcs12//:go-pkcs12",
+    ],
+)
+
+go_test(
+    name = "importsettle_test",
+    srcs = [
+        "importsettle_test.go",
+        "pfx_test.go",
+    ],
+    embed = [":importsettle"],
+)

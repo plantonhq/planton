@@ -851,8 +851,11 @@ spec:
       id_format: "{certificate_id}"
       # Azure never returns an uploaded certificate's file or password,
       # and the provider replaces the certificate when either changes. No
-      # tolerance covers a replace; certificates referenced from a key
-      # vault are unaffected.
+      # tolerance covers a replace: the import records both from the
+      # manifest only when the file's certificate has the thumbprint Azure
+      # returns (pkg/iac/tofu/importsettle), so a different file still plans
+      # its replacement. Certificates referenced from a key vault carry no
+      # file.
     - terraform_type: azurerm_container_app_environment_dapr_component
       pulumi_type: azure:containerapp/environmentDaprComponent:EnvironmentDaprComponent
       id_format: "{dapr_component_id}"

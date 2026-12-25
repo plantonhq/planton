@@ -156,9 +156,10 @@ spec:
       config_only_attributes: [deletion_policy]
 
     # --- Datastream ------------------------------------------------------------
-    # create_without_validation is not listed: the read never returns it AND it
-    # replaces the stream, so a manifest that sets it plans a replacement after
-    # an import, which no tolerance may hide.
+    # create_without_validation is not listed: the read never returns it and a
+    # change replaces the stream, which no tolerance may hide. The import
+    # records the schema's default (pkg/iac/tofu/importsettle) and the modules
+    # ignore later changes to it, so an adopted stream plans no change.
     - terraform_type: google_datastream_stream
       pulumi_type: gcp:datastream/stream:Stream
       id_format: "{location}/{stream_id}"
@@ -694,6 +695,7 @@ spec:
       pulumi_type: gcp:datastream/connectionProfile:ConnectionProfile
       id_format: "{location}/{connection_profile_id}"
       config_only_attributes: [deletion_policy, labels, terraform_labels]
+    # create_without_validation: as on the stream above.
     - terraform_type: google_datastream_private_connection
       pulumi_type: gcp:datastream/privateConnection:PrivateConnection
       id_format: "{location}/{private_connection_id}"

@@ -50,7 +50,7 @@ go_library(
         "//pkg/iac/provisioner",
         "//pkg/iac/pulumi/pulumimodule/iacinput",
         "//pkg/iac/tofu/generators",
-        "//pkg/iac/tofu/importdefaults",
+        "//pkg/iac/tofu/importsettle",
         "//pkg/iac/tofu/tfbackend",
         "//pkg/iac/tofu/tfoverride",
         "//pkg/manifestgraph",

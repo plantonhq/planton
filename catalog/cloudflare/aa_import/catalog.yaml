@@ -882,7 +882,7 @@ spec:
       # (secrets_store/model.go at v5.30.0). Its schema default of false
       # would plan null -> false after an import, an update this provider
       # can't make, so the import records the default itself
-      # (pkg/iac/tofu/importdefaults).
+      # (pkg/iac/tofu/importsettle).
       config_only_attributes: [force]
       notes: >-
         Every argument is create-only (the provider's Update is an empty
