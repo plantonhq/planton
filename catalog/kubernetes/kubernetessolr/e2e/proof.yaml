@@ -30,9 +30,9 @@ spec:
           import:
             recipe_digest: 7cae8d71631257b8c6a4da3f067d3134ec23915a5e5dd91b4dd731eb31da3703
             result: round_tripped
-          module_digest: ed603b049b0b08647febb8eceeaf5ea4f173afeded525f3b865b0c9037d18acf
-          proven_on: "2026-12-22"
+          module_digest: cf1e18e70717148ccf73c08a050bf630573b1f9285345975cd487ae83afa5e82
+          proven_on: "2026-12-24"
           scenarios:
             - behavioral-collection
             - minimal
-          source: e2e-prove run on 2026-12-22T08:18:10Z
+          source: e2e-prove run on 2026-12-24T21:54:13Z

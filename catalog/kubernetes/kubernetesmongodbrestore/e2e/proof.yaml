@@ -21,12 +21,11 @@ spec:
           import:
             attributes_supplied:
                 - name
-                - name
-            recipe_digest: 69392f8c37bd1683e3db5e5f49b7cf3c185539a5e6198536d2fe1410130a55af
+            recipe_digest: 5f089de1787e6a91ac822ec0775270121671ea4aa4f12a4048ab5ed58c375ca6
             result: round_tripped
-          module_digest: 9211c0cf744cd5174d8af7dfd1190526f8d8cf07486d1992711072ffca79473c
-          proven_on: "2026-12-22"
+          module_digest: f28c5c86ea0d72407bc703a1d590c7692c6ddd8547958ebea1453ba9d0019b64
+          proven_on: "2026-12-24"
           scenarios:
             - by-backup-reference
             - minimal
-          source: e2e-prove run on 2026-12-22T08:26:43Z
+          source: e2e-prove run on 2026-12-24T21:54:13Z
