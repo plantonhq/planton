@@ -3,15 +3,16 @@
 # Applies raw multi-document YAML through kubectl_manifest (one resource per
 # document), with an optional anchor namespace created first.
 #
-# NAMESPACE SEMANTICS (parity contract with the Pulumi module): documents
-# that declare no metadata.namespace get the anchor namespace via
-# override_namespace; documents with an explicit namespace pass through
-# untouched. Cluster-scoped documents without a namespace also receive the
-# override — the API server ignores metadata.namespace on cluster-scoped
-# objects, so the outcome matches the Pulumi provider's scope-aware
-# defaulting (which skips them client-side instead). Without an anchor,
-# scope_check refuses namespaced documents that name no namespace, deciding
-# scope from kindscope.tf exactly as the Pulumi module does.
+# NAMESPACE SEMANTICS (parity contract with the Pulumi module): namespaced
+# documents that declare no metadata.namespace get the anchor namespace via
+# override_namespace; documents with an explicit namespace, and
+# cluster-scoped documents, pass through untouched, as the Pulumi provider's
+# scope-aware defaulting leaves them. Scope comes from kindscope.tf and the
+# manifest's own CRDs, so an anchored plan never contacts the cluster; a kind
+# neither knows counts as namespaced. Without an anchor, scope_check refuses
+# namespaced documents that name no namespace, deciding scope from the same
+# tables (and the cluster's CRDs for a kind neither knows) exactly as the
+# Pulumi module does.
 
 # The optional anchor namespace. Created before any document applies;
 # documents and namespace are deleted together on destroy.
@@ -33,10 +34,12 @@ resource "kubectl_manifest" "documents" {
 
   yaml_body = each.value
 
-  # Anchor-namespace defaulting: only for documents that declare none, and
-  # only when the manifest has an anchor (without one, scope_check has
-  # already refused every namespaced document that names no namespace).
-  override_namespace = try(yamldecode(each.value).metadata.namespace, "") == "" && local.namespace_name != "" ? local.namespace_name : null
+  # Anchor-namespace defaulting: only for namespaced documents that declare
+  # no namespace (locals.namespaceless_document_namespaced), and only when
+  # the manifest has an anchor (without one, scope_check has already refused
+  # every namespaced document that names no namespace). A cluster-scoped
+  # document is applied as written.
+  override_namespace = local.namespace_name != "" && lookup(local.namespaceless_document_namespaced, each.key, false) ? local.namespace_name : null
 
   server_side_apply = true
   field_manager     = "planton"

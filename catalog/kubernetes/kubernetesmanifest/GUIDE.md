@@ -34,6 +34,14 @@ same ownership contract as every workload kind — owned in IaC state,
 deleted with the resource. The judgment and wiring:
 [namespace-ownership pattern](../../_patterns/namespace-ownership.md).
 
+An anchored manifest gives its anchor only to namespaced documents, and
+decides scope without asking the cluster: from Kubernetes' built-in kinds and
+the CRDs the manifest itself defines. A custom resource of any other kind
+counts as namespaced. So keep a cluster-scoped custom resource (a
+cert-manager ClusterIssuer, GKE's ComputeClass) in a manifest without an
+anchor, where the cluster's own CRDs decide its scope: inside an anchored
+manifest it applies fine, but adopting it later plans a replacement.
+
 ## On the diagram
 
 One node for the whole manifest, however many documents it contains. A

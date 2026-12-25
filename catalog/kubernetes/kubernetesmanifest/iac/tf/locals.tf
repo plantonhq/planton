@@ -71,6 +71,38 @@ locals {
     ) => doc
   }
 
+  # Whether each document that names no namespace is namespaced, keyed like
+  # manifest_docs_by_identity and decided from what the module knows without
+  # the cluster: the built-in tables (kindscope.tf) and the manifest's own
+  # CRDs. A kind neither knows (an operator's custom resource) counts as
+  # namespaced, which is right for the custom resources anchored manifests
+  # hold; a cluster-scoped custom resource belongs in a manifest without an
+  # anchor, where the scope check reads the cluster. Only these documents get
+  # the anchor: a cluster-scoped object planned with a namespace is one the
+  # provider replaces once it is adopted.
+  namespaceless_document_namespaced = {
+    for key, doc in local.manifest_docs_by_identity : key => (
+      !contains(local.kindscope_builtin_cluster_scoped, local.document_scope_key[key]) && (
+        contains(local.kindscope_builtin_groups, local.document_group[key]) ? true :
+        lookup(local.manifest_defined_kinds, local.document_scope_key[key], true)
+      )
+    )
+    if try(yamldecode(doc).metadata.namespace, "") == ""
+  }
+
+  # Each document's API group ("" for the core group) and its scope-table key
+  # ("<group>/<Kind>", the bare kind for the core group).
+  document_group = {
+    for key, doc in local.manifest_docs_by_identity : key => (
+      length(split("/", try(yamldecode(doc).apiVersion, ""))) == 2 ? split("/", yamldecode(doc).apiVersion)[0] : ""
+    )
+  }
+  document_scope_key = {
+    for key, doc in local.manifest_docs_by_identity : key => (
+      local.document_group[key] != "" ? format("%s/%s", local.document_group[key], try(yamldecode(doc).kind, "")) : try(yamldecode(doc).kind, "")
+    )
+  }
+
   # The applied-resource inventory ("apiVersion/Kind/name" per document,
   # manifest order) — derived from the input YAML so both engines export an
   # identical list regardless of how each engine tracks child resources.

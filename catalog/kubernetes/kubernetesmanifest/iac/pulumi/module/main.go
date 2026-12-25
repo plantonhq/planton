@@ -19,7 +19,8 @@ import (
 // explicit namespaces and cluster-scoped documents pass through untouched —
 // the provider resolves each kind's scope before defaulting. The Terraform
 // module reaches the same outcome with a per-document override_namespace on
-// documents that declare no namespace. With no spec.namespace, a namespaced
+// namespaced documents that declare no namespace, deciding scope from the
+// same tables and the manifest's own CRDs. With no spec.namespace, a namespaced
 // document that names no namespace is refused before anything registers
 // (refuseUnplacedDocuments); both engines decide scope from the same table.
 func Resources(ctx *pulumi.Context, iacInput *kubernetesmanifestv1alpha1.KubernetesManifestIacInput) error {
