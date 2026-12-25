@@ -16,6 +16,7 @@ const (
 	OpUserProfileArns                          = "user_profile_arns"
 	OpSpaceArns                                = "space_arns"
 	OpSpaceUrls                                = "space_urls"
+	OpHomeEfsRetentionOnDelete                 = "home_efs_retention_on_delete"
 )
 
 func outputs(ctx *pulumi.Context, createdDomain *sagemaker.Domain, profileArns, spaceArns, spaceUrls pulumi.StringMap) {
@@ -32,4 +33,13 @@ func outputs(ctx *pulumi.Context, createdDomain *sagemaker.Domain, profileArns, 
 	ctx.Export(OpUserProfileArns, profileArns)
 	ctx.Export(OpSpaceArns, spaceArns)
 	ctx.Export(OpSpaceUrls, spaceUrls)
+	// What a destroy does with the home file system: the retention recorded
+	// at create (later edits are ignored), or AWS's Retain when none was.
+	ctx.Export(OpHomeEfsRetentionOnDelete, createdDomain.RetentionPolicy.ApplyT(
+		func(policy *sagemaker.DomainRetentionPolicy) string {
+			if policy == nil || policy.HomeEfsFileSystem == nil {
+				return "Retain"
+			}
+			return *policy.HomeEfsFileSystem
+		}).(pulumi.StringOutput))
 }

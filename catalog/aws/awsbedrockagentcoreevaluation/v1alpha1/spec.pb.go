@@ -39,8 +39,8 @@ const (
 //
 // Every arm is optional; author the ones this bundle owns (at least
 // one). None of the three requires an agent runtime to exist - the
-// Evaluations capability deploys standalone, and a harness references a
-// runtime only through its optional runtime_environment arm.
+// Evaluations capability deploys standalone, and AWS provisions each
+// harness's runtime itself (runtime_environment tunes it).
 //
 // Creating evaluation objects is free; AWS bills per evaluation run
 // (model tokens for LLM judges, Lambda invocations for code evaluators,
@@ -703,10 +703,10 @@ type AwsBedrockAgentCoreHarness struct {
 	// Environment variables injected into the harness runtime. Treated as
 	// sensitive: env maps routinely carry tokens and connection strings.
 	EnvironmentVariables map[string]string `protobuf:"bytes,8,rep,name=environment_variables,json=environmentVariables,proto3" json:"environment_variables,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Explicit AgentCore runtime environment the harness executes in.
-	// Omitted = AWS provisions and manages a default runtime environment
-	// (the common case); set it to pin the harness to an existing runtime
-	// or to control networking/filesystems/lifecycle.
+	// Settings for the runtime environment AWS provisions for the harness:
+	// networking, filesystems and session lifecycle. Omitted = AWS's
+	// defaults (the common case). AWS assigns the runtime itself, so a
+	// harness can't be pinned to an existing one.
 	RuntimeEnvironment *AwsBedrockAgentCoreHarnessRuntimeEnvironment `protobuf:"bytes,9,opt,name=runtime_environment,json=runtimeEnvironment,proto3" json:"runtime_environment,omitempty"`
 	// Container image for the harness's environment artifact - run the
 	// agent under test from your own image instead of the managed
@@ -1921,16 +1921,10 @@ func (x *AwsBedrockAgentCoreHarnessMemoryRetrieval) GetTopK() int32 {
 	return 0
 }
 
-// AwsBedrockAgentCoreHarnessRuntimeEnvironment pins the harness to an
-// explicit AgentCore runtime environment instead of the AWS-managed
-// default.
+// AwsBedrockAgentCoreHarnessRuntimeEnvironment tunes the runtime
+// environment AWS provisions for the harness.
 type AwsBedrockAgentCoreHarnessRuntimeEnvironment struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The agent runtime hosting the harness's environment. Omitted = AWS
-	// provisions a managed environment with the settings below. (AWS also
-	// accepts the runtime's ID or name; the ARN is the canonical form and
-	// the only one the modules send.)
-	AgentRuntimeArn *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=agent_runtime_arn,json=agentRuntimeArn,proto3" json:"agent_runtime_arn,omitempty"`
 	// Filesystems mounted into the environment.
 	Filesystems []*AwsBedrockAgentCoreHarnessFilesystem `protobuf:"bytes,2,rep,name=filesystems,proto3" json:"filesystems,omitempty"`
 	// Session lifecycle tuning.
@@ -1969,13 +1963,6 @@ func (x *AwsBedrockAgentCoreHarnessRuntimeEnvironment) ProtoReflect() protorefle
 // Deprecated: Use AwsBedrockAgentCoreHarnessRuntimeEnvironment.ProtoReflect.Descriptor instead.
 func (*AwsBedrockAgentCoreHarnessRuntimeEnvironment) Descriptor() ([]byte, []int) {
 	return file_catalog_aws_awsbedrockagentcoreevaluation_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
-}
-
-func (x *AwsBedrockAgentCoreHarnessRuntimeEnvironment) GetAgentRuntimeArn() *v1.StringValueOrRef {
-	if x != nil {
-		return x.AgentRuntimeArn
-	}
-	return nil
 }
 
 func (x *AwsBedrockAgentCoreHarnessRuntimeEnvironment) GetFilesystems() []*AwsBedrockAgentCoreHarnessFilesystem {
@@ -2195,11 +2182,8 @@ type AwsBedrockAgentCoreHarnessVpcConfig struct {
 	Subnets []*v1.StringValueOrRef `protobuf:"bytes,1,rep,name=subnets,proto3" json:"subnets,omitempty"`
 	// Security groups on those interfaces (at least one).
 	SecurityGroups []*v1.StringValueOrRef `protobuf:"bytes,2,rep,name=security_groups,json=securityGroups,proto3" json:"security_groups,omitempty"`
-	// Require S3 traffic to ride a VPC endpoint instead of the internet
-	// path.
-	RequireServiceS3Endpoint bool `protobuf:"varint,3,opt,name=require_service_s3_endpoint,json=requireServiceS3Endpoint,proto3" json:"require_service_s3_endpoint,omitempty"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *AwsBedrockAgentCoreHarnessVpcConfig) Reset() {
@@ -2244,13 +2228,6 @@ func (x *AwsBedrockAgentCoreHarnessVpcConfig) GetSecurityGroups() []*v1.StringVa
 		return x.SecurityGroups
 	}
 	return nil
-}
-
-func (x *AwsBedrockAgentCoreHarnessVpcConfig) GetRequireServiceS3Endpoint() bool {
-	if x != nil {
-		return x.RequireServiceS3Endpoint
-	}
-	return false
 }
 
 // AwsBedrockAgentCoreHarnessTruncation controls how conversation history
@@ -3469,12 +3446,11 @@ const file_catalog_aws_awsbedrockagentcoreevaluation_v1alpha1_spec_proto_rawDesc
 	"strategyId\x12\x1f\n" +
 	"\x05top_k\x18\x04 \x01(\x05B\n" +
 	"\xbaH\a\xd8\x01\x01\x1a\x02(\x01R\x04topKB\x12\n" +
-	"\x10_relevance_score\"\xaa\x04\n" +
-	",AwsBedrockAgentCoreHarnessRuntimeEnvironment\x12\x89\x01\n" +
-	"\x11agent_runtime_arn\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB)\x88\xd4a\xba\t\x92\xd4a status.outputs.agent_runtime_arnR\x0fagentRuntimeArn\x12~\n" +
+	"\x10_relevance_score\"\xb7\x03\n" +
+	",AwsBedrockAgentCoreHarnessRuntimeEnvironment\x12~\n" +
 	"\vfilesystems\x18\x02 \x03(\v2\\.dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessFilesystemR\vfilesystems\x12y\n" +
 	"\tlifecycle\x18\x03 \x01(\v2[.dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessLifecycleR\tlifecycle\x12s\n" +
-	"\anetwork\x18\x04 \x01(\v2Y.dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessNetworkR\anetwork\"\xea\x04\n" +
+	"\anetwork\x18\x04 \x01(\v2Y.dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessNetworkR\anetworkJ\x04\b\x01\x10\x02R\x11agent_runtime_arn\"\xea\x04\n" +
 	"$AwsBedrockAgentCoreHarnessFilesystem\x12&\n" +
 	"\n" +
 	"mount_path\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\tmountPath\x12\x8d\x01\n" +
@@ -3491,11 +3467,10 @@ const file_catalog_aws_awsbedrockagentcoreevaluation_v1alpha1_spec_proto_rawDesc
 	"\x04mode\x18\x01 \x01(\tB\x12\xbaH\x0fr\rR\x06PUBLICR\x03VPCR\x04mode\x12z\n" +
 	"\n" +
 	"vpc_config\x18\x02 \x01(\v2[.dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessVpcConfigR\tvpcConfig:\x90\x01\xbaH\x8c\x01\x1a\x89\x01\n" +
-	"\x18vpc_mode_requires_config\x12?vpc_config is required when mode is VPC and forbidden otherwise\x1a,(this.mode == 'VPC') == has(this.vpc_config)\"\xf4\x02\n" +
+	"\x18vpc_mode_requires_config\x12?vpc_config is required when mode is VPC and forbidden otherwise\x1a,(this.mode == 'VPC') == has(this.vpc_config)\"\xd8\x02\n" +
 	"#AwsBedrockAgentCoreHarnessVpcConfig\x12z\n" +
 	"\asubnets\x18\x01 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB,\xbaH\b\xc8\x01\x01\x92\x01\x02\b\x01\x88\xd4a\xbc\b\x92\xd4a\x18status.outputs.subnet_idR\asubnets\x12\x91\x01\n" +
-	"\x0fsecurity_groups\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB4\xbaH\b\xc8\x01\x01\x92\x01\x02\b\x01\x88\xd4a\xf7\a\x92\xd4a status.outputs.security_group_idR\x0esecurityGroups\x12=\n" +
-	"\x1brequire_service_s3_endpoint\x18\x03 \x01(\bR\x18requireServiceS3Endpoint\"\xc9\x06\n" +
+	"\x0fsecurity_groups\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB4\xbaH\b\xc8\x01\x01\x92\x01\x02\b\x01\x88\xd4a\xf7\a\x92\xd4a status.outputs.security_group_idR\x0esecurityGroupsJ\x04\b\x03\x10\x04R\x1brequire_service_s3_endpoint\"\xc9\x06\n" +
 	"$AwsBedrockAgentCoreHarnessTruncation\x12F\n" +
 	"\bstrategy\x18\x01 \x01(\tB*\xbaH'r%R\x0esliding_windowR\rsummarizationR\x04noneR\bstrategy\x12\x86\x01\n" +
 	"\x0esliding_window\x18\x02 \x01(\v2_.dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessSlidingWindowR\rslidingWindow\x12\x85\x01\n" +
@@ -3697,38 +3672,37 @@ var file_catalog_aws_awsbedrockagentcoreevaluation_v1alpha1_spec_proto_depIdxs =
 	46, // 39: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessGatewayOAuth.custom_parameters:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessGatewayOAuth.CustomParametersEntry
 	48, // 40: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessMemory.memory_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	24, // 41: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessMemory.retrieval:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessMemoryRetrieval
-	48, // 42: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessRuntimeEnvironment.agent_runtime_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	26, // 43: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessRuntimeEnvironment.filesystems:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessFilesystem
-	27, // 44: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessRuntimeEnvironment.lifecycle:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessLifecycle
-	28, // 45: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessRuntimeEnvironment.network:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessNetwork
-	48, // 46: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessFilesystem.efs_access_point_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	48, // 47: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessFilesystem.s3_access_point_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	29, // 48: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessNetwork.vpc_config:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessVpcConfig
-	48, // 49: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessVpcConfig.subnets:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	48, // 50: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessVpcConfig.security_groups:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	31, // 51: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessTruncation.sliding_window:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessSlidingWindow
-	32, // 52: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessTruncation.summarization:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessSummarization
-	34, // 53: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreJwtAuthorizer.allowed_workloads:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreAllowedWorkloads
-	35, // 54: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreJwtAuthorizer.custom_claims:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreCustomClaim
-	36, // 55: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreJwtAuthorizer.private_endpoint:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpoint
-	39, // 56: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreJwtAuthorizer.private_endpoint_overrides:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpointOverride
-	37, // 57: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpoint.managed_vpc:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint
-	38, // 58: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpoint.self_managed_lattice:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreLatticeEndpoint
-	48, // 59: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.vpc_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	48, // 60: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.subnet_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	48, // 61: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.security_group_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	47, // 62: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.tags:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.TagsEntry
-	36, // 63: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpointOverride.private_endpoint:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpoint
-	48, // 64: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationConfig.execution_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	41, // 65: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationConfig.data_source:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationDataSource
-	42, // 66: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationConfig.rule:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationRule
-	48, // 67: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationDataSource.log_group_names:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	43, // 68: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationRule.filters:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationFilter
-	69, // [69:69] is the sub-list for method output_type
-	69, // [69:69] is the sub-list for method input_type
-	69, // [69:69] is the sub-list for extension type_name
-	69, // [69:69] is the sub-list for extension extendee
-	0,  // [0:69] is the sub-list for field type_name
+	26, // 42: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessRuntimeEnvironment.filesystems:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessFilesystem
+	27, // 43: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessRuntimeEnvironment.lifecycle:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessLifecycle
+	28, // 44: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessRuntimeEnvironment.network:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessNetwork
+	48, // 45: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessFilesystem.efs_access_point_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	48, // 46: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessFilesystem.s3_access_point_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	29, // 47: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessNetwork.vpc_config:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessVpcConfig
+	48, // 48: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessVpcConfig.subnets:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	48, // 49: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessVpcConfig.security_groups:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	31, // 50: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessTruncation.sliding_window:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessSlidingWindow
+	32, // 51: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessTruncation.summarization:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreHarnessSummarization
+	34, // 52: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreJwtAuthorizer.allowed_workloads:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreAllowedWorkloads
+	35, // 53: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreJwtAuthorizer.custom_claims:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreCustomClaim
+	36, // 54: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreJwtAuthorizer.private_endpoint:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpoint
+	39, // 55: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreJwtAuthorizer.private_endpoint_overrides:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpointOverride
+	37, // 56: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpoint.managed_vpc:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint
+	38, // 57: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpoint.self_managed_lattice:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreLatticeEndpoint
+	48, // 58: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.vpc_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	48, // 59: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.subnet_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	48, // 60: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.security_group_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	47, // 61: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.tags:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreManagedVpcEndpoint.TagsEntry
+	36, // 62: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpointOverride.private_endpoint:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCorePrivateEndpoint
+	48, // 63: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationConfig.execution_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	41, // 64: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationConfig.data_source:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationDataSource
+	42, // 65: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationConfig.rule:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationRule
+	48, // 66: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationDataSource.log_group_names:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 67: dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationRule.filters:type_name -> dev.planton.aws.awsbedrockagentcoreevaluation.v1alpha1.AwsBedrockAgentCoreOnlineEvaluationFilter
+	68, // [68:68] is the sub-list for method output_type
+	68, // [68:68] is the sub-list for method input_type
+	68, // [68:68] is the sub-list for extension type_name
+	68, // [68:68] is the sub-list for extension extendee
+	0,  // [0:68] is the sub-list for field type_name
 }
 
 func init() { file_catalog_aws_awsbedrockagentcoreevaluation_v1alpha1_spec_proto_init() }

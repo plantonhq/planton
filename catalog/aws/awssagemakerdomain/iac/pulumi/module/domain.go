@@ -56,6 +56,10 @@ func domain(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*sagem
 	// What happens to the domain's auto-created EFS file system on destroy.
 	// AWS's default is Retain, which leaves a billing orphan behind -- the
 	// spec surfaces the decision so ephemeral domains can opt into Delete.
+	// A delete-time instruction AWS never stores and the provider replaces
+	// the domain to change, so it is fixed at create: IgnoreChanges below
+	// keeps a later edit from replacing the domain, and the destroy uses the
+	// create-time value (mirrors the OpenTofu module's ignore_changes).
 	if spec.HomeEfsRetentionPolicy != nil {
 		args.RetentionPolicy = &sagemaker.DomainRetentionPolicyArgs{
 			HomeEfsFileSystem: pulumi.StringPtr(spec.GetHomeEfsRetentionPolicy()),
@@ -70,7 +74,8 @@ func domain(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*sagem
 		args.DefaultSpaceSettings = buildDefaultSpaceSettings(spec.DefaultSpaceSettings)
 	}
 
-	createdDomain, err := sagemaker.NewDomain(ctx, "sagemaker-domain", args, pulumi.Provider(provider))
+	createdDomain, err := sagemaker.NewDomain(ctx, "sagemaker-domain", args, pulumi.Provider(provider),
+		pulumi.IgnoreChanges([]string{"retentionPolicy"}))
 	if err != nil {
 		return nil, errors.Wrap(err, "create sagemaker domain")
 	}

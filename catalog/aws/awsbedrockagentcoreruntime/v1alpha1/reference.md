@@ -862,7 +862,6 @@ Fields on other kinds that can point at this resource:
 
 | Kind | Field | Reads |
 |---|---|---|
-| AwsBedrockAgentCoreEvaluation | `spec.harnesses[].runtimeEnvironment.agentRuntimeArn` | `status.outputs.agent_runtime_arn` |
 | AwsBedrockAgentCoreGateway | `spec.targets[].backend.agentcoreRuntime.agentRuntimeArn` | `status.outputs.agent_runtime_arn` |
 
 ## See Also

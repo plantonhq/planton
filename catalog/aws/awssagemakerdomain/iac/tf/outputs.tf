@@ -47,3 +47,8 @@ output "space_urls" {
   description = "Map of folded space name to the URL where its runtime is reached"
   value       = { for name, space in aws_sagemaker_space.this : name => space.url }
 }
+
+output "home_efs_retention_on_delete" {
+  description = "What a destroy does with the home EFS file system: Retain or Delete. Fixed when the domain is created; Retain for an adopted domain."
+  value       = try(aws_sagemaker_domain.this.retention_policy[0].home_efs_file_system, "Retain")
+}

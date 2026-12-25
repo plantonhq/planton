@@ -331,12 +331,10 @@ func harnessTools(in []*awsbedrockagentcoreevaluationv1alpha1.AwsBedrockAgentCor
 	return out, nil
 }
 
-// runtimeEnvironment renders the explicit runtime-environment arm.
+// runtimeEnvironment renders the runtime environment's settings; AWS
+// assigns the runtime itself.
 func runtimeEnvironment(env *awsbedrockagentcoreevaluationv1alpha1.AwsBedrockAgentCoreHarnessRuntimeEnvironment) *bedrock.AgentcoreHarnessEnvironmentAgentcoreRuntimeEnvironmentArgs {
 	args := &bedrock.AgentcoreHarnessEnvironmentAgentcoreRuntimeEnvironmentArgs{}
-	if env.AgentRuntimeArn.GetValue() != "" {
-		args.AgentRuntimeArn = pulumi.String(env.AgentRuntimeArn.GetValue())
-	}
 	if len(env.Filesystems) > 0 {
 		var filesystems bedrock.AgentcoreHarnessEnvironmentAgentcoreRuntimeEnvironmentFilesystemConfigurationArray
 		for _, f := range env.Filesystems {
@@ -387,9 +385,8 @@ func runtimeEnvironment(env *awsbedrockagentcoreevaluationv1alpha1.AwsBedrockAge
 		if env.Network.VpcConfig != nil {
 			network.NetworkModeConfigs = bedrock.AgentcoreHarnessEnvironmentAgentcoreRuntimeEnvironmentNetworkConfigurationNetworkModeConfigArray{
 				&bedrock.AgentcoreHarnessEnvironmentAgentcoreRuntimeEnvironmentNetworkConfigurationNetworkModeConfigArgs{
-					Subnets:                  svrsToStringArray(env.Network.VpcConfig.Subnets),
-					SecurityGroups:           svrsToStringArray(env.Network.VpcConfig.SecurityGroups),
-					RequireServiceS3Endpoint: pulumi.Bool(env.Network.VpcConfig.RequireServiceS3Endpoint),
+					Subnets:        svrsToStringArray(env.Network.VpcConfig.Subnets),
+					SecurityGroups: svrsToStringArray(env.Network.VpcConfig.SecurityGroups),
 				},
 			}
 		}

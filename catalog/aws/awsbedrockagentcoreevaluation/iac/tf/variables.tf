@@ -91,7 +91,6 @@ variable "spec" {
       }))
       environment_variables = optional(map(string), {})
       runtime_environment = optional(object({
-        agent_runtime_arn = optional(string, "")
         filesystems = optional(list(object({
           mount_path           = string
           efs_access_point_arn = optional(string, "")
@@ -105,9 +104,8 @@ variable "spec" {
         network = optional(object({
           mode = optional(string, "")
           vpc_config = optional(object({
-            subnets                     = list(string)
-            security_groups             = list(string)
-            require_service_s3_endpoint = optional(bool, false)
+            subnets         = list(string)
+            security_groups = list(string)
           }))
         }))
       }))

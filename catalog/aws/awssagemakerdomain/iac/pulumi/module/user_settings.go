@@ -177,8 +177,12 @@ func buildDefaultUserSettings(dus *awssagemakerdomainv1alpha1.AwsSagemakerDomain
 		}
 	}
 
+	// Always sent: AWS answers a domain's default user settings with an
+	// empty StudioWebPortalSettings when none were set, which the provider
+	// reads back as one empty block, so leaving it out would plan its removal
+	// on every deploy (mirrors the OpenTofu module).
+	wpsArgs := &sagemaker.DomainDefaultUserSettingsStudioWebPortalSettingsArgs{}
 	if wps := dus.StudioWebPortalSettings; wps != nil {
-		wpsArgs := &sagemaker.DomainDefaultUserSettingsStudioWebPortalSettingsArgs{}
 		if len(wps.HiddenAppTypes) > 0 {
 			wpsArgs.HiddenAppTypes = pulumi.ToStringArray(wps.HiddenAppTypes)
 		}
@@ -188,8 +192,8 @@ func buildDefaultUserSettings(dus *awssagemakerdomainv1alpha1.AwsSagemakerDomain
 		if len(wps.HiddenMlTools) > 0 {
 			wpsArgs.HiddenMlTools = pulumi.ToStringArray(wps.HiddenMlTools)
 		}
-		settings.StudioWebPortalSettings = wpsArgs
 	}
+	settings.StudioWebPortalSettings = wpsArgs
 
 	return settings
 }

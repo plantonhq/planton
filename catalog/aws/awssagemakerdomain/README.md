@@ -43,7 +43,7 @@ spec: { ... }
 | `vpcId` | StringValueOrRef | **yes** | — | VPC for domain network interfaces. Must have DNS resolution and DNS hostnames enabled. Supports `value` or `valueFrom` (AwsVpc). **ForceNew**. |
 | `subnetIds` | list(StringValueOrRef) | **yes** (1–16) | — | Subnets for notebook/training ENIs. 2+ AZs recommended. **ForceNew**. |
 | `kmsKeyId` | StringValueOrRef | no | aws/elasticfilesystem | KMS key for EFS home directory encryption. **ForceNew**. |
-| `homeEfsRetentionPolicy` | string | no | `Retain` | What happens to the domain's auto-created EFS file system on destroy: `Retain` preserves it (and its storage charges); `Delete` removes it with the domain — the right choice for ephemeral domains. **ForceNew**. |
+| `homeEfsRetentionPolicy` | string | no | `Retain` | What happens to the domain's auto-created EFS file system on destroy: `Retain` preserves it (and its storage charges); `Delete` removes it with the domain — the right choice for ephemeral domains. **Fixed at create**: a later edit does not apply, the destroy uses the value set at create (the `home_efs_retention_on_delete` output), and an adopted domain keeps `Retain`. |
 
 ### Network & lifecycle posture
 

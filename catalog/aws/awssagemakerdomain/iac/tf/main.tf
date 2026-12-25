@@ -42,7 +42,14 @@ resource "aws_sagemaker_domain" "this" {
 
   # What happens to the domain's auto-created EFS file system on destroy.
   # AWS's default is Retain, which leaves a billing orphan behind -- the spec
-  # surfaces the decision so ephemeral domains can opt into Delete.
+  # surfaces the decision so ephemeral domains can opt into Delete. It is a
+  # DELETE-TIME instruction: AWS stores nothing (only DeleteDomain reads it),
+  # the provider never reads it back, and a change replaces the domain
+  # (ForceNew, provider ~> 6.58). So it is fixed at create: the destroy uses
+  # the create-time value from state, a later edit is ignored below rather
+  # than replacing the domain, and an import (state empty) plans no change
+  # and keeps AWS's Retain. The home_efs_retention_on_delete output reports
+  # the value a destroy will honour.
   dynamic "retention_policy" {
     for_each = var.spec.home_efs_retention_policy != null ? [var.spec.home_efs_retention_policy] : []
     content {
@@ -443,13 +450,14 @@ resource "aws_sagemaker_domain" "this" {
       }
     }
 
-    dynamic "studio_web_portal_settings" {
-      for_each = local.dus.studio_web_portal_settings != null ? [local.dus.studio_web_portal_settings] : []
-      content {
-        hidden_app_types      = length(studio_web_portal_settings.value.hidden_app_types) > 0 ? studio_web_portal_settings.value.hidden_app_types : null
-        hidden_instance_types = length(studio_web_portal_settings.value.hidden_instance_types) > 0 ? studio_web_portal_settings.value.hidden_instance_types : null
-        hidden_ml_tools       = length(studio_web_portal_settings.value.hidden_ml_tools) > 0 ? studio_web_portal_settings.value.hidden_ml_tools : null
-      }
+    # Always sent: AWS answers a domain's default user settings with an empty
+    # StudioWebPortalSettings when none were set, which the provider reads
+    # back as one empty block, so leaving the block out would plan its
+    # removal on every deploy.
+    studio_web_portal_settings {
+      hidden_app_types      = try(length(local.dus.studio_web_portal_settings.hidden_app_types) > 0 ? local.dus.studio_web_portal_settings.hidden_app_types : null, null)
+      hidden_instance_types = try(length(local.dus.studio_web_portal_settings.hidden_instance_types) > 0 ? local.dus.studio_web_portal_settings.hidden_instance_types : null, null)
+      hidden_ml_tools       = try(length(local.dus.studio_web_portal_settings.hidden_ml_tools) > 0 ? local.dus.studio_web_portal_settings.hidden_ml_tools : null, null)
     }
   }
 
@@ -596,5 +604,12 @@ resource "aws_sagemaker_domain" "this" {
         }
       }
     }
+  }
+
+  # retention_policy is fixed at create (see its block above). Mirrored by
+  # IgnoreChanges in the Pulumi module; the spec field comment tells manifest
+  # authors the same.
+  lifecycle {
+    ignore_changes = [retention_policy]
   }
 }

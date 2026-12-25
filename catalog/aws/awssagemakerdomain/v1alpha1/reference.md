@@ -750,7 +750,10 @@ system (user home directories) when the domain is deleted.
   must be deleted by hand when no longer needed.
 "Delete": the EFS file system is deleted with the domain -- the right choice for
   ephemeral and test domains, and the only choice that leaves nothing behind.
-ForceNew: the retention decision is fixed at create time.
+Fixed at create: AWS keeps the decision nowhere but in the delete request, so a
+later edit (Retain included) does not apply and the destroy uses the value set at
+create, which the home_efs_retention_on_delete output reports. An adopted domain
+plans no change over it and keeps AWS's Retain.
 
 - default: `Retain`
 
@@ -4328,6 +4331,7 @@ Reference an output from another manifest as `valueFrom: {kind: AwsSagemakerDoma
 | `status.outputs.user_profile_arns` | `map<string, string>` | user_profile_arns maps each folded user profile's name (the spec key) to its ARN. Feeds IAM policies scoped to a profile and the import tooling's per-satellite IDs. |
 | `status.outputs.space_arns` | `map<string, string>` | space_arns maps each folded space's name (the spec key) to its ARN — the space's canonical identity (space imports are ARN-keyed). |
 | `status.outputs.space_urls` | `map<string, string>` | space_urls maps each folded space's name to the URL where its runtime is reached. |
+| `status.outputs.home_efs_retention_on_delete` | `string` | home_efs_retention_on_delete is what a destroy does with the home EFS file system: "Retain" or "Delete". It is fixed when the domain is created (a later edit to home_efs_retention_policy does not apply), and an adopted domain reports "Retain", AWS's own default. Read it before destroying a domain whose manifest was edited. |
 
 ## References
 

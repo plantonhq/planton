@@ -105,7 +105,10 @@ type AwsSagemakerDomainSpec struct {
 	//
 	//	ephemeral and test domains, and the only choice that leaves nothing behind.
 	//
-	// ForceNew: the retention decision is fixed at create time.
+	// Fixed at create: AWS keeps the decision nowhere but in the delete request, so a
+	// later edit (Retain included) does not apply and the destroy uses the value set at
+	// create, which the home_efs_retention_on_delete output reports. An adopted domain
+	// plans no change over it and keeps AWS's Retain.
 	HomeEfsRetentionPolicy *string `protobuf:"bytes,9,opt,name=home_efs_retention_policy,json=homeEfsRetentionPolicy,proto3,oneof" json:"home_efs_retention_policy,omitempty"`
 	// default_user_settings defines the default configuration inherited by all user profiles
 	// in the domain. These settings control the execution environment, per-IDE app

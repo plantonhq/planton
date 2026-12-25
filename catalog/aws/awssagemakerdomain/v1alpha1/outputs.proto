@@ -49,4 +49,9 @@ message AwsSagemakerDomainOutputs {
 
   // space_urls maps each folded space's name to the URL where its runtime is reached.
   map<string, string> space_urls = 10;
+  // home_efs_retention_on_delete is what a destroy does with the home EFS file system:
+  // "Retain" or "Delete". It is fixed when the domain is created (a later edit to
+  // home_efs_retention_policy does not apply), and an adopted domain reports "Retain",
+  // AWS's own default. Read it before destroying a domain whose manifest was edited.
+  string home_efs_retention_on_delete = 11;
 }

@@ -11,9 +11,10 @@
 #     CREATING -> ACTIVE; harness CREATING -> READY), with brief
 #     upstream retries while IAM roles and Lambda permissions
 #     propagate;
-#   - the harness models `environment` and `truncation` as ATTRIBUTES
-#     (`= [{...}]`), not blocks -- the provider generates them by
-#     reflection; the rest of the harness surface is ordinary blocks;
+#   - the harness models `truncation` and the runtime environment's
+#     `lifecycle_configuration` as ATTRIBUTES (`= [{...}]`); `environment`
+#     and everything else on the harness are ordinary blocks (provider
+#     6.69.1, bedrockagentcore/harness.go);
 #   - the spec's single `enabled` knob on online configs fans out to
 #     the provider's TWO lifecycle fields (enable_on_create +
 #     execution_status) -- one declarative knob, both engines wire it
@@ -242,41 +243,60 @@ resource "aws_bedrockagentcore_harness" "this" {
 
   environment_variables = length(each.value.environment_variables) > 0 ? each.value.environment_variables : null
 
-  # The explicit runtime environment. The provider models this as an
-  # ATTRIBUTE (reflection-generated), so it renders as nested object
-  # lists rather than blocks.
-  environment = each.value.runtime_environment != null ? [{
-    agentcore_runtime_environment = [{
-      agent_runtime_arn  = each.value.runtime_environment.agent_runtime_arn != "" ? each.value.runtime_environment.agent_runtime_arn : null
-      agent_runtime_id   = null
-      agent_runtime_name = null
-      filesystem_configuration = [for f in each.value.runtime_environment.filesystems : {
-        efs_access_point = f.efs_access_point_arn != "" ? [{
-          access_point_arn = f.efs_access_point_arn
-          mount_path       = f.mount_path
-        }] : []
-        s3_files_access_point = f.s3_access_point_arn != "" ? [{
-          access_point_arn = f.s3_access_point_arn
-          mount_path       = f.mount_path
-        }] : []
-        session_storage = f.session_storage ? [{
-          mount_path = f.mount_path
-        }] : []
-      }]
-      lifecycle_configuration = each.value.runtime_environment.lifecycle != null ? [{
-        idle_runtime_session_timeout = each.value.runtime_environment.lifecycle.idle_runtime_session_timeout_seconds > 0 ? each.value.runtime_environment.lifecycle.idle_runtime_session_timeout_seconds : null
-        max_lifetime                 = each.value.runtime_environment.lifecycle.max_lifetime_seconds > 0 ? each.value.runtime_environment.lifecycle.max_lifetime_seconds : null
-      }] : []
-      network_configuration = each.value.runtime_environment.network != null ? [{
-        network_mode = each.value.runtime_environment.network.mode
-        network_mode_config = each.value.runtime_environment.network.vpc_config != null ? [{
-          subnets                     = each.value.runtime_environment.network.vpc_config.subnets
-          security_groups             = each.value.runtime_environment.network.vpc_config.security_groups
-          require_service_s3_endpoint = each.value.runtime_environment.network.vpc_config.require_service_s3_endpoint
-        }] : []
-      }] : []
-    }]
-  }] : null
+  # The explicit runtime environment: nested blocks, except
+  # lifecycle_configuration, which the provider models as a list
+  # attribute (see the header comment).
+  dynamic "environment" {
+    for_each = each.value.runtime_environment != null ? [each.value.runtime_environment] : []
+    content {
+      agentcore_runtime_environment {
+        lifecycle_configuration = environment.value.lifecycle != null ? [{
+          idle_runtime_session_timeout = environment.value.lifecycle.idle_runtime_session_timeout_seconds > 0 ? environment.value.lifecycle.idle_runtime_session_timeout_seconds : null
+          max_lifetime                 = environment.value.lifecycle.max_lifetime_seconds > 0 ? environment.value.lifecycle.max_lifetime_seconds : null
+        }] : null
+
+        dynamic "filesystem_configuration" {
+          for_each = environment.value.filesystems
+          content {
+            dynamic "efs_access_point" {
+              for_each = filesystem_configuration.value.efs_access_point_arn != "" ? [filesystem_configuration.value] : []
+              content {
+                access_point_arn = efs_access_point.value.efs_access_point_arn
+                mount_path       = efs_access_point.value.mount_path
+              }
+            }
+            dynamic "s3_files_access_point" {
+              for_each = filesystem_configuration.value.s3_access_point_arn != "" ? [filesystem_configuration.value] : []
+              content {
+                access_point_arn = s3_files_access_point.value.s3_access_point_arn
+                mount_path       = s3_files_access_point.value.mount_path
+              }
+            }
+            dynamic "session_storage" {
+              for_each = filesystem_configuration.value.session_storage ? [filesystem_configuration.value] : []
+              content {
+                mount_path = session_storage.value.mount_path
+              }
+            }
+          }
+        }
+
+        dynamic "network_configuration" {
+          for_each = environment.value.network != null ? [environment.value.network] : []
+          content {
+            network_mode = network_configuration.value.mode
+            dynamic "network_mode_config" {
+              for_each = network_configuration.value.vpc_config != null ? [network_configuration.value.vpc_config] : []
+              content {
+                subnets         = network_mode_config.value.subnets
+                security_groups = network_mode_config.value.security_groups
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 
   # The harness's own container image (environment artifact).
   dynamic "environment_artifact" {
@@ -385,8 +405,7 @@ resource "aws_bedrockagentcore_harness" "this" {
   max_tokens      = each.value.max_tokens > 0 ? each.value.max_tokens : null
   timeout_seconds = each.value.timeout_seconds > 0 ? each.value.timeout_seconds : null
 
-  # Truncation is an ATTRIBUTE like environment (see the header
-  # comment).
+  # Truncation is an ATTRIBUTE (see the header comment).
   truncation = each.value.truncation != null ? [{
     strategy = each.value.truncation.strategy
     config = each.value.truncation.sliding_window != null || each.value.truncation.summarization != null ? [{

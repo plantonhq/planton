@@ -207,30 +207,30 @@ resources:
       # The provider models the runtime environment as ONE opaque
       # reflection-generated attribute; the spec types the whole subtree.
       # Every spec leaf below rides that single argument.
-      - arg: environment
-        spec: spec.harnesses.runtime_environment
-      - arg: environment
-        spec: spec.harnesses.runtime_environment.agent_runtime_arn
-      - arg: environment
-        spec: spec.harnesses.runtime_environment.filesystems.mount_path
-      - arg: environment
+      - arg: environment.agentcore_runtime_environment.filesystem_configuration.efs_access_point.access_point_arn
         spec: spec.harnesses.runtime_environment.filesystems.efs_access_point_arn
-      - arg: environment
+      - arg: environment.agentcore_runtime_environment.filesystem_configuration.efs_access_point.mount_path
+        spec: spec.harnesses.runtime_environment.filesystems.mount_path
+      - arg: environment.agentcore_runtime_environment.filesystem_configuration.s3_files_access_point.access_point_arn
         spec: spec.harnesses.runtime_environment.filesystems.s3_access_point_arn
-      - arg: environment
+      - arg: environment.agentcore_runtime_environment.filesystem_configuration.s3_files_access_point.mount_path
+        spec: spec.harnesses.runtime_environment.filesystems.mount_path
+      # The session-storage arm is chosen by its bool; its mount path is the
+      # filesystem's shared one.
+      - arg: environment.agentcore_runtime_environment.filesystem_configuration.session_storage.mount_path
+        spec: spec.harnesses.runtime_environment.filesystems.mount_path
+      - arg: environment.agentcore_runtime_environment.filesystem_configuration.session_storage.mount_path
         spec: spec.harnesses.runtime_environment.filesystems.session_storage
-      - arg: environment
+      - arg: environment.agentcore_runtime_environment.lifecycle_configuration.idle_runtime_session_timeout
         spec: spec.harnesses.runtime_environment.lifecycle.idle_runtime_session_timeout_seconds
-      - arg: environment
+      - arg: environment.agentcore_runtime_environment.lifecycle_configuration.max_lifetime
         spec: spec.harnesses.runtime_environment.lifecycle.max_lifetime_seconds
-      - arg: environment
+      - arg: environment.agentcore_runtime_environment.network_configuration.network_mode
         spec: spec.harnesses.runtime_environment.network.mode
-      - arg: environment
+      - arg: environment.agentcore_runtime_environment.network_configuration.network_mode_config.subnets
         spec: spec.harnesses.runtime_environment.network.vpc_config.subnets
-      - arg: environment
+      - arg: environment.agentcore_runtime_environment.network_configuration.network_mode_config.security_groups
         spec: spec.harnesses.runtime_environment.network.vpc_config.security_groups
-      - arg: environment
-        spec: spec.harnesses.runtime_environment.network.vpc_config.require_service_s3_endpoint
       # The container-configuration wrapper flattens to its one leaf.
       - arg: environment_artifact
         spec: spec.harnesses.container_image_uri

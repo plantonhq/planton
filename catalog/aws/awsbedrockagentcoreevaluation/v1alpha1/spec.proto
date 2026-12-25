@@ -21,8 +21,8 @@ import "shared/options/options.proto";
 //
 // Every arm is optional; author the ones this bundle owns (at least
 // one). None of the three requires an agent runtime to exist - the
-// Evaluations capability deploys standalone, and a harness references a
-// runtime only through its optional runtime_environment arm.
+// Evaluations capability deploys standalone, and AWS provisions each
+// harness's runtime itself (runtime_environment tunes it).
 //
 // Creating evaluation objects is free; AWS bills per evaluation run
 // (model tokens for LLM judges, Lambda invocations for code evaluators,
@@ -327,10 +327,10 @@ message AwsBedrockAgentCoreHarness {
   // sensitive: env maps routinely carry tokens and connection strings.
   map<string, string> environment_variables = 8 [(dev.planton.shared.options.sensitive) = true];
 
-  // Explicit AgentCore runtime environment the harness executes in.
-  // Omitted = AWS provisions and manages a default runtime environment
-  // (the common case); set it to pin the harness to an existing runtime
-  // or to control networking/filesystems/lifecycle.
+  // Settings for the runtime environment AWS provisions for the harness:
+  // networking, filesystems and session lifecycle. Omitted = AWS's
+  // defaults (the common case). AWS assigns the runtime itself, so a
+  // harness can't be pinned to an existing one.
   AwsBedrockAgentCoreHarnessRuntimeEnvironment runtime_environment = 9;
 
   // Container image for the harness's environment artifact - run the
@@ -731,18 +731,15 @@ message AwsBedrockAgentCoreHarnessMemoryRetrieval {
   ];
 }
 
-// AwsBedrockAgentCoreHarnessRuntimeEnvironment pins the harness to an
-// explicit AgentCore runtime environment instead of the AWS-managed
-// default.
+// AwsBedrockAgentCoreHarnessRuntimeEnvironment tunes the runtime
+// environment AWS provisions for the harness.
 message AwsBedrockAgentCoreHarnessRuntimeEnvironment {
-  // The agent runtime hosting the harness's environment. Omitted = AWS
-  // provisions a managed environment with the settings below. (AWS also
-  // accepts the runtime's ID or name; the ARN is the canonical form and
-  // the only one the modules send.)
-  dev.planton.shared.foreignkey.v1.StringValueOrRef agent_runtime_arn = 1 [
-    (dev.planton.shared.foreignkey.v1.default_kind) = AwsBedrockAgentCoreRuntime,
-    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.agent_runtime_arn"
-  ];
+  // Field 1 once named an agent runtime to host the harness. AWS assigns
+  // the runtime itself and reports it (provider 6.69.1 models its ARN, ID
+  // and name computed-only), so no request can choose one. The slot is
+  // reserved so it is never reused.
+  reserved 1;
+  reserved "agent_runtime_arn";
 
   // Filesystems mounted into the environment.
   repeated AwsBedrockAgentCoreHarnessFilesystem filesystems = 2;
@@ -839,9 +836,11 @@ message AwsBedrockAgentCoreHarnessVpcConfig {
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.security_group_id"
   ];
 
-  // Require S3 traffic to ride a VPC endpoint instead of the internet
-  // path.
-  bool require_service_s3_endpoint = 3;
+  // Field 3 once offered require_service_s3_endpoint, which AWS computes
+  // and no request can set (provider 6.69.1 models it computed-only). The
+  // slot is reserved so it is never reused.
+  reserved 3;
+  reserved "require_service_s3_endpoint";
 }
 
 // AwsBedrockAgentCoreHarnessTruncation controls how conversation history

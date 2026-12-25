@@ -22,8 +22,8 @@ capability that scores agent behavior:
 
 Every arm is optional; author the ones this bundle owns (at least
 one). None of the three requires an agent runtime to exist - the
-Evaluations capability deploys standalone, and a harness references a
-runtime only through its optional runtime_environment arm.
+Evaluations capability deploys standalone, and AWS provisions each
+harness's runtime itself (runtime_environment tunes it).
 
 Creating evaluation objects is free; AWS bills per evaluation run
 (model tokens for LLM judges, Lambda invocations for code evaluators,
@@ -205,7 +205,6 @@ spec:
 | `spec.harnesses[].memory.retrieval.topK` | `int32` |  |  |  |
 | `spec.harnesses[].environmentVariables` | `map<string, string>` (sensitive) |  |  |  |
 | `spec.harnesses[].runtimeEnvironment` | `AwsBedrockAgentCoreHarnessRuntimeEnvironment` |  |  |  |
-| `spec.harnesses[].runtimeEnvironment.agentRuntimeArn` | `string \| valueFrom` |  |  | AwsBedrockAgentCoreRuntime (`status.outputs.agent_runtime_arn`) |
 | `spec.harnesses[].runtimeEnvironment.filesystems` | `[]AwsBedrockAgentCoreHarnessFilesystem` |  |  |  |
 | `spec.harnesses[].runtimeEnvironment.filesystems[].mountPath` | `string` | yes |  |  |
 | `spec.harnesses[].runtimeEnvironment.filesystems[].efsAccessPointArn` | `string \| valueFrom` |  |  | AwsEfsAccessPoint (`status.outputs.access_point_arn`) |
@@ -219,7 +218,6 @@ spec:
 | `spec.harnesses[].runtimeEnvironment.network.vpcConfig` | `AwsBedrockAgentCoreHarnessVpcConfig` |  |  |  |
 | `spec.harnesses[].runtimeEnvironment.network.vpcConfig.subnets` | `[]string \| valueFrom` | yes |  | AwsSubnet (`status.outputs.subnet_id`) |
 | `spec.harnesses[].runtimeEnvironment.network.vpcConfig.securityGroups` | `[]string \| valueFrom` | yes |  | AwsSecurityGroup (`status.outputs.security_group_id`) |
-| `spec.harnesses[].runtimeEnvironment.network.vpcConfig.requireServiceS3Endpoint` | `bool` |  |  |  |
 | `spec.harnesses[].containerImageUri` | `string` |  |  |  |
 | `spec.harnesses[].customJwtAuthorizer` | `AwsBedrockAgentCoreJwtAuthorizer` |  |  |  |
 | `spec.harnesses[].customJwtAuthorizer.discoveryUrl` | `string` | yes |  |  |
@@ -1012,22 +1010,10 @@ sensitive: env maps routinely carry tokens and connection strings.
 
 `AwsBedrockAgentCoreHarnessRuntimeEnvironment`
 
-Explicit AgentCore runtime environment the harness executes in.
-Omitted = AWS provisions and manages a default runtime environment
-(the common case); set it to pin the harness to an existing runtime
-or to control networking/filesystems/lifecycle.
-
-### spec.harnesses[].runtimeEnvironment.agentRuntimeArn
-
-`string | valueFrom`
-
-The agent runtime hosting the harness's environment. Omitted = AWS
-provisions a managed environment with the settings below. (AWS also
-accepts the runtime's ID or name; the ARN is the canonical form and
-the only one the modules send.)
-
-- references: AwsBedrockAgentCoreRuntime (`status.outputs.agent_runtime_arn`)
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsBedrockAgentCoreRuntime, name: <that resource's name>, fieldPath: status.outputs.agent_runtime_arn}}
+Settings for the runtime environment AWS provisions for the harness:
+networking, filesystems and session lifecycle. Omitted = AWS's
+defaults (the common case). AWS assigns the runtime itself, so a
+harness can't be pinned to an existing one.
 
 ### spec.harnesses[].runtimeEnvironment.filesystems
 
@@ -1134,13 +1120,6 @@ Security groups on those interfaces (at least one).
 - references: AwsSecurityGroup (`status.outputs.security_group_id`)
 - rule: {"required":true,"repeated":{"minItems":"1"}}
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.security_group_id}}
-
-### spec.harnesses[].runtimeEnvironment.network.vpcConfig.requireServiceS3Endpoint
-
-`bool`
-
-Require S3 traffic to ride a VPC endpoint instead of the internet
-path.
 
 ### spec.harnesses[].containerImageUri
 
@@ -1755,7 +1734,6 @@ Fields that can point at another resource's outputs:
 | `spec.harnesses[].model.openai.apiKeyArn` | AwsSecretsManagerSecret | `status.outputs.secret_arn` |
 | `spec.harnesses[].tools[].agentcoreGateway.gatewayArn` | AwsBedrockAgentCoreGateway | `status.outputs.gateway_arn` |
 | `spec.harnesses[].memory.memoryArn` | AwsBedrockAgentCoreMemory | `status.outputs.memory_arn` |
-| `spec.harnesses[].runtimeEnvironment.agentRuntimeArn` | AwsBedrockAgentCoreRuntime | `status.outputs.agent_runtime_arn` |
 | `spec.harnesses[].runtimeEnvironment.filesystems[].efsAccessPointArn` | AwsEfsAccessPoint | `status.outputs.access_point_arn` |
 | `spec.harnesses[].runtimeEnvironment.network.vpcConfig.subnets` | AwsSubnet | `status.outputs.subnet_id` |
 | `spec.harnesses[].runtimeEnvironment.network.vpcConfig.securityGroups` | AwsSecurityGroup | `status.outputs.security_group_id` |

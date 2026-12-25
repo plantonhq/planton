@@ -59,9 +59,14 @@ type AwsSagemakerDomainOutputs struct {
 	// canonical identity (space imports are ARN-keyed).
 	SpaceArns map[string]string `protobuf:"bytes,9,rep,name=space_arns,json=spaceArns,proto3" json:"space_arns,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// space_urls maps each folded space's name to the URL where its runtime is reached.
-	SpaceUrls     map[string]string `protobuf:"bytes,10,rep,name=space_urls,json=spaceUrls,proto3" json:"space_urls,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SpaceUrls map[string]string `protobuf:"bytes,10,rep,name=space_urls,json=spaceUrls,proto3" json:"space_urls,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// home_efs_retention_on_delete is what a destroy does with the home EFS file system:
+	// "Retain" or "Delete". It is fixed when the domain is created (a later edit to
+	// home_efs_retention_policy does not apply), and an adopted domain reports "Retain",
+	// AWS's own default. Read it before destroying a domain whose manifest was edited.
+	HomeEfsRetentionOnDelete string `protobuf:"bytes,11,opt,name=home_efs_retention_on_delete,json=homeEfsRetentionOnDelete,proto3" json:"home_efs_retention_on_delete,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *AwsSagemakerDomainOutputs) Reset() {
@@ -164,11 +169,18 @@ func (x *AwsSagemakerDomainOutputs) GetSpaceUrls() map[string]string {
 	return nil
 }
 
+func (x *AwsSagemakerDomainOutputs) GetHomeEfsRetentionOnDelete() string {
+	if x != nil {
+		return x.HomeEfsRetentionOnDelete
+	}
+	return ""
+}
+
 var File_catalog_aws_awssagemakerdomain_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awssagemakerdomain_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"5catalog/aws/awssagemakerdomain/v1alpha1/outputs.proto\x12+dev.planton.aws.awssagemakerdomain.v1alpha1\"\xd9\a\n" +
+	"5catalog/aws/awssagemakerdomain/v1alpha1/outputs.proto\x12+dev.planton.aws.awssagemakerdomain.v1alpha1\"\x99\b\n" +
 	"\x19AwsSagemakerDomainOutputs\x12\x1b\n" +
 	"\tdomain_id\x18\x01 \x01(\tR\bdomainId\x12\x1d\n" +
 	"\n" +
@@ -184,7 +196,8 @@ const file_catalog_aws_awssagemakerdomain_v1alpha1_outputs_proto_rawDesc = "" +
 	"space_arns\x18\t \x03(\v2U.dev.planton.aws.awssagemakerdomain.v1alpha1.AwsSagemakerDomainOutputs.SpaceArnsEntryR\tspaceArns\x12t\n" +
 	"\n" +
 	"space_urls\x18\n" +
-	" \x03(\v2U.dev.planton.aws.awssagemakerdomain.v1alpha1.AwsSagemakerDomainOutputs.SpaceUrlsEntryR\tspaceUrls\x1aB\n" +
+	" \x03(\v2U.dev.planton.aws.awssagemakerdomain.v1alpha1.AwsSagemakerDomainOutputs.SpaceUrlsEntryR\tspaceUrls\x12>\n" +
+	"\x1chome_efs_retention_on_delete\x18\v \x01(\tR\x18homeEfsRetentionOnDelete\x1aB\n" +
 	"\x14UserProfileArnsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a<\n" +

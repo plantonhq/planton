@@ -111,7 +111,6 @@ These are the most important decisions when configuring an evaluation bundle. Ex
 | **AWS Secrets Manager Secret** | `harnesses[].model.gemini.apiKeyArn`, `harnesses[].model.openai.apiKeyArn` | `status.outputs.secret_arn` |
 | **AWS Bedrock AgentCore Gateway** | `harnesses[].tools[].agentcoreGateway.gatewayArn` | `status.outputs.gateway_arn` |
 | **AWS Bedrock AgentCore Memory** | `harnesses[].memory.memoryArn` | `status.outputs.memory_arn` |
-| **AWS Bedrock AgentCore Runtime** | `harnesses[].runtimeEnvironment.agentRuntimeArn` | `status.outputs.agent_runtime_arn` |
 | **AWS CloudWatch Log Group** | `onlineEvaluationConfigs[].dataSource.logGroupNames` | `status.outputs.log_group_name` |
 
 Harness runtime-environment networking and private endpoints also take references — **AWS VPC**, **AWS Subnet**, **AWS Security Group**, and **AWS EFS Access Point** — through the VPC config, managed-endpoint, and filesystem fields.
@@ -146,6 +145,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 - [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — holds the API key for Gemini and OpenAI harness models
 - [**AWS Bedrock AgentCore Gateway**](/infra-catalog/aws-bedrock-agent-core-gateway) — a tool front door harness agents call through `agentcoreGateway` tools
 - [**AWS Bedrock AgentCore Memory**](/infra-catalog/aws-bedrock-agent-core-memory) — explicit memory a harness reads and writes during runs
-- [**AWS Bedrock AgentCore Runtime**](/infra-catalog/aws-bedrock-agent-core-runtime) — pins a harness to an explicit runtime environment instead of the AWS-managed default
 - [**AWS Bedrock AgentCore Tools**](/infra-catalog/aws-bedrock-agent-core-tools) — browsers and code interpreters harness tools reference by ARN
 - [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for evaluator data at rest
