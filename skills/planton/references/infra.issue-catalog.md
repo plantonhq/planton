@@ -199,6 +199,27 @@ set, to `<env>-<cluster resource metadata.name>`). Use one values expression on
 both ends. For an existing cluster, verify the real connection slug via the
 CLI instead of guessing.
 
+## AWS refuses one service's action while creating another
+
+**Symptom:** a deploy is refused for an action that belongs to a different
+service (`secretsmanager:CreateSecret` while creating a database,
+`ec2:CreateVpcEndpoint` while creating a cache), or a resource ends in a status
+like `create-failed` and nothing says why.
+
+**Cause:** AWS does part of the work with the permissions of the identity that
+deploys. That part is easy to leave out of a policy written by hand.
+
+**Fix:**
+
+1. Compare the connection's policy with the kind's `iac/permissions.yaml`: it
+   lists these actions, and says why each is there.
+2. When nothing names the action, look in CloudTrail for the minutes of the
+   deploy, by the connection's identity, for events whose error is
+   `AccessDenied` or `UnauthorizedOperation`. The refused call is there even when the
+   resource's own status hides it.
+3. Tell the person which permission is missing. Changing the connection's
+   access is theirs to decide.
+
 ## When to stop fixing
 
 - **Exit 2** — environment problem. Do not patch templates.

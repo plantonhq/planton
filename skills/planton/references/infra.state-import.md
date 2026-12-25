@@ -86,9 +86,10 @@ with the provider's own CLI (the read-only regime in
 # GKE cluster → projects/<project>/locations/<location>/clusters/<name>
 gcloud container clusters list --format="value(name,location)"
 
-# AWS: most resources import by their id or name
+# AWS: an id, a name, an ARN, or several of them joined
 aws ec2 describe-vpcs --query 'Vpcs[].VpcId'      # vpc-0abc...
 aws s3api list-buckets --query 'Buckets[].Name'   # bucket name IS the id
+aws elbv2 describe-load-balancers --query 'LoadBalancers[].LoadBalancerArn'   # the whole ARN
 
 # Azure: usually the full ARM resource ID
 az resource list --name <name> --query '[].id'
@@ -112,6 +113,17 @@ permission verdicts. Tell the user which one it is:
   closely. When a reason follows, repeat it. It can name a setting the
   provider never reads back, and a plan that would replace the resource.
 - *No recipe yet*: you work out every ID by hand, as below.
+
+**On AWS, two things to ask before the first apply:**
+
+- *Who holds the database's password today?* On RDS, Aurora, DocumentDB and
+  Redshift, a manifest that lets AWS manage the password hands it over on the
+  first apply, and AWS replaces it: every application using the old one stops
+  connecting. When a person holds the password, leave that setting off and use
+  the password they have.
+- *Is the resource's name its ID?* Often not. A Bedrock inference profile, a
+  gateway or a file system imports by the code AWS gave it, and a name is
+  refused with "Cannot import non-existent remote object".
 
 **A secret is never adopted.** Clouds don't hand back a password, a token or a
 signing secret, so the first apply sends whatever the manifest says. Ask for the
