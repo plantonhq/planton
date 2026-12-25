@@ -44,6 +44,21 @@ login needs to exist where you run:
   in a protected environment. Restarting a pod its controller recreates
   counts as a change. The refusal says so; do not look for another way in.
   Say what the person can run themselves, signed in as themselves.
+- **A cluster's cloud side (EKS, GKE, AKS)**: when the question is about the
+  cluster itself rather than what runs in it (why pods wait for nodes,
+  whether an add-on is healthy, who can reach the cluster through the
+  cloud, what version it can move to and when support ends), read
+  `planton kubectl cloud overview|nodes|add-ons|access|upgrades
+  --connection prod-eks`, or the tool `get_kubernetes_cluster_cloud` with
+  `connection` and `part`. Answers use the cloud's own words (EKS node
+  groups and access entries, GKE node pools and features, AKS node pools and
+  Entra settings), and each item says whether a Planton component manages it
+  ("Managed By"): change that component (`planton get <id>`, edit, apply)
+  so the stack's plan and approvals run, never the cloud directly. `nodes`
+  answers anyone who may look in the cluster; the other parts need the whole
+  cluster, and the refusal says so. "The cloud refused … eks:ListAddons"
+  means the cluster's cloud connection lacks the Managed Clusters use:
+  update that connection's grant.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and

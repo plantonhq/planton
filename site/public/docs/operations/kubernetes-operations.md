@@ -274,6 +274,40 @@ For the cluster to stop a mistake in Planton itself, give the connection's ident
 
 A kind in an API group the cluster starts serving later is refused under Team Access until you print the file again and apply it.
 
+## Your Cluster's Cloud Side: EKS, GKE and AKS
+
+A managed cluster has two halves: what runs inside it, and what its cloud keeps about it. For an Amazon EKS, Google GKE or Azure AKS cluster, the dashboard's sidebar opens with a group named for the cloud, and each part speaks that cloud's language:
+
+| | Amazon EKS | Google GKE | Azure AKS |
+|---|---|---|---|
+| Nodes | **Node Groups**, Fargate profiles, Auto Mode | **Node Pools** | **Node Pools** |
+| Add-ons | **Add-ons**, with health and the newest version offered | **Features** | **Add-ons** |
+| Who gets in | **Access**: authentication mode and access entries | **Security**: identity settings and authorized networks | **Authentication and Authorization**: Entra, Azure RBAC, role assignments |
+| Upgrades | Support dates, versions you can move to, EKS upgrade insights | Release channel, target versions, end of support, maintenance windows | Available upgrades, upgrade channels, maintenance windows |
+
+Each part is read live from your cloud through the cluster's own cloud connection, the one Planton already signs in to the cluster with, from inside your network. Nothing is copied or stored.
+
+```mermaid
+flowchart LR
+  P[You] --> PL[Planton]
+  PL -->|secure connection| R[Runner in your network]
+  R -->|the cluster's cloud connection| C[EKS, GKE or AKS API]
+```
+
+**Changes go through Planton.** Everything Planton built (a node group, an add-on, an access entry, the cluster itself) names the Planton component behind it, with **Change in Planton**: the change runs through its stack, with its plan and approvals, like every other. Anything Planton didn't build opens in your cloud's own console. The section itself never changes your cloud.
+
+**Who sees what.** Anyone who may look in a cluster sees its node pools and their health, enough to know when pods wait for capacity. The rest (add-ons, who gets in, upgrades) shows to people who may see the whole cluster. Every read is a line in the cluster access log.
+
+**What your cloud connection needs.** The reads are a connection use of their own, **Managed Clusters**, part of every "everything" grant. A connection made before it existed lists Managed Clusters in its Verify until you update the grant, and each part names the permission that is missing.
+
+A node in the dashboard names its node group or pool, and a pool lists its nodes, so you move between the two halves in one click. Coding agents and scripts read the same parts:
+
+```bash
+planton kubectl cloud overview --connection prod-eks
+planton kubectl cloud nodes --connection prod-eks
+planton kubectl cloud upgrades --connection prod-eks
+```
+
 ## CLI Reference
 
 All `planton kubectl` subcommands share three persistent flags that control the access mode:
@@ -296,6 +330,7 @@ All `planton kubectl` subcommands share three persistent flags that control the 
 | `kubectl exec` | `<pod-name> <container-name>` | Exec into a container |
 | `kubectl access-log` | | Who did what in your clusters through Planton |
 | `kubectl team-access` | `--connection <slug>` | Print the Team Access file; turn Team Access on or off |
+| `kubectl cloud` | `overview`, `nodes`, `add-ons`, `access`, `upgrades` | Read an EKS, GKE or AKS cluster's cloud side |
 
 ## Best Practices
 
