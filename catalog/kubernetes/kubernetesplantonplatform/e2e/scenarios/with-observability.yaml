@@ -23,7 +23,7 @@ spec:
   namespace:
     value: planton
   create_namespace: true
-  version: v0.0.140
+  version: v0.0.145
   observability:
     otlp_http_endpoint:
       value: http://cluster-traces-collector.observability.svc.cluster.local:4318
