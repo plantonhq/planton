@@ -587,11 +587,16 @@ platform's guided import can derive identifiers instead of asking the user
    the create-time value, and an output reports it). When the provider fills
    a schema default after `ignore_changes` has run, the import records that
    default too (`pkg/iac/tofu/importsettle`). A ForceNew SECRET the cloud
-   confirms by a fingerprint (an uploaded certificate's thumbprint) is
-   recorded by the import when the fingerprint matches; one it neither
-   returns nor confirms opts out with the reason-carrying
-   `planton.dev/e2e-import-roundtrip-skip` annotation instead (rotation is
-   supposed to replace); (b) a scenario whose spec leaves unset an argument the
+   reads only at create (a VM admin password, custom data, a telemetry
+   connection string) is such a create-time argument: both modules ignore
+   it, and the words say a later edit does nothing and how to rotate it in
+   the cloud. A ForceNew secret the live resource keeps using is different,
+   since replacing the resource is how a person really changes it: when the
+   cloud confirms it, by a fingerprint (an uploaded certificate's
+   thumbprint) or by returning the certificate a private key belongs to,
+   the import records it once it matches; when the cloud neither returns
+   nor confirms it (a VPN pre-shared key), the scenario opts out with the
+   reason-carrying `planton.dev/e2e-import-roundtrip-skip` annotation; (b) a scenario whose spec leaves unset an argument the
    provider has no computed value for, on an object that already holds a value
    (a tenant-wide object earlier lanes set, a setting a registration document
    seeds), plans that value's removal after a blind import. That is the
