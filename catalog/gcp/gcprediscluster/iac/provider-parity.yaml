@@ -42,3 +42,11 @@ resources:
       and networkconnectivity.googleapis.com with fixed arguments
       (disable_on_destroy false so destroying one cluster never disables
       the APIs project-wide); not spec surface.
+
+  terraform_data:
+    internal: >-
+      the module's tracker (OpenTofu's built-in store) -- it holds the
+      cluster's psc_configs networks, which Google fixes at creation and
+      the provider never reads back, so a changed network replaces the
+      cluster while an adopted one is left untouched; it has no provider
+      surface.

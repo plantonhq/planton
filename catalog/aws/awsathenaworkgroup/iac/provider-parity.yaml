@@ -94,3 +94,10 @@ resources:
         reason: wired by the module from metadata (the Name tag plus the planton.ai identity keys) -- never free-form user surface
       - arg: tags_all
         reason: provider-side merge of resource and provider-default tags -- reflects tags, carries no configuration of its own
+
+  terraform_data:
+    internal: >-
+      the module's tracker (OpenTofu's built-in store) -- it holds the
+      workgroup's engine family, so a change between Apache Spark, PySpark
+      and SQL engines, which AWS refuses in place, replaces the workgroup;
+      it has no provider surface.
