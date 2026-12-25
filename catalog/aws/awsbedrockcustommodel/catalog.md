@@ -135,9 +135,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the job role Bedrock assumes, wired via `roleArn`
-- [**AWS Bedrock Provisioned Throughput**](/infra-catalog/aws-bedrock-provisioned-throughput) — buys serving capacity for the finished model via `custom_model_arn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — holds the training, validation, and output data the S3 URIs point at
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption of the resulting model via `customModelKmsKeyArn`
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — VPC placement for private-data jobs via `vpcConfig.subnetIds`
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — network rules on those interfaces via `vpcConfig.securityGroupIds`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the job role Bedrock assumes, wired via `roleArn`
+- [**AWS Bedrock Provisioned Throughput**](/infra/catalog/aws/bedrock-provisioned-throughput) — buys serving capacity for the finished model via `custom_model_arn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — holds the training, validation, and output data the S3 URIs point at
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption of the resulting model via `customModelKmsKeyArn`
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — VPC placement for private-data jobs via `vpcConfig.subnetIds`
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — network rules on those interfaces via `vpcConfig.securityGroupIds`

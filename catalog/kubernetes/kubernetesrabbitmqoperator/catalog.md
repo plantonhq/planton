@@ -94,6 +94,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**RabbitMQ**](/infra-catalog/kubernetes-rabbit-mq) — the RabbitMQ clusters this operator reconciles; deploy the operator FIRST, keep clusters inside the watched namespaces, and destroy every cluster before ever destroying the operator.
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — the hard prerequisite; the admission webhooks' serving certificate is a cert-manager Certificate with CA injection.
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes the operator's `metrics_endpoint` for reconcile health.
+- [**RabbitMQ**](/infra/catalog/kubernetes/rabbit-mq) — the RabbitMQ clusters this operator reconciles; deploy the operator FIRST, keep clusters inside the watched namespaces, and destroy every cluster before ever destroying the operator.
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — the hard prerequisite; the admission webhooks' serving certificate is a cert-manager Certificate with CA injection.
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes the operator's `metrics_endpoint` for reconcile health.

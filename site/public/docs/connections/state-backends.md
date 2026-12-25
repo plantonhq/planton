@@ -282,7 +282,7 @@ Authentication supports three modes: a token stored as a Planton secret referenc
 9. **Review**, then click **Create Backend**.
 
 <!-- SCREENSHOT: State backend wizard
-  Page: /orgs/{org}/settings/state-backends/new
+  Page: /{org}/settings/state-backends/new
   Action: Show the Backend Type step for Pulumi with the available options
   Focus: The backend type options, Planton-Managed first
   Alt: Create State Backend wizard showing the backend type choices for Pulumi, with Planton-Managed first

@@ -116,7 +116,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Workload Identity Pool**](/infra-catalog/gcp-workload-identity-pool) — the trust boundary this provider attaches to; its `workload_identity_pool_id` output feeds the pool field
-- [**GCP Service Account IAM Member**](/infra-catalog/gcp-service-account-iam-member) — grants the provider's federated principals impersonation of a service account (`roles/iam.workloadIdentityUser`)
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the identity federated workloads act as, keylessly
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project that owns the pool and this provider
+- [**GCP Workload Identity Pool**](/infra/catalog/gcp/workload-identity-pool) — the trust boundary this provider attaches to; its `workload_identity_pool_id` output feeds the pool field
+- [**GCP Service Account IAM Member**](/infra/catalog/gcp/service-account-iam-member) — grants the provider's federated principals impersonation of a service account (`roles/iam.workloadIdentityUser`)
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the identity federated workloads act as, keylessly
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project that owns the pool and this provider

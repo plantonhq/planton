@@ -109,8 +109,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Monitoring Alert Policy**](/infra-catalog/gcp-monitoring-alert-policy) — turns log patterns into pages
-- [**GCP Monitoring Dashboard**](/infra-catalog/gcp-monitoring-dashboard) — charts the metric
-- [**GCP Monitoring SLO**](/infra-catalog/gcp-monitoring-slo) — log-based counters feed good/total SLIs
-- [**GCP Log Bucket**](/infra-catalog/gcp-log-bucket) — scopes the metric to a specific bucket
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project whose logs feed the metric
+- [**GCP Monitoring Alert Policy**](/infra/catalog/gcp/monitoring-alert-policy) — turns log patterns into pages
+- [**GCP Monitoring Dashboard**](/infra/catalog/gcp/monitoring-dashboard) — charts the metric
+- [**GCP Monitoring SLO**](/infra/catalog/gcp/monitoring-slo) — log-based counters feed good/total SLIs
+- [**GCP Log Bucket**](/infra/catalog/gcp/log-bucket) — scopes the metric to a specific bucket
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project whose logs feed the metric

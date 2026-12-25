@@ -91,7 +91,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS WAF Web ACL**](/infra-catalog/aws-waf-web-acl) — references this set through `ip_set_reference` rule statements; the rule's action (allow, block, count, CAPTCHA) decides what a match means
-- [**AWS WAF Regex Pattern Set**](/infra-catalog/aws-waf-regex-pattern-set) — the sibling reusable-collection kind for pattern matching instead of source-IP matching
-- [**AWS ALB**](/infra-catalog/aws-alb) — the most common REGIONAL association target of the web ACLs that consume this set
-- [**AWS CloudFront**](/infra-catalog/aws-cloud-front) — the association target of CLOUDFRONT-scoped web ACLs (its `webAclArn` binds the web ACL)
+- [**AWS WAF Web ACL**](/infra/catalog/aws/waf-web-acl) — references this set through `ip_set_reference` rule statements; the rule's action (allow, block, count, CAPTCHA) decides what a match means
+- [**AWS WAF Regex Pattern Set**](/infra/catalog/aws/waf-regex-pattern-set) — the sibling reusable-collection kind for pattern matching instead of source-IP matching
+- [**AWS ALB**](/infra/catalog/aws/alb) — the most common REGIONAL association target of the web ACLs that consume this set
+- [**AWS CloudFront**](/infra/catalog/aws/cloud-front) — the association target of CLOUDFRONT-scoped web ACLs (its `webAclArn` binds the web ACL)

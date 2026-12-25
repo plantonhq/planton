@@ -38,7 +38,7 @@ Navigate to **Variables** in the sidebar. Click **Create Variable** and provide:
 - **Value** — Either a literal string value or a dynamic reference to an infrastructure output.
 
 <!-- SCREENSHOT: Create variable form
-  Page: /orgs/{org}/variables (create dialog)
+  Page: /{org}/settings/variables (create dialog)
   Action: Show the variable creation form with scope selection
   Focus: The complete form with literal value and ValueFromRef options visible
   Alt: Variable creation form showing name, scope, description, and value fields with option to reference infrastructure outputs

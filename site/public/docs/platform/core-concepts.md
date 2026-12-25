@@ -27,7 +27,7 @@ Each Infra Component:
 - Tracks its own lifecycle, configuration, and deployment history
 
 <!-- SCREENSHOT: Infra Component detail view
-  Page: /orgs/{org}/infra-components/{id}
+  Page: /{org}/infra/component/{env}/{kind}/{slug}
   Action: Show a deployed Infra Component with its status and configuration
   Focus: The resource detail panel showing status, kind, and environment
   Alt: Infra Component detail view showing a deployed AWS VPC with status and configuration

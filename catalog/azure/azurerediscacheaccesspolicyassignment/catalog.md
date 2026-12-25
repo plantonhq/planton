@@ -126,6 +126,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Redis Cache**](/infra-catalog/azure-redis-cache) — the cache the grant applies to
-- [**Azure Redis Cache Access Policy**](/infra-catalog/azure-redis-cache-access-policy) — the custom WHAT half, referenced by name
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the workload principal being granted
+- [**Azure Redis Cache**](/infra/catalog/azure/redis-cache) — the cache the grant applies to
+- [**Azure Redis Cache Access Policy**](/infra/catalog/azure/redis-cache-access-policy) — the custom WHAT half, referenced by name
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the workload principal being granted

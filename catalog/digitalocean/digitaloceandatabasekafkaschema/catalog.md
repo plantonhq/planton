@@ -105,6 +105,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — the Kafka-engine cluster whose registry holds the subject
-- [**DigitalOcean Kafka Topic**](/infra-catalog/digital-ocean-database-kafka-topic) — the topic whose messages the subject describes, paired through the `<topic>-value` naming convention
-- [**DigitalOcean Database User**](/infra-catalog/digital-ocean-database-user) — credentials producers and consumers use to reach the cluster and its registry
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — the Kafka-engine cluster whose registry holds the subject
+- [**DigitalOcean Kafka Topic**](/infra/catalog/digitalocean/database-kafka-topic) — the topic whose messages the subject describes, paired through the `<topic>-value` naming convention
+- [**DigitalOcean Database User**](/infra/catalog/digitalocean/database-user) — credentials producers and consumers use to reach the cluster and its registry

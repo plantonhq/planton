@@ -130,9 +130,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the snapshot lives in
-- [**Azure Managed Disk**](/infra-catalog/azure-managed-disk) — the Copy-mode source, and the consumer that clones new disks from this snapshot's `snapshot_id`
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — holds the VHD blob and carries the read grant for Import mode
-- [**Azure Compute Gallery Image**](/infra-catalog/azure-compute-gallery-image) — builds image versions from this snapshot's `snapshot_id`
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — holds the ADE secrets referenced by `encryptionSettings` for legacy-encrypted sources
-- [**Azure Backup Policy (VM)**](/infra-catalog/azure-backup-policy-vm) — the scheduled, retention-managed alternative when one deliberate copy is not what you wanted
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the snapshot lives in
+- [**Azure Managed Disk**](/infra/catalog/azure/managed-disk) — the Copy-mode source, and the consumer that clones new disks from this snapshot's `snapshot_id`
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — holds the VHD blob and carries the read grant for Import mode
+- [**Azure Compute Gallery Image**](/infra/catalog/azure/compute-gallery-image) — builds image versions from this snapshot's `snapshot_id`
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — holds the ADE secrets referenced by `encryptionSettings` for legacy-encrypted sources
+- [**Azure Backup Policy (VM)**](/infra/catalog/azure/backup-policy-vm) — the scheduled, retention-managed alternative when one deliberate copy is not what you wanted

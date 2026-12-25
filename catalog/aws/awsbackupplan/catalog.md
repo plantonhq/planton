@@ -152,7 +152,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Backup Vault**](/infra-catalog/aws-backup-vault) — every rule's target, plus copy-action and air-gapped destinations
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role AWS Backup assumes for selections, and the GuardDuty scanner role
-- [**AWS Backup Restore Testing Plan**](/infra-catalog/aws-backup-restore-testing-plan) — proves the recovery points this plan creates actually restore
-- [**AWS Backup Framework**](/infra-catalog/aws-backup-framework) — audits that resources are covered by a plan and that retention meets policy
+- [**AWS Backup Vault**](/infra/catalog/aws/backup-vault) — every rule's target, plus copy-action and air-gapped destinations
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role AWS Backup assumes for selections, and the GuardDuty scanner role
+- [**AWS Backup Restore Testing Plan**](/infra/catalog/aws/backup-restore-testing-plan) — proves the recovery points this plan creates actually restore
+- [**AWS Backup Framework**](/infra/catalog/aws/backup-framework) — audits that resources are covered by a plan and that retention meets policy

@@ -104,6 +104,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP BigQuery Table**](/infra-catalog/gcp-big-query-table) — the source table or view
-- [**GCP BigQuery Dataset**](/infra-catalog/gcp-big-query-dataset) — the dataset holding the source
-- [**GCP Vertex AI Feature Online Store**](/infra-catalog/gcp-vertex-ai-feature-online-store) — serves the features in production
+- [**GCP BigQuery Table**](/infra/catalog/gcp/big-query-table) — the source table or view
+- [**GCP BigQuery Dataset**](/infra/catalog/gcp/big-query-dataset) — the dataset holding the source
+- [**GCP Vertex AI Feature Online Store**](/infra/catalog/gcp/vertex-ai-feature-online-store) — serves the features in production

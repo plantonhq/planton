@@ -107,7 +107,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the ASG is created
-- [**Azure Network Interface**](/infra-catalog/azure-network-interface) — joins the group by referencing its `application_security_group_id` output (membership lives on the NIC)
-- [**Azure Network Security Group**](/infra-catalog/azure-network-security-group) — targets the group in security rules as source/destination, turning CIDR rules into role rules
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — the workload whose NICs carry the memberships that make the group mean something
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the ASG is created
+- [**Azure Network Interface**](/infra/catalog/azure/network-interface) — joins the group by referencing its `application_security_group_id` output (membership lives on the NIC)
+- [**Azure Network Security Group**](/infra/catalog/azure/network-security-group) — targets the group in security rules as source/destination, turning CIDR rules into role rules
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — the workload whose NICs carry the memberships that make the group mean something

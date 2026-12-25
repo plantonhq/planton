@@ -113,7 +113,7 @@ Nothing deploys INTO a grant — these outputs exist so automation can audit or 
 
 ## Works With
 
-- [**Azure Cosmos DB Account**](/infra-catalog/azure-cosmosdb-account) — the SQL-API account the grant lives in, and the default scope reference
-- [**Azure Cosmos DB SQL Role Definition**](/infra-catalog/azure-cosmosdb-sql-role-definition) — the custom role this grant binds, referenced via `role_definition_id`
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the workload identity receiving the grant, referenced via `principal_id`
-- [**Azure Cosmos DB SQL Database**](/infra-catalog/azure-cosmosdb-sql-database) / [**Azure Cosmos DB SQL Container**](/infra-catalog/azure-cosmosdb-sql-container) — the narrower scopes grants compose onto (`{account-id}/dbs/{db}` and `{account-id}/dbs/{db}/colls/{container}`)
+- [**Azure Cosmos DB Account**](/infra/catalog/azure/cosmosdb-account) — the SQL-API account the grant lives in, and the default scope reference
+- [**Azure Cosmos DB SQL Role Definition**](/infra/catalog/azure/cosmosdb-sql-role-definition) — the custom role this grant binds, referenced via `role_definition_id`
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the workload identity receiving the grant, referenced via `principal_id`
+- [**Azure Cosmos DB SQL Database**](/infra/catalog/azure/cosmosdb-sql-database) / [**Azure Cosmos DB SQL Container**](/infra/catalog/azure/cosmosdb-sql-container) — the narrower scopes grants compose onto (`{account-id}/dbs/{db}` and `{account-id}/dbs/{db}/colls/{container}`)

@@ -112,7 +112,7 @@ Each path's **Add Environment** offers every environment not yet on it, at each 
 **New Environment** asks where the new environment goes: a new last stage of one of your paths (a path named after your organization when it has none yet), or on no path; opened from a path's **Add Environment**, it starts on that path. The **Environments** overview gives a shared environment one card listing every place it sits, and an environment's page lists every place too. Deleting an environment (from the **More** menu on its page, or **Delete** in its menu on the Promotion page) names every place it leaves and every stack and service whose delivery changes before you confirm.
 
 <!-- SCREENSHOT: Promotion Paths & Protection
-  Page: /orgs/{org}/environments/promotion
+  Page: /{org}/environments/promotion
   Action: An organization with two paths, one of them dev → staging → {demo, prod} with Promotion Only from stage 3, and one environment on no path
   Focus: The path panels, the sibling stage, and the Not on a Path section
   Alt: Promotion Paths page showing two paths with their stages, a sibling stage, and an environment waiting to be placed

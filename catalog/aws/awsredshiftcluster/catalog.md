@@ -182,9 +182,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets the Redshift subnet group is built from
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides network access control for the cluster endpoint
-- [**AWS Elastic IP**](/infra-catalog/aws-elastic-ip) — provides a stable public address for a publicly accessible cluster
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for cluster encryption and Secrets Manager password encryption
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides service roles for COPY, UNLOAD, and Redshift Spectrum access to S3 and Glue, and the scheduler-trusting role scheduled actions assume
-- [**AWS VPC**](/infra-catalog/aws-vpc) — scopes cross-account endpoint authorizations to specific grantee VPCs
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets the Redshift subnet group is built from
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides network access control for the cluster endpoint
+- [**AWS Elastic IP**](/infra/catalog/aws/elastic-ip) — provides a stable public address for a publicly accessible cluster
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for cluster encryption and Secrets Manager password encryption
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides service roles for COPY, UNLOAD, and Redshift Spectrum access to S3 and Glue, and the scheduler-trusting role scheduled actions assume
+- [**AWS VPC**](/infra/catalog/aws/vpc) — scopes cross-account endpoint authorizations to specific grantee VPCs

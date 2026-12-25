@@ -126,6 +126,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Authenticated Origin Pulls**](/infra-catalog/cloudflare-authenticated-origin-pulls) — the enablement whose association rows pin hostnames to this upload's `certificate_id`
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone the certificate is uploaded to; wire `zoneId` by reference
-- [**Cloudflare mTLS Certificate**](/infra-catalog/cloudflare-mtls-certificate) — the account-level CA side of per-hostname client-certificate validation
+- [**Cloudflare Authenticated Origin Pulls**](/infra/catalog/cloudflare/authenticated-origin-pulls) — the enablement whose association rows pin hostnames to this upload's `certificate_id`
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone the certificate is uploaded to; wire `zoneId` by reference
+- [**Cloudflare mTLS Certificate**](/infra/catalog/cloudflare/mtls-certificate) — the account-level CA side of per-hostname client-certificate validation

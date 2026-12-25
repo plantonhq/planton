@@ -115,6 +115,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Monitoring Alert Policy**](/infra-catalog/gcp-monitoring-alert-policy) — pages when this check fails
-- [**GCP Monitoring Notification Channel**](/infra-catalog/gcp-monitoring-notification-channel) — where those pages are delivered
-- [**GCP Cloud Function**](/infra-catalog/gcp-cloud-function) — carries the probe logic for synthetic monitors
+- [**GCP Monitoring Alert Policy**](/infra/catalog/gcp/monitoring-alert-policy) — pages when this check fails
+- [**GCP Monitoring Notification Channel**](/infra/catalog/gcp/monitoring-notification-channel) — where those pages are delivered
+- [**GCP Cloud Function**](/infra/catalog/gcp/cloud-function) — carries the probe logic for synthetic monitors

@@ -135,9 +135,9 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Front Door Profile**](/infra-catalog/azure-front-door-profile) — the parent container the domain nests under via `profileId`
-- [**Azure Front Door Secret**](/infra-catalog/azure-front-door-secret) — wraps the bring-your-own certificate referenced by `tls.secretId` with CUSTOMER_CERTIFICATE
-- [**Azure DNS Zone**](/infra-catalog/azure-dns-zone) — the zone Front Door watches for validation when `dnsZoneId` is set
-- [**Azure DNS Record**](/infra-catalog/azure-dns-record) — hosts the validation TXT record and the traffic CNAME in Azure DNS
-- [**Azure Front Door Route**](/infra-catalog/azure-front-door-route) — attaches this domain to serving paths through its `customDomainIds`
-- [**Azure Front Door Security Policy**](/infra-catalog/azure-front-door-security-policy) — scopes a WAF to this domain through the same `custom_domain_id`
+- [**Azure Front Door Profile**](/infra/catalog/azure/front-door-profile) — the parent container the domain nests under via `profileId`
+- [**Azure Front Door Secret**](/infra/catalog/azure/front-door-secret) — wraps the bring-your-own certificate referenced by `tls.secretId` with CUSTOMER_CERTIFICATE
+- [**Azure DNS Zone**](/infra/catalog/azure/dns-zone) — the zone Front Door watches for validation when `dnsZoneId` is set
+- [**Azure DNS Record**](/infra/catalog/azure/dns-record) — hosts the validation TXT record and the traffic CNAME in Azure DNS
+- [**Azure Front Door Route**](/infra/catalog/azure/front-door-route) — attaches this domain to serving paths through its `customDomainIds`
+- [**Azure Front Door Security Policy**](/infra/catalog/azure/front-door-security-policy) — scopes a WAF to this domain through the same `custom_domain_id`

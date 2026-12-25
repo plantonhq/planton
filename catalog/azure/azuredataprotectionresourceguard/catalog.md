@@ -110,6 +110,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the guard's home scope, owned by a different administrator than the vaults
-- [**Azure Recovery Services Vault**](/infra-catalog/azure-recovery-services-vault) — references the guard's ARM ID through its `resourceGuardId` field
-- [**Azure Data Protection Backup Vault**](/infra-catalog/azure-data-protection-backup-vault) — the modern vault family whose privileged operations (like disabling soft delete) MUA exists to gate
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the guard's home scope, owned by a different administrator than the vaults
+- [**Azure Recovery Services Vault**](/infra/catalog/azure/recovery-services-vault) — references the guard's ARM ID through its `resourceGuardId` field
+- [**Azure Data Protection Backup Vault**](/infra/catalog/azure/data-protection-backup-vault) — the modern vault family whose privileged operations (like disabling soft delete) MUA exists to gate

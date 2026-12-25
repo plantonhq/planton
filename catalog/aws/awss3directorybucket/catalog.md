@@ -94,6 +94,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the regional system of record; directory buckets hold the hot, reconstructible copy of data whose durable home is a general-purpose bucket
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the regional system of record; directory buckets hold the hot, reconstructible copy of data whose durable home is a general-purpose bucket
 
 Beyond that pairing the component is standalone: it references no other Infra Components, and consumers reach it through the `bucket_name` output rather than a typed edge.

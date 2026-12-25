@@ -138,8 +138,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock Flow**](/infra-catalog/aws-bedrock-flow) — prompt nodes execute this prompt by `prompt_arn`
-- [**AWS Bedrock Agent**](/infra-catalog/aws-bedrock-agent) — the execution target for agent-backed variants, referenced through its alias ARN
-- [**AWS Bedrock Inference Profile**](/infra-catalog/aws-bedrock-inference-profile) — an alternative `modelId` for per-application cost attribution
-- [**AWS Bedrock Model Access**](/infra-catalog/aws-bedrock-model-access) — the agreement a marketplace variant model requires
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption via `customerEncryptionKeyArn`
+- [**AWS Bedrock Flow**](/infra/catalog/aws/bedrock-flow) — prompt nodes execute this prompt by `prompt_arn`
+- [**AWS Bedrock Agent**](/infra/catalog/aws/bedrock-agent) — the execution target for agent-backed variants, referenced through its alias ARN
+- [**AWS Bedrock Inference Profile**](/infra/catalog/aws/bedrock-inference-profile) — an alternative `modelId` for per-application cost attribution
+- [**AWS Bedrock Model Access**](/infra/catalog/aws/bedrock-model-access) — the agreement a marketplace variant model requires
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption via `customerEncryptionKeyArn`

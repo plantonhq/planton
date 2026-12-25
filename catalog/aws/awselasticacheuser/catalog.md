@@ -1,6 +1,6 @@
 # AWS ElastiCache User
 
-Deploys an ElastiCache RBAC user — one identity in the Redis/Valkey Role-Based Access Control system. RBAC is AWS's recommended authentication model for ElastiCache: instead of one shared AUTH token for every client, each application gets its own user with an access string scoping exactly which commands and keys it may touch. Rotating one application's credentials or revoking its access never disturbs the others. Users join user groups ([AWS ElastiCache User Group](/infra-catalog/aws-elasticache-user-group)), and a group attaches to a replication group or serverless cache. Password material lives in managed secrets referenced from the spec — never in the manifest.
+Deploys an ElastiCache RBAC user — one identity in the Redis/Valkey Role-Based Access Control system. RBAC is AWS's recommended authentication model for ElastiCache: instead of one shared AUTH token for every client, each application gets its own user with an access string scoping exactly which commands and keys it may touch. Rotating one application's credentials or revoking its access never disturbs the others. Users join user groups ([AWS ElastiCache User Group](/infra/catalog/aws/elasticache-user-group)), and a group attaches to a replication group or serverless cache. Password material lives in managed secrets referenced from the spec — never in the manifest.
 
 ## What Gets Created
 
@@ -95,5 +95,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS ElastiCache User Group**](/infra-catalog/aws-elasticache-user-group) — collects users into the RBAC attachment unit (references `user_id`)
-- [**AWS ElastiCache Serverless**](/infra-catalog/aws-serverless-elasticache) — the cache the user ultimately authenticates against, via its attached user group
+- [**AWS ElastiCache User Group**](/infra/catalog/aws/elasticache-user-group) — collects users into the RBAC attachment unit (references `user_id`)
+- [**AWS ElastiCache Serverless**](/infra/catalog/aws/serverless-elasticache) — the cache the user ultimately authenticates against, via its attached user group

@@ -110,4 +110,4 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare List**](/infra-catalog/cloudflare-list) — the parent container this entry is written into (via `listId`)
+- [**Cloudflare List**](/infra/catalog/cloudflare/list) — the parent container this entry is written into (via `listId`)

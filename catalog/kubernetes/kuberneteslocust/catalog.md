@@ -160,8 +160,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement unit this kind installs into
-- [**KEDA**](/infra-catalog/kubernetes-keda) — the operator the KEDA autoscaling arm requires
-- [**Kubernetes NetworkPolicy**](/infra-catalog/kubernetes-network-policy) — fence who can reach the master Service (defense in depth beside the login)
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — compose real exposure over `master_service` when engineers need the UI beyond the cluster
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — the Ingress-based alternative for exposing the web UI
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement unit this kind installs into
+- [**KEDA**](/infra/catalog/kubernetes/keda) — the operator the KEDA autoscaling arm requires
+- [**Kubernetes NetworkPolicy**](/infra/catalog/kubernetes/network-policy) — fence who can reach the master Service (defense in depth beside the login)
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — compose real exposure over `master_service` when engineers need the UI beyond the cluster
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — the Ingress-based alternative for exposing the web UI

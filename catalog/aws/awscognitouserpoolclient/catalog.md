@@ -155,7 +155,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — the user directory this client authenticates against, wired via the `userPoolId` reference
-- [**AWS Cognito Identity Provider**](/infra-catalog/aws-cognito-identity-provider) — federated providers listed in `supportedIdentityProviders`
-- [**AWS Cognito Resource Server**](/infra-catalog/aws-cognito-resource-server) — mints the custom OAuth scopes this client requests
-- [**AWS SES Email Identity**](/infra-catalog/aws-ses-email-identity) — the sending identity for threat-protection notification emails
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — the user directory this client authenticates against, wired via the `userPoolId` reference
+- [**AWS Cognito Identity Provider**](/infra/catalog/aws/cognito-identity-provider) — federated providers listed in `supportedIdentityProviders`
+- [**AWS Cognito Resource Server**](/infra/catalog/aws/cognito-resource-server) — mints the custom OAuth scopes this client requests
+- [**AWS SES Email Identity**](/infra/catalog/aws/ses-email-identity) — the sending identity for threat-protection notification emails

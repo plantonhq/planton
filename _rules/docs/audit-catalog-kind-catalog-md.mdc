@@ -97,7 +97,7 @@ The page must read authored, not template-filled. Flag:
 
 ### Step 7: Boundary Checks
 
-- No external URLs — links are catalog-internal (`/infra-catalog/{slug}`) and tab anchors (`#presets`, `#api-explorer`) only
+- No external URLs — links are catalog-internal (`/infra/catalog/{provider}/{kind}`) and tab anchors (`#presets`, `#api-explorer`) only
 - No marketing language: seamless, effortless, powerful, robust, cutting-edge, game-changing, revolutionary
 - No research prose: landscape essays, maturity spectrums, tool comparisons, historical context, explanations of the cloud service itself
 - Product surfaces named correctly: deployment store, creation wizard, Infra Job, InfraChart/InfraPipeline, Provider Connections, Planton Runner
@@ -106,7 +106,7 @@ The page must read authored, not template-filled. Flag:
 
 - No frontmatter (the build adds it)
 - Code blocks tagged `yaml` / `shell`
-- Works With entries linked as `[**{Display Name}**](/infra-catalog/{slug})`
+- Works With entries linked as `[**{Display Name}**](/infra/catalog/{provider}/{kind})`
 - No emoji in prose
 
 ### Step 9: Cross-Reference with Exemplars

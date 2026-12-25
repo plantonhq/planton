@@ -118,5 +118,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**OpenFGA Store**](/infra-catalog/openfga-store) — the store the tuple is written into, wired through `storeId`
-- [**OpenFGA Authorization Model**](/infra-catalog/openfga-authorization-model) — defines the types, relations, and conditions the tuple must conform to; pin a version via `authorizationModelId`
+- [**OpenFGA Store**](/infra/catalog/openfga/store) — the store the tuple is written into, wired through `storeId`
+- [**OpenFGA Authorization Model**](/infra/catalog/openfga/authorization-model) — defines the types, relations, and conditions the tuple must conform to; pin a version via `authorizationModelId`

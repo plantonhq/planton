@@ -126,9 +126,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — in-cluster S3-compatible artifact storage: its `s3_endpoint` output composes into the s3 arm by reference, and its generated `-s3-secret` composes untouched through the credential key-name defaults.
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the workflow archive: its `rw_service` output composes into `archive.host`, and its app-credentials Secret is the one the archive reads.
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes the controller's ServiceMonitors when `serviceMonitorEnabled` is set.
-- [**Kubernetes Manifest**](/infra-catalog/kubernetes-manifest) — the vehicle for Workflow, WorkflowTemplate and CronWorkflow CRs once the engine runs.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — HTTP exposure over the exported server Service handle; [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) is the Gateway API alternative.
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — in-cluster S3-compatible artifact storage: its `s3_endpoint` output composes into the s3 arm by reference, and its generated `-s3-secret` composes untouched through the credential key-name defaults.
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the workflow archive: its `rw_service` output composes into `archive.host`, and its app-credentials Secret is the one the archive reads.
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes the controller's ServiceMonitors when `serviceMonitorEnabled` is set.
+- [**Kubernetes Manifest**](/infra/catalog/kubernetes/manifest) — the vehicle for Workflow, WorkflowTemplate and CronWorkflow CRs once the engine runs.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — HTTP exposure over the exported server Service handle; [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) is the Gateway API alternative.

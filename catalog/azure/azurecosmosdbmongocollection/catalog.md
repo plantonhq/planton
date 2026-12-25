@@ -110,5 +110,5 @@ There are deliberately no endpoint or credential outputs here: connectivity and 
 
 ## Works With
 
-- [**Azure Cosmos DB Mongo Database**](/infra-catalog/azure-cosmosdb-mongo-database) — the parent database this collection lives in, referenced via `mongo_database_id`
-- [**Azure Cosmos DB Account**](/infra-catalog/azure-cosmosdb-account) — the MONGO_DB account that owns connectivity, connection strings, and network posture for everything inside
+- [**Azure Cosmos DB Mongo Database**](/infra/catalog/azure/cosmosdb-mongo-database) — the parent database this collection lives in, referenced via `mongo_database_id`
+- [**Azure Cosmos DB Account**](/infra/catalog/azure/cosmosdb-account) — the MONGO_DB account that owns connectivity, connection strings, and network posture for everything inside

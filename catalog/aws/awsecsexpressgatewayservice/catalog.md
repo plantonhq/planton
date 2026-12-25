@@ -178,10 +178,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the infrastructure, execution and task roles.
-- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — secrets a variable reads by ARN, and private registry credentials.
-- [**AWS SSM Parameter**](/infra-catalog/aws-ssm-parameter) — parameters a variable reads by ARN.
-- [**AWS Subnet**](/infra-catalog/aws-subnet) and [**AWS Security Group**](/infra-catalog/aws-security-group) — placement and egress outside the default VPC.
-- [**AWS ECR Repo**](/infra-catalog/aws-ecr-repo) — where the image lives; the execution role pulls it.
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — a log group you own, with its retention and encryption.
-- [**AWS ECS Service**](/infra-catalog/aws-ecs-service) — the full ECS path, when one container behind a managed load balancer is not enough.
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the infrastructure, execution and task roles.
+- [**AWS Secrets Manager Secret**](/infra/catalog/aws/secrets-manager-secret) — secrets a variable reads by ARN, and private registry credentials.
+- [**AWS SSM Parameter**](/infra/catalog/aws/ssm-parameter) — parameters a variable reads by ARN.
+- [**AWS Subnet**](/infra/catalog/aws/subnet) and [**AWS Security Group**](/infra/catalog/aws/security-group) — placement and egress outside the default VPC.
+- [**AWS ECR Repo**](/infra/catalog/aws/ecr-repo) — where the image lives; the execution role pulls it.
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — a log group you own, with its retention and encryption.
+- [**AWS ECS Service**](/infra/catalog/aws/ecs-service) — the full ECS path, when one container behind a managed load balancer is not enough.

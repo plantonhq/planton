@@ -140,7 +140,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the target namespace for the StatefulSet
-- [**Kubernetes ServiceAccount**](/infra-catalog/kubernetes-service-account) — the identity members run as; cloud access federates through its workload-identity configuration
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — image pull secrets and referenced credential material
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — composes external exposure by referencing the exported Service (never embedded in the workload)
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the target namespace for the StatefulSet
+- [**Kubernetes ServiceAccount**](/infra/catalog/kubernetes/service-account) — the identity members run as; cloud access federates through its workload-identity configuration
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — image pull secrets and referenced credential material
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — composes external exposure by referencing the exported Service (never embedded in the workload)

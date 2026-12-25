@@ -131,6 +131,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the two VPCs being peered, wired via `request.vpcId` and `request.peerVpcId`
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — must allow the peer CIDR's traffic before anything connects across the peering
-- [**AWS Transit Gateway**](/infra-catalog/aws-transit-gateway) — the hub-and-spoke alternative once the peering mesh outgrows a handful of VPCs
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the two VPCs being peered, wired via `request.vpcId` and `request.peerVpcId`
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — must allow the peer CIDR's traffic before anything connects across the peering
+- [**AWS Transit Gateway**](/infra/catalog/aws/transit-gateway) — the hub-and-spoke alternative once the peering mesh outgrows a handful of VPCs

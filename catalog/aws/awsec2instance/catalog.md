@@ -155,10 +155,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnet where the instance (and any secondary interfaces) are placed
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls inbound and outbound traffic for the instance
-- [**AWS IAM Instance Profile**](/infra-catalog/aws-iam-instance-profile) — the instance's IAM identity for SSM access and AWS API calls
-- [**AWS Launch Template**](/infra-catalog/aws-launch-template) — the golden baseline the instance can launch from
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for the root and data volumes
-- [**AWS Elastic IP**](/infra-catalog/aws-elastic-ip) — a stable public address associated with the instance's primary interface
-- [**AWS LB Target Group**](/infra-catalog/aws-lb-target-group) — registers the instance (by `instance_id`) behind a load balancer
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnet where the instance (and any secondary interfaces) are placed
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls inbound and outbound traffic for the instance
+- [**AWS IAM Instance Profile**](/infra/catalog/aws/iam-instance-profile) — the instance's IAM identity for SSM access and AWS API calls
+- [**AWS Launch Template**](/infra/catalog/aws/launch-template) — the golden baseline the instance can launch from
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for the root and data volumes
+- [**AWS Elastic IP**](/infra/catalog/aws/elastic-ip) — a stable public address associated with the instance's primary interface
+- [**AWS LB Target Group**](/infra/catalog/aws/lb-target-group) — registers the instance (by `instance_id`) behind a load balancer

@@ -119,6 +119,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the scope for every zone dataset; wire `zoneId` by reference.
-- [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket) — the usual same-account destination, and the only kind that skips the ownership handshake.
-- [**Cloudflare Notification Policy**](/infra-catalog/cloudflare-notification-policy) — alerts when a job starts failing or gets disabled, closing the silent-delete gap.
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the scope for every zone dataset; wire `zoneId` by reference.
+- [**Cloudflare R2 Bucket**](/infra/catalog/cloudflare/r2-bucket) — the usual same-account destination, and the only kind that skips the ownership handshake.
+- [**Cloudflare Notification Policy**](/infra/catalog/cloudflare/notification-policy) — alerts when a job starts failing or gets disabled, closing the silent-delete gap.

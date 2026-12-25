@@ -168,10 +168,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the load balancer is created in
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the addresses public frontends receive traffic on
-- [**Azure Public IP Prefix**](/infra-catalog/azure-public-ip-prefix) — reserved ranges for prefix frontends and scalable SNAT
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — hosts internal frontends' private addresses
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — scopes pools with IP-based members
-- [**Azure Network Interface**](/infra-catalog/azure-network-interface) — joins pools and completes single-target NAT attachments from the member side
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — the workload the pools front (via its network interfaces)
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the load balancer is created in
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the addresses public frontends receive traffic on
+- [**Azure Public IP Prefix**](/infra/catalog/azure/public-ip-prefix) — reserved ranges for prefix frontends and scalable SNAT
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — hosts internal frontends' private addresses
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — scopes pools with IP-based members
+- [**Azure Network Interface**](/infra/catalog/azure/network-interface) — joins pools and completes single-target NAT attachments from the member side
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — the workload the pools front (via its network interfaces)

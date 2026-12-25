@@ -97,5 +97,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Private CA Certificate**](/infra-catalog/gcp-private-ca-certificate) — certificates issued with it
-- [**GCP Private CA Pool**](/infra-catalog/gcp-private-ca-pool) — the pools certificates using it are issued from (a certificate names both its pool and its template; the template names no pool)
+- [**GCP Private CA Certificate**](/infra/catalog/gcp/private-ca-certificate) — certificates issued with it
+- [**GCP Private CA Pool**](/infra/catalog/gcp/private-ca-pool) — the pools certificates using it are issued from (a certificate names both its pool and its template; the template names no pool)

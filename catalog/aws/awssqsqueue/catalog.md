@@ -126,5 +126,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for KMS-based message encryption
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) — provides a dead letter queue target for failed message routing
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for KMS-based message encryption
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — provides a dead letter queue target for failed message routing

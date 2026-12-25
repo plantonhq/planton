@@ -146,5 +146,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — the customer-managed key for at-rest encryption, wired via `encryption.kmsKeyArn` at the bucket or per table
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role the replication service assumes, wired via `replication.role`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — the customer-managed key for at-rest encryption, wired via `encryption.kmsKeyArn` at the bucket or per table
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role the replication service assumes, wired via `replication.role`

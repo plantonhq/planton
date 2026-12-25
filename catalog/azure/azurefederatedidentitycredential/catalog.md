@@ -124,6 +124,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the parent identity this trust rule is written on
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants the identity the permissions the trusted workload will exercise
-- [**Azure AKS Cluster**](/infra-catalog/azure-aks-cluster) — provides the OIDC issuer for the workload-identity composition
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the parent identity this trust rule is written on
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants the identity the permissions the trusted workload will exercise
+- [**Azure AKS Cluster**](/infra/catalog/azure/aks-cluster) — provides the OIDC issuer for the workload-identity composition

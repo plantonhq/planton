@@ -121,6 +121,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone the check belongs to; its plan gates create
-- [**Cloudflare Load Balancer Monitor**](/infra-catalog/cloudflare-load-balancer-monitor) — the other health-check family, consumed by load-balancer pools to drive failover
-- [**Cloudflare Notification Policy**](/infra-catalog/cloudflare-notification-policy) — alerting on the check's healthy/unhealthy transitions
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone the check belongs to; its plan gates create
+- [**Cloudflare Load Balancer Monitor**](/infra/catalog/cloudflare/load-balancer-monitor) — the other health-check family, consumed by load-balancer pools to drive failover
+- [**Cloudflare Notification Policy**](/infra/catalog/cloudflare/notification-policy) — alerting on the check's healthy/unhealthy transitions

@@ -1,6 +1,6 @@
 # AWS MemoryDB ACL
 
-Deploys a MemoryDB Access Control List — the single attachment point between identities and clusters in MemoryDB's only authentication model. Users ([AWS MemoryDB User](/infra-catalog/aws-memorydb-user)) join the ACL, and a cluster ([AWS MemoryDB Cluster](/infra-catalog/aws-memorydb-cluster)) attaches exactly one ACL. Granting or revoking an application's database access is an in-place membership edit here — the cluster and the users themselves never change.
+Deploys a MemoryDB Access Control List — the single attachment point between identities and clusters in MemoryDB's only authentication model. Users ([AWS MemoryDB User](/infra/catalog/aws/memorydb-user)) join the ACL, and a cluster ([AWS MemoryDB Cluster](/infra/catalog/aws/memorydb-cluster)) attaches exactly one ACL. Granting or revoking an application's database access is an in-place membership edit here — the cluster and the users themselves never change.
 
 ## What Gets Created
 
@@ -14,7 +14,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **Member users (optional at create)** — deploy [AWS MemoryDB User](/infra-catalog/aws-memorydb-user) resources first to reference them in membership; an empty ACL is valid and can be populated later.
+- **Member users (optional at create)** — deploy [AWS MemoryDB User](/infra/catalog/aws/memorydb-user) resources first to reference them in membership; an empty ACL is valid and can be populated later.
 
 ### AWS Account
 
@@ -111,5 +111,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS MemoryDB User**](/infra-catalog/aws-memorydb-user) — the identities this ACL collects (references `user_name`)
-- [**AWS MemoryDB Cluster**](/infra-catalog/aws-memorydb-cluster) — the durable database that attaches this ACL via `acl_name`
+- [**AWS MemoryDB User**](/infra/catalog/aws/memorydb-user) — the identities this ACL collects (references `user_name`)
+- [**AWS MemoryDB Cluster**](/infra/catalog/aws/memorydb-cluster) — the durable database that attaches this ACL via `acl_name`

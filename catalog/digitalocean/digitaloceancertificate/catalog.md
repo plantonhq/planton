@@ -92,4 +92,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Load Balancer**](/infra-catalog/digital-ocean-load-balancer) — HTTPS forwarding rules reference this certificate by name via the `certificate_id` output
+- [**DigitalOcean Load Balancer**](/infra/catalog/digitalocean/load-balancer) — HTTPS forwarding rules reference this certificate by name via the `certificate_id` output

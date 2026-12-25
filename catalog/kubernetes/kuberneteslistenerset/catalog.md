@@ -144,12 +144,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Gateway API CRDs**](/infra-catalog/kubernetes-gateway-api-crds) — installs the Gateway API CRDs (v1.5.0+ standard channel carries ListenerSet); deploy first
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — the parent Gateway (`spec.parentRef`) whose `allowedListeners` policy must admit this namespace; install first
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the namespace (`spec.namespace`) the ListenerSet runs in
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — issues the TLS Secrets terminating listeners reference (via its `secret_name` output)
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — attaches to this ListenerSet by naming it as a parentRef (optionally one listener via `sectionName`)
-- [**Kubernetes TLSRoute**](/infra-catalog/kubernetes-tls-route) — pairs with a Passthrough TLS listener so the backend terminates TLS itself
-- [**Kubernetes TCPRoute**](/infra-catalog/kubernetes-tcp-route) — attaches raw TCP forwarding to a merged listener
-- [**Kubernetes UDPRoute**](/infra-catalog/kubernetes-udp-route) — attaches UDP forwarding to a merged listener
-- [**Kubernetes GRPCRoute**](/infra-catalog/kubernetes-grpc-route) — attaches gRPC method routing to a merged HTTPS listener
+- [**Kubernetes Gateway API CRDs**](/infra/catalog/kubernetes/gateway-api-crds) — installs the Gateway API CRDs (v1.5.0+ standard channel carries ListenerSet); deploy first
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — the parent Gateway (`spec.parentRef`) whose `allowedListeners` policy must admit this namespace; install first
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the namespace (`spec.namespace`) the ListenerSet runs in
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — issues the TLS Secrets terminating listeners reference (via its `secret_name` output)
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — attaches to this ListenerSet by naming it as a parentRef (optionally one listener via `sectionName`)
+- [**Kubernetes TLSRoute**](/infra/catalog/kubernetes/tls-route) — pairs with a Passthrough TLS listener so the backend terminates TLS itself
+- [**Kubernetes TCPRoute**](/infra/catalog/kubernetes/tcp-route) — attaches raw TCP forwarding to a merged listener
+- [**Kubernetes UDPRoute**](/infra/catalog/kubernetes/udp-route) — attaches UDP forwarding to a merged listener
+- [**Kubernetes GRPCRoute**](/infra/catalog/kubernetes/grpc-route) — attaches gRPC method routing to a merged HTTPS listener

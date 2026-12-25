@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Karpenter**](/infra-catalog/kubernetes-karpenter) — the controller that watches this pool; install it first
-- [**Karpenter EC2 Node Class**](/infra-catalog/kubernetes-karpenter-ec2-node-class) — the machine template this pool references; one class typically serves several pools
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — pending pods trigger provisioning against the pools whose requirements they fit (the same holds for StatefulSets and Jobs)
+- [**Karpenter**](/infra/catalog/kubernetes/karpenter) — the controller that watches this pool; install it first
+- [**Karpenter EC2 Node Class**](/infra/catalog/kubernetes/karpenter-ec2-node-class) — the machine template this pool references; one class typically serves several pools
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — pending pods trigger provisioning against the pools whose requirements they fit (the same holds for StatefulSets and Jobs)

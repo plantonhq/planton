@@ -122,6 +122,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GO Feature Flag**](/infra-catalog/kubernetes-go-feature-flag) — the relay that serves this flag file through its ConfigMap retriever
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace the ConfigMap renders into
-- [**flagd Flag File**](/infra-catalog/kubernetes-flagd-flag-file) — the flagd alternative, rendering flagd's JSONLogic flag format
+- [**GO Feature Flag**](/infra/catalog/kubernetes/go-feature-flag) — the relay that serves this flag file through its ConfigMap retriever
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace the ConfigMap renders into
+- [**flagd Flag File**](/infra/catalog/kubernetes/flagd-flag-file) — the flagd alternative, rendering flagd's JSONLogic flag format

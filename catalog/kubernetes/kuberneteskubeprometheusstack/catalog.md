@@ -136,10 +136,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — SSD-backed classes for the TSDB and state volumes
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — bring-your-own Grafana credentials, remote-write credentials, image-pull Secrets
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — issues the operator's admission-webhook certificate when `certManager` is chosen
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — HTTP exposure over the exported Grafana and Prometheus handles (Gateway API kinds compose the same way)
-- [**Grafana**](/infra-catalog/kubernetes-grafana) — the standalone, multi-datasource alternative to the bundled Grafana, consuming the exported `prometheus_endpoint`
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — SSD-backed classes for the TSDB and state volumes
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — bring-your-own Grafana credentials, remote-write credentials, image-pull Secrets
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — issues the operator's admission-webhook certificate when `certManager` is chosen
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — HTTP exposure over the exported Grafana and Prometheus handles (Gateway API kinds compose the same way)
+- [**Grafana**](/infra/catalog/kubernetes/grafana) — the standalone, multi-datasource alternative to the bundled Grafana, consuming the exported `prometheus_endpoint`
 - **Every catalog kind with a `service_monitor_enabled` toggle** — discovered automatically under the default cluster-wide discovery

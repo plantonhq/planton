@@ -110,6 +110,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SSM Association**](/infra-catalog/aws-ssm-association) — binds this document to targets on a schedule, wired via the `documentName` reference
-- [**AWS SSM Maintenance Window**](/infra-catalog/aws-ssm-maintenance-window) — executes this document as a registered task inside a defined change window
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — hosts artifact files that Package documents attach via `attachmentSources`
+- [**AWS SSM Association**](/infra/catalog/aws/ssm-association) — binds this document to targets on a schedule, wired via the `documentName` reference
+- [**AWS SSM Maintenance Window**](/infra/catalog/aws/ssm-maintenance-window) — executes this document as a registered task inside a defined change window
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — hosts artifact files that Package documents attach via `attachmentSources`

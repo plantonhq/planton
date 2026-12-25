@@ -118,5 +118,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the parent account and the source of the file endpoint mount paths compose from
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — share-scoped data-plane grants targeting `rbac_scope_id`
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the parent account and the source of the file endpoint mount paths compose from
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — share-scoped data-plane grants targeting `rbac_scope_id`

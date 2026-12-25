@@ -155,8 +155,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the group the cluster lives in
-- [**Azure Mongo Cluster User**](/infra-catalog/azure-mongo-cluster-user) — Entra-identity grants for passwordless application access
-- [**Azure Key Vault Secret**](/infra-catalog/azure-key-vault-secret) — the vaulted administrator password, referenced not copied
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed encryption key (versionless reference)
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — attached identities, including the CMK unwrap identity
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the group the cluster lives in
+- [**Azure Mongo Cluster User**](/infra/catalog/azure/mongo-cluster-user) — Entra-identity grants for passwordless application access
+- [**Azure Key Vault Secret**](/infra/catalog/azure/key-vault-secret) — the vaulted administrator password, referenced not copied
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed encryption key (versionless reference)
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — attached identities, including the CMK unwrap identity

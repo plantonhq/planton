@@ -94,6 +94,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — batch input and output documents
-- [**GCP Vertex AI Search Data Store**](/infra-catalog/gcp-vertex-ai-search-data-store) — search and RAG over parsed documents
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — batch input and output documents
+- [**GCP Vertex AI Search Data Store**](/infra/catalog/gcp/vertex-ai-search-data-store) — search and RAG over parsed documents

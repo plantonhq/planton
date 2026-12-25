@@ -137,6 +137,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption, fixed at create time via `encryption.kmsKeyArn`
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the application and service principals granted data-plane access through `dataAccess` rules
-- [**AWS Bedrock Knowledge Base**](/infra-catalog/aws-bedrock-knowledge-base) — consumes a VECTORSEARCH collection as its vector store via `collection_arn`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption, fixed at create time via `encryption.kmsKeyArn`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the application and service principals granted data-plane access through `dataAccess` rules
+- [**AWS Bedrock Knowledge Base**](/infra/catalog/aws/bedrock-knowledge-base) — consumes a VECTORSEARCH collection as its vector store via `collection_arn`

@@ -111,6 +111,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone this manages; its plan gates the SBFM and Enterprise fields
-- [**Cloudflare Ruleset**](/infra-catalog/cloudflare-ruleset) — skip rules for verified-bot exceptions under `contentBotsProtection`
-- [**Cloudflare IP Access Rule**](/infra-catalog/cloudflare-ip-access-rule) — a static IP/ASN/country decision when scored bot traffic is the wrong tool
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone this manages; its plan gates the SBFM and Enterprise fields
+- [**Cloudflare Ruleset**](/infra/catalog/cloudflare/ruleset) — skip rules for verified-bot exceptions under `contentBotsProtection`
+- [**Cloudflare IP Access Rule**](/infra/catalog/cloudflare/ip-access-rule) — a static IP/ASN/country decision when scored bot traffic is the wrong tool

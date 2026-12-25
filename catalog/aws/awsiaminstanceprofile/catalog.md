@@ -109,8 +109,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role this profile carries and delivers to EC2
-- [**AWS IAM Policy**](/infra-catalog/aws-iam-policy) — the permissions attached to the carried role
-- [**AWS EC2 Instance**](/infra-catalog/aws-ec2-instance) — launches with this profile as its AWS identity
-- [**AWS Launch Template**](/infra-catalog/aws-launch-template) — bakes the profile into the fleet blueprint
-- [**AWS Auto Scaling Group**](/infra-catalog/aws-auto-scaling-group) — fleets whose every instance carries the profile
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role this profile carries and delivers to EC2
+- [**AWS IAM Policy**](/infra/catalog/aws/iam-policy) — the permissions attached to the carried role
+- [**AWS EC2 Instance**](/infra/catalog/aws/ec2-instance) — launches with this profile as its AWS identity
+- [**AWS Launch Template**](/infra/catalog/aws/launch-template) — bakes the profile into the fleet blueprint
+- [**AWS Auto Scaling Group**](/infra/catalog/aws/auto-scaling-group) — fleets whose every instance carries the profile

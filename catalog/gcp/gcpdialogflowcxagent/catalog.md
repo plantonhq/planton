@@ -114,7 +114,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Dialogflow CX Security Settings**](/infra-catalog/gcp-dialogflow-cx-security-settings) — redaction, retention, and exports for every conversation
-- [**GCP Vertex AI Search Data Store**](/infra-catalog/gcp-vertex-ai-search-data-store) — the stores data store tools answer from
-- [**GCP Vertex AI Search Engine**](/infra-catalog/gcp-vertex-ai-search-engine) — a chat engine that answers through the agent
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — a common home for webhook fulfillment code
+- [**GCP Dialogflow CX Security Settings**](/infra/catalog/gcp/dialogflow-cx-security-settings) — redaction, retention, and exports for every conversation
+- [**GCP Vertex AI Search Data Store**](/infra/catalog/gcp/vertex-ai-search-data-store) — the stores data store tools answer from
+- [**GCP Vertex AI Search Engine**](/infra/catalog/gcp/vertex-ai-search-engine) — a chat engine that answers through the agent
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — a common home for webhook fulfillment code

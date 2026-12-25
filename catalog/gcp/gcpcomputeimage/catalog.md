@@ -99,6 +99,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Compute Disk**](/infra-catalog/gcp-compute-disk) — the build disk and the boot disks
-- [**GCP Compute Instance**](/infra-catalog/gcp-compute-instance) — VMs that boot the image
-- [**GCP KMS Key Handle**](/infra-catalog/gcp-kms-key-handle) — Autokey encryption
+- [**GCP Compute Disk**](/infra/catalog/gcp/compute-disk) — the build disk and the boot disks
+- [**GCP Compute Instance**](/infra/catalog/gcp/compute-instance) — VMs that boot the image
+- [**GCP KMS Key Handle**](/infra/catalog/gcp/kms-key-handle) — Autokey encryption

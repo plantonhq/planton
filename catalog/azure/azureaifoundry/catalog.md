@@ -135,8 +135,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure AI Foundry Project**](/infra-catalog/azure-ai-foundry-project) — the per-team workspace created inside this hub
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — required secrets companion
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — required artifacts companion
-- [**Azure AI Search Service**](/infra-catalog/azure-search-service) — retrieval for the projects' RAG applications
-- [**Azure Cognitive Account**](/infra-catalog/azure-cognitive-account) — the Azure OpenAI models the projects call
+- [**Azure AI Foundry Project**](/infra/catalog/azure/ai-foundry-project) — the per-team workspace created inside this hub
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — required secrets companion
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — required artifacts companion
+- [**Azure AI Search Service**](/infra/catalog/azure/search-service) — retrieval for the projects' RAG applications
+- [**Azure Cognitive Account**](/infra/catalog/azure/cognitive-account) — the Azure OpenAI models the projects call

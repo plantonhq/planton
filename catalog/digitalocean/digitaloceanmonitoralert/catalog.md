@@ -124,7 +124,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — CPU, memory, disk, and bandwidth targets, wired by reference or by tag
-- [**DigitalOcean Load Balancer**](/infra-catalog/digital-ocean-load-balancer) — health and HTTP error-rate targets
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — managed-database utilization targets
-- [**DigitalOcean Uptime Check**](/infra-catalog/digital-ocean-uptime-check) — the outside view: external endpoint probing that complements these inside-view metrics
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — CPU, memory, disk, and bandwidth targets, wired by reference or by tag
+- [**DigitalOcean Load Balancer**](/infra/catalog/digitalocean/load-balancer) — health and HTTP error-rate targets
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — managed-database utilization targets
+- [**DigitalOcean Uptime Check**](/infra/catalog/digitalocean/uptime-check) — the outside view: external endpoint probing that complements these inside-view metrics

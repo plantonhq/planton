@@ -113,6 +113,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS NLB**](/infra-catalog/aws-nlb) — the internal balancer the link fronts, wired via `targetArn`
-- [**AWS REST API Gateway**](/infra-catalog/aws-rest-api-gateway) — integrations route through the link by setting `connectionType: VPC_LINK` and this link's `vpc_link_id`
-- [**AWS HTTP API VPC Link**](/infra-catalog/aws-http-api-vpc-link) — the API Gateway v2 counterpart that attaches to subnets (ALB, NLB, or Cloud Map); not interchangeable with this link
+- [**AWS NLB**](/infra/catalog/aws/nlb) — the internal balancer the link fronts, wired via `targetArn`
+- [**AWS REST API Gateway**](/infra/catalog/aws/rest-api-gateway) — integrations route through the link by setting `connectionType: VPC_LINK` and this link's `vpc_link_id`
+- [**AWS HTTP API VPC Link**](/infra/catalog/aws/http-api-vpc-link) — the API Gateway v2 counterpart that attaches to subnets (ALB, NLB, or Cloud Map); not interchangeable with this link

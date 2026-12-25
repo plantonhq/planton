@@ -111,7 +111,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes HorizontalPodAutoscaler**](/infra-catalog/kubernetes-horizontal-pod-autoscaler) — consumes the resource-metrics API this component registers, with no explicit reference needed
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — `kubectl top pod` and `kubectl top node` work for its workloads the moment the first scrape lands
-- [**KEDA**](/infra-catalog/kubernetes-keda) — complements metrics-server: KEDA covers event-driven and external metrics, metrics-server covers instantaneous CPU/memory
-- [**Cert Manager Issuer**](/infra-catalog/kubernetes-issuer) — signs the serving certificate when the cert-manager TLS arm is chosen
+- [**Kubernetes HorizontalPodAutoscaler**](/infra/catalog/kubernetes/horizontal-pod-autoscaler) — consumes the resource-metrics API this component registers, with no explicit reference needed
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — `kubectl top pod` and `kubectl top node` work for its workloads the moment the first scrape lands
+- [**KEDA**](/infra/catalog/kubernetes/keda) — complements metrics-server: KEDA covers event-driven and external metrics, metrics-server covers instantaneous CPU/memory
+- [**Cert Manager Issuer**](/infra/catalog/kubernetes/issuer) — signs the serving certificate when the cert-manager TLS arm is chosen

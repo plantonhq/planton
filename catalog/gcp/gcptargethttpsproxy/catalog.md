@@ -126,9 +126,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the proxy is created
-- [**GCP URL Map**](/infra-catalog/gcp-url-map) — the routing table for decrypted requests
-- [**GCP Managed SSL Certificate**](/infra-catalog/gcp-managed-ssl-certificate) — the auto-renewing certificates this proxy presents
-- [**GCP SSL Certificate**](/infra-catalog/gcp-ssl-certificate) — the self-managed certificate alternative on the same list
-- [**GCP SSL Policy**](/infra-catalog/gcp-ssl-policy) — the TLS versions/ciphers floor
-- [**GCP Forwarding Rule**](/infra-catalog/gcp-global-forwarding-rule) — consumes this proxy's `self_link` as its target
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the proxy is created
+- [**GCP URL Map**](/infra/catalog/gcp/url-map) — the routing table for decrypted requests
+- [**GCP Managed SSL Certificate**](/infra/catalog/gcp/managed-ssl-certificate) — the auto-renewing certificates this proxy presents
+- [**GCP SSL Certificate**](/infra/catalog/gcp/ssl-certificate) — the self-managed certificate alternative on the same list
+- [**GCP SSL Policy**](/infra/catalog/gcp/ssl-policy) — the TLS versions/ciphers floor
+- [**GCP Forwarding Rule**](/infra/catalog/gcp/global-forwarding-rule) — consumes this proxy's `self_link` as its target

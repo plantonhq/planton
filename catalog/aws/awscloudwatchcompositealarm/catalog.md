@@ -16,7 +16,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **Constituent alarms** — the [AWS CloudWatch Alarm](/infra-catalog/aws-cloudwatch-alarm) resources the rule references, deployed first so their `alarm_name` outputs exist. The notification path usually starts with an [AWS SNS Topic](/infra-catalog/aws-sns-topic).
+- **Constituent alarms** — the [AWS CloudWatch Alarm](/infra/catalog/aws/cloudwatch-alarm) resources the rule references, deployed first so their `alarm_name` outputs exist. The notification path usually starts with an [AWS SNS Topic](/infra/catalog/aws/sns-topic).
 
 ### AWS Account
 
@@ -122,7 +122,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CloudWatch Alarm**](/infra-catalog/aws-cloudwatch-alarm) — the constituent alarms the rule composes, and the suppressor flag
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — where ALARM / OK / INSUFFICIENT_DATA notifications go
-- [**AWS Route 53 Health Check**](/infra-catalog/aws-route53-health-check) — a CLOUDWATCH_METRIC health check can mirror an alarm's state into DNS failover
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — where the metrics feeding the constituent alarms often originate
+- [**AWS CloudWatch Alarm**](/infra/catalog/aws/cloudwatch-alarm) — the constituent alarms the rule composes, and the suppressor flag
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — where ALARM / OK / INSUFFICIENT_DATA notifications go
+- [**AWS Route 53 Health Check**](/infra/catalog/aws/route53-health-check) — a CLOUDWATCH_METRIC health check can mirror an alarm's state into DNS failover
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — where the metrics feeding the constituent alarms often originate

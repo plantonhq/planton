@@ -130,10 +130,10 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare KV Namespace**](/infra-catalog/cloudflare-kv-namespace) — bound for edge key-value reads and writes
-- [**Cloudflare D1 Database**](/infra-catalog/cloudflare-d1-database) — bound for serverless SQL access
-- [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket) — bound for object storage, or holds the CI-built script bundle (`r2Bundle`) and static assets (`assets.r2`)
-- [**Cloudflare Queue**](/infra-catalog/cloudflare-queue) — the Worker produces to it via a `queues` binding, or consumes it as the queue's worker consumer
-- [**Cloudflare Hyperdrive Config**](/infra-catalog/cloudflare-hyperdrive-config) — bound for pooled access to a regional SQL database
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — hosts the Worker's custom domains and route patterns
-- [**Cloudflare Zero Trust Tunnel**](/infra-catalog/cloudflare-zero-trust-tunnel) — bound through `vpcNetworks` so the Worker reaches private networks
+- [**Cloudflare KV Namespace**](/infra/catalog/cloudflare/kv-namespace) — bound for edge key-value reads and writes
+- [**Cloudflare D1 Database**](/infra/catalog/cloudflare/d1-database) — bound for serverless SQL access
+- [**Cloudflare R2 Bucket**](/infra/catalog/cloudflare/r2-bucket) — bound for object storage, or holds the CI-built script bundle (`r2Bundle`) and static assets (`assets.r2`)
+- [**Cloudflare Queue**](/infra/catalog/cloudflare/queue) — the Worker produces to it via a `queues` binding, or consumes it as the queue's worker consumer
+- [**Cloudflare Hyperdrive Config**](/infra/catalog/cloudflare/hyperdrive-config) — bound for pooled access to a regional SQL database
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — hosts the Worker's custom domains and route patterns
+- [**Cloudflare Zero Trust Tunnel**](/infra/catalog/cloudflare/zero-trust-tunnel) — bound through `vpcNetworks` so the Worker reaches private networks

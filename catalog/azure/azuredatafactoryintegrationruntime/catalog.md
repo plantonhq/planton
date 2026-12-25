@@ -146,9 +146,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Data Factory**](/infra-catalog/azure-data-factory) — the factory the runtime lives in, referenced by `dataFactoryId`
-- [**Azure Data Factory Linked Service**](/infra-catalog/azure-data-factory-linked-service) — connections pin to a runtime by name; SSIS package stores, proxy staging, and Key Vault secret references all travel through linked services
-- [**Azure Data Factory Data Flow**](/infra-catalog/azure-data-factory-data-flow) — mapping data flows execute on the azure flavor
-- [**Azure Data Factory Pipeline**](/infra-catalog/azure-data-factory-pipeline) — activities run on the runtime their linked services resolve to
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — the injection target for SSIS virtual network integration
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the two static outbound addresses an injected SSIS runtime can present
+- [**Azure Data Factory**](/infra/catalog/azure/data-factory) — the factory the runtime lives in, referenced by `dataFactoryId`
+- [**Azure Data Factory Linked Service**](/infra/catalog/azure/data-factory-linked-service) — connections pin to a runtime by name; SSIS package stores, proxy staging, and Key Vault secret references all travel through linked services
+- [**Azure Data Factory Data Flow**](/infra/catalog/azure/data-factory-data-flow) — mapping data flows execute on the azure flavor
+- [**Azure Data Factory Pipeline**](/infra/catalog/azure/data-factory-pipeline) — activities run on the runtime their linked services resolve to
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — the injection target for SSIS virtual network integration
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the two static outbound addresses an injected SSIS runtime can present

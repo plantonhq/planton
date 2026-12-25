@@ -144,8 +144,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Managed Prometheus Scraper**](/infra-catalog/aws-managed-prometheus-scraper) — the agentless collector that scrapes EKS or VPC targets into this workspace, wired via `workspace_arn`
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the destination for workspace event logging and query logging, wired via the `logGroupArn` references
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for metric data via `kmsKeyArn`
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — the one receiver the managed Alertmanager delivers to; fan out to on-call tooling from there
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — the typical metrics source, scraped in-VPC or remote-writing through in-cluster agents
+- [**AWS Managed Prometheus Scraper**](/infra/catalog/aws/managed-prometheus-scraper) — the agentless collector that scrapes EKS or VPC targets into this workspace, wired via `workspace_arn`
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the destination for workspace event logging and query logging, wired via the `logGroupArn` references
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for metric data via `kmsKeyArn`
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — the one receiver the managed Alertmanager delivers to; fan out to on-call tooling from there
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — the typical metrics source, scraped in-VPC or remote-writing through in-cluster agents

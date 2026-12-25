@@ -169,10 +169,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — owns the managed-cluster object
-- [**Azure AKS Node Pool**](/infra-catalog/azure-aks-node-pool) — attaches application capacity to this cluster
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — hosts the nodes when you bring your own network
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — pre-created control-plane and kubelet identities
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — receives Container Insights and Defender telemetry
-- [**Azure Container Registry**](/infra-catalog/azure-container-registry) — image source (grant AcrPull to the kubelet identity output)
-- [**Azure Private DNS Zone**](/infra-catalog/azure-private-dns-zone) — resolves a private cluster's API endpoint
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — owns the managed-cluster object
+- [**Azure AKS Node Pool**](/infra/catalog/azure/aks-node-pool) — attaches application capacity to this cluster
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — hosts the nodes when you bring your own network
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — pre-created control-plane and kubelet identities
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — receives Container Insights and Defender telemetry
+- [**Azure Container Registry**](/infra/catalog/azure/container-registry) — image source (grant AcrPull to the kubelet identity output)
+- [**Azure Private DNS Zone**](/infra/catalog/azure/private-dns-zone) — resolves a private cluster's API endpoint

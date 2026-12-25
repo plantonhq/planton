@@ -114,6 +114,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides a project attach point
-- [**GCP Project IAM Member**](/infra-catalog/gcp-project-iam-member) — the allow side of IAM; deny policies override its grants
-- [**GCP Secret Manager Secret**](/infra-catalog/gcp-secret-manager-secret) — the break-glass secrets deny policies typically guard
+- [**GCP Project**](/infra/catalog/gcp/project) — provides a project attach point
+- [**GCP Project IAM Member**](/infra/catalog/gcp/project-iam-member) — the allow side of IAM; deny policies override its grants
+- [**GCP Secret Manager Secret**](/infra/catalog/gcp/secret-manager-secret) — the break-glass secrets deny policies typically guard

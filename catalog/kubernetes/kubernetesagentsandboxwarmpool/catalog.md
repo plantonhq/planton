@@ -119,7 +119,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Agent Sandbox Template**](/infra-catalog/kubernetes-agent-sandbox-template) — the blueprint every member is built from.
-- [**Agent Sandbox Claim**](/infra-catalog/kubernetes-agent-sandbox-claim) — takes a ready member from the pool.
-- [**Agent Sandbox Controller**](/infra-catalog/kubernetes-agent-sandbox-controller) — fills the pool and binds claims to its members.
-- [**Kubernetes Horizontal Pod Autoscaler**](/infra-catalog/kubernetes-horizontal-pod-autoscaler) — scales the pool through its scale endpoint.
+- [**Agent Sandbox Template**](/infra/catalog/kubernetes/agent-sandbox-template) — the blueprint every member is built from.
+- [**Agent Sandbox Claim**](/infra/catalog/kubernetes/agent-sandbox-claim) — takes a ready member from the pool.
+- [**Agent Sandbox Controller**](/infra/catalog/kubernetes/agent-sandbox-controller) — fills the pool and binds claims to its members.
+- [**Kubernetes Horizontal Pod Autoscaler**](/infra/catalog/kubernetes/horizontal-pod-autoscaler) — scales the pool through its scale endpoint.

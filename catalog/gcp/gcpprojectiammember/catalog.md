@@ -110,7 +110,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — its `member` output feeds the member field; its inline role lists are the alternative for account-owned grants
-- [**GCP IAM Custom Role**](/infra-catalog/gcp-iam-custom-role) — its `name` output feeds the role field for least-privilege bundles
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project whose policy receives the grant
-- [**GCP Service Account IAM Member**](/infra-catalog/gcp-service-account-iam-member) — the account-scoped sibling: grants ON a service account (impersonation, actAs) instead of on a project
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — its `member` output feeds the member field; its inline role lists are the alternative for account-owned grants
+- [**GCP IAM Custom Role**](/infra/catalog/gcp/iam-custom-role) — its `name` output feeds the role field for least-privilege bundles
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project whose policy receives the grant
+- [**GCP Service Account IAM Member**](/infra/catalog/gcp/service-account-iam-member) — the account-scoped sibling: grants ON a service account (impersonation, actAs) instead of on a project

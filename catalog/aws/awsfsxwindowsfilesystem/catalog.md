@@ -143,7 +143,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — provides subnets for file system network interface placement
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls SMB (TCP 445), WinRM (TCP 5985), and AD traffic access to the file system
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for encryption at rest
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — receives file access and share access audit events for compliance
+- [**AWS VPC**](/infra/catalog/aws/vpc) — provides subnets for file system network interface placement
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls SMB (TCP 445), WinRM (TCP 5985), and AD traffic access to the file system
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for encryption at rest
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — receives file access and share access audit events for compliance

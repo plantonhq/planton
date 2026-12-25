@@ -152,7 +152,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Data Factory**](/infra-catalog/azure-data-factory) — the workspace the data flow lives in, referenced by its `data_factory_id` output
-- [**Azure Data Factory Dataset**](/infra-catalog/azure-data-factory-dataset) — named data views the flow's endpoints bind to
-- [**Azure Data Factory Linked Service**](/infra-catalog/azure-data-factory-linked-service) — store connections for dataset-less endpoints, schema drift, and rejected-row quarantine
-- [**Azure Data Factory Pipeline**](/infra-catalog/azure-data-factory-pipeline) — runs the flow through its Execute Data Flow activity; data flows never run standalone
+- [**Azure Data Factory**](/infra/catalog/azure/data-factory) — the workspace the data flow lives in, referenced by its `data_factory_id` output
+- [**Azure Data Factory Dataset**](/infra/catalog/azure/data-factory-dataset) — named data views the flow's endpoints bind to
+- [**Azure Data Factory Linked Service**](/infra/catalog/azure/data-factory-linked-service) — store connections for dataset-less endpoints, schema drift, and rejected-row quarantine
+- [**Azure Data Factory Pipeline**](/infra/catalog/azure/data-factory-pipeline) — runs the flow through its Execute Data Flow activity; data flows never run standalone

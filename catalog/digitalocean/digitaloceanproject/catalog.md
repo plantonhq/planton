@@ -116,7 +116,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — joins the project by reference to its `urn` output
-- [**DigitalOcean Droplet Autoscale Pool**](/infra-catalog/digital-ocean-droplet-autoscale-pool) — consumes this project's `project_id` so pool members are created here
-- [**DigitalOcean DNS Zone**](/infra-catalog/digital-ocean-dns-zone) — joins by reference to its `urn` output (`do:domain:example.com`)
-- [**DigitalOcean Spaces Bucket**](/infra-catalog/digital-ocean-bucket) — joins by literal Spaces URN (`do:space:<name>`)
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — joins the project by reference to its `urn` output
+- [**DigitalOcean Droplet Autoscale Pool**](/infra/catalog/digitalocean/droplet-autoscale-pool) — consumes this project's `project_id` so pool members are created here
+- [**DigitalOcean DNS Zone**](/infra/catalog/digitalocean/dns-zone) — joins by reference to its `urn` output (`do:domain:example.com`)
+- [**DigitalOcean Spaces Bucket**](/infra/catalog/digitalocean/bucket) — joins by literal Spaces URN (`do:space:<name>`)

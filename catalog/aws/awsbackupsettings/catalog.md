@@ -110,5 +110,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Backup Plan**](/infra-catalog/aws-backup-plan) — plans only protect resource types the region has opted in through this component
-- [**AWS Backup Vault**](/infra-catalog/aws-backup-vault) — cross-account copy destinations become usable once the global arm enables cross-account backup
+- [**AWS Backup Plan**](/infra/catalog/aws/backup-plan) — plans only protect resource types the region has opted in through this component
+- [**AWS Backup Vault**](/infra/catalog/aws/backup-vault) — cross-account copy destinations become usable once the global arm enables cross-account backup

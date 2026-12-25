@@ -117,6 +117,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Point-to-Site VPN Gateway**](/infra-catalog/azure-point-to-site-vpn-gateway) — the hub gateway that attaches this policy
-- [**Azure Virtual Hub**](/infra-catalog/azure-virtual-hub) — where the gateway lives
-- [**Azure Virtual WAN**](/infra-catalog/azure-virtual-wan) — the managed network umbrella
+- [**Azure Point-to-Site VPN Gateway**](/infra/catalog/azure/point-to-site-vpn-gateway) — the hub gateway that attaches this policy
+- [**Azure Virtual Hub**](/infra/catalog/azure/virtual-hub) — where the gateway lives
+- [**Azure Virtual WAN**](/infra/catalog/azure/virtual-wan) — the managed network umbrella

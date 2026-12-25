@@ -117,6 +117,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption via `kmsEncryptionKey`; swappable in place
-- [**AWS VPC Endpoint**](/infra-catalog/aws-vpc-endpoint) — the PrivateLink door to the cluster, created against `vpc_endpoint_service_name`
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the application identity that generates DSQL auth tokens; grant it `dsql:DbConnect` on the `cluster_arn`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption via `kmsEncryptionKey`; swappable in place
+- [**AWS VPC Endpoint**](/infra/catalog/aws/vpc-endpoint) — the PrivateLink door to the cluster, created against `vpc_endpoint_service_name`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the application identity that generates DSQL auth tokens; grant it `dsql:DbConnect` on the `cluster_arn`

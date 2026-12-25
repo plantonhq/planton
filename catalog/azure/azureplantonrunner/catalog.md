@@ -112,6 +112,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where the appliance lives; the teardown boundary for everything in it
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — the placement that defines what the runner can reach; VNet-integrate it for private endpoints
-- [**Azure AKS Cluster**](/infra-catalog/azure-aks-cluster) — the canonical private target: a private API server the runner makes deployable
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where the appliance lives; the teardown boundary for everything in it
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — the placement that defines what the runner can reach; VNet-integrate it for private endpoints
+- [**Azure AKS Cluster**](/infra/catalog/azure/aks-cluster) — the canonical private target: a private API server the runner makes deployable

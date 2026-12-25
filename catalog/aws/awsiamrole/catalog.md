@@ -140,9 +140,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Policy**](/infra-catalog/aws-iam-policy) — customer-managed policies attached via `managedPolicyArns` or used as the `permissionsBoundary`
-- [**AWS IAM OIDC Provider**](/infra-catalog/aws-iam-oidc-provider) — the federated identity provider the `oidcTrust` arm references
-- [**AWS IAM Instance Profile**](/infra-catalog/aws-iam-instance-profile) — wraps this role for delivery to EC2 instances (the only service that needs the wrapper)
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — consumes `role_arn` as its cluster service role
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — consumes `role_arn` as its execution role
-- [**AWS ECS Service**](/infra-catalog/aws-ecs-service) — consumes `role_arn` for task and execution roles
+- [**AWS IAM Policy**](/infra/catalog/aws/iam-policy) — customer-managed policies attached via `managedPolicyArns` or used as the `permissionsBoundary`
+- [**AWS IAM OIDC Provider**](/infra/catalog/aws/iam-oidc-provider) — the federated identity provider the `oidcTrust` arm references
+- [**AWS IAM Instance Profile**](/infra/catalog/aws/iam-instance-profile) — wraps this role for delivery to EC2 instances (the only service that needs the wrapper)
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — consumes `role_arn` as its cluster service role
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — consumes `role_arn` as its execution role
+- [**AWS ECS Service**](/infra/catalog/aws/ecs-service) — consumes `role_arn` for task and execution roles

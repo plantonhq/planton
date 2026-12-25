@@ -104,6 +104,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP BigQuery Capacity Commitment**](/infra-catalog/gcp-bigquery-capacity-commitment) — discounted baseline slots
-- [**GCP BigQuery Reservation Group**](/infra-catalog/gcp-bigquery-reservation-group) — idle-slot sharing
-- [**GCP Project**](/infra-catalog/gcp-project) — assignees
+- [**GCP BigQuery Capacity Commitment**](/infra/catalog/gcp/big-query-capacity-commitment) — discounted baseline slots
+- [**GCP BigQuery Reservation Group**](/infra/catalog/gcp/big-query-reservation-group) — idle-slot sharing
+- [**GCP Project**](/infra/catalog/gcp/project) — assignees

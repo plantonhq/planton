@@ -28,7 +28,7 @@ A per-seat plan for teams shipping together: $20 per seat per month or $192 per 
 Current prices are always displayed on the **Plans** view in the Billing section of the web console — the price you see there is the price the platform charges, resolved from the same catalog the checkout uses.
 
 <!-- SCREENSHOT: Plans page
-  Page: /orgs/{org}/settings/billing
+  Page: /{org}/settings/billing
   Action: Show the plan cards (Free, Team)
   Focus: The plan cards showing per-seat pricing
   Alt: Billing page showing the Free and Team plans with per-seat pricing

@@ -402,7 +402,7 @@ planton infra stack apply <stackName> . --env prod -m "<the user's words>" --pla
 
   ```
   Waiting for approval: 1 to Replace, 3 to Update. Lapses at Oct 21, 14:30 IST, in 6 days.
-  Review it: https://<console>/<org>/infra-stack/prod/<stackName>/plan?run=<infpipe_id>
+  Review it: https://<console>/<org>/infra/stack/prod/<stackName>/plan?run=<infpipe_id>
   An approver runs: planton infra stack approve <stackName> --env prod
   Withdraw it: planton infra stack withdraw <stackName> --env prod
   ```

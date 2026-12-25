@@ -111,5 +111,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Redis Cache**](/infra-catalog/azure-redis-cache) — the cache the policy is defined on
-- [**Azure Redis Cache Access Policy Assignment**](/infra-catalog/azure-redis-cache-access-policy-assignment) — grants this policy (by name) to a Microsoft Entra identity
+- [**Azure Redis Cache**](/infra/catalog/azure/redis-cache) — the cache the policy is defined on
+- [**Azure Redis Cache Access Policy Assignment**](/infra/catalog/azure/redis-cache-access-policy-assignment) — grants this policy (by name) to a Microsoft Entra identity

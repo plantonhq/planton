@@ -118,5 +118,5 @@ This kind has no consumable outputs. `status.outputs` records the grant's ARM ID
 
 ## Works With
 
-- [**Azure Mongo Cluster (Cosmos DB for MongoDB vCore)**](/infra-catalog/azure-mongo-cluster) — the cluster the principal is granted access to; it must list "MicrosoftEntraID" in its authentication methods
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the workload identity whose principal the grant binds, referenced by its `principal_id` output
+- [**Azure Mongo Cluster (Cosmos DB for MongoDB vCore)**](/infra/catalog/azure/mongo-cluster) — the cluster the principal is granted access to; it must list "MicrosoftEntraID" in its authentication methods
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the workload identity whose principal the grant binds, referenced by its `principal_id` output

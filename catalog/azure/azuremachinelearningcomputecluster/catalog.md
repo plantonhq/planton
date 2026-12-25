@@ -118,7 +118,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Machine Learning Workspace**](/infra-catalog/azure-machine-learning-workspace) — the parent workspace
-- [**Azure Machine Learning Datastore**](/infra-catalog/azure-machine-learning-datastore) — where the jobs' data lives
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — VNet placement for the nodes
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — bring-your-own identity for data and registry grants
+- [**Azure Machine Learning Workspace**](/infra/catalog/azure/machine-learning-workspace) — the parent workspace
+- [**Azure Machine Learning Datastore**](/infra/catalog/azure/machine-learning-datastore) — where the jobs' data lives
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — VNet placement for the nodes
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — bring-your-own identity for data and registry grants

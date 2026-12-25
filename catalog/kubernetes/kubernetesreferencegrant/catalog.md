@@ -119,7 +119,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Gateway API CRDs**](/infra-catalog/kubernetes-gateway-api-crds) — installs the Gateway API CRDs (prerequisite, install first).
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the "to" namespace (`spec.namespace`) and the source namespaces named in `from`.
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — a common `from` source when referencing cross-namespace TLS Secrets.
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route), [**Kubernetes GRPCRoute**](/infra-catalog/kubernetes-grpc-route), [**Kubernetes TLSRoute**](/infra-catalog/kubernetes-tls-route), and [**Kubernetes TCPRoute**](/infra-catalog/kubernetes-tcp-route) — common `from` sources when referencing cross-namespace backend Services.
+- [**Kubernetes Gateway API CRDs**](/infra/catalog/kubernetes/gateway-api-crds) — installs the Gateway API CRDs (prerequisite, install first).
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the "to" namespace (`spec.namespace`) and the source namespaces named in `from`.
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — a common `from` source when referencing cross-namespace TLS Secrets.
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route), [**Kubernetes GRPCRoute**](/infra/catalog/kubernetes/grpc-route), [**Kubernetes TLSRoute**](/infra/catalog/kubernetes/tls-route), and [**Kubernetes TCPRoute**](/infra/catalog/kubernetes/tcp-route) — common `from` sources when referencing cross-namespace backend Services.

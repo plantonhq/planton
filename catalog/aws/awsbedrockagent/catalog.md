@@ -162,12 +162,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the service role the agent assumes, wired via `agentResourceRoleArn`
-- [**AWS Bedrock Knowledge Base**](/infra-catalog/aws-bedrock-knowledge-base) — retrieval sources associated through `knowledgeBaseAssociations`
-- [**AWS Bedrock Guardrail**](/infra-catalog/aws-bedrock-guardrail) — content-safety policies attached via `guardrail`, pinned to a published version
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — action-group executors and the optional prompt-override parser
-- [**AWS Bedrock Model Access**](/infra-catalog/aws-bedrock-model-access) — the marketplace-model agreement that must exist before such a model can power the agent
-- [**AWS Bedrock Inference Profile**](/infra-catalog/aws-bedrock-inference-profile) — an alternative `foundationModel` value for cost attribution or cross-region routing
-- [**AWS Bedrock Provisioned Throughput**](/infra-catalog/aws-bedrock-provisioned-throughput) — reserved capacity an alias serves through via `routing.provisionedThroughput`
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption via `customerEncryptionKeyArn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — hosts OpenAPI schema documents for action groups
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the service role the agent assumes, wired via `agentResourceRoleArn`
+- [**AWS Bedrock Knowledge Base**](/infra/catalog/aws/bedrock-knowledge-base) — retrieval sources associated through `knowledgeBaseAssociations`
+- [**AWS Bedrock Guardrail**](/infra/catalog/aws/bedrock-guardrail) — content-safety policies attached via `guardrail`, pinned to a published version
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — action-group executors and the optional prompt-override parser
+- [**AWS Bedrock Model Access**](/infra/catalog/aws/bedrock-model-access) — the marketplace-model agreement that must exist before such a model can power the agent
+- [**AWS Bedrock Inference Profile**](/infra/catalog/aws/bedrock-inference-profile) — an alternative `foundationModel` value for cost attribution or cross-region routing
+- [**AWS Bedrock Provisioned Throughput**](/infra/catalog/aws/bedrock-provisioned-throughput) — reserved capacity an alias serves through via `routing.provisionedThroughput`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption via `customerEncryptionKeyArn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — hosts OpenAPI schema documents for action groups

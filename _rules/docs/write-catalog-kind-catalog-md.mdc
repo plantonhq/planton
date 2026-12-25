@@ -159,7 +159,7 @@ with what this deploys.]
 
 ### Works With
 
-- Bulleted and LINKED: `[**{Display Name}**](/infra-catalog/{slug})` — one line each on how they compose. Slugs are the kind's kebab-case catalog slug (`aws-kms-key`).
+- Bulleted and LINKED: `[**{Display Name}**](/infra/catalog/{provider}/{kind})` — one line each on how they compose. `{provider}` is the kind's provider folder under `catalog/` (`aws`, `digitalocean`). `{kind}` is the rest of the kind's kebab-case catalog slug: `aws-kms-key` links as `/infra/catalog/aws/kms-key`, `gcp-big-query-dataset` as `/infra/catalog/gcp/big-query-dataset`.
 - Derive from the typed references, the stated prerequisites, and genuine co-deployment. A genuinely isolated kind states that in prose instead of forcing a list.
 
 ---
@@ -181,7 +181,7 @@ Read before writing (version dir shown as `v1alpha1/`; use the kind's actual ver
 ## Product-Surface Boundary
 
 - Product surfaces ARE the working vocabulary: the deployment store, the creation wizard, the `[Presets](#presets)` and `[API Explorer](#api-explorer)` tab anchors, `planton apply`, Infra Jobs, InfraCharts and the InfraPipeline, Provider Connections, the Planton Runner.
-- Links stay inside the catalog: `/infra-catalog/{slug}` and the in-page tab anchors. No external URLs — no vendor docs, no marketing pages.
+- Links stay inside the catalog: `/infra/catalog/{provider}/{kind}` and the in-page tab anchors. No external URLs — no vendor docs, no marketing pages.
 - No marketing language: seamless, effortless, powerful, robust, cutting-edge, game-changing, revolutionary.
 - No research prose: technology-landscape essays, deployment-maturity spectrums, tool comparisons, historical context, or explanations of the cloud service itself.
 
@@ -204,7 +204,7 @@ Before marking the page complete, verify all six:
 2. **Structure** — the exact section set and order; the InfraChart arm present exactly when Consumes is non-empty.
 3. **Source Check** — every spec field camelCase and present in spec.proto; every output snake_case and present in outputs.proto; every What Gets Created bullet backed by module code; every named preset exists.
 4. **Manifest Check** — complete manifests carry all required fields, no invented fields, type-correct values; fragments are syntactically valid YAML.
-5. **Link Check** — every `/infra-catalog/{slug}` resolves to a live kind; tab anchors are `#presets` / `#api-explorer` exactly.
+5. **Link Check** — every `/infra/catalog/{provider}/{kind}` resolves to a live kind; tab anchors are `#presets` / `#api-explorer` exactly.
 6. **Boundary Check** — no external URLs, no marketing words, no research prose, no banned tics.
 
 ---

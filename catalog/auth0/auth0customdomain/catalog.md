@@ -94,6 +94,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Custom Domain Verification**](/infra-catalog/auth0-custom-domain-verification) — waits until the domain is verified and serving.
-- [**Cloudflare DNS Record**](/infra-catalog/cloudflare-dns-record) — publishes the record that proves control of the domain.
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — makes the domain the tenant's default, so email links use it.
+- [**Auth0 Custom Domain Verification**](/infra/catalog/auth0/custom-domain-verification) — waits until the domain is verified and serving.
+- [**Cloudflare DNS Record**](/infra/catalog/cloudflare/dns-record) — publishes the record that proves control of the domain.
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — makes the domain the tenant's default, so email links use it.

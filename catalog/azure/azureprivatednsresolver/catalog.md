@@ -141,8 +141,8 @@ Multi-endpoint deployments also get `inbound_endpoint_ips` and `outbound_endpoin
 
 ## Works With
 
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — the anchor network; one resolver per network, so this is usually the hub.
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — each endpoint's dedicated delegated subnet; reference its `subnet_id` output.
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where the resolver lives; reference its `resource_group_name` output.
-- [**Azure DNS Forwarding Ruleset**](/infra-catalog/azure-private-dns-resolver-forwarding-ruleset) — binds the outbound endpoint and decides which domains forward where.
-- [**Azure DNS Resolver Virtual Network Link**](/infra-catalog/azure-private-dns-resolver-virtual-network-link) — attaches a ruleset's rules to consuming networks, including spokes.
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — the anchor network; one resolver per network, so this is usually the hub.
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — each endpoint's dedicated delegated subnet; reference its `subnet_id` output.
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where the resolver lives; reference its `resource_group_name` output.
+- [**Azure DNS Forwarding Ruleset**](/infra/catalog/azure/private-dns-resolver-forwarding-ruleset) — binds the outbound endpoint and decides which domains forward where.
+- [**Azure DNS Resolver Virtual Network Link**](/infra/catalog/azure/private-dns-resolver-virtual-network-link) — attaches a ruleset's rules to consuming networks, including spokes.

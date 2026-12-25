@@ -142,8 +142,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — installs the Telemetry CRD; a prerequisite together with a running istiod.
-- [**Istio**](/infra-catalog/kubernetes-istio) — the control plane that merges Telemetry resources and programs the data plane; its `MeshConfig` declares the providers referenced here.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the namespace (`spec.namespace`) the configuration is created in and scopes to.
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — a natural target reference: observe a gateway's traffic with its own sampling and logging rules.
-- [**Istio Service Entry**](/infra-catalog/kubernetes-service-entry) — another target-reference kind, for observing traffic to mesh-external services.
+- [**Istio Base CRDs**](/infra/catalog/kubernetes/istio-base-crds) — installs the Telemetry CRD; a prerequisite together with a running istiod.
+- [**Istio**](/infra/catalog/kubernetes/istio) — the control plane that merges Telemetry resources and programs the data plane; its `MeshConfig` declares the providers referenced here.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the namespace (`spec.namespace`) the configuration is created in and scopes to.
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — a natural target reference: observe a gateway's traffic with its own sampling and logging rules.
+- [**Istio Service Entry**](/infra/catalog/kubernetes/service-entry) — another target-reference kind, for observing traffic to mesh-external services.

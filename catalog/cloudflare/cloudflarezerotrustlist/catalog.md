@@ -93,6 +93,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Gateway Policy**](/infra-catalog/cloudflare-zero-trust-gateway-policy) — matches this list from `traffic` or `identity` expressions.
-- [**Cloudflare Zero Trust Device Posture Rule**](/infra-catalog/cloudflare-zero-trust-device-posture-rule) — serial-number and unique-client-ID checks read a list of device identifiers via `input.id`.
-- [**Cloudflare List**](/infra-catalog/cloudflare-list) — the older Ruleset-family list; a different object with different consumers. Do not mix the two.
+- [**Cloudflare Zero Trust Gateway Policy**](/infra/catalog/cloudflare/zero-trust-gateway-policy) — matches this list from `traffic` or `identity` expressions.
+- [**Cloudflare Zero Trust Device Posture Rule**](/infra/catalog/cloudflare/zero-trust-device-posture-rule) — serial-number and unique-client-ID checks read a list of device identifiers via `input.id`.
+- [**Cloudflare List**](/infra/catalog/cloudflare/list) — the older Ruleset-family list; a different object with different consumers. Do not mix the two.

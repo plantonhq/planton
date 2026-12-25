@@ -87,5 +87,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Price**](/infra-catalog/stripe-price) — the prices the rate is applied to.
-- [**Stripe Shipping Rate**](/infra-catalog/stripe-shipping-rate) — shipping that may be taxed too.
+- [**Stripe Price**](/infra/catalog/stripe/price) — the prices the rate is applied to.
+- [**Stripe Shipping Rate**](/infra/catalog/stripe/shipping-rate) — shipping that may be taxed too.

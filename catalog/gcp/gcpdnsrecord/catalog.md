@@ -130,9 +130,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project containing the DNS Managed Zone
-- [**GCP DNS Zone**](/infra-catalog/gcp-dns-zone) — provides the Managed Zone where the record is created
-- [**GCP Cert Manager DNS Authorization**](/infra-catalog/gcp-cert-manager-dns-authorization) — exports the validation CNAME this record serves
-- [**GCP Health Check**](/infra-catalog/gcp-health-check) — probes external endpoints for routing-policy health withdrawal
-- [**GCP Address**](/infra-catalog/gcp-address) — the reserved internal VIP a health-checked load-balancer target answers on
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the network an internal load-balancer target belongs to
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project containing the DNS Managed Zone
+- [**GCP DNS Zone**](/infra/catalog/gcp/dns-zone) — provides the Managed Zone where the record is created
+- [**GCP Cert Manager DNS Authorization**](/infra/catalog/gcp/cert-manager-dns-authorization) — exports the validation CNAME this record serves
+- [**GCP Health Check**](/infra/catalog/gcp/health-check) — probes external endpoints for routing-policy health withdrawal
+- [**GCP Address**](/infra/catalog/gcp/address) — the reserved internal VIP a health-checked load-balancer target answers on
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the network an internal load-balancer target belongs to

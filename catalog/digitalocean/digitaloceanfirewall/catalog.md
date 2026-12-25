@@ -132,6 +132,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — the Droplets this firewall protects and the rule-level source/destination Droplets
-- [**DigitalOcean Load Balancer**](/infra-catalog/digital-ocean-load-balancer) — rule-level sources so backends accept traffic only from their balancer
-- [**DigitalOcean Kubernetes Cluster**](/infra-catalog/digital-ocean-kubernetes-cluster) — rule-level sources/destinations for cluster-to-Droplet traffic
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — the Droplets this firewall protects and the rule-level source/destination Droplets
+- [**DigitalOcean Load Balancer**](/infra/catalog/digitalocean/load-balancer) — rule-level sources so backends accept traffic only from their balancer
+- [**DigitalOcean Kubernetes Cluster**](/infra/catalog/digitalocean/kubernetes-cluster) — rule-level sources/destinations for cluster-to-Droplet traffic

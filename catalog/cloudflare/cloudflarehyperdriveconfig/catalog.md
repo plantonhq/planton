@@ -100,4 +100,4 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — binds this config (a `hyperdrive` binding) to query the origin database with pooled, cached connections
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — binds this config (a `hyperdrive` binding) to query the origin database with pooled, cached connections

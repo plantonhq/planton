@@ -24,4 +24,4 @@ and 10%+ above normal.
 - The tag key must be an ACTIVATED cost-allocation tag or the slice
   matches nothing
 - The SNS topic's policy must allow costalerts.amazonaws.com to
-  publish ([AWS SNS Topic](/infra-catalog/aws-sns-topic))
+  publish ([AWS SNS Topic](/infra/catalog/aws/sns-topic))

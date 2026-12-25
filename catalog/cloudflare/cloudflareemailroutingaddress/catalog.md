@@ -87,5 +87,5 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare Email Routing Rule**](/infra-catalog/cloudflare-email-routing-rule) — forwards matched mail to this address
-- [**Cloudflare Email Routing Zone**](/infra-catalog/cloudflare-email-routing-zone) — a forwarding catch-all delivers unmatched mail to this address
+- [**Cloudflare Email Routing Rule**](/infra/catalog/cloudflare/email-routing-rule) — forwards matched mail to this address
+- [**Cloudflare Email Routing Zone**](/infra/catalog/cloudflare/email-routing-zone) — a forwarding catch-all delivers unmatched mail to this address

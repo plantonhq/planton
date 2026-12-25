@@ -74,7 +74,7 @@ Browse the [Presets](#presets) tab for a ready-to-deploy configuration.
 
 ## Works With
 
-- [**Istio Destination Rule**](/infra-catalog/kubernetes-destination-rule) and [**Istio Service Entry**](/infra-catalog/kubernetes-service-entry) — the traffic-management resources these CRDs unlock.
-- [**Istio Peer Authentication**](/infra-catalog/kubernetes-peer-authentication), [**Istio Request Authentication**](/infra-catalog/kubernetes-request-authentication), and [**Istio Authorization Policy**](/infra-catalog/kubernetes-authorization-policy) — the security policy resources.
-- [**Istio Telemetry**](/infra-catalog/kubernetes-telemetry) and [**Istio Envoy Filter**](/infra-catalog/kubernetes-envoy-filter) — observability and extensibility.
-- [**Istio**](/infra-catalog/kubernetes-istio) — the full mesh (control plane and data plane); it takes over these CRDs, so a CRDs-only cluster moves to the mesh by deploying it.
+- [**Istio Destination Rule**](/infra/catalog/kubernetes/destination-rule) and [**Istio Service Entry**](/infra/catalog/kubernetes/service-entry) — the traffic-management resources these CRDs unlock.
+- [**Istio Peer Authentication**](/infra/catalog/kubernetes/peer-authentication), [**Istio Request Authentication**](/infra/catalog/kubernetes/request-authentication), and [**Istio Authorization Policy**](/infra/catalog/kubernetes/authorization-policy) — the security policy resources.
+- [**Istio Telemetry**](/infra/catalog/kubernetes/telemetry) and [**Istio Envoy Filter**](/infra/catalog/kubernetes/envoy-filter) — observability and extensibility.
+- [**Istio**](/infra/catalog/kubernetes/istio) — the full mesh (control plane and data plane); it takes over these CRDs, so a CRDs-only cluster moves to the mesh by deploying it.

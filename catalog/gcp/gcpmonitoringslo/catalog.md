@@ -117,6 +117,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Monitoring Alert Policy**](/infra-catalog/gcp-monitoring-alert-policy) — burn-rate alerts are how an SLO pages someone
-- [**GCP Log Metric**](/infra-catalog/gcp-log-metric) — log-based metrics feed request-based SLIs
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the SLO is created
+- [**GCP Monitoring Alert Policy**](/infra/catalog/gcp/monitoring-alert-policy) — burn-rate alerts are how an SLO pages someone
+- [**GCP Log Metric**](/infra/catalog/gcp/log-metric) — log-based metrics feed request-based SLIs
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the SLO is created

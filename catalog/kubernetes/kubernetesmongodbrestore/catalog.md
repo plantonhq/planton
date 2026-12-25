@@ -110,6 +110,6 @@ This kind has no outputs a downstream resource consumes: `restore_name` and `nam
 
 ## Works With
 
-- [**MongoDB**](/infra-catalog/kubernetes-mongodb) — the cluster restored into.
-- [**MongoDB Backup**](/infra-catalog/kubernetes-mongodb-backup) — the restore point it references.
-- [**Percona Operator for MongoDB**](/infra-catalog/kubernetes-percona-mongo-operator) — runs the restore.
+- [**MongoDB**](/infra/catalog/kubernetes/mongodb) — the cluster restored into.
+- [**MongoDB Backup**](/infra/catalog/kubernetes/mongodb-backup) — the restore point it references.
+- [**Percona Operator for MongoDB**](/infra/catalog/kubernetes/percona-mongo-operator) — runs the restore.

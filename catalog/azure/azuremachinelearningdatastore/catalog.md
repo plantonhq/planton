@@ -117,7 +117,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Machine Learning Workspace**](/infra-catalog/azure-machine-learning-workspace) — the parent workspace
-- [**Azure Storage Container**](/infra-catalog/azure-storage-container) — the blob variant's target
-- [**Azure Storage Data Lake Gen2 Filesystem**](/infra-catalog/azure-storage-data-lake-gen2-filesystem) — the data-lake variant's target
-- [**Azure Storage Share**](/infra-catalog/azure-storage-share) — the file-share variant's target
+- [**Azure Machine Learning Workspace**](/infra/catalog/azure/machine-learning-workspace) — the parent workspace
+- [**Azure Storage Container**](/infra/catalog/azure/storage-container) — the blob variant's target
+- [**Azure Storage Data Lake Gen2 Filesystem**](/infra/catalog/azure/storage-data-lake-gen2-filesystem) — the data-lake variant's target
+- [**Azure Storage Share**](/infra/catalog/azure/storage-share) — the file-share variant's target

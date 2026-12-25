@@ -138,7 +138,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean VPC**](/infra-catalog/digital-ocean-vpc) — provides the VPC network for load balancer placement
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — provides backend compute instances for traffic routing
-- [**DigitalOcean Certificate**](/infra-catalog/digital-ocean-certificate) — provides the TLS certificate for HTTPS termination
-- [**DigitalOcean Cloud Firewall**](/infra-catalog/digital-ocean-firewall) — rule-level sources so backends accept traffic only from this balancer
+- [**DigitalOcean VPC**](/infra/catalog/digitalocean/vpc) — provides the VPC network for load balancer placement
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — provides backend compute instances for traffic routing
+- [**DigitalOcean Certificate**](/infra/catalog/digitalocean/certificate) — provides the TLS certificate for HTTPS termination
+- [**DigitalOcean Cloud Firewall**](/infra/catalog/digitalocean/firewall) — rule-level sources so backends accept traffic only from this balancer

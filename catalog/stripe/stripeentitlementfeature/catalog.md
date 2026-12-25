@@ -84,4 +84,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Product**](/infra-catalog/stripe-product) — grants the feature to everyone who buys it.
+- [**Stripe Product**](/infra/catalog/stripe/product) — grants the feature to everyone who buys it.

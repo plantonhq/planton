@@ -161,10 +161,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides subnets for VPC-mode domain placement
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides network access control for VPC-mode domains
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for at-rest encryption
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the FGAC master user and the Cognito service role
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — provides the sign-in directory for Dashboards
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — provides log destinations for domain log publishing
-- [**AWS ACM Certificate**](/infra-catalog/aws-cert-manager-cert) — provides a TLS certificate for custom domain endpoints
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides subnets for VPC-mode domain placement
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides network access control for VPC-mode domains
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for at-rest encryption
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the FGAC master user and the Cognito service role
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — provides the sign-in directory for Dashboards
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — provides log destinations for domain log publishing
+- [**AWS ACM Certificate**](/infra/catalog/aws/cert-manager-cert) — provides a TLS certificate for custom domain endpoints

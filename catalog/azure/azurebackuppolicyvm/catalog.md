@@ -134,7 +134,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the vault's resource group, where the policy lives
-- [**Azure Recovery Services Vault**](/infra-catalog/azure-recovery-services-vault) — the vault the policy is a child of
-- [**Azure Backup Protected VM**](/infra-catalog/azure-backup-protected-vm) — binds an individual VM to this policy via its `backup_policy_id` output
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — the workloads the policy ultimately protects, through their protection bindings
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the vault's resource group, where the policy lives
+- [**Azure Recovery Services Vault**](/infra/catalog/azure/recovery-services-vault) — the vault the policy is a child of
+- [**Azure Backup Protected VM**](/infra/catalog/azure/backup-protected-vm) — binds an individual VM to this policy via its `backup_policy_id` output
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — the workloads the policy ultimately protects, through their protection bindings

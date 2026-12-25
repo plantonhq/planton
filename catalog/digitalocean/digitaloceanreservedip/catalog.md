@@ -109,7 +109,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — the assignment target; re-pointing between droplets is the failover move
-- [**DigitalOcean DNS Zone**](/infra-catalog/digital-ocean-dns-zone) — zone records pointing at `reserved_ip_address` survive droplet replacements
-- [**DigitalOcean DNS Record**](/infra-catalog/digital-ocean-dns-record) — a standalone A record consuming `reserved_ip_address` by reference
-- [**DigitalOcean Project**](/infra-catalog/digital-ocean-project) — project membership lists carry the reservation's `urn`
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — the assignment target; re-pointing between droplets is the failover move
+- [**DigitalOcean DNS Zone**](/infra/catalog/digitalocean/dns-zone) — zone records pointing at `reserved_ip_address` survive droplet replacements
+- [**DigitalOcean DNS Record**](/infra/catalog/digitalocean/dns-record) — a standalone A record consuming `reserved_ip_address` by reference
+- [**DigitalOcean Project**](/infra/catalog/digitalocean/project) — project membership lists carry the reservation's `urn`

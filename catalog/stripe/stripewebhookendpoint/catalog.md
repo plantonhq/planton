@@ -93,5 +93,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Billing Portal Configuration**](/infra-catalog/stripe-billing-portal-configuration) — the portal whose cancellations and plan changes arrive here as subscription events.
-- [**Stripe Payment Method Configuration**](/infra-catalog/stripe-payment-method-configuration) — the methods checkout offers; the checkouts they complete arrive here.
+- [**Stripe Billing Portal Configuration**](/infra/catalog/stripe/billing-portal-configuration) — the portal whose cancellations and plan changes arrive here as subscription events.
+- [**Stripe Payment Method Configuration**](/infra/catalog/stripe/payment-method-configuration) — the methods checkout offers; the checkouts they complete arrive here.

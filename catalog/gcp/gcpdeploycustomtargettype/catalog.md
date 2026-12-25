@@ -92,6 +92,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Deploy Target**](/infra-catalog/gcp-deploy-target) — targets that deploy through the type
-- [**GCP Delivery Pipeline**](/infra-catalog/gcp-delivery-pipeline) — pipelines that promote across those targets
-- [**GCP Cloud Build Repository**](/infra-catalog/gcp-cloud-build-repository) — shared Skaffold modules
+- [**GCP Deploy Target**](/infra/catalog/gcp/deploy-target) — targets that deploy through the type
+- [**GCP Delivery Pipeline**](/infra/catalog/gcp/delivery-pipeline) — pipelines that promote across those targets
+- [**GCP Cloud Build Repository**](/infra/catalog/gcp/cloud-build-repository) — shared Skaffold modules

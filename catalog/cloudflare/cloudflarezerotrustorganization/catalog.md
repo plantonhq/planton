@@ -119,7 +119,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Access Identity Provider**](/infra-catalog/cloudflare-zero-trust-access-identity-provider) — the sign-in methods behind the login page this resource styles
-- [**Cloudflare Zero Trust Access Application**](/infra-catalog/cloudflare-zero-trust-access-application) — the doors this login guards
-- [**Cloudflare Zero Trust Access Policy**](/infra-catalog/cloudflare-zero-trust-access-policy) — who gets in
-- [**Cloudflare Zero Trust Gateway Settings**](/infra-catalog/cloudflare-zero-trust-gateway-settings) — the traffic-filtering half of Zero Trust
+- [**Cloudflare Zero Trust Access Identity Provider**](/infra/catalog/cloudflare/zero-trust-access-identity-provider) — the sign-in methods behind the login page this resource styles
+- [**Cloudflare Zero Trust Access Application**](/infra/catalog/cloudflare/zero-trust-access-application) — the doors this login guards
+- [**Cloudflare Zero Trust Access Policy**](/infra/catalog/cloudflare/zero-trust-access-policy) — who gets in
+- [**Cloudflare Zero Trust Gateway Settings**](/infra/catalog/cloudflare/zero-trust-gateway-settings) — the traffic-filtering half of Zero Trust

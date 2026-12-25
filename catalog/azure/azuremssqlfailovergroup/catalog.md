@@ -140,5 +140,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure MSSQL Server**](/infra-catalog/azure-mssql-server) — the primary and every partner
-- [**Azure MSSQL Database**](/infra-catalog/azure-mssql-database) — the databases that replicate through the group
+- [**Azure MSSQL Server**](/infra/catalog/azure/mssql-server) — the primary and every partner
+- [**Azure MSSQL Database**](/infra/catalog/azure/mssql-database) — the databases that replicate through the group

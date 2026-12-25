@@ -156,12 +156,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS LB Listener**](/infra-catalog/aws-lb-listener) — attaches to this ALB's `load_balancer_arn` output and owns ports, TLS certificates, and default actions.
-- [**AWS LB Listener Rule**](/infra-catalog/aws-lb-listener-rule) — attaches to listeners for path/host/header routing.
-- [**AWS LB Target Group**](/infra-catalog/aws-lb-target-group) — receives the routed traffic; an `alb`-type group also lets an NLB front this ALB.
-- [**AWS NLB**](/infra-catalog/aws-nlb) — fronts this ALB when static Layer-4 addresses are required, via an `alb`-type target group.
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — placement across at least two Availability Zones, referenced by `subnets`.
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — traffic filtering on the listener ports, referenced by `securityGroups`.
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the log destinations, referenced per stream.
-- [**AWS Route 53 Zone**](/infra-catalog/aws-route53-zone) — the hosted zone for alias records, referenced by `dns.route53ZoneId`.
-- [**AWS WAF Web ACL**](/infra-catalog/aws-waf-web-acl) — a REGIONAL-scope web ACL inspecting requests in front of the listeners, referenced by `webAclArn`.
+- [**AWS LB Listener**](/infra/catalog/aws/lb-listener) — attaches to this ALB's `load_balancer_arn` output and owns ports, TLS certificates, and default actions.
+- [**AWS LB Listener Rule**](/infra/catalog/aws/lb-listener-rule) — attaches to listeners for path/host/header routing.
+- [**AWS LB Target Group**](/infra/catalog/aws/lb-target-group) — receives the routed traffic; an `alb`-type group also lets an NLB front this ALB.
+- [**AWS NLB**](/infra/catalog/aws/nlb) — fronts this ALB when static Layer-4 addresses are required, via an `alb`-type target group.
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — placement across at least two Availability Zones, referenced by `subnets`.
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — traffic filtering on the listener ports, referenced by `securityGroups`.
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the log destinations, referenced per stream.
+- [**AWS Route 53 Zone**](/infra/catalog/aws/route53-zone) — the hosted zone for alias records, referenced by `dns.route53ZoneId`.
+- [**AWS WAF Web ACL**](/infra/catalog/aws/waf-web-acl) — a REGIONAL-scope web ACL inspecting requests in front of the listeners, referenced by `webAclArn`.

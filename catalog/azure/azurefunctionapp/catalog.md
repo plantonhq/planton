@@ -151,9 +151,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Function App is created
-- [**Azure Service Plan**](/infra-catalog/azure-service-plan) — provides the compute tier and scaling behavior
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — provides runtime state storage for triggers and logs
-- [**Azure Application Insights**](/infra-catalog/azure-application-insights) — provides APM telemetry for monitoring and diagnostics
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — provides VNet integration for private resource access
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — provides credential-free access to Key Vault and other Azure services
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Function App is created
+- [**Azure Service Plan**](/infra/catalog/azure/service-plan) — provides the compute tier and scaling behavior
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — provides runtime state storage for triggers and logs
+- [**Azure Application Insights**](/infra/catalog/azure/application-insights) — provides APM telemetry for monitoring and diagnostics
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — provides VNet integration for private resource access
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — provides credential-free access to Key Vault and other Azure services

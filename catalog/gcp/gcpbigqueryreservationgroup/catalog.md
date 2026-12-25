@@ -86,4 +86,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP BigQuery Reservation**](/infra-catalog/gcp-bigquery-reservation) — the members
+- [**GCP BigQuery Reservation**](/infra/catalog/gcp/big-query-reservation) — the members

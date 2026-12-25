@@ -114,5 +114,5 @@ These are the most important decisions when configuring an Azure Monitor Data Co
 
 ## Works With
 
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — the most common target; reference its `vm_id` output as `targetResourceId`.
-- [**Azure Monitor Data Collection Rule**](/infra-catalog/azure-monitor-data-collection-rule) — the collection policy this association attaches; reference its `data_collection_rule_id` output.
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — the most common target; reference its `vm_id` output as `targetResourceId`.
+- [**Azure Monitor Data Collection Rule**](/infra/catalog/azure/monitor-data-collection-rule) — the collection policy this association attaches; reference its `data_collection_rule_id` output.

@@ -127,4 +127,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — provides notification targets for alarm, OK, and insufficient data state transitions
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — provides notification targets for alarm, OK, and insufficient data state transitions

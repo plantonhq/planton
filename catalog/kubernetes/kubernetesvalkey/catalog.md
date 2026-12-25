@@ -141,8 +141,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target; deploy the cache beside the application that uses it
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — backs the persistence volume the dataset (and replication bootstrap) depends on
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — issues and rotates the kubernetes.io/tls Secret the TLS block references
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — the applications that consume the exported endpoint and the auth Secret
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — provides the Prometheus operator CRDs the ServiceMonitor needs, turning cache health (memory, evictions, hit ratio, replica lag) into alerts
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target; deploy the cache beside the application that uses it
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — backs the persistence volume the dataset (and replication bootstrap) depends on
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — issues and rotates the kubernetes.io/tls Secret the TLS block references
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — the applications that consume the exported endpoint and the auth Secret
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — provides the Prometheus operator CRDs the ServiceMonitor needs, turning cache health (memory, evictions, hit ratio, replica lag) into alerts

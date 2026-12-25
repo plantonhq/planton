@@ -127,8 +127,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Karpenter EC2 Node Class**](/infra-catalog/kubernetes-karpenter-ec2-node-class) — the machine template (AMI, networking, storage, IAM) the fleet launches from; declare it right after the controller
-- [**Karpenter Node Pool**](/infra-catalog/kubernetes-karpenter-node-pool) — the fleet constraints (instance families, capacity types, limits, disruption policy); one class typically serves several pools
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the controller's IRSA identity; wire `irsaRoleArn` from its `role_arn` output
-- [**Cluster Autoscaler**](/infra-catalog/kubernetes-cluster-autoscaler) — the alternative fleet controller for pre-defined node groups; never both on the same capacity
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — pending pods from any workload trigger provisioning; no per-workload wiring needed
+- [**Karpenter EC2 Node Class**](/infra/catalog/kubernetes/karpenter-ec2-node-class) — the machine template (AMI, networking, storage, IAM) the fleet launches from; declare it right after the controller
+- [**Karpenter Node Pool**](/infra/catalog/kubernetes/karpenter-node-pool) — the fleet constraints (instance families, capacity types, limits, disruption policy); one class typically serves several pools
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the controller's IRSA identity; wire `irsaRoleArn` from its `role_arn` output
+- [**Cluster Autoscaler**](/infra/catalog/kubernetes/cluster-autoscaler) — the alternative fleet controller for pre-defined node groups; never both on the same capacity
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — pending pods from any workload trigger provisioning; no per-workload wiring needed

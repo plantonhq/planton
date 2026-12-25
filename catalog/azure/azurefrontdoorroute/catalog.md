@@ -159,8 +159,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Front Door Endpoint**](/infra-catalog/azure-front-door-endpoint) — the public entry hostname the route attaches to (ForceNew)
-- [**Azure Front Door Origin Group**](/infra-catalog/azure-front-door-origin-group) — the backend pool matched traffic forwards to
-- [**Azure Front Door Origin**](/infra-catalog/azure-front-door-origin) — listed in `originIds` so the route waits for backends to exist
-- [**Azure Front Door Custom Domain**](/infra-catalog/azure-front-door-custom-domain) — branded hostnames this route serves
-- [**Azure Front Door Rule Set**](/infra-catalog/azure-front-door-rule-set) — request/response transforms applied to traffic on this route
+- [**Azure Front Door Endpoint**](/infra/catalog/azure/front-door-endpoint) — the public entry hostname the route attaches to (ForceNew)
+- [**Azure Front Door Origin Group**](/infra/catalog/azure/front-door-origin-group) — the backend pool matched traffic forwards to
+- [**Azure Front Door Origin**](/infra/catalog/azure/front-door-origin) — listed in `originIds` so the route waits for backends to exist
+- [**Azure Front Door Custom Domain**](/infra/catalog/azure/front-door-custom-domain) — branded hostnames this route serves
+- [**Azure Front Door Rule Set**](/infra/catalog/azure/front-door-rule-set) — request/response transforms applied to traffic on this route

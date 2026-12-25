@@ -124,7 +124,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Cognitive Deployment**](/infra-catalog/azure-cognitive-deployment) — the model deployments applications call
-- [**Azure Cognitive Account Project**](/infra-catalog/azure-cognitive-account-project) — AI Foundry team workspaces on the account
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — customer-managed encryption
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — network rules and agent injection
+- [**Azure Cognitive Deployment**](/infra/catalog/azure/cognitive-deployment) — the model deployments applications call
+- [**Azure Cognitive Account Project**](/infra/catalog/azure/cognitive-account-project) — AI Foundry team workspaces on the account
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — customer-managed encryption
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — network rules and agent injection

@@ -134,8 +134,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Istio Destination Rule**](/infra-catalog/kubernetes-destination-rule) and [**Istio Service Entry**](/infra-catalog/kubernetes-service-entry) — traffic management against this control plane.
-- [**Istio Peer Authentication**](/infra-catalog/kubernetes-peer-authentication), [**Istio Request Authentication**](/infra-catalog/kubernetes-request-authentication), and [**Istio Authorization Policy**](/infra-catalog/kubernetes-authorization-policy) — mesh security policy.
-- [**Istio Telemetry**](/infra-catalog/kubernetes-telemetry) — observability configuration; [**Istio Envoy Filter**](/infra-catalog/kubernetes-envoy-filter) — the extensibility escape hatch.
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — Gateways using the exported `gateway_class_name` are provisioned by this control plane, with [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) and its siblings attaching to them.
-- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — the CRDs-only alternative for clusters that need the API types without the mesh runtime; deploying this full mesh later takes them over.
+- [**Istio Destination Rule**](/infra/catalog/kubernetes/destination-rule) and [**Istio Service Entry**](/infra/catalog/kubernetes/service-entry) — traffic management against this control plane.
+- [**Istio Peer Authentication**](/infra/catalog/kubernetes/peer-authentication), [**Istio Request Authentication**](/infra/catalog/kubernetes/request-authentication), and [**Istio Authorization Policy**](/infra/catalog/kubernetes/authorization-policy) — mesh security policy.
+- [**Istio Telemetry**](/infra/catalog/kubernetes/telemetry) — observability configuration; [**Istio Envoy Filter**](/infra/catalog/kubernetes/envoy-filter) — the extensibility escape hatch.
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — Gateways using the exported `gateway_class_name` are provisioned by this control plane, with [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) and its siblings attaching to them.
+- [**Istio Base CRDs**](/infra/catalog/kubernetes/istio-base-crds) — the CRDs-only alternative for clusters that need the API types without the mesh runtime; deploying this full mesh later takes them over.

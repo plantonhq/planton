@@ -110,6 +110,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Managed Redis**](/infra-catalog/azure-managed-redis) — the instance being granted on
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the workload identity whose principal_id is granted
-- [**Azure Managed Redis Geo Replication**](/infra-catalog/azure-managed-redis-geo-replication) — grants are per instance; geo-replicated applications grant their identity on every member
+- [**Azure Managed Redis**](/infra/catalog/azure/managed-redis) — the instance being granted on
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the workload identity whose principal_id is granted
+- [**Azure Managed Redis Geo Replication**](/infra/catalog/azure/managed-redis-geo-replication) — grants are per instance; geo-replicated applications grant their identity on every member

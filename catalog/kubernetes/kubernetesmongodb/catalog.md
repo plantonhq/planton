@@ -148,8 +148,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Percona Operator for MongoDB**](/infra-catalog/kubernetes-percona-mongo-operator) — runs the cluster; required.
-- [**MongoDB Backup**](/infra-catalog/kubernetes-mongodb-backup) — a backup taken at a moment you choose.
-- [**MongoDB Restore**](/infra-catalog/kubernetes-mongodb-restore) — restores a backup into the cluster.
-- [**MongoDB Cluster Sync**](/infra-catalog/kubernetes-mongodb-cluster-sync) — migrates a live MongoDB into it.
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — where keyless GCS backups land, by reference.
+- [**Percona Operator for MongoDB**](/infra/catalog/kubernetes/percona-mongo-operator) — runs the cluster; required.
+- [**MongoDB Backup**](/infra/catalog/kubernetes/mongodb-backup) — a backup taken at a moment you choose.
+- [**MongoDB Restore**](/infra/catalog/kubernetes/mongodb-restore) — restores a backup into the cluster.
+- [**MongoDB Cluster Sync**](/infra/catalog/kubernetes/mongodb-cluster-sync) — migrates a live MongoDB into it.
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — where keyless GCS backups land, by reference.

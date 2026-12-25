@@ -152,7 +152,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean VPC**](/infra-catalog/digital-ocean-vpc) — optional egress placement (`spec.vpc`)
-- [**DigitalOcean DNS Zone**](/infra-catalog/digital-ocean-dns-zone) — custom domains (`spec.domains`)
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — in-app database `clusterName`
-- [**DigitalOcean Function**](/infra-catalog/digital-ocean-function) — standalone functions app when the functions component should not share this app
+- [**DigitalOcean VPC**](/infra/catalog/digitalocean/vpc) — optional egress placement (`spec.vpc`)
+- [**DigitalOcean DNS Zone**](/infra/catalog/digitalocean/dns-zone) — custom domains (`spec.domains`)
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — in-app database `clusterName`
+- [**DigitalOcean Function**](/infra/catalog/digitalocean/function) — standalone functions app when the functions component should not share this app

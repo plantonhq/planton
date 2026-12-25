@@ -200,7 +200,7 @@ Once an environment's resources have applied, the deployment record lists every 
 A workload alone — a Deployment, an ECS service, a Cloud Function without a URL — is never an address. When neither source yields one, the card and the run say so in one sentence and name the kinds that would give the environment an address, so the fix is one of two moves: declare a serving domain on the environment, or add a resource that carries an address beside the workload. Rollout verification probes the addresses it finds and records whether each answered; an environment with nothing to probe is `unverifiable` with that reason, never a false green.
 
 <!-- SCREENSHOT: Pipeline deployment stage
-  Page: /{org}/service/{slug}/pipelines/runs/{id}
+  Page: /{org}/service/{slug}/runs/{id}
   Action: Show a pipeline run with the deployment stage in progress or completed
   Focus: The deployment stage section showing environment-specific deployment tasks
   Alt: Pipeline run detail showing the deployment stage with per-environment deployment tasks and their status

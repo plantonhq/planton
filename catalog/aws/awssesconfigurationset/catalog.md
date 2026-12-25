@@ -1,6 +1,6 @@
 # AWS SES Configuration Set
 
-Deploys an Amazon SES (SESv2) configuration set — the named group of sending rules that email identities and individual send calls opt into. A configuration set is the policy layer of the SES graph: TLS posture, dedicated IP pool, open/click tracking, suppression, deliverability dashboards, and event publishing are defined once here, and every identity that references the set ([AWS SES Email Identity](/infra-catalog/aws-ses-email-identity)) inherits them. Event publishing is where SES becomes observable — bounce/complaint feedback loops, the difference between a healthy sender reputation and a suspended account, are built from exactly the event destinations this set carries.
+Deploys an Amazon SES (SESv2) configuration set — the named group of sending rules that email identities and individual send calls opt into. A configuration set is the policy layer of the SES graph: TLS posture, dedicated IP pool, open/click tracking, suppression, deliverability dashboards, and event publishing are defined once here, and every identity that references the set ([AWS SES Email Identity](/infra/catalog/aws/ses-email-identity)) inherits them. Event publishing is where SES becomes observable — bounce/complaint feedback loops, the difference between a healthy sender reputation and a suspended account, are built from exactly the event destinations this set carries.
 
 ## What Gets Created
 
@@ -18,7 +18,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **Destination resources** — event destinations reference other Planton resources: an [AWS SNS Topic](/infra-catalog/aws-sns-topic) for the classic feedback loop, an AWS Kinesis Firehose plus an [AWS IAM Role](/infra-catalog/aws-iam-role) for analytics, or an AWS EventBridge Bus for rule-based routing. Create them first, or paste literal ARNs.
+- **Destination resources** — event destinations reference other Planton resources: an [AWS SNS Topic](/infra/catalog/aws/sns-topic) for the classic feedback loop, an AWS Kinesis Firehose plus an [AWS IAM Role](/infra/catalog/aws/iam-role) for analytics, or an AWS EventBridge Bus for rule-based routing. Create them first, or paste literal ARNs.
 
 ### AWS Account
 
@@ -149,7 +149,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SES Email Identity**](/infra-catalog/aws-ses-email-identity) — the verified sending domain or address that inherits this set as its default (references `configuration_set_name`)
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — the classic bounce/complaint feedback-loop destination
-- [**AWS Kinesis Firehose**](/infra-catalog/aws-kinesis-firehose) — streams email events to S3, Redshift, or OpenSearch for durable analytics
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role SES assumes for Firehose event delivery
+- [**AWS SES Email Identity**](/infra/catalog/aws/ses-email-identity) — the verified sending domain or address that inherits this set as its default (references `configuration_set_name`)
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — the classic bounce/complaint feedback-loop destination
+- [**AWS Kinesis Firehose**](/infra/catalog/aws/kinesis-firehose) — streams email events to S3, Redshift, or OpenSearch for durable analytics
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role SES assumes for Firehose event delivery

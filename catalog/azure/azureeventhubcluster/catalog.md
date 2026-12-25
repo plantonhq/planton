@@ -109,7 +109,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where the cluster lives
-- [**Azure Event Hub Namespace**](/infra-catalog/azure-event-hub-namespace) — placed on the cluster via `dedicatedClusterId` at creation
-- [**Azure Event Hub Namespace Customer Managed Key**](/infra-catalog/azure-event-hub-namespace-customer-managed-key) — BYOK encryption, which requires the single-tenant capacity this cluster provides
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — hubs on clustered namespaces may use up to 1024 partitions and 90-day retention
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where the cluster lives
+- [**Azure Event Hub Namespace**](/infra/catalog/azure/event-hub-namespace) — placed on the cluster via `dedicatedClusterId` at creation
+- [**Azure Event Hub Namespace Customer Managed Key**](/infra/catalog/azure/event-hub-namespace-customer-managed-key) — BYOK encryption, which requires the single-tenant capacity this cluster provides
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — hubs on clustered namespaces may use up to 1024 partitions and 90-day retention

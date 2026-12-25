@@ -98,7 +98,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — turns on Client ID Metadata Document registration, which this kind needs.
-- [**Auth0 Connection**](/infra-catalog/auth0-connection) — a domain-level connection (`isDomainConnection: true`) is the only way third-party applications sign people in.
-- [**Auth0 Resource Server**](/infra-catalog/auth0-resource-server) — the API the client is granted access to, and where sender-constrained tokens are required.
-- [**Auth0 Client**](/infra-catalog/auth0-client) — for a first-party application whose settings you own entirely, with no metadata document.
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — turns on Client ID Metadata Document registration, which this kind needs.
+- [**Auth0 Connection**](/infra/catalog/auth0/connection) — a domain-level connection (`isDomainConnection: true`) is the only way third-party applications sign people in.
+- [**Auth0 Resource Server**](/infra/catalog/auth0/resource-server) — the API the client is granted access to, and where sender-constrained tokens are required.
+- [**Auth0 Client**](/infra/catalog/auth0/client) — for a first-party application whose settings you own entirely, with no metadata document.

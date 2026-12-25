@@ -131,10 +131,10 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the group the topic resource sits in
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the most common event source (blob and queue events)
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — a source for secret and certificate lifecycle events
-- [**Azure Event Grid Event Subscription**](/infra-catalog/azure-eventgrid-event-subscription) — routes the topic's events to handlers via `systemTopicId`
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — identities attached for identity-based delivery
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants the topic's principal data-plane access on delivery targets
-- [**Azure Monitor Metric Alert**](/infra-catalog/azure-monitor-metric-alert) — alerts on the topic's delivery and drop counters
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the group the topic resource sits in
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the most common event source (blob and queue events)
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — a source for secret and certificate lifecycle events
+- [**Azure Event Grid Event Subscription**](/infra/catalog/azure/eventgrid-event-subscription) — routes the topic's events to handlers via `systemTopicId`
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — identities attached for identity-based delivery
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants the topic's principal data-plane access on delivery targets
+- [**Azure Monitor Metric Alert**](/infra/catalog/azure/monitor-metric-alert) — alerts on the topic's delivery and drop counters

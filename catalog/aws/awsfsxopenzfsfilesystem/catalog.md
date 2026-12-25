@@ -140,6 +140,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — provides subnets for file system network interface placement
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls NFS traffic (TCP 111, 2049, 20001-20003) access to the file system
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for encryption at rest
+- [**AWS VPC**](/infra/catalog/aws/vpc) — provides subnets for file system network interface placement
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls NFS traffic (TCP 111, 2049, 20001-20003) access to the file system
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for encryption at rest

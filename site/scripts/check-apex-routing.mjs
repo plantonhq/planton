@@ -51,7 +51,7 @@ const ROOT_FILES = ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt'
  * registry path under one of these is a mistake this guard would otherwise
  * misreport as "add to the router's list".
  */
-const CONSOLE_ROOTS = new Set(['dashboard', 'login', 'logout', 'signup', 'auth', 'oauth', 'api', 'orgs', 'organization']);
+const CONSOLE_ROOTS = new Set(['dashboard', 'login', 'logout', 'signup', 'auth', 'oauth', 'api', 'organization', 'infra']);
 
 function fail(message) {
   console.error(`\u2717 ${GUARD}: ${message}`);

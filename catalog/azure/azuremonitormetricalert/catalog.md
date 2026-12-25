@@ -134,7 +134,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Monitor Action Group**](/infra-catalog/azure-monitor-action-group) — the notification hub the rule fires into
-- [**Azure Application Insights Standard Web Test**](/infra-catalog/azure-application-insights-standard-web-test) — the availability probe the web-test family watches
-- [**Azure Application Insights**](/infra-catalog/azure-application-insights) — the component behind the web test
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the rule is created
+- [**Azure Monitor Action Group**](/infra/catalog/azure/monitor-action-group) — the notification hub the rule fires into
+- [**Azure Application Insights Standard Web Test**](/infra/catalog/azure/application-insights-standard-web-test) — the availability probe the web-test family watches
+- [**Azure Application Insights**](/infra/catalog/azure/application-insights) — the component behind the web test
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the rule is created

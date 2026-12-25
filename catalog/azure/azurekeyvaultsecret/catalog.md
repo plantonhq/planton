@@ -122,7 +122,7 @@ After provisioning, `status.outputs` contains the identifiers consumers referenc
 
 ## Works With
 
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the vault the secret lives in
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — a typical value source (connection strings and access keys worth vaulting)
-- [**Azure AI Search Service**](/infra-catalog/azure-search-service) — another value source (admin keys under a rotation policy)
-- [**Azure Function App Flex Consumption**](/infra-catalog/azure-function-app-flex-consumption) — consumes the secret at runtime through Key Vault references in app settings
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the vault the secret lives in
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — a typical value source (connection strings and access keys worth vaulting)
+- [**Azure AI Search Service**](/infra/catalog/azure/search-service) — another value source (admin keys under a rotation policy)
+- [**Azure Function App Flex Consumption**](/infra/catalog/azure/function-app-flex-consumption) — consumes the secret at runtime through Key Vault references in app settings

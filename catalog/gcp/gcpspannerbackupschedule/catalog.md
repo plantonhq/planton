@@ -121,6 +121,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Spanner Instance**](/infra-catalog/gcp-spanner-instance) — hosts the database and gates incremental backups by edition
-- [**GCP Spanner Database**](/infra-catalog/gcp-spanner-database) — the database this schedule protects
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides customer-managed keys for backup-level CMEK encryption
+- [**GCP Spanner Instance**](/infra/catalog/gcp/spanner-instance) — hosts the database and gates incremental backups by edition
+- [**GCP Spanner Database**](/infra/catalog/gcp/spanner-database) — the database this schedule protects
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides customer-managed keys for backup-level CMEK encryption

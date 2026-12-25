@@ -101,6 +101,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Gateway Policy**](/infra-catalog/cloudflare-zero-trust-gateway-policy) — the filtering rules this panel sets the behavior for; block-page branding and TLS inspection change what those policies can see and show.
-- [**Cloudflare Zero Trust DNS Location**](/infra-catalog/cloudflare-zero-trust-dns-location) — the entry points DNS filtering runs against.
-- [**Cloudflare Zero Trust Organization**](/infra-catalog/cloudflare-zero-trust-organization) — the login half of Zero Trust; this kind is the traffic half.
+- [**Cloudflare Zero Trust Gateway Policy**](/infra/catalog/cloudflare/zero-trust-gateway-policy) — the filtering rules this panel sets the behavior for; block-page branding and TLS inspection change what those policies can see and show.
+- [**Cloudflare Zero Trust DNS Location**](/infra/catalog/cloudflare/zero-trust-dns-location) — the entry points DNS filtering runs against.
+- [**Cloudflare Zero Trust Organization**](/infra/catalog/cloudflare/zero-trust-organization) — the login half of Zero Trust; this kind is the traffic half.

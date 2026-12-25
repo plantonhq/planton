@@ -112,7 +112,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Tag Value**](/infra-catalog/gcp-tag-value) — the values declared under this key
-- [**GCP Tag Binding**](/infra-catalog/gcp-tag-binding) — attaches a value to a resource
-- [**GCP Organization Policy**](/infra-catalog/gcp-org-policy) — rules conditioned on the tag
-- [**GCP Project**](/infra-catalog/gcp-project) — the owner of a project-scoped key
+- [**GCP Tag Value**](/infra/catalog/gcp/tag-value) — the values declared under this key
+- [**GCP Tag Binding**](/infra/catalog/gcp/tag-binding) — attaches a value to a resource
+- [**GCP Organization Policy**](/infra/catalog/gcp/org-policy) — rules conditioned on the tag
+- [**GCP Project**](/infra/catalog/gcp/project) — the owner of a project-scoped key

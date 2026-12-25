@@ -86,5 +86,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Vector Search Collection**](/infra-catalog/gcp-vector-search-collection) — an external vector database RAG Engine can use instead of its managed one
-- [**GCP Vertex AI Agent Engine**](/infra-catalog/gcp-vertex-ai-agent-engine) — the agent runtime that consumes RAG corpora
+- [**GCP Vector Search Collection**](/infra/catalog/gcp/vector-search-collection) — an external vector database RAG Engine can use instead of its managed one
+- [**GCP Vertex AI Agent Engine**](/infra/catalog/gcp/vertex-ai-agent-engine) — the agent runtime that consumes RAG corpora

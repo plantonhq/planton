@@ -132,8 +132,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the domain is created in
-- [**Azure Event Grid Domain Topic**](/infra-catalog/azure-eventgrid-domain-topic) — the declared per-tenant streams; each references this domain's `domain_id`
-- [**Azure Event Grid Event Subscription**](/infra-catalog/azure-eventgrid-event-subscription) — fans a domain topic's events out to queues, Functions, webhooks, and hubs
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the pre-grantable delivery identity for USER_ASSIGNED domains
-- [**Azure Event Grid Topic**](/infra-catalog/azure-eventgrid-topic) — the single-stream alternative when a handful of well-known streams beats thousands of tenant topics
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the domain is created in
+- [**Azure Event Grid Domain Topic**](/infra/catalog/azure/eventgrid-domain-topic) — the declared per-tenant streams; each references this domain's `domain_id`
+- [**Azure Event Grid Event Subscription**](/infra/catalog/azure/eventgrid-event-subscription) — fans a domain topic's events out to queues, Functions, webhooks, and hubs
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the pre-grantable delivery identity for USER_ASSIGNED domains
+- [**Azure Event Grid Topic**](/infra/catalog/azure/eventgrid-topic) — the single-stream alternative when a handful of well-known streams beats thousands of tenant topics

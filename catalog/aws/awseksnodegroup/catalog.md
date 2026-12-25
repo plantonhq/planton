@@ -152,8 +152,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — provides the Kubernetes control plane this node group registers with
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the worker node role with the EKS and ECR policies
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for worker node placement
-- [**AWS Launch Template**](/infra-catalog/aws-launch-template) — provides custom launch mechanics for template-driven fleets
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — scopes SSH access when remote access is enabled
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — provides the Kubernetes control plane this node group registers with
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the worker node role with the EKS and ECR policies
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for worker node placement
+- [**AWS Launch Template**](/infra/catalog/aws/launch-template) — provides custom launch mechanics for template-driven fleets
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — scopes SSH access when remote access is enabled

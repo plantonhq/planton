@@ -163,9 +163,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides the source bucket for DAG files, plugins, and requirements
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the execution role for accessing AWS services from DAGs
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the two private subnets for MWAA network interfaces
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — carries the self-referencing ingress and HTTPS rules attached to the MWAA VPC endpoints
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for environment data encryption
-- [**AWS VPC Endpoint**](/infra-catalog/aws-vpc-endpoint) — consumes the endpoint-service outputs under customer-managed endpoint management
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides the source bucket for DAG files, plugins, and requirements
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the execution role for accessing AWS services from DAGs
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the two private subnets for MWAA network interfaces
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — carries the self-referencing ingress and HTTPS rules attached to the MWAA VPC endpoints
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for environment data encryption
+- [**AWS VPC Endpoint**](/infra/catalog/aws/vpc-endpoint) — consumes the endpoint-service outputs under customer-managed endpoint management

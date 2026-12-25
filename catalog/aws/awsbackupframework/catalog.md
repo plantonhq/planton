@@ -100,7 +100,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Config Recorder**](/infra-catalog/aws-config-recorder) — the hard prerequisite: framework evaluations run on Config, and the region's recorder must be active
-- [**AWS Backup Report Plan**](/infra-catalog/aws-backup-report-plan) — consumes `framework_arn` to produce scheduled compliance reports
-- [**AWS Backup Plan**](/infra-catalog/aws-backup-plan) — the coverage controls evaluate whether resources are protected by a plan
-- [**AWS Backup Vault**](/infra-catalog/aws-backup-vault) — the vault-lock control verifies recovery points sit behind Vault Lock
+- [**AWS Config Recorder**](/infra/catalog/aws/config-recorder) — the hard prerequisite: framework evaluations run on Config, and the region's recorder must be active
+- [**AWS Backup Report Plan**](/infra/catalog/aws/backup-report-plan) — consumes `framework_arn` to produce scheduled compliance reports
+- [**AWS Backup Plan**](/infra/catalog/aws/backup-plan) — the coverage controls evaluate whether resources are protected by a plan
+- [**AWS Backup Vault**](/infra/catalog/aws/backup-vault) — the vault-lock control verifies recovery points sit behind Vault Lock

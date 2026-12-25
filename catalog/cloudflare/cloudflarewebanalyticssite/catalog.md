@@ -114,6 +114,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone a zone-measured site references via `zoneTag`
-- [**Cloudflare Logpush Job**](/infra-catalog/cloudflare-logpush-job) — the server-side view of the same traffic, including non-browser requests
-- [**Cloudflare Notification Policy**](/infra-catalog/cloudflare-notification-policy) — alerting on the web-analytics metrics family
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone a zone-measured site references via `zoneTag`
+- [**Cloudflare Logpush Job**](/infra/catalog/cloudflare/logpush-job) — the server-side view of the same traffic, including non-browser requests
+- [**Cloudflare Notification Policy**](/infra/catalog/cloudflare/notification-policy) — alerting on the web-analytics metrics family

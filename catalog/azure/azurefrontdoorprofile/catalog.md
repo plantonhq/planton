@@ -121,9 +121,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Front Door profile is created
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — pre-created, pre-granted identities for reading Key Vault certificates
-- [**Azure Front Door Endpoint**](/infra-catalog/azure-front-door-endpoint) — the public entry hostname referencing this profile
-- [**Azure Front Door Origin Group**](/infra-catalog/azure-front-door-origin-group) — a load-balanced backend pool referencing this profile
-- [**Azure Front Door Origin**](/infra-catalog/azure-front-door-origin) — one backend inside an origin group
-- [**Azure Front Door Route**](/infra-catalog/azure-front-door-route) — connects an endpoint to an origin group by URL pattern
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Front Door profile is created
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — pre-created, pre-granted identities for reading Key Vault certificates
+- [**Azure Front Door Endpoint**](/infra/catalog/azure/front-door-endpoint) — the public entry hostname referencing this profile
+- [**Azure Front Door Origin Group**](/infra/catalog/azure/front-door-origin-group) — a load-balanced backend pool referencing this profile
+- [**Azure Front Door Origin**](/infra/catalog/azure/front-door-origin) — one backend inside an origin group
+- [**Azure Front Door Route**](/infra/catalog/azure/front-door-route) — connects an endpoint to an origin group by URL pattern

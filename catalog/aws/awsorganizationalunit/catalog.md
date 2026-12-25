@@ -113,6 +113,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Organization**](/infra-catalog/aws-organization) — the organization whose root first-level OUs hang off, wired via the `parentId` reference
-- [**AWS Organization Account**](/infra-catalog/aws-organization-account) — member accounts placed in this OU (`parentId` → this OU's `ou_id` output)
-- [**AWS Organization Policy**](/infra-catalog/aws-organization-policy) — guardrails attached to this OU, inherited by everything beneath it
+- [**AWS Organization**](/infra/catalog/aws/organization) — the organization whose root first-level OUs hang off, wired via the `parentId` reference
+- [**AWS Organization Account**](/infra/catalog/aws/organization-account) — member accounts placed in this OU (`parentId` → this OU's `ou_id` output)
+- [**AWS Organization Policy**](/infra/catalog/aws/organization-policy) — guardrails attached to this OU, inherited by everything beneath it

@@ -89,4 +89,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Payment Method Configuration**](/infra-catalog/stripe-payment-method-configuration) — the methods whose payments Radar screens.
+- [**Stripe Payment Method Configuration**](/infra/catalog/stripe/payment-method-configuration) — the methods whose payments Radar screens.

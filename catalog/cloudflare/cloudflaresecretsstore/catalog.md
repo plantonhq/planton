@@ -85,6 +85,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Secrets Store Secret**](/infra-catalog/cloudflare-secrets-store-secret) — the secrets inside this store, each a separate resource wired to `store_id`.
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — secrets-store bindings that read secrets from this vault at runtime.
-- [**Cloudflare AI Gateway**](/infra-catalog/cloudflare-ai-gateway) — BYO-keys authentication backed by secrets in this store.
+- [**Cloudflare Secrets Store Secret**](/infra/catalog/cloudflare/secrets-store-secret) — the secrets inside this store, each a separate resource wired to `store_id`.
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — secrets-store bindings that read secrets from this vault at runtime.
+- [**Cloudflare AI Gateway**](/infra/catalog/cloudflare/ai-gateway) — BYO-keys authentication backed by secrets in this store.

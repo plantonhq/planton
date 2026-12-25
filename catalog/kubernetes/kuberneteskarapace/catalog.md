@@ -122,8 +122,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — the cluster storing schemas; wire `bootstrapServers` from its outputs
-- [**Kafka User**](/infra-catalog/kubernetes-kafka-user) — operator-generated SASL credentials via `passwordSecret`
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — cert-manager-issued TLS for `serverTls`
-- [**Kafka Connect**](/infra-catalog/kubernetes-kafka-connect) — Connect converters point `schema.registry.url` at the `endpoint` output
-- [**Kafka UI**](/infra-catalog/kubernetes-kafka-ui) — schema-aware browsing wired through the same endpoint
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — the cluster storing schemas; wire `bootstrapServers` from its outputs
+- [**Kafka User**](/infra/catalog/kubernetes/kafka-user) — operator-generated SASL credentials via `passwordSecret`
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — cert-manager-issued TLS for `serverTls`
+- [**Kafka Connect**](/infra/catalog/kubernetes/kafka-connect) — Connect converters point `schema.registry.url` at the `endpoint` output
+- [**Kafka UI**](/infra/catalog/kubernetes/kafka-ui) — schema-aware browsing wired through the same endpoint

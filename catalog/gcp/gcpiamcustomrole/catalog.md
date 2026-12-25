@@ -111,7 +111,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project that owns the role
-- [**GCP Project IAM Member**](/infra-catalog/gcp-project-iam-member) — grants this role at project scope by referencing the `name` output
-- [**GCP Service Account IAM Member**](/infra-catalog/gcp-service-account-iam-member) — grants this role ON a service account by referencing the `name` output
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — its inline `projectIamRoles` list also accepts this role's fully-qualified name
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project that owns the role
+- [**GCP Project IAM Member**](/infra/catalog/gcp/project-iam-member) — grants this role at project scope by referencing the `name` output
+- [**GCP Service Account IAM Member**](/infra/catalog/gcp/service-account-iam-member) — grants this role ON a service account by referencing the `name` output
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — its inline `projectIamRoles` list also accepts this role's fully-qualified name

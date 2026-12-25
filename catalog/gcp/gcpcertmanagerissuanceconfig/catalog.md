@@ -18,7 +18,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### GCP Project
 
-- **A Certificate Authority Service pool** with an enabled authority — a [GCP Private CA Pool](/infra-catalog/gcp-private-ca-pool) and a GCP Private CA Certificate Authority inside it.
+- **A Certificate Authority Service pool** with an enabled authority — a [GCP Private CA Pool](/infra/catalog/gcp/private-ca-pool) and a GCP Private CA Certificate Authority inside it.
 - **Permission to grant on the pool** — the block creates the Certificate Manager service agent (`service-<project_number>@gcp-sa-certificatemanager.iam.gserviceaccount.com`) and grants it `roles/privateca.certificateRequester` on the pool, which Google checks when the config is created, so the deploying identity needs `privateca.caPools.setIamPolicy` on the pool.
 
 ## Deploy
@@ -116,6 +116,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cert Manager Cert**](/infra-catalog/gcp-cert-manager-cert) — names this config in `managed.issuance_config` and is issued from the pool
-- [**GCP Private CA Pool**](/infra-catalog/gcp-private-ca-pool) — its `name` output feeds `caPool`
-- [**GCP Private CA Certificate Authority**](/infra-catalog/gcp-private-ca-certificate-authority) — the enabled authority the pool needs before anything issues
+- [**GCP Cert Manager Cert**](/infra/catalog/gcp/cert-manager-cert) — names this config in `managed.issuance_config` and is issued from the pool
+- [**GCP Private CA Pool**](/infra/catalog/gcp/private-ca-pool) — its `name` output feeds `caPool`
+- [**GCP Private CA Certificate Authority**](/infra/catalog/gcp/private-ca-certificate-authority) — the enabled authority the pool needs before anything issues

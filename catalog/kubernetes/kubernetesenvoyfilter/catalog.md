@@ -128,10 +128,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — the prerequisite CRDs the EnvoyFilter kind is defined by
-- [**Istio**](/infra-catalog/kubernetes-istio) — the control plane (istiod) that merges the patches into proxy configuration
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — the most common `targetRefs` attachment point for gateway-level filters
-- [**Istio Service Entry**](/infra-catalog/kubernetes-service-entry) — an attachment target for patching egress to external hosts
-- [**Istio Destination Rule**](/infra-catalog/kubernetes-destination-rule) — the typed API to prefer for cluster-level tuning; reach for EnvoyFilter only for what it does not expose
-- [**Istio Telemetry**](/infra-catalog/kubernetes-telemetry) — the typed API to prefer for observability configuration
-- [**Istio Authorization Policy**](/infra-catalog/kubernetes-authorization-policy) — the typed API to prefer for access control
+- [**Istio Base CRDs**](/infra/catalog/kubernetes/istio-base-crds) — the prerequisite CRDs the EnvoyFilter kind is defined by
+- [**Istio**](/infra/catalog/kubernetes/istio) — the control plane (istiod) that merges the patches into proxy configuration
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — the most common `targetRefs` attachment point for gateway-level filters
+- [**Istio Service Entry**](/infra/catalog/kubernetes/service-entry) — an attachment target for patching egress to external hosts
+- [**Istio Destination Rule**](/infra/catalog/kubernetes/destination-rule) — the typed API to prefer for cluster-level tuning; reach for EnvoyFilter only for what it does not expose
+- [**Istio Telemetry**](/infra/catalog/kubernetes/telemetry) — the typed API to prefer for observability configuration
+- [**Istio Authorization Policy**](/infra/catalog/kubernetes/authorization-policy) — the typed API to prefer for access control

@@ -108,7 +108,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Vertex AI Search Engine**](/infra-catalog/gcp-vertex-ai-search-engine) — the app over the connector's stores
-- [**GCP Vertex AI Search Data Store**](/infra-catalog/gcp-vertex-ai-search-data-store) — stores you fill yourself
-- [**GCP Secret Manager Secret**](/infra-catalog/gcp-secret-manager-secret) — the source credentials
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
+- [**GCP Vertex AI Search Engine**](/infra/catalog/gcp/vertex-ai-search-engine) — the app over the connector's stores
+- [**GCP Vertex AI Search Data Store**](/infra/catalog/gcp/vertex-ai-search-data-store) — stores you fill yourself
+- [**GCP Secret Manager Secret**](/infra/catalog/gcp/secret-manager-secret) — the source credentials
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption

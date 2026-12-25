@@ -139,6 +139,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the query-side destination, wired via `cloudwatch.logGroupName`
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the delivery role Bedrock assumes for CloudWatch writes, wired via `cloudwatch.roleArn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the retention destination and the large-payload spillover, wired via `bucketName` references
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the query-side destination, wired via `cloudwatch.logGroupName`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the delivery role Bedrock assumes for CloudWatch writes, wired via `cloudwatch.roleArn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the retention destination and the large-payload spillover, wired via `bucketName` references

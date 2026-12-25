@@ -139,7 +139,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the findings-export destination, and where trusted/threat list files live
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — encrypts exported findings (required by AWS for export)
-- [**AWS GuardDuty Malware Protection Plan**](/infra-catalog/aws-guard-duty-malware-protection-plan) — on-upload malware scanning for S3 buckets, a separate GuardDuty surface with no detector edge
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — the workloads EKS audit-log and runtime-monitoring plans watch
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the findings-export destination, and where trusted/threat list files live
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — encrypts exported findings (required by AWS for export)
+- [**AWS GuardDuty Malware Protection Plan**](/infra/catalog/aws/guard-duty-malware-protection-plan) — on-upload malware scanning for S3 buckets, a separate GuardDuty surface with no detector edge
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — the workloads EKS audit-log and runtime-monitoring plans watch

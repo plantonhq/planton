@@ -161,6 +161,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — the control plane this pool attaches to, referenced by its `name` and `location` outputs
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the minimal node identity for production pools
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — CMEK encryption for node boot disks
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — the control plane this pool attaches to, referenced by its `name` and `location` outputs
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the minimal node identity for production pools
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — CMEK encryption for node boot disks

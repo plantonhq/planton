@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — both endpoints of the edge, referenced by their `virtual_network_id` outputs
-- [**Azure Firewall**](/infra-catalog/azure-firewall) — the hub appliance that relays spoke-to-spoke traffic (pair with `allowForwardedTraffic` on hub-to-spoke directions)
-- [**Azure Route Table**](/infra-catalog/azure-route-table) — steers spoke traffic through the hub appliance the peering carries it to
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — both endpoints of the edge, referenced by their `virtual_network_id` outputs
+- [**Azure Firewall**](/infra/catalog/azure/firewall) — the hub appliance that relays spoke-to-spoke traffic (pair with `allowForwardedTraffic` on hub-to-spoke directions)
+- [**Azure Route Table**](/infra/catalog/azure/route-table) — steers spoke traffic through the hub appliance the peering carries it to

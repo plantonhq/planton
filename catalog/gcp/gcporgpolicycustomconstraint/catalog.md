@@ -97,5 +97,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Organization Policy**](/infra-catalog/gcp-org-policy) — enforces this constraint at a project, folder, or the organization by reference
-- [**GCP Folder**](/infra-catalog/gcp-folder) — the scopes the enforcing policies typically sit on
+- [**GCP Organization Policy**](/infra/catalog/gcp/org-policy) — enforces this constraint at a project, folder, or the organization by reference
+- [**GCP Folder**](/infra/catalog/gcp/folder) — the scopes the enforcing policies typically sit on

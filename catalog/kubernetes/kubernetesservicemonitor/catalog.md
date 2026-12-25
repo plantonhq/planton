@@ -128,8 +128,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kube Prometheus Stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — installs the CRDs and the Prometheus that scrapes through the monitor.
-- [**Pod Monitor**](/infra-catalog/kubernetes-pod-monitor) — scrapes pods directly, without a Service.
-- [**Prometheus Rule**](/infra-catalog/kubernetes-prometheus-rule) — alerts and recording rules over the scraped series.
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — holds the scrape credentials the monitor references.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target the monitor lives in.
+- [**Kube Prometheus Stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — installs the CRDs and the Prometheus that scrapes through the monitor.
+- [**Pod Monitor**](/infra/catalog/kubernetes/pod-monitor) — scrapes pods directly, without a Service.
+- [**Prometheus Rule**](/infra/catalog/kubernetes/prometheus-rule) — alerts and recording rules over the scraped series.
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — holds the scrape credentials the monitor references.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target the monitor lives in.

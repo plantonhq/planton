@@ -140,6 +140,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — where the runner's network interfaces live; the placement that defines what it can reach
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — extra groups a private target trusts, attached beside the created outbound-only group
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the runner's runtime identity, composed first-class with exactly the permissions its workloads need
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — where the runner's network interfaces live; the placement that defines what it can reach
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — extra groups a private target trusts, attached beside the created outbound-only group
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the runner's runtime identity, composed first-class with exactly the permissions its workloads need

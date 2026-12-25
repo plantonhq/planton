@@ -136,10 +136,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the topic is created
-- [**GCP Pub/Sub Schema**](/infra-catalog/gcp-pub-sub-schema) — provides the message contract enforced at publish time
-- [**GCP Pub/Sub Subscription**](/infra-catalog/gcp-pub-sub-subscription) — consumes this topic's stream (pull, push, BigQuery, or Cloud Storage delivery)
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the CMEK encryption key for messages at rest
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — provides the source bucket for Cloud Storage ingestion
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the federated identity ingestion pipelines authenticate with, and the caller for AI-inference transforms
-- [**GCP Vertex AI Endpoint**](/infra-catalog/gcp-vertex-ai-endpoint) — the model endpoint behind AI-inference message transforms
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the topic is created
+- [**GCP Pub/Sub Schema**](/infra/catalog/gcp/pub-sub-schema) — provides the message contract enforced at publish time
+- [**GCP Pub/Sub Subscription**](/infra/catalog/gcp/pub-sub-subscription) — consumes this topic's stream (pull, push, BigQuery, or Cloud Storage delivery)
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the CMEK encryption key for messages at rest
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — provides the source bucket for Cloud Storage ingestion
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the federated identity ingestion pipelines authenticate with, and the caller for AI-inference transforms
+- [**GCP Vertex AI Endpoint**](/infra/catalog/gcp/vertex-ai-endpoint) — the model endpoint behind AI-inference message transforms

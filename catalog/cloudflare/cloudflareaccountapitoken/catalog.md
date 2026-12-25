@@ -105,5 +105,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Secrets Store Secret**](/infra-catalog/cloudflare-secrets-store-secret) — where the minted `value` can live so Workers and pipelines consume it without re-handling the credential
-- [**Cloudflare Zero Trust Access Service Token**](/infra-catalog/cloudflare-zero-trust-access-service-token) — machine credentials for Access-protected applications, a different trust domain from API tokens
+- [**Cloudflare Secrets Store Secret**](/infra/catalog/cloudflare/secrets-store-secret) — where the minted `value` can live so Workers and pipelines consume it without re-handling the credential
+- [**Cloudflare Zero Trust Access Service Token**](/infra/catalog/cloudflare/zero-trust-access-service-token) — machine credentials for Access-protected applications, a different trust domain from API tokens

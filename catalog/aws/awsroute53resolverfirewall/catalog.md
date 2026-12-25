@@ -148,6 +148,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the VPCs the policy filters, wired via `vpcAssociations[].vpcId`
-- [**AWS Route 53 Resolver Query Logging**](/infra-catalog/aws-route53-resolver-query-log) — the only way to see what fired: query logs carry the firewall's rule verdicts, and the firewall itself logs nothing
-- [**AWS Route 53 Resolver Endpoint**](/infra-catalog/aws-route53-resolver-endpoint) — hybrid-DNS forwarding for the same VPCs; the firewall evaluates queries before they forward
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the VPCs the policy filters, wired via `vpcAssociations[].vpcId`
+- [**AWS Route 53 Resolver Query Logging**](/infra/catalog/aws/route53-resolver-query-log) — the only way to see what fired: query logs carry the firewall's rule verdicts, and the firewall itself logs nothing
+- [**AWS Route 53 Resolver Endpoint**](/infra/catalog/aws/route53-resolver-endpoint) — hybrid-DNS forwarding for the same VPCs; the firewall evaluates queries before they forward

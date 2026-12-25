@@ -108,6 +108,6 @@ These are the most important decisions when configuring an Azure DNS Resolver Vi
 
 ## Works With
 
-- [**Azure DNS Forwarding Ruleset**](/infra-catalog/azure-private-dns-resolver-forwarding-ruleset) — the rule book this link activates; reference its `dns_forwarding_ruleset_id` output.
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — the network that starts forwarding; reference its `virtual_network_id` output.
-- [**Azure DNS Private Resolver**](/infra-catalog/azure-private-dns-resolver) — owns the outbound endpoint the linked networks' queries egress through.
+- [**Azure DNS Forwarding Ruleset**](/infra/catalog/azure/private-dns-resolver-forwarding-ruleset) — the rule book this link activates; reference its `dns_forwarding_ruleset_id` output.
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — the network that starts forwarding; reference its `virtual_network_id` output.
+- [**Azure DNS Private Resolver**](/infra/catalog/azure/private-dns-resolver) — owns the outbound endpoint the linked networks' queries egress through.

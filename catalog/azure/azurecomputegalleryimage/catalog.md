@@ -152,9 +152,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the gallery and image live in
-- [**Azure Compute Gallery**](/infra-catalog/azure-compute-gallery) — the gallery the definition lives in, referenced by its `gallery_name` output
-- [**Azure Disk Snapshot**](/infra-catalog/azure-disk-snapshot) — the prepared-OS-disk source for snapshot-built versions
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — holds the VHD page blob for blob-sourced versions
-- [**Azure Disk Encryption Set**](/infra-catalog/azure-disk-encryption-set) — customer-managed-key encryption for a region's replicas
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — deploys from a pinned version ID or the definition's latest
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the gallery and image live in
+- [**Azure Compute Gallery**](/infra/catalog/azure/compute-gallery) — the gallery the definition lives in, referenced by its `gallery_name` output
+- [**Azure Disk Snapshot**](/infra/catalog/azure/disk-snapshot) — the prepared-OS-disk source for snapshot-built versions
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — holds the VHD page blob for blob-sourced versions
+- [**Azure Disk Encryption Set**](/infra/catalog/azure/disk-encryption-set) — customer-managed-key encryption for a region's replicas
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — deploys from a pinned version ID or the definition's latest

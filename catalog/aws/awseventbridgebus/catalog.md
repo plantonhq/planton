@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EventBridge Rule**](/infra-catalog/aws-event-bridge-rule) — attaches to this bus and routes matching events to Lambda, SQS, SNS, and Step Functions targets
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for encrypting events at rest
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) — provides a dead letter queue for events that fail delivery
+- [**AWS EventBridge Rule**](/infra/catalog/aws/event-bridge-rule) — attaches to this bus and routes matching events to Lambda, SQS, SNS, and Step Functions targets
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for encrypting events at rest
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — provides a dead letter queue for events that fail delivery

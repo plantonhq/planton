@@ -136,8 +136,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the host is created in
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — the network the host serves; Developer hosts attach to it directly
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — the dedicated `AzureBastionSubnet` that dedicated-infrastructure hosts deploy into
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the Standard static address the host binds exclusively
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — the machines sessions reach over their private addresses
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the host is created in
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — the network the host serves; Developer hosts attach to it directly
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — the dedicated `AzureBastionSubnet` that dedicated-infrastructure hosts deploy into
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the Standard static address the host binds exclusively
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — the machines sessions reach over their private addresses

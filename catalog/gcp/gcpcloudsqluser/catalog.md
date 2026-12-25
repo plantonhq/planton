@@ -17,7 +17,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### GCP Project
 
-- **A Cloud SQL instance** — the [GCP Cloud SQL](/infra-catalog/gcp-cloud-sql) instance the user authenticates against. Reference it so the pipeline deploys the instance first.
+- **A Cloud SQL instance** — the [GCP Cloud SQL](/infra/catalog/gcp/cloud-sql) instance the user authenticates against. Reference it so the pipeline deploys the instance first.
 - **IAM authentication flag** (IAM-typed users on PostgreSQL) — the instance must carry the database flag `cloudsql.iam_authentication: "on"` before IAM users can be created.
 
 ## Deploy
@@ -118,6 +118,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud SQL**](/infra-catalog/gcp-cloud-sql) — the instance this user authenticates against
-- [**GCP Cloud SQL Database**](/infra-catalog/gcp-cloud-sql-database) — the database the application connects to with these credentials
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the workload identity behind a CLOUD_IAM_SERVICE_ACCOUNT user
+- [**GCP Cloud SQL**](/infra/catalog/gcp/cloud-sql) — the instance this user authenticates against
+- [**GCP Cloud SQL Database**](/infra/catalog/gcp/cloud-sql-database) — the database the application connects to with these credentials
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the workload identity behind a CLOUD_IAM_SERVICE_ACCOUNT user

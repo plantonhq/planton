@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the subnetwork is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network that contains this subnetwork
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — consumes the subnet and its secondary ranges for VPC-native pod and service IPs
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the subnetwork is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network that contains this subnetwork
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — consumes the subnet and its secondary ranges for VPC-native pod and service IPs

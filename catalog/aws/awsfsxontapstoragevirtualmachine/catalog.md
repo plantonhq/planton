@@ -124,5 +124,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS FSx ONTAP File System**](/infra-catalog/aws-fsx-ontap-file-system) — provides the parent file system infrastructure for this SVM
-- [**AWS FSx ONTAP Volume**](/infra-catalog/aws-fsx-ontap-volume) — the data volumes that attach to this SVM by `svm_id` and mount through its endpoints
+- [**AWS FSx ONTAP File System**](/infra/catalog/aws/fsx-ontap-file-system) — provides the parent file system infrastructure for this SVM
+- [**AWS FSx ONTAP Volume**](/infra/catalog/aws/fsx-ontap-volume) — the data volumes that attach to this SVM by `svm_id` and mount through its endpoints

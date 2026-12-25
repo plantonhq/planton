@@ -134,8 +134,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the vault's resource group, where the protection lives
-- [**Azure Recovery Services Vault**](/infra-catalog/azure-recovery-services-vault) — the vault that protects the share
-- [**Azure Backup Container (Storage Account)**](/infra-catalog/azure-backup-container-storage-account) — the account registration this binding wires through
-- [**Azure Storage Share**](/infra-catalog/azure-storage-share) — the file share being protected
-- [**Azure Backup Policy (File Share)**](/infra-catalog/azure-backup-policy-file-share) — the schedule and retention the share binds to
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the vault's resource group, where the protection lives
+- [**Azure Recovery Services Vault**](/infra/catalog/azure/recovery-services-vault) — the vault that protects the share
+- [**Azure Backup Container (Storage Account)**](/infra/catalog/azure/backup-container-storage-account) — the account registration this binding wires through
+- [**Azure Storage Share**](/infra/catalog/azure/storage-share) — the file share being protected
+- [**Azure Backup Policy (File Share)**](/infra/catalog/azure/backup-policy-file-share) — the schedule and retention the share binds to

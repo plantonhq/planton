@@ -128,7 +128,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**External Secrets Operator**](/infra-catalog/kubernetes-external-secrets-operator) — must be on the cluster first; cluster-scoped stores reference its namespace output as their secrets home.
-- [**External Secret**](/infra-catalog/kubernetes-external-secret) — declares each secret to sync through this store (kind ClusterSecretStore).
-- [**Secret Store**](/infra-catalog/kubernetes-secret-store) — the namespaced twin, for connections that belong to one team.
-- [**Kubernetes ServiceAccount**](/infra-catalog/kubernetes-service-account) — carries the IRSA / Workload Identity binding the keyless postures reference as the reader identity.
+- [**External Secrets Operator**](/infra/catalog/kubernetes/external-secrets-operator) — must be on the cluster first; cluster-scoped stores reference its namespace output as their secrets home.
+- [**External Secret**](/infra/catalog/kubernetes/external-secret) — declares each secret to sync through this store (kind ClusterSecretStore).
+- [**Secret Store**](/infra/catalog/kubernetes/secret-store) — the namespaced twin, for connections that belong to one team.
+- [**Kubernetes ServiceAccount**](/infra/catalog/kubernetes/service-account) — carries the IRSA / Workload Identity binding the keyless postures reference as the reader identity.

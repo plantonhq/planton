@@ -120,9 +120,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Event Hub Namespace**](/infra-catalog/azure-event-hub-namespace) — the parent namespace every hub references
-- [**Azure Event Hub Consumer Group**](/infra-catalog/azure-event-hub-consumer-group) — one per consuming application; offsets never collide
-- [**Azure Event Hub Authorization Rule**](/infra-catalog/azure-event-hub-authorization-rule) — hub-scoped SAS credentials referencing `event_hub_id`
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the capture destination's account
-- [**Azure Storage Container**](/infra-catalog/azure-storage-container) — where captured archives land
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — keyless data-plane grants scoped to `event_hub_id`
+- [**Azure Event Hub Namespace**](/infra/catalog/azure/event-hub-namespace) — the parent namespace every hub references
+- [**Azure Event Hub Consumer Group**](/infra/catalog/azure/event-hub-consumer-group) — one per consuming application; offsets never collide
+- [**Azure Event Hub Authorization Rule**](/infra/catalog/azure/event-hub-authorization-rule) — hub-scoped SAS credentials referencing `event_hub_id`
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the capture destination's account
+- [**Azure Storage Container**](/infra/catalog/azure/storage-container) — where captured archives land
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — keyless data-plane grants scoped to `event_hub_id`

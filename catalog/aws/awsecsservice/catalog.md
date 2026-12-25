@@ -190,10 +190,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS ECS Task Definition**](/infra-catalog/aws-ecs-task-definition) — WHAT runs, referenced by `taskDefinition`; new revisions roll the service.
-- [**AWS ECS Cluster**](/infra-catalog/aws-ecs-cluster) — WHERE it runs, referenced by `clusterArn`.
-- [**AWS LB Target Group**](/infra-catalog/aws-lb-target-group) — the service registers task IPs into it; its `arn_suffix` also scopes request-based autoscaling.
-- [**AWS LB Listener**](/infra-catalog/aws-lb-listener) and [**AWS LB Listener Rule**](/infra-catalog/aws-lb-listener-rule) — the routing graph that delivers traffic to the target group.
-- [**AWS Subnet**](/infra-catalog/aws-subnet) and [**AWS Security Group**](/infra-catalog/aws-security-group) — the task ENIs' placement and firewall.
-- [**AWS CloudWatch Alarm**](/infra-catalog/aws-cloudwatch-alarm) — gates deployments via `alarms.alarmNames`.
-- [**AWS ALB**](/infra-catalog/aws-alb) — its `arn_suffix` output scopes request-based autoscaling.
+- [**AWS ECS Task Definition**](/infra/catalog/aws/ecs-task-definition) — WHAT runs, referenced by `taskDefinition`; new revisions roll the service.
+- [**AWS ECS Cluster**](/infra/catalog/aws/ecs-cluster) — WHERE it runs, referenced by `clusterArn`.
+- [**AWS LB Target Group**](/infra/catalog/aws/lb-target-group) — the service registers task IPs into it; its `arn_suffix` also scopes request-based autoscaling.
+- [**AWS LB Listener**](/infra/catalog/aws/lb-listener) and [**AWS LB Listener Rule**](/infra/catalog/aws/lb-listener-rule) — the routing graph that delivers traffic to the target group.
+- [**AWS Subnet**](/infra/catalog/aws/subnet) and [**AWS Security Group**](/infra/catalog/aws/security-group) — the task ENIs' placement and firewall.
+- [**AWS CloudWatch Alarm**](/infra/catalog/aws/cloudwatch-alarm) — gates deployments via `alarms.alarmNames`.
+- [**AWS ALB**](/infra/catalog/aws/alb) — its `arn_suffix` output scopes request-based autoscaling.

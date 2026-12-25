@@ -121,8 +121,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — the workloads ScaledObjects and ScaledJobs scale, including to zero (the same holds for StatefulSets and Jobs)
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — can own KEDA's internal TLS certificates in place of the self-generated ones
-- [**Cert Manager Issuer**](/infra-catalog/kubernetes-issuer) — the issuer KEDA's certificates reference when cert-manager owns them
-- [**Metrics Server**](/infra-catalog/kubernetes-metrics-server) — the complementary pipeline: metrics-server covers instantaneous CPU/memory, KEDA covers event-driven and external signals
-- [**Kubernetes HorizontalPodAutoscaler**](/infra-catalog/kubernetes-horizontal-pod-autoscaler) — KEDA drives HPAs under the hood; hand-authored HPAs must not target the same workload a ScaledObject manages
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — the workloads ScaledObjects and ScaledJobs scale, including to zero (the same holds for StatefulSets and Jobs)
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — can own KEDA's internal TLS certificates in place of the self-generated ones
+- [**Cert Manager Issuer**](/infra/catalog/kubernetes/issuer) — the issuer KEDA's certificates reference when cert-manager owns them
+- [**Metrics Server**](/infra/catalog/kubernetes/metrics-server) — the complementary pipeline: metrics-server covers instantaneous CPU/memory, KEDA covers event-driven and external signals
+- [**Kubernetes HorizontalPodAutoscaler**](/infra/catalog/kubernetes/horizontal-pod-autoscaler) — KEDA drives HPAs under the hood; hand-authored HPAs must not target the same workload a ScaledObject manages

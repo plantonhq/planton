@@ -122,7 +122,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Agent Sandbox Warm Pool**](/infra-catalog/kubernetes-agent-sandbox-warm-pool) — the pool the claim draws from.
-- [**Agent Sandbox Template**](/infra-catalog/kubernetes-agent-sandbox-template) — decides what the claimed sandbox runs and what the claim may change.
-- [**Agent Sandbox Controller**](/infra-catalog/kubernetes-agent-sandbox-controller) — binds the claim and routes callers to its sandbox.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target the claim, its pool and its sandbox share.
+- [**Agent Sandbox Warm Pool**](/infra/catalog/kubernetes/agent-sandbox-warm-pool) — the pool the claim draws from.
+- [**Agent Sandbox Template**](/infra/catalog/kubernetes/agent-sandbox-template) — decides what the claimed sandbox runs and what the claim may change.
+- [**Agent Sandbox Controller**](/infra/catalog/kubernetes/agent-sandbox-controller) — binds the claim and routes callers to its sandbox.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target the claim, its pool and its sandbox share.

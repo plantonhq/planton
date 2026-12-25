@@ -163,10 +163,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets brokers are placed in across Availability Zones
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides the security groups attached to broker network interfaces
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for EBS volume encryption at rest
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — provides the log group for broker log delivery
-- [**AWS Kinesis Firehose**](/infra-catalog/aws-kinesis-firehose) — provides a delivery stream for broker log delivery
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides an S3 bucket for broker log delivery
-- [**AWS Lambda Event Source Mapping**](/infra-catalog/aws-lambda-event-source-mapping) — consumes the cluster ARN to trigger Lambda functions from Kafka topics
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets brokers are placed in across Availability Zones
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides the security groups attached to broker network interfaces
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for EBS volume encryption at rest
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — provides the log group for broker log delivery
+- [**AWS Kinesis Firehose**](/infra/catalog/aws/kinesis-firehose) — provides a delivery stream for broker log delivery
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides an S3 bucket for broker log delivery
+- [**AWS Lambda Event Source Mapping**](/infra/catalog/aws/lambda-event-source-mapping) — consumes the cluster ARN to trigger Lambda functions from Kafka topics

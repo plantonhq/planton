@@ -140,8 +140,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare Zero Trust Access Policy**](/infra-catalog/cloudflare-zero-trust-access-policy) — attached via `policies[]` to decide who is admitted
-- [**Cloudflare Zero Trust Access Group**](/infra-catalog/cloudflare-zero-trust-access-group) — reusable identity groups the attached policies reference
-- [**Cloudflare Zero Trust Access Identity Provider**](/infra-catalog/cloudflare-zero-trust-access-identity-provider) — the IdPs `allowedIdps` restricts sign-in to
-- [**Cloudflare Zero Trust Tunnel**](/infra-catalog/cloudflare-zero-trust-tunnel) — publishes the private origin a self-hosted application protects
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — scopes a zone-level application and hosts the protected hostname
+- [**Cloudflare Zero Trust Access Policy**](/infra/catalog/cloudflare/zero-trust-access-policy) — attached via `policies[]` to decide who is admitted
+- [**Cloudflare Zero Trust Access Group**](/infra/catalog/cloudflare/zero-trust-access-group) — reusable identity groups the attached policies reference
+- [**Cloudflare Zero Trust Access Identity Provider**](/infra/catalog/cloudflare/zero-trust-access-identity-provider) — the IdPs `allowedIdps` restricts sign-in to
+- [**Cloudflare Zero Trust Tunnel**](/infra/catalog/cloudflare/zero-trust-tunnel) — publishes the private origin a self-hosted application protects
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — scopes a zone-level application and hosts the protected hostname

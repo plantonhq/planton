@@ -96,5 +96,5 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS EventBridge Bus**](/infra-catalog/aws-event-bridge-bus) — the event bus the partner event source is associated with; rules on the bus route Auth0 events to targets
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the usual EventBridge rule target for processing Auth0 events serverlessly
+- [**AWS EventBridge Bus**](/infra/catalog/aws/event-bridge-bus) — the event bus the partner event source is associated with; rules on the bus route Auth0 events to targets
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the usual EventBridge rule target for processing Auth0 events serverlessly

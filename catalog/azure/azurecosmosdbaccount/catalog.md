@@ -134,11 +134,11 @@ When `localAuthenticationEnabled` is false, the keys and connection strings stop
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the resource group the account is created in
-- [**Azure Cosmos DB SQL Database**](/infra-catalog/azure-cosmosdb-sql-database) / [**Azure Cosmos DB SQL Container**](/infra-catalog/azure-cosmosdb-sql-container) — the SQL-API data plane, referencing `cosmosdb_account_id`
-- [**Azure Cosmos DB Mongo Database**](/infra-catalog/azure-cosmosdb-mongo-database) / [**Azure Cosmos DB Mongo Collection**](/infra-catalog/azure-cosmosdb-mongo-collection) — the MongoDB-API data plane on MONGO_DB accounts
-- [**Azure Cosmos DB SQL Role Definition**](/infra-catalog/azure-cosmosdb-sql-role-definition) / [**Azure Cosmos DB SQL Role Assignment**](/infra-catalog/azure-cosmosdb-sql-role-assignment) — data-plane RBAC for the keyless posture
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — private connectivity when public network access is disabled (subresource `Sql` or `MongoDB`)
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — subnets admitted through the virtual-network filter
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed encryption key, referenced by versionless ID
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the identity that unwraps the customer-managed key
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the resource group the account is created in
+- [**Azure Cosmos DB SQL Database**](/infra/catalog/azure/cosmosdb-sql-database) / [**Azure Cosmos DB SQL Container**](/infra/catalog/azure/cosmosdb-sql-container) — the SQL-API data plane, referencing `cosmosdb_account_id`
+- [**Azure Cosmos DB Mongo Database**](/infra/catalog/azure/cosmosdb-mongo-database) / [**Azure Cosmos DB Mongo Collection**](/infra/catalog/azure/cosmosdb-mongo-collection) — the MongoDB-API data plane on MONGO_DB accounts
+- [**Azure Cosmos DB SQL Role Definition**](/infra/catalog/azure/cosmosdb-sql-role-definition) / [**Azure Cosmos DB SQL Role Assignment**](/infra/catalog/azure/cosmosdb-sql-role-assignment) — data-plane RBAC for the keyless posture
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — private connectivity when public network access is disabled (subresource `Sql` or `MongoDB`)
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — subnets admitted through the virtual-network filter
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed encryption key, referenced by versionless ID
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the identity that unwraps the customer-managed key

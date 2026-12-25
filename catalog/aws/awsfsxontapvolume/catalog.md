@@ -122,4 +122,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS FSx ONTAP Storage Virtual Machine**](/infra-catalog/aws-fsx-ontap-storage-virtual-machine) — provides the parent SVM that hosts this volume's protocol endpoints and namespace
+- [**AWS FSx ONTAP Storage Virtual Machine**](/infra/catalog/aws/fsx-ontap-storage-virtual-machine) — provides the parent SVM that hosts this volume's protocol endpoints and namespace

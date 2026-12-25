@@ -176,12 +176,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the Stigmer's namespace and the operator's; the Stigmer's holds the encryption keys
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — your own database, by its read-write Service
-- [**Temporal**](/infra-catalog/kubernetes-temporal) — your own workflow engine, by its frontend endpoint
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — the S3-compatible bucket for files and backups
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — required for backups and issued certificates
-- [**Cert Manager Cluster Issuer**](/infra-catalog/kubernetes-cluster-issuer) — issues the front door's certificate
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — the front door as routes on your Gateway
-- [**CloudNativePG Operator**](/infra-catalog/kubernetes-cloud-native-pg-operator) and [**CNPG Barman Cloud Plugin**](/infra-catalog/kubernetes-cnpg-barman-cloud-plugin) — shared database operators, deployed first
-- [**Agent Sandbox Controller**](/infra-catalog/kubernetes-agent-sandbox-controller) and [**Agent Substrate**](/infra-catalog/kubernetes-agent-substrate) — the per-session sandbox runtimes, when the cluster already runs them
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the Stigmer's namespace and the operator's; the Stigmer's holds the encryption keys
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — your own database, by its read-write Service
+- [**Temporal**](/infra/catalog/kubernetes/temporal) — your own workflow engine, by its frontend endpoint
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — the S3-compatible bucket for files and backups
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — required for backups and issued certificates
+- [**Cert Manager Cluster Issuer**](/infra/catalog/kubernetes/cluster-issuer) — issues the front door's certificate
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — the front door as routes on your Gateway
+- [**CloudNativePG Operator**](/infra/catalog/kubernetes/cloud-native-pg-operator) and [**CNPG Barman Cloud Plugin**](/infra/catalog/kubernetes/cnpg-barman-cloud-plugin) — shared database operators, deployed first
+- [**Agent Sandbox Controller**](/infra/catalog/kubernetes/agent-sandbox-controller) and [**Agent Substrate**](/infra/catalog/kubernetes/agent-substrate) — the per-session sandbox runtimes, when the cluster already runs them

@@ -145,8 +145,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the PostgreSQL server is created
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — provides the delegated subnet for VNet-integrated private access
-- [**Azure Private DNS Zone**](/infra-catalog/azure-private-dns-zone) — provides the private DNS zone for FQDN resolution in VNet mode
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed encryption key (`customerManagedKey.keyVaultKeyId`)
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — unwraps the CMK and serves as an Entra administrator principal
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the PostgreSQL server is created
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — provides the delegated subnet for VNet-integrated private access
+- [**Azure Private DNS Zone**](/infra/catalog/azure/private-dns-zone) — provides the private DNS zone for FQDN resolution in VNet mode
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed encryption key (`customerManagedKey.keyVaultKeyId`)
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — unwraps the CMK and serves as an Entra administrator principal

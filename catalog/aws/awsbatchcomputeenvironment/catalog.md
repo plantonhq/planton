@@ -1,6 +1,6 @@
 # AWS Batch Compute Environment
 
-Deploys a managed AWS Batch compute environment: the elastic pool of compute (EC2 On-Demand, EC2 Spot, Fargate, or Fargate Spot) that AWS Batch scales up and down to run submitted jobs. The compute environment is one node of the Batch resource graph — jobs are submitted to an [AWS Batch Job Queue](/infra-catalog/aws-batch-job-queue) (which maps onto one or more compute environments in preference order) using an [AWS Batch Job Definition](/infra-catalog/aws-batch-job-definition) as the container blueprint.
+Deploys a managed AWS Batch compute environment: the elastic pool of compute (EC2 On-Demand, EC2 Spot, Fargate, or Fargate Spot) that AWS Batch scales up and down to run submitted jobs. The compute environment is one node of the Batch resource graph — jobs are submitted to an [AWS Batch Job Queue](/infra/catalog/aws/batch-job-queue) (which maps onto one or more compute environments in preference order) using an [AWS Batch Job Definition](/infra/catalog/aws/batch-job-definition) as the container blueprint.
 
 ## What Gets Created
 
@@ -10,7 +10,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Optional EKS attachment** — when `eksConfiguration` is set, the environment schedules jobs as Kubernetes pods on your existing EKS cluster instead of ECS tasks (Batch on EKS)
 - **AWS Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically for tracking and governance
 
-Job queues and fair-share scheduling policies are **separate Infra Components** ([AWS Batch Job Queue](/infra-catalog/aws-batch-job-queue), [AWS Batch Scheduling Policy](/infra-catalog/aws-batch-scheduling-policy)) that reference this environment by ARN — one queue can span a Spot environment with an On-Demand overflow, and an environment can be replaced behind a queue with zero queue downtime.
+Job queues and fair-share scheduling policies are **separate Infra Components** ([AWS Batch Job Queue](/infra/catalog/aws/batch-job-queue), [AWS Batch Scheduling Policy](/infra/catalog/aws/batch-scheduling-policy)) that reference this environment by ARN — one queue can span a Spot environment with an On-Demand overflow, and an environment can be replaced behind a queue with zero queue downtime.
 
 ## Before You Deploy
 
@@ -145,11 +145,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Batch Job Queue**](/infra-catalog/aws-batch-job-queue) — routes submitted jobs onto this environment (and up to two others) in preference order
-- [**AWS Batch Job Definition**](/infra-catalog/aws-batch-job-definition) — the container blueprint jobs are submitted from
-- [**AWS Batch Scheduling Policy**](/infra-catalog/aws-batch-scheduling-policy) — fair-share capacity division for queues mapped onto this environment
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides subnets for compute resource placement across Availability Zones
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls network access for compute resources
-- [**AWS IAM Instance Profile**](/infra-catalog/aws-iam-instance-profile) — wraps the ECS instance role for EC2/SPOT environments
-- [**AWS Launch Template**](/infra-catalog/aws-launch-template) — custom AMIs, user data, and instance hardening
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — the pod-scheduling target for Batch on EKS
+- [**AWS Batch Job Queue**](/infra/catalog/aws/batch-job-queue) — routes submitted jobs onto this environment (and up to two others) in preference order
+- [**AWS Batch Job Definition**](/infra/catalog/aws/batch-job-definition) — the container blueprint jobs are submitted from
+- [**AWS Batch Scheduling Policy**](/infra/catalog/aws/batch-scheduling-policy) — fair-share capacity division for queues mapped onto this environment
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides subnets for compute resource placement across Availability Zones
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls network access for compute resources
+- [**AWS IAM Instance Profile**](/infra/catalog/aws/iam-instance-profile) — wraps the ECS instance role for EC2/SPOT environments
+- [**AWS Launch Template**](/infra/catalog/aws/launch-template) — custom AMIs, user data, and instance hardening
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — the pod-scheduling target for Batch on EKS

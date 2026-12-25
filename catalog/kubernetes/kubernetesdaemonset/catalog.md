@@ -136,7 +136,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the target namespace for the DaemonSet
-- [**Kubernetes ServiceAccount**](/infra-catalog/kubernetes-service-account) — the identity agents run as when they read the Kubernetes API
-- [**Kubernetes RBAC**](/infra-catalog/kubernetes-rbac) — grants the agent identity its API permissions (composed, never bundled)
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — image pull secrets and referenced credential material
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the target namespace for the DaemonSet
+- [**Kubernetes ServiceAccount**](/infra/catalog/kubernetes/service-account) — the identity agents run as when they read the Kubernetes API
+- [**Kubernetes RBAC**](/infra/catalog/kubernetes/rbac) — grants the agent identity its API permissions (composed, never bundled)
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — image pull secrets and referenced credential material

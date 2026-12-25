@@ -96,7 +96,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Build Trigger**](/infra-catalog/gcp-cloud-build-trigger) — builds that run on the pool
-- [**GCP Deploy Target**](/infra-catalog/gcp-deploy-target) — Cloud Deploy render and deploy jobs that run on the pool
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the network a peered pool joins
-- [**GCP Service Networking Connection**](/infra-catalog/gcp-service-networking-connection) — private services access the peering needs
+- [**GCP Cloud Build Trigger**](/infra/catalog/gcp/cloud-build-trigger) — builds that run on the pool
+- [**GCP Deploy Target**](/infra/catalog/gcp/deploy-target) — Cloud Deploy render and deploy jobs that run on the pool
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the network a peered pool joins
+- [**GCP Service Networking Connection**](/infra/catalog/gcp/service-networking-connection) — private services access the peering needs

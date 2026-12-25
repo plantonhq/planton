@@ -141,6 +141,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the Gatekeeper install
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — materializes the TLS Secret when webhook issuance is switched to cert-manager
-- [**Kubernetes Manifest**](/infra-catalog/kubernetes-manifest) — applies the ConstraintTemplates and Constraints the engine enforces
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the Gatekeeper install
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — materializes the TLS Secret when webhook issuance is switched to cert-manager
+- [**Kubernetes Manifest**](/infra/catalog/kubernetes/manifest) — applies the ConstraintTemplates and Constraints the engine enforces

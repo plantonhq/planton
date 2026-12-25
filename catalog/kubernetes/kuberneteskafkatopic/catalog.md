@@ -125,6 +125,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — the cluster this topic belongs to; its topic operator does the reconciling, and its outputs carry the bootstrap endpoint clients connect to
-- [**Kafka User**](/infra-catalog/kubernetes-kafka-user) — authenticated principals with ACLs on this topic; declared the same way and reconciled by the same cluster's user operator
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — producers and consumers; reference this resource's `topic_name` output instead of hardcoding the name (the same wiring applies to StatefulSets and CronJobs)
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — the cluster this topic belongs to; its topic operator does the reconciling, and its outputs carry the bootstrap endpoint clients connect to
+- [**Kafka User**](/infra/catalog/kubernetes/kafka-user) — authenticated principals with ACLs on this topic; declared the same way and reconciled by the same cluster's user operator
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — producers and consumers; reference this resource's `topic_name` output instead of hardcoding the name (the same wiring applies to StatefulSets and CronJobs)

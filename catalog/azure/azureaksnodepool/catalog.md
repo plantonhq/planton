@@ -138,6 +138,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure AKS Cluster**](/infra-catalog/azure-aks-cluster) — the parent cluster this pool attaches to by ARM ID; the pool inherits its region and resource group
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — optional dedicated node subnet (`vnetSubnetId`) or pod subnet (`podSubnetId`) for segmenting pools on Azure CNI
-- [**Azure Public IP Prefix**](/infra-catalog/azure-public-ip-prefix) — allocates node public IPs from one allowlistable CIDR when `nodePublicIpEnabled` is set
+- [**Azure AKS Cluster**](/infra/catalog/azure/aks-cluster) — the parent cluster this pool attaches to by ARM ID; the pool inherits its region and resource group
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — optional dedicated node subnet (`vnetSubnetId`) or pod subnet (`podSubnetId`) for segmenting pools on Azure CNI
+- [**Azure Public IP Prefix**](/infra/catalog/azure/public-ip-prefix) — allocates node public IPs from one allowlistable CIDR when `nodePublicIpEnabled` is set

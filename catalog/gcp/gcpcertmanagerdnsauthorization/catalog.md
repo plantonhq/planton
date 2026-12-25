@@ -9,7 +9,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Certificate Manager API enablement** (`certificatemanager.googleapis.com`) on the target project (never disabled on destroy)
 - **Certificate Manager DNS Authorization** — a `google_certificate_manager_dns_authorization` for the domain, exporting the DNS validation record (a CNAME) that must exist in the domain's zone
 
-The validation record itself is NOT created here — serve it with a [GCP DNS Record](/infra-catalog/gcp-dns-record) wired to this kind's outputs, and validation completes automatically.
+The validation record itself is NOT created here — serve it with a [GCP DNS Record](/infra/catalog/gcp/dns-record) wired to this kind's outputs, and validation completes automatically.
 
 ## Before You Deploy
 
@@ -19,7 +19,7 @@ The validation record itself is NOT created here — serve it with a [GCP DNS Re
 
 ### GCP Project
 
-- **An authoritative DNS zone** for the domain — typically a [GCP DNS Zone](/infra-catalog/gcp-dns-zone) — where the exported validation CNAME will be served.
+- **An authoritative DNS zone** for the domain — typically a [GCP DNS Zone](/infra/catalog/gcp/dns-zone) — where the exported validation CNAME will be served.
 
 ## Deploy
 
@@ -111,6 +111,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cert Manager Cert**](/infra-catalog/gcp-cert-manager-cert) — the Google-managed certificate that references this authorization by ID
-- [**GCP DNS Record**](/infra-catalog/gcp-dns-record) — serves the exported validation CNAME; wire its name/type/values to this kind's outputs
-- [**GCP DNS Zone**](/infra-catalog/gcp-dns-zone) — the authoritative zone the record lives in
+- [**GCP Cert Manager Cert**](/infra/catalog/gcp/cert-manager-cert) — the Google-managed certificate that references this authorization by ID
+- [**GCP DNS Record**](/infra/catalog/gcp/dns-record) — serves the exported validation CNAME; wire its name/type/values to this kind's outputs
+- [**GCP DNS Zone**](/infra/catalog/gcp/dns-zone) — the authoritative zone the record lives in

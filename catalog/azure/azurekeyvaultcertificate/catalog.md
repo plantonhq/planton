@@ -142,8 +142,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the parent vault whose governance this certificate inherits
-- [**Azure Application Gateway**](/infra-catalog/azure-application-gateway) — terminates TLS with this certificate through its secret ID
-- [**Azure Front Door Secret**](/infra-catalog/azure-front-door-secret) — wraps this certificate (by its versionless ID) to serve Front Door custom domains
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the sibling kind for raw cryptographic keys (CMK)
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants TLS consumers secret-read access on the vault
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the parent vault whose governance this certificate inherits
+- [**Azure Application Gateway**](/infra/catalog/azure/application-gateway) — terminates TLS with this certificate through its secret ID
+- [**Azure Front Door Secret**](/infra/catalog/azure/front-door-secret) — wraps this certificate (by its versionless ID) to serve Front Door custom domains
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the sibling kind for raw cryptographic keys (CMK)
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants TLS consumers secret-read access on the vault

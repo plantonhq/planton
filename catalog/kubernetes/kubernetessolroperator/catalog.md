@@ -114,6 +114,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Apache Solr**](/infra-catalog/kubernetes-solr) — the SolrCloud clusters this operator reconciles; deploy the operator FIRST (it is the registered prerequisite).
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — reference a managed namespace to compose governance (quotas, pod-security labels) with the installation.
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — the mTLS client and CA certificate Secrets the operator presents when Solr clusters enforce clientAuth.
+- [**Apache Solr**](/infra/catalog/kubernetes/solr) — the SolrCloud clusters this operator reconciles; deploy the operator FIRST (it is the registered prerequisite).
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — reference a managed namespace to compose governance (quotas, pod-security labels) with the installation.
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — the mTLS client and CA certificate Secrets the operator presents when Solr clusters enforce clientAuth.

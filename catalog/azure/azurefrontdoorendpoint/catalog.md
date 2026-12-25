@@ -109,8 +109,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Front Door Profile**](/infra-catalog/azure-front-door-profile) — the parent container referenced by `profileId`; its SKU tier and identity govern every child
-- [**Azure Front Door Route**](/infra-catalog/azure-front-door-route) — attaches URL patterns to this endpoint and forwards them to an origin group
-- [**Azure Front Door Custom Domain**](/infra-catalog/azure-front-door-custom-domain) — serves a branded hostname that CNAMEs onto this endpoint's `host_name` output
-- [**Azure Front Door Security Policy**](/infra-catalog/azure-front-door-security-policy) — associates a WAF policy with this endpoint through its `endpoint_id`
-- [**Azure DNS Record**](/infra-catalog/azure-dns-record) — CNAMEs or aliases a custom hostname at the generated `host_name`
+- [**Azure Front Door Profile**](/infra/catalog/azure/front-door-profile) — the parent container referenced by `profileId`; its SKU tier and identity govern every child
+- [**Azure Front Door Route**](/infra/catalog/azure/front-door-route) — attaches URL patterns to this endpoint and forwards them to an origin group
+- [**Azure Front Door Custom Domain**](/infra/catalog/azure/front-door-custom-domain) — serves a branded hostname that CNAMEs onto this endpoint's `host_name` output
+- [**Azure Front Door Security Policy**](/infra/catalog/azure/front-door-security-policy) — associates a WAF policy with this endpoint through its `endpoint_id`
+- [**Azure DNS Record**](/infra/catalog/azure/dns-record) — CNAMEs or aliases a custom hostname at the generated `host_name`

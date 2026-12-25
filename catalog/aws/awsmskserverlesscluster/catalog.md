@@ -19,7 +19,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### AWS Account
 
 - **Subnets in at least two AZs** (production) within the target VPC — clients in an AZ with no cluster interface cross AZs on every fetch. Reference AWS Subnet Infra Components or provide subnet IDs directly.
-- **Security groups with TCP-9098 ingress** (up to 5) from your producer/consumer security groups. The ingress rules live on the referenced [AWS Security Group](/infra-catalog/aws-security-group) resources — decide them BEFORE creating the cluster; the set is immutable and empty falls back to the VPC's default group.
+- **Security groups with TCP-9098 ingress** (up to 5) from your producer/consumer security groups. The ingress rules live on the referenced [AWS Security Group](/infra/catalog/aws/security-group) resources — decide them BEFORE creating the cluster; the set is immutable and empty falls back to the VPC's default group.
 - **IAM permissions for clients** — every producer/consumer needs `kafka-cluster:Connect` plus topic-level `kafka-cluster:*` actions on the cluster ARN; network reachability alone is not enough.
 
 ## Deploy
@@ -92,7 +92,7 @@ These are the only decisions an MSK Serverless cluster asks for — everything e
 
 **Security groups** — up to 5 per placement, gating network access to the bootstrap endpoint from that VPC. The TCP-9098 ingress rules are composed on first-class AWS Security Group resources, never embedded here. Empty attaches the VPC's default group — attach a purpose-made group at create time; it cannot be added later.
 
-**What is deliberately absent** — no broker/storage/version fields (AWS manages capacity), no auth fields (SASL/IAM is the only scheme and is always on), no ingress rules (composed on security groups). If a workload needs steady multi-MB/s throughput, SCRAM/mTLS auth, or version pinning, the provisioned [AWS MSK Cluster](/infra-catalog/aws-msk-cluster) is the right kind.
+**What is deliberately absent** — no broker/storage/version fields (AWS manages capacity), no auth fields (SASL/IAM is the only scheme and is always on), no ingress rules (composed on security groups). If a workload needs steady multi-MB/s throughput, SCRAM/mTLS auth, or version pinning, the provisioned [AWS MSK Cluster](/infra/catalog/aws/msk-cluster) is the right kind.
 
 ## Outputs and Dependencies
 
@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the VPC placement for the cluster's network interfaces
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — carries the TCP-9098 ingress rules gating client access
-- [**AWS Lambda Event Source Mapping**](/infra-catalog/aws-lambda-event-source-mapping) — consumes topics from this cluster via the exported cluster ARN
-- [**AWS MSK Cluster**](/infra-catalog/aws-msk-cluster) — the provisioned sibling for steady high-throughput or non-IAM auth workloads
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the VPC placement for the cluster's network interfaces
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — carries the TCP-9098 ingress rules gating client access
+- [**AWS Lambda Event Source Mapping**](/infra/catalog/aws/lambda-event-source-mapping) — consumes topics from this cluster via the exported cluster ARN
+- [**AWS MSK Cluster**](/infra/catalog/aws/msk-cluster) — the provisioned sibling for steady high-throughput or non-IAM auth workloads

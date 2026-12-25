@@ -37,7 +37,7 @@ You can change the scope at any time. Narrowing from organization-wide to enviro
 The web console's **Environments** section has a **Providers** view, titled **Provider Connections**, that shows the authorization status of all connections across all environments at a glance.
 
 <!-- SCREENSHOT: Providers view
-  Page: /orgs/{org}/environments/providers
+  Page: /{org}/environments/providers
   Action: Show the matrix with multiple connections as rows and environments as columns, with various status indicators
   Focus: The full matrix grid showing default, ready, and not-authorized states
   Alt: Provider Connections matrix showing connection authorization status across development, staging, and production environments

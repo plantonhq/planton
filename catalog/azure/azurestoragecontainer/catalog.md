@@ -102,6 +102,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the parent account and the source of the blob endpoint containers compose URLs from
-- [**Azure Storage Encryption Scope**](/infra-catalog/azure-storage-encryption-scope) — the same-account scope a container can adopt as its default encryption boundary
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — container-scoped data-plane grants targeting `container_id`
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the parent account and the source of the blob endpoint containers compose URLs from
+- [**Azure Storage Encryption Scope**](/infra/catalog/azure/storage-encryption-scope) — the same-account scope a container can adopt as its default encryption boundary
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — container-scoped data-plane grants targeting `container_id`

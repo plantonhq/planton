@@ -108,7 +108,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Tekton Operator**](/infra-catalog/kubernetes-tekton-operator) — the hard prerequisite; deploy the operator FIRST, destroy this declaration FIRST.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — exposes the dashboard over the exported `dashboard_service` handle, always behind an authenticating layer.
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — the Gateway API alternative for dashboard exposure, same authenticating-layer caveat.
-- [**Kubernetes Manifest**](/infra-catalog/kubernetes-manifest) — declares Tasks, Pipelines, EventListeners, and runs once the installation converges.
+- [**Tekton Operator**](/infra/catalog/kubernetes/tekton-operator) — the hard prerequisite; deploy the operator FIRST, destroy this declaration FIRST.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — exposes the dashboard over the exported `dashboard_service` handle, always behind an authenticating layer.
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — the Gateway API alternative for dashboard exposure, same authenticating-layer caveat.
+- [**Kubernetes Manifest**](/infra/catalog/kubernetes/manifest) — declares Tasks, Pipelines, EventListeners, and runs once the installation converges.

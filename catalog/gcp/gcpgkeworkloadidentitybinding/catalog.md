@@ -129,5 +129,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project that hosts the GKE Workload Identity pool
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — provides the Google ServiceAccount that the KSA impersonates
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project that hosts the GKE Workload Identity pool
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — provides the Google ServiceAccount that the KSA impersonates

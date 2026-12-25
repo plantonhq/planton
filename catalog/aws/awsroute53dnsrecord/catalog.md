@@ -135,6 +135,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Route 53 Zone**](/infra-catalog/aws-route53-zone) — provides the hosted zone where the DNS record is created
-- [**AWS ALB**](/infra-catalog/aws-alb) — provides the load balancer DNS name and hosted zone ID for alias records
-- [**AWS Route 53 Health Check**](/infra-catalog/aws-route53-health-check) — gates the record's answers on endpoint health
+- [**AWS Route 53 Zone**](/infra/catalog/aws/route53-zone) — provides the hosted zone where the DNS record is created
+- [**AWS ALB**](/infra/catalog/aws/alb) — provides the load balancer DNS name and hosted zone ID for alias records
+- [**AWS Route 53 Health Check**](/infra/catalog/aws/route53-health-check) — gates the record's answers on endpoint health

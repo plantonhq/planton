@@ -136,7 +136,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for cache endpoint VPC placement
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls network-level access to the cache endpoint
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for at-rest encryption
-- [**AWS ElastiCache User Group**](/infra-catalog/aws-elasticache-user-group) — provides Redis ACL access control for Redis and Valkey caches
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for cache endpoint VPC placement
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls network-level access to the cache endpoint
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for at-rest encryption
+- [**AWS ElastiCache User Group**](/infra/catalog/aws/elasticache-user-group) — provides Redis ACL access control for Redis and Valkey caches

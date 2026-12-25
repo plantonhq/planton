@@ -132,9 +132,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the delivery destination; its `spec.policy` carries the CloudTrail service-principal grant
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — SSE-KMS encryption of delivered log files
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — per-file delivery notices for downstream processing
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the live mirror for Logs Insights queries and metric filters
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role CloudTrail assumes to write into the log group
-- [**AWS CloudTrail Event Data Store**](/infra-catalog/aws-cloud-trail-event-data-store) — CloudTrail Lake: SQL-queryable event storage that complements file delivery
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the delivery destination; its `spec.policy` carries the CloudTrail service-principal grant
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — SSE-KMS encryption of delivered log files
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — per-file delivery notices for downstream processing
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the live mirror for Logs Insights queries and metric filters
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role CloudTrail assumes to write into the log group
+- [**AWS CloudTrail Event Data Store**](/infra/catalog/aws/cloud-trail-event-data-store) — CloudTrail Lake: SQL-queryable event storage that complements file delivery

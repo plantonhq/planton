@@ -144,9 +144,9 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — the usual target; its outputs resolve the bootstrap endpoint and cluster CA
-- [**Strimzi Kafka Operator**](/infra-catalog/kubernetes-strimzi-kafka-operator) — the declared prerequisite: it must watch the workers' namespace
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement unit, naturally shared with the target cluster
-- [**Kafka Connect**](/infra-catalog/kubernetes-kafka-connect) — general-purpose Connect for non-mirror integrations; shares the Connect protocol, so group identities must not collide
-- [**Kafka User**](/infra-catalog/kubernetes-kafka-user) — the authenticated principal for a Strimzi-managed target or source
-- [**Kafka UI**](/infra-catalog/kubernetes-kafka-ui) — observe topics and consumer lag on both sides during cutover
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — the usual target; its outputs resolve the bootstrap endpoint and cluster CA
+- [**Strimzi Kafka Operator**](/infra/catalog/kubernetes/strimzi-kafka-operator) — the declared prerequisite: it must watch the workers' namespace
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement unit, naturally shared with the target cluster
+- [**Kafka Connect**](/infra/catalog/kubernetes/kafka-connect) — general-purpose Connect for non-mirror integrations; shares the Connect protocol, so group identities must not collide
+- [**Kafka User**](/infra/catalog/kubernetes/kafka-user) — the authenticated principal for a Strimzi-managed target or source
+- [**Kafka UI**](/infra/catalog/kubernetes/kafka-ui) — observe topics and consumer lag on both sides during cutover

@@ -103,8 +103,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — installs the CRDs this policy's API depends on
-- [**Istio**](/infra-catalog/kubernetes-istio) — the control plane (istiod) that enforces the policy in the mesh
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace the policy governs
-- [**Istio Authorization Policy**](/infra-catalog/kubernetes-authorization-policy) — the natural pairing: PeerAuthentication decides HOW traffic arrives (mTLS), AuthorizationPolicy decides WHO may call
-- [**Istio Request Authentication**](/infra-catalog/kubernetes-request-authentication) — end-user JWT validation layered on top of the mTLS transport
+- [**Istio Base CRDs**](/infra/catalog/kubernetes/istio-base-crds) — installs the CRDs this policy's API depends on
+- [**Istio**](/infra/catalog/kubernetes/istio) — the control plane (istiod) that enforces the policy in the mesh
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace the policy governs
+- [**Istio Authorization Policy**](/infra/catalog/kubernetes/authorization-policy) — the natural pairing: PeerAuthentication decides HOW traffic arrives (mTLS), AuthorizationPolicy decides WHO may call
+- [**Istio Request Authentication**](/infra/catalog/kubernetes/request-authentication) — end-user JWT validation layered on top of the mTLS transport

@@ -173,8 +173,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for the DB subnet group across multiple Availability Zones
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides network access control for the cluster endpoints
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides customer-managed keys for storage, the master secret, and Performance Insights
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — service-integration roles (S3 import/export, Lambda, ML) and the Enhanced Monitoring role
-- [**AWS RDS Instance**](/infra-catalog/aws-rds-instance) — the standalone-instance sibling for Oracle, SQL Server, and single-instance community engines
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for the DB subnet group across multiple Availability Zones
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides network access control for the cluster endpoints
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides customer-managed keys for storage, the master secret, and Performance Insights
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — service-integration roles (S3 import/export, Lambda, ML) and the Enhanced Monitoring role
+- [**AWS RDS Instance**](/infra/catalog/aws/rds-instance) — the standalone-instance sibling for Oracle, SQL Server, and single-instance community engines

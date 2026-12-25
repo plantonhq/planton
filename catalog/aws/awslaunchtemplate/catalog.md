@@ -143,8 +143,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Auto Scaling Group**](/infra-catalog/aws-auto-scaling-group) — the fleet manager that launches from this template and rolls it out on version changes
-- [**AWS IAM Instance Profile**](/infra-catalog/aws-iam-instance-profile) — the fleet's identity for SSM, ECR, and every AWS API call
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — the firewall posture every launch inherits
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed custody for encrypted EBS volumes
-- [**AWS EKS Node Group**](/infra-catalog/aws-eks-node-group) — launches worker nodes from a template that carries no AMI (EKS injects its own)
+- [**AWS Auto Scaling Group**](/infra/catalog/aws/auto-scaling-group) — the fleet manager that launches from this template and rolls it out on version changes
+- [**AWS IAM Instance Profile**](/infra/catalog/aws/iam-instance-profile) — the fleet's identity for SSM, ECR, and every AWS API call
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — the firewall posture every launch inherits
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed custody for encrypted EBS volumes
+- [**AWS EKS Node Group**](/infra/catalog/aws/eks-node-group) — launches worker nodes from a template that carries no AMI (EKS injects its own)

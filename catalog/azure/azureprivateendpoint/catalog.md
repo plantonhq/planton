@@ -154,8 +154,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Private Endpoint is created
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — provides the subnet lending the private IP
-- [**Azure Private DNS Zone**](/infra-catalog/azure-private-dns-zone) — receives the endpoint's A-record so the service FQDN resolves privately
-- [**Azure Application Security Group**](/infra-catalog/azure-application-security-group) — lets NSG rules govern endpoint traffic by workload group
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) / [**Azure Event Hub Namespace**](/infra-catalog/azure-event-hub-namespace) / [**Azure Key Vault**](/infra-catalog/azure-key-vault) — typical locked-down targets whose public access is disabled once the endpoint carries the traffic
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Private Endpoint is created
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — provides the subnet lending the private IP
+- [**Azure Private DNS Zone**](/infra/catalog/azure/private-dns-zone) — receives the endpoint's A-record so the service FQDN resolves privately
+- [**Azure Application Security Group**](/infra/catalog/azure/application-security-group) — lets NSG rules govern endpoint traffic by workload group
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) / [**Azure Event Hub Namespace**](/infra/catalog/azure/event-hub-namespace) / [**Azure Key Vault**](/infra/catalog/azure/key-vault) — typical locked-down targets whose public access is disabled once the endpoint carries the traffic

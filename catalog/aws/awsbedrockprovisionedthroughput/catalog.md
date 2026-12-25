@@ -114,6 +114,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock Custom Model**](/infra-catalog/aws-bedrock-custom-model) — the fine-tuned model this purchase serves, wired via `modelArn`
-- [**AWS Bedrock Agent**](/infra-catalog/aws-bedrock-agent) — agent aliases route production traffic through this capacity via `routing.provisionedThroughput`
-- [**AWS Bedrock Model Access**](/infra-catalog/aws-bedrock-model-access) — the agreement required before provisioning capacity for a marketplace foundation model
+- [**AWS Bedrock Custom Model**](/infra/catalog/aws/bedrock-custom-model) — the fine-tuned model this purchase serves, wired via `modelArn`
+- [**AWS Bedrock Agent**](/infra/catalog/aws/bedrock-agent) — agent aliases route production traffic through this capacity via `routing.provisionedThroughput`
+- [**AWS Bedrock Model Access**](/infra/catalog/aws/bedrock-model-access) — the agreement required before provisioning capacity for a marketplace foundation model

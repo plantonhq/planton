@@ -95,6 +95,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zone TLS Settings**](/infra-catalog/cloudflare-zone-tls-settings) — the CA hostname associations that scope an uploaded CA to specific hostnames.
-- [**Cloudflare Authenticated Origin Pulls**](/infra-catalog/cloudflare-authenticated-origin-pulls) — the zone-level enablement this CA validates client certificates for.
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — mTLS bindings that present leaf uploads from this store.
+- [**Cloudflare Zone TLS Settings**](/infra/catalog/cloudflare/zone-tls-settings) — the CA hostname associations that scope an uploaded CA to specific hostnames.
+- [**Cloudflare Authenticated Origin Pulls**](/infra/catalog/cloudflare/authenticated-origin-pulls) — the zone-level enablement this CA validates client certificates for.
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — mTLS bindings that present leaf uploads from this store.

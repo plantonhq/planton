@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — the user directory this resource server attaches to, wired via the `userPoolId` reference
-- [**AWS Cognito User Pool Client**](/infra-catalog/aws-cognito-user-pool-client) — the app clients that request these scopes in their allowed OAuth scopes
-- [**AWS Cognito Identity Provider**](/infra-catalog/aws-cognito-identity-provider) — federated sign-in providers on the same pool
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — the user directory this resource server attaches to, wired via the `userPoolId` reference
+- [**AWS Cognito User Pool Client**](/infra/catalog/aws/cognito-user-pool-client) — the app clients that request these scopes in their allowed OAuth scopes
+- [**AWS Cognito Identity Provider**](/infra/catalog/aws/cognito-identity-provider) — federated sign-in providers on the same pool

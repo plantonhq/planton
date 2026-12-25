@@ -119,6 +119,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the parent account; with a customer-managed key it must carry an identity with wrap/unwrap access on the key's vault
-- [**Azure Storage Container**](/infra-catalog/azure-storage-container) — pins the scope through `defaultEncryptionScope`, optionally blocking the per-blob override for hard isolation
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed key, referenced versionless so rotation is transparent
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the parent account; with a customer-managed key it must carry an identity with wrap/unwrap access on the key's vault
+- [**Azure Storage Container**](/infra/catalog/azure/storage-container) — pins the scope through `defaultEncryptionScope`, optionally blocking the per-blob override for hard isolation
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed key, referenced versionless so rotation is transparent

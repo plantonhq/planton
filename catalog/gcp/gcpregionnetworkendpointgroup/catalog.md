@@ -117,9 +117,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the NEG is created
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — the service a serverless NEG fronts
-- [**GCP Cloud Function**](/infra-catalog/gcp-cloud-function) — the function a serverless NEG fronts
-- [**GCP Backend Service**](/infra-catalog/gcp-backend-service) — consumes the NEG's `self_link` in its `backends[].group`
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the network for PSC, internet, and portmap NEGs
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — the subnetwork for PSC and portmap NEGs
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the NEG is created
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — the service a serverless NEG fronts
+- [**GCP Cloud Function**](/infra/catalog/gcp/cloud-function) — the function a serverless NEG fronts
+- [**GCP Backend Service**](/infra/catalog/gcp/backend-service) — consumes the NEG's `self_link` in its `backends[].group`
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the network for PSC, internet, and portmap NEGs
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — the subnetwork for PSC and portmap NEGs

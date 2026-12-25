@@ -154,8 +154,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed keys for default and replica encryption
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role S3 assumes to replicate
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — object-event processing targets (and buckets hold Lambda code archives)
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) / [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — event delivery targets
-- [**AWS CloudFront**](/infra-catalog/aws-cloud-front) — the TLS/caching front for content served from private buckets
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed keys for default and replica encryption
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role S3 assumes to replicate
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — object-event processing targets (and buckets hold Lambda code archives)
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) / [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — event delivery targets
+- [**AWS CloudFront**](/infra/catalog/aws/cloud-front) — the TLS/caching front for content served from private buckets

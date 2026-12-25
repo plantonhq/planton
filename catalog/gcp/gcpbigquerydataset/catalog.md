@@ -122,6 +122,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the dataset is created
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the Cloud KMS key for default table encryption (CMEK)
-- [**GCP BigQuery Table**](/infra-catalog/gcp-big-query-table) — infrastructure-owned tables, views, and external tables that reference this dataset's `dataset_id` output
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the dataset is created
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the Cloud KMS key for default table encryption (CMEK)
+- [**GCP BigQuery Table**](/infra/catalog/gcp/big-query-table) — infrastructure-owned tables, views, and external tables that reference this dataset's `dataset_id` output

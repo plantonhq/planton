@@ -132,6 +132,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the NSG is created
-- [**Azure Application Security Group**](/infra-catalog/azure-application-security-group) — the workload-role addressing rules target instead of pinning CIDRs
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — declares which NSG guards it via `networkSecurityGroupId`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the NSG is created
+- [**Azure Application Security Group**](/infra/catalog/azure/application-security-group) — the workload-role addressing rules target instead of pinning CIDRs
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — declares which NSG guards it via `networkSecurityGroupId`

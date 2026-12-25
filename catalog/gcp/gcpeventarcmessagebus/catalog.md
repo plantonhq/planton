@@ -130,8 +130,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — pipeline topic destinations
-- [**GCP Workflow**](/infra-catalog/gcp-workflow) — pipeline workflow destinations
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — pipeline auth identities
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — CMEK on bus and satellites
-- [**GCP Eventarc Trigger**](/infra-catalog/gcp-eventarc-trigger) — Eventarc Standard, for single-type point-to-point routes
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — pipeline topic destinations
+- [**GCP Workflow**](/infra/catalog/gcp/workflow) — pipeline workflow destinations
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — pipeline auth identities
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — CMEK on bus and satellites
+- [**GCP Eventarc Trigger**](/infra/catalog/gcp/eventarc-trigger) — Eventarc Standard, for single-type point-to-point routes

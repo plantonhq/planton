@@ -143,9 +143,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target; also the unit most restores operate on.
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the IRSA role behind keyless S3 backups (`irsaRoleArn`).
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the Workload Identity subject behind keyless GCS backups.
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the federated identity behind keyless Azure Blob backups.
-- [**Kubernetes StatefulSet**](/infra-catalog/kubernetes-stateful-set) — the stateful workloads whose volume data CSI snapshots or file-system backup capture.
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — provides the Prometheus operator CRDs the ServiceMonitor needs and turns backup health into alerts.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target; also the unit most restores operate on.
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the IRSA role behind keyless S3 backups (`irsaRoleArn`).
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the Workload Identity subject behind keyless GCS backups.
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the federated identity behind keyless Azure Blob backups.
+- [**Kubernetes StatefulSet**](/infra/catalog/kubernetes/stateful-set) — the stateful workloads whose volume data CSI snapshots or file-system backup capture.
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — provides the Prometheus operator CRDs the ServiceMonitor needs and turns backup health into alerts.

@@ -138,9 +138,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the function every mapping invokes
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) — the most common source, and the usual failure destination
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — ordered, replayable stream consumption
-- [**AWS DynamoDB**](/infra-catalog/aws-dynamodb) — change-data capture from table streams
-- [**AWS MSK Cluster**](/infra-catalog/aws-msk-cluster) — managed Kafka topic consumption
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for filter criteria
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the function every mapping invokes
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — the most common source, and the usual failure destination
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — ordered, replayable stream consumption
+- [**AWS DynamoDB**](/infra/catalog/aws/dynamodb) — change-data capture from table streams
+- [**AWS MSK Cluster**](/infra/catalog/aws/msk-cluster) — managed Kafka topic consumption
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for filter criteria

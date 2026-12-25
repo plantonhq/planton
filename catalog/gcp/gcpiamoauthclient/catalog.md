@@ -130,7 +130,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Identity Platform Config**](/infra-catalog/gcp-identity-platform-config) — consumes console-created consent-screen client IDs/secrets for end-user sign-in
-- [**GCP Secret Manager Secret**](/infra-catalog/gcp-secret-manager-secret) — durable home for the generated client secret
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — its URL output feeds the redirect URIs
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the client is created
+- [**GCP Identity Platform Config**](/infra/catalog/gcp/identity-platform-config) — consumes console-created consent-screen client IDs/secrets for end-user sign-in
+- [**GCP Secret Manager Secret**](/infra/catalog/gcp/secret-manager-secret) — durable home for the generated client secret
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — its URL output feeds the redirect URIs
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the client is created

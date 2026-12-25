@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Monitoring Alert Policy**](/infra-catalog/gcp-monitoring-alert-policy) — link the dashboard from alert runbook documentation
-- [**GCP Log Metric**](/infra-catalog/gcp-log-metric) — chart log-based metrics on dashboard widgets
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the dashboard is created
+- [**GCP Monitoring Alert Policy**](/infra/catalog/gcp/monitoring-alert-policy) — link the dashboard from alert runbook documentation
+- [**GCP Log Metric**](/infra/catalog/gcp/log-metric) — chart log-based metrics on dashboard widgets
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the dashboard is created

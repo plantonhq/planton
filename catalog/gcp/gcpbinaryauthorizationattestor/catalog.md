@@ -97,5 +97,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Binary Authorization Policy**](/infra-catalog/gcp-binary-authorization-policy) — requires the attestor
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — the signing key
+- [**GCP Binary Authorization Policy**](/infra/catalog/gcp/binary-authorization-policy) — requires the attestor
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — the signing key

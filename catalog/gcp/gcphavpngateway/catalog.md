@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP HA VPN Connection**](/infra-catalog/gcp-ha-vpn-connection) — a site or peer cloud connected through this gateway
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the network the gateway attaches to
-- [**GCP Router NAT**](/infra-catalog/gcp-router-nat) — a second router on the same network for NAT
-- [**GCP VPC Peering**](/infra-catalog/gcp-vpc-peering) — shares the VPN's routes with peered networks via custom routes
+- [**GCP HA VPN Connection**](/infra/catalog/gcp/ha-vpn-connection) — a site or peer cloud connected through this gateway
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the network the gateway attaches to
+- [**GCP Router NAT**](/infra/catalog/gcp/router-nat) — a second router on the same network for NAT
+- [**GCP VPC Peering**](/infra/catalog/gcp/vpc-peering) — shares the VPN's routes with peered networks via custom routes

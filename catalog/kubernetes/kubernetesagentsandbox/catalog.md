@@ -149,7 +149,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Agent Sandbox Controller**](/infra-catalog/kubernetes-agent-sandbox-controller) — installs the Sandbox definition, runs the sandbox's pod, and routes callers to it by name.
-- [**Agent Sandbox Template**](/infra-catalog/kubernetes-agent-sandbox-template) — the same pod blueprint, for sandboxes a warm pool and claims create on demand.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target the sandbox lives in.
-- [**Kubernetes Service Account**](/infra-catalog/kubernetes-service-account) — the identity the sandbox's code runs as, with workload identity for cloud access.
+- [**Agent Sandbox Controller**](/infra/catalog/kubernetes/agent-sandbox-controller) — installs the Sandbox definition, runs the sandbox's pod, and routes callers to it by name.
+- [**Agent Sandbox Template**](/infra/catalog/kubernetes/agent-sandbox-template) — the same pod blueprint, for sandboxes a warm pool and claims create on demand.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target the sandbox lives in.
+- [**Kubernetes Service Account**](/infra/catalog/kubernetes/service-account) — the identity the sandbox's code runs as, with workload identity for cloud access.

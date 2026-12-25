@@ -154,9 +154,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for Harbor's placement
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the production database arm; its application Secret composes AS-IS
-- [**Valkey**](/infra-catalog/kubernetes-valkey) — the production cache arm (Redis protocol)
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — in-cluster S3-compatible artifact storage
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — front-door and internal-TLS certificates
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — provides the ServiceMonitor CRDs and scrapes the exporter
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for Harbor's placement
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the production database arm; its application Secret composes AS-IS
+- [**Valkey**](/infra/catalog/kubernetes/valkey) — the production cache arm (Redis protocol)
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — in-cluster S3-compatible artifact storage
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — front-door and internal-TLS certificates
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — provides the ServiceMonitor CRDs and scrapes the exporter

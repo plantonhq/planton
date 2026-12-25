@@ -108,5 +108,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Machine Learning Online Endpoint**](/infra-catalog/azure-machine-learning-online-endpoint) — the parent endpoint and traffic dial
-- [**Azure Machine Learning Workspace**](/infra-catalog/azure-machine-learning-workspace) — where models, environments, and code assets live
+- [**Azure Machine Learning Online Endpoint**](/infra/catalog/azure/machine-learning-online-endpoint) — the parent endpoint and traffic dial
+- [**Azure Machine Learning Workspace**](/infra/catalog/azure/machine-learning-workspace) — where models, environments, and code assets live

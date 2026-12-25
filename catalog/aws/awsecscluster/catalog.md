@@ -139,9 +139,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Auto Scaling Group**](/infra-catalog/aws-auto-scaling-group) — provides the instance fleets behind EC2 capacity providers
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) / [**AWS IAM Instance Profile**](/infra-catalog/aws-iam-instance-profile) — the infrastructure and instance identities behind managed-instances capacity
-- [**AWS Subnet**](/infra-catalog/aws-subnet) / [**AWS Security Group**](/infra-catalog/aws-security-group) — where managed instances launch and what guards them
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — encrypts ECS Exec sessions and ECS-managed storage
-- [**AWS ECS Task Definition**](/infra-catalog/aws-ecs-task-definition) — the workload blueprints services deploy into this cluster
-- [**AWS ECS Service**](/infra-catalog/aws-ecs-service) — runs and scales tasks inside this cluster, referencing its `cluster_arn` output
+- [**AWS Auto Scaling Group**](/infra/catalog/aws/auto-scaling-group) — provides the instance fleets behind EC2 capacity providers
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) / [**AWS IAM Instance Profile**](/infra/catalog/aws/iam-instance-profile) — the infrastructure and instance identities behind managed-instances capacity
+- [**AWS Subnet**](/infra/catalog/aws/subnet) / [**AWS Security Group**](/infra/catalog/aws/security-group) — where managed instances launch and what guards them
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — encrypts ECS Exec sessions and ECS-managed storage
+- [**AWS ECS Task Definition**](/infra/catalog/aws/ecs-task-definition) — the workload blueprints services deploy into this cluster
+- [**AWS ECS Service**](/infra/catalog/aws/ecs-service) — runs and scales tasks inside this cluster, referencing its `cluster_arn` output

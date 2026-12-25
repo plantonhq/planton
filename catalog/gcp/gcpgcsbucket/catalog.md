@@ -140,9 +140,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the bucket is created
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption for objects at rest
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — workload identities receiving bucket IAM grants
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — VPC sources for the bucket IP filter
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — destination for bucket notification events
-- [**GCP Backend Bucket**](/infra-catalog/gcp-backend-bucket) — serves this bucket through the HTTPS load-balancer chain with CDN
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the bucket is created
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption for objects at rest
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — workload identities receiving bucket IAM grants
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — VPC sources for the bucket IP filter
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — destination for bucket notification events
+- [**GCP Backend Bucket**](/infra/catalog/gcp/backend-bucket) — serves this bucket through the HTTPS load-balancer chain with CDN

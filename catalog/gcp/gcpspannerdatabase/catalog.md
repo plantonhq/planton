@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the Spanner database is created
-- [**GCP Spanner Instance**](/infra-catalog/gcp-spanner-instance) — provides the Spanner instance that hosts the database
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the Cloud KMS key for database-level CMEK encryption
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the Spanner database is created
+- [**GCP Spanner Instance**](/infra/catalog/gcp/spanner-instance) — provides the Spanner instance that hosts the database
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the Cloud KMS key for database-level CMEK encryption

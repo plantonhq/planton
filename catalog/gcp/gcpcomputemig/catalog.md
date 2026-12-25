@@ -160,9 +160,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Backend Service**](/infra-catalog/gcp-backend-service) — consumes the `instance_group` output as a backend
-- [**GCP Health Check**](/infra-catalog/gcp-health-check) — drives auto-healing and LB health
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) / [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — the fleet's network home
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the VMs' workload identity
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — CMEK for the fleet's disks
-- [**GCP Compute Instance**](/infra-catalog/gcp-compute-instance) — the single-VM sibling for pets rather than cattle
+- [**GCP Backend Service**](/infra/catalog/gcp/backend-service) — consumes the `instance_group` output as a backend
+- [**GCP Health Check**](/infra/catalog/gcp/health-check) — drives auto-healing and LB health
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) / [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — the fleet's network home
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the VMs' workload identity
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — CMEK for the fleet's disks
+- [**GCP Compute Instance**](/infra/catalog/gcp/compute-instance) — the single-VM sibling for pets rather than cattle

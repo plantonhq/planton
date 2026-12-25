@@ -185,9 +185,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the cluster is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for cluster networking
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — provides the subnetwork with secondary IP ranges for Pod and Service allocation
-- [**GCP GKE Node Pool**](/infra-catalog/gcp-gke-node-pool) — the compute for Standard clusters, referencing this cluster's `name` and `location` outputs
-- [**GCP Router NAT**](/infra-catalog/gcp-router-nat) — provides internet egress for private nodes via Cloud NAT
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the CMEK key for Kubernetes secrets encryption
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the cluster is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for cluster networking
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — provides the subnetwork with secondary IP ranges for Pod and Service allocation
+- [**GCP GKE Node Pool**](/infra/catalog/gcp/gke-node-pool) — the compute for Standard clusters, referencing this cluster's `name` and `location` outputs
+- [**GCP Router NAT**](/infra/catalog/gcp/router-nat) — provides internet egress for private nodes via Cloud NAT
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the CMEK key for Kubernetes secrets encryption

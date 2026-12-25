@@ -134,11 +134,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean VPC**](/infra-catalog/digital-ocean-vpc) — provides the private network for database cluster placement
-- [**DigitalOcean Logical Database**](/infra-catalog/digital-ocean-database-db) — additional databases inside the cluster, beyond the default one
-- [**DigitalOcean Database User**](/infra-catalog/digital-ocean-database-user) — per-application credentials instead of sharing the default user
-- [**DigitalOcean Database Connection Pool**](/infra-catalog/digital-ocean-database-connection-pool) — server-side connection pooling in front of the cluster
-- [**DigitalOcean Database Firewall**](/infra-catalog/digital-ocean-database-firewall) — trusted-source rules restricting which resources may connect
-- [**DigitalOcean Database Read Replica**](/infra-catalog/digital-ocean-database-replica) — read-only copies for read scaling and regional locality
-- [**DigitalOcean Kafka Topic**](/infra-catalog/digital-ocean-database-kafka-topic) / [**DigitalOcean Kafka Schema**](/infra-catalog/digital-ocean-database-kafka-schema) — topics and schemas on Kafka clusters
-- [**DigitalOcean Monitor Alert**](/infra-catalog/digital-ocean-monitor-alert) — alerting on the cluster's resource metrics
+- [**DigitalOcean VPC**](/infra/catalog/digitalocean/vpc) — provides the private network for database cluster placement
+- [**DigitalOcean Logical Database**](/infra/catalog/digitalocean/database-db) — additional databases inside the cluster, beyond the default one
+- [**DigitalOcean Database User**](/infra/catalog/digitalocean/database-user) — per-application credentials instead of sharing the default user
+- [**DigitalOcean Database Connection Pool**](/infra/catalog/digitalocean/database-connection-pool) — server-side connection pooling in front of the cluster
+- [**DigitalOcean Database Firewall**](/infra/catalog/digitalocean/database-firewall) — trusted-source rules restricting which resources may connect
+- [**DigitalOcean Database Read Replica**](/infra/catalog/digitalocean/database-replica) — read-only copies for read scaling and regional locality
+- [**DigitalOcean Kafka Topic**](/infra/catalog/digitalocean/database-kafka-topic) / [**DigitalOcean Kafka Schema**](/infra/catalog/digitalocean/database-kafka-schema) — topics and schemas on Kafka clusters
+- [**DigitalOcean Monitor Alert**](/infra/catalog/digitalocean/monitor-alert) — alerting on the cluster's resource metrics

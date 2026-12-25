@@ -89,4 +89,4 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — the primary consumer; a Worker's `d1` binding references the `database_id` output
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — the primary consumer; a Worker's `d1` binding references the `database_id` output

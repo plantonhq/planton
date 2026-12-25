@@ -133,11 +133,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Redis cache is created
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — provides the VNet subnet for Premium-tier VNet injection
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the identity for keyless persistence-storage access
-- [**Azure Redis Cache Access Policy**](/infra-catalog/azure-redis-cache-access-policy) — custom data-plane permission sets in Redis ACL syntax
-- [**Azure Redis Cache Access Policy Assignment**](/infra-catalog/azure-redis-cache-access-policy-assignment) — grants a policy (built-in or custom) to a Microsoft Entra identity
-- [**Azure Redis Linked Server**](/infra-catalog/azure-redis-linked-server) — geo-replication link pairing two Premium caches for disaster recovery
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — private connectivity to the cache with public access disabled
-- [**Azure Managed Redis**](/infra-catalog/azure-managed-redis) — the successor service; prefer it for new Redis deployments as classic-cache creation retires region by region
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Redis cache is created
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — provides the VNet subnet for Premium-tier VNet injection
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the identity for keyless persistence-storage access
+- [**Azure Redis Cache Access Policy**](/infra/catalog/azure/redis-cache-access-policy) — custom data-plane permission sets in Redis ACL syntax
+- [**Azure Redis Cache Access Policy Assignment**](/infra/catalog/azure/redis-cache-access-policy-assignment) — grants a policy (built-in or custom) to a Microsoft Entra identity
+- [**Azure Redis Linked Server**](/infra/catalog/azure/redis-linked-server) — geo-replication link pairing two Premium caches for disaster recovery
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — private connectivity to the cache with public access disabled
+- [**Azure Managed Redis**](/infra/catalog/azure/managed-redis) — the successor service; prefer it for new Redis deployments as classic-cache creation retires region by region

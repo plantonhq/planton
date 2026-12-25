@@ -117,7 +117,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra-catalog/cloudflare-zero-trust-tunnel-virtual-network) — the segment the address lives in; disambiguates overlapping CIDRs
-- [**Cloudflare Zero Trust Tunnel Route**](/infra-catalog/cloudflare-zero-trust-tunnel-route) — the route that makes the target reachable
-- [**Cloudflare Zero Trust Tunnel**](/infra-catalog/cloudflare-zero-trust-tunnel) — the data path SSH sessions ride
-- [**Cloudflare Zero Trust Access Application**](/infra-catalog/cloudflare-zero-trust-access-application) — the infrastructure application that selects targets and grants SSH
+- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra/catalog/cloudflare/zero-trust-tunnel-virtual-network) — the segment the address lives in; disambiguates overlapping CIDRs
+- [**Cloudflare Zero Trust Tunnel Route**](/infra/catalog/cloudflare/zero-trust-tunnel-route) — the route that makes the target reachable
+- [**Cloudflare Zero Trust Tunnel**](/infra/catalog/cloudflare/zero-trust-tunnel) — the data path SSH sessions ride
+- [**Cloudflare Zero Trust Access Application**](/infra/catalog/cloudflare/zero-trust-access-application) — the infrastructure application that selects targets and grants SSH

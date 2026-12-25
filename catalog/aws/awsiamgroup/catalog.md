@@ -125,6 +125,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM User**](/infra-catalog/aws-iam-user) — the members, wired via `users[]` references to their `user_name` outputs
-- [**AWS IAM Policy**](/infra-catalog/aws-iam-policy) — reusable permission sets attached via `managedPolicyArns[]`
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the workload-identity counterpart; roles cannot join groups, but share the same managed policies
+- [**AWS IAM User**](/infra/catalog/aws/iam-user) — the members, wired via `users[]` references to their `user_name` outputs
+- [**AWS IAM Policy**](/infra/catalog/aws/iam-policy) — reusable permission sets attached via `managedPolicyArns[]`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the workload-identity counterpart; roles cannot join groups, but share the same managed policies

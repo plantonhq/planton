@@ -114,8 +114,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Service Bus Namespace**](/infra-catalog/azure-service-bus-namespace) — the namespace-wide scope, and the root rule's home
-- [**Azure Service Bus Queue**](/infra-catalog/azure-service-bus-queue) — the least-privilege single-queue scope
-- [**Azure Service Bus Topic**](/infra-catalog/azure-service-bus-topic) — the single-topic scope (publishers and subscription consumers)
-- [**Azure Service Bus Disaster Recovery Config**](/infra-catalog/azure-service-bus-disaster-recovery-config) — consumes a namespace-scoped rule's ID for least-privilege alias credentials
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — the keyless Entra alternative to SAS
+- [**Azure Service Bus Namespace**](/infra/catalog/azure/service-bus-namespace) — the namespace-wide scope, and the root rule's home
+- [**Azure Service Bus Queue**](/infra/catalog/azure/service-bus-queue) — the least-privilege single-queue scope
+- [**Azure Service Bus Topic**](/infra/catalog/azure/service-bus-topic) — the single-topic scope (publishers and subscription consumers)
+- [**Azure Service Bus Disaster Recovery Config**](/infra/catalog/azure/service-bus-disaster-recovery-config) — consumes a namespace-scoped rule's ID for least-privilege alias credentials
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — the keyless Entra alternative to SAS

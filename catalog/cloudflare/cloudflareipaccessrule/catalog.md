@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone a zone-scoped rule applies to; wire `zoneId` by reference
-- [**Cloudflare Ruleset**](/infra-catalog/cloudflare-ruleset) — expression-based WAF and custom rules when a single static selector is not enough
-- [**Cloudflare Bot Management**](/infra-catalog/cloudflare-bot-management) — zone-wide bot scoring; reach for this kind when the decision is a static IP/ASN/country selector
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone a zone-scoped rule applies to; wire `zoneId` by reference
+- [**Cloudflare Ruleset**](/infra/catalog/cloudflare/ruleset) — expression-based WAF and custom rules when a single static selector is not enough
+- [**Cloudflare Bot Management**](/infra/catalog/cloudflare/bot-management) — zone-wide bot scoring; reach for this kind when the decision is a static IP/ASN/country selector

@@ -127,6 +127,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for KMS encryption of stored images
-- [**AWS ECS Task Definition**](/infra-catalog/aws-ecs-task-definition) — container images reference the repository URL textually (`<repository_url>:<tag>`)
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — container-image functions pull from ECR (grant `lambda.amazonaws.com` in the repository policy)
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for KMS encryption of stored images
+- [**AWS ECS Task Definition**](/infra/catalog/aws/ecs-task-definition) — container images reference the repository URL textually (`<repository_url>:<tag>`)
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — container-image functions pull from ECR (grant `lambda.amazonaws.com` in the repository policy)

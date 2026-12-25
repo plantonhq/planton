@@ -125,6 +125,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Price**](/infra-catalog/stripe-price) — the prices the page sells.
-- [**Stripe Shipping Rate**](/infra-catalog/stripe-shipping-rate) — the shipping options it offers.
-- [**Stripe Promotion Code**](/infra-catalog/stripe-promotion-code) — codes buyers enter when promotion codes are allowed.
+- [**Stripe Price**](/infra/catalog/stripe/price) — the prices the page sells.
+- [**Stripe Shipping Rate**](/infra/catalog/stripe/shipping-rate) — the shipping options it offers.
+- [**Stripe Promotion Code**](/infra/catalog/stripe/promotion-code) — codes buyers enter when promotion codes are allowed.

@@ -108,6 +108,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Event Grid Domain**](/infra-catalog/azure-eventgrid-domain) — the shared endpoint and key pair this topic lives under; provides `domain_id`
-- [**Azure Event Grid Event Subscription**](/infra-catalog/azure-eventgrid-event-subscription) — attaches to this topic's `domain_topic_id` to deliver the tenant's events to queues, Functions, webhooks, and hubs
-- [**Azure Event Grid Topic**](/infra-catalog/azure-eventgrid-topic) — the standalone alternative when a stream needs its own endpoint, keys, and firewall
+- [**Azure Event Grid Domain**](/infra/catalog/azure/eventgrid-domain) — the shared endpoint and key pair this topic lives under; provides `domain_id`
+- [**Azure Event Grid Event Subscription**](/infra/catalog/azure/eventgrid-event-subscription) — attaches to this topic's `domain_topic_id` to deliver the tenant's events to queues, Functions, webhooks, and hubs
+- [**Azure Event Grid Topic**](/infra/catalog/azure/eventgrid-topic) — the standalone alternative when a stream needs its own endpoint, keys, and firewall

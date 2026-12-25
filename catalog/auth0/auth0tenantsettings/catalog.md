@@ -152,7 +152,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Client (Application)**](/infra-catalog/auth0-client) — names the application in the login page's sentence.
-- [**Auth0 Connection**](/infra-catalog/auth0-connection) — the sign-in methods the branded page offers, and the tenant's default directory.
-- [**Auth0 Resource Server**](/infra-catalog/auth0-resource-server) — the API the tenant's default audience names.
-- [**Auth0 Custom Domain Verification**](/infra-catalog/auth0-custom-domain-verification) — the verified domain the tenant's emails link to.
+- [**Auth0 Client (Application)**](/infra/catalog/auth0/client) — names the application in the login page's sentence.
+- [**Auth0 Connection**](/infra/catalog/auth0/connection) — the sign-in methods the branded page offers, and the tenant's default directory.
+- [**Auth0 Resource Server**](/infra/catalog/auth0/resource-server) — the API the tenant's default audience names.
+- [**Auth0 Custom Domain Verification**](/infra/catalog/auth0/custom-domain-verification) — the verified domain the tenant's emails link to.

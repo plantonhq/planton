@@ -136,6 +136,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock Agent**](/infra-catalog/aws-bedrock-agent) — attaches this guardrail (at a pinned version) to every model input and output the agent produces
-- [**AWS Bedrock Flow**](/infra-catalog/aws-bedrock-flow) — pins this guardrail onto prompt and knowledge-base nodes
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption of the guardrail definition via `kmsKeyArn`
+- [**AWS Bedrock Agent**](/infra/catalog/aws/bedrock-agent) — attaches this guardrail (at a pinned version) to every model input and output the agent produces
+- [**AWS Bedrock Flow**](/infra/catalog/aws/bedrock-flow) — pins this guardrail onto prompt and knowledge-base nodes
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption of the guardrail definition via `kmsKeyArn`

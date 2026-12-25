@@ -122,7 +122,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Folder**](/infra-catalog/gcp-folder) — the folder scope, inherited by everything beneath it
-- [**GCP Project**](/infra-catalog/gcp-project) — the project scope
-- [**GCP Organization Policy Custom Constraint**](/infra-catalog/gcp-org-policy-custom-constraint) — the organization's own rule this policy enforces
-- [**GCP Tag Key**](/infra-catalog/gcp-tag-key) — the tags a rule's `condition` tests
+- [**GCP Folder**](/infra/catalog/gcp/folder) — the folder scope, inherited by everything beneath it
+- [**GCP Project**](/infra/catalog/gcp/project) — the project scope
+- [**GCP Organization Policy Custom Constraint**](/infra/catalog/gcp/org-policy-custom-constraint) — the organization's own rule this policy enforces
+- [**GCP Tag Key**](/infra/catalog/gcp/tag-key) — the tags a rule's `condition` tests

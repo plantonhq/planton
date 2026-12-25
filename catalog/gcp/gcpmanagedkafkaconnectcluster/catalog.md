@@ -102,6 +102,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Managed Kafka Cluster**](/infra-catalog/gcp-managed-kafka-cluster) — the Kafka cluster served
-- [**GCP Managed Kafka Connector**](/infra-catalog/gcp-managed-kafka-connector) — the pipelines that run here
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — the workers' interface
+- [**GCP Managed Kafka Cluster**](/infra/catalog/gcp/managed-kafka-cluster) — the Kafka cluster served
+- [**GCP Managed Kafka Connector**](/infra/catalog/gcp/managed-kafka-connector) — the pipelines that run here
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — the workers' interface

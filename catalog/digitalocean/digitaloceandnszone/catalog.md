@@ -98,5 +98,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean DNS Record**](/infra-catalog/digital-ocean-dns-record) — standalone records referencing this zone's `zone_name` output, for records owned by other teams or charts
-- [**DigitalOcean App Platform App**](/infra-catalog/digital-ocean-app) — app custom domains reference the zone so App Platform manages their DNS records in it
+- [**DigitalOcean DNS Record**](/infra/catalog/digitalocean/dns-record) — standalone records referencing this zone's `zone_name` output, for records owned by other teams or charts
+- [**DigitalOcean App Platform App**](/infra/catalog/digitalocean/app) — app custom domains reference the zone so App Platform manages their DNS records in it

@@ -124,8 +124,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Organization**](/infra-catalog/cloudflare-zero-trust-organization) — the team-name prerequisite every Access resource needs
-- [**Cloudflare Zero Trust Access Application**](/infra-catalog/cloudflare-zero-trust-access-application) — the door users reach after signing in through this provider
-- [**Cloudflare Zero Trust Access Policy**](/infra-catalog/cloudflare-zero-trust-access-policy) — the guards whose rules match this provider's identities
-- [**Cloudflare Zero Trust Access Service Token**](/infra-catalog/cloudflare-zero-trust-access-service-token) — machine credentials, the non-human counterpart to this kind
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the `zoneId` foreign key for a zone-scoped provider
+- [**Cloudflare Zero Trust Organization**](/infra/catalog/cloudflare/zero-trust-organization) — the team-name prerequisite every Access resource needs
+- [**Cloudflare Zero Trust Access Application**](/infra/catalog/cloudflare/zero-trust-access-application) — the door users reach after signing in through this provider
+- [**Cloudflare Zero Trust Access Policy**](/infra/catalog/cloudflare/zero-trust-access-policy) — the guards whose rules match this provider's identities
+- [**Cloudflare Zero Trust Access Service Token**](/infra/catalog/cloudflare/zero-trust-access-service-token) — machine credentials, the non-human counterpart to this kind
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the `zoneId` foreign key for a zone-scoped provider

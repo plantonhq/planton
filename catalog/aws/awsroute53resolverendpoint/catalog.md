@@ -164,8 +164,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the VPCs whose queries each rule steers, wired via `rules[].vpcIds`
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — where the endpoint ENIs live, wired via `ipAddresses[].subnetId`
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls DNS traffic to and from the endpoint ENIs, wired via `securityGroupIds`
-- [**AWS Route 53 Resolver Query Logging**](/infra-catalog/aws-route53-resolver-query-log) — logs the queries flowing through the same VPCs for audit and troubleshooting
-- [**AWS Route 53 Resolver DNS Firewall**](/infra-catalog/aws-route53-resolver-firewall) — filters the same VPCs' DNS traffic before it ever reaches forwarding
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the VPCs whose queries each rule steers, wired via `rules[].vpcIds`
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — where the endpoint ENIs live, wired via `ipAddresses[].subnetId`
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls DNS traffic to and from the endpoint ENIs, wired via `securityGroupIds`
+- [**AWS Route 53 Resolver Query Logging**](/infra/catalog/aws/route53-resolver-query-log) — logs the queries flowing through the same VPCs for audit and troubleshooting
+- [**AWS Route 53 Resolver DNS Firewall**](/infra/catalog/aws/route53-resolver-firewall) — filters the same VPCs' DNS traffic before it ever reaches forwarding

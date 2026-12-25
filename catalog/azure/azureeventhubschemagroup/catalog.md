@@ -109,7 +109,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Event Hub Namespace**](/infra-catalog/azure-event-hub-namespace) — the STANDARD+ namespace whose registry holds the group
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — the streams whose events conform to the group's schemas
-- [**Azure Event Hub Consumer Group**](/infra-catalog/azure-event-hub-consumer-group) — the readers whose serializers resolve schemas from the group
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — keyless Schema Registry Reader/Contributor grants on the namespace
+- [**Azure Event Hub Namespace**](/infra/catalog/azure/event-hub-namespace) — the STANDARD+ namespace whose registry holds the group
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — the streams whose events conform to the group's schemas
+- [**Azure Event Hub Consumer Group**](/infra/catalog/azure/event-hub-consumer-group) — the readers whose serializers resolve schemas from the group
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — keyless Schema Registry Reader/Contributor grants on the namespace

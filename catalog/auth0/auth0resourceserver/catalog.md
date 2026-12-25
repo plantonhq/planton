@@ -106,6 +106,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Auth0 Application (Client)**](/infra-catalog/auth0-client) — the applications authorized to call this API; each `apiGrants` entry references this audience with the scopes granted to that client
-- [**Auth0 Role**](/infra-catalog/auth0-role) — groups this API's scopes into assignable access tiers; each role permission references the audience and a scope defined here
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — the tenant-level half of opening an API to third-party applications, such as dynamic client registration
+- [**Auth0 Application (Client)**](/infra/catalog/auth0/client) — the applications authorized to call this API; each `apiGrants` entry references this audience with the scopes granted to that client
+- [**Auth0 Role**](/infra/catalog/auth0/role) — groups this API's scopes into assignable access tiers; each role permission references the audience and a scope defined here
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — the tenant-level half of opening an API to third-party applications, such as dynamic client registration

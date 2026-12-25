@@ -128,7 +128,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the operator install
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — the HARD prerequisite: issues and rotates the webhook certificate and keeps the retained CRDs' conversion trust current
-- [**OpenTelemetry Collector**](/infra-catalog/kubernetes-otel-collector) — the collector fleets this operator reconciles, one per pipeline shape
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes the operator's metrics when `serviceMonitorEnabled` is set
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the operator install
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — the HARD prerequisite: issues and rotates the webhook certificate and keeps the retained CRDs' conversion trust current
+- [**OpenTelemetry Collector**](/infra/catalog/kubernetes/otel-collector) — the collector fleets this operator reconciles, one per pipeline shape
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes the operator's metrics when `serviceMonitorEnabled` is set

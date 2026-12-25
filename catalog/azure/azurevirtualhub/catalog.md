@@ -129,8 +129,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the hub is created in
-- [**Azure Virtual WAN**](/infra-catalog/azure-virtual-wan) — the WAN the hub belongs to
-- [**Azure Virtual Hub Connection**](/infra-catalog/azure-virtual-hub-connection) — attaches spoke VNets to this hub
-- [**Azure ExpressRoute Gateway**](/infra-catalog/azure-express-route-gateway) — brings ExpressRoute circuits into this hub
-- [**Azure Firewall**](/infra-catalog/azure-firewall) — the security appliance routing intent steers through
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the hub is created in
+- [**Azure Virtual WAN**](/infra/catalog/azure/virtual-wan) — the WAN the hub belongs to
+- [**Azure Virtual Hub Connection**](/infra/catalog/azure/virtual-hub-connection) — attaches spoke VNets to this hub
+- [**Azure ExpressRoute Gateway**](/infra/catalog/azure/express-route-gateway) — brings ExpressRoute circuits into this hub
+- [**Azure Firewall**](/infra/catalog/azure/firewall) — the security appliance routing intent steers through

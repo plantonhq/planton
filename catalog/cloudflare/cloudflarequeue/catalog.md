@@ -122,5 +122,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — produces to a queue (a `queues` binding) and/or consumes one (as the queue's worker consumer)
-- [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket) — emits event notifications to a queue
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — produces to a queue (a `queues` binding) and/or consumes one (as the queue's worker consumer)
+- [**Cloudflare R2 Bucket**](/infra/catalog/cloudflare/r2-bucket) — emits event notifications to a queue

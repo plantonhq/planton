@@ -124,7 +124,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**External Secrets Operator**](/infra-catalog/kubernetes-external-secrets-operator) — must be on the cluster first.
-- [**External Secret**](/infra-catalog/kubernetes-external-secret) — declares each secret to sync through this store, in the same namespace.
-- [**Cluster Secret Store**](/infra-catalog/kubernetes-cluster-secret-store) — the cluster-wide twin, for platform backends every team shares.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the store's home, credential home, and access fence.
+- [**External Secrets Operator**](/infra/catalog/kubernetes/external-secrets-operator) — must be on the cluster first.
+- [**External Secret**](/infra/catalog/kubernetes/external-secret) — declares each secret to sync through this store, in the same namespace.
+- [**Cluster Secret Store**](/infra/catalog/kubernetes/cluster-secret-store) — the cluster-wide twin, for platform backends every team shares.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the store's home, credential home, and access fence.

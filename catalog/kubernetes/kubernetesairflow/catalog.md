@@ -162,8 +162,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the recommended metadata database; the `database.postgres` foreign-key defaults point at it
-- [**Valkey**](/infra-catalog/kubernetes-valkey) — the licensing-clean Celery broker; the `broker.valkey` foreign-key defaults point at it
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the deployment
-- [**KEDA**](/infra-catalog/kubernetes-keda) — the runtime prerequisite for queue-driven worker autoscaling
-- [**OpenSearch**](/infra-catalog/kubernetes-open-search) — a remote-read backend for task logs; the `logging.opensearch` host default composes its client Service
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the recommended metadata database; the `database.postgres` foreign-key defaults point at it
+- [**Valkey**](/infra/catalog/kubernetes/valkey) — the licensing-clean Celery broker; the `broker.valkey` foreign-key defaults point at it
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the deployment
+- [**KEDA**](/infra/catalog/kubernetes/keda) — the runtime prerequisite for queue-driven worker autoscaling
+- [**OpenSearch**](/infra/catalog/kubernetes/open-search) — a remote-read backend for task logs; the `logging.opensearch` host default composes its client Service

@@ -149,13 +149,13 @@ The Azure Function destination's `destination.azureFunction.functionId` addresse
 
 ## Works With
 
-- [**Azure Event Grid Topic**](/infra-catalog/azure-eventgrid-topic) — the default source for scope-addressed subscriptions
-- [**Azure Event Grid System Topic**](/infra-catalog/azure-eventgrid-system-topic) — the source for platform-event subscriptions
-- [**Azure Event Grid Domain**](/infra-catalog/azure-eventgrid-domain) / [**Azure Event Grid Domain Topic**](/infra-catalog/azure-eventgrid-domain-topic) — alternative scope sources for multi-tenant eventing
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — hosts the destination queue and the dead-letter container
-- [**Azure Storage Queue**](/infra-catalog/azure-storage-queue) — the pull-based destination queue
-- [**Azure Storage Container**](/infra-catalog/azure-storage-container) — the dead-letter blob container
-- [**Azure Service Bus Queue**](/infra-catalog/azure-service-bus-queue) / [**Azure Service Bus Topic**](/infra-catalog/azure-service-bus-topic) — destinations with ordering and DLQ semantics of their own
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — the high-throughput streaming destination
-- [**Azure Function App**](/infra-catalog/azure-function-app) — the function destination (`{function_app_id}/functions/{name}`)
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the identity deliveries and dead-letter writes run as
+- [**Azure Event Grid Topic**](/infra/catalog/azure/eventgrid-topic) — the default source for scope-addressed subscriptions
+- [**Azure Event Grid System Topic**](/infra/catalog/azure/eventgrid-system-topic) — the source for platform-event subscriptions
+- [**Azure Event Grid Domain**](/infra/catalog/azure/eventgrid-domain) / [**Azure Event Grid Domain Topic**](/infra/catalog/azure/eventgrid-domain-topic) — alternative scope sources for multi-tenant eventing
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — hosts the destination queue and the dead-letter container
+- [**Azure Storage Queue**](/infra/catalog/azure/storage-queue) — the pull-based destination queue
+- [**Azure Storage Container**](/infra/catalog/azure/storage-container) — the dead-letter blob container
+- [**Azure Service Bus Queue**](/infra/catalog/azure/service-bus-queue) / [**Azure Service Bus Topic**](/infra/catalog/azure/service-bus-topic) — destinations with ordering and DLQ semantics of their own
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — the high-throughput streaming destination
+- [**Azure Function App**](/infra/catalog/azure/function-app) — the function destination (`{function_app_id}/functions/{name}`)
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the identity deliveries and dead-letter writes run as

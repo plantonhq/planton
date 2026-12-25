@@ -183,8 +183,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — provides the VPC and subnets for domain network interfaces
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the execution roles for Studio sessions, shared spaces, RStudio licensing, EMR access, and the Canvas service capabilities
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides domain-level, user-level, and space-level network isolation
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for EFS encryption, notebook output encryption, and the Canvas workspace
-- [**AWS Elastic File System**](/infra-catalog/aws-elastic-file-system) — provides additional shared file systems mounted into user and space apps beyond the domain's own home EFS
+- [**AWS VPC**](/infra/catalog/aws/vpc) — provides the VPC and subnets for domain network interfaces
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the execution roles for Studio sessions, shared spaces, RStudio licensing, EMR access, and the Canvas service capabilities
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides domain-level, user-level, and space-level network isolation
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for EFS encryption, notebook output encryption, and the Canvas workspace
+- [**AWS Elastic File System**](/infra/catalog/aws/elastic-file-system) — provides additional shared file systems mounted into user and space apps beyond the domain's own home EFS

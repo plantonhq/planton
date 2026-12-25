@@ -122,6 +122,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure DNS Zone**](/infra-catalog/azure-dns-zone) — the zone this record joins, referenced by `zone_name`
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the zone's resource group, half of the record's management-plane address
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the classic alias A target: the apex follows the IP automatically
+- [**Azure DNS Zone**](/infra/catalog/azure/dns-zone) — the zone this record joins, referenced by `zone_name`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the zone's resource group, half of the record's management-plane address
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the classic alias A target: the apex follows the IP automatically

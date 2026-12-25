@@ -7,11 +7,11 @@ Deploys an AWS Batch job queue: the place jobs are submitted to, and the routing
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Batch Job Queue** — with the configured priority, accept/drain state, and the ordered compute-environment mapping
-- **Fair-share attachment** — when `schedulingPolicy` references an [AWS Batch Scheduling Policy](/infra-catalog/aws-batch-scheduling-policy), jobs are ordered by share identifier instead of first-in-first-out
+- **Fair-share attachment** — when `schedulingPolicy` references an [AWS Batch Scheduling Policy](/infra/catalog/aws/batch-scheduling-policy), jobs are ordered by share identifier instead of first-in-first-out
 - **Stuck-job fuses** — optional `jobStateTimeLimitActions` that automatically CANCEL jobs stuck at the head of the queue in RUNNABLE past a threshold
 - **AWS Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically for tracking and governance
 
-Jobs themselves are submitted against the queue at runtime (SubmitJob) using an [AWS Batch Job Definition](/infra-catalog/aws-batch-job-definition); the queue holds them until a mapped environment has capacity.
+Jobs themselves are submitted against the queue at runtime (SubmitJob) using an [AWS Batch Job Definition](/infra/catalog/aws/batch-job-definition); the queue holds them until a mapped environment has capacity.
 
 ## Before You Deploy
 
@@ -137,6 +137,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Batch Compute Environment**](/infra-catalog/aws-batch-compute-environment) — the capacity this queue dispatches onto, in preference order
-- [**AWS Batch Job Definition**](/infra-catalog/aws-batch-job-definition) — the container blueprint jobs are submitted from at runtime
-- [**AWS Batch Scheduling Policy**](/infra-catalog/aws-batch-scheduling-policy) — fair-share ordering within this queue (replaceable, never removable)
+- [**AWS Batch Compute Environment**](/infra/catalog/aws/batch-compute-environment) — the capacity this queue dispatches onto, in preference order
+- [**AWS Batch Job Definition**](/infra/catalog/aws/batch-job-definition) — the container blueprint jobs are submitted from at runtime
+- [**AWS Batch Scheduling Policy**](/infra/catalog/aws/batch-scheduling-policy) — fair-share ordering within this queue (replaceable, never removable)

@@ -162,10 +162,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the VM is created
-- [**Azure Network Interface**](/infra-catalog/azure-network-interface) — provides the VM's network presence (subnet, IPs, NSG)
-- [**Azure Managed Disk**](/infra-catalog/azure-managed-disk) — provides boot and data disks that outlive the machine
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — provides shared workload identities
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants the VM's identities access to Azure resources
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — provides certificates installed at provisioning
-- [**Azure Disk Encryption Set**](/infra-catalog/azure-disk-encryption-set) — provides customer-managed keys for the OS disk
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the VM is created
+- [**Azure Network Interface**](/infra/catalog/azure/network-interface) — provides the VM's network presence (subnet, IPs, NSG)
+- [**Azure Managed Disk**](/infra/catalog/azure/managed-disk) — provides boot and data disks that outlive the machine
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — provides shared workload identities
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants the VM's identities access to Azure resources
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — provides certificates installed at provisioning
+- [**Azure Disk Encryption Set**](/infra/catalog/azure/disk-encryption-set) — provides customer-managed keys for the OS disk

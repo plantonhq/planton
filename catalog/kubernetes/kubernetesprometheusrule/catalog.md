@@ -119,5 +119,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kube Prometheus Stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — installs the CRDs and the Prometheus and Alertmanager that evaluate and route the rules.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target the rule object lives in.
+- [**Kube Prometheus Stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — installs the CRDs and the Prometheus and Alertmanager that evaluate and route the rules.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target the rule object lives in.

@@ -166,12 +166,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the cluster is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for cluster node placement
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — provides the subnet with controlled IP ranges for cluster nodes
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — provides the identity for cluster VMs
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — provides staging and temp buckets for job dependencies and shuffle data
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the CMEK encryption key for cluster persistent disks
-- [**GCP Dataproc Autoscaling Policy**](/infra-catalog/gcp-dataproc-autoscaling-policy) — provides the reusable worker-scaling contract attached via `autoscalingPolicyUri`
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — hosts the virtual arm's Spark pods
-- [**GCP GKE Node Pool**](/infra-catalog/gcp-gke-node-pool) — provides the node pools the virtual arm schedules Dataproc roles onto
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the cluster is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for cluster node placement
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — provides the subnet with controlled IP ranges for cluster nodes
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — provides the identity for cluster VMs
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — provides staging and temp buckets for job dependencies and shuffle data
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the CMEK encryption key for cluster persistent disks
+- [**GCP Dataproc Autoscaling Policy**](/infra/catalog/gcp/dataproc-autoscaling-policy) — provides the reusable worker-scaling contract attached via `autoscalingPolicyUri`
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — hosts the virtual arm's Spark pods
+- [**GCP GKE Node Pool**](/infra/catalog/gcp/gke-node-pool) — provides the node pools the virtual arm schedules Dataproc roles onto

@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Backend Service**](/infra-catalog/gcp-backend-service) — consumes the group's `self_link` as a backend
-- [**GCP Region Network Endpoint Group**](/infra-catalog/gcp-region-network-endpoint-group) — serverless, PSC, and regional internet groups
-- [**GCP Compute Instance**](/infra-catalog/gcp-compute-instance) — the VMs a zonal group names
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network), [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — the zonal group's network placement
+- [**GCP Backend Service**](/infra/catalog/gcp/backend-service) — consumes the group's `self_link` as a backend
+- [**GCP Region Network Endpoint Group**](/infra/catalog/gcp/region-network-endpoint-group) — serverless, PSC, and regional internet groups
+- [**GCP Compute Instance**](/infra/catalog/gcp/compute-instance) — the VMs a zonal group names
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network), [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — the zonal group's network placement

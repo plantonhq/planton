@@ -107,6 +107,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
-- [**GCP Vertex AI RAG Engine Config**](/infra-catalog/gcp-vertex-ai-rag-engine-config) — RAG Engine, which can use the collection as its vector database
-- [**GCP Vertex AI Agent Engine**](/infra-catalog/gcp-vertex-ai-agent-engine) — agents whose tools search the collection
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption
+- [**GCP Vertex AI RAG Engine Config**](/infra/catalog/gcp/vertex-ai-rag-engine-config) — RAG Engine, which can use the collection as its vector database
+- [**GCP Vertex AI Agent Engine**](/infra/catalog/gcp/vertex-ai-agent-engine) — agents whose tools search the collection

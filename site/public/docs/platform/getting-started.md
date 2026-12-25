@@ -106,7 +106,7 @@ Environments are logical groupings that separate your resources — typically co
 5. Click **Create**
 
 <!-- SCREENSHOT: Create Environment
-  Page: /orgs/{org}/environments/create
+  Page: /{org}/environments/new
   Action: Show the environment creation form
   Focus: The environment name field
   Alt: Create Environment form with name field and validation hint
@@ -157,7 +157,7 @@ Before deploying infrastructure, connect your cloud provider account. This gives
 5. Click **Choose Environments and Default**, keep **Authorize for all environments** and **Set as organization default** checked, and click **Complete Setup**.
 
 <!-- SCREENSHOT: AWS connection wizard - Permissions step
-  Page: /orgs/{org}/connections/create/aws (Permissions step)
+  Page: /{org}/connections/new/aws (Permissions step)
   Action: Choose Keyless, enter the account ID and region, open the Permissions step
   Focus: Everything Planton Can Deploy (Recommended) and Only What I Pick, the Organization Access switch, Access Granting reading None with its Choose Policies door, and Show the Policies
   Alt: AWS connection wizard Permissions step showing what Planton may deploy, Organization Access off, and Access Granting attaching no policies unless you choose them
@@ -179,7 +179,7 @@ With a cloud provider connected and authorized, you can deploy infrastructure.
 6. Click **Deploy**
 
 <!-- SCREENSHOT: Infra Catalog
-  Page: /infra-catalog
+  Page: /infra/catalog
   Action: Show the kind catalog with provider filter active
   Focus: The kind grid and the provider chips
   Alt: Infra Catalog showing infrastructure kinds filterable by cloud provider
@@ -188,7 +188,7 @@ With a cloud provider connected and authorized, you can deploy infrastructure.
 An Infra Job is created automatically. Infra Jobs are the execution units that run Pulumi, Terraform, or OpenTofu to provision your infrastructure. You can watch the deployment progress in real-time as each operation (init, refresh, plan, apply) completes.
 
 <!-- SCREENSHOT: Infra Job progress
-  Page: /orgs/{org}/infra-components/{id} (Infra Jobs tab)
+  Page: /{org}/infra/component/{env}/{kind}/{slug} (Infra Jobs tab)
   Action: Show an Infra Job in progress with real-time log output
   Focus: The Infra Job progress panel with operation status
   Alt: Infra Job execution showing real-time progress through init, refresh, plan, and apply stages

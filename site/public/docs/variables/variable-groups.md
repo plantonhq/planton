@@ -41,7 +41,7 @@ Like individual variables, variable groups are scoped to the organization or a s
 Variable groups are managed from the Variables section of the web console. You can create groups, add or remove entries, and edit values individually or in bulk.
 
 <!-- SCREENSHOT: Variable group management
-  Page: /orgs/{org}/variables (group view)
+  Page: /{org}/settings/variables (group view)
   Action: Show a variable group with multiple entries
   Focus: The group entries table showing names, values, and actions
   Alt: Variable group showing multiple configuration entries with names, descriptions, values, and action buttons

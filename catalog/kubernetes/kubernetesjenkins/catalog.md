@@ -122,6 +122,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for Jenkins deployment
-- [**Istio**](/infra-catalog/kubernetes-istio) — provides the `istio` GatewayClass the ingress arm's Gateway uses
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — issues the TLS certificate for the ingress hostname via the cluster's ClusterIssuer
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for Jenkins deployment
+- [**Istio**](/infra/catalog/kubernetes/istio) — provides the `istio` GatewayClass the ingress arm's Gateway uses
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — issues the TLS certificate for the ingress hostname via the cluster's ClusterIssuer

@@ -124,4 +124,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Policy**](/infra-catalog/aws-iam-policy) — provides customer-managed policies for attachment via `managedPolicyArns` and the permissions boundary via `permissionsBoundary`
+- [**AWS IAM Policy**](/infra/catalog/aws/iam-policy) — provides customer-managed policies for attachment via `managedPolicyArns` and the permissions boundary via `permissionsBoundary`

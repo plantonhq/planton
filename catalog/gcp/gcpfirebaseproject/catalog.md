@@ -116,7 +116,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP API Key**](/infra-catalog/gcp-api-key) — the restricted key each app registration references
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project Firebase is enabled on
-- [**GCP Project IAM Member**](/infra-catalog/gcp-project-iam-member) — grants `roles/firebasemessaging.admin` to the identity that sends push
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the keyless sender identity a control plane runs as
+- [**GCP API Key**](/infra/catalog/gcp/api-key) — the restricted key each app registration references
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project Firebase is enabled on
+- [**GCP Project IAM Member**](/infra/catalog/gcp/project-iam-member) — grants `roles/firebasemessaging.admin` to the identity that sends push
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the keyless sender identity a control plane runs as

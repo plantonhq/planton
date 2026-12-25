@@ -84,5 +84,5 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare List Item**](/infra-catalog/cloudflare-list-item) — adds entries to this list (via `listId`), one independently-managed entry at a time
-- [**Cloudflare Ruleset**](/infra-catalog/cloudflare-ruleset) — a Bulk Redirect rule references a redirect list by name (via `from_list`); WAF custom rules match against `$name`
+- [**Cloudflare List Item**](/infra/catalog/cloudflare/list-item) — adds entries to this list (via `listId`), one independently-managed entry at a time
+- [**Cloudflare Ruleset**](/infra/catalog/cloudflare/ruleset) — a Bulk Redirect rule references a redirect list by name (via `from_list`); WAF custom rules match against `$name`

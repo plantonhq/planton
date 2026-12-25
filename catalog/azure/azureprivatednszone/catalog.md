@@ -106,7 +106,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Private DNS Zone is created
-- [**Azure Private DNS Zone Virtual Network Link**](/infra-catalog/azure-private-dns-zone-virtual-network-link) — gives the zone reach: one link per network that should resolve it
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — registers its private IP into this zone via `privateDnsZoneIds` so service FQDNs resolve privately
-- [**Azure PostgreSQL Flexible Server**](/infra-catalog/azure-postgresql-flexible-server) / [**Azure MySQL Flexible Server**](/infra-catalog/azure-mysql-flexible-server) — reference this zone for VNet-integrated deployment
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Private DNS Zone is created
+- [**Azure Private DNS Zone Virtual Network Link**](/infra/catalog/azure/private-dns-zone-virtual-network-link) — gives the zone reach: one link per network that should resolve it
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — registers its private IP into this zone via `privateDnsZoneIds` so service FQDNs resolve privately
+- [**Azure PostgreSQL Flexible Server**](/infra/catalog/azure/postgresql-flexible-server) / [**Azure MySQL Flexible Server**](/infra/catalog/azure/mysql-flexible-server) — reference this zone for VNet-integrated deployment

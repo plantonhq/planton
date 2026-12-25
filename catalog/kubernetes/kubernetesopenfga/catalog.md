@@ -158,9 +158,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the OpenFGA install
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the recommended production datastore; the host and credential Secret both resolve by reference
-- [**MySQL**](/infra-catalog/kubernetes-mysql) — the alternative datastore engine
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — provides the Prometheus Operator CRDs the ServiceMonitor needs
-- [**OpenTelemetry Collector**](/infra-catalog/kubernetes-otel-collector) — the OTLP gRPC target for trace export
-- [**OpenFGA Store**](/infra-catalog/openfga-store) — creates stores as first-class resources against the exported HTTP endpoint
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the OpenFGA install
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the recommended production datastore; the host and credential Secret both resolve by reference
+- [**MySQL**](/infra/catalog/kubernetes/mysql) — the alternative datastore engine
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — provides the Prometheus Operator CRDs the ServiceMonitor needs
+- [**OpenTelemetry Collector**](/infra/catalog/kubernetes/otel-collector) — the OTLP gRPC target for trace export
+- [**OpenFGA Store**](/infra/catalog/openfga/store) — creates stores as first-class resources against the exported HTTP endpoint

@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Service Bus Topic**](/infra-catalog/azure-service-bus-topic) — the parent topic every subscription references
-- [**Azure Service Bus Queue**](/infra-catalog/azure-service-bus-queue) — the common forward-to target in the filter-then-funnel pattern
-- [**Azure Service Bus Namespace**](/infra-catalog/azure-service-bus-namespace) — the namespace whose endpoint consumers connect to
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — keyless data-plane grants for consumers
+- [**Azure Service Bus Topic**](/infra/catalog/azure/service-bus-topic) — the parent topic every subscription references
+- [**Azure Service Bus Queue**](/infra/catalog/azure/service-bus-queue) — the common forward-to target in the filter-then-funnel pattern
+- [**Azure Service Bus Namespace**](/infra/catalog/azure/service-bus-namespace) — the namespace whose endpoint consumers connect to
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — keyless data-plane grants for consumers

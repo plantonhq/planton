@@ -132,5 +132,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Public IP is created
-- [**Azure Public IP Prefix**](/infra-catalog/azure-public-ip-prefix) — the reserved, allowlistable range the address can be drawn from
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Public IP is created
+- [**Azure Public IP Prefix**](/infra/catalog/azure/public-ip-prefix) — the reserved, allowlistable range the address can be drawn from

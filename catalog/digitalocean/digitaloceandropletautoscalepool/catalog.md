@@ -131,8 +131,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean SSH Key**](/infra-catalog/digital-ocean-ssh-key) — the required first-boot access key injected into every member
-- [**DigitalOcean VPC**](/infra-catalog/digital-ocean-vpc) — explicit private-network placement for members
-- [**DigitalOcean Project**](/infra-catalog/digital-ocean-project) — the project members are created in
-- [**DigitalOcean Load Balancer**](/infra-catalog/digital-ocean-load-balancer) — routes traffic to the fleet by tag, surviving member churn
-- [**DigitalOcean Cloud Firewall**](/infra-catalog/digital-ocean-firewall) — secures the fleet with tag-targeted rules that follow membership
+- [**DigitalOcean SSH Key**](/infra/catalog/digitalocean/ssh-key) — the required first-boot access key injected into every member
+- [**DigitalOcean VPC**](/infra/catalog/digitalocean/vpc) — explicit private-network placement for members
+- [**DigitalOcean Project**](/infra/catalog/digitalocean/project) — the project members are created in
+- [**DigitalOcean Load Balancer**](/infra/catalog/digitalocean/load-balancer) — routes traffic to the fleet by tag, surviving member churn
+- [**DigitalOcean Cloud Firewall**](/infra/catalog/digitalocean/firewall) — secures the fleet with tag-targeted rules that follow membership

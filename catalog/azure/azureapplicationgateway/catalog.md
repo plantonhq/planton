@@ -198,11 +198,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the gateway is created in
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) and [**Azure Subnet**](/infra-catalog/azure-subnet) — host the gateway's dedicated subnet and private frontends
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the address public frontends receive traffic on (and what DNS points at)
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — authenticates Key Vault certificate fetches
-- [**Azure Key Vault Certificate**](/infra-catalog/azure-key-vault-certificate) — the renewing TLS certificate source
-- [**Azure Web Application Firewall Policy**](/infra-catalog/azure-web-application-firewall-policy) — the WAF rules a WAF_v2 gateway enforces
-- [**Azure Network Interface**](/infra-catalog/azure-network-interface) — joins backend pools from the member side
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — the workload the pools front (via its network interfaces)
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the gateway is created in
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) and [**Azure Subnet**](/infra/catalog/azure/subnet) — host the gateway's dedicated subnet and private frontends
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the address public frontends receive traffic on (and what DNS points at)
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — authenticates Key Vault certificate fetches
+- [**Azure Key Vault Certificate**](/infra/catalog/azure/key-vault-certificate) — the renewing TLS certificate source
+- [**Azure Web Application Firewall Policy**](/infra/catalog/azure/web-application-firewall-policy) — the WAF rules a WAF_v2 gateway enforces
+- [**Azure Network Interface**](/infra/catalog/azure/network-interface) — joins backend pools from the member side
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — the workload the pools front (via its network interfaces)

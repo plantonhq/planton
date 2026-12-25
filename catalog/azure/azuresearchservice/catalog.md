@@ -129,7 +129,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Cognitive Account**](/infra-catalog/azure-cognitive-account) — the Azure OpenAI models RAG applications pair with this service
-- [**Azure AI Foundry Hub**](/infra-catalog/azure-ai-foundry) — Foundry projects consume search for agent retrieval
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the classic indexer data source (and shared-private-link target)
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where the service lives
+- [**Azure Cognitive Account**](/infra/catalog/azure/cognitive-account) — the Azure OpenAI models RAG applications pair with this service
+- [**Azure AI Foundry Hub**](/infra/catalog/azure/ai-foundry) — Foundry projects consume search for agent retrieval
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the classic indexer data source (and shared-private-link target)
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where the service lives

@@ -139,11 +139,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the scoring function behind code-based evaluators, wired via `lambdaArn`
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role harnesses and online configs assume; must trust `bedrock-agentcore.amazonaws.com`
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the session-trace source online configs sample from
-- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — holds the API key for Gemini and OpenAI harness models
-- [**AWS Bedrock AgentCore Gateway**](/infra-catalog/aws-bedrock-agent-core-gateway) — a tool front door harness agents call through `agentcoreGateway` tools
-- [**AWS Bedrock AgentCore Memory**](/infra-catalog/aws-bedrock-agent-core-memory) — explicit memory a harness reads and writes during runs
-- [**AWS Bedrock AgentCore Tools**](/infra-catalog/aws-bedrock-agent-core-tools) — browsers and code interpreters harness tools reference by ARN
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for evaluator data at rest
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the scoring function behind code-based evaluators, wired via `lambdaArn`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role harnesses and online configs assume; must trust `bedrock-agentcore.amazonaws.com`
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the session-trace source online configs sample from
+- [**AWS Secrets Manager Secret**](/infra/catalog/aws/secrets-manager-secret) — holds the API key for Gemini and OpenAI harness models
+- [**AWS Bedrock AgentCore Gateway**](/infra/catalog/aws/bedrock-agent-core-gateway) — a tool front door harness agents call through `agentcoreGateway` tools
+- [**AWS Bedrock AgentCore Memory**](/infra/catalog/aws/bedrock-agent-core-memory) — explicit memory a harness reads and writes during runs
+- [**AWS Bedrock AgentCore Tools**](/infra/catalog/aws/bedrock-agent-core-tools) — browsers and code interpreters harness tools reference by ARN
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for evaluator data at rest

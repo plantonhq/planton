@@ -161,11 +161,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) — the classic source and target, and the DLQ for stream sources
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — target or enrichment step, invoked per batch
-- [**AWS DynamoDB**](/infra-catalog/aws-dynamodb) — its stream feeds the pipe for change-data capture
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — high-throughput source or target with partition-key shaping
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the pipes-trusting execution role wired via `roleArn`
-- [**AWS EventBridge Bus**](/infra-catalog/aws-event-bridge-bus) — target that fans pipe traffic out to rule-based routing
-- [**AWS EventBridge API Destination**](/infra-catalog/aws-event-bridge-api-destination) — authenticated HTTP target or enrichment endpoint
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption of pipe data at rest via `kmsKeyIdentifier`
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — the classic source and target, and the DLQ for stream sources
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — target or enrichment step, invoked per batch
+- [**AWS DynamoDB**](/infra/catalog/aws/dynamodb) — its stream feeds the pipe for change-data capture
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — high-throughput source or target with partition-key shaping
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the pipes-trusting execution role wired via `roleArn`
+- [**AWS EventBridge Bus**](/infra/catalog/aws/event-bridge-bus) — target that fans pipe traffic out to rule-based routing
+- [**AWS EventBridge API Destination**](/infra/catalog/aws/event-bridge-api-destination) — authenticated HTTP target or enrichment endpoint
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption of pipe data at rest via `kmsKeyIdentifier`

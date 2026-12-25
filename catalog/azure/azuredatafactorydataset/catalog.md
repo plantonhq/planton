@@ -142,8 +142,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Data Factory**](/infra-catalog/azure-data-factory) — the factory the dataset lives in, referenced by `dataFactoryId`
-- [**Azure Data Factory Linked Service**](/infra-catalog/azure-data-factory-linked-service) — the connection every dataset reads through
-- [**Azure Data Factory Pipeline**](/infra-catalog/azure-data-factory-pipeline) — copy and transform activities read from and write to datasets by name
-- [**Azure Data Factory Data Flow**](/infra-catalog/azure-data-factory-data-flow) — data flow sources and sinks bind to datasets
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — where blob and Data Lake Gen2 dataset locations physically live
+- [**Azure Data Factory**](/infra/catalog/azure/data-factory) — the factory the dataset lives in, referenced by `dataFactoryId`
+- [**Azure Data Factory Linked Service**](/infra/catalog/azure/data-factory-linked-service) — the connection every dataset reads through
+- [**Azure Data Factory Pipeline**](/infra/catalog/azure/data-factory-pipeline) — copy and transform activities read from and write to datasets by name
+- [**Azure Data Factory Data Flow**](/infra/catalog/azure/data-factory-data-flow) — data flow sources and sinks bind to datasets
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — where blob and Data Lake Gen2 dataset locations physically live

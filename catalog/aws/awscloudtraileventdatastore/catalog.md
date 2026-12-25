@@ -114,5 +114,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CloudTrail**](/infra-catalog/aws-cloud-trail) — the complementary surface: file delivery to S3 for the archive, Lake for SQL investigation
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — SSE-KMS encryption of the stored events, fixed at creation
+- [**AWS CloudTrail**](/infra/catalog/aws/cloud-trail) — the complementary surface: file delivery to S3 for the archive, Lake for SQL investigation
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — SSE-KMS encryption of the stored events, fixed at creation

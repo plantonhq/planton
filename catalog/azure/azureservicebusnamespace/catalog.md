@@ -129,13 +129,13 @@ Production workloads should mint least-privilege credentials with Azure Service 
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the namespace is created
-- [**Azure Service Bus Queue**](/infra-catalog/azure-service-bus-queue) — point-to-point messaging entities living in this namespace
-- [**Azure Service Bus Topic**](/infra-catalog/azure-service-bus-topic) — publish-subscribe distribution, with [**Azure Service Bus Subscription**](/infra-catalog/azure-service-bus-subscription) under a topic
-- [**Azure Service Bus Authorization Rule**](/infra-catalog/azure-service-bus-authorization-rule) — least-privilege SAS credentials scoped to the namespace or a single entity
-- [**Azure Service Bus Disaster Recovery Config**](/infra-catalog/azure-service-bus-disaster-recovery-config) — the geo-DR alias pairing two Premium namespaces
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed key Premium namespaces encrypt messaging data under
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — attached via the identity block; unwraps customer-managed keys
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — admitted to the Premium firewall via service endpoints
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — takes the namespace off the public internet (subresource: `namespace`)
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants Entra identities data-plane roles for the keyless posture
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the namespace is created
+- [**Azure Service Bus Queue**](/infra/catalog/azure/service-bus-queue) — point-to-point messaging entities living in this namespace
+- [**Azure Service Bus Topic**](/infra/catalog/azure/service-bus-topic) — publish-subscribe distribution, with [**Azure Service Bus Subscription**](/infra/catalog/azure/service-bus-subscription) under a topic
+- [**Azure Service Bus Authorization Rule**](/infra/catalog/azure/service-bus-authorization-rule) — least-privilege SAS credentials scoped to the namespace or a single entity
+- [**Azure Service Bus Disaster Recovery Config**](/infra/catalog/azure/service-bus-disaster-recovery-config) — the geo-DR alias pairing two Premium namespaces
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed key Premium namespaces encrypt messaging data under
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — attached via the identity block; unwraps customer-managed keys
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — admitted to the Premium firewall via service endpoints
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — takes the namespace off the public internet (subresource: `namespace`)
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants Entra identities data-plane roles for the keyless posture

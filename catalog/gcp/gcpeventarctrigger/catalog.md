@@ -135,9 +135,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — the most common destination
-- [**GCP Workflow**](/infra-catalog/gcp-workflow) — orchestrated event handling
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — GKE service destinations
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — bring-your-own transport
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the trigger's identity
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — channel CMEK
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — the most common destination
+- [**GCP Workflow**](/infra/catalog/gcp/workflow) — orchestrated event handling
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — GKE service destinations
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — bring-your-own transport
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the trigger's identity
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — channel CMEK

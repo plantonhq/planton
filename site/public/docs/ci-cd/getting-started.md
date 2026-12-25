@@ -29,7 +29,7 @@ A GitHub connection signs in one of two ways. As a **GitHub App** (hosted Planto
 See [Git Providers](/docs/connections/git-providers) for detailed setup instructions.
 
 <!-- SCREENSHOT: Service creation wizard
-  Page: /orgs/{org}/services (create flow)
+  Page: /{org}/services (create flow)
   Action: Show the service creation form with repository selection and build method configuration
   Focus: The form fields for service name, repository, build method, and deployment target
   Alt: Service creation wizard showing repository selection, build method choice, and deployment target configuration

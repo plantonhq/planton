@@ -115,7 +115,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the artifact-store access role, wired via `roleArn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the artifact store behind `artifactStoreUri`
-- [**AWS SageMaker MLflow App**](/infra-catalog/aws-sagemaker-mlflow-app) — the serverless successor for intermittent tracking with no idle charge
-- [**AWS SageMaker Model Registry**](/infra-catalog/aws-sagemaker-model-registry) — where auto-registered models land when `automaticModelRegistration` is on
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the artifact-store access role, wired via `roleArn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the artifact store behind `artifactStoreUri`
+- [**AWS SageMaker MLflow App**](/infra/catalog/aws/sagemaker-mlflow-app) — the serverless successor for intermittent tracking with no idle charge
+- [**AWS SageMaker Model Registry**](/infra/catalog/aws/sagemaker-model-registry) — where auto-registered models land when `automaticModelRegistration` is on

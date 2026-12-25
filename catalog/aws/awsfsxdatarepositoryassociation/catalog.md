@@ -125,5 +125,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS FSx Lustre File System**](/infra-catalog/aws-fsx-lustre-file-system) — the file system the association attaches to; provides `file_system_id`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the data repository backing the linked path
+- [**AWS FSx Lustre File System**](/infra/catalog/aws/fsx-lustre-file-system) — the file system the association attaches to; provides `file_system_id`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the data repository backing the linked path

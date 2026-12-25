@@ -117,7 +117,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure ExpressRoute Circuit**](/infra-catalog/azure-express-route-circuit) — the parent circuit this peering configures
-- [**Azure Virtual Network Gateway**](/infra-catalog/azure-virtual-network-gateway) — the EXPRESS_ROUTE-type gateway that consumes private peering
-- [**Azure Virtual Network Gateway Connection**](/infra-catalog/azure-virtual-network-gateway-connection) — the link between a gateway and the circuit
-- [**Azure ExpressRoute Gateway**](/infra-catalog/azure-express-route-gateway) — the Virtual WAN gateway whose circuit connections reference this peering's ID
+- [**Azure ExpressRoute Circuit**](/infra/catalog/azure/express-route-circuit) — the parent circuit this peering configures
+- [**Azure Virtual Network Gateway**](/infra/catalog/azure/virtual-network-gateway) — the EXPRESS_ROUTE-type gateway that consumes private peering
+- [**Azure Virtual Network Gateway Connection**](/infra/catalog/azure/virtual-network-gateway-connection) — the link between a gateway and the circuit
+- [**Azure ExpressRoute Gateway**](/infra/catalog/azure/express-route-gateway) — the Virtual WAN gateway whose circuit connections reference this peering's ID

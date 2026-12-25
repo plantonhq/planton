@@ -136,12 +136,12 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where the vault lives; reference its `resource_group_name` output.
-- [**Azure Backup Policy (VM)**](/infra-catalog/azure-backup-policy-vm) — schedule and retention for VM backups, addressed by the vault's name output.
-- [**Azure Backup Policy (File Share)**](/infra-catalog/azure-backup-policy-file-share) — schedule and retention for file-share backups in this vault.
-- [**Azure Backup Protected VM**](/infra-catalog/azure-backup-protected-vm) — puts a VM under a policy in this vault.
-- [**Azure Backup Protected File Share**](/infra-catalog/azure-backup-protected-file-share) — puts a file share under a policy in this vault.
-- [**Azure Backup Container (Storage Account)**](/infra-catalog/azure-backup-container-storage-account) — registers a storage account with this vault ahead of file-share protection.
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed key for `encryption.keyId`; the versionless reference rotates automatically.
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the identity that unwraps the key; grantable before the vault exists.
-- [**Azure Data Protection Resource Guard**](/infra-catalog/azure-data-protection-resource-guard) — Multi-User Authorization over privileged vault operations.
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where the vault lives; reference its `resource_group_name` output.
+- [**Azure Backup Policy (VM)**](/infra/catalog/azure/backup-policy-vm) — schedule and retention for VM backups, addressed by the vault's name output.
+- [**Azure Backup Policy (File Share)**](/infra/catalog/azure/backup-policy-file-share) — schedule and retention for file-share backups in this vault.
+- [**Azure Backup Protected VM**](/infra/catalog/azure/backup-protected-vm) — puts a VM under a policy in this vault.
+- [**Azure Backup Protected File Share**](/infra/catalog/azure/backup-protected-file-share) — puts a file share under a policy in this vault.
+- [**Azure Backup Container (Storage Account)**](/infra/catalog/azure/backup-container-storage-account) — registers a storage account with this vault ahead of file-share protection.
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed key for `encryption.keyId`; the versionless reference rotates automatically.
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the identity that unwraps the key; grantable before the vault exists.
+- [**Azure Data Protection Resource Guard**](/infra/catalog/azure/data-protection-resource-guard) — Multi-User Authorization over privileged vault operations.

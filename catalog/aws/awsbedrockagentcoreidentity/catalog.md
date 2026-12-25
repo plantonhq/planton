@@ -133,7 +133,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock AgentCore Gateway**](/infra-catalog/aws-bedrock-agent-core-gateway) — consumes provider ARNs for target credentials and the policy engine ARN for tool-call authorization
-- [**AWS Bedrock AgentCore Evaluation**](/infra-catalog/aws-bedrock-agent-core-evaluation) — harness gateway tools authenticate through this bundle's OAuth2 providers
-- [**AWS Bedrock AgentCore Token Vault**](/infra-catalog/aws-bedrock-agent-core-token-vault) — the account/region vault whose encryption key governs the secrets this bundle stores
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for the policy engine's policies at rest
+- [**AWS Bedrock AgentCore Gateway**](/infra/catalog/aws/bedrock-agent-core-gateway) — consumes provider ARNs for target credentials and the policy engine ARN for tool-call authorization
+- [**AWS Bedrock AgentCore Evaluation**](/infra/catalog/aws/bedrock-agent-core-evaluation) — harness gateway tools authenticate through this bundle's OAuth2 providers
+- [**AWS Bedrock AgentCore Token Vault**](/infra/catalog/aws/bedrock-agent-core-token-vault) — the account/region vault whose encryption key governs the secrets this bundle stores
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for the policy engine's policies at rest

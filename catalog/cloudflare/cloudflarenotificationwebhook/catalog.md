@@ -90,5 +90,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Notification Policy**](/infra-catalog/cloudflare-notification-policy) — the alert rules that deliver to this destination; they consume `webhook_id` by reference.
-- [**Cloudflare Logpush Job**](/infra-catalog/cloudflare-logpush-job) — the record-level counterpart: continuous log delivery where this kind carries discrete alert events.
+- [**Cloudflare Notification Policy**](/infra/catalog/cloudflare/notification-policy) — the alert rules that deliver to this destination; they consume `webhook_id` by reference.
+- [**Cloudflare Logpush Job**](/infra/catalog/cloudflare/logpush-job) — the record-level counterpart: continuous log delivery where this kind carries discrete alert events.

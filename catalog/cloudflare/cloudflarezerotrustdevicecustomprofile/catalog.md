@@ -129,6 +129,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Device Default Profile**](/infra-catalog/cloudflare-zero-trust-device-default-profile) — the account baseline this profile overrides; devices matching no custom profile land there.
-- [**Cloudflare Zero Trust Device Posture Rule**](/infra-catalog/cloudflare-zero-trust-device-posture-rule) — health checks that can gate what this profile's devices reach.
-- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra-catalog/cloudflare-zero-trust-tunnel-virtual-network) — the routing segments `virtualNetworks` scopes device access to.
+- [**Cloudflare Zero Trust Device Default Profile**](/infra/catalog/cloudflare/zero-trust-device-default-profile) — the account baseline this profile overrides; devices matching no custom profile land there.
+- [**Cloudflare Zero Trust Device Posture Rule**](/infra/catalog/cloudflare/zero-trust-device-posture-rule) — health checks that can gate what this profile's devices reach.
+- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra/catalog/cloudflare/zero-trust-tunnel-virtual-network) — the routing segments `virtualNetworks` scopes device access to.

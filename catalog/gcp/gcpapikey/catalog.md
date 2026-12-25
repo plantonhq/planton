@@ -124,6 +124,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Firebase Project**](/infra-catalog/gcp-firebase-project) — Firebase enabled on the same project; the app registrations that reference this key live inside it
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project the key belongs to
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the identity a service-account-bound key authenticates as
+- [**GCP Firebase Project**](/infra/catalog/gcp/firebase-project) — Firebase enabled on the same project; the app registrations that reference this key live inside it
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project the key belongs to
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the identity a service-account-bound key authenticates as

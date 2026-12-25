@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — the parent cluster, referenced by `clusterName`.
-- [**AWS EKS Node Group**](/infra-catalog/aws-eks-node-group) — add-ons schedule onto the cluster's nodes; storage drivers serve the workloads those nodes run.
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the IAM identities referenced by Pod Identity associations and IRSA.
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — the parent cluster, referenced by `clusterName`.
+- [**AWS EKS Node Group**](/infra/catalog/aws/eks-node-group) — add-ons schedule onto the cluster's nodes; storage drivers serve the workloads those nodes run.
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the IAM identities referenced by Pod Identity associations and IRSA.

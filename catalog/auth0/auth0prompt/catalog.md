@@ -90,6 +90,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Connection**](/infra-catalog/auth0-connection) — the enterprise connections identifier-first login routes to.
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — the name and logo the login page shows.
-- [**Auth0 Prompt Custom Text**](/infra-catalog/auth0-prompt-custom-text) — the words each prompt shows, on the `new` experience.
+- [**Auth0 Connection**](/infra/catalog/auth0/connection) — the enterprise connections identifier-first login routes to.
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — the name and logo the login page shows.
+- [**Auth0 Prompt Custom Text**](/infra/catalog/auth0/prompt-custom-text) — the words each prompt shows, on the `new` experience.

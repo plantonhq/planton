@@ -118,8 +118,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Access Policy**](/infra-catalog/cloudflare-zero-trust-access-policy) — a `service_token` include rule that lists this token's ID, or a `service_token_tag` rule that matches its tags
-- [**Cloudflare Zero Trust Access Group**](/infra-catalog/cloudflare-zero-trust-access-group) — a reusable set of tokens selected by tag
-- [**Cloudflare Zero Trust Access Application**](/infra-catalog/cloudflare-zero-trust-access-application) — the application the machine client calls
-- [**Cloudflare Zero Trust Access Identity Provider**](/infra-catalog/cloudflare-zero-trust-access-identity-provider) — human sign-in, the other door through Access
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the `zoneId` foreign key for a zone-scoped token
+- [**Cloudflare Zero Trust Access Policy**](/infra/catalog/cloudflare/zero-trust-access-policy) — a `service_token` include rule that lists this token's ID, or a `service_token_tag` rule that matches its tags
+- [**Cloudflare Zero Trust Access Group**](/infra/catalog/cloudflare/zero-trust-access-group) — a reusable set of tokens selected by tag
+- [**Cloudflare Zero Trust Access Application**](/infra/catalog/cloudflare/zero-trust-access-application) — the application the machine client calls
+- [**Cloudflare Zero Trust Access Identity Provider**](/infra/catalog/cloudflare/zero-trust-access-identity-provider) — human sign-in, the other door through Access
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the `zoneId` foreign key for a zone-scoped token

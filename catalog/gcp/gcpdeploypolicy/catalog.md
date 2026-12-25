@@ -102,5 +102,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Delivery Pipeline**](/infra-catalog/gcp-delivery-pipeline) — pipelines the policy governs
-- [**GCP Deploy Target**](/infra-catalog/gcp-deploy-target) — targets the policy governs
+- [**GCP Delivery Pipeline**](/infra/catalog/gcp/delivery-pipeline) — pipelines the policy governs
+- [**GCP Deploy Target**](/infra/catalog/gcp/deploy-target) — targets the policy governs

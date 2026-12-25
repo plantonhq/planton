@@ -112,7 +112,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — the CRDs this policy type registers under (prerequisite).
-- [**Istio**](/infra-catalog/kubernetes-istio) — the running control plane (istiod) that fetches signing keys and enforces validation in the data plane.
-- [**Istio Authorization Policy**](/infra-catalog/kubernetes-authorization-policy) — the natural pair: RequestAuthentication establishes WHO the caller is (a verified JWT principal); AuthorizationPolicy decides whether that principal may proceed. Without it, tokenless requests pass.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target the policy scopes to.
+- [**Istio Base CRDs**](/infra/catalog/kubernetes/istio-base-crds) — the CRDs this policy type registers under (prerequisite).
+- [**Istio**](/infra/catalog/kubernetes/istio) — the running control plane (istiod) that fetches signing keys and enforces validation in the data plane.
+- [**Istio Authorization Policy**](/infra/catalog/kubernetes/authorization-policy) — the natural pair: RequestAuthentication establishes WHO the caller is (a verified JWT principal); AuthorizationPolicy decides whether that principal may proceed. Without it, tokenless requests pass.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target the policy scopes to.

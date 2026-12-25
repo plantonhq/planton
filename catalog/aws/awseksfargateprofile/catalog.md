@@ -144,7 +144,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — the cluster the profile attaches to, referenced by `clusterName`.
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the pod execution role, referenced by `podExecutionRoleArn`.
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — the private subnets the pods launch into, referenced by `subnetIds`.
-- [**AWS EKS Addon**](/infra-catalog/aws-eks-addon) — CoreDNS as a managed add-on pairs with a `kube-system` selector on Fargate-only clusters.
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — the cluster the profile attaches to, referenced by `clusterName`.
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the pod execution role, referenced by `podExecutionRoleArn`.
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — the private subnets the pods launch into, referenced by `subnetIds`.
+- [**AWS EKS Addon**](/infra/catalog/aws/eks-addon) — CoreDNS as a managed add-on pairs with a `kube-system` selector on Fargate-only clusters.

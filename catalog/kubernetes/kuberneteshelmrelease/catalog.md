@@ -131,5 +131,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target; reference one by name or compose it as a first-class resource.
-- First-class chart kinds — when the catalog grows a typed kind for a chart you run through this kind ([**Cert Manager**](/infra-catalog/kubernetes-cert-manager), [**Ingress NGINX**](/infra-catalog/kubernetes-ingress-nginx), [**Istio**](/infra-catalog/kubernetes-istio), and the rest already exist), prefer it: validation, outputs, and field-level teaching come with it.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target; reference one by name or compose it as a first-class resource.
+- First-class chart kinds — when the catalog grows a typed kind for a chart you run through this kind ([**Cert Manager**](/infra/catalog/kubernetes/cert-manager), [**Ingress NGINX**](/infra/catalog/kubernetes/ingress-nginx), [**Istio**](/infra/catalog/kubernetes/istio), and the rest already exist), prefer it: validation, outputs, and field-level teaching come with it.

@@ -113,8 +113,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Tag Value**](/infra-catalog/gcp-tag-value) — the value being bound
-- [**GCP Tag Key**](/infra-catalog/gcp-tag-key) — the key the value belongs to
-- [**GCP Folder**](/infra-catalog/gcp-folder) — a folder as the tagged resource
-- [**GCP Project**](/infra-catalog/gcp-project) — a project as the tagged resource
-- [**GCP Organization Policy**](/infra-catalog/gcp-org-policy) — rules that fire on the bound tag
+- [**GCP Tag Value**](/infra/catalog/gcp/tag-value) — the value being bound
+- [**GCP Tag Key**](/infra/catalog/gcp/tag-key) — the key the value belongs to
+- [**GCP Folder**](/infra/catalog/gcp/folder) — a folder as the tagged resource
+- [**GCP Project**](/infra/catalog/gcp/project) — a project as the tagged resource
+- [**GCP Organization Policy**](/infra/catalog/gcp/org-policy) — rules that fire on the bound tag

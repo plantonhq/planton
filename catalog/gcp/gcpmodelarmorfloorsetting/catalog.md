@@ -97,6 +97,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Model Armor Template**](/infra-catalog/gcp-model-armor-template) — the templates the floor governs
-- [**GCP Folder**](/infra-catalog/gcp-folder) — a floor inherited by every project in the folder
-- [**GCP Project**](/infra-catalog/gcp-project) — a project floor
+- [**GCP Model Armor Template**](/infra/catalog/gcp/model-armor-template) — the templates the floor governs
+- [**GCP Folder**](/infra/catalog/gcp/folder) — a floor inherited by every project in the folder
+- [**GCP Project**](/infra/catalog/gcp/project) — a project floor

@@ -17,7 +17,7 @@ Attaching a gateway does not route anything on its own. To give a subnet outboun
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **A dual-stack VPC** — the gateway must attach to a VPC, and the VPC should have an IPv6 CIDR for the gateway to be useful. Deploy an [AWS VPC](/infra-catalog/aws-vpc) with IPv6 first, or reference an existing one by id.
+- **A dual-stack VPC** — the gateway must attach to a VPC, and the VPC should have an IPv6 CIDR for the gateway to be useful. Deploy an [AWS VPC](/infra/catalog/aws/vpc) with IPv6 first, or reference an existing one by id.
 - **Planton Runner** — required when using Runner-based credential delivery. Not needed for inline credentials or cross-account trust authentication modes.
 
 ### AWS Account
@@ -117,7 +117,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 An egress-only internet gateway sits between a dual-stack VPC and the private subnets that need outbound IPv6:
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the dual-stack network the gateway attaches to, referenced by `status.outputs.vpc_id`
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — routes an IPv6 default route (`::/0`) to this gateway's `egress_only_internet_gateway_id` for outbound IPv6
-- [**AWS NAT Gateway**](/infra-catalog/aws-nat-gateway) — the IPv4 equivalent: outbound-only access for private IPv4 subnets, with cost driven by hours and traffic volume
-- [**AWS Internet Gateway**](/infra-catalog/aws-internet-gateway) — full bidirectional internet access for a VPC, the counterpart when inbound reachability is wanted
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the dual-stack network the gateway attaches to, referenced by `status.outputs.vpc_id`
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — routes an IPv6 default route (`::/0`) to this gateway's `egress_only_internet_gateway_id` for outbound IPv6
+- [**AWS NAT Gateway**](/infra/catalog/aws/nat-gateway) — the IPv4 equivalent: outbound-only access for private IPv4 subnets, with cost driven by hours and traffic volume
+- [**AWS Internet Gateway**](/infra/catalog/aws/internet-gateway) — full bidirectional internet access for a VPC, the counterpart when inbound reachability is wanted

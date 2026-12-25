@@ -128,7 +128,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Config Recorder**](/infra-catalog/aws-config-recorder) — the hard prerequisite; deploy it first in every region (and account) the pack covers
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the optional results-delivery bucket (org scope requires the `awsconfigconforms` name prefix), and the host for S3-based templates
-- [**AWS Config Rule**](/infra-catalog/aws-config-rule) — the standalone alternative for single checks and account-specific exceptions outside any pack
-- [**AWS Config Aggregator**](/infra-catalog/aws-config-aggregator) — rolls per-account pack scores into the organization-wide compliance view
+- [**AWS Config Recorder**](/infra/catalog/aws/config-recorder) — the hard prerequisite; deploy it first in every region (and account) the pack covers
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the optional results-delivery bucket (org scope requires the `awsconfigconforms` name prefix), and the host for S3-based templates
+- [**AWS Config Rule**](/infra/catalog/aws/config-rule) — the standalone alternative for single checks and account-specific exceptions outside any pack
+- [**AWS Config Aggregator**](/infra/catalog/aws/config-aggregator) — rolls per-account pack scores into the organization-wide compliance view

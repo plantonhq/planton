@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Compute Instance**](/infra-catalog/gcp-compute-instance) — attaches this disk as a boot or data volume by self link
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the disk is created
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the customer-managed encryption key
+- [**GCP Compute Instance**](/infra/catalog/gcp/compute-instance) — attaches this disk as a boot or data volume by self link
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the disk is created
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the customer-managed encryption key

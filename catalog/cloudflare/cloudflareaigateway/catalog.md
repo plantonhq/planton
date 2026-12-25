@@ -123,6 +123,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Secrets Store**](/infra-catalog/cloudflare-secrets-store) — the vault behind `storeId` for Bring Your Own provider Keys
-- [**Cloudflare Secrets Store Secret**](/infra-catalog/cloudflare-secrets-store-secret) — the provider API keys themselves, scoped for AI Gateway use
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — Workers calling models through the gateway endpoint
+- [**Cloudflare Secrets Store**](/infra/catalog/cloudflare/secrets-store) — the vault behind `storeId` for Bring Your Own provider Keys
+- [**Cloudflare Secrets Store Secret**](/infra/catalog/cloudflare/secrets-store-secret) — the provider API keys themselves, scoped for AI Gateway use
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — Workers calling models through the gateway endpoint

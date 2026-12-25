@@ -158,8 +158,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Network Firewall Policy**](/infra-catalog/gcp-network-firewall-policy) — the project-level policy attached to VPC networks, evaluated after this one
-- [**GCP Folder**](/infra-catalog/gcp-folder) — the folder a policy lives under or is enforced on
-- [**GCP Tag Value**](/infra-catalog/gcp-tag-value) — the secure tags rules key on
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the networks `targetResources` and `srcNetworks` reference
-- [**GCP Firewall Rule**](/infra-catalog/gcp-firewall-rule) — legacy per-network rules, evaluated last
+- [**GCP Network Firewall Policy**](/infra/catalog/gcp/network-firewall-policy) — the project-level policy attached to VPC networks, evaluated after this one
+- [**GCP Folder**](/infra/catalog/gcp/folder) — the folder a policy lives under or is enforced on
+- [**GCP Tag Value**](/infra/catalog/gcp/tag-value) — the secure tags rules key on
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the networks `targetResources` and `srcNetworks` reference
+- [**GCP Firewall Rule**](/infra/catalog/gcp/firewall-rule) — legacy per-network rules, evaluated last

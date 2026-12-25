@@ -105,6 +105,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**MongoDB**](/infra-catalog/kubernetes-mongodb) — the cluster backed up, and its storages.
-- [**MongoDB Restore**](/infra-catalog/kubernetes-mongodb-restore) — restores the backup by reference, once it is ready.
-- [**Percona Operator for MongoDB**](/infra-catalog/kubernetes-percona-mongo-operator) — takes the backup and deletes its data.
+- [**MongoDB**](/infra/catalog/kubernetes/mongodb) — the cluster backed up, and its storages.
+- [**MongoDB Restore**](/infra/catalog/kubernetes/mongodb-restore) — restores the backup by reference, once it is ready.
+- [**Percona Operator for MongoDB**](/infra/catalog/kubernetes/percona-mongo-operator) — takes the backup and deletes its data.

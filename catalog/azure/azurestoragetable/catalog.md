@@ -108,6 +108,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the parent account and the source of the table endpoint clients compose addresses from
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — table-scoped data-plane grants targeting `table_id`
-- [**Azure Cosmos DB Account**](/infra-catalog/azure-cosmosdb-account) — the premium sibling when the workload outgrows Table Storage's SLAs
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the parent account and the source of the table endpoint clients compose addresses from
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — table-scoped data-plane grants targeting `table_id`
+- [**Azure Cosmos DB Account**](/infra/catalog/azure/cosmosdb-account) — the premium sibling when the workload outgrows Table Storage's SLAs

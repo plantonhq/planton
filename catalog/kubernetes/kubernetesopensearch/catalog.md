@@ -149,10 +149,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**OpenSearch Operator**](/infra-catalog/kubernetes-open-search-operator) — the engine that reconciles this cluster; deploy it first
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace the cluster runs in
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — pins per-pool volume classes by reference
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — cert-manager-issued TLS for bring-your-own postures
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — keystore sources, custom security config, credentials
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — real exposure for the API and Dashboards
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — the ServiceMonitor consumer when monitoring is enabled
+- [**OpenSearch Operator**](/infra/catalog/kubernetes/open-search-operator) — the engine that reconciles this cluster; deploy it first
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace the cluster runs in
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — pins per-pool volume classes by reference
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — cert-manager-issued TLS for bring-your-own postures
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — keystore sources, custom security config, credentials
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — real exposure for the API and Dashboards
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — the ServiceMonitor consumer when monitoring is enabled

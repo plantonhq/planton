@@ -138,7 +138,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role SageMaker assumes to persist offline-store data, wired via `roleArn`
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for either store's data at rest
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the offline store's landing bucket, referenced by URI in `s3Uri`
-- [**AWS SageMaker Pipeline**](/infra-catalog/aws-sagemaker-pipeline) — pipelines that ingest into or build training datasets from the group
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role SageMaker assumes to persist offline-store data, wired via `roleArn`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for either store's data at rest
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the offline store's landing bucket, referenced by URI in `s3Uri`
+- [**AWS SageMaker Pipeline**](/infra/catalog/aws/sagemaker-pipeline) — pipelines that ingest into or build training datasets from the group

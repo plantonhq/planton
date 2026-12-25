@@ -120,8 +120,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — hosts the key; must run purge protection
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed key this set unwraps, referenced by `keyVaultKeyId` (its `versionless_id` for the rotating posture)
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — pre-provisioned unwrapping identities attached so vault grants can exist BEFORE the set deploys
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants the set's identity vault crypto access
-- [**Azure Managed Disk**](/infra-catalog/azure-managed-disk) / [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) / [**Azure Virtual Machine Scale Set**](/infra-catalog/azure-virtual-machine-scale-set) — reference the set's ARM ID as their `disk_encryption_set_id` to encrypt disks through it
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — hosts the key; must run purge protection
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed key this set unwraps, referenced by `keyVaultKeyId` (its `versionless_id` for the rotating posture)
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — pre-provisioned unwrapping identities attached so vault grants can exist BEFORE the set deploys
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants the set's identity vault crypto access
+- [**Azure Managed Disk**](/infra/catalog/azure/managed-disk) / [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) / [**Azure Virtual Machine Scale Set**](/infra/catalog/azure/virtual-machine-scale-set) — reference the set's ARM ID as their `disk_encryption_set_id` to encrypt disks through it

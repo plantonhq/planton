@@ -121,5 +121,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP KMS Key Ring**](/infra-catalog/gcp-kms-key-ring) — provides the key ring that contains this cryptographic key
-- [**GCP KMS Key IAM Member**](/infra-catalog/gcp-kms-key-iam-member) — grants service agents and workloads permission to use this key (CMEK consumers need `cryptoKeyEncrypterDecrypter`)
+- [**GCP KMS Key Ring**](/infra/catalog/gcp/kms-key-ring) — provides the key ring that contains this cryptographic key
+- [**GCP KMS Key IAM Member**](/infra/catalog/gcp/kms-key-iam-member) — grants service agents and workloads permission to use this key (CMEK consumers need `cryptoKeyEncrypterDecrypter`)

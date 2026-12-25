@@ -96,6 +96,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Vertex AI Endpoint**](/infra-catalog/gcp-vertex-ai-endpoint) — an endpoint managed on its own
-- [**GCP Vertex AI Agent Engine**](/infra-catalog/gcp-vertex-ai-agent-engine) — agents that call the deployed model
-- [**GCP Project**](/infra-catalog/gcp-project) and [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — Private Service Connect consumers
+- [**GCP Vertex AI Endpoint**](/infra/catalog/gcp/vertex-ai-endpoint) — an endpoint managed on its own
+- [**GCP Vertex AI Agent Engine**](/infra/catalog/gcp/vertex-ai-agent-engine) — agents that call the deployed model
+- [**GCP Project**](/infra/catalog/gcp/project) and [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — Private Service Connect consumers

@@ -86,9 +86,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Gateway API CRDs**](/infra-catalog/kubernetes-gateway-api-crds) — installs the Gateway API CRDs (prerequisite, install first)
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — references this class via `gatewayClassName` to define listeners and entry points
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — routes HTTP traffic through a Gateway of this class
-- [**Kubernetes GRPCRoute**](/infra-catalog/kubernetes-grpc-route) — routes gRPC traffic through a Gateway of this class
-- [**Kubernetes TLSRoute**](/infra-catalog/kubernetes-tls-route) — routes passthrough TLS through a Gateway of this class
-- [**Kubernetes TCPRoute**](/infra-catalog/kubernetes-tcp-route) — routes raw TCP through a Gateway of this class
+- [**Kubernetes Gateway API CRDs**](/infra/catalog/kubernetes/gateway-api-crds) — installs the Gateway API CRDs (prerequisite, install first)
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — references this class via `gatewayClassName` to define listeners and entry points
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — routes HTTP traffic through a Gateway of this class
+- [**Kubernetes GRPCRoute**](/infra/catalog/kubernetes/grpc-route) — routes gRPC traffic through a Gateway of this class
+- [**Kubernetes TLSRoute**](/infra/catalog/kubernetes/tls-route) — routes passthrough TLS through a Gateway of this class
+- [**Kubernetes TCPRoute**](/infra/catalog/kubernetes/tcp-route) — routes raw TCP through a Gateway of this class

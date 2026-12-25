@@ -96,7 +96,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Shared VPC Service Project**](/infra-catalog/gcp-shared-vpc-service-project) — attaches a service project to this host
-- [**GCP Project**](/infra-catalog/gcp-project) — the project being enabled
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the networks the host shares
-- [**GCP Project IAM Member**](/infra-catalog/gcp-project-iam-member) — the `networkUser` grants service projects need
+- [**GCP Shared VPC Service Project**](/infra/catalog/gcp/shared-vpc-service-project) — attaches a service project to this host
+- [**GCP Project**](/infra/catalog/gcp/project) — the project being enabled
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the networks the host shares
+- [**GCP Project IAM Member**](/infra/catalog/gcp/project-iam-member) — the `networkUser` grants service projects need

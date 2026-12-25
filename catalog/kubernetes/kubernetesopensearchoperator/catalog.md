@@ -111,6 +111,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**OpenSearch**](/infra-catalog/kubernetes-open-search) — the search clusters this operator reconciles; deploy the operator FIRST (it is the registered prerequisite)
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — reference a managed namespace to compose governance (quotas, pod-security labels) with the installation
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrape the shielded metrics endpoint with an RBAC-authorized ServiceMonitor
+- [**OpenSearch**](/infra/catalog/kubernetes/open-search) — the search clusters this operator reconciles; deploy the operator FIRST (it is the registered prerequisite)
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — reference a managed namespace to compose governance (quotas, pod-security labels) with the installation
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrape the shielded metrics endpoint with an RBAC-authorized ServiceMonitor

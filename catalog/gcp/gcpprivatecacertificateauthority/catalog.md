@@ -113,6 +113,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Private CA Pool**](/infra-catalog/gcp-private-ca-pool) — the pool it lives in
-- [**GCP Private CA Certificate**](/infra-catalog/gcp-private-ca-certificate) — certificates it signs
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — your own signing key
+- [**GCP Private CA Pool**](/infra/catalog/gcp/private-ca-pool) — the pool it lives in
+- [**GCP Private CA Certificate**](/infra/catalog/gcp/private-ca-certificate) — certificates it signs
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — your own signing key

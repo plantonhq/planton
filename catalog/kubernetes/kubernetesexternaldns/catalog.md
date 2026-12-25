@@ -163,12 +163,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — where the controller runs
-- [**Ingress NGINX**](/infra-catalog/kubernetes-ingress-nginx) — the entry point whose Ingress hostnames this controller publishes
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — the HTTPS half of the same completeness story: a public endpoint needs its name resolvable AND its certificate signed
-- [**AWS Route 53 Zone**](/infra-catalog/aws-route53-zone) — the Route 53 zone referenced by `zoneIdFilters`
-- [**GCP DNS Zone**](/infra-catalog/gcp-dns-zone) — the Cloud DNS zone referenced by `zoneIdFilters`
-- [**Azure DNS Zone**](/infra-catalog/azure-dns-zone) — the Azure zone referenced by `zoneIdFilters`
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the Cloudflare zone referenced by `zoneIdFilters`
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the IRSA identity and the cross-account `assumeRole` target
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the identity GKE Workload Identity federates with
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — where the controller runs
+- [**Ingress NGINX**](/infra/catalog/kubernetes/ingress-nginx) — the entry point whose Ingress hostnames this controller publishes
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — the HTTPS half of the same completeness story: a public endpoint needs its name resolvable AND its certificate signed
+- [**AWS Route 53 Zone**](/infra/catalog/aws/route53-zone) — the Route 53 zone referenced by `zoneIdFilters`
+- [**GCP DNS Zone**](/infra/catalog/gcp/dns-zone) — the Cloud DNS zone referenced by `zoneIdFilters`
+- [**Azure DNS Zone**](/infra/catalog/azure/dns-zone) — the Azure zone referenced by `zoneIdFilters`
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the Cloudflare zone referenced by `zoneIdFilters`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the IRSA identity and the cross-account `assumeRole` target
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the identity GKE Workload Identity federates with

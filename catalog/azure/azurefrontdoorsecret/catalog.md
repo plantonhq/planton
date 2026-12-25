@@ -121,7 +121,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Front Door Profile**](/infra-catalog/azure-front-door-profile) — the parent container the secret nests under via `profileId`
-- [**Azure Key Vault Certificate**](/infra-catalog/azure-key-vault-certificate) — holds the key material this secret wraps, referenced by `keyVaultCertificateId`
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the vault carrying the certificate; Front Door's service principal needs the one-time read grant on it
-- [**Azure Front Door Custom Domain**](/infra-catalog/azure-front-door-custom-domain) — terminates TLS with this secret via `tls.secretId` when its certificate type is CUSTOMER_CERTIFICATE
+- [**Azure Front Door Profile**](/infra/catalog/azure/front-door-profile) — the parent container the secret nests under via `profileId`
+- [**Azure Key Vault Certificate**](/infra/catalog/azure/key-vault-certificate) — holds the key material this secret wraps, referenced by `keyVaultCertificateId`
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the vault carrying the certificate; Front Door's service principal needs the one-time read grant on it
+- [**Azure Front Door Custom Domain**](/infra/catalog/azure/front-door-custom-domain) — terminates TLS with this secret via `tls.secretId` when its certificate type is CUSTOMER_CERTIFICATE

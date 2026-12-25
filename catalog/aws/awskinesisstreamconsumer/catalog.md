@@ -104,4 +104,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — provides the parent stream this consumer registers with for dedicated throughput
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — provides the parent stream this consumer registers with for dedicated throughput

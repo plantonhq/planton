@@ -138,6 +138,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — binds this role to a principal at a scope, consuming `role_definition_id`
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — a common definition scope and assignable-scope boundary
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the principal most grants of custom roles target
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — binds this role to a principal at a scope, consuming `role_definition_id`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — a common definition scope and assignable-scope boundary
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the principal most grants of custom roles target

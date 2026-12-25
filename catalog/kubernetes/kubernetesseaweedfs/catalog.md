@@ -130,8 +130,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first.
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — SSD-backed classes for the tier data volumes.
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — bring-your-own S3 identities and console credentials.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) and [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — HTTP exposure over the exported S3 endpoint or admin console.
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) and [**Kubernetes CronJob**](/infra-catalog/kubernetes-cron-job) — the workloads that consume the exported `s3_endpoint` and credentials Secret for artifacts, backups, and media.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first.
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — SSD-backed classes for the tier data volumes.
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — bring-your-own S3 identities and console credentials.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) and [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — HTTP exposure over the exported S3 endpoint or admin console.
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) and [**Kubernetes CronJob**](/infra/catalog/kubernetes/cron-job) — the workloads that consume the exported `s3_endpoint` and credentials Secret for artifacts, backups, and media.

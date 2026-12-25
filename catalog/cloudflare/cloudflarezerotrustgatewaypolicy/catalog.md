@@ -133,9 +133,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust List**](/infra-catalog/cloudflare-zero-trust-list) — reusable domain/IP/email sets referenced by ID from the `traffic` expression.
-- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra-catalog/cloudflare-zero-trust-tunnel-virtual-network) — the private network `ruleSettings.dnsResolvers.*.vnetId` routes resolver traffic through.
-- [**Cloudflare Zero Trust Device Posture Rule**](/infra-catalog/cloudflare-zero-trust-device-posture-rule) — the health checks the `devicePosture` expression matches on.
-- [**Cloudflare Zero Trust DNS Location**](/infra-catalog/cloudflare-zero-trust-dns-location) — the per-site entry points DNS policies can match on.
-- [**Cloudflare Zero Trust Gateway Settings**](/infra-catalog/cloudflare-zero-trust-gateway-settings) — the account-wide posture (TLS decryption, logging) these policies run under.
-- [**Cloudflare Ruleset**](/infra-catalog/cloudflare-ruleset) — website WAF and firewall for zone traffic; Gateway policies filter employee traffic. Different product, different kind.
+- [**Cloudflare Zero Trust List**](/infra/catalog/cloudflare/zero-trust-list) — reusable domain/IP/email sets referenced by ID from the `traffic` expression.
+- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra/catalog/cloudflare/zero-trust-tunnel-virtual-network) — the private network `ruleSettings.dnsResolvers.*.vnetId` routes resolver traffic through.
+- [**Cloudflare Zero Trust Device Posture Rule**](/infra/catalog/cloudflare/zero-trust-device-posture-rule) — the health checks the `devicePosture` expression matches on.
+- [**Cloudflare Zero Trust DNS Location**](/infra/catalog/cloudflare/zero-trust-dns-location) — the per-site entry points DNS policies can match on.
+- [**Cloudflare Zero Trust Gateway Settings**](/infra/catalog/cloudflare/zero-trust-gateway-settings) — the account-wide posture (TLS decryption, logging) these policies run under.
+- [**Cloudflare Ruleset**](/infra/catalog/cloudflare/ruleset) — website WAF and firewall for zone traffic; Gateway policies filter employee traffic. Different product, different kind.

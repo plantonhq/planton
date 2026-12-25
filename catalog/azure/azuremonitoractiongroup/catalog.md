@@ -118,8 +118,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the action group is created
-- [**Azure Monitor Metric Alert**](/infra-catalog/azure-monitor-metric-alert) — fires this group when a platform metric breaches
-- [**Azure Monitor Scheduled Query Alert**](/infra-catalog/azure-monitor-scheduled-query-alert) — fires this group when a KQL query result crosses a threshold
-- [**Azure Monitor Activity Log Alert**](/infra-catalog/azure-monitor-activity-log-alert) — fires this group on control-plane and service-health events
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — receives the streamed alert payload for SIEM pipelines
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the action group is created
+- [**Azure Monitor Metric Alert**](/infra/catalog/azure/monitor-metric-alert) — fires this group when a platform metric breaches
+- [**Azure Monitor Scheduled Query Alert**](/infra/catalog/azure/monitor-scheduled-query-alert) — fires this group when a KQL query result crosses a threshold
+- [**Azure Monitor Activity Log Alert**](/infra/catalog/azure/monitor-activity-log-alert) — fires this group on control-plane and service-health events
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — receives the streamed alert payload for SIEM pipelines

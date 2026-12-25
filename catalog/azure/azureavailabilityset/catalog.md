@@ -112,5 +112,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the set lives in; VMs joining the set must live in the same group and region
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — joins the set at creation through `availability.availabilitySetId`, which defaults to this component's `availability_set_id` output
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the set lives in; VMs joining the set must live in the same group and region
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — joins the set at creation through `availability.availabilitySetId`, which defaults to this component's `availability_set_id` output

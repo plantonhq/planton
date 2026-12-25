@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Private DNS Zone**](/infra-catalog/azure-private-dns-zone) — the zone this link is written on, referenced by its `zone_id` output
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — the network that gains resolution, referenced by its `virtual_network_id` output
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — writes the privatelink records this link makes resolvable
-- [**Azure Virtual Network Peering**](/infra-catalog/azure-virtual-network-peering) — connects networks, but does NOT propagate DNS links — each peered network still needs its own link
+- [**Azure Private DNS Zone**](/infra/catalog/azure/private-dns-zone) — the zone this link is written on, referenced by its `zone_id` output
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — the network that gains resolution, referenced by its `virtual_network_id` output
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — writes the privatelink records this link makes resolvable
+- [**Azure Virtual Network Peering**](/infra/catalog/azure/virtual-network-peering) — connects networks, but does NOT propagate DNS links — each peered network still needs its own link

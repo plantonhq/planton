@@ -148,6 +148,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Front Door Profile**](/infra-catalog/azure-front-door-profile) — the parent container the set nests under
-- [**Azure Front Door Route**](/infra-catalog/azure-front-door-route) — attaches this set to traffic via `ruleSetIds`; the route side owns the attachment
-- [**Azure Front Door Origin Group**](/infra-catalog/azure-front-door-origin-group) — the target of a route-configuration override, the canary steering gesture
+- [**Azure Front Door Profile**](/infra/catalog/azure/front-door-profile) — the parent container the set nests under
+- [**Azure Front Door Route**](/infra/catalog/azure/front-door-route) — attaches this set to traffic via `ruleSetIds`; the route side owns the attachment
+- [**Azure Front Door Origin Group**](/infra/catalog/azure/front-door-origin-group) — the target of a route-configuration override, the canary steering gesture

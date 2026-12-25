@@ -116,7 +116,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Notification Webhook**](/infra-catalog/cloudflare-notification-webhook) — registers the webhook destinations this policy delivers to; wire `webhookIds` by reference.
-- [**Cloudflare Health Check**](/infra-catalog/cloudflare-healthcheck) — the origin probes behind `health_check_status_notification` policies.
-- [**Cloudflare Logpush Job**](/infra-catalog/cloudflare-logpush-job) — pair a policy on the failing-job alert with every job whose delivery must not stop silently.
-- [**Cloudflare Zero Trust Access Service Token**](/infra-catalog/cloudflare-zero-trust-access-service-token) — the tokens an `expiring_service_token_alert` policy watches; wire `filters.tokenId` by reference.
+- [**Cloudflare Notification Webhook**](/infra/catalog/cloudflare/notification-webhook) — registers the webhook destinations this policy delivers to; wire `webhookIds` by reference.
+- [**Cloudflare Health Check**](/infra/catalog/cloudflare/healthcheck) — the origin probes behind `health_check_status_notification` policies.
+- [**Cloudflare Logpush Job**](/infra/catalog/cloudflare/logpush-job) — pair a policy on the failing-job alert with every job whose delivery must not stop silently.
+- [**Cloudflare Zero Trust Access Service Token**](/infra/catalog/cloudflare/zero-trust-access-service-token) — the tokens an `expiring_service_token_alert` policy watches; wire `filters.tokenId` by reference.

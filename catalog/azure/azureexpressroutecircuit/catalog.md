@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the circuit is created in
-- [**Azure ExpressRoute Circuit Peering**](/infra-catalog/azure-express-route-circuit-peering) — the BGP configuration that makes routes flow
-- [**Azure ExpressRoute Port**](/infra-catalog/azure-express-route-port) — the Direct port a provider-less circuit is carved from
-- [**Azure Virtual Network Gateway**](/infra-catalog/azure-virtual-network-gateway) — the EXPRESS_ROUTE-type gateway that connects a VNet to the circuit's private peering
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the circuit is created in
+- [**Azure ExpressRoute Circuit Peering**](/infra/catalog/azure/express-route-circuit-peering) — the BGP configuration that makes routes flow
+- [**Azure ExpressRoute Port**](/infra/catalog/azure/express-route-port) — the Direct port a provider-less circuit is carved from
+- [**Azure Virtual Network Gateway**](/infra/catalog/azure/virtual-network-gateway) — the EXPRESS_ROUTE-type gateway that connects a VNet to the circuit's private peering

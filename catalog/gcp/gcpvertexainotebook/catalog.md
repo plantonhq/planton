@@ -146,8 +146,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the notebook instance is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for private notebook access
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — provides the subnet for instance placement within the VPC
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides customer-managed encryption keys for boot and data disks
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — provides the VM identity for accessing GCP resources
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the notebook instance is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for private notebook access
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — provides the subnet for instance placement within the VPC
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides customer-managed encryption keys for boot and data disks
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — provides the VM identity for accessing GCP resources

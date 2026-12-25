@@ -141,7 +141,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS WAF IP Set**](/infra-catalog/aws-waf-ip-set) — allow / deny lists referenced by `ipSetReference` rules
-- [**AWS WAF Regex Pattern Set**](/infra-catalog/aws-waf-regex-pattern-set) — reusable regex catalogs for path and header matching
-- [**AWS CloudFront**](/infra-catalog/aws-cloud-front) — associates via `webAclArn`
-- [**AWS ALB**](/infra-catalog/aws-alb) / API Gateway / App Runner — associate the ARN after deploy
+- [**AWS WAF IP Set**](/infra/catalog/aws/waf-ip-set) — allow / deny lists referenced by `ipSetReference` rules
+- [**AWS WAF Regex Pattern Set**](/infra/catalog/aws/waf-regex-pattern-set) — reusable regex catalogs for path and header matching
+- [**AWS CloudFront**](/infra/catalog/aws/cloud-front) — associates via `webAclArn`
+- [**AWS ALB**](/infra/catalog/aws/alb) / API Gateway / App Runner — associate the ARN after deploy

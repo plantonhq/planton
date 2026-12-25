@@ -106,6 +106,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Coupon**](/infra-catalog/stripe-coupon) — the discount the code redeems.
-- [**Stripe Payment Link**](/infra-catalog/stripe-payment-link) — a hosted page where customers enter it.
-- [**Stripe Billing Portal Configuration**](/infra-catalog/stripe-billing-portal-configuration) — lets customers apply codes to subscriptions.
+- [**Stripe Coupon**](/infra/catalog/stripe/coupon) — the discount the code redeems.
+- [**Stripe Payment Link**](/infra/catalog/stripe/payment-link) — a hosted page where customers enter it.
+- [**Stripe Billing Portal Configuration**](/infra/catalog/stripe/billing-portal-configuration) — lets customers apply codes to subscriptions.

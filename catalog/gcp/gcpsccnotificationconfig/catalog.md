@@ -90,6 +90,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — the destination
-- [**GCP SCC Mute Config**](/infra-catalog/gcp-scc-mute-config) — silence accepted findings first
-- [**GCP SCC BigQuery Export**](/infra-catalog/gcp-scc-bigquery-export) — the findings history
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — the destination
+- [**GCP SCC Mute Config**](/infra/catalog/gcp/scc-mute-config) — silence accepted findings first
+- [**GCP SCC BigQuery Export**](/infra/catalog/gcp/scc-big-query-export) — the findings history

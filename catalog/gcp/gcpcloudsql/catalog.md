@@ -25,7 +25,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### GCP Project
 
 - **A GCP project** where the Cloud SQL instance will be created. Provide the project ID directly or reference a GCP Project Infra Component.
-- **Private Services Access** (if using private IP) — the VPC network must already carry a service networking connection: compose a [GCP Global Address](/infra-catalog/gcp-global-address) with `purpose: VPC_PEERING` and a [GCP Service Networking Connection](/infra-catalog/gcp-service-networking-connection) on the network. This is a one-time setup per VPC; instance creation fails without it.
+- **Private Services Access** (if using private IP) — the VPC network must already carry a service networking connection: compose a [GCP Global Address](/infra/catalog/gcp/global-address) with `purpose: VPC_PEERING` and a [GCP Service Networking Connection](/infra/catalog/gcp/service-networking-connection) on the network. This is a one-time setup per VPC; instance creation fails without it.
 - **Cloud SQL Admin API** enabled in the target project (the IaC module enables it).
 
 ## Deploy
@@ -146,10 +146,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the Cloud SQL instance is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for private IP connectivity (requires private services access)
-- [**GCP Service Networking Connection**](/infra-catalog/gcp-service-networking-connection) — the private services access peering that private IP depends on
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption for the instance's storage
-- [**GCP Cloud SQL Database**](/infra-catalog/gcp-cloud-sql-database) — create application databases on this instance
-- [**GCP Cloud SQL User**](/infra-catalog/gcp-cloud-sql-user) — create per-application users instead of sharing the admin user
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — mounts this instance via Cloud SQL volumes using the connection name output
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the Cloud SQL instance is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for private IP connectivity (requires private services access)
+- [**GCP Service Networking Connection**](/infra/catalog/gcp/service-networking-connection) — the private services access peering that private IP depends on
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption for the instance's storage
+- [**GCP Cloud SQL Database**](/infra/catalog/gcp/cloud-sql-database) — create application databases on this instance
+- [**GCP Cloud SQL User**](/infra/catalog/gcp/cloud-sql-user) — create per-application users instead of sharing the admin user
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — mounts this instance via Cloud SQL volumes using the connection name output

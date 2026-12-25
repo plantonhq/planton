@@ -130,8 +130,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — the prerequisite CRDs the DestinationRule kind is defined by
-- [**Istio**](/infra-catalog/kubernetes-istio) — the control plane (istiod) that reads the rule and programs the sidecars
-- [**Kubernetes Service**](/infra-catalog/kubernetes-service) — the in-mesh destination whose traffic the rule shapes; the `host` foreign key targets it
-- [**Istio Service Entry**](/infra-catalog/kubernetes-service-entry) — brings an external host into the registry so this rule can configure egress to it
-- [**Istio Peer Authentication**](/infra-catalog/kubernetes-peer-authentication) — the mTLS acceptance side; a shared workload selector scopes both to the same sidecars
+- [**Istio Base CRDs**](/infra/catalog/kubernetes/istio-base-crds) — the prerequisite CRDs the DestinationRule kind is defined by
+- [**Istio**](/infra/catalog/kubernetes/istio) — the control plane (istiod) that reads the rule and programs the sidecars
+- [**Kubernetes Service**](/infra/catalog/kubernetes/service) — the in-mesh destination whose traffic the rule shapes; the `host` foreign key targets it
+- [**Istio Service Entry**](/infra/catalog/kubernetes/service-entry) — brings an external host into the registry so this rule can configure egress to it
+- [**Istio Peer Authentication**](/infra/catalog/kubernetes/peer-authentication) — the mTLS acceptance side; a shared workload selector scopes both to the same sidecars

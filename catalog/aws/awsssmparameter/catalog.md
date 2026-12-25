@@ -124,5 +124,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — encrypts SecureString values, wired via the `keyId` reference
-- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — the alternative store when a secret needs managed rotation or cross-region replication rather than a plain encrypted value
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — encrypts SecureString values, wired via the `keyId` reference
+- [**AWS Secrets Manager Secret**](/infra/catalog/aws/secrets-manager-secret) — the alternative store when a secret needs managed rotation or cross-region replication rather than a plain encrypted value

@@ -115,6 +115,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Snippet**](/infra-catalog/cloudflare-snippet) — the code this table invokes by name; create the snippet first.
-- [**Cloudflare Ruleset**](/infra-catalog/cloudflare-ruleset) — the other expression table on the zone (WAF, cache, redirects), same Rules language, different engine.
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone scope; wire `zoneId` by reference.
+- [**Cloudflare Snippet**](/infra/catalog/cloudflare/snippet) — the code this table invokes by name; create the snippet first.
+- [**Cloudflare Ruleset**](/infra/catalog/cloudflare/ruleset) — the other expression table on the zone (WAF, cache, redirects), same Rules language, different engine.
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone scope; wire `zoneId` by reference.

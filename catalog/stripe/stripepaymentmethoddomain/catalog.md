@@ -84,4 +84,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Payment Method Configuration**](/infra-catalog/stripe-payment-method-configuration) — which methods checkout offers; wallets among them appear on registered domains.
+- [**Stripe Payment Method Configuration**](/infra/catalog/stripe/payment-method-configuration) — which methods checkout offers; wallets among them appear on registered domains.

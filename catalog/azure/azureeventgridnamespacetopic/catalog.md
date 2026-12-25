@@ -102,5 +102,5 @@ These are the most important decisions when configuring a namespace topic. Explo
 
 ## Works With
 
-- [**Azure Event Grid Namespace**](/infra-catalog/azure-eventgrid-namespace) — the capacity-scaled hub the topic lives in and whose throughput units it shares
-- [**Azure Event Grid Topic**](/infra-catalog/azure-eventgrid-topic) — the classic custom topic that bridges namespace MQTT traffic into the classic delivery machinery when subscriptions are needed today
+- [**Azure Event Grid Namespace**](/infra/catalog/azure/eventgrid-namespace) — the capacity-scaled hub the topic lives in and whose throughput units it shares
+- [**Azure Event Grid Topic**](/infra/catalog/azure/eventgrid-topic) — the classic custom topic that bridges namespace MQTT traffic into the classic delivery machinery when subscriptions are needed today

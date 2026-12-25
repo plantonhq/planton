@@ -16,7 +16,7 @@ Infra Hub is Planton's infrastructure half. You or your coding agent configure w
 Infrastructure is provisioned using Pulumi, Terraform, or OpenTofu modules, executed through Infra Jobs, with credentials managed automatically via Connections.
 
 <!-- SCREENSHOT: Infra Hub Infra Components view
-  Page: /orgs/{org}/infra-components
+  Page: /{org}/infra/components
   Action: Show the Infra Components tab with at least 3 deployed resources visible
   Focus: The resource list showing names, kinds, environments, and status
   Alt: Infra Hub Infra Components tab showing deployed infrastructure with status indicators

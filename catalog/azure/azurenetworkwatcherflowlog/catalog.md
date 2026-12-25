@@ -133,8 +133,8 @@ These are the most important decisions when configuring an Azure Network Watcher
 
 ## Works With
 
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — the broadest recording target; reference its `virtual_network_id` output.
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — a narrower target for scoped recording; reference its `subnet_id` output.
-- [**Azure Network Interface**](/infra-catalog/azure-network-interface) — the narrowest target, one NIC's traffic; reference its `network_interface_id` output.
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — where flow-log files land; use one without hand-managed lifecycle rules.
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — the Traffic Analytics destination; supplies both workspace references.
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — the broadest recording target; reference its `virtual_network_id` output.
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — a narrower target for scoped recording; reference its `subnet_id` output.
+- [**Azure Network Interface**](/infra/catalog/azure/network-interface) — the narrowest target, one NIC's traffic; reference its `network_interface_id` output.
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — where flow-log files land; use one without hand-managed lifecycle rules.
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — the Traffic Analytics destination; supplies both workspace references.

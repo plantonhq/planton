@@ -122,5 +122,5 @@ Issuance status and the primary-certificate id are deliberately not outputs — 
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone the certificate is ordered for; `zoneId` references its output
-- [**Cloudflare Zone TLS Settings**](/infra-catalog/cloudflare-zone-tls-settings) — controls the TLS posture (minimum version, ciphers) the certificate is served with
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone the certificate is ordered for; `zoneId` references its output
+- [**Cloudflare Zone TLS Settings**](/infra/catalog/cloudflare/zone-tls-settings) — controls the TLS posture (minimum version, ciphers) the certificate is served with

@@ -147,6 +147,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the instance is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for instance connectivity
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the encryption key for customer-managed encryption at rest
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the instance is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for instance connectivity
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the encryption key for customer-managed encryption at rest

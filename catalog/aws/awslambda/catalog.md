@@ -166,12 +166,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Lambda Event Source Mapping**](/infra-catalog/aws-lambda-event-source-mapping) — wires SQS queues, Kinesis/DynamoDB streams, and Kafka topics into this function
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the execution role
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — holds the zip deployment package
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides subnets for VPC-attached functions
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls network access for the function's ENIs
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — encrypts environment variables and the deployment artifact
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) — receives dead-letter and async failure records
-- [**AWS Elastic File System**](/infra-catalog/aws-elastic-file-system) — durable shared storage mounted into the execution environment
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — a managed destination for the function's logs
+- [**AWS Lambda Event Source Mapping**](/infra/catalog/aws/lambda-event-source-mapping) — wires SQS queues, Kinesis/DynamoDB streams, and Kafka topics into this function
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the execution role
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — holds the zip deployment package
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides subnets for VPC-attached functions
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls network access for the function's ENIs
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — encrypts environment variables and the deployment artifact
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — receives dead-letter and async failure records
+- [**AWS Elastic File System**](/infra/catalog/aws/elastic-file-system) — durable shared storage mounted into the execution environment
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — a managed destination for the function's logs

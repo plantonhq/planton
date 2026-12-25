@@ -16,7 +16,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **Network resources** — the target VPC's [AWS Subnet](/infra-catalog/aws-subnet) resources (at least one; two AZs for production) and ideally an egress-scoped [AWS Security Group](/infra-catalog/aws-security-group), deployed first and referenced.
+- **Network resources** — the target VPC's [AWS Subnet](/infra/catalog/aws/subnet) resources (at least one; two AZs for production) and ideally an egress-scoped [AWS Security Group](/infra/catalog/aws/security-group), deployed first and referenced.
 
 ### AWS Account
 
@@ -127,7 +127,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS HTTP API Gateway**](/infra-catalog/aws-http-api-gateway) — the API whose private integrations route through this link (references `vpc_link_id`)
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — where the link's ENIs land
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — the egress contract to the private backend
-- [**AWS ALB**](/infra-catalog/aws-alb) — the internal load balancer the link typically fronts
+- [**AWS HTTP API Gateway**](/infra/catalog/aws/http-api-gateway) — the API whose private integrations route through this link (references `vpc_link_id`)
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — where the link's ENIs land
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — the egress contract to the private backend
+- [**AWS ALB**](/infra/catalog/aws/alb) — the internal load balancer the link typically fronts

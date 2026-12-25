@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the disk is created
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — attaches this disk by its `disk_id` output (with a LUN and caching mode), or boots from it as a golden OS disk
-- [**Azure Disk Encryption Set**](/infra-catalog/azure-disk-encryption-set) — provides customer-managed keys for encryption at rest and confidential guest state
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the disk is created
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — attaches this disk by its `disk_id` output (with a LUN and caching mode), or boots from it as a golden OS disk
+- [**Azure Disk Encryption Set**](/infra/catalog/azure/disk-encryption-set) — provides customer-managed keys for encryption at rest and confidential guest state

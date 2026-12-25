@@ -117,6 +117,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project), [**GCP Folder**](/infra-catalog/gcp-folder) — the scope a budget filters on
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — where automation receives budget notifications
-- [**GCP Monitoring Notification Channel**](/infra-catalog/gcp-monitoring-notification-channel) — where people receive threshold alerts
+- [**GCP Project**](/infra/catalog/gcp/project), [**GCP Folder**](/infra/catalog/gcp/folder) — the scope a budget filters on
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — where automation receives budget notifications
+- [**GCP Monitoring Notification Channel**](/infra/catalog/gcp/monitoring-notification-channel) — where people receive threshold alerts

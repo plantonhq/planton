@@ -111,7 +111,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the policy is created
-- [**GCP Target HTTPS Proxy**](/infra-catalog/gcp-target-https-proxy) — consumes the policy's `self_link` in its `sslPolicy` field
-- [**GCP SSL Certificate**](/infra-catalog/gcp-ssl-certificate) — the served certificate alongside this policy's negotiation rules
-- [**GCP Managed SSL Certificate**](/infra-catalog/gcp-managed-ssl-certificate) — the Google-issued certificate alternative on the same proxy
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the policy is created
+- [**GCP Target HTTPS Proxy**](/infra/catalog/gcp/target-https-proxy) — consumes the policy's `self_link` in its `sslPolicy` field
+- [**GCP SSL Certificate**](/infra/catalog/gcp/ssl-certificate) — the served certificate alongside this policy's negotiation rules
+- [**GCP Managed SSL Certificate**](/infra/catalog/gcp/managed-ssl-certificate) — the Google-issued certificate alternative on the same proxy

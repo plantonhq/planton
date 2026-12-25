@@ -133,8 +133,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides the storage bucket for flow log delivery
-- [**AWS ALB**](/infra-catalog/aws-alb) — an Application Load Balancer registered as an endpoint traffic target
-- [**AWS NLB**](/infra-catalog/aws-nlb) — a Network Load Balancer registered as an endpoint traffic target
-- [**AWS Elastic IP**](/infra-catalog/aws-elastic-ip) — an Elastic IP allocation registered as an endpoint traffic target
-- [**AWS EC2 Instance**](/infra-catalog/aws-ec2-instance) — an EC2 instance registered as an endpoint traffic target
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides the storage bucket for flow log delivery
+- [**AWS ALB**](/infra/catalog/aws/alb) — an Application Load Balancer registered as an endpoint traffic target
+- [**AWS NLB**](/infra/catalog/aws/nlb) — a Network Load Balancer registered as an endpoint traffic target
+- [**AWS Elastic IP**](/infra/catalog/aws/elastic-ip) — an Elastic IP allocation registered as an endpoint traffic target
+- [**AWS EC2 Instance**](/infra/catalog/aws/ec2-instance) — an EC2 instance registered as an endpoint traffic target

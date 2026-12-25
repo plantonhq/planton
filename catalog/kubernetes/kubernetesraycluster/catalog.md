@@ -148,6 +148,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**KubeRay Operator**](/infra-catalog/kubernetes-kube-ray-operator) — the PREREQUISITE: the controller that reconciles this declaration; its watch scope must cover this namespace
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the cluster
-- [**Valkey**](/infra-catalog/kubernetes-valkey) — the external state store for GCS fault tolerance (deploy it in the SAME namespace — the credential secretKeyRef cannot cross namespaces)
+- [**KubeRay Operator**](/infra/catalog/kubernetes/kube-ray-operator) — the PREREQUISITE: the controller that reconciles this declaration; its watch scope must cover this namespace
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the cluster
+- [**Valkey**](/infra/catalog/kubernetes/valkey) — the external state store for GCS fault tolerance (deploy it in the SAME namespace — the credential secretKeyRef cannot cross namespaces)

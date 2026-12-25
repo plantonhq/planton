@@ -137,6 +137,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the security policy is created
-- [**GCP Backend Service**](/infra-catalog/gcp-backend-service) — consumes `policy_self_link` as its `securityPolicy` (backend WAF) or `edgeSecurityPolicy` (edge filtering); a regional backend service takes a regional policy from the same region
-- [**GCP Backend Bucket**](/infra-catalog/gcp-backend-bucket) — consumes a CLOUD_ARMOR_EDGE policy's `policy_self_link` as its `edgeSecurityPolicy`
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the security policy is created
+- [**GCP Backend Service**](/infra/catalog/gcp/backend-service) — consumes `policy_self_link` as its `securityPolicy` (backend WAF) or `edgeSecurityPolicy` (edge filtering); a regional backend service takes a regional policy from the same region
+- [**GCP Backend Bucket**](/infra/catalog/gcp/backend-bucket) — consumes a CLOUD_ARMOR_EDGE policy's `policy_self_link` as its `edgeSecurityPolicy`

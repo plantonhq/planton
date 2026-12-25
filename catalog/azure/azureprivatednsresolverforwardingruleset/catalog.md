@@ -130,7 +130,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure DNS Private Resolver**](/infra-catalog/azure-private-dns-resolver) — owns the outbound endpoint the ruleset binds; reference its `outbound_endpoint_id` output.
-- [**Azure DNS Resolver Virtual Network Link**](/infra-catalog/azure-private-dns-resolver-virtual-network-link) — attaches each consuming network to this ruleset; without links, rules steer nothing.
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where the ruleset lives; reference its `resource_group_name` output.
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — the networks whose DNS queries the rules steer, hub and spokes alike, each attached through a link.
+- [**Azure DNS Private Resolver**](/infra/catalog/azure/private-dns-resolver) — owns the outbound endpoint the ruleset binds; reference its `outbound_endpoint_id` output.
+- [**Azure DNS Resolver Virtual Network Link**](/infra/catalog/azure/private-dns-resolver-virtual-network-link) — attaches each consuming network to this ruleset; without links, rules steer nothing.
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where the ruleset lives; reference its `resource_group_name` output.
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — the networks whose DNS queries the rules steer, hub and spokes alike, each attached through a link.

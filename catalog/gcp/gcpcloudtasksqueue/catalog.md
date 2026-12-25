@@ -126,5 +126,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the queue is created
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — provides the identity for OAuth or OIDC token generation on task dispatch
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the queue is created
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — provides the identity for OAuth or OIDC token generation on task dispatch

@@ -115,5 +115,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Virtual Hub**](/infra-catalog/azure-virtual-hub) — the hub the network attaches to
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — the spoke being attached
+- [**Azure Virtual Hub**](/infra/catalog/azure/virtual-hub) — the hub the network attaches to
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — the spoke being attached

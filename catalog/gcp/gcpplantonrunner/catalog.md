@@ -136,7 +136,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the network Direct VPC egress rides into; the placement that defines what the runner can reach
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — where the runner draws IPs when VPC egress is configured; must be in the runner's region
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the runner's runtime identity, composed first-class with exactly the permissions its workloads need
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — the canonical private target: a private control plane the runner makes deployable
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the network Direct VPC egress rides into; the placement that defines what the runner can reach
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — where the runner draws IPs when VPC egress is configured; must be in the runner's region
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the runner's runtime identity, composed first-class with exactly the permissions its workloads need
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — the canonical private target: a private control plane the runner makes deployable

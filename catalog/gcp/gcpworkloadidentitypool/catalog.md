@@ -111,6 +111,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Workload Identity Pool Provider**](/infra-catalog/gcp-workload-identity-pool-provider) — attaches one external issuer (GitHub OIDC, AWS, SAML, X.509) to this pool
-- [**GCP Service Account IAM Member**](/infra-catalog/gcp-service-account-iam-member) — grants the pool's principalSet impersonation of a service account (`roles/iam.workloadIdentityUser`)
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project that owns the pool
+- [**GCP Workload Identity Pool Provider**](/infra/catalog/gcp/workload-identity-pool-provider) — attaches one external issuer (GitHub OIDC, AWS, SAML, X.509) to this pool
+- [**GCP Service Account IAM Member**](/infra/catalog/gcp/service-account-iam-member) — grants the pool's principalSet impersonation of a service account (`roles/iam.workloadIdentityUser`)
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project that owns the pool

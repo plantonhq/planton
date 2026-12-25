@@ -237,12 +237,12 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the Postgres store; the `postgres` foreign-key defaults point at its read-write Service and application credential Secret
-- [**ClickHouse**](/infra-catalog/kubernetes-click-house) — the trace store; declare the Langfuse user with `networks`, and the `clickhouse` foreign-key defaults do the rest
-- [**Valkey**](/infra-catalog/kubernetes-valkey) — the queue and cache store, run with `noeviction`
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — in-cluster S3-compatible object storage for events, media and exports
-- [**CloudNativePG Operator**](/infra-catalog/kubernetes-cloud-native-pg-operator) and [**Altinity ClickHouse Operator**](/infra-catalog/kubernetes-altinity-operator) — the operators behind the composed Postgres and ClickHouse
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket), [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket), [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) and [**Azure Storage Container**](/infra-catalog/azure-storage-container) — cloud object storage targets
-- [**KEDA**](/infra-catalog/kubernetes-keda) — the runtime behind `autoscaling.keda` on either workload
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) and [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — exposure over the `service` output, at the host `externalUrl` names
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the namespace Langfuse and its stores share
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the Postgres store; the `postgres` foreign-key defaults point at its read-write Service and application credential Secret
+- [**ClickHouse**](/infra/catalog/kubernetes/click-house) — the trace store; declare the Langfuse user with `networks`, and the `clickhouse` foreign-key defaults do the rest
+- [**Valkey**](/infra/catalog/kubernetes/valkey) — the queue and cache store, run with `noeviction`
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — in-cluster S3-compatible object storage for events, media and exports
+- [**CloudNativePG Operator**](/infra/catalog/kubernetes/cloud-native-pg-operator) and [**Altinity ClickHouse Operator**](/infra/catalog/kubernetes/altinity-operator) — the operators behind the composed Postgres and ClickHouse
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket), [**Cloudflare R2 Bucket**](/infra/catalog/cloudflare/r2-bucket), [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) and [**Azure Storage Container**](/infra/catalog/azure/storage-container) — cloud object storage targets
+- [**KEDA**](/infra/catalog/kubernetes/keda) — the runtime behind `autoscaling.keda` on either workload
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) and [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — exposure over the `service` output, at the host `externalUrl` names
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the namespace Langfuse and its stores share

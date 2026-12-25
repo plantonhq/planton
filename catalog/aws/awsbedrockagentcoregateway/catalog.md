@@ -143,10 +143,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role the gateway assumes to reach its targets, wired via `roleArn`
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — tool-fulfilling functions and request/response interceptors
-- [**AWS Bedrock AgentCore Identity**](/infra-catalog/aws-bedrock-agent-core-identity) — vaulted API keys, OAuth providers, and the Cedar policy engine the gateway evaluates against
-- [**AWS Bedrock AgentCore Runtime**](/infra-catalog/aws-bedrock-agent-core-runtime) — agent runtimes exposed as tools through `agentcoreRuntime` targets, and the agents that consume this gateway's `gateway_url`
-- [**AWS Bedrock AgentCore Evaluation**](/infra-catalog/aws-bedrock-agent-core-evaluation) — harnesses call tools through the gateway via its `gateway_arn`
-- [**AWS REST API Gateway**](/infra-catalog/aws-rest-api-gateway) — REST API stages fronted as tools through `apiGateway` targets
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for the gateway's data at rest
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role the gateway assumes to reach its targets, wired via `roleArn`
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — tool-fulfilling functions and request/response interceptors
+- [**AWS Bedrock AgentCore Identity**](/infra/catalog/aws/bedrock-agent-core-identity) — vaulted API keys, OAuth providers, and the Cedar policy engine the gateway evaluates against
+- [**AWS Bedrock AgentCore Runtime**](/infra/catalog/aws/bedrock-agent-core-runtime) — agent runtimes exposed as tools through `agentcoreRuntime` targets, and the agents that consume this gateway's `gateway_url`
+- [**AWS Bedrock AgentCore Evaluation**](/infra/catalog/aws/bedrock-agent-core-evaluation) — harnesses call tools through the gateway via its `gateway_arn`
+- [**AWS REST API Gateway**](/infra/catalog/aws/rest-api-gateway) — REST API stages fronted as tools through `apiGateway` targets
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for the gateway's data at rest

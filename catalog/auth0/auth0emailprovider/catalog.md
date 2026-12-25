@@ -98,6 +98,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Email Template**](/infra-catalog/auth0-email-template) — the emails sent through this provider, in your voice.
-- [**Auth0 Action**](/infra-catalog/auth0-action) — the sender for the `custom` arm, bound to the `custom-email-provider` trigger.
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — the tenant's name and support contacts the emails show.
+- [**Auth0 Email Template**](/infra/catalog/auth0/email-template) — the emails sent through this provider, in your voice.
+- [**Auth0 Action**](/infra/catalog/auth0/action) — the sender for the `custom` arm, bound to the `custom-email-provider` trigger.
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — the tenant's name and support contacts the emails show.

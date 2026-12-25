@@ -117,5 +117,5 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Private DNS Zone**](/infra-catalog/azure-private-dns-zone) — the zone the record lives in; reference its `zone_id` output.
-- [**Azure Private DNS Zone Virtual Network Link**](/infra-catalog/azure-private-dns-zone-virtual-network-link) — what makes the record resolvable: links the zone to the virtual networks that query it.
+- [**Azure Private DNS Zone**](/infra/catalog/azure/private-dns-zone) — the zone the record lives in; reference its `zone_id` output.
+- [**Azure Private DNS Zone Virtual Network Link**](/infra/catalog/azure/private-dns-zone-virtual-network-link) — what makes the record resolvable: links the zone to the virtual networks that query it.

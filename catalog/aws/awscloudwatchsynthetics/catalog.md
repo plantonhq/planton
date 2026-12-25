@@ -165,9 +165,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — holds the code zip and receives every run's artifacts
-- [**AWS S3 Object Set**](/infra-catalog/aws-s3-object-set) — stages small canary code bundles inline as base64
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role the canary's Lambda runs under
-- [**AWS CloudWatch Alarm**](/infra-catalog/aws-cloudwatch-alarm) — pages on the canary's SuccessPercent and Duration metrics
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for run artifacts (SSE_KMS)
-- [**AWS Subnet**](/infra-catalog/aws-subnet) / [**AWS Security Group**](/infra-catalog/aws-security-group) — network placement for canaries probing private endpoints
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — holds the code zip and receives every run's artifacts
+- [**AWS S3 Object Set**](/infra/catalog/aws/s3-object-set) — stages small canary code bundles inline as base64
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role the canary's Lambda runs under
+- [**AWS CloudWatch Alarm**](/infra/catalog/aws/cloudwatch-alarm) — pages on the canary's SuccessPercent and Duration metrics
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for run artifacts (SSE_KMS)
+- [**AWS Subnet**](/infra/catalog/aws/subnet) / [**AWS Security Group**](/infra/catalog/aws/security-group) — network placement for canaries probing private endpoints

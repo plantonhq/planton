@@ -125,6 +125,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the delivery destination; its policy must let the report service write
-- [**AWS Backup Framework**](/infra-catalog/aws-backup-framework) — the frameworks the compliance templates report over
-- [**AWS Backup Plan**](/infra-catalog/aws-backup-plan) — the source of the backup, copy, and restore jobs the job templates report on
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the delivery destination; its policy must let the report service write
+- [**AWS Backup Framework**](/infra/catalog/aws/backup-framework) — the frameworks the compliance templates report over
+- [**AWS Backup Plan**](/infra/catalog/aws/backup-plan) — the source of the backup, copy, and restore jobs the job templates report on

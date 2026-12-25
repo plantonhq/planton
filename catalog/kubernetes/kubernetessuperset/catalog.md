@@ -158,8 +158,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the metadata database; the `metadataDatabase` foreign-key defaults point at it
-- [**Valkey**](/infra-catalog/kubernetes-valkey) — the natural cache/broker; the `cache` foreign-key defaults point at it
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the deployment
-- [**Trino**](/infra-catalog/kubernetes-trino) — the federated SQL engine Superset naturally fronts; connect its exported coordinator endpoint as a datasource
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — cluster monitoring for the web and worker tiers
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the metadata database; the `metadataDatabase` foreign-key defaults point at it
+- [**Valkey**](/infra/catalog/kubernetes/valkey) — the natural cache/broker; the `cache` foreign-key defaults point at it
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the deployment
+- [**Trino**](/infra/catalog/kubernetes/trino) — the federated SQL engine Superset naturally fronts; connect its exported coordinator endpoint as a datasource
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — cluster monitoring for the web and worker tiers

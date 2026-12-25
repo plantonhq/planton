@@ -157,8 +157,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Web App is created
-- [**Azure Service Plan**](/infra-catalog/azure-service-plan) — provides the compute tier hosting the Web App
-- [**Azure Application Insights**](/infra-catalog/azure-application-insights) — provides the APM telemetry connection string
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — provides the VNet subnet for outbound traffic routing
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — provides the managed identity for Key Vault reference authentication
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Web App is created
+- [**Azure Service Plan**](/infra/catalog/azure/service-plan) — provides the compute tier hosting the Web App
+- [**Azure Application Insights**](/infra/catalog/azure/application-insights) — provides the APM telemetry connection string
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — provides the VNet subnet for outbound traffic routing
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — provides the managed identity for Key Vault reference authentication

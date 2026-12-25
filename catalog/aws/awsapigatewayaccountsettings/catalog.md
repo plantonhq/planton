@@ -102,6 +102,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS REST API Gateway**](/infra-catalog/aws-rest-api-gateway) — the stages whose execution/access logging depends on this account role
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the region-wide logging role API Gateway assumes
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — where the execution and access logs land once the role is set
+- [**AWS REST API Gateway**](/infra/catalog/aws/rest-api-gateway) — the stages whose execution/access logging depends on this account role
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the region-wide logging role API Gateway assumes
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — where the execution and access logs land once the role is set

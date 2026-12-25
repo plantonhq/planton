@@ -124,6 +124,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — the owning cluster; its user operator reconciles this resource, and its `internal_bootstrap_endpoint` output completes the client wiring
-- [**Kafka Topic**](/infra-catalog/kubernetes-kafka-topic) — declare the topics these ACLs govern as code
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — mount or env-reference this resource's `secret_name` output instead of hardcoding credentials (the same wiring applies to StatefulSets and CronJobs)
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — the owning cluster; its user operator reconciles this resource, and its `internal_bootstrap_endpoint` output completes the client wiring
+- [**Kafka Topic**](/infra/catalog/kubernetes/kafka-topic) — declare the topics these ACLs govern as code
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — mount or env-reference this resource's `secret_name` output instead of hardcoding credentials (the same wiring applies to StatefulSets and CronJobs)

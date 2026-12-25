@@ -114,5 +114,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the schema is created
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — attaches this schema to enforce the contract at publish time
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the schema is created
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — attaches this schema to enforce the contract at publish time

@@ -87,6 +87,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS SageMaker Model**](/infra-catalog/aws-sagemaker-model) — deploys versioned packages registered in this group via `modelPackageArn`
-- [**AWS SageMaker Pipeline**](/infra-catalog/aws-sagemaker-pipeline) — the training pipelines that register model package versions into the group
-- [**AWS SageMaker MLflow App**](/infra-catalog/aws-sagemaker-mlflow-app) — auto-registers models logged to MLflow into the registry when enabled
+- [**AWS SageMaker Model**](/infra/catalog/aws/sagemaker-model) — deploys versioned packages registered in this group via `modelPackageArn`
+- [**AWS SageMaker Pipeline**](/infra/catalog/aws/sagemaker-pipeline) — the training pipelines that register model package versions into the group
+- [**AWS SageMaker MLflow App**](/infra/catalog/aws/sagemaker-mlflow-app) — auto-registers models logged to MLflow into the registry when enabled

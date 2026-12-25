@@ -122,4 +122,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — own the runner's namespace as a first-class resource and wire it by reference
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — own the runner's namespace as a first-class resource and wire it by reference

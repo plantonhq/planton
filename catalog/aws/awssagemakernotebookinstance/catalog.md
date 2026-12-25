@@ -136,8 +136,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role Jupyter's AWS calls run as, wired via `roleArn`
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — VPC placement for private notebooks, wired via `subnetId`
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — the notebook ENI's security groups, wired via `securityGroupIds`
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for the ML storage volume
-- [**AWS SageMaker Image**](/infra-catalog/aws-sagemaker-image) — custom kernel images for teams that outgrow lifecycle-script bootstrapping
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role Jupyter's AWS calls run as, wired via `roleArn`
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — VPC placement for private notebooks, wired via `subnetId`
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — the notebook ENI's security groups, wired via `securityGroupIds`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for the ML storage volume
+- [**AWS SageMaker Image**](/infra/catalog/aws/sagemaker-image) — custom kernel images for teams that outgrow lifecycle-script bootstrapping

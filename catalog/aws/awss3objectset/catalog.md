@@ -123,5 +123,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides the target bucket for object uploads
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed key for per-object SSE-KMS encryption overrides
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides the target bucket for object uploads
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed key for per-object SSE-KMS encryption overrides

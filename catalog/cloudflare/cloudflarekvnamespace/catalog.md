@@ -85,5 +85,5 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — binds the namespace (via `namespace_id`) for edge reads and runtime writes
-- [**Cloudflare Workers KV Pair**](/infra-catalog/cloudflare-workers-kv-pair) — seeds individual entries into this namespace as declarative resources
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — binds the namespace (via `namespace_id`) for edge reads and runtime writes
+- [**Cloudflare Workers KV Pair**](/infra/catalog/cloudflare/workers-kv-pair) — seeds individual entries into this namespace as declarative resources

@@ -149,8 +149,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the archive behind S3 destinations, referenced by bucket ARN
-- [**AWS CloudFront**](/infra-catalog/aws-cloud-front) — a common vended source: its distribution ARN feeds `resourceArn` for ACCESS_LOGS
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the receiving group behind CWL destinations
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — the stream behind the legacy cross-account destination
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role CloudWatch Logs assumes to write into the stream
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the archive behind S3 destinations, referenced by bucket ARN
+- [**AWS CloudFront**](/infra/catalog/aws/cloud-front) — a common vended source: its distribution ARN feeds `resourceArn` for ACCESS_LOGS
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the receiving group behind CWL destinations
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — the stream behind the legacy cross-account destination
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role CloudWatch Logs assumes to write into the stream

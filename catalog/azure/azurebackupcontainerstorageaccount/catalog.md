@@ -122,8 +122,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the vault's resource group, where the registration lives
-- [**Azure Recovery Services Vault**](/infra-catalog/azure-recovery-services-vault) — the vault the account registers with
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the account being registered for backup
-- [**Azure Backup Protected File Share**](/infra-catalog/azure-backup-protected-file-share) — per-share protection bindings that wire through this registration's `storage_account_id` output
-- [**Azure Backup Policy (File Share)**](/infra-catalog/azure-backup-policy-file-share) — the schedule-and-retention policy those protections attach to
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the vault's resource group, where the registration lives
+- [**Azure Recovery Services Vault**](/infra/catalog/azure/recovery-services-vault) — the vault the account registers with
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the account being registered for backup
+- [**Azure Backup Protected File Share**](/infra/catalog/azure/backup-protected-file-share) — per-share protection bindings that wire through this registration's `storage_account_id` output
+- [**Azure Backup Policy (File Share)**](/infra/catalog/azure/backup-policy-file-share) — the schedule-and-retention policy those protections attach to

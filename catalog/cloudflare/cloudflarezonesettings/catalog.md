@@ -120,7 +120,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — creates the zone this resource configures and owns the resolver-side settings; its `zone_id` output is this resource's foreign key
-- [**Cloudflare Cache Settings**](/infra-catalog/cloudflare-cache-settings) — cache rules, tiered caching, and cache reserve layered over this kind's zone-wide caching baseline
-- [**Cloudflare Zone TLS Settings**](/infra-catalog/cloudflare-zone-tls-settings) — the advanced per-zone TLS surface beyond this spec's `ssl`/`minTlsVersion`/`ciphers`
-- [**Cloudflare Ruleset**](/infra-catalog/cloudflare-ruleset) — per-request overrides of these zone-wide settings via the `http_config_settings` phase
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — creates the zone this resource configures and owns the resolver-side settings; its `zone_id` output is this resource's foreign key
+- [**Cloudflare Cache Settings**](/infra/catalog/cloudflare/cache-settings) — cache rules, tiered caching, and cache reserve layered over this kind's zone-wide caching baseline
+- [**Cloudflare Zone TLS Settings**](/infra/catalog/cloudflare/zone-tls-settings) — the advanced per-zone TLS surface beyond this spec's `ssl`/`minTlsVersion`/`ciphers`
+- [**Cloudflare Ruleset**](/infra/catalog/cloudflare/ruleset) — per-request overrides of these zone-wide settings via the `http_config_settings` phase

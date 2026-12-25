@@ -151,10 +151,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Planton Operator**](/infra-catalog/kubernetes-planton-operator) — the hard prerequisite: the manager that reconciles this declaration; one per cluster serves every platform
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the platform's namespace when composed in an InfraChart
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — issues and renews the ingress certificate when `ingress.tls.issuer` is used, and secures the operator's link to the database backup plugin when a backup is declared
-- [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket) — the archive the platform's database backs up to on the `r2` arm; its `account_id` and `jurisdiction` outputs are referenced, never typed
-- [**Cloudflare Account API Token**](/infra-catalog/cloudflare-account-api-token) — the bucket-scoped credential for that archive, exported as the S3 key pair the `r2` arm references
-- [**OpenTelemetry Collector**](/infra-catalog/kubernetes-otel-collector) — the trace store the platform's traces go to; its `otlp_http_endpoint` output is referenced, never typed (Tempo and SigNoz export the same output)
-- [**Kubernetes Service Monitor**](/infra-catalog/kubernetes-service-monitor) — reads the metrics the control plane and the runner always serve on their `metrics` port
+- [**Planton Operator**](/infra/catalog/kubernetes/planton-operator) — the hard prerequisite: the manager that reconciles this declaration; one per cluster serves every platform
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the platform's namespace when composed in an InfraChart
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — issues and renews the ingress certificate when `ingress.tls.issuer` is used, and secures the operator's link to the database backup plugin when a backup is declared
+- [**Cloudflare R2 Bucket**](/infra/catalog/cloudflare/r2-bucket) — the archive the platform's database backs up to on the `r2` arm; its `account_id` and `jurisdiction` outputs are referenced, never typed
+- [**Cloudflare Account API Token**](/infra/catalog/cloudflare/account-api-token) — the bucket-scoped credential for that archive, exported as the S3 key pair the `r2` arm references
+- [**OpenTelemetry Collector**](/infra/catalog/kubernetes/otel-collector) — the trace store the platform's traces go to; its `otlp_http_endpoint` output is referenced, never typed (Tempo and SigNoz export the same output)
+- [**Kubernetes Service Monitor**](/infra/catalog/kubernetes/service-monitor) — reads the metrics the control plane and the runner always serve on their `metrics` port

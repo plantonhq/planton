@@ -138,8 +138,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Percona Operator for MySQL**](/infra-catalog/kubernetes-percona-mysql-operator) — the prerequisite engine: it must be on the cluster and watching this namespace before the database can reconcile
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target; databases conventionally live beside their operator
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — pins the volumes to an SSD-backed or provisioned-IOPS class
-- [**Cert Manager Cluster Issuer**](/infra-catalog/kubernetes-cluster-issuer) — the cert-manager trust seam for organization-verified TLS
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — the applications that consume the exported endpoint and the user credential Secrets
+- [**Percona Operator for MySQL**](/infra/catalog/kubernetes/percona-mysql-operator) — the prerequisite engine: it must be on the cluster and watching this namespace before the database can reconcile
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target; databases conventionally live beside their operator
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — pins the volumes to an SSD-backed or provisioned-IOPS class
+- [**Cert Manager Cluster Issuer**](/infra/catalog/kubernetes/cluster-issuer) — the cert-manager trust seam for organization-verified TLS
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — the applications that consume the exported endpoint and the user credential Secrets

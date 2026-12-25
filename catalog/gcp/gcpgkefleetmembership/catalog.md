@@ -90,6 +90,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP GKE Fleet**](/infra-catalog/gcp-gke-fleet) — the fleet the cluster joins
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — the cluster to register
-- [**GCP GKE Fleet Scope**](/infra-catalog/gcp-gke-fleet-scope) — give the cluster to a team
+- [**GCP GKE Fleet**](/infra/catalog/gcp/gke-fleet) — the fleet the cluster joins
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — the cluster to register
+- [**GCP GKE Fleet Scope**](/infra/catalog/gcp/gke-fleet-scope) — give the cluster to a team

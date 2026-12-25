@@ -97,5 +97,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — rules take the `pl-` id in their `prefixListIds`, inheriting the list's current entries at enforcement time
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the network whose route tables and NACLs can target the same `pl-` id
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — rules take the `pl-` id in their `prefixListIds`, inheriting the list's current entries at enforcement time
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the network whose route tables and NACLs can target the same `pl-` id

@@ -129,6 +129,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — the cluster whose Kubernetes API the entry grants access to, referenced by `clusterName`. The cluster's authentication mode must include API.
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the principal being granted access, referenced by `principalArn`.
-- [**AWS EKS Node Group**](/infra-catalog/aws-eks-node-group) and [**AWS EKS Fargate Profile**](/infra-catalog/aws-eks-fargate-profile) — EKS auto-creates node-type entries for their infrastructure roles; model entries only for the principals you grant yourself.
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — the cluster whose Kubernetes API the entry grants access to, referenced by `clusterName`. The cluster's authentication mode must include API.
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the principal being granted access, referenced by `principalArn`.
+- [**AWS EKS Node Group**](/infra/catalog/aws/eks-node-group) and [**AWS EKS Fargate Profile**](/infra/catalog/aws/eks-fargate-profile) — EKS auto-creates node-type entries for their infrastructure roles; model entries only for the principals you grant yourself.

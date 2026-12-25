@@ -109,6 +109,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Firestore Database**](/infra-catalog/gcp-firestore-database) — provides the database the schedule protects
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project when it differs from the connection default
-- [**GCP Firestore Index**](/infra-catalog/gcp-firestore-index) — the same database's query layer, declared side by side
+- [**GCP Firestore Database**](/infra/catalog/gcp/firestore-database) — provides the database the schedule protects
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project when it differs from the connection default
+- [**GCP Firestore Index**](/infra/catalog/gcp/firestore-index) — the same database's query layer, declared side by side

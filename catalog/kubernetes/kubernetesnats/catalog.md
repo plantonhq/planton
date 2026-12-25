@@ -138,7 +138,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the NATS deployment
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — backs the JetStream volumes with provisioned-IOPS storage
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — issues the TLS Secret for the client listener, with rotation handled by cert-manager
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — provides the Prometheus Operator that scrapes the exporter's PodMonitor
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the NATS deployment
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — backs the JetStream volumes with provisioned-IOPS storage
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — issues the TLS Secret for the client listener, with rotation handled by cert-manager
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — provides the Prometheus Operator that scrapes the exporter's PodMonitor

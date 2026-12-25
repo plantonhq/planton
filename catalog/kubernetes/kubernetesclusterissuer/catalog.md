@@ -132,9 +132,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — must be installed first; provides the controller, the CRDs, and the cluster-resource namespace this issuer's Secrets live in.
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — requests certificates from this issuer by name, from any namespace.
-- [**Ingress NGINX**](/infra-catalog/kubernetes-ingress-nginx) — serves HTTPS with the issued certificate Secrets; ingress-shim annotations can name this issuer directly.
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — terminates TLS with certificate Secrets issued by this issuer.
-- [**Kubernetes ServiceAccount**](/infra-catalog/kubernetes-service-account) — composes the per-issuer IRSA and Vault Kubernetes-auth identities.
-- [**Cert Manager Issuer**](/infra-catalog/kubernetes-issuer) — the namespace-scoped alternative for team-owned CAs and credential isolation.
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — must be installed first; provides the controller, the CRDs, and the cluster-resource namespace this issuer's Secrets live in.
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — requests certificates from this issuer by name, from any namespace.
+- [**Ingress NGINX**](/infra/catalog/kubernetes/ingress-nginx) — serves HTTPS with the issued certificate Secrets; ingress-shim annotations can name this issuer directly.
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — terminates TLS with certificate Secrets issued by this issuer.
+- [**Kubernetes ServiceAccount**](/infra/catalog/kubernetes/service-account) — composes the per-issuer IRSA and Vault Kubernetes-auth identities.
+- [**Cert Manager Issuer**](/infra/catalog/kubernetes/issuer) — the namespace-scoped alternative for team-owned CAs and credential isolation.

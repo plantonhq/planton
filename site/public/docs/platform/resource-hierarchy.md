@@ -103,7 +103,7 @@ Clicking the context selector opens a dropdown where you can switch between envi
 - **Environment level** — deploy and manage Infra Components and Services
 
 <!-- SCREENSHOT: Context selector
-  Page: /orgs/{org}/infra-components (header area)
+  Page: /{org}/infra/components (header area)
   Action: Click context selector dropdown to expand org/environment hierarchy
   Focus: The context selector dropdown in the top-left header
   Alt: Context selector dropdown showing organization and environment selection

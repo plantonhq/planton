@@ -152,10 +152,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS LB Listener**](/infra-catalog/aws-lb-listener) — attaches to this NLB's `load_balancer_arn` output and owns ports, protocols (TCP/UDP/TCP_UDP/TLS), and TLS certificates.
-- [**AWS LB Target Group**](/infra-catalog/aws-lb-target-group) — receives the connections the listeners forward.
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — the zone placement, referenced per subnet mapping.
-- [**AWS Elastic IP**](/infra-catalog/aws-elastic-ip) — static public addresses, referenced per internet-facing mapping.
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — optional inbound filtering, referenced by `securityGroups`.
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the access-log destination, referenced by `accessLogs.bucket`.
-- [**AWS Route 53 Zone**](/infra-catalog/aws-route53-zone) — the hosted zone for alias records, referenced by `dns.route53ZoneId`.
+- [**AWS LB Listener**](/infra/catalog/aws/lb-listener) — attaches to this NLB's `load_balancer_arn` output and owns ports, protocols (TCP/UDP/TCP_UDP/TLS), and TLS certificates.
+- [**AWS LB Target Group**](/infra/catalog/aws/lb-target-group) — receives the connections the listeners forward.
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — the zone placement, referenced per subnet mapping.
+- [**AWS Elastic IP**](/infra/catalog/aws/elastic-ip) — static public addresses, referenced per internet-facing mapping.
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — optional inbound filtering, referenced by `securityGroups`.
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the access-log destination, referenced by `accessLogs.bucket`.
+- [**AWS Route 53 Zone**](/infra/catalog/aws/route53-zone) — the hosted zone for alias records, referenced by `dns.route53ZoneId`.

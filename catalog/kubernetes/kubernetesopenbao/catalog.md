@@ -205,11 +205,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the OpenBao install
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — backs the data and audit persistent volumes
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — issues the server TLS certificate Secret
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — wraps the master key for GCP Cloud KMS auto-unseal
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the workload identity for keyless KMS access
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — an in-cluster S3 endpoint for Raft snapshot backups
-- [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket) and [**Cloudflare Account API Token**](/infra-catalog/cloudflare-account-api-token) — the R2 backup store and its credential, by reference
-- [**External Secrets Operator**](/infra-catalog/kubernetes-external-secrets-operator) — consumes the `api_endpoint` output as a ClusterSecretStore backend
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the OpenBao install
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — backs the data and audit persistent volumes
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — issues the server TLS certificate Secret
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — wraps the master key for GCP Cloud KMS auto-unseal
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the workload identity for keyless KMS access
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — an in-cluster S3 endpoint for Raft snapshot backups
+- [**Cloudflare R2 Bucket**](/infra/catalog/cloudflare/r2-bucket) and [**Cloudflare Account API Token**](/infra/catalog/cloudflare/account-api-token) — the R2 backup store and its credential, by reference
+- [**External Secrets Operator**](/infra/catalog/kubernetes/external-secrets-operator) — consumes the `api_endpoint` output as a ClusterSecretStore backend

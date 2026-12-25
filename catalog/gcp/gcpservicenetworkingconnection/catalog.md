@@ -117,8 +117,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Global Address**](/infra-catalog/gcp-global-address) — reserves the `VPC_PEERING` address space the producer carves subnets from
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the consumer network being peered
-- [**GCP AlloyDB Cluster**](/infra-catalog/gcp-alloydb-cluster) — private IP requires this connection on the network first
-- [**GCP Cloud SQL**](/infra-catalog/gcp-cloud-sql) — private IP requires this connection on the network first
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project where the required APIs are enabled
+- [**GCP Global Address**](/infra/catalog/gcp/global-address) — reserves the `VPC_PEERING` address space the producer carves subnets from
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the consumer network being peered
+- [**GCP AlloyDB Cluster**](/infra/catalog/gcp/alloydb-cluster) — private IP requires this connection on the network first
+- [**GCP Cloud SQL**](/infra/catalog/gcp/cloud-sql) — private IP requires this connection on the network first
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project where the required APIs are enabled

@@ -95,7 +95,7 @@ Every infra component the organization runs, and the infra stacks that deploy th
 - **API Versions** — which catalog kind versions your organization writes, with an upgrade nudge when the platform serves a newer version.
 
 <!-- SCREENSHOT: Infrastructure Components
-  Page: /orgs/{org}/infra-components
+  Page: /{org}/infra/components
   Action: Show the Components tab with at least 2-3 resources listed
   Focus: The resource list with status indicators
   Alt: Infrastructure section showing the Components tab with deployed infrastructure listed
@@ -108,7 +108,7 @@ Every infra component the organization runs, and the infra stacks that deploy th
 Every app and service the organization builds, each following the Promotion Paths its environments are on. **Register a Service** adds one. Click a service to open its page, with its **Overview**, **Deployments**, **Runs**, **Configuration**, **Activity**, and **Map** tabs.
 
 <!-- SCREENSHOT: Apps & Services
-  Page: /orgs/{org}/services
+  Page: /{org}/services
   Action: Show Apps & Services with at least one service listed
   Focus: The services list with Register a Service at the top right
   Alt: Apps & Services page listing the organization's services
@@ -123,7 +123,7 @@ Where you manage credentials and integrations with external services. The Connec
 Runners live under **Settings**, in **Runners** and **Runner Tokens**, where you manage Runner deployments — the secure execution agents that run in your infrastructure. State backends are under **Settings** too, in **State Backends**.
 
 <!-- SCREENSHOT: Connections page
-  Page: /orgs/{org}/connections
+  Page: /{org}/connections
   Action: Show the Connections page with several connections listed
   Focus: The connections list with its search field, category chips, and New Connection
   Alt: Connections page listing an organization's AWS, Google Cloud, GitHub, and other connections, with New Connection at the top right
@@ -142,7 +142,7 @@ Organization-wide configuration, in five groups:
 - **Runners** — **Runners** and **Runner Tokens** ([Runner](/docs/runner)).
 
 <!-- SCREENSHOT: Settings page
-  Page: /orgs/{org}/settings
+  Page: /{org}/settings
   Action: Show the Settings page with General selected
   Focus: The settings navigation with its five groups
   Alt: Organization settings page showing the General, Identity & Access, Configuration, Infrastructure, and Runners groups
@@ -162,7 +162,7 @@ Click **Catalog** in the header (right side) to open the **Infrastructure Catalo
 - **Charts** — pre-composed templates of catalog objects installed together as a coordinated unit (e.g., an AWS ECS environment with VPC, cluster, load balancer, and DNS).
 
 <!-- SCREENSHOT: Infra Catalog
-  Page: /infra-catalog
+  Page: /infra/catalog
   Action: Show the kind catalog with provider filter
   Focus: The kind grid and the provider chips
   Alt: Infrastructure Catalog showing infrastructure kinds filterable by cloud provider

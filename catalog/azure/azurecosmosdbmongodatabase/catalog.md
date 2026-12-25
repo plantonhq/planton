@@ -94,5 +94,5 @@ There are deliberately no endpoint or credential outputs here: connectivity and 
 
 ## Works With
 
-- [**Azure Cosmos DB Account**](/infra-catalog/azure-cosmosdb-account) — the MONGO_DB account (with the ENABLE_MONGO capability) this database lives in, referenced via `cosmosdb_account_id`
-- [**Azure Cosmos DB Mongo Collection**](/infra-catalog/azure-cosmosdb-mongo-collection) — the collections inside, referencing this database's `mongo_database_id` output
+- [**Azure Cosmos DB Account**](/infra/catalog/azure/cosmosdb-account) — the MONGO_DB account (with the ENABLE_MONGO capability) this database lives in, referenced via `cosmosdb_account_id`
+- [**Azure Cosmos DB Mongo Collection**](/infra/catalog/azure/cosmosdb-mongo-collection) — the collections inside, referencing this database's `mongo_database_id` output

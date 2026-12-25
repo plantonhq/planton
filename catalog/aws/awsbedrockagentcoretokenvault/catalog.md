@@ -114,5 +114,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — the customer-managed key the vault encrypts under
-- [**AWS Bedrock AgentCore Identity**](/infra-catalog/aws-bedrock-agent-core-identity) — the credential providers whose vaulted secrets this component's key setting protects
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — the customer-managed key the vault encrypts under
+- [**AWS Bedrock AgentCore Identity**](/infra/catalog/aws/bedrock-agent-core-identity) — the credential providers whose vaulted secrets this component's key setting protects

@@ -148,7 +148,7 @@ The typical setup flow for a new organization:
 6. **Set defaults** — Configure default credentials so deployments work without explicit credential selection. See [Default Connections](/docs/connections/default-connections).
 
 <!-- SCREENSHOT: New Connection catalog
-  Page: /orgs/{org}/connections/create
+  Page: /{org}/connections/new
   Action: Show the New Connection page with the search field, the category chips, and every shelf visible
   Focus: The Clouds & Clusters, Source Control, Builds & Registries, and Managed Services shelves, each connector with the line saying what Planton does with it
   Alt: New Connection page listing connectors under Clouds & Clusters, Source Control, Builds & Registries, and Managed Services, with a search field above

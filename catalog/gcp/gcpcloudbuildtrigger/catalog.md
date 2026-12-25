@@ -112,8 +112,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Build Repository**](/infra-catalog/gcp-cloud-build-repository) — the repository a trigger builds from
-- [**GCP Cloud Build Worker Pool**](/infra-catalog/gcp-cloud-build-worker-pool) — private machines builds run on
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the identity builds run as
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — the topic a Pub/Sub trigger listens on
-- [**GCP Secret Manager Secret**](/infra-catalog/gcp-secret-manager-secret) — webhook keys and build secrets
+- [**GCP Cloud Build Repository**](/infra/catalog/gcp/cloud-build-repository) — the repository a trigger builds from
+- [**GCP Cloud Build Worker Pool**](/infra/catalog/gcp/cloud-build-worker-pool) — private machines builds run on
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the identity builds run as
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — the topic a Pub/Sub trigger listens on
+- [**GCP Secret Manager Secret**](/infra/catalog/gcp/secret-manager-secret) — webhook keys and build secrets

@@ -141,11 +141,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Data Protection Backup Vault**](/infra-catalog/azure-data-protection-backup-vault) — the vault holding this instance's backups
-- [**Azure Data Protection Backup Policy**](/infra-catalog/azure-data-protection-backup-policy) — the schedule and retention governing this instance
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — the datasource grants the vault's identity needs before create
-- [**Azure Managed Disk**](/infra-catalog/azure-managed-disk) — the disk variant's datasource
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the blob and Data Lake variants' datasource
-- [**Azure AKS Cluster**](/infra-catalog/azure-aks-cluster) — the Kubernetes variant's datasource
-- [**Azure MySQL Flexible Server**](/infra-catalog/azure-mysql-flexible-server) / [**Azure PostgreSQL Flexible Server**](/infra-catalog/azure-postgresql-flexible-server) — the database variants' datasources
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where disk and AKS snapshots land
+- [**Azure Data Protection Backup Vault**](/infra/catalog/azure/data-protection-backup-vault) — the vault holding this instance's backups
+- [**Azure Data Protection Backup Policy**](/infra/catalog/azure/data-protection-backup-policy) — the schedule and retention governing this instance
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — the datasource grants the vault's identity needs before create
+- [**Azure Managed Disk**](/infra/catalog/azure/managed-disk) — the disk variant's datasource
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the blob and Data Lake variants' datasource
+- [**Azure AKS Cluster**](/infra/catalog/azure/aks-cluster) — the Kubernetes variant's datasource
+- [**Azure MySQL Flexible Server**](/infra/catalog/azure/mysql-flexible-server) / [**Azure PostgreSQL Flexible Server**](/infra/catalog/azure/postgresql-flexible-server) — the database variants' datasources
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where disk and AKS snapshots land

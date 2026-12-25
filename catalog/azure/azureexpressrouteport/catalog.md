@@ -122,6 +122,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the port is created in
-- [**Azure ExpressRoute Circuit**](/infra-catalog/azure-express-route-circuit) — Direct-mode circuits carved from this port's bandwidth
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the identity MACsec uses to read Key Vault secrets
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the port is created in
+- [**Azure ExpressRoute Circuit**](/infra/catalog/azure/express-route-circuit) — Direct-mode circuits carved from this port's bandwidth
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the identity MACsec uses to read Key Vault secrets

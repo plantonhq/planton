@@ -94,4 +94,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — attaches this volume via its `volumeIds` list consuming the `volume_id` output
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — attaches this volume via its `volumeIds` list consuming the `volume_id` output

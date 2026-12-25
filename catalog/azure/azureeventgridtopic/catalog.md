@@ -125,9 +125,9 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the group the topic lives in
-- [**Azure Event Grid Event Subscription**](/infra-catalog/azure-eventgrid-event-subscription) — fans the topic's events out to queues, Functions, webhooks, and hubs
-- [**Azure Event Grid Domain**](/infra-catalog/azure-eventgrid-domain) — the multi-tenant alternative: many streams behind one endpoint
-- [**Azure Event Grid Namespace**](/infra-catalog/azure-eventgrid-namespace) — routes its MQTT broker's messages into this topic via `routeTopicId`
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the user-assigned delivery identity option
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — EventGrid Data Sender grants for Entra publishers and delivery-target grants for the topic's identity
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the group the topic lives in
+- [**Azure Event Grid Event Subscription**](/infra/catalog/azure/eventgrid-event-subscription) — fans the topic's events out to queues, Functions, webhooks, and hubs
+- [**Azure Event Grid Domain**](/infra/catalog/azure/eventgrid-domain) — the multi-tenant alternative: many streams behind one endpoint
+- [**Azure Event Grid Namespace**](/infra/catalog/azure/eventgrid-namespace) — routes its MQTT broker's messages into this topic via `routeTopicId`
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the user-assigned delivery identity option
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — EventGrid Data Sender grants for Entra publishers and delivery-target grants for the topic's identity

@@ -118,6 +118,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Custom Domain**](/infra-catalog/auth0-custom-domain) — the domain this verifies.
-- [**Cloudflare DNS Record**](/infra-catalog/cloudflare-dns-record) — publishes the record Auth0 checks.
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — makes the verified domain the tenant's default.
+- [**Auth0 Custom Domain**](/infra/catalog/auth0/custom-domain) — the domain this verifies.
+- [**Cloudflare DNS Record**](/infra/catalog/cloudflare/dns-record) — publishes the record Auth0 checks.
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — makes the verified domain the tenant's default.

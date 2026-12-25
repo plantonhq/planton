@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean VPC**](/infra-catalog/digital-ocean-vpc) — provides the private network for Droplet placement
-- [**DigitalOcean Volume**](/infra-catalog/digital-ocean-volume) — provides block storage volumes attached to the Droplet
-- [**DigitalOcean Load Balancer**](/infra-catalog/digital-ocean-load-balancer) — routes traffic to Droplets by ID or tag
-- [**DigitalOcean Cloud Firewall**](/infra-catalog/digital-ocean-firewall) — secures Droplets by ID or tag
+- [**DigitalOcean VPC**](/infra/catalog/digitalocean/vpc) — provides the private network for Droplet placement
+- [**DigitalOcean Volume**](/infra/catalog/digitalocean/volume) — provides block storage volumes attached to the Droplet
+- [**DigitalOcean Load Balancer**](/infra/catalog/digitalocean/load-balancer) — routes traffic to Droplets by ID or tag
+- [**DigitalOcean Cloud Firewall**](/infra/catalog/digitalocean/firewall) — secures Droplets by ID or tag

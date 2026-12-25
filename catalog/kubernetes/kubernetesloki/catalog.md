@@ -132,11 +132,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**OpenTelemetry Collector**](/infra-catalog/kubernetes-otel-collector) — ships logs in: daemonset mode with the cluster-logs pipeline pointed at the exported `gateway_endpoint` / `otlp_push_endpoint`
-- [**Grafana**](/infra-catalog/kubernetes-grafana) — reads logs back: a datasource of type `loki` at the gateway endpoint
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes Loki's ServiceMonitors and receives the ruler's log alerts by reference
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — in-cluster S3-compatible object storage for the s3 arm (`endpoint` + `forcePathStyle`)
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — explicit volume classes for the data/WAL volumes
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — HTTP exposure over the exported gateway Service handle
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — the Gateway API alternative for exposing the gateway Service
+- [**OpenTelemetry Collector**](/infra/catalog/kubernetes/otel-collector) — ships logs in: daemonset mode with the cluster-logs pipeline pointed at the exported `gateway_endpoint` / `otlp_push_endpoint`
+- [**Grafana**](/infra/catalog/kubernetes/grafana) — reads logs back: a datasource of type `loki` at the gateway endpoint
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes Loki's ServiceMonitors and receives the ruler's log alerts by reference
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — in-cluster S3-compatible object storage for the s3 arm (`endpoint` + `forcePathStyle`)
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — explicit volume classes for the data/WAL volumes
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — HTTP exposure over the exported gateway Service handle
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — the Gateway API alternative for exposing the gateway Service

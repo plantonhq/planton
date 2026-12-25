@@ -122,8 +122,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — where the certificate is stored
-- [**Azure Container App Custom Domain**](/infra-catalog/azure-container-app-custom-domain) — binds the certificate to an app's hostname
-- [**Azure Key Vault Certificate**](/infra-catalog/azure-key-vault-certificate) — the vault-managed source whose renewals propagate
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — an optional shared identity for the vault read
-- [**Azure Container App Environment Managed Certificate**](/infra-catalog/azure-container-app-environment-managed-certificate) — the free, Azure-renewed alternative for single hostnames
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — where the certificate is stored
+- [**Azure Container App Custom Domain**](/infra/catalog/azure/container-app-custom-domain) — binds the certificate to an app's hostname
+- [**Azure Key Vault Certificate**](/infra/catalog/azure/key-vault-certificate) — the vault-managed source whose renewals propagate
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — an optional shared identity for the vault read
+- [**Azure Container App Environment Managed Certificate**](/infra/catalog/azure/container-app-environment-managed-certificate) — the free, Azure-renewed alternative for single hostnames

@@ -112,5 +112,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the log group the detector trains on, wired via `logGroupArns`
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — the customer-managed key encrypting the detector's findings
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the log group the detector trains on, wired via `logGroupArns`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — the customer-managed key encrypting the detector's findings

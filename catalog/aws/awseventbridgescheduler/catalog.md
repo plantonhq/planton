@@ -155,10 +155,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the most common target; the schedule delivers `input` as the event payload
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the scheduler-trusting execution role wired via `target.roleArn`
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) — message target and the dead-letter queue for exhausted retries
-- [**AWS ECS Task Definition**](/infra-catalog/aws-ecs-task-definition) — the task each invocation launches via `ecsParameters`
-- [**AWS EventBridge Bus**](/infra-catalog/aws-event-bridge-bus) — target for fanning scheduled events out through rules
-- [**AWS EventBridge API Destination**](/infra-catalog/aws-event-bridge-api-destination) — authenticated HTTP endpoint a schedule can invoke
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption of the target input via `kmsKeyArn`
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the most common target; the schedule delivers `input` as the event payload
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the scheduler-trusting execution role wired via `target.roleArn`
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — message target and the dead-letter queue for exhausted retries
+- [**AWS ECS Task Definition**](/infra/catalog/aws/ecs-task-definition) — the task each invocation launches via `ecsParameters`
+- [**AWS EventBridge Bus**](/infra/catalog/aws/event-bridge-bus) — target for fanning scheduled events out through rules
+- [**AWS EventBridge API Destination**](/infra/catalog/aws/event-bridge-api-destination) — authenticated HTTP endpoint a schedule can invoke
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption of the target input via `kmsKeyArn`

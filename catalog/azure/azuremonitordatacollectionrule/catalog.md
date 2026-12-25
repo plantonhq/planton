@@ -176,9 +176,9 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Monitor Data Collection Rule Association**](/infra-catalog/azure-monitor-data-collection-rule-association) — attaches each machine to this rule; collection starts only through associations
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — the usual log destination, referenced by `workspace_id`; a workspace can also name this rule as its default DCR
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — streaming destination for telemetry leaving Azure Monitor, referenced by `event_hub_id`
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — blob and table destinations for archival, referenced by `storage_account_id`
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the rule's user-assigned identity, grantable on destinations before the rule exists
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the group the rule lives in
+- [**Azure Monitor Data Collection Rule Association**](/infra/catalog/azure/monitor-data-collection-rule-association) — attaches each machine to this rule; collection starts only through associations
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — the usual log destination, referenced by `workspace_id`; a workspace can also name this rule as its default DCR
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — streaming destination for telemetry leaving Azure Monitor, referenced by `event_hub_id`
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — blob and table destinations for archival, referenced by `storage_account_id`
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the rule's user-assigned identity, grantable on destinations before the rule exists
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the group the rule lives in

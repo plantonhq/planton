@@ -151,8 +151,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the Composer environment is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for private Composer networking
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — provides the subnet for Composer GKE node placement
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — provides the VM identity for Composer GKE nodes
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the customer-managed encryption key for all Composer-managed resources
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the Composer environment is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for private Composer networking
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — provides the subnet for Composer GKE node placement
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — provides the VM identity for Composer GKE nodes
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the customer-managed encryption key for all Composer-managed resources

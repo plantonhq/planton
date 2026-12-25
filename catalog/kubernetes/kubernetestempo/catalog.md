@@ -128,11 +128,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first.
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — SSD-backed classes for the data volume.
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — object-storage credentials and image-pull Secrets, always by reference.
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — the in-cluster S3-compatible backend for the storage block.
-- [**OpenTelemetry Collector**](/infra-catalog/kubernetes-otel-collector) — sends spans to the exported OTLP endpoints from a traces pipeline.
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — receives the metrics generator's remote-write (the service map's data) and provides the ServiceMonitor CRDs.
-- [**Grafana**](/infra-catalog/kubernetes-grafana) — reads traces back through a `tempo` datasource at the exported HTTP endpoint.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — HTTP exposure over the exported Service handle (Gateway API kinds compose the same way).
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first.
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — SSD-backed classes for the data volume.
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — object-storage credentials and image-pull Secrets, always by reference.
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — the in-cluster S3-compatible backend for the storage block.
+- [**OpenTelemetry Collector**](/infra/catalog/kubernetes/otel-collector) — sends spans to the exported OTLP endpoints from a traces pipeline.
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — receives the metrics generator's remote-write (the service map's data) and provides the ServiceMonitor CRDs.
+- [**Grafana**](/infra/catalog/kubernetes/grafana) — reads traces back through a `tempo` datasource at the exported HTTP endpoint.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — HTTP exposure over the exported Service handle (Gateway API kinds compose the same way).

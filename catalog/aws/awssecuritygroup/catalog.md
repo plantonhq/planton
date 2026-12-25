@@ -138,5 +138,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — provides the VPC where the security group is created
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides source or destination security group IDs for cross-group rule references
+- [**AWS VPC**](/infra/catalog/aws/vpc) — provides the VPC where the security group is created
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides source or destination security group IDs for cross-group rule references

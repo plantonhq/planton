@@ -117,6 +117,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Backup Plan**](/infra-catalog/aws-backup-plan) — rules target this vault by name; copy actions and air-gapped targeting use its ARN
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for either vault arm, wired via `kmsKeyArn` or `encryptionKeyArn`
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — the destination for vault event notifications on standard vaults
+- [**AWS Backup Plan**](/infra/catalog/aws/backup-plan) — rules target this vault by name; copy actions and air-gapped targeting use its ARN
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for either vault arm, wired via `kmsKeyArn` or `encryptionKeyArn`
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — the destination for vault event notifications on standard vaults

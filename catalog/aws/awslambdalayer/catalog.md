@@ -127,6 +127,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the consumer: functions attach the `layer_version_arn` output in their layers list
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the artifact bucket the layer content zip is published from, wired via `code.bucket`
-- [**AWS S3 Object Set**](/infra-catalog/aws-s3-object-set) — stages the layer zip into the bucket when a build pipeline doesn't
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the consumer: functions attach the `layer_version_arn` output in their layers list
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the artifact bucket the layer content zip is published from, wired via `code.bucket`
+- [**AWS S3 Object Set**](/infra/catalog/aws/s3-object-set) — stages the layer zip into the bucket when a build pipeline doesn't

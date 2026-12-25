@@ -114,7 +114,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — its `bucket_id` output feeds the bucket field; its own `iam_members` covers grantees that do not depend on it
-- [**GCP Logging Sink**](/infra-catalog/gcp-logging-sink) — its `writer_identity` output feeds the member field for bucket log exports
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — its `member` output feeds the member field for workload access
-- [**GCP IAM Custom Role**](/infra-catalog/gcp-iam-custom-role) — its `name` output feeds the role field for curated permission bundles
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — its `bucket_id` output feeds the bucket field; its own `iam_members` covers grantees that do not depend on it
+- [**GCP Logging Sink**](/infra/catalog/gcp/logging-sink) — its `writer_identity` output feeds the member field for bucket log exports
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — its `member` output feeds the member field for workload access
+- [**GCP IAM Custom Role**](/infra/catalog/gcp/iam-custom-role) — its `name` output feeds the role field for curated permission bundles

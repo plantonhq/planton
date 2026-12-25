@@ -129,8 +129,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the managed zone is created
-- [**GCP DNS Record**](/infra-catalog/gcp-dns-record) — the record sets served from this zone, referencing its `zone_name` output
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — visibility targets for private zones and peering producers
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — narrows a private zone's visibility to a single cluster
-- [**GCP Cert Manager DNS Authorization**](/infra-catalog/gcp-cert-manager-dns-authorization) — exports the validation record a GCP DNS Record serves in this zone
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the managed zone is created
+- [**GCP DNS Record**](/infra/catalog/gcp/dns-record) — the record sets served from this zone, referencing its `zone_name` output
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — visibility targets for private zones and peering producers
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — narrows a private zone's visibility to a single cluster
+- [**GCP Cert Manager DNS Authorization**](/infra/catalog/gcp/cert-manager-dns-authorization) — exports the validation record a GCP DNS Record serves in this zone

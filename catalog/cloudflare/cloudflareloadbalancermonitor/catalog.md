@@ -94,5 +94,5 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare Load Balancer Pool**](/infra-catalog/cloudflare-load-balancer-pool) — references this monitor (via `monitor`) to health-check its origins
-- [**Cloudflare Load Balancer**](/infra-catalog/cloudflare-load-balancer) — steers traffic across the pools this monitor keeps honest
+- [**Cloudflare Load Balancer Pool**](/infra/catalog/cloudflare/load-balancer-pool) — references this monitor (via `monitor`) to health-check its origins
+- [**Cloudflare Load Balancer**](/infra/catalog/cloudflare/load-balancer) — steers traffic across the pools this monitor keeps honest

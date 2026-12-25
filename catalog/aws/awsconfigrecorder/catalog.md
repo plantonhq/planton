@@ -137,9 +137,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the service role Config assumes, wired via `roleArn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the history bucket, wired via the delivery channel; it must carry the Config service-principal bucket policy
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — optional encryption for delivered files
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — optional delivery notifications
-- [**AWS Config Rule**](/infra-catalog/aws-config-rule) — the evaluations that run over what this recorder captures; rules only see recorded types
-- [**AWS Config Aggregator**](/infra-catalog/aws-config-aggregator) — the multi-account, multi-region rollup of recorded data
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the service role Config assumes, wired via `roleArn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the history bucket, wired via the delivery channel; it must carry the Config service-principal bucket policy
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — optional encryption for delivered files
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — optional delivery notifications
+- [**AWS Config Rule**](/infra/catalog/aws/config-rule) — the evaluations that run over what this recorder captures; rules only see recorded types
+- [**AWS Config Aggregator**](/infra/catalog/aws/config-aggregator) — the multi-account, multi-region rollup of recorded data

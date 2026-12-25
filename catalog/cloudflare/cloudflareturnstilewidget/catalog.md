@@ -93,4 +93,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — verifies Turnstile tokens server-side by referencing the widget's `secret` output as a secret binding
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — verifies Turnstile tokens server-side by referencing the widget's `secret` output as a secret binding

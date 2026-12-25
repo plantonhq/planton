@@ -151,9 +151,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Ingress NGINX**](/infra-catalog/kubernetes-ingress-nginx) — installs the ingress-nginx controller (and its `nginx` IngressClass) that serves this Ingress.
-- [**Kubernetes Service**](/infra-catalog/kubernetes-service) — the backend Services (`rules` / `defaultBackend`) receiving the routed traffic; workload kinds export the Service this Ingress references.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the namespace (`spec.namespace`) the Ingress and its backends run in.
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) and [**Cert Manager Cluster Issuer**](/infra-catalog/kubernetes-cluster-issuer) — issue and renew the TLS certificates into the Secrets the `tls` block names.
-- [**ExternalDNS**](/infra-catalog/kubernetes-external-dns) — creates DNS records pointing at this Ingress's load-balancer address automatically.
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — pre-existing certificate Secrets referenced by `tls[].secretName`.
+- [**Ingress NGINX**](/infra/catalog/kubernetes/ingress-nginx) — installs the ingress-nginx controller (and its `nginx` IngressClass) that serves this Ingress.
+- [**Kubernetes Service**](/infra/catalog/kubernetes/service) — the backend Services (`rules` / `defaultBackend`) receiving the routed traffic; workload kinds export the Service this Ingress references.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the namespace (`spec.namespace`) the Ingress and its backends run in.
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) and [**Cert Manager Cluster Issuer**](/infra/catalog/kubernetes/cluster-issuer) — issue and renew the TLS certificates into the Secrets the `tls` block names.
+- [**ExternalDNS**](/infra/catalog/kubernetes/external-dns) — creates DNS records pointing at this Ingress's load-balancer address automatically.
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — pre-existing certificate Secrets referenced by `tls[].secretName`.

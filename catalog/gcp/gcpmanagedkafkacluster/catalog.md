@@ -106,7 +106,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Managed Kafka Topic**](/infra-catalog/gcp-managed-kafka-topic) — the topics on this cluster
-- [**GCP Managed Kafka ACL**](/infra-catalog/gcp-managed-kafka-acl) — who may read and write them
-- [**GCP Managed Kafka Connect Cluster**](/infra-catalog/gcp-managed-kafka-connect-cluster) — connectors to and from other systems
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — where the brokers are reachable
+- [**GCP Managed Kafka Topic**](/infra/catalog/gcp/managed-kafka-topic) — the topics on this cluster
+- [**GCP Managed Kafka ACL**](/infra/catalog/gcp/managed-kafka-acl) — who may read and write them
+- [**GCP Managed Kafka Connect Cluster**](/infra/catalog/gcp/managed-kafka-connect-cluster) — connectors to and from other systems
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — where the brokers are reachable

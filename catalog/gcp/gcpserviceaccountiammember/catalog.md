@@ -116,7 +116,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the target (its `name` output) and often the member (its `member` output)
-- [**GCP IAM Custom Role**](/infra-catalog/gcp-iam-custom-role) — its `name` output feeds the role field for custom usage bundles
-- [**GCP Project IAM Member**](/infra-catalog/gcp-project-iam-member) — the project-scoped sibling: grants on a project instead of on an account
-- [**GCP GKE Workload Identity Binding**](/infra-catalog/gcp-gke-workload-identity-binding) — the purpose-built alternative for GKE workload federation
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the target (its `name` output) and often the member (its `member` output)
+- [**GCP IAM Custom Role**](/infra/catalog/gcp/iam-custom-role) — its `name` output feeds the role field for custom usage bundles
+- [**GCP Project IAM Member**](/infra/catalog/gcp/project-iam-member) — the project-scoped sibling: grants on a project instead of on an account
+- [**GCP GKE Workload Identity Binding**](/infra/catalog/gcp/gke-workload-identity-binding) — the purpose-built alternative for GKE workload federation

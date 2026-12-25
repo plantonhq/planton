@@ -111,6 +111,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Monitoring Alert Policy**](/infra-catalog/gcp-monitoring-alert-policy) — the rule that notifies this channel when incidents open
-- [**GCP Monitoring Uptime Check**](/infra-catalog/gcp-monitoring-uptime-check) — the probe whose failures typically drive those policies
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the channel is created
+- [**GCP Monitoring Alert Policy**](/infra/catalog/gcp/monitoring-alert-policy) — the rule that notifies this channel when incidents open
+- [**GCP Monitoring Uptime Check**](/infra/catalog/gcp/monitoring-uptime-check) — the probe whose failures typically drive those policies
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the channel is created

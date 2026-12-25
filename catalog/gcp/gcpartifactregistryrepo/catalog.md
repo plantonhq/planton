@@ -145,7 +145,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project when it differs from the connection default
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the CMEK encryption key for artifacts at rest
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — its `member` output is exactly what an IAM grant consumes
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) / [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — pull images from the repository's `registry_uri`
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project when it differs from the connection default
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the CMEK encryption key for artifacts at rest
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — its `member` output is exactly what an IAM grant consumes
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) / [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — pull images from the repository's `registry_uri`

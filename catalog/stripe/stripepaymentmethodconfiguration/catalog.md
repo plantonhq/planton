@@ -95,5 +95,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Billing Portal Configuration**](/infra-catalog/stripe-billing-portal-configuration) — reference this configuration so the portal offers the same methods.
-- [**Stripe Webhook Endpoint**](/infra-catalog/stripe-webhook-endpoint) — where the payments these methods complete arrive as events.
+- [**Stripe Billing Portal Configuration**](/infra/catalog/stripe/billing-portal-configuration) — reference this configuration so the portal offers the same methods.
+- [**Stripe Webhook Endpoint**](/infra/catalog/stripe/webhook-endpoint) — where the payments these methods complete arrive as events.

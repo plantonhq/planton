@@ -119,7 +119,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Tunnel Route**](/infra-catalog/cloudflare-zero-trust-tunnel-route) — advertises private CIDRs through this tunnel
-- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra-catalog/cloudflare-zero-trust-tunnel-virtual-network) — the routing segment a route belongs to
-- [**Cloudflare Zero Trust Access Application**](/infra-catalog/cloudflare-zero-trust-access-application) — the Access apps an ingress Access block references
-- [**Cloudflare DNS Record**](/infra-catalog/cloudflare-dns-record) — the CNAME that points a public hostname at the tunnel
+- [**Cloudflare Zero Trust Tunnel Route**](/infra/catalog/cloudflare/zero-trust-tunnel-route) — advertises private CIDRs through this tunnel
+- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra/catalog/cloudflare/zero-trust-tunnel-virtual-network) — the routing segment a route belongs to
+- [**Cloudflare Zero Trust Access Application**](/infra/catalog/cloudflare/zero-trust-access-application) — the Access apps an ingress Access block references
+- [**Cloudflare DNS Record**](/infra/catalog/cloudflare/dns-record) — the CNAME that points a public hostname at the tunnel

@@ -115,12 +115,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — the regional address spaces authored into this network
-- [**GCP Firewall Rule**](/infra-catalog/gcp-firewall-rule) — allows and denies traffic on this network
-- [**GCP Router NAT**](/infra-catalog/gcp-router-nat) — managed egress for instances without external IPs
-- [**GCP Serverless VPC Connector**](/infra-catalog/gcp-serverless-vpc-connector) — bridges Cloud Run / Cloud Functions into this network
-- [**GCP Address**](/infra-catalog/gcp-address) — anchors peering and interconnect ranges to this network
-- [**GCP Global Address**](/infra-catalog/gcp-global-address) — reserves the private-services-access range for managed services
-- [**GCP Service Networking Connection**](/infra-catalog/gcp-service-networking-connection) — peers the reserved range to Google's service producers for Cloud SQL / AlloyDB / Memorystore private IP
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — VPC-native clusters consume this network and its subnets
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the network is created
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — the regional address spaces authored into this network
+- [**GCP Firewall Rule**](/infra/catalog/gcp/firewall-rule) — allows and denies traffic on this network
+- [**GCP Router NAT**](/infra/catalog/gcp/router-nat) — managed egress for instances without external IPs
+- [**GCP Serverless VPC Connector**](/infra/catalog/gcp/serverless-vpc-connector) — bridges Cloud Run / Cloud Functions into this network
+- [**GCP Address**](/infra/catalog/gcp/address) — anchors peering and interconnect ranges to this network
+- [**GCP Global Address**](/infra/catalog/gcp/global-address) — reserves the private-services-access range for managed services
+- [**GCP Service Networking Connection**](/infra/catalog/gcp/service-networking-connection) — peers the reserved range to Google's service producers for Cloud SQL / AlloyDB / Memorystore private IP
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — VPC-native clusters consume this network and its subnets
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the network is created

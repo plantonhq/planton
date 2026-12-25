@@ -125,8 +125,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Vertex AI Search Data Store**](/infra-catalog/gcp-vertex-ai-search-data-store) — the stores the engine reads
-- [**GCP Vertex AI Search Data Connector**](/infra-catalog/gcp-vertex-ai-search-data-connector) — connector-synced stores in their own collection
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
-- [**GCP Model Armor Template**](/infra-catalog/gcp-model-armor-template) — the safety templates assistants screen prompts and responses through
-- [**GCP Dialogflow CX Agent**](/infra-catalog/gcp-dialogflow-cx-agent) — the conversational agent a chat engine answers through, managed as its own block
+- [**GCP Vertex AI Search Data Store**](/infra/catalog/gcp/vertex-ai-search-data-store) — the stores the engine reads
+- [**GCP Vertex AI Search Data Connector**](/infra/catalog/gcp/vertex-ai-search-data-connector) — connector-synced stores in their own collection
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption
+- [**GCP Model Armor Template**](/infra/catalog/gcp/model-armor-template) — the safety templates assistants screen prompts and responses through
+- [**GCP Dialogflow CX Agent**](/infra/catalog/gcp/dialogflow-cx-agent) — the conversational agent a chat engine answers through, managed as its own block

@@ -97,7 +97,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Datastream Stream**](/infra-catalog/gcp-datastream-stream) — streams through profiles
-- [**GCP Datastream Private Connection**](/infra-catalog/gcp-datastream-private-connection) — private reachability
-- [**GCP Cloud SQL**](/infra-catalog/gcp-cloud-sql) — a source database
-- [**GCP Secret Manager Secret**](/infra-catalog/gcp-secret-manager-secret) — the credential
+- [**GCP Datastream Stream**](/infra/catalog/gcp/datastream-stream) — streams through profiles
+- [**GCP Datastream Private Connection**](/infra/catalog/gcp/datastream-private-connection) — private reachability
+- [**GCP Cloud SQL**](/infra/catalog/gcp/cloud-sql) — a source database
+- [**GCP Secret Manager Secret**](/infra/catalog/gcp/secret-manager-secret) — the credential

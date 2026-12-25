@@ -112,5 +112,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Kubernetes Cluster**](/infra-catalog/digital-ocean-kubernetes-cluster) — the cluster this pool attaches to
-- [**DigitalOcean Cloud Firewall**](/infra-catalog/digital-ocean-firewall) — secures the pool's Droplets; target by tag, which tracks pool membership as nodes come and go
+- [**DigitalOcean Kubernetes Cluster**](/infra/catalog/digitalocean/kubernetes-cluster) — the cluster this pool attaches to
+- [**DigitalOcean Cloud Firewall**](/infra/catalog/digitalocean/firewall) — secures the pool's Droplets; target by tag, which tracks pool membership as nodes come and go

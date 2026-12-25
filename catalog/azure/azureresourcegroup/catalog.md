@@ -82,7 +82,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — networking foundations deploy into a resource group and are typically the next resource created after it
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — references the resource group name for placement of storage resources
-- [**Azure Service Plan**](/infra-catalog/azure-service-plan) — compute plans for web apps and functions deploy into a resource group
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants roles scoped to the resource group using its ARM ID as the scope
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — networking foundations deploy into a resource group and are typically the next resource created after it
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — references the resource group name for placement of storage resources
+- [**Azure Service Plan**](/infra/catalog/azure/service-plan) — compute plans for web apps and functions deploy into a resource group
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants roles scoped to the resource group using its ARM ID as the scope

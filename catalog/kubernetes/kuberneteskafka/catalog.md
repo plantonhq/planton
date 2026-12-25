@@ -149,9 +149,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Strimzi Kafka Operator**](/infra-catalog/kubernetes-strimzi-kafka-operator) — the declared prerequisite: it must watch this cluster's namespace
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace (one per cluster)
-- [**Kafka Topic**](/infra-catalog/kubernetes-kafka-topic) — topics as first-class resources, reconciled by this cluster's topic operator
-- [**Kafka User**](/infra-catalog/kubernetes-kafka-user) — authenticated principals + ACLs, reconciled by this cluster's user operator
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — custom listener server certificates (the cert-manager seam)
-- [**ExternalDNS**](/infra-catalog/kubernetes-external-dns) — DNS records for external listener addresses
+- [**Strimzi Kafka Operator**](/infra/catalog/kubernetes/strimzi-kafka-operator) — the declared prerequisite: it must watch this cluster's namespace
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace (one per cluster)
+- [**Kafka Topic**](/infra/catalog/kubernetes/kafka-topic) — topics as first-class resources, reconciled by this cluster's topic operator
+- [**Kafka User**](/infra/catalog/kubernetes/kafka-user) — authenticated principals + ACLs, reconciled by this cluster's user operator
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — custom listener server certificates (the cert-manager seam)
+- [**ExternalDNS**](/infra/catalog/kubernetes/external-dns) — DNS records for external listener addresses

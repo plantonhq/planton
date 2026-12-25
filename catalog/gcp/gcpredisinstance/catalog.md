@@ -140,8 +140,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the Redis instance is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for private connectivity via direct peering or Private Service Access
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the Cloud KMS key for customer-managed encryption at rest
-- [**GCP Service Networking Connection**](/infra-catalog/gcp-service-networking-connection) — the private services access peering PRIVATE_SERVICE_ACCESS mode requires on the VPC
-- [**GCP Global Address**](/infra-catalog/gcp-global-address) — the reserved internal range the instance consumes under private services access
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the Redis instance is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for private connectivity via direct peering or Private Service Access
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the Cloud KMS key for customer-managed encryption at rest
+- [**GCP Service Networking Connection**](/infra/catalog/gcp/service-networking-connection) — the private services access peering PRIVATE_SERVICE_ACCESS mode requires on the VPC
+- [**GCP Global Address**](/infra/catalog/gcp/global-address) — the reserved internal range the instance consumes under private services access

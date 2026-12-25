@@ -120,7 +120,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — the service being mapped
-- [**GCP DNS Record**](/infra-catalog/gcp-dns-record) — publishes the emitted records in a Cloud DNS zone
-- [**GCP DNS Zone**](/infra-catalog/gcp-dns-zone) — the managed zone those records live in
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project and API enablement
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — the service being mapped
+- [**GCP DNS Record**](/infra/catalog/gcp/dns-record) — publishes the emitted records in a Cloud DNS zone
+- [**GCP DNS Zone**](/infra/catalog/gcp/dns-zone) — the managed zone those records live in
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project and API enablement

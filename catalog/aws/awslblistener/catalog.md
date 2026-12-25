@@ -156,9 +156,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS ALB**](/infra-catalog/aws-alb) — the Layer-7 load balancer this listener attaches to, referenced by `loadBalancerArn`.
-- [**AWS NLB**](/infra-catalog/aws-nlb) — the Layer-4 alternative attachment, taking forward-only protocols.
-- [**AWS LB Listener Rule**](/infra-catalog/aws-lb-listener-rule) — per-service routing attached through this listener's `listener_arn` output.
-- [**AWS LB Target Group**](/infra-catalog/aws-lb-target-group) — the forward destinations, referenced per action.
-- [**AWS ACM Certificate**](/infra-catalog/aws-cert-manager-cert) — the TLS material, referenced by `certificateArn`.
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — the user pool behind authenticate-cognito actions.
+- [**AWS ALB**](/infra/catalog/aws/alb) — the Layer-7 load balancer this listener attaches to, referenced by `loadBalancerArn`.
+- [**AWS NLB**](/infra/catalog/aws/nlb) — the Layer-4 alternative attachment, taking forward-only protocols.
+- [**AWS LB Listener Rule**](/infra/catalog/aws/lb-listener-rule) — per-service routing attached through this listener's `listener_arn` output.
+- [**AWS LB Target Group**](/infra/catalog/aws/lb-target-group) — the forward destinations, referenced per action.
+- [**AWS ACM Certificate**](/infra/catalog/aws/cert-manager-cert) — the TLS material, referenced by `certificateArn`.
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — the user pool behind authenticate-cognito actions.

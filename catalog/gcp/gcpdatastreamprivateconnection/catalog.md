@@ -90,6 +90,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the peered network
-- [**GCP Datastream Connection Profile**](/infra-catalog/gcp-datastream-connection-profile) — the profiles that use it
-- [**GCP Datastream Stream**](/infra-catalog/gcp-datastream-stream) — the streams they feed
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the peered network
+- [**GCP Datastream Connection Profile**](/infra/catalog/gcp/datastream-connection-profile) — the profiles that use it
+- [**GCP Datastream Stream**](/infra/catalog/gcp/datastream-stream) — the streams they feed

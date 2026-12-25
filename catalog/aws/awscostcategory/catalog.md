@@ -100,5 +100,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Budget**](/infra-catalog/aws-budget) — budgets scoped to a category's values through their filter expressions
-- [**AWS Cost Anomaly Monitor**](/infra-catalog/aws-cost-anomaly-monitor) — CUSTOM monitors watching one category value's spend as its own anomaly stream
+- [**AWS Budget**](/infra/catalog/aws/budget) — budgets scoped to a category's values through their filter expressions
+- [**AWS Cost Anomaly Monitor**](/infra/catalog/aws/cost-anomaly-monitor) — CUSTOM monitors watching one category value's spend as its own anomaly stream

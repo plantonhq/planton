@@ -94,5 +94,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Webhook Endpoint**](/infra-catalog/stripe-webhook-endpoint) — the simpler kind for classic snapshot webhooks.
-- [**AWS EventBridge Bus**](/infra-catalog/aws-event-bridge-bus) — the bus that associates with an EventBridge destination's partner source.
+- [**Stripe Webhook Endpoint**](/infra/catalog/stripe/webhook-endpoint) — the simpler kind for classic snapshot webhooks.
+- [**AWS EventBridge Bus**](/infra/catalog/aws/event-bridge-bus) — the bus that associates with an EventBridge destination's partner source.

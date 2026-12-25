@@ -137,6 +137,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Firewall Policy**](/infra-catalog/azure-firewall-policy) — the parent this rule document nests under
-- [**Azure Firewall**](/infra-catalog/azure-firewall) — the enforcement instance that attaches the parent policy
-- [**Azure IP Group**](/infra-catalog/azure-ip-group) — named address sets the rules reference (source and destination)
+- [**Azure Firewall Policy**](/infra/catalog/azure/firewall-policy) — the parent this rule document nests under
+- [**Azure Firewall**](/infra/catalog/azure/firewall) — the enforcement instance that attaches the parent policy
+- [**Azure IP Group**](/infra/catalog/azure/ip-group) — named address sets the rules reference (source and destination)

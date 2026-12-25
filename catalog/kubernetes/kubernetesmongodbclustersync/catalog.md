@@ -115,6 +115,6 @@ This kind has no outputs a downstream resource consumes: `cluster_sync_name` and
 
 ## Works With
 
-- [**MongoDB**](/infra-catalog/kubernetes-mongodb) — the target, and the source when it is a catalog cluster.
-- [**Percona Operator for MongoDB**](/infra-catalog/kubernetes-percona-mongo-operator) — runs the sync.
-- [**MongoDB Backup**](/infra-catalog/kubernetes-mongodb-backup) — the migrated cluster's first backup, after the cutover.
+- [**MongoDB**](/infra/catalog/kubernetes/mongodb) — the target, and the source when it is a catalog cluster.
+- [**Percona Operator for MongoDB**](/infra/catalog/kubernetes/percona-mongo-operator) — runs the sync.
+- [**MongoDB Backup**](/infra/catalog/kubernetes/mongodb-backup) — the migrated cluster's first backup, after the cutover.

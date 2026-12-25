@@ -125,7 +125,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Logging Sink**](/infra-catalog/gcp-logging-sink) — routes matching entries INTO this bucket
-- [**GCP Log Metric**](/infra-catalog/gcp-log-metric) — bucket-scoped metrics count entries as they land here
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — supplies the CMEK key
-- [**GCP BigQuery Dataset**](/infra-catalog/gcp-big-query-dataset) — the linked dataset appears beside your other datasets
+- [**GCP Logging Sink**](/infra/catalog/gcp/logging-sink) — routes matching entries INTO this bucket
+- [**GCP Log Metric**](/infra/catalog/gcp/log-metric) — bucket-scoped metrics count entries as they land here
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — supplies the CMEK key
+- [**GCP BigQuery Dataset**](/infra/catalog/gcp/big-query-dataset) — the linked dataset appears beside your other datasets

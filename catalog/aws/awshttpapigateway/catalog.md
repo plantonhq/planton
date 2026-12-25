@@ -149,10 +149,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — provides backend functions for route integrations and REQUEST authorizers
-- [**AWS HTTP API VPC Link**](/infra-catalog/aws-http-api-vpc-link) — provides the network attachment for private integrations to ALB/NLB/Cloud Map targets inside a VPC
-- [**AWS HTTP API Domain**](/infra-catalog/aws-http-api-domain) — fronts this API with a custom domain; its API mappings reference this API's `api_id` and `stage_name` outputs
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — provides the JWT issuer for token validation
-- [**AWS Cognito User Pool Client**](/infra-catalog/aws-cognito-user-pool-client) — provides app client IDs as JWT audiences
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides invocation roles for Lambda authorizers and AWS service actions
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — provides the destination for API access logs
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — provides backend functions for route integrations and REQUEST authorizers
+- [**AWS HTTP API VPC Link**](/infra/catalog/aws/http-api-vpc-link) — provides the network attachment for private integrations to ALB/NLB/Cloud Map targets inside a VPC
+- [**AWS HTTP API Domain**](/infra/catalog/aws/http-api-domain) — fronts this API with a custom domain; its API mappings reference this API's `api_id` and `stage_name` outputs
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — provides the JWT issuer for token validation
+- [**AWS Cognito User Pool Client**](/infra/catalog/aws/cognito-user-pool-client) — provides app client IDs as JWT audiences
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides invocation roles for Lambda authorizers and AWS service actions
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — provides the destination for API access logs

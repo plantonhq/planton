@@ -109,8 +109,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — where the certificate is provisioned
-- [**Azure Container App Custom Domain**](/infra-catalog/azure-container-app-custom-domain) — the binding Azure attaches the issued certificate to
-- [**Azure Container App**](/infra-catalog/azure-container-app) — carries the `custom_domain_verification_id` and `ingress_fqdn` outputs the DNS records need
-- [**Azure DNS Record**](/infra-catalog/azure-dns-record) — publishes the validation TXT and routing records when the zone is on Azure DNS
-- [**Azure Container App Environment Certificate**](/infra-catalog/azure-container-app-environment-certificate) — the bring-your-own alternative for wildcards, SANs, and mandated CAs
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — where the certificate is provisioned
+- [**Azure Container App Custom Domain**](/infra/catalog/azure/container-app-custom-domain) — the binding Azure attaches the issued certificate to
+- [**Azure Container App**](/infra/catalog/azure/container-app) — carries the `custom_domain_verification_id` and `ingress_fqdn` outputs the DNS records need
+- [**Azure DNS Record**](/infra/catalog/azure/dns-record) — publishes the validation TXT and routing records when the zone is on Azure DNS
+- [**Azure Container App Environment Certificate**](/infra/catalog/azure/container-app-environment-certificate) — the bring-your-own alternative for wildcards, SANs, and mandated CAs

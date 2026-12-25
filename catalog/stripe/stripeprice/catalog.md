@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Product**](/infra-catalog/stripe-product) — what the price charges for.
-- [**Stripe Billing Meter**](/infra-catalog/stripe-billing-meter) — counts the usage a metered price bills.
-- [**Stripe Payment Link**](/infra-catalog/stripe-payment-link) — a hosted page that sells the price.
-- [**Stripe Billing Portal Configuration**](/infra-catalog/stripe-billing-portal-configuration) — lets customers switch between prices.
+- [**Stripe Product**](/infra/catalog/stripe/product) — what the price charges for.
+- [**Stripe Billing Meter**](/infra/catalog/stripe/billing-meter) — counts the usage a metered price bills.
+- [**Stripe Payment Link**](/infra/catalog/stripe/payment-link) — a hosted page that sells the price.
+- [**Stripe Billing Portal Configuration**](/infra/catalog/stripe/billing-portal-configuration) — lets customers switch between prices.

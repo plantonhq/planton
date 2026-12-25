@@ -135,7 +135,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — the default scale target, referenced declaratively by its exported name.
-- [**Metrics Server**](/infra-catalog/kubernetes-metrics-server) — the prerequisite for CPU/memory metrics.
-- [**KEDA**](/infra-catalog/kubernetes-keda) — event-driven scale-to-zero semantics built on the external-metrics path this HPA consumes.
-- [**Kubernetes PodDisruptionBudget**](/infra-catalog/kubernetes-pod-disruption-budget) — bounds how fast maintenance may shrink what this autoscaler grew.
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — the default scale target, referenced declaratively by its exported name.
+- [**Metrics Server**](/infra/catalog/kubernetes/metrics-server) — the prerequisite for CPU/memory metrics.
+- [**KEDA**](/infra/catalog/kubernetes/keda) — event-driven scale-to-zero semantics built on the external-metrics path this HPA consumes.
+- [**Kubernetes PodDisruptionBudget**](/infra/catalog/kubernetes/pod-disruption-budget) — bounds how fast maintenance may shrink what this autoscaler grew.

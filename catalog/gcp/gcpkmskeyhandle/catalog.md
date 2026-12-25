@@ -87,7 +87,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP KMS Autokey Config**](/infra-catalog/gcp-kms-autokey-config) — turns Autokey on
-- [**GCP Cloud Storage Bucket**](/infra-catalog/gcp-gcs-bucket) — a common consumer of the key
-- [**GCP BigQuery Dataset**](/infra-catalog/gcp-bigquery-dataset) — a dataset's default key
-- [**GCP Compute Disk**](/infra-catalog/gcp-compute-disk) — a disk's key
+- [**GCP KMS Autokey Config**](/infra/catalog/gcp/kms-autokey-config) — turns Autokey on
+- [**GCP Cloud Storage Bucket**](/infra/catalog/gcp/gcs-bucket) — a common consumer of the key
+- [**GCP BigQuery Dataset**](/infra/catalog/gcp/big-query-dataset) — a dataset's default key
+- [**GCP Compute Disk**](/infra/catalog/gcp/compute-disk) — a disk's key

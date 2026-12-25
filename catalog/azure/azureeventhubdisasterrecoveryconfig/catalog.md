@@ -114,7 +114,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Event Hub Namespace**](/infra-catalog/azure-event-hub-namespace) — both sides of the pairing; their `*_alias` connection-string outputs populate once paired
-- [**Azure Event Hub Authorization Rule**](/infra-catalog/azure-event-hub-authorization-rule) — rules replicate to the partner, and their alias-addressed connection strings are what DR-aware clients hold
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — hub structure replicates; event data does not
-- [**Azure Event Hub Consumer Group**](/infra-catalog/azure-event-hub-consumer-group) — group structure replicates; offsets are per-namespace
+- [**Azure Event Hub Namespace**](/infra/catalog/azure/event-hub-namespace) — both sides of the pairing; their `*_alias` connection-string outputs populate once paired
+- [**Azure Event Hub Authorization Rule**](/infra/catalog/azure/event-hub-authorization-rule) — rules replicate to the partner, and their alias-addressed connection strings are what DR-aware clients hold
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — hub structure replicates; event data does not
+- [**Azure Event Hub Consumer Group**](/infra/catalog/azure/event-hub-consumer-group) — group structure replicates; offsets are per-namespace

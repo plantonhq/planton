@@ -17,7 +17,7 @@ Attaching a gateway does not expose anything on its own. To build a working publ
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **A VPC** — the gateway must attach to a VPC. Deploy an [AWS VPC](/infra-catalog/aws-vpc) first, or reference an existing one by id.
+- **A VPC** — the gateway must attach to a VPC. Deploy an [AWS VPC](/infra/catalog/aws/vpc) first, or reference an existing one by id.
 - **Planton Runner** — required when using Runner-based credential delivery. Not needed for inline credentials or cross-account trust authentication modes.
 
 ### AWS Account
@@ -116,7 +116,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 An internet gateway sits between a VPC and the subnets that need internet reachability:
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the network the gateway attaches to, referenced by `status.outputs.vpc_id`
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — routes a default route to this gateway's `internet_gateway_id` to become public
-- [**AWS NAT Gateway**](/infra-catalog/aws-nat-gateway) — lives in a public subnet that routes here, giving private subnets outbound IPv4 access
-- [**AWS Egress-Only Internet Gateway**](/infra-catalog/aws-egress-only-internet-gateway) — the IPv6 outbound-only counterpart for dual-stack VPCs that need no inbound exposure
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the network the gateway attaches to, referenced by `status.outputs.vpc_id`
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — routes a default route to this gateway's `internet_gateway_id` to become public
+- [**AWS NAT Gateway**](/infra/catalog/aws/nat-gateway) — lives in a public subnet that routes here, giving private subnets outbound IPv4 access
+- [**AWS Egress-Only Internet Gateway**](/infra/catalog/aws/egress-only-internet-gateway) — the IPv6 outbound-only counterpart for dual-stack VPCs that need no inbound exposure

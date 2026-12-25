@@ -125,9 +125,9 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS SageMaker Endpoint**](/infra-catalog/aws-sagemaker-endpoint) — deploys the model behind real-time variants, wired via `model_name`
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role SageMaker assumes, wired via `executionRoleArn`
-- [**AWS SageMaker Model Registry**](/infra-catalog/aws-sagemaker-model-registry) — the source of versioned model packages deployed via `modelPackageArn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — where model artifacts live, referenced by URI
-- [**AWS ECR Repository**](/infra-catalog/aws-ecr-repo) — where custom inference images live, referenced by registry path in `image`
-- [**AWS Subnet**](/infra-catalog/aws-subnet) and [**AWS Security Group**](/infra-catalog/aws-security-group) — VPC attachment for private serving, wired via `vpcConfig`
+- [**AWS SageMaker Endpoint**](/infra/catalog/aws/sagemaker-endpoint) — deploys the model behind real-time variants, wired via `model_name`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role SageMaker assumes, wired via `executionRoleArn`
+- [**AWS SageMaker Model Registry**](/infra/catalog/aws/sagemaker-model-registry) — the source of versioned model packages deployed via `modelPackageArn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — where model artifacts live, referenced by URI
+- [**AWS ECR Repository**](/infra/catalog/aws/ecr-repo) — where custom inference images live, referenced by registry path in `image`
+- [**AWS Subnet**](/infra/catalog/aws/subnet) and [**AWS Security Group**](/infra/catalog/aws/security-group) — VPC attachment for private serving, wired via `vpcConfig`

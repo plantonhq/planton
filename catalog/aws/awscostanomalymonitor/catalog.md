@@ -145,6 +145,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — the delivery channel for IMMEDIATE alerts, wired via the subscriber reference
-- [**AWS Cost Category**](/infra-catalog/aws-cost-category) — team/project groupings a CUSTOM monitor's expression can slice by
-- [**AWS Budget**](/infra-catalog/aws-budget) — the complementary fixed-threshold guardrail for planned spend ceilings
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — the delivery channel for IMMEDIATE alerts, wired via the subscriber reference
+- [**AWS Cost Category**](/infra/catalog/aws/cost-category) — team/project groupings a CUSTOM monitor's expression can slice by
+- [**AWS Budget**](/infra/catalog/aws/budget) — the complementary fixed-threshold guardrail for planned spend ceilings

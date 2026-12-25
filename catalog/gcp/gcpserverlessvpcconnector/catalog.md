@@ -122,10 +122,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — attaches by the connector's resource name to reach private IPs
-- [**GCP Cloud Function**](/infra-catalog/gcp-cloud-function) — same attachment for Cloud Functions egress
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the network the connector bridges into
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — provides the dedicated /28 in subnet placement (Shared VPC)
-- [**GCP Cloud SQL**](/infra-catalog/gcp-cloud-sql) — the classic private-IP destination behind the connector
-- [**GCP Memorystore Instance**](/infra-catalog/gcp-memorystore-instance) — private Redis reached through the connector
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the connector is created
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — attaches by the connector's resource name to reach private IPs
+- [**GCP Cloud Function**](/infra/catalog/gcp/cloud-function) — same attachment for Cloud Functions egress
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the network the connector bridges into
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — provides the dedicated /28 in subnet placement (Shared VPC)
+- [**GCP Cloud SQL**](/infra/catalog/gcp/cloud-sql) — the classic private-IP destination behind the connector
+- [**GCP Memorystore Instance**](/infra/catalog/gcp/memorystore-instance) — private Redis reached through the connector
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the connector is created

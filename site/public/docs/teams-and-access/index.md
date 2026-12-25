@@ -39,7 +39,7 @@ If the invitee already has a Planton account, they join the organization immedia
 When you work at your organization's [custom domain](/docs/teams-and-access/custom-domain), inviting members opens at planton.ai, where invitations work exactly as described here.
 
 <!-- SCREENSHOT: Invite member modal
-  Page: /orgs/{org}/settings/members
+  Page: /{org}/settings/members
   Action: Click "Invite Member" button to show the invitation modal
   Focus: The modal showing email input and role checkboxes
   Alt: Invite Member modal with email field and role selection checkboxes
@@ -55,7 +55,7 @@ The Members page in Organization Settings shows all current members and pending 
 - Remove a pending invitation before it is accepted
 
 <!-- SCREENSHOT: Members list
-  Page: /orgs/{org}/settings/members
+  Page: /{org}/settings/members
   Action: Show the members list with at least 3 members visible
   Focus: The members table showing names, emails, and roles
   Alt: Organization members list showing team members with their assigned roles
@@ -74,7 +74,7 @@ A team has a name, description, and a list of members. Members can be individual
 Navigate to **Settings > Teams** in the web console to create and manage teams. Each team shows its members, description, and associated permissions.
 
 <!-- SCREENSHOT: Teams list
-  Page: /orgs/{org}/settings/teams
+  Page: /{org}/settings/teams
   Action: Show the teams list with at least 2 teams
   Focus: The teams table showing team names, descriptions, and member counts
   Alt: Organization teams list showing team names, descriptions, and number of members

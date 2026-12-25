@@ -130,7 +130,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare Email Routing Rule**](/infra-catalog/cloudflare-email-routing-rule) — per-recipient rules that take precedence over the catch-all
-- [**Cloudflare Email Routing Address**](/infra-catalog/cloudflare-email-routing-address) — the verified mailboxes a forwarding catch-all delivers to
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — the Email Worker a worker catch-all hands unmatched mail to
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone Email Routing is enabled on
+- [**Cloudflare Email Routing Rule**](/infra/catalog/cloudflare/email-routing-rule) — per-recipient rules that take precedence over the catch-all
+- [**Cloudflare Email Routing Address**](/infra/catalog/cloudflare/email-routing-address) — the verified mailboxes a forwarding catch-all delivers to
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — the Email Worker a worker catch-all hands unmatched mail to
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone Email Routing is enabled on

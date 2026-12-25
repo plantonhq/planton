@@ -139,6 +139,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the SFTP-enabled (HNS) parent account
-- [**Azure Storage Container**](/infra-catalog/azure-storage-container) — the per-partner containers permission scopes grant into
-- [**Azure Storage Share**](/infra-catalog/azure-storage-share) — file shares reachable through FILE-service scopes
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the SFTP-enabled (HNS) parent account
+- [**Azure Storage Container**](/infra/catalog/azure/storage-container) — the per-partner containers permission scopes grant into
+- [**Azure Storage Share**](/infra/catalog/azure/storage-share) — file shares reachable through FILE-service scopes

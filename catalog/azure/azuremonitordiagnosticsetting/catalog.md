@@ -120,7 +120,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — the queryable, alertable destination
-- [**Azure Monitor Scheduled Query Alert**](/infra-catalog/azure-monitor-scheduled-query-alert) — watches the workspace this setting fills
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the archival destination
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the classic audit-log target
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — the queryable, alertable destination
+- [**Azure Monitor Scheduled Query Alert**](/infra/catalog/azure/monitor-scheduled-query-alert) — watches the workspace this setting fills
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the archival destination
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the classic audit-log target

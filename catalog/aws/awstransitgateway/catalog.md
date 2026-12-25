@@ -96,7 +96,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Transit Gateway VPC Attachment**](/infra-catalog/aws-transit-gateway-vpc-attachment) — joins a VPC to this gateway; consumes `transit_gateway_id`
-- [**AWS Transit Gateway Route Table**](/infra-catalog/aws-transit-gateway-route-table) — custom routing domains for segmented topologies; consumes `transit_gateway_id`
-- [**AWS Client VPN**](/infra-catalog/aws-client-vpn) — can terminate remote-access VPN sessions directly on this gateway; consumes `transit_gateway_id`
-- [**AWS VPC**](/infra-catalog/aws-vpc) — provides the VPCs that attachments join to the hub
+- [**AWS Transit Gateway VPC Attachment**](/infra/catalog/aws/transit-gateway-vpc-attachment) — joins a VPC to this gateway; consumes `transit_gateway_id`
+- [**AWS Transit Gateway Route Table**](/infra/catalog/aws/transit-gateway-route-table) — custom routing domains for segmented topologies; consumes `transit_gateway_id`
+- [**AWS Client VPN**](/infra/catalog/aws/client-vpn) — can terminate remote-access VPN sessions directly on this gateway; consumes `transit_gateway_id`
+- [**AWS VPC**](/infra/catalog/aws/vpc) — provides the VPCs that attachments join to the hub

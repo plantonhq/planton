@@ -105,4 +105,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean DNS Zone**](/infra-catalog/digital-ocean-dns-zone) — provides the domain (DNS zone) in which records are created
+- [**DigitalOcean DNS Zone**](/infra/catalog/digitalocean/dns-zone) — provides the domain (DNS zone) in which records are created

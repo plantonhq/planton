@@ -123,10 +123,10 @@ The vault outputs no secrets — it stores them. Consuming services reference th
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the vault is created
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — encryption keys living in this vault; the CMK source for the rest of the catalog
-- [**Azure Key Vault Certificate**](/infra-catalog/azure-key-vault-certificate) — TLS certificates living in this vault
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — data-plane grants scoped to the vault ARM ID in RBAC mode
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — admitted to the network rules via service endpoints
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — takes the vault off the public internet (subresource: `vault`)
-- [**Azure Disk Encryption Set**](/infra-catalog/azure-disk-encryption-set) — bridges a vault key to server-side disk encryption
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the vault is created
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — encryption keys living in this vault; the CMK source for the rest of the catalog
+- [**Azure Key Vault Certificate**](/infra/catalog/azure/key-vault-certificate) — TLS certificates living in this vault
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — data-plane grants scoped to the vault ARM ID in RBAC mode
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — admitted to the network rules via service endpoints
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — takes the vault off the public internet (subresource: `vault`)
+- [**Azure Disk Encryption Set**](/infra/catalog/azure/disk-encryption-set) — bridges a vault key to server-side disk encryption

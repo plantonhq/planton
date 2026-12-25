@@ -110,8 +110,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the agent's identity
-- [**GCP Secret Manager Secret**](/infra-catalog/gcp-secret-manager-secret) — secrets as environment variables
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
-- [**GCP Vertex AI Model Garden Deployment**](/infra-catalog/gcp-vertex-ai-model-garden-deployment) — a model the agent calls
-- [**GCP Vector Search Collection**](/infra-catalog/gcp-vector-search-collection) — a vector store the agent searches
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the agent's identity
+- [**GCP Secret Manager Secret**](/infra/catalog/gcp/secret-manager-secret) — secrets as environment variables
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption
+- [**GCP Vertex AI Model Garden Deployment**](/infra/catalog/gcp/vertex-ai-model-garden-deployment) — a model the agent calls
+- [**GCP Vector Search Collection**](/infra/catalog/gcp/vector-search-collection) — a vector store the agent searches

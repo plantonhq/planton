@@ -143,6 +143,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS ACM Certificate**](/infra-catalog/aws-cert-manager-cert) — issues ACM certificates from this CA via `certificate_authority_arn`; pair with `acmRenewalPermission`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the CRL publishing destination, wired via `revocation.crl.s3BucketName`
-- [**AWS MSK Cluster**](/infra-catalog/aws-msk-cluster) — consumes the CA ARN in its TLS client-authentication configuration
+- [**AWS ACM Certificate**](/infra/catalog/aws/cert-manager-cert) — issues ACM certificates from this CA via `certificate_authority_arn`; pair with `acmRenewalPermission`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the CRL publishing destination, wired via `revocation.crl.s3BucketName`
+- [**AWS MSK Cluster**](/infra/catalog/aws/msk-cluster) — consumes the CA ARN in its TLS client-authentication configuration

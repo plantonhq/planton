@@ -112,7 +112,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — its `key_id` output feeds the crypto key field; the key this grant controls access to
-- [**GCP KMS Key Ring**](/infra-catalog/gcp-kms-key-ring) — the key's container; IAM granted at the ring flows down to every key (this kind exists to avoid that blast radius)
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — its `member` output feeds the member field for workload key access
-- [**GCP IAM Custom Role**](/infra-catalog/gcp-iam-custom-role) — its `name` output feeds the role field for curated permission bundles
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — its `key_id` output feeds the crypto key field; the key this grant controls access to
+- [**GCP KMS Key Ring**](/infra/catalog/gcp/kms-key-ring) — the key's container; IAM granted at the ring flows down to every key (this kind exists to avoid that blast radius)
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — its `member` output feeds the member field for workload key access
+- [**GCP IAM Custom Role**](/infra/catalog/gcp/iam-custom-role) — its `name` output feeds the role field for curated permission bundles

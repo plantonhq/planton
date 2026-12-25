@@ -85,5 +85,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) and [**Kubernetes StatefulSet**](/infra-catalog/kubernetes-stateful-set) — pods opt into the class via `priorityClassName` in their pod scheduling configuration
-- [**Kubernetes ResourceQuota**](/infra-catalog/kubernetes-resource-quota) — a priority-class-scoped quota budgets how much a tier may consume, so the critical tier can neither starve nor be starved
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) and [**Kubernetes StatefulSet**](/infra/catalog/kubernetes/stateful-set) — pods opt into the class via `priorityClassName` in their pod scheduling configuration
+- [**Kubernetes ResourceQuota**](/infra/catalog/kubernetes/resource-quota) — a priority-class-scoped quota budgets how much a tier may consume, so the critical tier can neither starve nor be starved

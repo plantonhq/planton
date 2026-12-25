@@ -117,6 +117,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Monitoring Notification Channel**](/infra-catalog/gcp-monitoring-notification-channel) — where incidents are delivered
-- [**GCP Monitoring Uptime Check**](/infra-catalog/gcp-monitoring-uptime-check) — the availability probe policies typically watch
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the policy is created
+- [**GCP Monitoring Notification Channel**](/infra/catalog/gcp/monitoring-notification-channel) — where incidents are delivered
+- [**GCP Monitoring Uptime Check**](/infra/catalog/gcp/monitoring-uptime-check) — the availability probe policies typically watch
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the policy is created

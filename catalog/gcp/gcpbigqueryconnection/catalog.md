@@ -96,6 +96,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud SQL**](/infra-catalog/gcp-cloud-sql) — federated-query source
-- [**GCP BigQuery Dataset**](/infra-catalog/gcp-bigquery-dataset) — where external tables live
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — credential encryption
+- [**GCP Cloud SQL**](/infra/catalog/gcp/cloud-sql) — federated-query source
+- [**GCP BigQuery Dataset**](/infra/catalog/gcp/big-query-dataset) — where external tables live
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — credential encryption

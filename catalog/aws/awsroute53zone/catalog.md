@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — provides the VPC ID for private hosted zone associations
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides the asymmetric signing key for DNSSEC
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — receives DNS query logs
-- [**AWS Route 53 DNS Record**](/infra-catalog/aws-route53-dns-record) — the first-class home for this zone's records, referencing `zone_id`
+- [**AWS VPC**](/infra/catalog/aws/vpc) — provides the VPC ID for private hosted zone associations
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides the asymmetric signing key for DNSSEC
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — receives DNS query logs
+- [**AWS Route 53 DNS Record**](/infra/catalog/aws/route53-dns-record) — the first-class home for this zone's records, referencing `zone_id`

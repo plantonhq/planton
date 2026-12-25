@@ -136,10 +136,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — placement (optional — omitted means the `default` namespace).
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) and [**Kubernetes StatefulSet**](/infra-catalog/kubernetes-stateful-set) — the workloads whose pods it selects.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — routes HTTP traffic to this Service.
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) and [**Kubernetes GRPCRoute**](/infra-catalog/kubernetes-grpc-route) — Gateway API backends pointing here.
-- [**Kubernetes BackendTLSPolicy**](/infra-catalog/kubernetes-backend-tls-policy) — secures the gateway-to-Service hop.
-- [**Istio Destination Rule**](/infra-catalog/kubernetes-destination-rule) — applies mesh traffic policy to this host.
-- [**Kubernetes NetworkPolicy**](/infra-catalog/kubernetes-network-policy) — governs which pods may reach the selected pods.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — placement (optional — omitted means the `default` namespace).
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) and [**Kubernetes StatefulSet**](/infra/catalog/kubernetes/stateful-set) — the workloads whose pods it selects.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — routes HTTP traffic to this Service.
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) and [**Kubernetes GRPCRoute**](/infra/catalog/kubernetes/grpc-route) — Gateway API backends pointing here.
+- [**Kubernetes BackendTLSPolicy**](/infra/catalog/kubernetes/backend-tls-policy) — secures the gateway-to-Service hop.
+- [**Istio Destination Rule**](/infra/catalog/kubernetes/destination-rule) — applies mesh traffic policy to this host.
+- [**Kubernetes NetworkPolicy**](/infra/catalog/kubernetes/network-policy) — governs which pods may reach the selected pods.

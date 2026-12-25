@@ -134,9 +134,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS LB Listener**](/infra-catalog/aws-lb-listener) — forwards traffic here via its default actions, referencing `target_group_arn`.
-- [**AWS LB Listener Rule**](/infra-catalog/aws-lb-listener-rule) — forwards matched requests here via rule actions.
-- [**AWS ALB**](/infra-catalog/aws-alb) — the Layer-7 load balancer whose listeners deliver HTTP/HTTPS traffic.
-- [**AWS NLB**](/infra-catalog/aws-nlb) — the Layer-4 load balancer whose listeners deliver TCP/UDP/TLS/QUIC traffic.
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the network the targets live in, referenced by `vpcId`.
-- [**AWS EC2 Instance**](/infra-catalog/aws-ec2-instance) — statically registered instance targets, referenced per row.
+- [**AWS LB Listener**](/infra/catalog/aws/lb-listener) — forwards traffic here via its default actions, referencing `target_group_arn`.
+- [**AWS LB Listener Rule**](/infra/catalog/aws/lb-listener-rule) — forwards matched requests here via rule actions.
+- [**AWS ALB**](/infra/catalog/aws/alb) — the Layer-7 load balancer whose listeners deliver HTTP/HTTPS traffic.
+- [**AWS NLB**](/infra/catalog/aws/nlb) — the Layer-4 load balancer whose listeners deliver TCP/UDP/TLS/QUIC traffic.
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the network the targets live in, referenced by `vpcId`.
+- [**AWS EC2 Instance**](/infra/catalog/aws/ec2-instance) — statically registered instance targets, referenced per row.

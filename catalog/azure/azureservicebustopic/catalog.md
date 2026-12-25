@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Service Bus Namespace**](/infra-catalog/azure-service-bus-namespace) — the parent namespace every topic references
-- [**Azure Service Bus Subscription**](/infra-catalog/azure-service-bus-subscription) — the consumer-side satellite; each one is an independent, filtered view of this topic
-- [**Azure Service Bus Queue**](/infra-catalog/azure-service-bus-queue) — the point-to-point sibling; subscriptions commonly forward matches into one
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — keyless data-plane grants scoped to `topic_id`
+- [**Azure Service Bus Namespace**](/infra/catalog/azure/service-bus-namespace) — the parent namespace every topic references
+- [**Azure Service Bus Subscription**](/infra/catalog/azure/service-bus-subscription) — the consumer-side satellite; each one is an independent, filtered view of this topic
+- [**Azure Service Bus Queue**](/infra/catalog/azure/service-bus-queue) — the point-to-point sibling; subscriptions commonly forward matches into one
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — keyless data-plane grants scoped to `topic_id`

@@ -89,7 +89,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP KMS Key Handle**](/infra-catalog/gcp-kms-key-handle) — requests a key from Autokey
-- [**GCP Folder**](/infra-catalog/gcp-folder) — a configuration inherited by every project in the folder
-- [**GCP Project**](/infra-catalog/gcp-project) — a project configuration or the key project
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — hand-designed keys
+- [**GCP KMS Key Handle**](/infra/catalog/gcp/kms-key-handle) — requests a key from Autokey
+- [**GCP Folder**](/infra/catalog/gcp/folder) — a configuration inherited by every project in the folder
+- [**GCP Project**](/infra/catalog/gcp/project) — a project configuration or the key project
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — hand-designed keys

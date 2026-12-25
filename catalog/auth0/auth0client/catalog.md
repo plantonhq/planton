@@ -126,5 +126,5 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Auth0 Connection (Identity Provider)**](/infra-catalog/auth0-connection) — provides identity provider connections that this client can use for authentication via `enabledConnections`
-- [**Auth0 Resource Server (API)**](/infra-catalog/auth0-resource-server) — defines APIs that this client can be authorized to access via `apiGrants`
+- [**Auth0 Connection (Identity Provider)**](/infra/catalog/auth0/connection) — provides identity provider connections that this client can use for authentication via `enabledConnections`
+- [**Auth0 Resource Server (API)**](/infra/catalog/auth0/resource-server) — defines APIs that this client can be authorized to access via `apiGrants`

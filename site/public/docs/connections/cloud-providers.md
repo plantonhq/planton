@@ -118,7 +118,7 @@ When the catalog adds a kind or needs more, the connection's page offers **Updat
 Every cloud connection's page has **Verify**, and the screen after **Create** runs it once on its own. (DigitalOcean is the one cloud Verify can't ask about a token's scopes; it says so, below.) It signs in through exactly the path a deploy uses, then asks your cloud what that identity is allowed to do. The answer is what Planton can deploy with the connection, counted against what you let it deploy, the connection's grant: **"171 of 186 GCP Kinds Can Deploy"**. A connection limited to the kinds you picked reads, for example, **All 12 Granted GCP Kinds Can Deploy**.
 
 <!-- SCREENSHOT: Google Cloud connection - Verify's deployability answer
-  Page: /orgs/{org}/connections/gcp/{connection} (Verify panel)
+  Page: /{org}/connection/gcp/{connection} (Verify panel)
   Action: Click Verify on a keyless GCP connection whose role is missing part of its grant (for example, a permission removed from the connection's role in the Google Cloud console), then open Can't Deploy Yet
   Focus: The "N of M GCP Kinds Can Deploy" headline, the "This Service Account Is Missing Part of the Grant" notice with Apply the Grant Again and Copy Missing Permissions, and one blocked kind with its missing permissions
   Alt: GCP connection Verify panel showing how many catalog kinds the connection can deploy, the way to apply the grant again, and a blocked kind's missing permissions
@@ -164,7 +164,7 @@ AWS connections support Keyless, Stored Key (an access key pair), Runner Identit
 4. **Review & Create** — click **Create**.
 
 <!-- SCREENSHOT: AWS connection wizard - auth method selection
-  Page: /orgs/{org}/connections (AWS connect wizard, Connection Method step)
+  Page: /{org}/connections (AWS connect wizard, Connection Method step)
   Action: Show the method step with the four method rows visible
   Focus: The Keyless (Recommended), Stored Key, Runner Identity, and Vault Broker rows
   Alt: AWS connection wizard showing Keyless, Stored Key, Runner Identity, and Vault Broker options
@@ -197,7 +197,7 @@ GCP connections support Keyless, Stored Key (a service account key), Runner Iden
 3. **Review & Create** — click **Create**.
 
 <!-- SCREENSHOT: GCP connection wizard - auth method selection
-  Page: /orgs/{org}/connections (GCP connect wizard, Connection Method step)
+  Page: /{org}/connections (GCP connect wizard, Connection Method step)
   Action: Show the method step with all method rows visible
   Focus: The Keyless (Recommended), Stored Key, Runner Identity, and Vault Broker rows
   Alt: GCP connection wizard showing Keyless, Stored Key, Runner Identity, and Vault Broker options
@@ -235,7 +235,7 @@ Azure connections support Keyless, Stored Key (a service principal secret), Runn
 3. **Review & Create** — click **Create**.
 
 <!-- SCREENSHOT: Azure connection wizard - auth method selection
-  Page: /orgs/{org}/connections (Azure connect wizard, Connection Method step)
+  Page: /{org}/connections (Azure connect wizard, Connection Method step)
   Action: Show the method step with all method rows visible
   Focus: The Keyless (Recommended), Stored Key, Runner Identity, and Vault Broker rows
   Alt: Azure connection wizard showing Keyless, Stored Key, Runner Identity, and Vault Broker options

@@ -124,8 +124,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for encrypting log data at rest
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — real-time subscription filter destination for custom consumers
-- [**AWS Kinesis Firehose**](/infra-catalog/aws-kinesis-firehose) — buffered subscription filter destination for delivery to S3, OpenSearch, and more
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — per-batch subscription filter processing with your own code
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the delivery role CloudWatch Logs assumes for Kinesis and Firehose destinations
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for encrypting log data at rest
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — real-time subscription filter destination for custom consumers
+- [**AWS Kinesis Firehose**](/infra/catalog/aws/kinesis-firehose) — buffered subscription filter destination for delivery to S3, OpenSearch, and more
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — per-batch subscription filter processing with your own code
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the delivery role CloudWatch Logs assumes for Kinesis and Firehose destinations

@@ -109,6 +109,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Price**](/infra-catalog/stripe-price) — how much, how often and in which currencies the product is charged.
-- [**Stripe Entitlement Feature**](/infra-catalog/stripe-entitlement-feature) — the capabilities the product grants.
-- [**Stripe Billing Portal Configuration**](/infra-catalog/stripe-billing-portal-configuration) — lets customers switch between products and their prices.
+- [**Stripe Price**](/infra/catalog/stripe/price) — how much, how often and in which currencies the product is charged.
+- [**Stripe Entitlement Feature**](/infra/catalog/stripe/entitlement-feature) — the capabilities the product grants.
+- [**Stripe Billing Portal Configuration**](/infra/catalog/stripe/billing-portal-configuration) — lets customers switch between products and their prices.

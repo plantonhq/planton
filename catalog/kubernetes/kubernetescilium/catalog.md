@@ -134,8 +134,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Gateway API CRDs**](/infra-catalog/kubernetes-gateway-api-crds) — prerequisite for Gateway API support; Cilium then registers the `cilium` GatewayClass.
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — consumes the exported GatewayClass for north-south routing.
-- [**Kubernetes NetworkPolicy**](/infra-catalog/kubernetes-network-policy) — the policies Cilium enforces under the chosen enforcement posture.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the namespace (`namespace`) the release installs into.
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) (or an existing Prometheus operator) — required for the ServiceMonitor toggles; scrapes the agent, operator, and Hubble metrics.
+- [**Kubernetes Gateway API CRDs**](/infra/catalog/kubernetes/gateway-api-crds) — prerequisite for Gateway API support; Cilium then registers the `cilium` GatewayClass.
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — consumes the exported GatewayClass for north-south routing.
+- [**Kubernetes NetworkPolicy**](/infra/catalog/kubernetes/network-policy) — the policies Cilium enforces under the chosen enforcement posture.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the namespace (`namespace`) the release installs into.
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) (or an existing Prometheus operator) — required for the ServiceMonitor toggles; scrapes the agent, operator, and Hubble metrics.

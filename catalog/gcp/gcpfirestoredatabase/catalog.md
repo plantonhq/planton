@@ -128,7 +128,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the database is created
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the CMEK encryption key for data at rest
-- [**GCP Firestore Index**](/infra-catalog/gcp-firestore-index) — composite and vector indexes attached to this database
-- [**GCP Firestore Backup Schedule**](/infra-catalog/gcp-firestore-backup-schedule) — daily and weekly managed backups of this database
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the database is created
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the CMEK encryption key for data at rest
+- [**GCP Firestore Index**](/infra/catalog/gcp/firestore-index) — composite and vector indexes attached to this database
+- [**GCP Firestore Backup Schedule**](/infra/catalog/gcp/firestore-backup-schedule) — daily and weekly managed backups of this database

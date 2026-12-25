@@ -111,6 +111,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Cognitive Account**](/infra-catalog/azure-cognitive-account) — the parent AIServices account
-- [**Azure Cognitive Deployment**](/infra-catalog/azure-cognitive-deployment) — the models projects consume
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — pre-granted project identities
+- [**Azure Cognitive Account**](/infra/catalog/azure/cognitive-account) — the parent AIServices account
+- [**Azure Cognitive Deployment**](/infra/catalog/azure/cognitive-deployment) — the models projects consume
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — pre-granted project identities

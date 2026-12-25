@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Spaces Bucket**](/infra-catalog/digital-ocean-bucket) — the origin whose content the edge serves; its permissions decide what the CDN can deliver
-- [**DigitalOcean Certificate**](/infra-catalog/digital-ocean-certificate) — the managed TLS certificate a custom domain requires, referenced by its stable name
-- [**DigitalOcean DNS Record**](/infra-catalog/digital-ocean-dns-record) — the CNAME pointing your custom domain at the `endpoint` output
-- [**DigitalOcean DNS Zone**](/infra-catalog/digital-ocean-dns-zone) — hosts that CNAME when DigitalOcean serves your domain's DNS
+- [**DigitalOcean Spaces Bucket**](/infra/catalog/digitalocean/bucket) — the origin whose content the edge serves; its permissions decide what the CDN can deliver
+- [**DigitalOcean Certificate**](/infra/catalog/digitalocean/certificate) — the managed TLS certificate a custom domain requires, referenced by its stable name
+- [**DigitalOcean DNS Record**](/infra/catalog/digitalocean/dns-record) — the CNAME pointing your custom domain at the `endpoint` output
+- [**DigitalOcean DNS Zone**](/infra/catalog/digitalocean/dns-zone) — hosts that CNAME when DigitalOcean serves your domain's DNS

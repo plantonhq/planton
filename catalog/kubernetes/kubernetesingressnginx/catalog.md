@@ -141,10 +141,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — where the controller runs.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — the routing rules this controller serves, selected by class name.
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — supplies the cluster-wide default TLS certificate by reference.
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — issues and renews the certificates behind each Ingress's TLS secret.
-- [**Kubernetes Service**](/infra-catalog/kubernetes-service) — the backends Ingresses route to, and the raw TCP/UDP passthrough targets.
-- [**Kubernetes PriorityClass**](/infra-catalog/kubernetes-priority-class) — ranks controller pods above ordinary workloads on production clusters.
-- [**Metrics Server**](/infra-catalog/kubernetes-metrics-server) — required for the autoscaling utilization targets.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — where the controller runs.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — the routing rules this controller serves, selected by class name.
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — supplies the cluster-wide default TLS certificate by reference.
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — issues and renews the certificates behind each Ingress's TLS secret.
+- [**Kubernetes Service**](/infra/catalog/kubernetes/service) — the backends Ingresses route to, and the raw TCP/UDP passthrough targets.
+- [**Kubernetes PriorityClass**](/infra/catalog/kubernetes/priority-class) — ranks controller pods above ordinary workloads on production clusters.
+- [**Metrics Server**](/infra/catalog/kubernetes/metrics-server) — required for the autoscaling utilization targets.

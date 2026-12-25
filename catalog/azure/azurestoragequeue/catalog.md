@@ -107,6 +107,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the parent account and the source of the queue endpoint client URLs compose from
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — queue-scoped data-plane grants targeting `queue_id`
-- [**Azure Function App**](/infra-catalog/azure-function-app) — queue triggers consume messages by queue name
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the parent account and the source of the queue endpoint client URLs compose from
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — queue-scoped data-plane grants targeting `queue_id`
+- [**Azure Function App**](/infra/catalog/azure/function-app) — queue triggers consume messages by queue name

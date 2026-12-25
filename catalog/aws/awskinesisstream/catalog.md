@@ -113,5 +113,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for data-at-rest encryption
-- [**AWS Kinesis Stream Consumer**](/infra-catalog/aws-kinesis-stream-consumer) — registers an enhanced fan-out consumer with a dedicated 2 MB/s read pipe per shard on this stream
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for data-at-rest encryption
+- [**AWS Kinesis Stream Consumer**](/infra/catalog/aws/kinesis-stream-consumer) — registers an enhanced fan-out consumer with a dedicated 2 MB/s read pipe per shard on this stream

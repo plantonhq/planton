@@ -146,9 +146,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare KV Namespace**](/infra-catalog/cloudflare-kv-namespace) — bound to Functions for edge key-value storage
-- [**Cloudflare D1 Database**](/infra-catalog/cloudflare-d1-database) — bound to Functions for serverless SQL
-- [**Cloudflare R2 Bucket**](/infra-catalog/cloudflare-r2-bucket) — bound to Functions for object storage
-- [**Cloudflare Queue**](/infra-catalog/cloudflare-queue) — bound to Functions as a producer
-- [**Cloudflare Hyperdrive Config**](/infra-catalog/cloudflare-hyperdrive-config) — bound to Functions for pooled SQL access
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — bound to Functions for service-to-service calls
+- [**Cloudflare KV Namespace**](/infra/catalog/cloudflare/kv-namespace) — bound to Functions for edge key-value storage
+- [**Cloudflare D1 Database**](/infra/catalog/cloudflare/d1-database) — bound to Functions for serverless SQL
+- [**Cloudflare R2 Bucket**](/infra/catalog/cloudflare/r2-bucket) — bound to Functions for object storage
+- [**Cloudflare Queue**](/infra/catalog/cloudflare/queue) — bound to Functions as a producer
+- [**Cloudflare Hyperdrive Config**](/infra/catalog/cloudflare/hyperdrive-config) — bound to Functions for pooled SQL access
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — bound to Functions for service-to-service calls

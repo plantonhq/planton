@@ -95,7 +95,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Private CA Certificate Authority**](/infra-catalog/gcp-private-ca-certificate-authority) — the authorities inside the pool
-- [**GCP Private CA Certificate**](/infra-catalog/gcp-private-ca-certificate) — certificates issued from it
-- [**GCP Private CA Certificate Template**](/infra-catalog/gcp-private-ca-certificate-template) — reusable certificate shapes
-- [**GCP Managed Kafka Cluster**](/infra-catalog/gcp-managed-kafka-cluster) — mTLS clients trusted by pool
+- [**GCP Private CA Certificate Authority**](/infra/catalog/gcp/private-ca-certificate-authority) — the authorities inside the pool
+- [**GCP Private CA Certificate**](/infra/catalog/gcp/private-ca-certificate) — certificates issued from it
+- [**GCP Private CA Certificate Template**](/infra/catalog/gcp/private-ca-certificate-template) — reusable certificate shapes
+- [**GCP Managed Kafka Cluster**](/infra/catalog/gcp/managed-kafka-cluster) — mTLS clients trusted by pool

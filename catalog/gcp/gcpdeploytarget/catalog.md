@@ -99,8 +99,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Delivery Pipeline**](/infra-catalog/gcp-delivery-pipeline) — the pipeline that deploys to the target
-- [**GCP Deploy Custom Target Type**](/infra-catalog/gcp-deploy-custom-target-type) — the type behind a custom target
-- [**GCP Deploy Policy**](/infra-catalog/gcp-deploy-policy) — rollout restrictions on targets
-- [**GCP Cloud Build Worker Pool**](/infra-catalog/gcp-cloud-build-worker-pool) — private machines for deploy jobs
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — clusters to deploy to
+- [**GCP Delivery Pipeline**](/infra/catalog/gcp/delivery-pipeline) — the pipeline that deploys to the target
+- [**GCP Deploy Custom Target Type**](/infra/catalog/gcp/deploy-custom-target-type) — the type behind a custom target
+- [**GCP Deploy Policy**](/infra/catalog/gcp/deploy-policy) — rollout restrictions on targets
+- [**GCP Cloud Build Worker Pool**](/infra/catalog/gcp/cloud-build-worker-pool) — private machines for deploy jobs
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — clusters to deploy to

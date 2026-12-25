@@ -127,7 +127,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — provides the zone ID for custom domain configuration
-- [**Cloudflare Queue**](/infra-catalog/cloudflare-queue) — receives this bucket's event notifications for downstream processing
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — binds the bucket through an `r2Buckets` binding for object reads and writes
-- [**Cloudflare Pages Project**](/infra-catalog/cloudflare-pages-project) — binds the bucket to Pages Functions the same way
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — provides the zone ID for custom domain configuration
+- [**Cloudflare Queue**](/infra/catalog/cloudflare/queue) — receives this bucket's event notifications for downstream processing
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — binds the bucket through an `r2Buckets` binding for object reads and writes
+- [**Cloudflare Pages Project**](/infra/catalog/cloudflare/pages-project) — binds the bucket to Pages Functions the same way

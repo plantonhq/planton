@@ -129,6 +129,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the controller install
-- [**GitHub Actions Runner Scale Set**](/infra-catalog/kubernetes-gha-runner-scale-set) — the runner fleets this controller reconciles, one per repository/organization/enterprise registration
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes the controller and listener metrics endpoints when `metrics` is declared
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the controller install
+- [**GitHub Actions Runner Scale Set**](/infra/catalog/kubernetes/gha-runner-scale-set) — the runner fleets this controller reconciles, one per repository/organization/enterprise registration
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes the controller and listener metrics endpoints when `metrics` is declared

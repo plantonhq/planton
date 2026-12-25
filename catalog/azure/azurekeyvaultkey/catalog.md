@@ -129,8 +129,8 @@ The key outputs no secret material — the private part never leaves the vault.
 
 ## Works With
 
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the parent vault whose governance this key inherits
-- [**Azure Disk Encryption Set**](/infra-catalog/azure-disk-encryption-set) — bridges this key to server-side disk encryption
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — encrypts under this key via its customer-managed-key block
-- [**Azure Service Bus Namespace**](/infra-catalog/azure-service-bus-namespace) — Premium namespaces encrypt messaging data under this key
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants consumers crypto access on the vault
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the parent vault whose governance this key inherits
+- [**Azure Disk Encryption Set**](/infra/catalog/azure/disk-encryption-set) — bridges this key to server-side disk encryption
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — encrypts under this key via its customer-managed-key block
+- [**Azure Service Bus Namespace**](/infra/catalog/azure/service-bus-namespace) — Premium namespaces encrypt messaging data under this key
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants consumers crypto access on the vault

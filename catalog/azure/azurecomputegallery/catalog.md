@@ -112,6 +112,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the gallery lives in
-- [**Azure Compute Gallery Image**](/infra-catalog/azure-compute-gallery-image) — the image definitions created inside the gallery, referencing its `gallery_name` output
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — deploys from the published, region-replicated image versions
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the gallery lives in
+- [**Azure Compute Gallery Image**](/infra/catalog/azure/compute-gallery-image) — the image definitions created inside the gallery, referencing its `gallery_name` output
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — deploys from the published, region-replicated image versions

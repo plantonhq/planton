@@ -96,6 +96,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust MCP Portal**](/infra-catalog/cloudflare-zero-trust-mcp-portal) — the user-facing endpoint that publishes this registration via `servers[].serverId`.
-- [**Cloudflare Zero Trust Gateway Settings**](/infra-catalog/cloudflare-zero-trust-gateway-settings) — the Gateway posture that filters upstream traffic when `secureWebGateway` is on.
-- [**Cloudflare Zero Trust Organization**](/infra-catalog/cloudflare-zero-trust-organization) — the login experience users authenticate through before reaching any published server.
+- [**Cloudflare Zero Trust MCP Portal**](/infra/catalog/cloudflare/zero-trust-mcp-portal) — the user-facing endpoint that publishes this registration via `servers[].serverId`.
+- [**Cloudflare Zero Trust Gateway Settings**](/infra/catalog/cloudflare/zero-trust-gateway-settings) — the Gateway posture that filters upstream traffic when `secureWebGateway` is on.
+- [**Cloudflare Zero Trust Organization**](/infra/catalog/cloudflare/zero-trust-organization) — the login experience users authenticate through before reaching any published server.

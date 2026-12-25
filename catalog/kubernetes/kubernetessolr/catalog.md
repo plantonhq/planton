@@ -139,9 +139,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Apache Solr Operator**](/infra-catalog/kubernetes-solr-operator) — the engine that reconciles this cluster; deploy it first (its `mtls` block is also the prerequisite for `tls.clientAuth: Need`).
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first.
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — SSD-backed classes for index and ensemble volumes.
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — the natural PKCS#12 keystore producer for `spec.tls` (enable its pkcs12 keystore output).
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — bring-your-own credentials, bootstrap security.json, static backup credentials.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) and [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — simple HTTP exposure over the exported common service.
+- [**Apache Solr Operator**](/infra/catalog/kubernetes/solr-operator) — the engine that reconciles this cluster; deploy it first (its `mtls` block is also the prerequisite for `tls.clientAuth: Need`).
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first.
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — SSD-backed classes for index and ensemble volumes.
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — the natural PKCS#12 keystore producer for `spec.tls` (enable its pkcs12 keystore output).
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — bring-your-own credentials, bootstrap security.json, static backup credentials.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) and [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — simple HTTP exposure over the exported common service.

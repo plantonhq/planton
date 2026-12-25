@@ -104,6 +104,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Promotion Code**](/infra-catalog/stripe-promotion-code) — the code customers type to redeem the coupon.
-- [**Stripe Product**](/infra-catalog/stripe-product) — the products the coupon discounts.
-- [**Stripe Payment Link**](/infra-catalog/stripe-payment-link) — a hosted page that accepts promotion codes.
+- [**Stripe Promotion Code**](/infra/catalog/stripe/promotion-code) — the code customers type to redeem the coupon.
+- [**Stripe Product**](/infra/catalog/stripe/product) — the products the coupon discounts.
+- [**Stripe Payment Link**](/infra/catalog/stripe/payment-link) — a hosted page that accepts promotion codes.

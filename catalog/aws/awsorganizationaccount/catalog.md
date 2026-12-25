@@ -135,6 +135,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Organization**](/infra-catalog/aws-organization) — the organization this account is created into; the contact and region arms need `account.amazonaws.com` in its trusted-access list
-- [**AWS Organizational Unit**](/infra-catalog/aws-organizational-unit) — the OU the account is placed in, wired via the `parentId` reference
-- [**AWS Organization Policy**](/infra-catalog/aws-organization-policy) — guardrails attached to this account directly or inherited from its OU
+- [**AWS Organization**](/infra/catalog/aws/organization) — the organization this account is created into; the contact and region arms need `account.amazonaws.com` in its trusted-access list
+- [**AWS Organizational Unit**](/infra/catalog/aws/organizational-unit) — the OU the account is placed in, wired via the `parentId` reference
+- [**AWS Organization Policy**](/infra/catalog/aws/organization-policy) — guardrails attached to this account directly or inherited from its OU

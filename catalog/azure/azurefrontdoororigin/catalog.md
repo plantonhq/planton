@@ -133,9 +133,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Front Door Origin Group**](/infra-catalog/azure-front-door-origin-group) — the parent pool that owns load-balancing and health-probe policy
-- [**Azure Front Door Route**](/infra-catalog/azure-front-door-route) — lists this origin's `origin_id` so route deployment sequences after the backends exist
-- [**Azure Linux Web App**](/infra-catalog/azure-linux-web-app) — the most common backend; its `default_hostname` feeds `hostName`
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — static-website backends via `primary_web_host`
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — a Private Link target (`targetType: MANAGED_ENVIRONMENTS`)
-- [**Azure Private Link Service**](/infra-catalog/azure-private-link-service) — fronts internal load balancers as a Private Link target with no `targetType`
+- [**Azure Front Door Origin Group**](/infra/catalog/azure/front-door-origin-group) — the parent pool that owns load-balancing and health-probe policy
+- [**Azure Front Door Route**](/infra/catalog/azure/front-door-route) — lists this origin's `origin_id` so route deployment sequences after the backends exist
+- [**Azure Linux Web App**](/infra/catalog/azure/linux-web-app) — the most common backend; its `default_hostname` feeds `hostName`
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — static-website backends via `primary_web_host`
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — a Private Link target (`targetType: MANAGED_ENVIRONMENTS`)
+- [**Azure Private Link Service**](/infra/catalog/azure/private-link-service) — fronts internal load balancers as a Private Link target with no `targetType`

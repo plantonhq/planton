@@ -19,8 +19,8 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### Kubernetes Cluster
 
-- **CloudNativePG on the cluster** — a deployed [CloudNativePG Operator](/infra-catalog/kubernetes-cloud-native-pg-operator) (reference it), or a resident operator installed by another hand (name its namespace). Plugin v0.16.0 (the default) needs CloudNativePG 1.30 or later; beside an older resident operator, pin chart 0.8.1 (plugin v0.15.1).
-- **cert-manager on the cluster** — a deployed [Cert Manager](/infra-catalog/kubernetes-cert-manager); the chart's Certificates never issue without it and the install rolls back.
+- **CloudNativePG on the cluster** — a deployed [CloudNativePG Operator](/infra/catalog/kubernetes/cloud-native-pg-operator) (reference it), or a resident operator installed by another hand (name its namespace). Plugin v0.16.0 (the default) needs CloudNativePG 1.30 or later; beside an older resident operator, pin chart 0.8.1 (plugin v0.15.1).
+- **cert-manager on the cluster** — a deployed [Cert Manager](/infra/catalog/kubernetes/cert-manager); the chart's Certificates never issue without it and the install rolls back.
 - **Not already installed by the operator's own installer** — a self-hosted platform operator that offers a plugin toggle owns the plugin; enable it there instead of declaring this kind.
 
 ## Deploy
@@ -116,6 +116,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**CloudNativePG Operator**](/infra-catalog/kubernetes-cloud-native-pg-operator) — the engine the plugin registers with; reference it for the namespace.
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — the chart's TLS issuer; deploy it first.
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — whose backup blocks and object-store recoveries run through this plugin.
+- [**CloudNativePG Operator**](/infra/catalog/kubernetes/cloud-native-pg-operator) — the engine the plugin registers with; reference it for the namespace.
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — the chart's TLS issuer; deploy it first.
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — whose backup blocks and object-store recoveries run through this plugin.

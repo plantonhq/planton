@@ -76,7 +76,7 @@ Key properties:
 - **Last-used tracking** — Planton records when each key was last used, so you can identify unused keys for rotation or cleanup.
 
 <!-- SCREENSHOT: API Keys page
-  Page: /orgs/{org}/iam/api-keys
+  Page: /user/api-keys
   Action: Show the API keys list with at least 2 keys
   Focus: The table showing key names, fingerprints, last used dates, and expiration status
   Alt: API Keys page showing a list of keys with fingerprints, last used timestamps, and expiration dates
@@ -131,7 +131,7 @@ To create a service account, click **Create Service Account** and provide a name
 The key creation dialog uses a two-phase flow: confirm creation, then copy the key from the one-time reveal. You must acknowledge that you have saved the key before the dialog closes — the key cannot be retrieved afterward.
 
 <!-- SCREENSHOT: Service Accounts page
-  Page: /orgs/{org}/settings/service-accounts
+  Page: /{org}/settings/service-accounts
   Action: Show the service accounts list with at least one entry
   Focus: The table showing service account names, descriptions, and creation dates
   Alt: Service Accounts settings page showing a list of service accounts in the organization
@@ -272,7 +272,7 @@ The web console provides a visual interface for managing access:
 - **Resource Detail > IAM** — View and manage permissions on individual resources
 
 <!-- SCREENSHOT: Grant permission dialog
-  Page: /orgs/{org}/settings/members
+  Page: /{org}/settings/members
   Action: Show the grant permission dialog with role selection
   Focus: The permission grant modal showing principal search and role dropdown
   Alt: Grant permission dialog showing a user search field and role selection dropdown with available roles

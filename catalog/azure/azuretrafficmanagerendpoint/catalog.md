@@ -118,5 +118,5 @@ These are the most important decisions when configuring an Azure Traffic Manager
 
 ## Works With
 
-- [**Azure Traffic Manager Profile**](/infra-catalog/azure-traffic-manager-profile) — the profile this endpoint belongs to, and (for nested endpoints) the child it targets.
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the most common azure-variant target; reference its `public_ip_id` output (Standard tier).
+- [**Azure Traffic Manager Profile**](/infra/catalog/azure/traffic-manager-profile) — the profile this endpoint belongs to, and (for nested endpoints) the child it targets.
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the most common azure-variant target; reference its `public_ip_id` output (Standard tier).

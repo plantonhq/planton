@@ -140,9 +140,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Managed Prometheus**](/infra-catalog/aws-managed-prometheus) — the usual destination, wired via `ampWorkspaceArn` from the workspace's `workspace_arn`
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — the scraped source for the EKS arm, wired via `clusterArn`
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — where the collectors place their network interfaces (at least two)
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls the collectors' reach to scrape targets; required for VPC sources
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the source and target halves of cross-account scraping
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — where the scraper's component logs land
+- [**AWS Managed Prometheus**](/infra/catalog/aws/managed-prometheus) — the usual destination, wired via `ampWorkspaceArn` from the workspace's `workspace_arn`
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — the scraped source for the EKS arm, wired via `clusterArn`
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — where the collectors place their network interfaces (at least two)
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls the collectors' reach to scrape targets; required for VPC sources
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the source and target halves of cross-account scraping
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — where the scraper's component logs land

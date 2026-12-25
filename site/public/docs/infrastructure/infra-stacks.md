@@ -35,7 +35,7 @@ The stack carries its own copy of the chart's templates and `values.yaml`. Chart
 The web console provides a creation flow: browse the chart catalog, pick the environment, fill in the values form (generated from the chart's declarations, each default shown as a placeholder), then **Review Plan**.
 
 <!-- SCREENSHOT: Infra Stack creation from chart
-  Page: /[org]/infra-stacks/create/[infraChartId]
+  Page: /{org}/infra/stacks/new/{infraChartId}
   Action: Show the creation wizard with chart parameters form
   Focus: The parameter form and environment selector
   Alt: Infra Stack creation wizard showing chart parameters and environment selection for an AWS ECS environment chart
@@ -134,7 +134,7 @@ Behind **List | Graph**, each Infra Stack maintains a dependency graph that visu
 This visualization makes it easy to understand the deployment topology and diagnose failures — if a resource fails, you can immediately see which downstream resources are blocked.
 
 <!-- SCREENSHOT: Infra Stack DAG visualization
-  Page: /[org]/infra-stack/[infraStackSlug]
+  Page: /[org]/infra/stack/[env]/[infraStackSlug]
   Action: Show the Infra Stack detail page with the DAG tab active
   Focus: The dependency graph visualization showing resources and their connections
   Alt: Infra Stack DAG visualization showing an AWS VPC connected to subnets, security groups, and an RDS instance

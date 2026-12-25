@@ -92,5 +92,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP TPU VM**](/infra-catalog/gcp-tpu-vm) — a TPU created directly when capacity is available
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — the nodes' private network
+- [**GCP TPU VM**](/infra/catalog/gcp/tpu-vm) — a TPU created directly when capacity is available
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — the nodes' private network

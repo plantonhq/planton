@@ -161,9 +161,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS ACM Certificate**](/infra-catalog/aws-cert-manager-cert) — the endpoint's TLS identity and (for certificate auth) the client CA chain
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the VPC and subnets for per-subnet attachment
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls traffic between VPN clients and VPC resources
-- [**AWS Transit Gateway**](/infra-catalog/aws-transit-gateway) — hub-wide access without per-subnet associations
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — connection logging destination
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the per-connection allow/deny posture hook
+- [**AWS ACM Certificate**](/infra/catalog/aws/cert-manager-cert) — the endpoint's TLS identity and (for certificate auth) the client CA chain
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the VPC and subnets for per-subnet attachment
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls traffic between VPN clients and VPC resources
+- [**AWS Transit Gateway**](/infra/catalog/aws/transit-gateway) — hub-wide access without per-subnet associations
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — connection logging destination
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the per-connection allow/deny posture hook

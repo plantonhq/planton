@@ -124,6 +124,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the managed identity is created
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — grants the identity permissions by targeting its `principal_id` output
-- [**Azure Federated Identity Credential**](/infra-catalog/azure-federated-identity-credential) — declares keyless trust rules on the identity's `identity_id` output
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the managed identity is created
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — grants the identity permissions by targeting its `principal_id` output
+- [**Azure Federated Identity Credential**](/infra/catalog/azure/federated-identity-credential) — declares keyless trust rules on the identity's `identity_id` output

@@ -19,7 +19,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Kubernetes Cluster
 
 - For the operator PodMonitor: the Prometheus operator CRDs — the release fails to install without them.
-- For backups: nothing here. Object-store backups are the Barman Cloud plugin's job, installed into this operator's namespace by a separate resource ([CNPG Barman Cloud Plugin](/infra-catalog/kubernetes-cnpg-barman-cloud-plugin)), which needs cert-manager.
+- For backups: nothing here. Object-store backups are the Barman Cloud plugin's job, installed into this operator's namespace by a separate resource ([CNPG Barman Cloud Plugin](/infra/catalog/kubernetes/cnpg-barman-cloud-plugin)), which needs cert-manager.
 
 ## Deploy
 
@@ -80,7 +80,7 @@ These are the most important decisions when configuring the operator. Explore th
 
 **CRDs survive uninstall, unconditionally** — the chart stamps `helm.sh/resource-policy: keep` on every CRD, so removing the release never takes the databases with it. This kind deliberately offers no dial to weaken that posture.
 
-**Backups are a separate resource** — CloudNativePG's built-in object-store support is deprecated upstream; the Barman Cloud plugin is what makes every PostgreSQL backup block function, and it is its own chart, pin, and dependency set. Declare a [CNPG Barman Cloud Plugin](/infra-catalog/kubernetes-cnpg-barman-cloud-plugin) into this operator's namespace before the first database declares a backup; without it the operator parks that database in an unknown-plugin phase.
+**Backups are a separate resource** — CloudNativePG's built-in object-store support is deprecated upstream; the Barman Cloud plugin is what makes every PostgreSQL backup block function, and it is its own chart, pin, and dependency set. Declare a [CNPG Barman Cloud Plugin](/infra/catalog/kubernetes/cnpg-barman-cloud-plugin) into this operator's namespace before the first database declares a backup; without it the operator parks that database in an unknown-plugin phase.
 
 **Standbys are not throughput** — extra operator replicas are leader-elected warm standbys that shorten the operator's own failover; `maxConcurrentReconciles` is the throughput dial for control planes managing many databases.
 
@@ -117,6 +117,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the databases this operator reconciles; each one composes against the CRDs installed here.
-- [**CNPG Barman Cloud Plugin**](/infra-catalog/kubernetes-cnpg-barman-cloud-plugin) — the object-store backup engine, installed into this operator's namespace; every PostgreSQL backup block depends on it.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target (`cnpg-system` by convention), permanent while the CRDs are kept.
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the databases this operator reconciles; each one composes against the CRDs installed here.
+- [**CNPG Barman Cloud Plugin**](/infra/catalog/kubernetes/cnpg-barman-cloud-plugin) — the object-store backup engine, installed into this operator's namespace; every PostgreSQL backup block depends on it.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target (`cnpg-system` by convention), permanent while the CRDs are kept.

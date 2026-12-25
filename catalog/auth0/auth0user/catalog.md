@@ -142,6 +142,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Connection (Identity Provider)**](/infra-catalog/auth0-connection) — the database or passwordless connection the user is created in; referenced by name.
-- [**Auth0 Role**](/infra-catalog/auth0-role) — the roles assigned to the user; referenced by id.
-- [**Auth0 Resource Server (API)**](/infra-catalog/auth0-resource-server) — defines the scopes a direct permission grants; referenced by identifier.
+- [**Auth0 Connection (Identity Provider)**](/infra/catalog/auth0/connection) — the database or passwordless connection the user is created in; referenced by name.
+- [**Auth0 Role**](/infra/catalog/auth0/role) — the roles assigned to the user; referenced by id.
+- [**Auth0 Resource Server (API)**](/infra/catalog/auth0/resource-server) — defines the scopes a direct permission grants; referenced by identifier.

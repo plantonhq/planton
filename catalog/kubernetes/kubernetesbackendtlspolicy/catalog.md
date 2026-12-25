@@ -134,8 +134,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Service**](/infra-catalog/kubernetes-service) — the policy's targets, referenced by name and optionally narrowed to one port.
-- [**Kubernetes ConfigMap**](/infra-catalog/kubernetes-config-map) — carries the CA bundle when you bring your own trust anchor.
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — cert-manager issues the backend certificates this policy verifies.
-- [**Kubernetes Gateway API CRDs**](/infra-catalog/kubernetes-gateway-api-crds) — installs the CRD this policy is served by.
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — the gateway whose controller enforces the policy.
+- [**Kubernetes Service**](/infra/catalog/kubernetes/service) — the policy's targets, referenced by name and optionally narrowed to one port.
+- [**Kubernetes ConfigMap**](/infra/catalog/kubernetes/config-map) — carries the CA bundle when you bring your own trust anchor.
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — cert-manager issues the backend certificates this policy verifies.
+- [**Kubernetes Gateway API CRDs**](/infra/catalog/kubernetes/gateway-api-crds) — installs the CRD this policy is served by.
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — the gateway whose controller enforces the policy.

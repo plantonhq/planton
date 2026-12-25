@@ -188,11 +188,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role the flow assumes, wired via `executionRoleArn`
-- [**AWS Bedrock Prompt**](/infra-catalog/aws-bedrock-prompt) — versioned templates prompt nodes reference via `promptArn`
-- [**AWS Bedrock Agent**](/infra-catalog/aws-bedrock-agent) — agents flow nodes delegate to through their alias ARNs
-- [**AWS Bedrock Knowledge Base**](/infra-catalog/aws-bedrock-knowledge-base) — retrieval sources knowledge-base nodes query
-- [**AWS Bedrock Guardrail**](/infra-catalog/aws-bedrock-guardrail) — content-safety policies pinned onto prompt and knowledge-base nodes
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — functions LambdaFunction nodes invoke
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — buckets Retrieval and Storage nodes read from and write to
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption via `customerEncryptionKeyArn`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role the flow assumes, wired via `executionRoleArn`
+- [**AWS Bedrock Prompt**](/infra/catalog/aws/bedrock-prompt) — versioned templates prompt nodes reference via `promptArn`
+- [**AWS Bedrock Agent**](/infra/catalog/aws/bedrock-agent) — agents flow nodes delegate to through their alias ARNs
+- [**AWS Bedrock Knowledge Base**](/infra/catalog/aws/bedrock-knowledge-base) — retrieval sources knowledge-base nodes query
+- [**AWS Bedrock Guardrail**](/infra/catalog/aws/bedrock-guardrail) — content-safety policies pinned onto prompt and knowledge-base nodes
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — functions LambdaFunction nodes invoke
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — buckets Retrieval and Storage nodes read from and write to
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption via `customerEncryptionKeyArn`

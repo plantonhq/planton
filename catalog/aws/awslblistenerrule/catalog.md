@@ -152,7 +152,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS LB Listener**](/infra-catalog/aws-lb-listener) — the listener this rule attaches to, referenced by `listenerArn`.
-- [**AWS LB Target Group**](/infra-catalog/aws-lb-target-group) — the forward destinations, referenced per action.
-- [**AWS ALB**](/infra-catalog/aws-alb) — the load balancer at the top of the chain (rules are an ALB concept).
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — the user pool behind authenticate-cognito actions.
+- [**AWS LB Listener**](/infra/catalog/aws/lb-listener) — the listener this rule attaches to, referenced by `listenerArn`.
+- [**AWS LB Target Group**](/infra/catalog/aws/lb-target-group) — the forward destinations, referenced per action.
+- [**AWS ALB**](/infra/catalog/aws/alb) — the load balancer at the top of the chain (rules are an ALB concept).
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — the user pool behind authenticate-cognito actions.

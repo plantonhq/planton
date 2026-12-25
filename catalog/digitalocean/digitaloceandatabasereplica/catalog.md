@@ -132,5 +132,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — the primary this replica follows, wired via the `cluster` reference
-- [**DigitalOcean VPC**](/infra-catalog/digital-ocean-vpc) — private networking in the replica's region, wired via the `vpc` reference
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — the primary this replica follows, wired via the `cluster` reference
+- [**DigitalOcean VPC**](/infra/catalog/digitalocean/vpc) — private networking in the replica's region, wired via the `vpc` reference

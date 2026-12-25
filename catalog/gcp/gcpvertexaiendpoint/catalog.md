@@ -131,6 +131,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the endpoint is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for private endpoint access via VPC peering
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the customer-managed encryption key for data at rest
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the endpoint is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for private endpoint access via VPC peering
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the customer-managed encryption key for data at rest

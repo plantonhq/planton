@@ -130,6 +130,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the operator install
-- [**Apache Airflow**](/infra-catalog/kubernetes-airflow) — the typical orchestrator submitting `SparkApplication` objects per pipeline run against this operator
-- [**Kubernetes Manifest**](/infra-catalog/kubernetes-manifest) — declares standing `SparkApplication` or `SparkCluster` objects outside an orchestrator
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the operator install
+- [**Apache Airflow**](/infra/catalog/kubernetes/airflow) — the typical orchestrator submitting `SparkApplication` objects per pipeline run against this operator
+- [**Kubernetes Manifest**](/infra/catalog/kubernetes/manifest) — declares standing `SparkApplication` or `SparkCluster` objects outside an orchestrator

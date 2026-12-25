@@ -151,10 +151,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — programmatic fan-out for threshold alerts and action notices
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role Budgets assumes to run actions
-- [**AWS IAM Policy**](/infra-catalog/aws-iam-policy) — the restrictive policy the IAM action arm attaches on breach
-- [**AWS Organization Policy**](/infra-catalog/aws-organization-policy) — the SCP the SCP action arm attaches to organization targets
-- [**AWS EC2 Instance**](/infra-catalog/aws-ec2-instance) — the instances the SSM action arm stops
-- [**AWS Cost Category**](/infra-catalog/aws-cost-category) — team/project groupings the filter expression can scope budgets to
-- [**AWS Cost Anomaly Monitor**](/infra-catalog/aws-cost-anomaly-monitor) — the complementary detector for unusual spend patterns a fixed threshold misses
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — programmatic fan-out for threshold alerts and action notices
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role Budgets assumes to run actions
+- [**AWS IAM Policy**](/infra/catalog/aws/iam-policy) — the restrictive policy the IAM action arm attaches on breach
+- [**AWS Organization Policy**](/infra/catalog/aws/organization-policy) — the SCP the SCP action arm attaches to organization targets
+- [**AWS EC2 Instance**](/infra/catalog/aws/ec2-instance) — the instances the SSM action arm stops
+- [**AWS Cost Category**](/infra/catalog/aws/cost-category) — team/project groupings the filter expression can scope budgets to
+- [**AWS Cost Anomaly Monitor**](/infra/catalog/aws/cost-anomaly-monitor) — the complementary detector for unusual spend patterns a fixed threshold misses

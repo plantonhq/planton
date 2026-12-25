@@ -164,11 +164,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock Agent**](/infra-catalog/aws-bedrock-agent) — queries this knowledge base through its `knowledgeBaseAssociations`
-- [**AWS Bedrock Flow**](/infra-catalog/aws-bedrock-flow) — knowledge-base nodes retrieve (and optionally generate) from it
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the operating role, wired via `roleArn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — document sources for S3 data sources
-- [**AWS OpenSearch Serverless Collection**](/infra-catalog/aws-open-search-serverless-collection) — the sub-second-recall vector store option
-- [**AWS RDS Cluster**](/infra-catalog/aws-rds-cluster) — the Aurora pgvector store option
-- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — credentials for SaaS stores and connectors
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — custom chunk transformation between ingestion steps
+- [**AWS Bedrock Agent**](/infra/catalog/aws/bedrock-agent) — queries this knowledge base through its `knowledgeBaseAssociations`
+- [**AWS Bedrock Flow**](/infra/catalog/aws/bedrock-flow) — knowledge-base nodes retrieve (and optionally generate) from it
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the operating role, wired via `roleArn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — document sources for S3 data sources
+- [**AWS OpenSearch Serverless Collection**](/infra/catalog/aws/open-search-serverless-collection) — the sub-second-recall vector store option
+- [**AWS RDS Cluster**](/infra/catalog/aws/rds-cluster) — the Aurora pgvector store option
+- [**AWS Secrets Manager Secret**](/infra/catalog/aws/secrets-manager-secret) — credentials for SaaS stores and connectors
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — custom chunk transformation between ingestion steps

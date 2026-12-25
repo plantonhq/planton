@@ -91,6 +91,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the groups the policy governs; per-group transformers and indexes on the group win over the account policy for service-specific needs
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — a common destination for subscription-filter policies, carried in the policy document by ARN
-- [**AWS CloudWatch Logs Delivery**](/infra-catalog/aws-cloudwatch-log-delivery) — the cross-account destination other accounts' subscription policies can target
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the groups the policy governs; per-group transformers and indexes on the group win over the account policy for service-specific needs
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — a common destination for subscription-filter policies, carried in the policy document by ARN
+- [**AWS CloudWatch Logs Delivery**](/infra/catalog/aws/cloudwatch-log-delivery) — the cross-account destination other accounts' subscription policies can target

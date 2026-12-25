@@ -100,7 +100,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
-- [**GCP Vertex AI Persistent Resource**](/infra-catalog/gcp-vertex-ai-persistent-resource) — warm training capacity for the jobs that log here
-- [**GCP Vertex AI Dataset**](/infra-catalog/gcp-vertex-ai-dataset) — the training data those jobs read
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — the staging bucket training jobs use beside the TensorBoard
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption
+- [**GCP Vertex AI Persistent Resource**](/infra/catalog/gcp/vertex-ai-persistent-resource) — warm training capacity for the jobs that log here
+- [**GCP Vertex AI Dataset**](/infra/catalog/gcp/vertex-ai-dataset) — the training data those jobs read
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — the staging bucket training jobs use beside the TensorBoard

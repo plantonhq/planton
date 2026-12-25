@@ -87,4 +87,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone whose origin serves traffic behind this certificate
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone whose origin serves traffic behind this certificate

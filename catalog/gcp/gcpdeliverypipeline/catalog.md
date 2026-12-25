@@ -101,7 +101,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Deploy Target**](/infra-catalog/gcp-deploy-target) — where each stage deploys
-- [**GCP Deploy Policy**](/infra-catalog/gcp-deploy-policy) — rollout freezes and windows for the pipeline
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the identity automations run as
-- [**GCP Cloud Build Trigger**](/infra-catalog/gcp-cloud-build-trigger) — builds that create releases
+- [**GCP Deploy Target**](/infra/catalog/gcp/deploy-target) — where each stage deploys
+- [**GCP Deploy Policy**](/infra/catalog/gcp/deploy-policy) — rollout freezes and windows for the pipeline
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the identity automations run as
+- [**GCP Cloud Build Trigger**](/infra/catalog/gcp/cloud-build-trigger) — builds that create releases

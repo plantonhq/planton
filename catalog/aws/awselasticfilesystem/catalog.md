@@ -1,6 +1,6 @@
 # AWS Elastic File System
 
-Deploys a fully managed NFS file system on Amazon EFS with configurable encryption, throughput modes, lifecycle tiering, per-AZ mount targets with optional static IPv4/IPv6 addressing, an IAM resource policy, and cross-region or cross-AZ disaster-recovery replication. Automatic daily backups via AWS Backup and storage-class lifecycle transitions are switched on from the same spec. Application-level entry points live on the separate [AWS EFS Access Point](/infra-catalog/aws-efs-access-point) resource, which references this file system.
+Deploys a fully managed NFS file system on Amazon EFS with configurable encryption, throughput modes, lifecycle tiering, per-AZ mount targets with optional static IPv4/IPv6 addressing, an IAM resource policy, and cross-region or cross-AZ disaster-recovery replication. Automatic daily backups via AWS Backup and storage-class lifecycle transitions are switched on from the same spec. Application-level entry points live on the separate [AWS EFS Access Point](/infra/catalog/aws/efs-access-point) resource, which references this file system.
 
 ## What Gets Created
 
@@ -110,7 +110,7 @@ These are the most important decisions when configuring an EFS file system. Expl
 
 **Replication** — Provide `replication` with a destination region and/or Availability Zone to keep a read-only DR replica in sync. Setting the AZ makes the replica a cheaper One Zone file system; same-region-different-AZ is a valid shape. Replicas are always encrypted. To replicate into an existing file system, reference it in `destinationFileSystemId` — that file system must have set its own `replicationOverwriteProtection` to `DISABLED` first.
 
-**Access points** — Application-level entry points (POSIX identity enforcement, root-directory pinning) are the separate [AWS EFS Access Point](/infra-catalog/aws-efs-access-point) resource. Each access point references this file system's `file_system_id` output, and Lambda functions and ECS task definitions reference the access point's own outputs.
+**Access points** — Application-level entry points (POSIX identity enforcement, root-directory pinning) are the separate [AWS EFS Access Point](/infra/catalog/aws/efs-access-point) resource. Each access point references this file system's `file_system_id` output, and Lambda functions and ECS task definitions reference the access point's own outputs.
 
 ## Outputs and Dependencies
 
@@ -146,11 +146,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 **One Zone dev** — Encrypted single-AZ file system with bursting throughput. The low-cost shape for development and testing environments where AZ-level redundancy is not required. Start from the **One Zone Dev EFS** preset.
 
-**Production elastic tiered** — Encrypted multi-AZ file system with elastic throughput and lifecycle tiering (IA after 30 days, Archive after 90 days, warm on access). Pair it with [AWS EFS Access Point](/infra-catalog/aws-efs-access-point) resources for per-application isolation. Start from the **Production Elastic EFS with Lifecycle Tiering and DR Replication** preset.
+**Production elastic tiered** — Encrypted multi-AZ file system with elastic throughput and lifecycle tiering (IA after 30 days, Archive after 90 days, warm on access). Pair it with [AWS EFS Access Point](/infra/catalog/aws/efs-access-point) resources for per-application isolation. Start from the **Production Elastic EFS with Lifecycle Tiering and DR Replication** preset.
 
 ## Works With
 
-- [**AWS EFS Access Point**](/infra-catalog/aws-efs-access-point) — application-specific entry points that enforce POSIX identity and root directory, referenced by Lambda and ECS task definitions
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for mount target placement across Availability Zones
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls NFS traffic (TCP 2049) access to mount targets
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for encryption at rest (and for the replica's encryption)
+- [**AWS EFS Access Point**](/infra/catalog/aws/efs-access-point) — application-specific entry points that enforce POSIX identity and root directory, referenced by Lambda and ECS task definitions
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for mount target placement across Availability Zones
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls NFS traffic (TCP 2049) access to mount targets
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for encryption at rest (and for the replica's encryption)

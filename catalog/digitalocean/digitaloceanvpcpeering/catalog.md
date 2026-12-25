@@ -108,7 +108,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean VPC**](/infra-catalog/digital-ocean-vpc) — the two networks this connection links, wired by their `vpc_id` outputs
-- [**DigitalOcean Cloud Firewall**](/infra-catalog/digital-ocean-firewall) — per-host access control across the link; the peering itself filters nothing
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — the workloads reaching across the peering by private address
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — the classic far side: databases in a data VPC reached privately from the app VPC
+- [**DigitalOcean VPC**](/infra/catalog/digitalocean/vpc) — the two networks this connection links, wired by their `vpc_id` outputs
+- [**DigitalOcean Cloud Firewall**](/infra/catalog/digitalocean/firewall) — per-host access control across the link; the peering itself filters nothing
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — the workloads reaching across the peering by private address
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — the classic far side: databases in a data VPC reached privately from the app VPC

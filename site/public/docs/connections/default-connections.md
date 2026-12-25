@@ -59,7 +59,7 @@ The **Providers** view under **Environments** shows both authorization and defau
 3. Click the cell and select **Set as default** from the action menu.
 
 <!-- SCREENSHOT: Providers view with default action
-  Page: /orgs/{org}/environments/providers
+  Page: /{org}/environments/providers
   Action: Show the Provider Connections matrix with a cell action popover showing "Set as default"
   Focus: The action popover on a specific cell
   Alt: Provider Connections matrix cell showing an action menu with Set as default and Remove authorization

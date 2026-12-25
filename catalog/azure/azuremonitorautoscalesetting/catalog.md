@@ -169,6 +169,6 @@ This kind has no consumable outputs. `status.outputs` records the setting's ARM 
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the group the setting lives in
-- [**Azure Virtual Machine Scale Set**](/infra-catalog/azure-virtual-machine-scale-set) — the most common target, referenced by its `scale_set_id` output; also the only target predictive autoscale supports
-- [**Azure Service Plan**](/infra-catalog/azure-service-plan) — App Service plan targets (Standard tier or above), referenced by `service_plan_id`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the group the setting lives in
+- [**Azure Virtual Machine Scale Set**](/infra/catalog/azure/virtual-machine-scale-set) — the most common target, referenced by its `scale_set_id` output; also the only target predictive autoscale supports
+- [**Azure Service Plan**](/infra/catalog/azure/service-plan) — App Service plan targets (Standard tier or above), referenced by `service_plan_id`

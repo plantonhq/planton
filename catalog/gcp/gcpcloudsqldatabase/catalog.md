@@ -16,7 +16,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### GCP Project
 
-- **A Cloud SQL instance** — the [GCP Cloud SQL](/infra-catalog/gcp-cloud-sql) instance that hosts the database. Reference it so the pipeline deploys the instance first.
+- **A Cloud SQL instance** — the [GCP Cloud SQL](/infra/catalog/gcp/cloud-sql) instance that hosts the database. Reference it so the pipeline deploys the instance first.
 
 ## Deploy
 
@@ -112,5 +112,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud SQL**](/infra-catalog/gcp-cloud-sql) — the instance that hosts this database
-- [**GCP Cloud SQL User**](/infra-catalog/gcp-cloud-sql-user) — per-application credentials for connecting to this database
+- [**GCP Cloud SQL**](/infra/catalog/gcp/cloud-sql) — the instance that hosts this database
+- [**GCP Cloud SQL User**](/infra/catalog/gcp/cloud-sql-user) — per-application credentials for connecting to this database

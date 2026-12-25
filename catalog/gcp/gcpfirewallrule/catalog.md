@@ -123,5 +123,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the firewall rule is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network that the firewall rule is attached to
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the firewall rule is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network that the firewall rule is attached to

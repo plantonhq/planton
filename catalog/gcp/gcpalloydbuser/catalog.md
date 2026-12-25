@@ -109,6 +109,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP AlloyDB Cluster**](/infra-catalog/gcp-alloydb-cluster) — parent cluster this user lives on
-- [**GCP AlloyDB Instance**](/infra-catalog/gcp-alloydb-instance) — read pools on the same cluster
-- [**GCP Project**](/infra-catalog/gcp-project) — optional project override
+- [**GCP AlloyDB Cluster**](/infra/catalog/gcp/alloydb-cluster) — parent cluster this user lives on
+- [**GCP AlloyDB Instance**](/infra/catalog/gcp/alloydb-instance) — read pools on the same cluster
+- [**GCP Project**](/infra/catalog/gcp/project) — optional project override

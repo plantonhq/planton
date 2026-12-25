@@ -145,10 +145,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the AlloyDB cluster is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for private connectivity via Private Service Access
-- [**GCP Global Address**](/infra-catalog/gcp-global-address) — reserves the VPC_PEERING range Private Service Access carves the cluster's IPs from
-- [**GCP Service Networking Connection**](/infra-catalog/gcp-service-networking-connection) — establishes the Private Service Access peering the cluster's network requires
-- [**GCP AlloyDB Instance**](/infra-catalog/gcp-alloydb-instance) — adds read pool instances that reference this cluster's `cluster_id`
-- [**GCP AlloyDB User**](/infra-catalog/gcp-alloydb-user) — manages per-application database users on this cluster
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides Cloud KMS keys for cluster, backup, and continuous backup CMEK encryption
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the AlloyDB cluster is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for private connectivity via Private Service Access
+- [**GCP Global Address**](/infra/catalog/gcp/global-address) — reserves the VPC_PEERING range Private Service Access carves the cluster's IPs from
+- [**GCP Service Networking Connection**](/infra/catalog/gcp/service-networking-connection) — establishes the Private Service Access peering the cluster's network requires
+- [**GCP AlloyDB Instance**](/infra/catalog/gcp/alloydb-instance) — adds read pool instances that reference this cluster's `cluster_id`
+- [**GCP AlloyDB User**](/infra/catalog/gcp/alloydb-user) — manages per-application database users on this cluster
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides Cloud KMS keys for cluster, backup, and continuous backup CMEK encryption

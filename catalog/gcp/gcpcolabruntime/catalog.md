@@ -98,5 +98,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Colab Runtime Template**](/infra-catalog/gcp-colab-runtime-template) — the template the runtime is built from
-- [**GCP Colab Schedule**](/infra-catalog/gcp-colab-schedule) — scheduled notebook runs
+- [**GCP Colab Runtime Template**](/infra/catalog/gcp/colab-runtime-template) — the template the runtime is built from
+- [**GCP Colab Schedule**](/infra/catalog/gcp/colab-schedule) — scheduled notebook runs

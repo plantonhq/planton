@@ -123,6 +123,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — the PostgreSQL cluster the pool runs on, wired via the `cluster` reference
-- [**DigitalOcean Logical Database**](/infra-catalog/digital-ocean-database-db) — the database the pool serves; compose by writing the same name in `dbName`
-- [**DigitalOcean Database User**](/infra-catalog/digital-ocean-database-user) — the dedicated identity a single-service pool authenticates as
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — the PostgreSQL cluster the pool runs on, wired via the `cluster` reference
+- [**DigitalOcean Logical Database**](/infra/catalog/digitalocean/database-db) — the database the pool serves; compose by writing the same name in `dbName`
+- [**DigitalOcean Database User**](/infra/catalog/digitalocean/database-user) — the dedicated identity a single-service pool authenticates as

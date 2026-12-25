@@ -94,6 +94,6 @@ There are deliberately no endpoint or credential outputs here: connectivity and 
 
 ## Works With
 
-- [**Azure Cosmos DB Account**](/infra-catalog/azure-cosmosdb-account) — the SQL-API account this database lives in, referenced via `cosmosdb_account_id`
-- [**Azure Cosmos DB SQL Container**](/infra-catalog/azure-cosmosdb-sql-container) — the containers inside, referencing this database's `sql_database_id` output
-- [**Azure Cosmos DB SQL Role Assignment**](/infra-catalog/azure-cosmosdb-sql-role-assignment) — data-plane grants scoped to this database (`{account-id}/dbs/{database-name}`)
+- [**Azure Cosmos DB Account**](/infra/catalog/azure/cosmosdb-account) — the SQL-API account this database lives in, referenced via `cosmosdb_account_id`
+- [**Azure Cosmos DB SQL Container**](/infra/catalog/azure/cosmosdb-sql-container) — the containers inside, referencing this database's `sql_database_id` output
+- [**Azure Cosmos DB SQL Role Assignment**](/infra/catalog/azure/cosmosdb-sql-role-assignment) — data-plane grants scoped to this database (`{account-id}/dbs/{database-name}`)

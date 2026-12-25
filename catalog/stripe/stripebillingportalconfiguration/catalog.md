@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Payment Method Configuration**](/infra-catalog/stripe-payment-method-configuration) — the methods a customer may add in the portal.
-- [**Stripe Webhook Endpoint**](/infra-catalog/stripe-webhook-endpoint) — where the subscription changes customers make here arrive as events.
-- [**Stripe Product**](/infra-catalog/stripe-product) and [**Stripe Price**](/infra-catalog/stripe-price) — the plans a customer subscribes to. A portal can't name them as plans to switch between on the pinned provider.
+- [**Stripe Payment Method Configuration**](/infra/catalog/stripe/payment-method-configuration) — the methods a customer may add in the portal.
+- [**Stripe Webhook Endpoint**](/infra/catalog/stripe/webhook-endpoint) — where the subscription changes customers make here arrive as events.
+- [**Stripe Product**](/infra/catalog/stripe/product) and [**Stripe Price**](/infra/catalog/stripe/price) — the plans a customer subscribes to. A portal can't name them as plans to switch between on the pinned provider.

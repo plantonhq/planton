@@ -124,8 +124,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone whose TLS posture this resource manages; `zoneId` references its `zone_id` output
-- [**Cloudflare Certificate Pack**](/infra-catalog/cloudflare-certificate-pack) — advanced edge certificates, often the coverage that makes disabling Universal SSL safe
-- [**Cloudflare mTLS Certificate**](/infra-catalog/cloudflare-mtls-certificate) — the certificate whose CA hostname associations a row can manage
-- [**Cloudflare Zone Settings**](/infra-catalog/cloudflare-zone-settings) — zone-wide TLS knobs (minimum TLS version, Always Use HTTPS) live there
-- [**Cloudflare Custom Hostname**](/infra-catalog/cloudflare-custom-hostname) — TLS for SaaS vanity hostnames outside this zone
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone whose TLS posture this resource manages; `zoneId` references its `zone_id` output
+- [**Cloudflare Certificate Pack**](/infra/catalog/cloudflare/certificate-pack) — advanced edge certificates, often the coverage that makes disabling Universal SSL safe
+- [**Cloudflare mTLS Certificate**](/infra/catalog/cloudflare/mtls-certificate) — the certificate whose CA hostname associations a row can manage
+- [**Cloudflare Zone Settings**](/infra/catalog/cloudflare/zone-settings) — zone-wide TLS knobs (minimum TLS version, Always Use HTTPS) live there
+- [**Cloudflare Custom Hostname**](/infra/catalog/cloudflare/custom-hostname) — TLS for SaaS vanity hostnames outside this zone

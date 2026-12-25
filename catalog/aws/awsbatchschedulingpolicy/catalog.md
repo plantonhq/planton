@@ -93,6 +93,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Batch Job Queue**](/infra-catalog/aws-batch-job-queue) — references this policy to order jobs by share instead of first-in-first-out; note AWS's quirk that a queue's policy can be replaced but never removed
-- [**AWS Batch Compute Environment**](/infra-catalog/aws-batch-compute-environment) — provides the capacity the policy divides
-- [**AWS Batch Job Definition**](/infra-catalog/aws-batch-job-definition) — its `schedulingPriority` orders jobs WITHIN a share on fair-share queues
+- [**AWS Batch Job Queue**](/infra/catalog/aws/batch-job-queue) — references this policy to order jobs by share instead of first-in-first-out; note AWS's quirk that a queue's policy can be replaced but never removed
+- [**AWS Batch Compute Environment**](/infra/catalog/aws/batch-compute-environment) — provides the capacity the policy divides
+- [**AWS Batch Job Definition**](/infra/catalog/aws/batch-job-definition) — its `schedulingPriority` orders jobs WITHIN a share on fair-share queues

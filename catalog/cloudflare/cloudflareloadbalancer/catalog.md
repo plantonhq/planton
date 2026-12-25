@@ -125,6 +125,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — provides the zone ID that determines which domain the load balancer hostname belongs to
-- [**Cloudflare Load Balancer Pool**](/infra-catalog/cloudflare-load-balancer-pool) — the account-scoped origin pools the load balancer steers across
-- [**Cloudflare Load Balancer Monitor**](/infra-catalog/cloudflare-load-balancer-monitor) — health-checks the pools' origins
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — provides the zone ID that determines which domain the load balancer hostname belongs to
+- [**Cloudflare Load Balancer Pool**](/infra/catalog/cloudflare/load-balancer-pool) — the account-scoped origin pools the load balancer steers across
+- [**Cloudflare Load Balancer Monitor**](/infra/catalog/cloudflare/load-balancer-monitor) — health-checks the pools' origins

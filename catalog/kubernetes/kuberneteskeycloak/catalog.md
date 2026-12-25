@@ -167,7 +167,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Keycloak Operator**](/infra-catalog/kubernetes-keycloak-operator) — the manager that reconciles this declaration; deploy it FIRST, in this same namespace under its default watch, and destroy declarations BEFORE the operator on the way out.
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the recommended production database; its read-write Service and app-credential Secret compose by reference.
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — issues the TLS Secret the listener serves.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace by reference; co-locate the operator, the database, and Keycloak so the credential secretKeyRefs resolve.
+- [**Keycloak Operator**](/infra/catalog/kubernetes/keycloak-operator) — the manager that reconciles this declaration; deploy it FIRST, in this same namespace under its default watch, and destroy declarations BEFORE the operator on the way out.
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the recommended production database; its read-write Service and app-credential Secret compose by reference.
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — issues the TLS Secret the listener serves.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace by reference; co-locate the operator, the database, and Keycloak so the credential secretKeyRefs resolve.

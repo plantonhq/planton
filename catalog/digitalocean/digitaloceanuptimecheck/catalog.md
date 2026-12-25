@@ -103,6 +103,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Monitor Alert**](/infra-catalog/digital-ocean-monitor-alert) — the inside view: metric alerts on the droplets, balancers, and databases behind the endpoint this check probes from outside
-- [**DigitalOcean Load Balancer**](/infra-catalog/digital-ocean-load-balancer) — the public entry point most checks end up probing
-- [**DigitalOcean App Platform App**](/infra-catalog/digital-ocean-app) — App Platform's default ingress and custom domains are natural probe targets
+- [**DigitalOcean Monitor Alert**](/infra/catalog/digitalocean/monitor-alert) — the inside view: metric alerts on the droplets, balancers, and databases behind the endpoint this check probes from outside
+- [**DigitalOcean Load Balancer**](/infra/catalog/digitalocean/load-balancer) — the public entry point most checks end up probing
+- [**DigitalOcean App Platform App**](/infra/catalog/digitalocean/app) — App Platform's default ingress and custom domains are natural probe targets

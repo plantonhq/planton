@@ -130,9 +130,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — where the component registers
-- [**Azure Container App**](/infra-catalog/azure-container-app) — Dapr-enabled apps consume the component by name, scoped via their `dapr.app_id`
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the classic state-store backend
-- [**Azure Service Bus Namespace**](/infra-catalog/azure-service-bus-namespace) — the classic pub/sub backend
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the secret-store backend
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — keyless component authentication via the azureClientId metadata entry
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — where the component registers
+- [**Azure Container App**](/infra/catalog/azure/container-app) — Dapr-enabled apps consume the component by name, scoped via their `dapr.app_id`
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the classic state-store backend
+- [**Azure Service Bus Namespace**](/infra/catalog/azure/service-bus-namespace) — the classic pub/sub backend
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the secret-store backend
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — keyless component authentication via the azureClientId metadata entry

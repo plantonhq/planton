@@ -107,6 +107,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Cosmos DB Account**](/infra-catalog/azure-cosmosdb-account) — the SQL-API account the definition lives in, and the default assignable-scope reference
-- [**Azure Cosmos DB SQL Role Assignment**](/infra-catalog/azure-cosmosdb-sql-role-assignment) — the grant that binds this definition to a principal at a scope, consuming `role_definition_id`
-- [**Azure Cosmos DB SQL Database**](/infra-catalog/azure-cosmosdb-sql-database) / [**Azure Cosmos DB SQL Container**](/infra-catalog/azure-cosmosdb-sql-container) — the narrower assignable scopes (`{account-id}/dbs/{db}` and `{account-id}/dbs/{db}/colls/{container}`)
+- [**Azure Cosmos DB Account**](/infra/catalog/azure/cosmosdb-account) — the SQL-API account the definition lives in, and the default assignable-scope reference
+- [**Azure Cosmos DB SQL Role Assignment**](/infra/catalog/azure/cosmosdb-sql-role-assignment) — the grant that binds this definition to a principal at a scope, consuming `role_definition_id`
+- [**Azure Cosmos DB SQL Database**](/infra/catalog/azure/cosmosdb-sql-database) / [**Azure Cosmos DB SQL Container**](/infra/catalog/azure/cosmosdb-sql-container) — the narrower assignable scopes (`{account-id}/dbs/{db}` and `{account-id}/dbs/{db}/colls/{container}`)

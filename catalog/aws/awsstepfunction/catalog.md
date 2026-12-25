@@ -142,6 +142,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the execution role for the state machine to invoke AWS services
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — provides the logging destination for execution history events
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for encrypting state machine data and execution history
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the execution role for the state machine to invoke AWS services
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — provides the logging destination for execution history events
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for encrypting state machine data and execution history

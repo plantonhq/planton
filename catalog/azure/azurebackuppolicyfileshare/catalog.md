@@ -130,7 +130,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the vault's resource group, where the policy lives
-- [**Azure Recovery Services Vault**](/infra-catalog/azure-recovery-services-vault) — the vault the policy is a child of
-- [**Azure Backup Container (Storage Account)**](/infra-catalog/azure-backup-container-storage-account) — registers each storage account whose shares the policy will protect
-- [**Azure Backup Protected File Share**](/infra-catalog/azure-backup-protected-file-share) — binds an individual share to this policy via its `backup_policy_id` output
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the vault's resource group, where the policy lives
+- [**Azure Recovery Services Vault**](/infra/catalog/azure/recovery-services-vault) — the vault the policy is a child of
+- [**Azure Backup Container (Storage Account)**](/infra/catalog/azure/backup-container-storage-account) — registers each storage account whose shares the policy will protect
+- [**Azure Backup Protected File Share**](/infra/catalog/azure/backup-protected-file-share) — binds an individual share to this policy via its `backup_policy_id` output

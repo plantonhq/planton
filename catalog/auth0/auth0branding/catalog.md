@@ -91,6 +91,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Custom Domain**](/infra-catalog/auth0-custom-domain) and [**Auth0 Custom Domain Verification**](/infra-catalog/auth0-custom-domain-verification) — the domain a page template needs.
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — the tenant's name in the login page's sentence, and its support contacts.
-- [**Auth0 Client (Application)**](/infra-catalog/auth0-client) — names the application the branded page signs people in to.
+- [**Auth0 Custom Domain**](/infra/catalog/auth0/custom-domain) and [**Auth0 Custom Domain Verification**](/infra/catalog/auth0/custom-domain-verification) — the domain a page template needs.
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — the tenant's name in the login page's sentence, and its support contacts.
+- [**Auth0 Client (Application)**](/infra/catalog/auth0/client) — names the application the branded page signs people in to.

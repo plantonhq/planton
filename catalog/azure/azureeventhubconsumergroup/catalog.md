@@ -108,7 +108,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — the stream every group reads
-- [**Azure Event Hub Namespace**](/infra-catalog/azure-event-hub-namespace) — the namespace owning the endpoint the consumer connects to
-- [**Azure Event Hub Authorization Rule**](/infra-catalog/azure-event-hub-authorization-rule) — the listen-rights credential the consuming application holds
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — keyless Azure Event Hubs Data Receiver grants scoped to the hub
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — the stream every group reads
+- [**Azure Event Hub Namespace**](/infra/catalog/azure/event-hub-namespace) — the namespace owning the endpoint the consumer connects to
+- [**Azure Event Hub Authorization Rule**](/infra/catalog/azure/event-hub-authorization-rule) — the listen-rights credential the consuming application holds
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — keyless Azure Event Hubs Data Receiver grants scoped to the hub

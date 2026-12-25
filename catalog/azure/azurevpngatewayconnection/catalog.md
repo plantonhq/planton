@@ -125,6 +125,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure VPN Gateway**](/infra-catalog/azure-vpn-gateway) — the gateway this connection belongs to
-- [**Azure VPN Site**](/infra-catalog/azure-vpn-site) — the branch being connected
-- [**Azure Virtual Hub**](/infra-catalog/azure-virtual-hub) — whose route tables and route maps the routing block references
+- [**Azure VPN Gateway**](/infra/catalog/azure/vpn-gateway) — the gateway this connection belongs to
+- [**Azure VPN Site**](/infra/catalog/azure/vpn-site) — the branch being connected
+- [**Azure Virtual Hub**](/infra/catalog/azure/virtual-hub) — whose route tables and route maps the routing block references

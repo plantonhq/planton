@@ -106,7 +106,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Organizational Unit**](/infra-catalog/aws-organizational-unit) — the OU tree hangs off this organization's `root_id`
-- [**AWS Organization Account**](/infra-catalog/aws-organization-account) — member accounts created into the organization's OUs
-- [**AWS Organization Policy**](/infra-catalog/aws-organization-policy) — SCPs and their siblings, gated by this resource's `enabledPolicyTypes`
-- [**AWS Config Aggregator**](/infra-catalog/aws-config-aggregator) — organization-wide Config aggregation, enabled by `config.amazonaws.com` trusted access and typically run from a delegated administrator account
+- [**AWS Organizational Unit**](/infra/catalog/aws/organizational-unit) — the OU tree hangs off this organization's `root_id`
+- [**AWS Organization Account**](/infra/catalog/aws/organization-account) — member accounts created into the organization's OUs
+- [**AWS Organization Policy**](/infra/catalog/aws/organization-policy) — SCPs and their siblings, gated by this resource's `enabledPolicyTypes`
+- [**AWS Config Aggregator**](/infra/catalog/aws/config-aggregator) — organization-wide Config aggregation, enabled by `config.amazonaws.com` trusted access and typically run from a delegated administrator account

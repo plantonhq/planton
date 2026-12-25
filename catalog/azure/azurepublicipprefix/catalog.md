@@ -118,7 +118,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the prefix is created
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — allocates individual addresses from the range by referencing its `public_ip_prefix_id`
-- [**Azure NAT Gateway**](/infra-catalog/azure-nat-gateway) — associates the whole prefix for outbound SNAT, the flagship consumption
-- [**Azure Load Balancer**](/infra-catalog/azure-load-balancer) — fronts traffic with public IPs drawn from the allowlisted range
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the prefix is created
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — allocates individual addresses from the range by referencing its `public_ip_prefix_id`
+- [**Azure NAT Gateway**](/infra/catalog/azure/nat-gateway) — associates the whole prefix for outbound SNAT, the flagship consumption
+- [**Azure Load Balancer**](/infra/catalog/azure/load-balancer) — fronts traffic with public IPs drawn from the allowlisted range

@@ -174,6 +174,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP HA VPN Gateway**](/infra-catalog/gcp-ha-vpn-gateway) — the gateway and router this connection rides
-- [**GCP VPC Peering**](/infra-catalog/gcp-vpc-peering) — shares the routes this connection learns with peered networks via custom routes
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the network on the Google side
+- [**GCP HA VPN Gateway**](/infra/catalog/gcp/ha-vpn-gateway) — the gateway and router this connection rides
+- [**GCP VPC Peering**](/infra/catalog/gcp/vpc-peering) — shares the routes this connection learns with peered networks via custom routes
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the network on the Google side

@@ -111,6 +111,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — projects placed inside the folder by reference (`folderId`)
-- [**GCP Organization Policy**](/infra-catalog/gcp-org-policy) — guardrails scoped to the folder and inherited by everything beneath it
-- [**GCP Tag Binding**](/infra-catalog/gcp-tag-binding) — tags on the folder after creation
+- [**GCP Project**](/infra/catalog/gcp/project) — projects placed inside the folder by reference (`folderId`)
+- [**GCP Organization Policy**](/infra/catalog/gcp/org-policy) — guardrails scoped to the folder and inherited by everything beneath it
+- [**GCP Tag Binding**](/infra/catalog/gcp/tag-binding) — tags on the folder after creation

@@ -135,5 +135,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Redis Cache**](/infra-catalog/azure-redis-cache) — both ends of the pair (Premium tier)
-- [**Azure Managed Redis Geo Replication**](/infra-catalog/azure-managed-redis-geo-replication) — the successor's native geo-replication; prefer it for new deployments as classic Premium cache creation retires
+- [**Azure Redis Cache**](/infra/catalog/azure/redis-cache) — both ends of the pair (Premium tier)
+- [**Azure Managed Redis Geo Replication**](/infra/catalog/azure/managed-redis-geo-replication) — the successor's native geo-replication; prefer it for new deployments as classic Premium cache creation retires

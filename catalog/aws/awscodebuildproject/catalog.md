@@ -156,10 +156,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CodePipeline**](/infra-catalog/aws-code-pipeline) — runs this project as a build stage, consuming the `project_name` output in its CodeBuild action configuration
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the service role for source access, log writing, and artifact storage
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for build artifact encryption
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides storage for artifacts, build cache, and S3 log delivery
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — provides a custom log group for build output
-- [**AWS VPC**](/infra-catalog/aws-vpc) — provides VPC and subnets for builds needing private resource access
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls network access for VPC-connected builds
+- [**AWS CodePipeline**](/infra/catalog/aws/code-pipeline) — runs this project as a build stage, consuming the `project_name` output in its CodeBuild action configuration
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the service role for source access, log writing, and artifact storage
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for build artifact encryption
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides storage for artifacts, build cache, and S3 log delivery
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — provides a custom log group for build output
+- [**AWS VPC**](/infra/catalog/aws/vpc) — provides VPC and subnets for builds needing private resource access
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls network access for VPC-connected builds

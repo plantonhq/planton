@@ -95,6 +95,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Model Armor Floor Setting**](/infra-catalog/gcp-model-armor-floor-setting) — the minimum every template must meet, and enforcement on Vertex AI traffic
-- [**GCP Vertex AI Search Engine**](/infra-catalog/gcp-vertex-ai-search-engine) — assistants screen prompts and responses through templates
-- [**GCP Vertex AI Agent Engine**](/infra-catalog/gcp-vertex-ai-agent-engine) — agents that screen their input
+- [**GCP Model Armor Floor Setting**](/infra/catalog/gcp/model-armor-floor-setting) — the minimum every template must meet, and enforcement on Vertex AI traffic
+- [**GCP Vertex AI Search Engine**](/infra/catalog/gcp/vertex-ai-search-engine) — assistants screen prompts and responses through templates
+- [**GCP Vertex AI Agent Engine**](/infra/catalog/gcp/vertex-ai-agent-engine) — agents that screen their input

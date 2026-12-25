@@ -153,11 +153,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Cognito User Pool Client**](/infra-catalog/aws-cognito-user-pool-client) — the app client that applications authenticate through; binds `user_pool_id`
-- [**AWS Cognito Identity Provider**](/infra-catalog/aws-cognito-identity-provider) — federates Google/Facebook/Apple/OIDC/SAML sign-in into this pool
-- [**AWS Cognito Resource Server**](/infra-catalog/aws-cognito-resource-server) — defines custom OAuth scopes for APIs protected by this pool
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the SNS caller role SMS delivery rides on
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — authentication lifecycle triggers, token customization, and custom message senders
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — encrypts codes handed to custom sender Lambdas
-- [**AWS ACM Certificate**](/infra-catalog/aws-cert-manager-cert) — the us-east-1 certificate for custom hosted UI domains
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group), [**AWS Kinesis Firehose**](/infra-catalog/aws-kinesis-firehose), [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — log export destinations
+- [**AWS Cognito User Pool Client**](/infra/catalog/aws/cognito-user-pool-client) — the app client that applications authenticate through; binds `user_pool_id`
+- [**AWS Cognito Identity Provider**](/infra/catalog/aws/cognito-identity-provider) — federates Google/Facebook/Apple/OIDC/SAML sign-in into this pool
+- [**AWS Cognito Resource Server**](/infra/catalog/aws/cognito-resource-server) — defines custom OAuth scopes for APIs protected by this pool
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the SNS caller role SMS delivery rides on
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — authentication lifecycle triggers, token customization, and custom message senders
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — encrypts codes handed to custom sender Lambdas
+- [**AWS ACM Certificate**](/infra/catalog/aws/cert-manager-cert) — the us-east-1 certificate for custom hosted UI domains
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group), [**AWS Kinesis Firehose**](/infra/catalog/aws/kinesis-firehose), [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — log export destinations

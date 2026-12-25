@@ -149,7 +149,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS ECR Repository**](/infra-catalog/aws-ecr-repo) — the individual repositories this registry-level posture governs
-- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — holds upstream credentials for authenticated cache rules (named under `ecr-pullthroughcache/`)
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — pull-time exclusions, cross-account cache pulls, and template-creation roles
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption stamped onto auto-created repositories via template encryption
+- [**AWS ECR Repository**](/infra/catalog/aws/ecr-repo) — the individual repositories this registry-level posture governs
+- [**AWS Secrets Manager Secret**](/infra/catalog/aws/secrets-manager-secret) — holds upstream credentials for authenticated cache rules (named under `ecr-pullthroughcache/`)
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — pull-time exclusions, cross-account cache pulls, and template-creation roles
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption stamped onto auto-created repositories via template encryption

@@ -105,6 +105,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Tag Key**](/infra-catalog/gcp-tag-key) — the key this value belongs to
-- [**GCP Tag Binding**](/infra-catalog/gcp-tag-binding) — attaches this value to a resource
-- [**GCP Organization Policy**](/infra-catalog/gcp-org-policy) — rules conditioned on this value
+- [**GCP Tag Key**](/infra/catalog/gcp/tag-key) — the key this value belongs to
+- [**GCP Tag Binding**](/infra/catalog/gcp/tag-binding) — attaches this value to a resource
+- [**GCP Organization Policy**](/infra/catalog/gcp/org-policy) — rules conditioned on this value

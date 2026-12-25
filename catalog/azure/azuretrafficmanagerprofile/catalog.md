@@ -127,6 +127,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Traffic Manager Endpoint**](/infra-catalog/azure-traffic-manager-endpoint) — the destinations this profile steers to; each references the profile's `traffic_manager_profile_id` output.
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — holds the profile's metadata record; reference its `resource_group_name` output.
-- [**Azure DNS Record**](/infra-catalog/azure-dns-record) — points your own domain at the profile: a CNAME to the `fqdn` output, or an alias record targeting the profile's ARM ID.
+- [**Azure Traffic Manager Endpoint**](/infra/catalog/azure/traffic-manager-endpoint) — the destinations this profile steers to; each references the profile's `traffic_manager_profile_id` output.
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — holds the profile's metadata record; reference its `resource_group_name` output.
+- [**Azure DNS Record**](/infra/catalog/azure/dns-record) — points your own domain at the profile: a CNAME to the `fqdn` output, or an alias record targeting the profile's ARM ID.

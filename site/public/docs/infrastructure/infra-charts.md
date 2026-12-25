@@ -125,7 +125,7 @@ An organization's chart for an AWS ECS environment shows how charts work in prac
 Such a chart takes a handful of parameters (availability zones, domain name, service name, service port, toggles for DNS and HTTPS) and produces every resource above in dependency order.
 
 <!-- SCREENSHOT: Infra Chart detail page
-  Page: /resource/infra-hub/infra-chart/[infraChartId]
+  Page: /[org]/infra/chart/[chartSlug]
   Action: Show a chart with template files and parameters visible
   Focus: The template YAML viewer and parameter list
   Alt: Infra Chart detail page showing template YAML files and a list of configurable parameters

@@ -57,7 +57,7 @@ Navigate to any resource's detail page in the web console and open the **Version
 - Version ID
 
 <!-- SCREENSHOT: Resource versions list
-  Page: /orgs/{org}/infra-component/{env}/{kind}/{name}/versions
+  Page: /{org}/infra/component/{env}/{kind}/{name}/versions
   Action: Show the versions tab for an Infra Component with at least 3 version entries
   Focus: The versions list showing version names, users, event types, and status icons
   Alt: Resource versions list showing chronological change history with user avatars, event types, and deployment status indicators
@@ -68,7 +68,7 @@ Navigate to any resource's detail page in the web console and open the **Version
 Click any version to see the complete YAML representation of the resource at that point in time. This is the full snapshot — not a diff, but the entire resource state. Useful for understanding what a resource looked like at a specific moment.
 
 <!-- SCREENSHOT: Version detail view
-  Page: /orgs/{org}/infra-component/{env}/{kind}/{name}/versions/{versionId}
+  Page: /{org}/infra/component/{env}/{kind}/{name}/versions/{versionId}
   Action: Show the full version detail with YAML content
   Focus: The YAML viewer showing the complete resource state
   Alt: Version detail view showing the full YAML resource state at a specific point in time
@@ -86,7 +86,7 @@ Two display modes are available:
 For Infra Components, vertical tabs switch between the **Manifest** diff (infrastructure definition only) and the **Wrapper** diff (full resource including platform metadata). The Manifest tab focuses your attention on the infrastructure changes that matter.
 
 <!-- SCREENSHOT: Diff view with side-by-side comparison
-  Page: /orgs/{org}/infra-component/{env}/{kind}/{name}/versions/{versionId}/diff
+  Page: /{org}/infra/component/{env}/{kind}/{name}/versions/{versionId}/diff
   Action: Show the diff view in side-by-side mode with visible additions and removals
   Focus: The diff display showing changed lines highlighted in green and red
   Alt: Version diff view showing side-by-side comparison of resource changes with additions highlighted in green and removals in red

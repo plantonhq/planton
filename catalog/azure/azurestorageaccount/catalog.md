@@ -168,18 +168,18 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the account is created in
-- [**Azure Storage Container**](/infra-catalog/azure-storage-container) — blob containers referencing the account ID (the primary composition edge)
-- [**Azure Storage Share**](/infra-catalog/azure-storage-share) — SMB/NFS file shares on the account's file service
-- [**Azure Storage Queue**](/infra-catalog/azure-storage-queue) — lightweight message queues on the account's queue service
-- [**Azure Storage Table**](/infra-catalog/azure-storage-table) — NoSQL key-attribute tables on the account's table service
-- [**Azure Storage Data Lake Gen2 Filesystem**](/infra-catalog/azure-storage-data-lake-gen2-filesystem) — Data Lake filesystems on a hierarchical-namespace account
-- [**Azure Storage Local User**](/infra-catalog/azure-storage-local-user) — SFTP credentials when the SFTP endpoint is on
-- [**Azure Storage Encryption Scope**](/infra-catalog/azure-storage-encryption-scope) — per-scope encryption keys within the account
-- [**Azure Storage Object Replication**](/infra-catalog/azure-storage-object-replication) — cross-account async blob replication policies
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — unwraps the customer-managed key; composes vault grants before the account exists
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed encryption key
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — service-endpoint subnets admitted through the firewall
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — private connectivity when the public endpoint is off
-- [**Azure Monitor Diagnostic Setting**](/infra-catalog/azure-monitor-diagnostic-setting) — data-access telemetry against the per-service IDs
-- [**Azure Function App**](/infra-catalog/azure-function-app) and [**Azure Linux Web App**](/infra-catalog/azure-linux-web-app) — bind the account for their runtime storage
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the account is created in
+- [**Azure Storage Container**](/infra/catalog/azure/storage-container) — blob containers referencing the account ID (the primary composition edge)
+- [**Azure Storage Share**](/infra/catalog/azure/storage-share) — SMB/NFS file shares on the account's file service
+- [**Azure Storage Queue**](/infra/catalog/azure/storage-queue) — lightweight message queues on the account's queue service
+- [**Azure Storage Table**](/infra/catalog/azure/storage-table) — NoSQL key-attribute tables on the account's table service
+- [**Azure Storage Data Lake Gen2 Filesystem**](/infra/catalog/azure/storage-data-lake-gen2-filesystem) — Data Lake filesystems on a hierarchical-namespace account
+- [**Azure Storage Local User**](/infra/catalog/azure/storage-local-user) — SFTP credentials when the SFTP endpoint is on
+- [**Azure Storage Encryption Scope**](/infra/catalog/azure/storage-encryption-scope) — per-scope encryption keys within the account
+- [**Azure Storage Object Replication**](/infra/catalog/azure/storage-object-replication) — cross-account async blob replication policies
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — unwraps the customer-managed key; composes vault grants before the account exists
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed encryption key
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — service-endpoint subnets admitted through the firewall
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — private connectivity when the public endpoint is off
+- [**Azure Monitor Diagnostic Setting**](/infra/catalog/azure/monitor-diagnostic-setting) — data-access telemetry against the per-service IDs
+- [**Azure Function App**](/infra/catalog/azure/function-app) and [**Azure Linux Web App**](/infra/catalog/azure/linux-web-app) — bind the account for their runtime storage

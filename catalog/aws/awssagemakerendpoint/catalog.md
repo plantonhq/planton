@@ -129,8 +129,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS SageMaker Model**](/infra-catalog/aws-sagemaker-model) — the model each variant serves, wired via the variant's `model` reference
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role for inference-component endpoints whose variants omit a model
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for ML volumes, captured data, and async outputs
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — success and error notifications for async inference
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — destinations for data capture, async responses, and core dumps, referenced by URI
+- [**AWS SageMaker Model**](/infra/catalog/aws/sagemaker-model) — the model each variant serves, wired via the variant's `model` reference
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role for inference-component endpoints whose variants omit a model
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for ML volumes, captured data, and async outputs
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — success and error notifications for async inference
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — destinations for data capture, async responses, and core dumps, referenced by URI

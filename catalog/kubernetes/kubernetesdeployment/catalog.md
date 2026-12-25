@@ -140,7 +140,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the target namespace for the Deployment
-- [**Kubernetes ServiceAccount**](/infra-catalog/kubernetes-service-account) — the composed identity pods run as, carrying workload-identity bindings and pull secrets
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — exposes the Deployment's Service externally with host/path routing and TLS
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — Gateway API exposure referencing the exported Service
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the target namespace for the Deployment
+- [**Kubernetes ServiceAccount**](/infra/catalog/kubernetes/service-account) — the composed identity pods run as, carrying workload-identity bindings and pull secrets
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — exposes the Deployment's Service externally with host/path routing and TLS
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — Gateway API exposure referencing the exported Service

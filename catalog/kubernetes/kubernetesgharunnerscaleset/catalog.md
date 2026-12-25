@@ -141,7 +141,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GitHub Actions Runner Scale Set Controller**](/infra-catalog/kubernetes-gha-runner-scale-set-controller) — the prerequisite engine that reconciles this fleet into listener and runner pods
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the fleet
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — backs the per-runner work volumes in `kubernetes` container mode
-- [**Kubernetes ConfigMap**](/infra-catalog/kubernetes-config-map) — holds the private CA certificate for a self-signed GitHub Enterprise Server
+- [**GitHub Actions Runner Scale Set Controller**](/infra/catalog/kubernetes/gha-runner-scale-set-controller) — the prerequisite engine that reconciles this fleet into listener and runner pods
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the fleet
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — backs the per-runner work volumes in `kubernetes` container mode
+- [**Kubernetes ConfigMap**](/infra/catalog/kubernetes/config-map) — holds the private CA certificate for a self-signed GitHub Enterprise Server

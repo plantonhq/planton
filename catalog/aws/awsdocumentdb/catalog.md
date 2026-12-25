@@ -156,6 +156,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for the DB subnet group across multiple Availability Zones
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides network access control for the cluster endpoint
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides customer-managed keys for storage and Performance Insights encryption
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for the DB subnet group across multiple Availability Zones
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides network access control for the cluster endpoint
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides customer-managed keys for storage and Performance Insights encryption

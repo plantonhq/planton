@@ -109,5 +109,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the roles federated users assume; their trust policies name this provider's ARN
-- [**AWS IAM User**](/infra-catalog/aws-iam-user) — what federation replaces: long-lived per-human credentials give way to short-lived role sessions
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the roles federated users assume; their trust policies name this provider's ARN
+- [**AWS IAM User**](/infra/catalog/aws/iam-user) — what federation replaces: long-lived per-human credentials give way to short-lived role sessions

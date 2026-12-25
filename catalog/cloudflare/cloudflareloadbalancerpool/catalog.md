@@ -123,5 +123,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Load Balancer Monitor**](/infra-catalog/cloudflare-load-balancer-monitor) — health-checks this pool's origins
-- [**Cloudflare Load Balancer**](/infra-catalog/cloudflare-load-balancer) — references this pool as a default, fallback, or geo-routed pool
+- [**Cloudflare Load Balancer Monitor**](/infra/catalog/cloudflare/load-balancer-monitor) — health-checks this pool's origins
+- [**Cloudflare Load Balancer**](/infra/catalog/cloudflare/load-balancer) — references this pool as a default, fallback, or geo-routed pool

@@ -121,6 +121,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SNS Subscription**](/infra-catalog/aws-sns-subscription) — delivers this topic's messages to an SQS queue, Lambda function, HTTP/S endpoint, or other target
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for message encryption at rest
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the CloudWatch logging roles for delivery status feedback
+- [**AWS SNS Subscription**](/infra/catalog/aws/sns-subscription) — delivers this topic's messages to an SQS queue, Lambda function, HTTP/S endpoint, or other target
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for message encryption at rest
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the CloudWatch logging roles for delivery status feedback

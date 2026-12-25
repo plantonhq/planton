@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the target namespace for the Job
-- [**Kubernetes ServiceAccount**](/infra-catalog/kubernetes-service-account) — keyless cloud access for the run's lifetime via workload identity
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — image pull secrets and referenced credential material
-- [**Kubernetes CronJob**](/infra-catalog/kubernetes-cron-job) — the scheduled twin: runs this same batch surface on a cron schedule
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the target namespace for the Job
+- [**Kubernetes ServiceAccount**](/infra/catalog/kubernetes/service-account) — keyless cloud access for the run's lifetime via workload identity
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — image pull secrets and referenced credential material
+- [**Kubernetes CronJob**](/infra/catalog/kubernetes/cron-job) — the scheduled twin: runs this same batch surface on a cron schedule

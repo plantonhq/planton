@@ -106,6 +106,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP GKE Fleet**](/infra-catalog/gcp-gke-fleet) — the fleet the feature configures
-- [**GCP GKE Fleet Scope**](/infra-catalog/gcp-gke-fleet-scope) — team scopes that use allowlisted custom roles
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — clusters the features reach
+- [**GCP GKE Fleet**](/infra/catalog/gcp/gke-fleet) — the fleet the feature configures
+- [**GCP GKE Fleet Scope**](/infra/catalog/gcp/gke-fleet-scope) — team scopes that use allowlisted custom roles
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — clusters the features reach

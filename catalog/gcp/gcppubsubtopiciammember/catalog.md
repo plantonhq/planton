@@ -116,8 +116,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — its `topic_id` output feeds the topic field; the topic this grant controls access to
-- [**GCP Logging Sink**](/infra-catalog/gcp-logging-sink) — its `writer_identity` output feeds the member field for Pub/Sub log exports
-- [**GCP SCC Notification Config**](/infra-catalog/gcp-scc-notification-config) — its `service_account_member` output feeds the member field for findings notifications
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — its `member` output feeds the member field for workload access
-- [**GCP IAM Custom Role**](/infra-catalog/gcp-iam-custom-role) — its `name` output feeds the role field for curated permission bundles
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — its `topic_id` output feeds the topic field; the topic this grant controls access to
+- [**GCP Logging Sink**](/infra/catalog/gcp/logging-sink) — its `writer_identity` output feeds the member field for Pub/Sub log exports
+- [**GCP SCC Notification Config**](/infra/catalog/gcp/scc-notification-config) — its `service_account_member` output feeds the member field for findings notifications
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — its `member` output feeds the member field for workload access
+- [**GCP IAM Custom Role**](/infra/catalog/gcp/iam-custom-role) — its `name` output feeds the role field for curated permission bundles

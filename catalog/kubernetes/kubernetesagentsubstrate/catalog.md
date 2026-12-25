@@ -191,14 +191,14 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Agent Substrate Worker Pool**](/infra-catalog/kubernetes-agent-substrate-worker-pool) — the workers agents run on, from this release's worker image outputs.
-- [**Agent Substrate Sandbox Config**](/infra-catalog/kubernetes-agent-substrate-sandbox-config) — a runtime of your own beside `gvisor-default`.
-- [**Agent Substrate CSI Driver Config**](/infra-catalog/kubernetes-agent-substrate-csi-driver-config) — your CSI driver registered for agents' external volumes.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — own `ate-system` so the Secrets this kind reads can be placed there first.
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — the S3 access key, or an external database's connection strings.
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — an in-cluster S3 store for snapshots.
-- [**GKE Cluster**](/infra-catalog/gcp-gke-cluster) — a cluster created with the pod-certificate APIs.
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the identities the API server and node agent act as, and the one snapshots move as.
-- [**GCP Service Account IAM Member**](/infra-catalog/gcp-service-account-iam-member) — the API server's grant to mint the transfer account's tokens.
-- [**Cloud SQL**](/infra-catalog/gcp-cloud-sql) — the managed database, with IAM login.
-- [**GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — the snapshot store on Google Cloud.
+- [**Agent Substrate Worker Pool**](/infra/catalog/kubernetes/agent-substrate-worker-pool) — the workers agents run on, from this release's worker image outputs.
+- [**Agent Substrate Sandbox Config**](/infra/catalog/kubernetes/agent-substrate-sandbox-config) — a runtime of your own beside `gvisor-default`.
+- [**Agent Substrate CSI Driver Config**](/infra/catalog/kubernetes/agent-substrate-csi-driver-config) — your CSI driver registered for agents' external volumes.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — own `ate-system` so the Secrets this kind reads can be placed there first.
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — the S3 access key, or an external database's connection strings.
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — an in-cluster S3 store for snapshots.
+- [**GKE Cluster**](/infra/catalog/gcp/gke-cluster) — a cluster created with the pod-certificate APIs.
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the identities the API server and node agent act as, and the one snapshots move as.
+- [**GCP Service Account IAM Member**](/infra/catalog/gcp/service-account-iam-member) — the API server's grant to mint the transfer account's tokens.
+- [**Cloud SQL**](/infra/catalog/gcp/cloud-sql) — the managed database, with IAM login.
+- [**GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — the snapshot store on Google Cloud.

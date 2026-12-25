@@ -98,7 +98,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — attaches this policy through `managedPolicyArns` and can carry it as a `permissionsBoundary`
-- [**AWS IAM Instance Profile**](/infra-catalog/aws-iam-instance-profile) — delivers a role (and the policies attached to it) to EC2 instances
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the most common Resource target of shared read/write grants
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — its execution role attaches managed policies for the function's data access
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — attaches this policy through `managedPolicyArns` and can carry it as a `permissionsBoundary`
+- [**AWS IAM Instance Profile**](/infra/catalog/aws/iam-instance-profile) — delivers a role (and the policies attached to it) to EC2 instances
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the most common Resource target of shared read/write grants
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — its execution role attaches managed policies for the function's data access

@@ -119,6 +119,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the Spanner instance is created
-- [**GCP Spanner Database**](/infra-catalog/gcp-spanner-database) — databases live on this instance and reference it by `instance_name`
-- [**GCP Spanner Backup Schedule**](/infra-catalog/gcp-spanner-backup-schedule) — explicit backup schedules for databases on this instance
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the Spanner instance is created
+- [**GCP Spanner Database**](/infra/catalog/gcp/spanner-database) — databases live on this instance and reference it by `instance_name`
+- [**GCP Spanner Backup Schedule**](/infra/catalog/gcp/spanner-backup-schedule) — explicit backup schedules for databases on this instance

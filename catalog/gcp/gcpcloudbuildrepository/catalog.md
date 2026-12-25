@@ -86,6 +86,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Build Connection**](/infra-catalog/gcp-cloud-build-connection) — the connection the repository is linked through
-- [**GCP Cloud Build Trigger**](/infra-catalog/gcp-cloud-build-trigger) — builds started by the repository's events
-- [**GCP Deploy Custom Target Type**](/infra-catalog/gcp-deploy-custom-target-type) — Skaffold modules read from the repository
+- [**GCP Cloud Build Connection**](/infra/catalog/gcp/cloud-build-connection) — the connection the repository is linked through
+- [**GCP Cloud Build Trigger**](/infra/catalog/gcp/cloud-build-trigger) — builds started by the repository's events
+- [**GCP Deploy Custom Target Type**](/infra/catalog/gcp/deploy-custom-target-type) — Skaffold modules read from the repository

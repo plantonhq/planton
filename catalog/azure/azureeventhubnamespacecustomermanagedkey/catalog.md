@@ -121,9 +121,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Event Hub Namespace**](/infra-catalog/azure-event-hub-namespace) — the single-tenant namespace being encrypted
-- [**Azure Event Hub Cluster**](/infra-catalog/azure-event-hub-cluster) — the dedicated capacity that qualifies a namespace for CMK (or PREMIUM)
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the encryption keys, referenced versionless for automatic rotation
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — must have purge protection enabled
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the optional fleet unwrap identity
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — the "Key Vault Crypto Service Encryption User" grant on the vault
+- [**Azure Event Hub Namespace**](/infra/catalog/azure/event-hub-namespace) — the single-tenant namespace being encrypted
+- [**Azure Event Hub Cluster**](/infra/catalog/azure/event-hub-cluster) — the dedicated capacity that qualifies a namespace for CMK (or PREMIUM)
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the encryption keys, referenced versionless for automatic rotation
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — must have purge protection enabled
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the optional fleet unwrap identity
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — the "Key Vault Crypto Service Encryption User" grant on the vault

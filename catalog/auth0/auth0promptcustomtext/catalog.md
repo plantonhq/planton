@@ -97,7 +97,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Prompt**](/infra-catalog/auth0-prompt) — the Universal Login experience custom text needs, and the identifier-first flow that decides which prompts people see.
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — the friendly name `${companyName}` reads.
-- [**Auth0 Client (Application)**](/infra-catalog/auth0-client) — the application name `${clientName}` reads.
-- [**Auth0 Prompt Screen Partials**](/infra-catalog/auth0-prompt-screen-partials) — extra fields whose labels read `var-<name>` keys defined here.
+- [**Auth0 Prompt**](/infra/catalog/auth0/prompt) — the Universal Login experience custom text needs, and the identifier-first flow that decides which prompts people see.
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — the friendly name `${companyName}` reads.
+- [**Auth0 Client (Application)**](/infra/catalog/auth0/client) — the application name `${clientName}` reads.
+- [**Auth0 Prompt Screen Partials**](/infra/catalog/auth0/prompt-screen-partials) — extra fields whose labels read `var-<name>` keys defined here.

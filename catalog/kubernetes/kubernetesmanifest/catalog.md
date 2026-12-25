@@ -116,6 +116,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the default namespace for manifest resources
-- [**Helm Release**](/infra-catalog/kubernetes-helm-release) — the right escape hatch when the vendor publishes a chart rather than raw YAML
-- [**Kubernetes ConfigMap**](/infra-catalog/kubernetes-config-map) — the typed kind a single configuration document belongs in
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the default namespace for manifest resources
+- [**Helm Release**](/infra/catalog/kubernetes/helm-release) — the right escape hatch when the vendor publishes a chart rather than raw YAML
+- [**Kubernetes ConfigMap**](/infra/catalog/kubernetes/config-map) — the typed kind a single configuration document belongs in

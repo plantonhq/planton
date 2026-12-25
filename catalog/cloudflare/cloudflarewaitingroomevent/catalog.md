@@ -124,5 +124,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Waiting Room**](/infra-catalog/cloudflare-waiting-room) — the room this event overrides; create it first and wire `waitingRoomId` from its output
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone the room belongs to; `zoneId` references its `zone_id` output
+- [**Cloudflare Waiting Room**](/infra/catalog/cloudflare/waiting-room) — the room this event overrides; create it first and wire `waitingRoomId` from its output
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone the room belongs to; `zoneId` references its `zone_id` output

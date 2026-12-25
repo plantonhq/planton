@@ -95,5 +95,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Kubernetes Cluster**](/infra-catalog/digital-ocean-kubernetes-cluster) — its `registryIntegration` toggle lets cluster workloads pull from this registry account-wide, with no image pull secret
-- [**DigitalOcean App Platform App**](/infra-catalog/digital-ocean-app) — services, workers, and jobs deploy images from this registry via the `docr` image source, using the account's registry access
+- [**DigitalOcean Kubernetes Cluster**](/infra/catalog/digitalocean/kubernetes-cluster) — its `registryIntegration` toggle lets cluster workloads pull from this registry account-wide, with no image pull secret
+- [**DigitalOcean App Platform App**](/infra/catalog/digitalocean/app) — services, workers, and jobs deploy images from this registry via the `docr` image source, using the account's registry access

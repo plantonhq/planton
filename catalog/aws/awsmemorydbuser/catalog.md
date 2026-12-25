@@ -1,6 +1,6 @@
 # AWS MemoryDB User
 
-Deploys a MemoryDB user — one identity in MemoryDB's Access Control List (ACL) authentication system. MemoryDB has exactly one authentication model: every cluster attaches an ACL, and an ACL is a set of users. If an application should reach a MemoryDB cluster with credentials, a user is how that identity exists. Each user carries a Redis ACL access string scoping which commands and keys it may touch, so per-application least-privilege access is the natural shape: one user per application, grouped into ACLs ([AWS MemoryDB ACL](/infra-catalog/aws-memorydb-acl)), with the ACL attached to the cluster. Password material lives in managed secrets referenced from the spec — never in the manifest.
+Deploys a MemoryDB user — one identity in MemoryDB's Access Control List (ACL) authentication system. MemoryDB has exactly one authentication model: every cluster attaches an ACL, and an ACL is a set of users. If an application should reach a MemoryDB cluster with credentials, a user is how that identity exists. Each user carries a Redis ACL access string scoping which commands and keys it may touch, so per-application least-privilege access is the natural shape: one user per application, grouped into ACLs ([AWS MemoryDB ACL](/infra/catalog/aws/memorydb-acl)), with the ACL attached to the cluster. Password material lives in managed secrets referenced from the spec — never in the manifest.
 
 ## What Gets Created
 
@@ -91,5 +91,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS MemoryDB ACL**](/infra-catalog/aws-memorydb-acl) — collects users into the attachment unit clusters consume (references `user_name`)
-- [**AWS MemoryDB Cluster**](/infra-catalog/aws-memorydb-cluster) — the durable database the user ultimately authenticates against, via its attached ACL
+- [**AWS MemoryDB ACL**](/infra/catalog/aws/memorydb-acl) — collects users into the attachment unit clusters consume (references `user_name`)
+- [**AWS MemoryDB Cluster**](/infra/catalog/aws/memorydb-cluster) — the durable database the user ultimately authenticates against, via its attached ACL

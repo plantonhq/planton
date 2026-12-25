@@ -128,7 +128,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the vault's resource group, where the protected item lives
-- [**Azure Recovery Services Vault**](/infra-catalog/azure-recovery-services-vault) — the vault that protects the VM
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — the machine being protected, referenced by its `vm_id` output
-- [**Azure Backup Policy (VM)**](/infra-catalog/azure-backup-policy-vm) — the schedule and retention the VM binds to
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the vault's resource group, where the protected item lives
+- [**Azure Recovery Services Vault**](/infra/catalog/azure/recovery-services-vault) — the vault that protects the VM
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — the machine being protected, referenced by its `vm_id` output
+- [**Azure Backup Policy (VM)**](/infra/catalog/azure/backup-policy-vm) — the schedule and retention the VM binds to

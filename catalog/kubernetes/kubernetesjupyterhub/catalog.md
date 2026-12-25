@@ -153,9 +153,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the durable hub-state database; the `hub.database.postgres` foreign-key defaults point at it
-- [**MySQL**](/infra-catalog/kubernetes-mysql) — the MySQL alternative for hub state
-- [**Keycloak**](/infra-catalog/kubernetes-keycloak) — the natural OIDC issuer; a realm's endpoints slot into `authentication.oidc`
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the deployment
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — Gateway API exposure over the exported `proxy_public_service` handle, where TLS terminates
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — the Ingress alternative for exposing the front door
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the durable hub-state database; the `hub.database.postgres` foreign-key defaults point at it
+- [**MySQL**](/infra/catalog/kubernetes/mysql) — the MySQL alternative for hub state
+- [**Keycloak**](/infra/catalog/kubernetes/keycloak) — the natural OIDC issuer; a realm's endpoints slot into `authentication.oidc`
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the deployment
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — Gateway API exposure over the exported `proxy_public_service` handle, where TLS terminates
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — the Ingress alternative for exposing the front door

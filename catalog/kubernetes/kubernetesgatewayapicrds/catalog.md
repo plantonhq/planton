@@ -88,12 +88,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 This kind is the family prerequisite: every Gateway API kind in the catalog deploys onto the CRDs it installs.
 
-- [**Kubernetes GatewayClass**](/infra-catalog/kubernetes-gateway-class) — binds a controller implementation to the API these CRDs define
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — the traffic-handling instance deployed onto these CRDs
-- [**Kubernetes ListenerSet**](/infra-catalog/kubernetes-listener-set) — merges additional listeners into an opted-in Gateway
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — the workhorse route kind
-- [**Kubernetes GRPCRoute**](/infra-catalog/kubernetes-grpc-route) — gRPC method-level routing
-- [**Kubernetes TLSRoute**](/infra-catalog/kubernetes-tls-route) — SNI-based routing for passthrough TLS
-- [**Kubernetes TCPRoute**](/infra-catalog/kubernetes-tcp-route) — raw TCP forwarding (standard-channel from v1.6.0)
-- [**Kubernetes UDPRoute**](/infra-catalog/kubernetes-udp-route) — raw UDP forwarding (standard-channel from v1.6.0)
-- [**Kubernetes ReferenceGrant**](/infra-catalog/kubernetes-reference-grant) — cross-namespace reference permissions for the family
+- [**Kubernetes GatewayClass**](/infra/catalog/kubernetes/gateway-class) — binds a controller implementation to the API these CRDs define
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — the traffic-handling instance deployed onto these CRDs
+- [**Kubernetes ListenerSet**](/infra/catalog/kubernetes/listener-set) — merges additional listeners into an opted-in Gateway
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — the workhorse route kind
+- [**Kubernetes GRPCRoute**](/infra/catalog/kubernetes/grpc-route) — gRPC method-level routing
+- [**Kubernetes TLSRoute**](/infra/catalog/kubernetes/tls-route) — SNI-based routing for passthrough TLS
+- [**Kubernetes TCPRoute**](/infra/catalog/kubernetes/tcp-route) — raw TCP forwarding (standard-channel from v1.6.0)
+- [**Kubernetes UDPRoute**](/infra/catalog/kubernetes/udp-route) — raw UDP forwarding (standard-channel from v1.6.0)
+- [**Kubernetes ReferenceGrant**](/infra/catalog/kubernetes/reference-grant) — cross-namespace reference permissions for the family

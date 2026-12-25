@@ -165,8 +165,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for the ElastiCache subnet group across multiple Availability Zones
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides network access control for the Redis endpoint
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for at-rest encryption
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — receives cluster event notifications for failover and maintenance events
-- [**AWS ElastiCache User Group**](/infra-catalog/aws-elasticache-user-group) — provides Redis ACL user groups for fine-grained authentication
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for the ElastiCache subnet group across multiple Availability Zones
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides network access control for the Redis endpoint
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for at-rest encryption
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — receives cluster event notifications for failover and maintenance events
+- [**AWS ElastiCache User Group**](/infra/catalog/aws/elasticache-user-group) — provides Redis ACL user groups for fine-grained authentication

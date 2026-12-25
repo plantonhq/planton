@@ -107,5 +107,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Tunnel**](/infra-catalog/cloudflare-zero-trust-tunnel) — the tunnel that serves this route's network
-- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra-catalog/cloudflare-zero-trust-tunnel-virtual-network) — the routing segment this route belongs to
+- [**Cloudflare Zero Trust Tunnel**](/infra/catalog/cloudflare/zero-trust-tunnel) — the tunnel that serves this route's network
+- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra/catalog/cloudflare/zero-trust-tunnel-virtual-network) — the routing segment this route belongs to

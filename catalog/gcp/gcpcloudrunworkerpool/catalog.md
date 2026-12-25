@@ -129,9 +129,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — the request-serving sibling
-- [**GCP Cloud Run Job**](/infra-catalog/gcp-cloud-run-job) — run-to-completion work
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the runtime identity
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — direct VPC egress
-- [**GCP Redis Cluster**](/infra-catalog/gcp-redis-cluster) — a cache a worker reaches privately
-- [**GCP Pub/Sub Subscription**](/infra-catalog/gcp-pub-sub-subscription) — the queue a worker pulls from
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — the request-serving sibling
+- [**GCP Cloud Run Job**](/infra/catalog/gcp/cloud-run-job) — run-to-completion work
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the runtime identity
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — direct VPC egress
+- [**GCP Redis Cluster**](/infra/catalog/gcp/redis-cluster) — a cache a worker reaches privately
+- [**GCP Pub/Sub Subscription**](/infra/catalog/gcp/pub-sub-subscription) — the queue a worker pulls from

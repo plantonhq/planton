@@ -157,12 +157,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — proxy and non-proxy backends, and TOKEN/REQUEST authorizer functions
-- [**AWS REST API Domain**](/infra-catalog/aws-rest-api-domain) — custom domains mapping onto this API's `rest_api_id` and `stage_name`
-- [**AWS REST API Usage Plan**](/infra-catalog/aws-rest-api-usage-plan) — API keys, quotas, and throttling attached to this API's stage
-- [**AWS REST API VPC Link**](/infra-catalog/aws-rest-api-vpc-link) — the path to NLB-fronted private backends
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — token validation for `COGNITO_USER_POOLS` authorizers
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — stage access log delivery
-- [**AWS WAF Web ACL**](/infra-catalog/aws-waf-web-acl) — associates with the `stage_arn` to filter traffic
-- [**AWS HTTP API Gateway**](/infra-catalog/aws-http-api-gateway) — the leaner API Gateway v2 alternative for plain proxy workloads
-- [**AWS Bedrock AgentCore Gateway**](/infra-catalog/aws-bedrock-agent-core-gateway) — fronts this API's stage as MCP tools for agents
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — proxy and non-proxy backends, and TOKEN/REQUEST authorizer functions
+- [**AWS REST API Domain**](/infra/catalog/aws/rest-api-domain) — custom domains mapping onto this API's `rest_api_id` and `stage_name`
+- [**AWS REST API Usage Plan**](/infra/catalog/aws/rest-api-usage-plan) — API keys, quotas, and throttling attached to this API's stage
+- [**AWS REST API VPC Link**](/infra/catalog/aws/rest-api-vpc-link) — the path to NLB-fronted private backends
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — token validation for `COGNITO_USER_POOLS` authorizers
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — stage access log delivery
+- [**AWS WAF Web ACL**](/infra/catalog/aws/waf-web-acl) — associates with the `stage_arn` to filter traffic
+- [**AWS HTTP API Gateway**](/infra/catalog/aws/http-api-gateway) — the leaner API Gateway v2 alternative for plain proxy workloads
+- [**AWS Bedrock AgentCore Gateway**](/infra/catalog/aws/bedrock-agent-core-gateway) — fronts this API's stage as MCP tools for agents

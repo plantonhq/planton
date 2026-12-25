@@ -123,5 +123,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the policy is created
-- [**GCP Dataproc Cluster**](/infra-catalog/gcp-dataproc-cluster) — attaches this policy via `autoscalingPolicyUri`; one policy can govern many clusters
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the policy is created
+- [**GCP Dataproc Cluster**](/infra/catalog/gcp/dataproc-cluster) — attaches this policy via `autoscalingPolicyUri`; one policy can govern many clusters

@@ -121,8 +121,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Istio Base CRDs**](/infra-catalog/kubernetes-istio-base-crds) — the CRD prerequisite; the policy kind must exist before this resource can be applied.
-- [**Istio**](/infra-catalog/kubernetes-istio) — the control plane that enforces the policy; nothing is enforced where istiod is not active.
-- [**Istio Request Authentication**](/infra-catalog/kubernetes-request-authentication) — validates JWTs so rules can match `requestPrincipals` and JWT-claim conditions.
-- [**Istio Peer Authentication**](/infra-catalog/kubernetes-peer-authentication) — enforces mTLS so rules can match peer `principals` and `namespaces`.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target the policy is registered in.
+- [**Istio Base CRDs**](/infra/catalog/kubernetes/istio-base-crds) — the CRD prerequisite; the policy kind must exist before this resource can be applied.
+- [**Istio**](/infra/catalog/kubernetes/istio) — the control plane that enforces the policy; nothing is enforced where istiod is not active.
+- [**Istio Request Authentication**](/infra/catalog/kubernetes/request-authentication) — validates JWTs so rules can match `requestPrincipals` and JWT-claim conditions.
+- [**Istio Peer Authentication**](/infra/catalog/kubernetes/peer-authentication) — enforces mTLS so rules can match peer `principals` and `namespaces`.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target the policy is registered in.

@@ -117,6 +117,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS NAT Gateway**](/infra-catalog/aws-nat-gateway) — consumes this component's `allocation_id` as the gateway's stable outbound address
-- [**AWS NLB**](/infra-catalog/aws-nlb) — consumes `allocation_id` in subnet mappings to bind a static IP per subnet
-- [**AWS EC2 Instance**](/infra-catalog/aws-ec2-instance) — the attachment target this component references, by `instance_id` or `primary_network_interface_id`
+- [**AWS NAT Gateway**](/infra/catalog/aws/nat-gateway) — consumes this component's `allocation_id` as the gateway's stable outbound address
+- [**AWS NLB**](/infra/catalog/aws/nlb) — consumes `allocation_id` in subnet mappings to bind a static IP per subnet
+- [**AWS EC2 Instance**](/infra/catalog/aws/ec2-instance) — the attachment target this component references, by `instance_id` or `primary_network_interface_id`

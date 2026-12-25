@@ -123,6 +123,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — provides the policies-disabled subnet the NAT addresses draw from
-- [**Azure Load Balancer**](/infra-catalog/azure-load-balancer) — the Standard internal LB the service typically fronts
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — the CONSUMER side that connects to this service
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — provides the policies-disabled subnet the NAT addresses draw from
+- [**Azure Load Balancer**](/infra/catalog/azure/load-balancer) — the Standard internal LB the service typically fronts
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — the CONSUMER side that connects to this service

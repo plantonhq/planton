@@ -120,5 +120,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Waiting Room Event**](/infra-catalog/cloudflare-waiting-room-event) — a scheduled window that temporarily overrides this room's rates, page, or Turnstile settings; wires `waitingRoomId` from this room's output
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone the room protects; `zoneId` references its `zone_id` output
+- [**Cloudflare Waiting Room Event**](/infra/catalog/cloudflare/waiting-room-event) — a scheduled window that temporarily overrides this room's rates, page, or Turnstile settings; wires `waitingRoomId` from this room's output
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone the room protects; `zoneId` references its `zone_id` output

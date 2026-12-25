@@ -1,6 +1,6 @@
 # Percona Operator for MongoDB
 
-Installs the Percona Operator for MongoDB on any Kubernetes cluster from the official psmdb-operator Helm chart. The operator is the ENGINE: it reconciles `PerconaServerMongoDB` custom resources into highly available MongoDB deployments — replica sets with automated failover, sharded clusters, scheduled backups with point-in-time recovery via Percona Backup for MongoDB, TLS, and user management. The databases themselves are declared with [MongoDB](/infra-catalog/kubernetes-mongodb) resources, one per MongoDB cluster.
+Installs the Percona Operator for MongoDB on any Kubernetes cluster from the official psmdb-operator Helm chart. The operator is the ENGINE: it reconciles `PerconaServerMongoDB` custom resources into highly available MongoDB deployments — replica sets with automated failover, sharded clusters, scheduled backups with point-in-time recovery via Percona Backup for MongoDB, TLS, and user management. The databases themselves are declared with [MongoDB](/infra/catalog/kubernetes/mongodb) resources, one per MongoDB cluster.
 
 By the upstream default the operator watches **its own namespace only** — databases live beside their operator. Widen the watch to cluster-wide, or fence it to a named namespace set, from the spec.
 
@@ -123,5 +123,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the operator deployment
-- [**MongoDB**](/infra-catalog/kubernetes-mongodb) — the databases this engine reconciles; declare them in a namespace the operator watches
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the operator deployment
+- [**MongoDB**](/infra/catalog/kubernetes/mongodb) — the databases this engine reconciles; declare them in a namespace the operator watches

@@ -119,7 +119,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the service account is created
-- [**GCP Project IAM Member**](/infra-catalog/gcp-project-iam-member) — consumes the `member` output to grant this account project-scope roles as first-class resources
-- [**GCP Service Account IAM Member**](/infra-catalog/gcp-service-account-iam-member) — consumes the `name` output to control who may impersonate or act as this account
-- [**GCP IAM Custom Role**](/infra-catalog/gcp-iam-custom-role) — its `name` output slots into `projectIamRoles` for least-privilege custom bundles
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the service account is created
+- [**GCP Project IAM Member**](/infra/catalog/gcp/project-iam-member) — consumes the `member` output to grant this account project-scope roles as first-class resources
+- [**GCP Service Account IAM Member**](/infra/catalog/gcp/service-account-iam-member) — consumes the `name` output to control who may impersonate or act as this account
+- [**GCP IAM Custom Role**](/infra/catalog/gcp/iam-custom-role) — its `name` output slots into `projectIamRoles` for least-privilege custom bundles

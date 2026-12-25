@@ -120,7 +120,7 @@ Use it well.
 
 ## Works With
 
-- [**Acme Zone**](/infra-catalog/acme-zone) - composes.
+- [**Acme Zone**](/infra/catalog/acme/zone) - composes.
 `
 
 // TestCheckPage_HermeticFixture proves every rule fires against synthetic

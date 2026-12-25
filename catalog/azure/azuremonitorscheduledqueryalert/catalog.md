@@ -139,7 +139,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — the workspace the query runs against
-- [**Azure Monitor Diagnostic Setting**](/infra-catalog/azure-monitor-diagnostic-setting) — routes resource logs INTO the workspace this rule watches
-- [**Azure Monitor Action Group**](/infra-catalog/azure-monitor-action-group) — the notification hub the rule fires into
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the pre-grantable query identity
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — the workspace the query runs against
+- [**Azure Monitor Diagnostic Setting**](/infra/catalog/azure/monitor-diagnostic-setting) — routes resource logs INTO the workspace this rule watches
+- [**Azure Monitor Action Group**](/infra/catalog/azure/monitor-action-group) — the notification hub the rule fires into
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the pre-grantable query identity

@@ -132,8 +132,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Gateway API CRDs**](/infra-catalog/kubernetes-gateway-api-crds) — installs the Gateway API CRDs (v1.6.0+ standard channel carries UDPRoute); deploy first.
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — the Gateway whose UDP listener this route attaches to (`parentRefs`); install first.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the namespace (`spec.namespace`) the route runs in.
-- [**Kubernetes ReferenceGrant**](/infra-catalog/kubernetes-reference-grant) — authorizes cross-namespace parent or backend references from this route.
-- [**Kubernetes Service**](/infra-catalog/kubernetes-service) — the backend workloads (`backendRefs`) that receive forwarded datagrams.
+- [**Kubernetes Gateway API CRDs**](/infra/catalog/kubernetes/gateway-api-crds) — installs the Gateway API CRDs (v1.6.0+ standard channel carries UDPRoute); deploy first.
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — the Gateway whose UDP listener this route attaches to (`parentRefs`); install first.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the namespace (`spec.namespace`) the route runs in.
+- [**Kubernetes ReferenceGrant**](/infra/catalog/kubernetes/reference-grant) — authorizes cross-namespace parent or backend references from this route.
+- [**Kubernetes Service**](/infra/catalog/kubernetes/service) — the backend workloads (`backendRefs`) that receive forwarded datagrams.

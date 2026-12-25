@@ -135,9 +135,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where the vault is created
-- [**Azure Data Protection Backup Policy**](/infra-catalog/azure-data-protection-backup-policy) — the schedules and retention contracts living on this vault
-- [**Azure Data Protection Backup Instance**](/infra-catalog/azure-data-protection-backup-instance) — the bindings that put datasources under this vault's protection
-- [**Azure Data Protection Resource Guard**](/infra-catalog/azure-data-protection-resource-guard) — multi-user authorization gating this vault's destructive operations
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed key behind the encryption block
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — the datasource grants the vault's identity carries
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where the vault is created
+- [**Azure Data Protection Backup Policy**](/infra/catalog/azure/data-protection-backup-policy) — the schedules and retention contracts living on this vault
+- [**Azure Data Protection Backup Instance**](/infra/catalog/azure/data-protection-backup-instance) — the bindings that put datasources under this vault's protection
+- [**Azure Data Protection Resource Guard**](/infra/catalog/azure/data-protection-resource-guard) — multi-user authorization gating this vault's destructive operations
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed key behind the encryption block
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — the datasource grants the vault's identity carries

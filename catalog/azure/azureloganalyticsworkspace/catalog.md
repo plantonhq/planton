@@ -116,10 +116,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the workspace is created
-- [**Azure Application Insights**](/infra-catalog/azure-application-insights) — workspace-based Application Insights stores its telemetry here via `workspace_id`
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — persists application logs here when its logs destination is Log Analytics
-- [**Azure AKS Cluster**](/infra-catalog/azure-aks-cluster) — Container Insights and Microsoft Defender stream cluster telemetry here
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — supplies the workspace's user-assigned identity for CMK and linked-storage access
-- [**Azure Monitor Data Collection Rule**](/infra-catalog/azure-monitor-data-collection-rule) — referenced as the workspace's default DCR for data arriving without an explicit rule
-- [**Azure Monitor Scheduled Query Alert**](/infra-catalog/azure-monitor-scheduled-query-alert) — runs KQL alert rules against the logs stored here
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the workspace is created
+- [**Azure Application Insights**](/infra/catalog/azure/application-insights) — workspace-based Application Insights stores its telemetry here via `workspace_id`
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — persists application logs here when its logs destination is Log Analytics
+- [**Azure AKS Cluster**](/infra/catalog/azure/aks-cluster) — Container Insights and Microsoft Defender stream cluster telemetry here
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — supplies the workspace's user-assigned identity for CMK and linked-storage access
+- [**Azure Monitor Data Collection Rule**](/infra/catalog/azure/monitor-data-collection-rule) — referenced as the workspace's default DCR for data arriving without an explicit rule
+- [**Azure Monitor Scheduled Query Alert**](/infra/catalog/azure/monitor-scheduled-query-alert) — runs KQL alert rules against the logs stored here

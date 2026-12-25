@@ -87,6 +87,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP SCC Notification Config**](/infra-catalog/gcp-scc-notification-config) — streams unmuted findings
-- [**GCP SCC BigQuery Export**](/infra-catalog/gcp-scc-bigquery-export) — exports unmuted findings
-- [**GCP Folder**](/infra-catalog/gcp-folder) — a folder-wide rule
+- [**GCP SCC Notification Config**](/infra/catalog/gcp/scc-notification-config) — streams unmuted findings
+- [**GCP SCC BigQuery Export**](/infra/catalog/gcp/scc-big-query-export) — exports unmuted findings
+- [**GCP Folder**](/infra/catalog/gcp/folder) — a folder-wide rule

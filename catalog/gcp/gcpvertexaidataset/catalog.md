@@ -92,7 +92,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — where image, text, and video items are imported from
-- [**GCP BigQuery Table**](/infra-catalog/gcp-big-query-table) — where tabular rows are imported from
-- [**GCP Vertex AI TensorBoard**](/infra-catalog/gcp-vertex-ai-tensorboard) — where the training runs over the dataset stream their metrics
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — where image, text, and video items are imported from
+- [**GCP BigQuery Table**](/infra/catalog/gcp/big-query-table) — where tabular rows are imported from
+- [**GCP Vertex AI TensorBoard**](/infra/catalog/gcp/vertex-ai-tensorboard) — where the training runs over the dataset stream their metrics

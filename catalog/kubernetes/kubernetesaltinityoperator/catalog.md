@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**ClickHouse**](/infra-catalog/kubernetes-click-house) — the ClickHouse clusters this operator reconciles; deploy the operator FIRST, and keep clusters inside the watched namespaces.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — reference a managed namespace to compose governance (quotas, pod-security labels) with the installation.
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes the fleet-wide `metrics_endpoint`; pair with `serviceMonitorEnabled` when the Prometheus Operator manages scrape targets.
+- [**ClickHouse**](/infra/catalog/kubernetes/click-house) — the ClickHouse clusters this operator reconciles; deploy the operator FIRST, and keep clusters inside the watched namespaces.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — reference a managed namespace to compose governance (quotas, pod-security labels) with the installation.
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes the fleet-wide `metrics_endpoint`; pair with `serviceMonitorEnabled` when the Prometheus Operator manages scrape targets.

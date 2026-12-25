@@ -108,5 +108,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare KV Namespace**](/infra-catalog/cloudflare-kv-namespace) — the namespace this entry is written into (via `namespaceId`)
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — reads this entry at runtime through a `kv` binding to the namespace
+- [**Cloudflare KV Namespace**](/infra/catalog/cloudflare/kv-namespace) — the namespace this entry is written into (via `namespaceId`)
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — reads this entry at runtime through a `kv` binding to the namespace

@@ -105,6 +105,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CloudWatch Alarm**](/infra-catalog/aws-cloudwatch-alarm) — alarm status widgets reference alarm ARNs; the dashboard is where their state is read at a glance
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — Logs Insights query widgets tail and aggregate a log group's events on the same canvas
-- [**AWS CloudWatch Synthetics**](/infra-catalog/aws-cloudwatch-synthetics) — canary success-rate and latency metrics are natural widgets on a service health dashboard
+- [**AWS CloudWatch Alarm**](/infra/catalog/aws/cloudwatch-alarm) — alarm status widgets reference alarm ARNs; the dashboard is where their state is read at a glance
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — Logs Insights query widgets tail and aggregate a log group's events on the same canvas
+- [**AWS CloudWatch Synthetics**](/infra/catalog/aws/cloudwatch-synthetics) — canary success-rate and latency metrics are natural widgets on a service health dashboard

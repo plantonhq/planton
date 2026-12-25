@@ -122,7 +122,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean VPC**](/infra-catalog/digital-ocean-vpc) — provides the VPC network for cluster placement (required)
-- [**DigitalOcean Kubernetes Node Pool**](/infra-catalog/digital-ocean-kubernetes-node-pool) — adds independently sized worker pools to the cluster
-- [**DigitalOcean Cloud Firewall**](/infra-catalog/digital-ocean-firewall) — Droplet firewall rules that allow traffic from or to the cluster by its `cluster_id`
-- [**DigitalOcean Database Firewall**](/infra-catalog/digital-ocean-database-firewall) — trusts the cluster as a source so in-cluster workloads can reach a managed database
+- [**DigitalOcean VPC**](/infra/catalog/digitalocean/vpc) — provides the VPC network for cluster placement (required)
+- [**DigitalOcean Kubernetes Node Pool**](/infra/catalog/digitalocean/kubernetes-node-pool) — adds independently sized worker pools to the cluster
+- [**DigitalOcean Cloud Firewall**](/infra/catalog/digitalocean/firewall) — Droplet firewall rules that allow traffic from or to the cluster by its `cluster_id`
+- [**DigitalOcean Database Firewall**](/infra/catalog/digitalocean/database-firewall) — trusts the cluster as a source so in-cluster workloads can reach a managed database

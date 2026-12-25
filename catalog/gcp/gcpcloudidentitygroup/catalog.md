@@ -107,6 +107,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — service accounts a group holds as members
-- [**GCP Project IAM Member**](/infra-catalog/gcp-project-iam-member) — binds a role to `group:{group_email}`
-- [**GCP Folder**](/infra-catalog/gcp-folder), [**GCP Project**](/infra-catalog/gcp-project) — where the group's bindings live
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — service accounts a group holds as members
+- [**GCP Project IAM Member**](/infra/catalog/gcp/project-iam-member) — binds a role to `group:{group_email}`
+- [**GCP Folder**](/infra/catalog/gcp/folder), [**GCP Project**](/infra/catalog/gcp/project) — where the group's bindings live

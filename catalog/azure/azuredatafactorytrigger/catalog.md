@@ -156,7 +156,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Data Factory**](/infra-catalog/azure-data-factory) — the factory the trigger lives in, referenced by `dataFactoryId`
-- [**Azure Data Factory Pipeline**](/infra-catalog/azure-data-factory-pipeline) — what every trigger fires, referenced by pipeline name
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the event source for blob event triggers
-- [**Azure Event Grid Topic**](/infra-catalog/azure-eventgrid-topic) — the event source for custom event triggers (Event Grid schema required)
+- [**Azure Data Factory**](/infra/catalog/azure/data-factory) — the factory the trigger lives in, referenced by `dataFactoryId`
+- [**Azure Data Factory Pipeline**](/infra/catalog/azure/data-factory-pipeline) — what every trigger fires, referenced by pipeline name
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the event source for blob event triggers
+- [**Azure Event Grid Topic**](/infra/catalog/azure/eventgrid-topic) — the event source for custom event triggers (Event Grid schema required)

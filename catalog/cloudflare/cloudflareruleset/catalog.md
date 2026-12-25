@@ -134,7 +134,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone scope for zone-level rulesets; wire `zoneId` by reference.
-- [**Cloudflare List**](/infra-catalog/cloudflare-list) — backs Bulk Redirect rules via `fromList` and `$list` references in expressions.
-- [**Cloudflare List Item**](/infra-catalog/cloudflare-list-item) — the individual source-to-target entries inside a Bulk Redirect list.
-- [**Cloudflare Snippet Rules**](/infra-catalog/cloudflare-snippet-rules) — the other expression table on the zone: same Rules language, routing requests to snippets instead of taking ruleset actions.
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone scope for zone-level rulesets; wire `zoneId` by reference.
+- [**Cloudflare List**](/infra/catalog/cloudflare/list) — backs Bulk Redirect rules via `fromList` and `$list` references in expressions.
+- [**Cloudflare List Item**](/infra/catalog/cloudflare/list-item) — the individual source-to-target entries inside a Bulk Redirect list.
+- [**Cloudflare Snippet Rules**](/infra/catalog/cloudflare/snippet-rules) — the other expression table on the zone: same Rules language, routing requests to snippets instead of taking ruleset actions.

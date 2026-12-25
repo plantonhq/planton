@@ -157,9 +157,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Batch Job Queue**](/infra-catalog/aws-batch-job-queue) — where jobs from this definition are submitted at runtime
-- [**AWS Batch Compute Environment**](/infra-catalog/aws-batch-compute-environment) — the capacity the jobs run on (its family must match the platform here)
-- [**AWS Batch Scheduling Policy**](/infra-catalog/aws-batch-scheduling-policy) — `schedulingPriority` orders this definition's jobs within their share on fair-share queues
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the job and execution identities
-- [**AWS Elastic File System**](/infra-catalog/aws-elastic-file-system) — durable shared volumes
-- [**AWS EFS Access Point**](/infra-catalog/aws-efs-access-point) — POSIX-pinned volume mounts
+- [**AWS Batch Job Queue**](/infra/catalog/aws/batch-job-queue) — where jobs from this definition are submitted at runtime
+- [**AWS Batch Compute Environment**](/infra/catalog/aws/batch-compute-environment) — the capacity the jobs run on (its family must match the platform here)
+- [**AWS Batch Scheduling Policy**](/infra/catalog/aws/batch-scheduling-policy) — `schedulingPriority` orders this definition's jobs within their share on fair-share queues
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the job and execution identities
+- [**AWS Elastic File System**](/infra/catalog/aws/elastic-file-system) — durable shared volumes
+- [**AWS EFS Access Point**](/infra/catalog/aws/efs-access-point) — POSIX-pinned volume mounts

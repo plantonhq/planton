@@ -167,11 +167,11 @@ After provisioning, `status.outputs` contains values consumed by users, DNS conf
 
 ## Works With
 
-- [**Azure Service Plan**](/infra-catalog/azure-service-plan) — the FC1 plan that hosts the app
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the group the app lives in
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) / [**Azure Storage Container**](/infra-catalog/azure-storage-container) — the deployment-storage container and its account
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — pre-grantable identities for storage auth and service access
-- [**Azure Application Insights**](/infra-catalog/azure-application-insights) — APM telemetry via the connection-string reference
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — VNet integration for outbound traffic
-- [**Azure Front Door Profile**](/infra-catalog/azure-front-door-profile) — the edge whose ID locks down inbound access
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — the RBAC grants the app's identity needs on storage and other services
+- [**Azure Service Plan**](/infra/catalog/azure/service-plan) — the FC1 plan that hosts the app
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the group the app lives in
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) / [**Azure Storage Container**](/infra/catalog/azure/storage-container) — the deployment-storage container and its account
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — pre-grantable identities for storage auth and service access
+- [**Azure Application Insights**](/infra/catalog/azure/application-insights) — APM telemetry via the connection-string reference
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — VNet integration for outbound traffic
+- [**Azure Front Door Profile**](/infra/catalog/azure/front-door-profile) — the edge whose ID locks down inbound access
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — the RBAC grants the app's identity needs on storage and other services

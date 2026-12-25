@@ -156,13 +156,13 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Gateway API CRDs**](/infra-catalog/kubernetes-gateway-api-crds) — installs the Gateway API CRDs (prerequisite, install first)
-- [**Kubernetes GatewayClass**](/infra-catalog/kubernetes-gateway-class) — the class (`gatewayClassName`) that selects the controller (install first)
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the namespace the Gateway runs in
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — commonly produces the TLS Secrets referenced by HTTPS listeners
-- [**Kubernetes ReferenceGrant**](/infra-catalog/kubernetes-reference-grant) — authorizes cross-namespace TLS Secret / CA references from this Gateway
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — the most common Route kind attaching to HTTP/HTTPS listeners
-- [**Kubernetes GRPCRoute**](/infra-catalog/kubernetes-grpc-route) — gRPC traffic attaching to HTTPS listeners
-- [**Kubernetes TLSRoute**](/infra-catalog/kubernetes-tls-route) — the Route kind behind Passthrough TLS listeners
-- [**Kubernetes TCPRoute**](/infra-catalog/kubernetes-tcp-route) — raw TCP forwarding from TCP listeners
-- [**Kubernetes ListenerSet**](/infra-catalog/kubernetes-listener-set) — merges additional listeners into this Gateway when `allowedListeners` opts in
+- [**Kubernetes Gateway API CRDs**](/infra/catalog/kubernetes/gateway-api-crds) — installs the Gateway API CRDs (prerequisite, install first)
+- [**Kubernetes GatewayClass**](/infra/catalog/kubernetes/gateway-class) — the class (`gatewayClassName`) that selects the controller (install first)
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the namespace the Gateway runs in
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — commonly produces the TLS Secrets referenced by HTTPS listeners
+- [**Kubernetes ReferenceGrant**](/infra/catalog/kubernetes/reference-grant) — authorizes cross-namespace TLS Secret / CA references from this Gateway
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — the most common Route kind attaching to HTTP/HTTPS listeners
+- [**Kubernetes GRPCRoute**](/infra/catalog/kubernetes/grpc-route) — gRPC traffic attaching to HTTPS listeners
+- [**Kubernetes TLSRoute**](/infra/catalog/kubernetes/tls-route) — the Route kind behind Passthrough TLS listeners
+- [**Kubernetes TCPRoute**](/infra/catalog/kubernetes/tcp-route) — raw TCP forwarding from TCP listeners
+- [**Kubernetes ListenerSet**](/infra/catalog/kubernetes/listener-set) — merges additional listeners into this Gateway when `allowedListeners` opts in

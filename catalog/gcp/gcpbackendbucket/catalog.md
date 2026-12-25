@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the backend bucket is created
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — the origin whose objects are served
-- [**GCP URL Map**](/infra-catalog/gcp-url-map) — consumes this backend's `self_link` for static routes
-- [**GCP Backend Service**](/infra-catalog/gcp-backend-service) — the dynamic sibling on the same URL map
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the backend bucket is created
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — the origin whose objects are served
+- [**GCP URL Map**](/infra/catalog/gcp/url-map) — consumes this backend's `self_link` for static routes
+- [**GCP Backend Service**](/infra/catalog/gcp/backend-service) — the dynamic sibling on the same URL map

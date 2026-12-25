@@ -135,6 +135,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the environment is created
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — provides the VNet subnet for VNet-injected environments
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — provides centralized log collection for container app logs
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the environment is created
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — provides the VNet subnet for VNet-injected environments
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — provides centralized log collection for container app logs

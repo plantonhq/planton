@@ -97,5 +97,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM User**](/infra-catalog/aws-iam-user) — the users whose console passwords the policy arm governs
-- [**AWS Organization**](/infra-catalog/aws-organization) — centralized root-access management is deliberately NOT in this kind; it is a management-account act modeled on the organization resource
+- [**AWS IAM User**](/infra/catalog/aws/iam-user) — the users whose console passwords the policy arm governs
+- [**AWS Organization**](/infra/catalog/aws/organization) — centralized root-access management is deliberately NOT in this kind; it is a management-account act modeled on the organization resource

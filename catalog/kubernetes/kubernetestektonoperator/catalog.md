@@ -98,5 +98,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Tekton**](/infra-catalog/kubernetes-tekton) — the cluster's TektonConfig declaration this operator reconciles; deploy the operator FIRST, and destroy the declaration FIRST on the way out.
-- [**Kubernetes Manifest**](/infra-catalog/kubernetes-manifest) — Tasks, Pipelines, and their runs are plain custom resources once the Tekton installation converges.
+- [**Tekton**](/infra/catalog/kubernetes/tekton) — the cluster's TektonConfig declaration this operator reconciles; deploy the operator FIRST, and destroy the declaration FIRST on the way out.
+- [**Kubernetes Manifest**](/infra/catalog/kubernetes/manifest) — Tasks, Pipelines, and their runs are plain custom resources once the Tekton installation converges.

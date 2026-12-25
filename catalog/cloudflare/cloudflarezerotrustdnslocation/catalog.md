@@ -97,5 +97,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Gateway Policy**](/infra-catalog/cloudflare-zero-trust-gateway-policy) — the filtering rules that match on this location's queries.
-- [**Cloudflare Zero Trust Gateway Settings**](/infra-catalog/cloudflare-zero-trust-gateway-settings) — the account-wide Gateway posture the location's filtering runs under.
+- [**Cloudflare Zero Trust Gateway Policy**](/infra/catalog/cloudflare/zero-trust-gateway-policy) — the filtering rules that match on this location's queries.
+- [**Cloudflare Zero Trust Gateway Settings**](/infra/catalog/cloudflare/zero-trust-gateway-settings) — the account-wide Gateway posture the location's filtering runs under.

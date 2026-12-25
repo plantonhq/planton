@@ -141,6 +141,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for the ElastiCache subnet group across multiple Availability Zones
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides network access control for the Memcached endpoint (primary security mechanism since Memcached has no authentication)
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — receives cluster event notifications for node changes and maintenance events
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for the ElastiCache subnet group across multiple Availability Zones
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides network access control for the Memcached endpoint (primary security mechanism since Memcached has no authentication)
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — receives cluster event notifications for node changes and maintenance events

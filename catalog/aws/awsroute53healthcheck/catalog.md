@@ -16,7 +16,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **Model prerequisites** — CALCULATED checks reference other [AWS Route 53 Health Check](/infra-catalog/aws-route53-health-check) resources (deploy the children first); CLOUDWATCH_METRIC checks name an [AWS CloudWatch Alarm](/infra-catalog/aws-cloudwatch-alarm) (or composite) by its `alarm_name` output.
+- **Model prerequisites** — CALCULATED checks reference other [AWS Route 53 Health Check](/infra/catalog/aws/route53-health-check) resources (deploy the children first); CLOUDWATCH_METRIC checks name an [AWS CloudWatch Alarm](/infra/catalog/aws/cloudwatch-alarm) (or composite) by its `alarm_name` output.
 
 ### AWS Account
 
@@ -97,7 +97,7 @@ These are the most important decisions when configuring a health check. Explore 
 |------------|-------|-------------------|
 | **AWS Route 53 Health Check** (children of a CALCULATED check) | `childHealthChecks` | `status.outputs.health_check_id` |
 
-A CLOUDWATCH_METRIC check names its [AWS CloudWatch Alarm](/infra-catalog/aws-cloudwatch-alarm) (or [AWS CloudWatch Composite Alarm](/infra-catalog/aws-cloudwatch-composite-alarm)) by plain alarm name and region — `cloudwatchAlarmName` is a string, not a typed reference.
+A CLOUDWATCH_METRIC check names its [AWS CloudWatch Alarm](/infra/catalog/aws/cloudwatch-alarm) (or [AWS CloudWatch Composite Alarm](/infra/catalog/aws/cloudwatch-composite-alarm)) by plain alarm name and region — `cloudwatchAlarmName` is a string, not a typed reference.
 
 ### What This Kind Provides
 
@@ -118,7 +118,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Route 53 DNS Record**](/infra-catalog/aws-route53-dns-record) — the records whose failover / weighted / multivalue routing gates on this check's `health_check_id`
-- [**AWS Route 53 Zone**](/infra-catalog/aws-route53-zone) — the hosted zone those records live in
-- [**AWS CloudWatch Alarm**](/infra-catalog/aws-cloudwatch-alarm) — the alarm a CLOUDWATCH_METRIC check mirrors
-- [**AWS CloudWatch Composite Alarm**](/infra-catalog/aws-cloudwatch-composite-alarm) — a whole-service verdict a CLOUDWATCH_METRIC check can mirror into DNS
+- [**AWS Route 53 DNS Record**](/infra/catalog/aws/route53-dns-record) — the records whose failover / weighted / multivalue routing gates on this check's `health_check_id`
+- [**AWS Route 53 Zone**](/infra/catalog/aws/route53-zone) — the hosted zone those records live in
+- [**AWS CloudWatch Alarm**](/infra/catalog/aws/cloudwatch-alarm) — the alarm a CLOUDWATCH_METRIC check mirrors
+- [**AWS CloudWatch Composite Alarm**](/infra/catalog/aws/cloudwatch-composite-alarm) — a whole-service verdict a CLOUDWATCH_METRIC check can mirror into DNS

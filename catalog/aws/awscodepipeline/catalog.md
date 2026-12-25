@@ -156,7 +156,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CodeBuild Project**](/infra-catalog/aws-code-build-project) — provides the build and test stages the pipeline's CodeBuild actions invoke by project name
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the pipeline service role and optional per-action cross-account roles
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides artifact storage between pipeline stages
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for artifact encryption
+- [**AWS CodeBuild Project**](/infra/catalog/aws/code-build-project) — provides the build and test stages the pipeline's CodeBuild actions invoke by project name
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the pipeline service role and optional per-action cross-account roles
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides artifact storage between pipeline stages
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for artifact encryption

@@ -116,7 +116,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the operator deployment
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — the Kafka clusters this operator reconciles
-- [**Kafka Topic**](/infra-catalog/kubernetes-kafka-topic) — topics reconciled by each cluster's entity operator
-- [**Kafka User**](/infra-catalog/kubernetes-kafka-user) — authenticated users reconciled by each cluster's entity operator
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the operator deployment
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — the Kafka clusters this operator reconciles
+- [**Kafka Topic**](/infra/catalog/kubernetes/kafka-topic) — topics reconciled by each cluster's entity operator
+- [**Kafka User**](/infra/catalog/kubernetes/kafka-user) — authenticated users reconciled by each cluster's entity operator

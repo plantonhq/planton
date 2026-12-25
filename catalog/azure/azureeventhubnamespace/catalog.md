@@ -129,15 +129,15 @@ With `localAuthenticationEnabled: false`, the six credential outputs still popul
 
 The namespace is the hub of a satellite family — each streaming entity deploys as its own Infra Component referencing `status.outputs.namespace_id`:
 
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — the event stream: partition layout, retention, capture-to-storage
-- [**Azure Event Hub Consumer Group**](/infra-catalog/azure-event-hub-consumer-group) — independent read cursors per downstream system
-- [**Azure Event Hub Authorization Rule**](/infra-catalog/azure-event-hub-authorization-rule) — least-privilege SAS credentials scoped to the namespace or one hub
-- [**Azure Event Hub Schema Group**](/infra-catalog/azure-event-hub-schema-group) — the schema registry
-- [**Azure Event Hub Disaster Recovery Config**](/infra-catalog/azure-event-hub-disaster-recovery-config) — the geo-DR alias pairing two namespaces
-- [**Azure Event Hub Cluster**](/infra-catalog/azure-event-hub-cluster) — dedicated single-tenant hardware this namespace can be placed on via `dedicatedClusterId`
-- [**Azure Event Hub Namespace Customer Managed Key**](/infra-catalog/azure-event-hub-namespace-customer-managed-key) — BYOK encryption for namespaces on a dedicated cluster
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the namespace is created
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — pre-created identities for capture and customer-managed-key compositions
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — subnets admitted through the firewall via the Microsoft.EventHub service endpoint
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — VNet-private access when the public endpoint is disabled (subresource `namespace`)
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — Entra data-plane roles (Data Owner/Sender/Receiver) for the keyless posture
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — the event stream: partition layout, retention, capture-to-storage
+- [**Azure Event Hub Consumer Group**](/infra/catalog/azure/event-hub-consumer-group) — independent read cursors per downstream system
+- [**Azure Event Hub Authorization Rule**](/infra/catalog/azure/event-hub-authorization-rule) — least-privilege SAS credentials scoped to the namespace or one hub
+- [**Azure Event Hub Schema Group**](/infra/catalog/azure/event-hub-schema-group) — the schema registry
+- [**Azure Event Hub Disaster Recovery Config**](/infra/catalog/azure/event-hub-disaster-recovery-config) — the geo-DR alias pairing two namespaces
+- [**Azure Event Hub Cluster**](/infra/catalog/azure/event-hub-cluster) — dedicated single-tenant hardware this namespace can be placed on via `dedicatedClusterId`
+- [**Azure Event Hub Namespace Customer Managed Key**](/infra/catalog/azure/event-hub-namespace-customer-managed-key) — BYOK encryption for namespaces on a dedicated cluster
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the namespace is created
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — pre-created identities for capture and customer-managed-key compositions
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — subnets admitted through the firewall via the Microsoft.EventHub service endpoint
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — VNet-private access when the public endpoint is disabled (subresource `namespace`)
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — Entra data-plane roles (Data Owner/Sender/Receiver) for the keyless posture

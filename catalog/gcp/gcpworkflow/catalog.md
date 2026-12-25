@@ -132,8 +132,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Eventarc Trigger**](/infra-catalog/gcp-eventarc-trigger) — starts an execution per matching event
-- [**GCP Eventarc Message Bus**](/infra-catalog/gcp-eventarc-message-bus) — pipelines deliver messages into executions
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the identity the steps run as
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — CMEK for workflow and execution data
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the workflow is created
+- [**GCP Eventarc Trigger**](/infra/catalog/gcp/eventarc-trigger) — starts an execution per matching event
+- [**GCP Eventarc Message Bus**](/infra/catalog/gcp/eventarc-message-bus) — pipelines deliver messages into executions
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the identity the steps run as
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — CMEK for workflow and execution data
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the workflow is created

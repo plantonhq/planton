@@ -132,7 +132,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Backup Plan**](/infra-catalog/aws-backup-plan) — creates the recovery points the drills restore
-- [**AWS Backup Vault**](/infra-catalog/aws-backup-vault) — the vaults `includeVaults` draws recovery points from
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the restore-permissions role each selection runs under
-- [**AWS Backup Framework**](/infra-catalog/aws-backup-framework) — evaluates the restore-time metrics the drills produce
+- [**AWS Backup Plan**](/infra/catalog/aws/backup-plan) — creates the recovery points the drills restore
+- [**AWS Backup Vault**](/infra/catalog/aws/backup-vault) — the vaults `includeVaults` draws recovery points from
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the restore-permissions role each selection runs under
+- [**AWS Backup Framework**](/infra/catalog/aws/backup-framework) — evaluates the restore-time metrics the drills produce

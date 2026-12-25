@@ -142,12 +142,12 @@ Six presets cover the common delivery shapes:
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for delivery stream buffer encryption and S3 SSE-KMS
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — provides a streaming source for the delivery stream
-- [**AWS MSK Cluster**](/infra-catalog/aws-msk-cluster) — provides a Kafka topic source for the delivery stream
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides service roles for Firehose to access S3, OpenSearch, Redshift, Lambda, Glue, and Secrets Manager
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides the destination bucket for Extended S3, the staging bucket for Redshift, and backup buckets for every destination
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — provides a transformation function for record processing before delivery
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides subnets for VPC delivery to OpenSearch domains and collections
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides network access control for VPC delivery ENIs
-- [**AWS OpenSearch Domain**](/infra-catalog/aws-open-search-domain) — provides the OpenSearch domain for direct indexing
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for delivery stream buffer encryption and S3 SSE-KMS
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — provides a streaming source for the delivery stream
+- [**AWS MSK Cluster**](/infra/catalog/aws/msk-cluster) — provides a Kafka topic source for the delivery stream
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides service roles for Firehose to access S3, OpenSearch, Redshift, Lambda, Glue, and Secrets Manager
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides the destination bucket for Extended S3, the staging bucket for Redshift, and backup buckets for every destination
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — provides a transformation function for record processing before delivery
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides subnets for VPC delivery to OpenSearch domains and collections
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides network access control for VPC delivery ENIs
+- [**AWS OpenSearch Domain**](/infra/catalog/aws/open-search-domain) — provides the OpenSearch domain for direct indexing

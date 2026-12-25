@@ -98,7 +98,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP TPU Queued Resource**](/infra-catalog/gcp-tpu-queued-resource) — wait for scarce capacity
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — private networking
-- [**GCP Compute Disk**](/infra-catalog/gcp-compute-disk) — shared data and checkpoints
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the TPU's identity
+- [**GCP TPU Queued Resource**](/infra/catalog/gcp/tpu-queued-resource) — wait for scarce capacity
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — private networking
+- [**GCP Compute Disk**](/infra/catalog/gcp/compute-disk) — shared data and checkpoints
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the TPU's identity

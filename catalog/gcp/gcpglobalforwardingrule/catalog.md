@@ -133,8 +133,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the rule is created
-- [**GCP Target HTTPS Proxy**](/infra-catalog/gcp-target-https-proxy) — the default target kind for port-443 rules
-- [**GCP Target HTTP Proxy**](/infra-catalog/gcp-target-http-proxy) — the port-80 redirect half
-- [**GCP Global Address**](/infra-catalog/gcp-global-address) — the reserved static IP this VIP binds
-- [**GCP URL Map**](/infra-catalog/gcp-url-map) — sits behind the target proxy in the serving chain
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the rule is created
+- [**GCP Target HTTPS Proxy**](/infra/catalog/gcp/target-https-proxy) — the default target kind for port-443 rules
+- [**GCP Target HTTP Proxy**](/infra/catalog/gcp/target-http-proxy) — the port-80 redirect half
+- [**GCP Global Address**](/infra/catalog/gcp/global-address) — the reserved static IP this VIP binds
+- [**GCP URL Map**](/infra/catalog/gcp/url-map) — sits behind the target proxy in the serving chain

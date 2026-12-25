@@ -109,7 +109,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure AI Foundry Hub**](/infra-catalog/azure-ai-foundry) — the hub this project lives in
-- [**Azure Cognitive Account**](/infra-catalog/azure-cognitive-account) — the Azure OpenAI models the team's agents call
-- [**Azure AI Search Service**](/infra-catalog/azure-search-service) — retrieval for the team's RAG applications
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — bring-your-own identity for pre-composed grants
+- [**Azure AI Foundry Hub**](/infra/catalog/azure/ai-foundry) — the hub this project lives in
+- [**Azure Cognitive Account**](/infra/catalog/azure/cognitive-account) — the Azure OpenAI models the team's agents call
+- [**Azure AI Search Service**](/infra/catalog/azure/search-service) — retrieval for the team's RAG applications
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — bring-your-own identity for pre-composed grants

@@ -158,9 +158,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SSM Document**](/infra-catalog/aws-ssm-document) — the customer runbook RUN_COMMAND and AUTOMATION tasks execute, wired via `taskArn`
-- [**AWS SSM Patch Baseline**](/infra-catalog/aws-ssm-patch-baseline) — governs what a patch-install task approves when the window runs `AWS-RunPatchBaseline`
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the function LAMBDA tasks invoke
-- [**AWS Step Functions**](/infra-catalog/aws-step-function) — the state machine STEP_FUNCTIONS tasks execute
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — receives command lifecycle notifications from Run Command tasks
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — receives Run Command output when the invocation sets an output bucket
+- [**AWS SSM Document**](/infra/catalog/aws/ssm-document) — the customer runbook RUN_COMMAND and AUTOMATION tasks execute, wired via `taskArn`
+- [**AWS SSM Patch Baseline**](/infra/catalog/aws/ssm-patch-baseline) — governs what a patch-install task approves when the window runs `AWS-RunPatchBaseline`
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the function LAMBDA tasks invoke
+- [**AWS Step Functions**](/infra/catalog/aws/step-function) — the state machine STEP_FUNCTIONS tasks execute
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — receives command lifecycle notifications from Run Command tasks
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — receives Run Command output when the invocation sets an output bucket

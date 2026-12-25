@@ -162,9 +162,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS ECS Service**](/infra-catalog/aws-ecs-service) — runs this blueprint as a steady-state service, referencing `task_definition_arn`; the service picks up each new revision on its next deployment.
-- [**AWS ECS Cluster**](/infra-catalog/aws-ecs-cluster) — the compute namespace the service places tasks into.
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution and task roles, referenced by `executionRole` / `taskRole`.
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — an existing shared log group, referenced by `logging.logGroup`.
-- [**AWS Elastic File System**](/infra-catalog/aws-elastic-file-system) and [**AWS EFS Access Point**](/infra-catalog/aws-efs-access-point) — durable shared volumes, referenced per volume by `volumes[].efs.fileSystemId` and (recommended) `volumes[].efs.accessPointId`.
-- [**AWS LB Target Group**](/infra-catalog/aws-lb-target-group) — receives traffic for the container/port a service exposes from this blueprint.
+- [**AWS ECS Service**](/infra/catalog/aws/ecs-service) — runs this blueprint as a steady-state service, referencing `task_definition_arn`; the service picks up each new revision on its next deployment.
+- [**AWS ECS Cluster**](/infra/catalog/aws/ecs-cluster) — the compute namespace the service places tasks into.
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution and task roles, referenced by `executionRole` / `taskRole`.
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — an existing shared log group, referenced by `logging.logGroup`.
+- [**AWS Elastic File System**](/infra/catalog/aws/elastic-file-system) and [**AWS EFS Access Point**](/infra/catalog/aws/efs-access-point) — durable shared volumes, referenced per volume by `volumes[].efs.fileSystemId` and (recommended) `volumes[].efs.accessPointId`.
+- [**AWS LB Target Group**](/infra/catalog/aws/lb-target-group) — receives traffic for the container/port a service exposes from this blueprint.

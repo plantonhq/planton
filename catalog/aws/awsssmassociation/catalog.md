@@ -133,7 +133,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SSM Document**](/infra-catalog/aws-ssm-document) — the customer-owned document the association runs, wired via the `documentName` reference
-- [**AWS SSM Patch Baseline**](/infra-catalog/aws-ssm-patch-baseline) — governs what `AWS-RunPatchBaseline` approves when the association runs patch operations
-- [**AWS SSM Maintenance Window**](/infra-catalog/aws-ssm-maintenance-window) — the alternative scheduling vehicle for disruptive operations like patch installs, with tighter cutoff control
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — receives command output when `outputLocation` is set
+- [**AWS SSM Document**](/infra/catalog/aws/ssm-document) — the customer-owned document the association runs, wired via the `documentName` reference
+- [**AWS SSM Patch Baseline**](/infra/catalog/aws/ssm-patch-baseline) — governs what `AWS-RunPatchBaseline` approves when the association runs patch operations
+- [**AWS SSM Maintenance Window**](/infra/catalog/aws/ssm-maintenance-window) — the alternative scheduling vehicle for disruptive operations like patch installs, with tighter cutoff control
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — receives command output when `outputLocation` is set

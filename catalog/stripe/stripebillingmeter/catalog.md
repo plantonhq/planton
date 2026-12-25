@@ -115,5 +115,5 @@ spec:
 
 ## Works With
 
-- [**Stripe Price**](/infra-catalog/stripe-price) — a metered price bills what the meter counts.
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — your application reads the event name by reference.
+- [**Stripe Price**](/infra/catalog/stripe/price) — a metered price bills what the meter counts.
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — your application reads the event name by reference.

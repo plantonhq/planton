@@ -59,7 +59,7 @@ A resource annotated `planton.dev/prevent-destroy: "true"` is never torn down th
 An Infra Component that an Infra Stack or a Service deployed names that owner, and while the owner still declares it, it changes only through the owner: a direct deploy, destroy, purge, rename or edit is refused, naming the owner and the way through (apply the stack; or change the service's configuration and deploy, or `planton service redeploy <service> --env <env>`). Refreshing it, checking it for drift and repairing its state stay available on the component itself.
 
 <!-- SCREENSHOT: Infra Component detail page
-  Page: /[org]/infra-component/[env]/[resourceKind]/[resourceName]
+  Page: /[org]/infra/component/[env]/[resourceKind]/[resourceName]
   Action: Show a deployed Infra Component with status and spec visible
   Focus: Full page showing resource metadata, spec summary, and Infra Job status
   Alt: Infra Component detail page showing a deployed AWS VPC with its configuration and latest Infra Job status
@@ -84,7 +84,7 @@ The Infra Components tab in Infra Hub guides you through a three-step process:
 3. **Select, Configure, and Deploy** — Browse the [Infra Catalog](/docs/infrastructure/catalog-kinds) to find the catalog kind you need, configure it, and deploy.
 
 <!-- SCREENSHOT: Infra Component creation flow
-  Page: /resource/infra-hub/infra-component/[provider]/[resource-kind]/create
+  Page: /infra/catalog/[provider]/[kind]/deploy
   Action: Show the creation form with spec fields visible
   Focus: The form fields and provider-specific configuration
   Alt: Infra Component creation form for an AWS RDS instance showing spec configuration fields

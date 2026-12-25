@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the organization-reader role an organization-sourced aggregator assumes, wired via `roleArn`
-- [**AWS Config Recorder**](/infra-catalog/aws-config-recorder) — the source of everything aggregated; accounts and regions without one contribute nothing
-- [**AWS Config Rule**](/infra-catalog/aws-config-rule) — the compliance results the rollup makes queryable across accounts
-- [**AWS Organization**](/infra-catalog/aws-organization) — the membership authority behind an organization source, with `config.amazonaws.com` in its trusted-access list
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the organization-reader role an organization-sourced aggregator assumes, wired via `roleArn`
+- [**AWS Config Recorder**](/infra/catalog/aws/config-recorder) — the source of everything aggregated; accounts and regions without one contribute nothing
+- [**AWS Config Rule**](/infra/catalog/aws/config-rule) — the compliance results the rollup makes queryable across accounts
+- [**AWS Organization**](/infra/catalog/aws/organization) — the membership authority behind an organization source, with `config.amazonaws.com` in its trusted-access list

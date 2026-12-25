@@ -86,5 +86,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**OpenFGA Authorization Model**](/infra-catalog/openfga-authorization-model) — the schema of types and relations deployed into the store, referenced through the store's `id` output
-- [**OpenFGA Relationship Tuple**](/infra-catalog/openfga-relationship-tuple) — the authorization data written into the store, one tuple per resource
+- [**OpenFGA Authorization Model**](/infra/catalog/openfga/authorization-model) — the schema of types and relations deployed into the store, referenced through the store's `id` output
+- [**OpenFGA Relationship Tuple**](/infra/catalog/openfga/relationship-tuple) — the authorization data written into the store, one tuple per resource

@@ -136,8 +136,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the service is created
-- [**GCP Health Check**](/infra-catalog/gcp-health-check) — the probe referenced by `healthCheck`
-- [**GCP Region Network Endpoint Group**](/infra-catalog/gcp-region-network-endpoint-group) — the serverless/PSC/internet backends referenced by `backends[].group`
-- [**GCP URL Map**](/infra-catalog/gcp-url-map) — consumes this service's `self_link` in its routes
-- [**GCP Backend Bucket**](/infra-catalog/gcp-backend-bucket) — the static-content sibling on the same URL map
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the service is created
+- [**GCP Health Check**](/infra/catalog/gcp/health-check) — the probe referenced by `healthCheck`
+- [**GCP Region Network Endpoint Group**](/infra/catalog/gcp/region-network-endpoint-group) — the serverless/PSC/internet backends referenced by `backends[].group`
+- [**GCP URL Map**](/infra/catalog/gcp/url-map) — consumes this service's `self_link` in its routes
+- [**GCP Backend Bucket**](/infra/catalog/gcp/backend-bucket) — the static-content sibling on the same URL map

@@ -132,6 +132,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP BigQuery Dataset**](/infra-catalog/gcp-big-query-dataset) — the container that pins location and supplies encryption/expiration defaults
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project when not inherited from the provider connection
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the per-table CMEK key
+- [**GCP BigQuery Dataset**](/infra/catalog/gcp/big-query-dataset) — the container that pins location and supplies encryption/expiration defaults
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project when not inherited from the provider connection
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the per-table CMEK key

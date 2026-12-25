@@ -205,12 +205,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS DynamoDB**](/infra-catalog/aws-dynamodb) — the zero-hop resolver backend via `datasources[].dynamodb`
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — data source, Lambda authorizer, and sync-conflict handler
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — user-pool authorization for either arm
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the appsync-trusting service roles data sources assume
-- [**AWS EventBridge Bus**](/infra-catalog/aws-event-bridge-bus) — data source for publishing events from resolvers and channel handlers
-- [**AWS OpenSearch Domain**](/infra-catalog/aws-open-search-domain) — search-backed resolvers via `datasources[].opensearch`
-- [**AWS RDS Cluster**](/infra-catalog/aws-rds-cluster) — Aurora Data API resolvers via `datasources[].relationalDatabase`
-- [**AWS WAF Web ACL**](/infra-catalog/aws-waf-web-acl) — request filtering on GraphQL APIs via `graphql.webAclArn`
-- [**AWS ACM Certificate**](/infra-catalog/aws-cert-manager-cert) — the us-east-1 certificate behind a custom domain
+- [**AWS DynamoDB**](/infra/catalog/aws/dynamodb) — the zero-hop resolver backend via `datasources[].dynamodb`
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — data source, Lambda authorizer, and sync-conflict handler
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — user-pool authorization for either arm
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the appsync-trusting service roles data sources assume
+- [**AWS EventBridge Bus**](/infra/catalog/aws/event-bridge-bus) — data source for publishing events from resolvers and channel handlers
+- [**AWS OpenSearch Domain**](/infra/catalog/aws/open-search-domain) — search-backed resolvers via `datasources[].opensearch`
+- [**AWS RDS Cluster**](/infra/catalog/aws/rds-cluster) — Aurora Data API resolvers via `datasources[].relationalDatabase`
+- [**AWS WAF Web ACL**](/infra/catalog/aws/waf-web-acl) — request filtering on GraphQL APIs via `graphql.webAclArn`
+- [**AWS ACM Certificate**](/infra/catalog/aws/cert-manager-cert) — the us-east-1 certificate behind a custom domain

@@ -161,6 +161,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the VPC the ACL belongs to, wired via `vpcId`
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — the subnets the ACL filters, wired via `subnetIds`
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — the stateful, instance-level allow-list this subnet-level screen complements
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the VPC the ACL belongs to, wired via `vpcId`
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — the subnets the ACL filters, wired via `subnetIds`
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — the stateful, instance-level allow-list this subnet-level screen complements

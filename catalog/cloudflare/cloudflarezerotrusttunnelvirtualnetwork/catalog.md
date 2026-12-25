@@ -85,5 +85,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Tunnel Route**](/infra-catalog/cloudflare-zero-trust-tunnel-route) — routes advertise CIDRs within this virtual network
-- [**Cloudflare Zero Trust Tunnel**](/infra-catalog/cloudflare-zero-trust-tunnel) — the tunnel a route binds a network to
+- [**Cloudflare Zero Trust Tunnel Route**](/infra/catalog/cloudflare/zero-trust-tunnel-route) — routes advertise CIDRs within this virtual network
+- [**Cloudflare Zero Trust Tunnel**](/infra/catalog/cloudflare/zero-trust-tunnel) — the tunnel a route binds a network to

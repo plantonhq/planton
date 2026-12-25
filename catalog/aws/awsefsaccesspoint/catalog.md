@@ -21,7 +21,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### AWS Account
 
-- **An EFS file system** — the access point enters exactly one file system. Reference an [AWS Elastic File System](/infra-catalog/aws-elastic-file-system) Infra Component or provide a literal file system ID (`fs-...`).
+- **An EFS file system** — the access point enters exactly one file system. Reference an [AWS Elastic File System](/infra/catalog/aws/elastic-file-system) Infra Component or provide a literal file system ID (`fs-...`).
 - **A plan for the root path** — if `rootDirectory.path` does not exist on the file system yet, provide `creationInfo` (owner UID/GID + octal permissions). Without it, mounting an access point whose path does not exist fails — AWS validates existence at mount time, not create time.
 
 ## Deploy
@@ -123,7 +123,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Elastic File System**](/infra-catalog/aws-elastic-file-system) — the file system this access point enters
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — mounts the access point via its file system config (`access_point_arn`)
-- [**AWS ECS Task Definition**](/infra-catalog/aws-ecs-task-definition) — mounts the access point in an EFS volume (`access_point_id`)
-- [**AWS Batch Job Definition**](/infra-catalog/aws-batch-job-definition) — mounts the access point in container EFS volumes (`access_point_id`)
+- [**AWS Elastic File System**](/infra/catalog/aws/elastic-file-system) — the file system this access point enters
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — mounts the access point via its file system config (`access_point_arn`)
+- [**AWS ECS Task Definition**](/infra/catalog/aws/ecs-task-definition) — mounts the access point in an EFS volume (`access_point_id`)
+- [**AWS Batch Job Definition**](/infra/catalog/aws/batch-job-definition) — mounts the access point in container EFS volumes (`access_point_id`)

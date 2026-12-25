@@ -126,8 +126,8 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the VPCs whose resolver queries are logged, wired via `vpcIds`
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the interactive destination, wired via `destinationArn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — the archival destination, passed as a literal bucket ARN in `destinationArn`
-- [**AWS Route 53 Resolver DNS Firewall**](/infra-catalog/aws-route53-resolver-firewall) — its rule verdicts appear in these logs; the tuning loop for ALERT-first policies
-- [**AWS Route 53 Zone**](/infra-catalog/aws-route53-zone) — the other logging surface: hosted-zone query logging for what Route 53 answers publicly
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the VPCs whose resolver queries are logged, wired via `vpcIds`
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the interactive destination, wired via `destinationArn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — the archival destination, passed as a literal bucket ARN in `destinationArn`
+- [**AWS Route 53 Resolver DNS Firewall**](/infra/catalog/aws/route53-resolver-firewall) — its rule verdicts appear in these logs; the tuning loop for ALERT-first policies
+- [**AWS Route 53 Zone**](/infra/catalog/aws/route53-zone) — the other logging surface: hosted-zone query logging for what Route 53 answers publicly

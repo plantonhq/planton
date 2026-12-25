@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Firebase Project**](/infra-catalog/gcp-firebase-project) — the Firebase enablement this app is registered in
-- [**GCP API Key**](/infra-catalog/gcp-api-key) — the restricted key the app references
-- [**GCP Firebase Apple App**](/infra-catalog/gcp-firebase-apple-app) — the same product's iOS registration
-- [**GCP Firebase Web App**](/infra-catalog/gcp-firebase-web-app) — the same product's web registration
+- [**GCP Firebase Project**](/infra/catalog/gcp/firebase-project) — the Firebase enablement this app is registered in
+- [**GCP API Key**](/infra/catalog/gcp/api-key) — the restricted key the app references
+- [**GCP Firebase Apple App**](/infra/catalog/gcp/firebase-apple-app) — the same product's iOS registration
+- [**GCP Firebase Web App**](/infra/catalog/gcp/firebase-web-app) — the same product's web registration

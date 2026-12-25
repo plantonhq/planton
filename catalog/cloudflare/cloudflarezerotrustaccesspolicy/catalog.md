@@ -119,5 +119,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Access Group**](/infra-catalog/cloudflare-zero-trust-access-group) — referenced by this policy's `group` rule
-- [**Cloudflare Zero Trust Access Application**](/infra-catalog/cloudflare-zero-trust-access-application) — attaches this policy via its policies list
+- [**Cloudflare Zero Trust Access Group**](/infra/catalog/cloudflare/zero-trust-access-group) — referenced by this policy's `group` rule
+- [**Cloudflare Zero Trust Access Application**](/infra/catalog/cloudflare/zero-trust-access-application) — attaches this policy via its policies list

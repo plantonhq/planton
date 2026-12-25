@@ -116,4 +116,4 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-Functions that should share an app with HTTP services or workers belong on [**DigitalOcean App Platform App**](/infra-catalog/digital-ocean-app) as `spec.functions`, not on this kind.
+Functions that should share an app with HTTP services or workers belong on [**DigitalOcean App Platform App**](/infra/catalog/digitalocean/app) as `spec.functions`, not on this kind.

@@ -157,6 +157,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the instance is created and PSC endpoints are placed
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network where PSC endpoints are created for application connectivity
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the CMEK encryption key for data at rest
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the instance is created and PSC endpoints are placed
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network where PSC endpoints are created for application connectivity
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the CMEK encryption key for data at rest

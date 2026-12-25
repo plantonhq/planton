@@ -126,6 +126,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Auth0 Application (Client)**](/infra-catalog/auth0-client) — applications that use this connection for authentication, linked via `enabledClients`
-- [**Auth0 Prompt**](/infra-catalog/auth0-prompt) — `identifierFirst: true` on the tenant, which an email code at sign-up needs
-- [**Auth0 Email Template**](/infra-catalog/auth0-email-template) — the `verify_email_by_code` mail that carries the sign-up code
+- [**Auth0 Application (Client)**](/infra/catalog/auth0/client) — applications that use this connection for authentication, linked via `enabledClients`
+- [**Auth0 Prompt**](/infra/catalog/auth0/prompt) — `identifierFirst: true` on the tenant, which an email code at sign-up needs
+- [**Auth0 Email Template**](/infra/catalog/auth0/email-template) — the `verify_email_by_code` mail that carries the sign-up code

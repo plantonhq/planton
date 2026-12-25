@@ -120,8 +120,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cluster Secret Store**](/infra-catalog/kubernetes-cluster-secret-store) — the cluster-scoped backend connection; deploy it after the operator (it references the operator's namespace output)
-- [**Secret Store**](/infra-catalog/kubernetes-secret-store) — the namespaced backend connection for per-team isolation
-- [**External Secret**](/infra-catalog/kubernetes-external-secret) — declares each secret to sync through those stores
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — can own the webhook's serving certificate via Helm values (`webhook.certManager`) in place of the cert-controller
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) — consumes the materialized Secrets exactly like any other (env valueFrom, volume mounts)
+- [**Cluster Secret Store**](/infra/catalog/kubernetes/cluster-secret-store) — the cluster-scoped backend connection; deploy it after the operator (it references the operator's namespace output)
+- [**Secret Store**](/infra/catalog/kubernetes/secret-store) — the namespaced backend connection for per-team isolation
+- [**External Secret**](/infra/catalog/kubernetes/external-secret) — declares each secret to sync through those stores
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — can own the webhook's serving certificate via Helm values (`webhook.certManager`) in place of the cert-controller
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) — consumes the materialized Secrets exactly like any other (env valueFrom, volume mounts)

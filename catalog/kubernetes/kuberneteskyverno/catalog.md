@@ -145,6 +145,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the Kyverno install
-- [**Cert Manager Cluster Issuer**](/infra-catalog/kubernetes-cluster-issuer) — signs the webhook certificates when issuance is switched to cert-manager
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes all four controllers when the ServiceMonitor is enabled
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the Kyverno install
+- [**Cert Manager Cluster Issuer**](/infra/catalog/kubernetes/cluster-issuer) — signs the webhook certificates when issuance is switched to cert-manager
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes all four controllers when the ServiceMonitor is enabled

@@ -128,7 +128,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role every step runs as, wired via `roleArn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — holds the definition object on the S3 arm, wired via `definitionS3Location.bucket`
-- [**AWS SageMaker Model Registry**](/infra-catalog/aws-sagemaker-model-registry) — where registration steps land versioned model packages
-- [**AWS SageMaker Feature Group**](/infra-catalog/aws-sagemaker-feature-group) — feature stores pipelines ingest into and build training datasets from
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role every step runs as, wired via `roleArn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — holds the definition object on the S3 arm, wired via `definitionS3Location.bucket`
+- [**AWS SageMaker Model Registry**](/infra/catalog/aws/sagemaker-model-registry) — where registration steps land versioned model packages
+- [**AWS SageMaker Feature Group**](/infra/catalog/aws/sagemaker-feature-group) — feature stores pipelines ingest into and build training datasets from

@@ -135,7 +135,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the principal most grants target, via `principal_id`
-- [**Azure Role Definition**](/infra-catalog/azure-role-definition) — custom roles bound by `role_definition_id`
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the most common grant boundary
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the classic narrow-scope grant target for CMK and secret consumers
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the principal most grants target, via `principal_id`
+- [**Azure Role Definition**](/infra/catalog/azure/role-definition) — custom roles bound by `role_definition_id`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the most common grant boundary
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the classic narrow-scope grant target for CMK and secret consumers

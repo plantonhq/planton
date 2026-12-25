@@ -114,7 +114,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 A VPC is the root of an AWS network topology. Compose these components, each referencing this VPC by `status.outputs.vpc_id`:
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — carves subnets (public, private, or isolated) from the VPC's address space, with their own routing
-- [**AWS Internet Gateway**](/infra-catalog/aws-internet-gateway) — attaches to the VPC to give public subnets inbound and outbound internet access
-- [**AWS NAT Gateway**](/infra-catalog/aws-nat-gateway) — gives private subnets outbound internet access, composing an Elastic IP by reference
-- [**AWS Egress-Only Internet Gateway**](/infra-catalog/aws-egress-only-internet-gateway) — the IPv6 outbound-only counterpart of a NAT gateway for dual-stack VPCs
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — carves subnets (public, private, or isolated) from the VPC's address space, with their own routing
+- [**AWS Internet Gateway**](/infra/catalog/aws/internet-gateway) — attaches to the VPC to give public subnets inbound and outbound internet access
+- [**AWS NAT Gateway**](/infra/catalog/aws/nat-gateway) — gives private subnets outbound internet access, composing an Elastic IP by reference
+- [**AWS Egress-Only Internet Gateway**](/infra/catalog/aws/egress-only-internet-gateway) — the IPv6 outbound-only counterpart of a NAT gateway for dual-stack VPCs

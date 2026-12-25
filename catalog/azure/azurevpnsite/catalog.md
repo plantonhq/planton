@@ -126,6 +126,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Virtual WAN**](/infra-catalog/azure-virtual-wan) — the WAN the site belongs to
-- [**Azure VPN Gateway**](/infra-catalog/azure-vpn-gateway) — the hub gateway branches connect to
-- [**Azure VPN Gateway Connection**](/infra-catalog/azure-vpn-gateway-connection) — the tunnels that point at this site
+- [**Azure Virtual WAN**](/infra/catalog/azure/virtual-wan) — the WAN the site belongs to
+- [**Azure VPN Gateway**](/infra/catalog/azure/vpn-gateway) — the hub gateway branches connect to
+- [**Azure VPN Gateway Connection**](/infra/catalog/azure/vpn-gateway-connection) — the tunnels that point at this site

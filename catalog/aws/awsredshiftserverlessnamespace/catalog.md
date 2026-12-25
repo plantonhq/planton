@@ -1,6 +1,6 @@
 # AWS Redshift Serverless Namespace
 
-Deploys an Amazon Redshift Serverless namespace — the data plane of the serverless warehouse: the first database, its admin credentials, the KMS key encrypting stored data, the IAM roles the engine assumes for COPY/UNLOAD/Spectrum, and the audit-log exports. A namespace stores; it never computes. Compute lives on [AWS Redshift Serverless Workgroup](/infra-catalog/aws-redshift-serverless-workgroup) nodes that attach to this namespace by name — many workgroups can serve one namespace, each created and destroyed without touching the data. The namespace defaults to the AWS-managed admin password strategy, so no secret ever touches the manifest or the IaC state.
+Deploys an Amazon Redshift Serverless namespace — the data plane of the serverless warehouse: the first database, its admin credentials, the KMS key encrypting stored data, the IAM roles the engine assumes for COPY/UNLOAD/Spectrum, and the audit-log exports. A namespace stores; it never computes. Compute lives on [AWS Redshift Serverless Workgroup](/infra/catalog/aws/redshift-serverless-workgroup) nodes that attach to this namespace by name — many workgroups can serve one namespace, each created and destroyed without touching the data. The namespace defaults to the AWS-managed admin password strategy, so no secret ever touches the manifest or the IaC state.
 
 ## What Gets Created
 
@@ -91,7 +91,7 @@ These are the most important decisions when configuring a serverless namespace. 
 
 **Adopting a namespace whose password you hold** — `manageAdminPassword: true` hands the password to AWS, which replaces it on the first apply, and applications using the old one stop connecting. Leave it `false` and set the password you have. If AWS already manages the password, keep it `true`: AWS doesn't report the setting to an import, so the first plan shows it as a change either way.
 
-**Encryption ownership** — empty `kmsKeyId` uses the AWS-owned Redshift service key; referencing an [AWS KMS Key](/infra-catalog/aws-kms-key) adds your rotation policy, access audit, and revocation kill switch. Switching keys on a live namespace is an in-place but long-running re-encryption.
+**Encryption ownership** — empty `kmsKeyId` uses the AWS-owned Redshift service key; referencing an [AWS KMS Key](/infra/catalog/aws/kms-key) adds your rotation policy, access audit, and revocation kill switch. Switching keys on a live namespace is an in-place but long-running re-encryption.
 
 **Engine roles and the default** — COPY from S3, UNLOAD, Spectrum queries, and CREATE EXTERNAL FUNCTION run under a role from `iamRoles`. The `defaultIamRoleArn` answers SQL that says `IAM_ROLE default` and must also be one of the associated roles — the console offers it only from the declared list, so the rule cannot be violated there.
 
@@ -130,7 +130,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Redshift Serverless Workgroup**](/infra-catalog/aws-redshift-serverless-workgroup) — the compute plane that serves this data (references `namespace_name`)
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for stored data and the managed admin secret
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the engine's COPY/UNLOAD/Spectrum identities
-- [**AWS Redshift Cluster**](/infra-catalog/aws-redshift-cluster) — the provisioned alternative when steady, predictable load makes reserved capacity cheaper
+- [**AWS Redshift Serverless Workgroup**](/infra/catalog/aws/redshift-serverless-workgroup) — the compute plane that serves this data (references `namespace_name`)
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for stored data and the managed admin secret
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the engine's COPY/UNLOAD/Spectrum identities
+- [**AWS Redshift Cluster**](/infra/catalog/aws/redshift-cluster) — the provisioned alternative when steady, predictable load makes reserved capacity cheaper

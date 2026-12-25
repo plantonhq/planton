@@ -100,7 +100,7 @@ No inbound ports need to be opened. No VPN or IP allowlisting is required.
 If your environment uses an egress proxy or firewall that inspects TLS traffic, you will need to allowlist Planton's endpoints. The runner uses mutual TLS with its own certificate authority, so TLS-inspecting proxies that re-sign traffic will break the mutual authentication.
 
 <!-- SCREENSHOT: Runners list
-  Page: /orgs/{org}/runners
+  Page: /{org}/settings/runners
   Action: Show the runners page with at least one registered runner and its connection status
   Focus: The runner list showing name, deployment target, and connection status indicator
   Alt: Runners page showing registered runners with their deployment targets and online/offline status

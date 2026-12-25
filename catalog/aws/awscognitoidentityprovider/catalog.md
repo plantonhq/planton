@@ -115,5 +115,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Cognito User Pool**](/infra-catalog/aws-cognito-user-pool) — provides the parent user pool that this identity provider attaches to
-- [**AWS Cognito User Pool Client**](/infra-catalog/aws-cognito-user-pool-client) — lists this provider's name in `supportedIdentityProviders` to offer the sign-in option to an application
+- [**AWS Cognito User Pool**](/infra/catalog/aws/cognito-user-pool) — provides the parent user pool that this identity provider attaches to
+- [**AWS Cognito User Pool Client**](/infra/catalog/aws/cognito-user-pool-client) — lists this provider's name in `supportedIdentityProviders` to offer the sign-in option to an application

@@ -142,10 +142,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — attaches this NIC by its `network_interface_id` output (the FIRST entry in `networkInterfaceIds` is the primary interface)
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — where each configuration's private address lives
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — fronts a configuration for inbound internet traffic
-- [**Azure Load Balancer**](/infra-catalog/azure-load-balancer) — this NIC joins its pools and completes its NAT rules from the member side, through the name-keyed map outputs
-- [**Azure Network Security Group**](/infra-catalog/azure-network-security-group) — NIC-level filtering, in series with the subnet's NSG
-- [**Azure Application Security Group**](/infra-catalog/azure-application-security-group) — workload groups this NIC joins so NSG rules target roles instead of IP ranges
-- [**Azure Application Gateway**](/infra-catalog/azure-application-gateway) — this NIC joins its backend pools from the member side
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — attaches this NIC by its `network_interface_id` output (the FIRST entry in `networkInterfaceIds` is the primary interface)
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — where each configuration's private address lives
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — fronts a configuration for inbound internet traffic
+- [**Azure Load Balancer**](/infra/catalog/azure/load-balancer) — this NIC joins its pools and completes its NAT rules from the member side, through the name-keyed map outputs
+- [**Azure Network Security Group**](/infra/catalog/azure/network-security-group) — NIC-level filtering, in series with the subnet's NSG
+- [**Azure Application Security Group**](/infra/catalog/azure/application-security-group) — workload groups this NIC joins so NSG rules target roles instead of IP ranges
+- [**Azure Application Gateway**](/infra/catalog/azure/application-gateway) — this NIC joins its backend pools from the member side

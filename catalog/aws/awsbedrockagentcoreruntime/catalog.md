@@ -162,11 +162,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role the service assumes to pull the artifact and run the agent
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — holds code bundles for the managed-runtime artifact arm
-- [**AWS Bedrock AgentCore Gateway**](/infra-catalog/aws-bedrock-agent-core-gateway) — fronts this runtime as an MCP tool via `agentcoreRuntime` targets, and supplies tools the hosted agent calls
-- [**AWS Bedrock AgentCore Memory**](/infra-catalog/aws-bedrock-agent-core-memory) — the memory hosted agents write events to and query records from
-- [**AWS Bedrock AgentCore Evaluation**](/infra-catalog/aws-bedrock-agent-core-evaluation) — harnesses pin their runtime environment to this runtime for repeatable benches
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — session network placement in VPC mode
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — session network rules in VPC mode
-- [**AWS EFS Access Point**](/infra-catalog/aws-efs-access-point) — durable cross-session filesystem mounts
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role the service assumes to pull the artifact and run the agent
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — holds code bundles for the managed-runtime artifact arm
+- [**AWS Bedrock AgentCore Gateway**](/infra/catalog/aws/bedrock-agent-core-gateway) — fronts this runtime as an MCP tool via `agentcoreRuntime` targets, and supplies tools the hosted agent calls
+- [**AWS Bedrock AgentCore Memory**](/infra/catalog/aws/bedrock-agent-core-memory) — the memory hosted agents write events to and query records from
+- [**AWS Bedrock AgentCore Evaluation**](/infra/catalog/aws/bedrock-agent-core-evaluation) — harnesses pin their runtime environment to this runtime for repeatable benches
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — session network placement in VPC mode
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — session network rules in VPC mode
+- [**AWS EFS Access Point**](/infra/catalog/aws/efs-access-point) — durable cross-session filesystem mounts

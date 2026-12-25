@@ -114,6 +114,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Machine Learning Workspace**](/infra-catalog/azure-machine-learning-workspace) — the parent workspace
-- [**Azure Machine Learning Online Deployment**](/infra-catalog/azure-machine-learning-online-deployment) — the model deployments behind the endpoint
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — bring-your-own identity for registry and storage grants
+- [**Azure Machine Learning Workspace**](/infra/catalog/azure/machine-learning-workspace) — the parent workspace
+- [**Azure Machine Learning Online Deployment**](/infra/catalog/azure/machine-learning-online-deployment) — the model deployments behind the endpoint
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — bring-your-own identity for registry and storage grants

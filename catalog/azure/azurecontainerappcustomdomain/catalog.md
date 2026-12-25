@@ -115,8 +115,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Container App**](/infra-catalog/azure-container-app) — the app whose ingress the domain binds to; carries the verification-ID and FQDN outputs the DNS records need
-- [**Azure Container App Environment Certificate**](/infra-catalog/azure-container-app-environment-certificate) — the bring-your-own certificate the binding serves
-- [**Azure Container App Environment Managed Certificate**](/infra-catalog/azure-container-app-environment-managed-certificate) — the free certificate Azure attaches to this binding out of band
-- [**Azure DNS Record**](/infra-catalog/azure-dns-record) — publishes the ownership TXT and routing records when the zone is on Azure DNS
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — its custom DNS suffix is the wildcard mechanism per-app bindings deliberately exclude
+- [**Azure Container App**](/infra/catalog/azure/container-app) — the app whose ingress the domain binds to; carries the verification-ID and FQDN outputs the DNS records need
+- [**Azure Container App Environment Certificate**](/infra/catalog/azure/container-app-environment-certificate) — the bring-your-own certificate the binding serves
+- [**Azure Container App Environment Managed Certificate**](/infra/catalog/azure/container-app-environment-managed-certificate) — the free certificate Azure attaches to this binding out of band
+- [**Azure DNS Record**](/infra/catalog/azure/dns-record) — publishes the ownership TXT and routing records when the zone is on Azure DNS
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — its custom DNS suffix is the wildcard mechanism per-app bindings deliberately exclude

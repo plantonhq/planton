@@ -152,10 +152,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**ClickHouse**](/infra-catalog/kubernetes-click-house) — the composed telemetry store; deploy it first and wire it by reference.
-- [**Altinity ClickHouse Operator**](/infra-catalog/kubernetes-altinity-operator) — the operator that reconciles that ClickHouse; the first link of the composition chain.
-- [**OpenTelemetry Collector**](/infra-catalog/kubernetes-otel-collector) — daemonset-mode cluster telemetry (node logs, kubelet metrics, Kubernetes events) pointed at the exported OTLP endpoints.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first.
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — explicit class for the server's state volume.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) and [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — external exposure for the UI and the collector over the exported Service handles (everything stays ClusterIP by design).
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack), [**Grafana**](/infra-catalog/kubernetes-grafana), [**Grafana Loki**](/infra-catalog/kubernetes-loki), [**Grafana Tempo**](/infra-catalog/kubernetes-tempo) — the composed-stack alternative; run one path or the other per team taste.
+- [**ClickHouse**](/infra/catalog/kubernetes/click-house) — the composed telemetry store; deploy it first and wire it by reference.
+- [**Altinity ClickHouse Operator**](/infra/catalog/kubernetes/altinity-operator) — the operator that reconciles that ClickHouse; the first link of the composition chain.
+- [**OpenTelemetry Collector**](/infra/catalog/kubernetes/otel-collector) — daemonset-mode cluster telemetry (node logs, kubelet metrics, Kubernetes events) pointed at the exported OTLP endpoints.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first.
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — explicit class for the server's state volume.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) and [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — external exposure for the UI and the collector over the exported Service handles (everything stays ClusterIP by design).
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack), [**Grafana**](/infra/catalog/kubernetes/grafana), [**Grafana Loki**](/infra/catalog/kubernetes/loki), [**Grafana Tempo**](/infra/catalog/kubernetes/tempo) — the composed-stack alternative; run one path or the other per team taste.

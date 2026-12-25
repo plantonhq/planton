@@ -122,6 +122,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Front Door Profile**](/infra-catalog/azure-front-door-profile) — the parent container the group nests under
-- [**Azure Front Door Origin**](/infra-catalog/azure-front-door-origin) — each backend inside this group, referencing `origin_group_id`
-- [**Azure Front Door Route**](/infra-catalog/azure-front-door-route) — forwards matched requests to this group by `origin_group_id`
+- [**Azure Front Door Profile**](/infra/catalog/azure/front-door-profile) — the parent container the group nests under
+- [**Azure Front Door Origin**](/infra/catalog/azure/front-door-origin) — each backend inside this group, referencing `origin_group_id`
+- [**Azure Front Door Route**](/infra/catalog/azure/front-door-route) — forwards matched requests to this group by `origin_group_id`

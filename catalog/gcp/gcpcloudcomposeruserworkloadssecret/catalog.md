@@ -114,6 +114,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Composer Environment**](/infra-catalog/gcp-cloud-composer-environment) — the environment this Secret lives in
-- [**GCP Cloud Composer User Workloads ConfigMap**](/infra-catalog/gcp-cloud-composer-user-workloads-config-map) — the plain-text twin for non-sensitive settings
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project the environment runs in
+- [**GCP Cloud Composer Environment**](/infra/catalog/gcp/cloud-composer-environment) — the environment this Secret lives in
+- [**GCP Cloud Composer User Workloads ConfigMap**](/infra/catalog/gcp/cloud-composer-user-workloads-config-map) — the plain-text twin for non-sensitive settings
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project the environment runs in

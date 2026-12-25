@@ -88,7 +88,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock Agent**](/infra-catalog/aws-bedrock-agent) — agents on marketplace models need this agreement in place before they can prepare
-- [**AWS Bedrock Provisioned Throughput**](/infra-catalog/aws-bedrock-provisioned-throughput) — capacity purchases for a model require the account to have access first
-- [**AWS Bedrock Inference Profile**](/infra-catalog/aws-bedrock-inference-profile) — application profiles over a marketplace model presume the agreement exists
-- [**AWS Bedrock Custom Model**](/infra-catalog/aws-bedrock-custom-model) — customization jobs on a marketplace base model require access to it
+- [**AWS Bedrock Agent**](/infra/catalog/aws/bedrock-agent) — agents on marketplace models need this agreement in place before they can prepare
+- [**AWS Bedrock Provisioned Throughput**](/infra/catalog/aws/bedrock-provisioned-throughput) — capacity purchases for a model require the account to have access first
+- [**AWS Bedrock Inference Profile**](/infra/catalog/aws/bedrock-inference-profile) — application profiles over a marketplace model presume the agreement exists
+- [**AWS Bedrock Custom Model**](/infra/catalog/aws/bedrock-custom-model) — customization jobs on a marketplace base model require access to it

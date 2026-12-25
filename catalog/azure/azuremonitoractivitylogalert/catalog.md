@@ -124,5 +124,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Monitor Action Group**](/infra-catalog/azure-monitor-action-group) — the notification hub the alert fires into
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — both the definition's home and the classic watch scope
+- [**Azure Monitor Action Group**](/infra/catalog/azure/monitor-action-group) — the notification hub the alert fires into
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — both the definition's home and the classic watch scope

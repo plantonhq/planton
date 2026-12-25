@@ -89,6 +89,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP BigQuery Dataset**](/infra-catalog/gcp-bigquery-dataset) — the destination
-- [**GCP SCC Notification Config**](/infra-catalog/gcp-scc-notification-config) — real-time findings to Pub/Sub
-- [**GCP SCC Mute Config**](/infra-catalog/gcp-scc-mute-config) — keep accepted findings out
+- [**GCP BigQuery Dataset**](/infra/catalog/gcp/big-query-dataset) — the destination
+- [**GCP SCC Notification Config**](/infra/catalog/gcp/scc-notification-config) — real-time findings to Pub/Sub
+- [**GCP SCC Mute Config**](/infra/catalog/gcp/scc-mute-config) — keep accepted findings out

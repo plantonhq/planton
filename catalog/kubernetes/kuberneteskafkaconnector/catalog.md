@@ -136,7 +136,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kafka Connect**](/infra-catalog/kubernetes-kafka-connect) — the Connect cluster whose workers run this pipe; its `image`, `plugins`, or `build` arms deliver connector classes the stock image lacks
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — the event bus this pipe reads from or writes to; bootstrap endpoints come from the Kafka cluster's own outputs
-- [**Kafka Topic**](/infra-catalog/kubernetes-kafka-topic) — declare the topics a source emits into or a sink consumes from as code
-- [**Kubernetes ConfigMap**](/infra-catalog/kubernetes-config-map) — offset listing and override targets referenced by `listOffsets` and `alterOffsets`
+- [**Kafka Connect**](/infra/catalog/kubernetes/kafka-connect) — the Connect cluster whose workers run this pipe; its `image`, `plugins`, or `build` arms deliver connector classes the stock image lacks
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — the event bus this pipe reads from or writes to; bootstrap endpoints come from the Kafka cluster's own outputs
+- [**Kafka Topic**](/infra/catalog/kubernetes/kafka-topic) — declare the topics a source emits into or a sink consumes from as code
+- [**Kubernetes ConfigMap**](/infra/catalog/kubernetes/config-map) — offset listing and override targets referenced by `listOffsets` and `alterOffsets`

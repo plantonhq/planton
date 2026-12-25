@@ -169,8 +169,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Launch Template**](/infra-catalog/aws-launch-template) — the blueprint every instance launches from; publishing a version rolls this fleet via instance refresh
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — the zones capacity spreads across
-- [**AWS LB Target Group**](/infra-catalog/aws-lb-target-group) — the traffic contract; pair with ELB health checks
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — fleet lifecycle notifications and lifecycle-hook delivery
-- [**AWS CloudWatch Alarm**](/infra-catalog/aws-cloudwatch-alarm) — step-scaling triggers and instance-refresh watch alarms
+- [**AWS Launch Template**](/infra/catalog/aws/launch-template) — the blueprint every instance launches from; publishing a version rolls this fleet via instance refresh
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — the zones capacity spreads across
+- [**AWS LB Target Group**](/infra/catalog/aws/lb-target-group) — the traffic contract; pair with ELB health checks
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — fleet lifecycle notifications and lifecycle-hook delivery
+- [**AWS CloudWatch Alarm**](/infra/catalog/aws/cloudwatch-alarm) — step-scaling triggers and instance-refresh watch alarms

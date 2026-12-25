@@ -109,5 +109,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the DNS zone is created
-- [**Azure DNS Record**](/infra-catalog/azure-dns-record) — declares each record set in the zone, one resource per record, referencing `zone_name` and `resource_group_name`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the DNS zone is created
+- [**Azure DNS Record**](/infra/catalog/azure/dns-record) — declares each record set in the zone, one resource per record, referencing `zone_name` and `resource_group_name`

@@ -90,7 +90,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock Agent**](/infra-catalog/aws-bedrock-agent) — accepts this profile's ARN as its `foundationModel` for per-agent cost attribution
-- [**AWS Bedrock Prompt**](/infra-catalog/aws-bedrock-prompt) — prompt variants can execute through a profile instead of a bare model ID
-- [**AWS Bedrock Flow**](/infra-catalog/aws-bedrock-flow) — inline prompt nodes accept a profile ID/ARN as their model
-- [**AWS Bedrock Model Access**](/infra-catalog/aws-bedrock-model-access) — the marketplace agreement the underlying model may require
+- [**AWS Bedrock Agent**](/infra/catalog/aws/bedrock-agent) — accepts this profile's ARN as its `foundationModel` for per-agent cost attribution
+- [**AWS Bedrock Prompt**](/infra/catalog/aws/bedrock-prompt) — prompt variants can execute through a profile instead of a bare model ID
+- [**AWS Bedrock Flow**](/infra/catalog/aws/bedrock-flow) — inline prompt nodes accept a profile ID/ARN as their model
+- [**AWS Bedrock Model Access**](/infra/catalog/aws/bedrock-model-access) — the marketplace agreement the underlying model may require

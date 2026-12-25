@@ -95,5 +95,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Karpenter**](/infra-catalog/kubernetes-karpenter) — the controller that realizes this template; install it first
-- [**Karpenter Node Pool**](/infra-catalog/kubernetes-karpenter-node-pool) — references this class; one class typically serves a default pool, a spot pool, and a GPU pool
+- [**Karpenter**](/infra/catalog/kubernetes/karpenter) — the controller that realizes this template; install it first
+- [**Karpenter Node Pool**](/infra/catalog/kubernetes/karpenter-node-pool) — references this class; one class typically serves a default pool, a spot pool, and a GPU pool

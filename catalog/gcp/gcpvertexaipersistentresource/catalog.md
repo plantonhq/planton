@@ -100,7 +100,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the network the resource peers with
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
-- [**GCP Vertex AI TensorBoard**](/infra-catalog/gcp-vertex-ai-tensorboard) — where jobs on the resource stream metrics
-- [**GCP Vertex AI Dataset**](/infra-catalog/gcp-vertex-ai-dataset) — the data those jobs train on
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the network the resource peers with
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption
+- [**GCP Vertex AI TensorBoard**](/infra/catalog/gcp/vertex-ai-tensorboard) — where jobs on the resource stream metrics
+- [**GCP Vertex AI Dataset**](/infra/catalog/gcp/vertex-ai-dataset) — the data those jobs train on

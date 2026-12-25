@@ -103,7 +103,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Colab Runtime**](/infra-catalog/gcp-colab-runtime) — runtimes assigned from the template
-- [**GCP Colab Schedule**](/infra-catalog/gcp-colab-schedule) — scheduled notebook runs
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — private networking
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption
+- [**GCP Colab Runtime**](/infra/catalog/gcp/colab-runtime) — runtimes assigned from the template
+- [**GCP Colab Schedule**](/infra/catalog/gcp/colab-schedule) — scheduled notebook runs
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — private networking
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption

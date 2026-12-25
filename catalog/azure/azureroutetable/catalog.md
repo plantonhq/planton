@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the table is created
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — adopts this table by referencing its `route_table_id` output (the attachment lives on the subnet, one table serving many)
-- [**Azure Firewall**](/infra-catalog/azure-firewall) — the classic virtual-appliance next hop, referenced by its `private_ip_address` output
-- [**Azure NAT Gateway**](/infra-catalog/azure-nat-gateway) — the complementary egress path: NAT for outbound internet, this table for steering and inspection
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the table is created
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — adopts this table by referencing its `route_table_id` output (the attachment lives on the subnet, one table serving many)
+- [**Azure Firewall**](/infra/catalog/azure/firewall) — the classic virtual-appliance next hop, referenced by its `private_ip_address` output
+- [**Azure NAT Gateway**](/infra/catalog/azure/nat-gateway) — the complementary egress path: NAT for outbound internet, this table for steering and inspection

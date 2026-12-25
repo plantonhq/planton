@@ -111,5 +111,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Cognitive Account**](/infra-catalog/azure-cognitive-account) — the parent account (endpoint, keys, perimeter)
-- [**Azure Cognitive Account Project**](/infra-catalog/azure-cognitive-account-project) — AI Foundry workspaces on the same account
+- [**Azure Cognitive Account**](/infra/catalog/azure/cognitive-account) — the parent account (endpoint, keys, perimeter)
+- [**Azure Cognitive Account Project**](/infra/catalog/azure/cognitive-account-project) — AI Foundry workspaces on the same account

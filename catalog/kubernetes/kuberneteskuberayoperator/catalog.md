@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the operator install
-- [**Ray Cluster**](/infra-catalog/kubernetes-ray-cluster) — the Ray clusters this operator reconciles, declared one per cluster with their own topology and lifecycle
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes the operator's metrics when `serviceMonitorEnabled` is set (and provides the CRDs the ServiceMonitor requires)
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the operator install
+- [**Ray Cluster**](/infra/catalog/kubernetes/ray-cluster) — the Ray clusters this operator reconciles, declared one per cluster with their own topology and lifecycle
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes the operator's metrics when `serviceMonitorEnabled` is set (and provides the CRDs the ServiceMonitor requires)

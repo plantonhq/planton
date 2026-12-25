@@ -120,5 +120,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the policy is created
-- [**Azure Application Gateway**](/infra-catalog/azure-application-gateway) — the WAF_v2 gateway that attaches this policy at up to three levels
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the policy is created
+- [**Azure Application Gateway**](/infra/catalog/azure/application-gateway) — the WAF_v2 gateway that attaches this policy at up to three levels

@@ -92,8 +92,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Branding**](/infra-catalog/auth0-branding) — the page template partials render inside.
-- [**Auth0 Custom Domain**](/infra-catalog/auth0-custom-domain) — the custom domain a page template needs.
-- [**Auth0 Prompt Custom Text**](/infra-catalog/auth0-prompt-custom-text) — `var-<name>` words a partial reads, per language.
-- [**Auth0 Action**](/infra-catalog/auth0-action) — reads the fields a partial adds.
-- [**Auth0 Prompt**](/infra-catalog/auth0-prompt) — the Universal Login experience partials need, and the flow that decides which prompts people see.
+- [**Auth0 Branding**](/infra/catalog/auth0/branding) — the page template partials render inside.
+- [**Auth0 Custom Domain**](/infra/catalog/auth0/custom-domain) — the custom domain a page template needs.
+- [**Auth0 Prompt Custom Text**](/infra/catalog/auth0/prompt-custom-text) — `var-<name>` words a partial reads, per language.
+- [**Auth0 Action**](/infra/catalog/auth0/action) — reads the fields a partial adds.
+- [**Auth0 Prompt**](/infra/catalog/auth0/prompt) — the Universal Login experience partials need, and the flow that decides which prompts people see.

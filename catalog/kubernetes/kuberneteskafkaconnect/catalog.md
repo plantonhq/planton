@@ -135,10 +135,10 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — the cluster the workers read from and write to; its outputs resolve bootstrap and CA trust
-- [**Kafka Connector**](/infra-catalog/kubernetes-kafka-connector) — the individual pipes, declared one per integration against this cluster's `connect_name`
-- [**Kafka User**](/infra-catalog/kubernetes-kafka-user) — the authenticated principal whose credential Secret the workers present
-- [**Strimzi Kafka Operator**](/infra-catalog/kubernetes-strimzi-kafka-operator) — the declared prerequisite: it must watch this cluster's namespace
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace shared with the Kafka cluster and its connectors
-- [**Kafka MirrorMaker 2**](/infra-catalog/kubernetes-kafka-mirror-maker2) — purpose-built mirroring on the same Connect protocol; its group identity must not collide with this cluster's
-- [**Kafka UI**](/infra-catalog/kubernetes-kafka-ui) — observe Connect cluster and connector status alongside topics
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — the cluster the workers read from and write to; its outputs resolve bootstrap and CA trust
+- [**Kafka Connector**](/infra/catalog/kubernetes/kafka-connector) — the individual pipes, declared one per integration against this cluster's `connect_name`
+- [**Kafka User**](/infra/catalog/kubernetes/kafka-user) — the authenticated principal whose credential Secret the workers present
+- [**Strimzi Kafka Operator**](/infra/catalog/kubernetes/strimzi-kafka-operator) — the declared prerequisite: it must watch this cluster's namespace
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace shared with the Kafka cluster and its connectors
+- [**Kafka MirrorMaker 2**](/infra/catalog/kubernetes/kafka-mirror-maker2) — purpose-built mirroring on the same Connect protocol; its group identity must not collide with this cluster's
+- [**Kafka UI**](/infra/catalog/kubernetes/kafka-ui) — observe Connect cluster and connector status alongside topics

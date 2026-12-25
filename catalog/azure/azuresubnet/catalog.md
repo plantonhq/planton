@@ -124,7 +124,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — the parent network the subnet partitions
-- [**Azure Network Security Group**](/infra-catalog/azure-network-security-group) — filters the subnet's traffic when attached
-- [**Azure Route Table**](/infra-catalog/azure-route-table) — steers the subnet's egress when attached
-- [**Azure NAT Gateway**](/infra-catalog/azure-nat-gateway) — owns the subnet's outbound connectivity when attached
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — the parent network the subnet partitions
+- [**Azure Network Security Group**](/infra/catalog/azure/network-security-group) — filters the subnet's traffic when attached
+- [**Azure Route Table**](/infra/catalog/azure/route-table) — steers the subnet's egress when attached
+- [**Azure NAT Gateway**](/infra/catalog/azure/nat-gateway) — owns the subnet's outbound connectivity when attached

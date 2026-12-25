@@ -90,5 +90,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — droplets reference this key's `ssh_key_id` in their `sshKeys` lists at create time
-- [**DigitalOcean Droplet Autoscale Pool**](/infra-catalog/digital-ocean-droplet-autoscale-pool) — pool templates require at least one key; every member is born with it installed
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — droplets reference this key's `ssh_key_id` in their `sshKeys` lists at create time
+- [**DigitalOcean Droplet Autoscale Pool**](/infra/catalog/digitalocean/droplet-autoscale-pool) — pool templates require at least one key; every member is born with it installed

@@ -123,6 +123,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Identity Platform Tenant**](/infra-catalog/gcp-identity-platform-tenant) — isolated per-customer user pools, gated on `multiTenant.allowTenants` here
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the billing-enabled project that gets initialized
-- [**GCP Cloud Function**](/infra-catalog/gcp-cloud-function) — the blocking-function endpoints invoked during sign-up/sign-in
+- [**GCP Identity Platform Tenant**](/infra/catalog/gcp/identity-platform-tenant) — isolated per-customer user pools, gated on `multiTenant.allowTenants` here
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the billing-enabled project that gets initialized
+- [**GCP Cloud Function**](/infra/catalog/gcp/cloud-function) — the blocking-function endpoints invoked during sign-up/sign-in

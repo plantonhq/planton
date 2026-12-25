@@ -112,7 +112,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Agent Substrate**](/infra-catalog/kubernetes-agent-substrate) — the control plane whose API server and node agents call the driver.
-- [**Agent Substrate Worker Pool**](/infra-catalog/kubernetes-agent-substrate-worker-pool) — the workers whose actors mount the volumes.
-- [**Agent Substrate Sandbox Config**](/infra-catalog/kubernetes-agent-substrate-sandbox-config) — the runtime those actors boot.
-- [**Kubernetes Storage Class**](/infra-catalog/kubernetes-storage-class) — the class actor templates name, with this driver as its provisioner.
+- [**Agent Substrate**](/infra/catalog/kubernetes/agent-substrate) — the control plane whose API server and node agents call the driver.
+- [**Agent Substrate Worker Pool**](/infra/catalog/kubernetes/agent-substrate-worker-pool) — the workers whose actors mount the volumes.
+- [**Agent Substrate Sandbox Config**](/infra/catalog/kubernetes/agent-substrate-sandbox-config) — the runtime those actors boot.
+- [**Kubernetes Storage Class**](/infra/catalog/kubernetes/storage-class) — the class actor templates name, with this driver as its provisioner.

@@ -124,5 +124,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure MSSQL Server**](/infra-catalog/azure-mssql-server) — the logical server that hosts the pool (same region, always)
-- [**Azure MSSQL Database**](/infra-catalog/azure-mssql-database) — members join via the pool's `elastic_pool_id` output
+- [**Azure MSSQL Server**](/infra/catalog/azure/mssql-server) — the logical server that hosts the pool (same region, always)
+- [**Azure MSSQL Database**](/infra/catalog/azure/mssql-database) — members join via the pool's `elastic_pool_id` output

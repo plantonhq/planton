@@ -136,8 +136,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock AgentCore Evaluation**](/infra-catalog/aws-bedrock-agent-core-evaluation) — harnesses read and write this memory during evaluation runs via `memory_arn`
-- [**AWS Bedrock AgentCore Runtime**](/infra-catalog/aws-bedrock-agent-core-runtime) — agents hosted on a runtime write events and query records through the AgentCore data plane
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role for custom-strategy model invocation and Kinesis delivery
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — receives long-term memory records as they are written
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for the memory at rest
+- [**AWS Bedrock AgentCore Evaluation**](/infra/catalog/aws/bedrock-agent-core-evaluation) — harnesses read and write this memory during evaluation runs via `memory_arn`
+- [**AWS Bedrock AgentCore Runtime**](/infra/catalog/aws/bedrock-agent-core-runtime) — agents hosted on a runtime write events and query records through the AgentCore data plane
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role for custom-strategy model invocation and Kinesis delivery
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — receives long-term memory records as they are written
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for the memory at rest

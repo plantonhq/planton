@@ -112,6 +112,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust MCP Server**](/infra-catalog/cloudflare-zero-trust-mcp-server) — the registrations this portal publishes; deploy them first.
-- [**Cloudflare Zero Trust Organization**](/infra-catalog/cloudflare-zero-trust-organization) — the login experience in front of the portal's Access protection.
-- [**Cloudflare Zero Trust Access Application**](/infra-catalog/cloudflare-zero-trust-access-application) — the broader Access family the portal's hostname protection belongs to.
+- [**Cloudflare Zero Trust MCP Server**](/infra/catalog/cloudflare/zero-trust-mcp-server) — the registrations this portal publishes; deploy them first.
+- [**Cloudflare Zero Trust Organization**](/infra/catalog/cloudflare/zero-trust-organization) — the login experience in front of the portal's Access protection.
+- [**Cloudflare Zero Trust Access Application**](/infra/catalog/cloudflare/zero-trust-access-application) — the broader Access family the portal's hostname protection belongs to.

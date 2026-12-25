@@ -113,5 +113,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role whose trust policy references this provider's `provider_arn` to grant web-identity (IRSA / CI federation) access
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — exports the `oidc_issuer_url` this provider consumes for IRSA; reference it from the `url` field
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role whose trust policy references this provider's `provider_arn` to grant web-identity (IRSA / CI federation) access
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — exports the `oidc_issuer_url` this provider consumes for IRSA; reference it from the `url` field

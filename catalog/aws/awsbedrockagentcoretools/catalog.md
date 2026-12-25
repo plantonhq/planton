@@ -135,10 +135,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock AgentCore Evaluation**](/infra-catalog/aws-bedrock-agent-core-evaluation) — harnesses drive these browsers and interpreters as tools via the ARN output maps
-- [**AWS Bedrock AgentCore Runtime**](/infra-catalog/aws-bedrock-agent-core-runtime) — hosted agents start tool sessions against this bundle at runtime
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role for recordings, policies, certificates, and code-called AWS APIs
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — session recordings and enterprise policy files
-- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — mTLS client certificates the tools present
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — session network placement in VPC mode
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — session network rules in VPC mode
+- [**AWS Bedrock AgentCore Evaluation**](/infra/catalog/aws/bedrock-agent-core-evaluation) — harnesses drive these browsers and interpreters as tools via the ARN output maps
+- [**AWS Bedrock AgentCore Runtime**](/infra/catalog/aws/bedrock-agent-core-runtime) — hosted agents start tool sessions against this bundle at runtime
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role for recordings, policies, certificates, and code-called AWS APIs
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — session recordings and enterprise policy files
+- [**AWS Secrets Manager Secret**](/infra/catalog/aws/secrets-manager-secret) — mTLS client certificates the tools present
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — session network placement in VPC mode
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — session network rules in VPC mode

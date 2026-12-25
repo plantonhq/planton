@@ -87,5 +87,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Payment Link**](/infra-catalog/stripe-payment-link) — offers the rate on a hosted page, naming it by reference in `shippingOptions`.
-- [**Stripe Product**](/infra-catalog/stripe-product) — the physical goods it ships.
+- [**Stripe Payment Link**](/infra/catalog/stripe/payment-link) — offers the rate on a hosted page, naming it by reference in `shippingOptions`.
+- [**Stripe Product**](/infra/catalog/stripe/product) — the physical goods it ships.

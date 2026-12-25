@@ -115,6 +115,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone whose AOP surface this manages; wire `zoneId` by reference
-- [**Cloudflare Authenticated Origin Pulls Certificate**](/infra-catalog/cloudflare-authenticated-origin-pulls-certificate) — the uploaded client certificates association rows pin
-- [**Cloudflare mTLS Certificate**](/infra-catalog/cloudflare-mtls-certificate) — account-level CA material for validating per-hostname client certificates
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone whose AOP surface this manages; wire `zoneId` by reference
+- [**Cloudflare Authenticated Origin Pulls Certificate**](/infra/catalog/cloudflare/authenticated-origin-pulls-certificate) — the uploaded client certificates association rows pin
+- [**Cloudflare mTLS Certificate**](/infra/catalog/cloudflare/mtls-certificate) — account-level CA material for validating per-hostname client certificates

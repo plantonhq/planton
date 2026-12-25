@@ -155,9 +155,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the durable backend store; the `backendStore.postgres` foreign-key defaults point at it
-- [**MySQL**](/infra-catalog/kubernetes-mysql) — the MySQL alternative for the backend store
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — the natural in-cluster artifact store; its S3 endpoint and credentials Secret slot into `artifactStore.s3Compatible`
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the deployment
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — exposure over the exported `service` handle, where TLS terminates
-- [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — the Gateway API alternative for exposing the tracking server
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the durable backend store; the `backendStore.postgres` foreign-key defaults point at it
+- [**MySQL**](/infra/catalog/kubernetes/mysql) — the MySQL alternative for the backend store
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — the natural in-cluster artifact store; its S3 endpoint and credentials Secret slot into `artifactStore.s3Compatible`
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the deployment
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — exposure over the exported `service` handle, where TLS terminates
+- [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — the Gateway API alternative for exposing the tracking server

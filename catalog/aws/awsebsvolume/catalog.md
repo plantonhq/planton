@@ -133,7 +133,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EC2 Instance**](/infra-catalog/aws-ec2-instance) — the compute the volume attaches to, wired via `attachments[].instanceId`
-- [**AWS EBS Snapshot**](/infra-catalog/aws-ebs-snapshot) — the restore source (`snapshotId`) and the backup consumer of `volume_id`
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — the customer-managed key for at-rest encryption, wired via `kmsKeyId`
-- [**AWS Data Lifecycle Manager Policy**](/infra-catalog/aws-dlm-lifecycle-policy) — tag-driven recurring backups of this volume, no per-volume wiring
+- [**AWS EC2 Instance**](/infra/catalog/aws/ec2-instance) — the compute the volume attaches to, wired via `attachments[].instanceId`
+- [**AWS EBS Snapshot**](/infra/catalog/aws/ebs-snapshot) — the restore source (`snapshotId`) and the backup consumer of `volume_id`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — the customer-managed key for at-rest encryption, wired via `kmsKeyId`
+- [**AWS Data Lifecycle Manager Policy**](/infra/catalog/aws/dlm-lifecycle-policy) — tag-driven recurring backups of this volume, no per-volume wiring

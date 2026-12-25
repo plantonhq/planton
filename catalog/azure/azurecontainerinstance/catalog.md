@@ -169,10 +169,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the container group lives in
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — the delegated subnet private groups join
-- [**Azure Container Registry**](/infra-catalog/azure-container-registry) — the private registry images pull from
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — keyless registry pulls and the containers' own Azure access
-- [**Azure Storage Share**](/infra-catalog/azure-storage-share) / [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the persistent `azureFile` volume form
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — destination for container logs and events
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — customer-managed-key encryption of the group's ephemeral state
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the container group lives in
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — the delegated subnet private groups join
+- [**Azure Container Registry**](/infra/catalog/azure/container-registry) — the private registry images pull from
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — keyless registry pulls and the containers' own Azure access
+- [**Azure Storage Share**](/infra/catalog/azure/storage-share) / [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the persistent `azureFile` volume form
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — destination for container logs and events
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — customer-managed-key encryption of the group's ephemeral state

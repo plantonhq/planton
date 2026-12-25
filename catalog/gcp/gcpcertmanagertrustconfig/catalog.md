@@ -118,6 +118,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Target HTTPS Proxy**](/infra-catalog/gcp-target-https-proxy) — attaches the server TLS policy that names this trust config
-- [**GCP Cert Manager Cert**](/infra-catalog/gcp-cert-manager-cert) — the server certificate the load balancer presents; the trust config validates the client side
-- [**GCP Private CA Pool**](/infra-catalog/gcp-private-ca-pool) — a private CA whose root certificate can be this config's trust anchor
+- [**GCP Target HTTPS Proxy**](/infra/catalog/gcp/target-https-proxy) — attaches the server TLS policy that names this trust config
+- [**GCP Cert Manager Cert**](/infra/catalog/gcp/cert-manager-cert) — the server certificate the load balancer presents; the trust config validates the client side
+- [**GCP Private CA Pool**](/infra/catalog/gcp/private-ca-pool) — a private CA whose root certificate can be this config's trust anchor

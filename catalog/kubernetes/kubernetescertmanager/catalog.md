@@ -121,7 +121,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cert Manager Cluster Issuer**](/infra-catalog/kubernetes-cluster-issuer) and [**Cert Manager Issuer**](/infra-catalog/kubernetes-issuer) — the signing authorities; deploy them after cert-manager (they reference its namespace and CRDs).
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — requests certificates from those issuers into workload namespaces.
-- [**Ingress NGINX**](/infra-catalog/kubernetes-ingress-nginx) and [**Kubernetes Gateway**](/infra-catalog/kubernetes-gateway) — serve HTTPS using the issued certificate Secrets.
-- [**ExternalDNS**](/infra-catalog/kubernetes-external-dns) — manages DNS records in the same zones the DNS-01 solvers write challenge records to.
+- [**Cert Manager Cluster Issuer**](/infra/catalog/kubernetes/cluster-issuer) and [**Cert Manager Issuer**](/infra/catalog/kubernetes/issuer) — the signing authorities; deploy them after cert-manager (they reference its namespace and CRDs).
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — requests certificates from those issuers into workload namespaces.
+- [**Ingress NGINX**](/infra/catalog/kubernetes/ingress-nginx) and [**Kubernetes Gateway**](/infra/catalog/kubernetes/gateway) — serve HTTPS using the issued certificate Secrets.
+- [**ExternalDNS**](/infra/catalog/kubernetes/external-dns) — manages DNS records in the same zones the DNS-01 solvers write challenge records to.

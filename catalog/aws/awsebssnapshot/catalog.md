@@ -121,6 +121,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EBS Volume**](/infra-catalog/aws-ebs-volume) — the source the volume arm captures, and the consumer that restores from `snapshot_id`
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — the key copies and imports encrypt under, wired via `copyFrom.kmsKeyId` or `importFrom.kmsKeyId`
-- [**AWS Data Lifecycle Manager Policy**](/infra-catalog/aws-dlm-lifecycle-policy) — the automation for recurring snapshots; this kind covers the deliberate one-off captures DLM does not
+- [**AWS EBS Volume**](/infra/catalog/aws/ebs-volume) — the source the volume arm captures, and the consumer that restores from `snapshot_id`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — the key copies and imports encrypt under, wired via `copyFrom.kmsKeyId` or `importFrom.kmsKeyId`
+- [**AWS Data Lifecycle Manager Policy**](/infra/catalog/aws/dlm-lifecycle-policy) — the automation for recurring snapshots; this kind covers the deliberate one-off captures DLM does not

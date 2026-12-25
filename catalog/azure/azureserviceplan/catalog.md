@@ -116,6 +116,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Service Plan is created
-- [**Azure Linux Web App**](/infra-catalog/azure-linux-web-app) — deploys onto this plan by referencing `service_plan_id`
-- [**Azure Function App**](/infra-catalog/azure-function-app) — runs on this plan's compute (Consumption, Elastic Premium, or dedicated tiers) via `service_plan_id`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Service Plan is created
+- [**Azure Linux Web App**](/infra/catalog/azure/linux-web-app) — deploys onto this plan by referencing `service_plan_id`
+- [**Azure Function App**](/infra/catalog/azure/function-app) — runs on this plan's compute (Consumption, Elastic Premium, or dedicated tiers) via `service_plan_id`

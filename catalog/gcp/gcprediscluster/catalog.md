@@ -121,8 +121,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Service Connection Policy**](/infra-catalog/gcp-service-connection-policy) — the automation policy Google-placed endpoints need
-- [**GCP Redis Cluster Endpoint Set**](/infra-catalog/gcp-redis-cluster-endpoint-set) — registers consumer-built PSC connections
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the consumer network
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed encryption at rest
-- [**GCP Cloud Run Worker Pool**](/infra-catalog/gcp-cloud-run-worker-pool) — a typical client, reaching the cluster over direct VPC egress
+- [**GCP Service Connection Policy**](/infra/catalog/gcp/service-connection-policy) — the automation policy Google-placed endpoints need
+- [**GCP Redis Cluster Endpoint Set**](/infra/catalog/gcp/redis-cluster-endpoint-set) — registers consumer-built PSC connections
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the consumer network
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed encryption at rest
+- [**GCP Cloud Run Worker Pool**](/infra/catalog/gcp/cloud-run-worker-pool) — a typical client, reaching the cluster over direct VPC egress

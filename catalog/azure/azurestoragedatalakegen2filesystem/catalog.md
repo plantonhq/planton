@@ -105,7 +105,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the HNS parent account and the source of the dfs endpoint zones compose URLs from
-- [**Azure Storage Encryption Scope**](/infra-catalog/azure-storage-encryption-scope) — per-zone key isolation through `defaultEncryptionScope`
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — workload identities owning zones and appearing in ACL entries by `principal_id`
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — zone-scoped data-plane grants targeting `filesystem_id`, refined per path by the ACL
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the HNS parent account and the source of the dfs endpoint zones compose URLs from
+- [**Azure Storage Encryption Scope**](/infra/catalog/azure/storage-encryption-scope) — per-zone key isolation through `defaultEncryptionScope`
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — workload identities owning zones and appearing in ACL entries by `principal_id`
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — zone-scoped data-plane grants targeting `filesystem_id`, refined per path by the ACL

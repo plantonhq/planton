@@ -120,7 +120,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Service Bus Namespace**](/infra-catalog/azure-service-bus-namespace) — the parent namespace every queue references
-- [**Azure Service Bus Topic**](/infra-catalog/azure-service-bus-topic) — the pub/sub sibling; a legal auto-forward target
-- [**Azure Service Bus Subscription**](/infra-catalog/azure-service-bus-subscription) — fans a topic out; commonly forwards matches into a queue like this one
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — keyless data-plane grants scoped to `queue_id`
+- [**Azure Service Bus Namespace**](/infra/catalog/azure/service-bus-namespace) — the parent namespace every queue references
+- [**Azure Service Bus Topic**](/infra/catalog/azure/service-bus-topic) — the pub/sub sibling; a legal auto-forward target
+- [**Azure Service Bus Subscription**](/infra/catalog/azure/service-bus-subscription) — fans a topic out; commonly forwards matches into a queue like this one
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — keyless data-plane grants scoped to `queue_id`

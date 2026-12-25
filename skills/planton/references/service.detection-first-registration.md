@@ -46,4 +46,4 @@ The console's guided flow offers this as its "Configure Here" posture: pick the 
 
 ## Where the human-visible twin lives
 
-The console's guided flow (services directory → Add New → the guided door, or `/orgs/{org}/services/new`) walks the same beats visually: source, a one-screen proposal with each finding named, an Environments screen when the inline posture is chosen (target platform, environment chips, sizing dials, variables), review with the exact YAML. Point humans there when they prefer clicking; everything the flow proposes is this same detection read.
+The console's guided flow (services directory → Add New → the guided door, or `/{org}/services/new`) walks the same beats visually: source, a one-screen proposal with each finding named, an Environments screen when the inline posture is chosen (target platform, environment chips, sizing dials, variables), review with the exact YAML. Point humans there when they prefer clicking; everything the flow proposes is this same detection read.

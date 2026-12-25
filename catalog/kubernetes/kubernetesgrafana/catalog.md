@@ -142,9 +142,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first.
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — its exported Prometheus endpoint is the classic first datasource; its operator CRDs are the ServiceMonitor prerequisite.
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) and [**MySQL**](/infra-catalog/kubernetes-mysql) — the external state database behind the HA posture, wired by its read-write endpoint.
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — explicit placement for the state volume.
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — bring-your-own admin credentials, the database password, datasource basic-auth, SMTP credentials — always by reference, never material.
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — HTTP exposure composed over the exported `service` handle, with `server.rootUrl` set to match.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first.
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — its exported Prometheus endpoint is the classic first datasource; its operator CRDs are the ServiceMonitor prerequisite.
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) and [**MySQL**](/infra/catalog/kubernetes/mysql) — the external state database behind the HA posture, wired by its read-write endpoint.
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — explicit placement for the state volume.
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — bring-your-own admin credentials, the database password, datasource basic-auth, SMTP credentials — always by reference, never material.
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — HTTP exposure composed over the exported `service` handle, with `server.rootUrl` set to match.

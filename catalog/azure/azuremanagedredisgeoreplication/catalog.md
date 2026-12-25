@@ -114,5 +114,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Managed Redis**](/infra-catalog/azure-managed-redis) — the members being linked; each declares the shared group name at creation
-- [**Azure Managed Redis Access Policy Assignment**](/infra-catalog/azure-managed-redis-access-policy-assignment) — grants are per member; geo-replicated applications grant their identity on every member
+- [**Azure Managed Redis**](/infra/catalog/azure/managed-redis) — the members being linked; each declares the shared group name at creation
+- [**Azure Managed Redis Access Policy Assignment**](/infra/catalog/azure/managed-redis-access-policy-assignment) — grants are per member; geo-replicated applications grant their identity on every member

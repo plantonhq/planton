@@ -121,6 +121,6 @@ Activation status and verification errors are deliberately not outputs — both 
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the SaaS zone the hostname is added to; `zoneId` references its output
-- [**Cloudflare Custom Hostname Fallback Origin**](/infra-catalog/cloudflare-custom-hostname-fallback-origin) — the zone-level default backend this hostname routes to when no override is set
-- [**Cloudflare Load Balancer**](/infra-catalog/cloudflare-load-balancer) — a common `customOriginServer` target for customers with dedicated backends
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the SaaS zone the hostname is added to; `zoneId` references its output
+- [**Cloudflare Custom Hostname Fallback Origin**](/infra/catalog/cloudflare/custom-hostname-fallback-origin) — the zone-level default backend this hostname routes to when no override is set
+- [**Cloudflare Load Balancer**](/infra/catalog/cloudflare/load-balancer) — a common `customOriginServer` target for customers with dedicated backends

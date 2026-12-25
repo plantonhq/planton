@@ -120,8 +120,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the network is created in
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — partitions the network's address space into workload segments
-- [**Azure NAT Gateway**](/infra-catalog/azure-nat-gateway) — provides managed outbound connectivity for the network's subnets
-- [**Azure Private DNS Zone Virtual Network Link**](/infra-catalog/azure-private-dns-zone-virtual-network-link) — makes private DNS zones resolvable from this network
-- [**Azure Virtual Network Peering**](/infra-catalog/azure-virtual-network-peering) — connects this network to other networks
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the network is created in
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — partitions the network's address space into workload segments
+- [**Azure NAT Gateway**](/infra/catalog/azure/nat-gateway) — provides managed outbound connectivity for the network's subnets
+- [**Azure Private DNS Zone Virtual Network Link**](/infra/catalog/azure/private-dns-zone-virtual-network-link) — makes private DNS zones resolvable from this network
+- [**Azure Virtual Network Peering**](/infra/catalog/azure/virtual-network-peering) — connects this network to other networks

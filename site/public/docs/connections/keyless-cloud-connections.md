@@ -128,7 +128,7 @@ Signed in to planton.ai, Planton Desktop finds the gcloud, AWS CLI or Azure CLI 
 7. **Review & Create**: click **Create**. The connection is created with the role the trust admits, and the next screen runs its first Verify and says what it can deploy.
 
 <!-- SCREENSHOT: AWS keyless setup - the Set Up step
-  Page: /orgs/{org}/connections (AWS connect wizard, Set Up step)
+  Page: /{org}/connections (AWS connect wizard, Set Up step)
   Action: Choose Keyless, enter the account ID and region, keep Everything Planton Can Deploy, open the Set Up step
   Focus: What the Setup Builds, On AWS's Page with its three asks, Launch Stack in AWS in the footer, and Create It Now, Finish the Trust Later
   Alt: AWS keyless connection wizard showing what the stack builds, what AWS's page will ask, and the Launch Stack in AWS button
@@ -173,7 +173,7 @@ A second connection in the same account, for example `acme-aws-staging`, gets it
 7. **Review & Create**: click **Create**. The connection is created with the provider the trust admits, and the next screen runs its first Verify and says what it can deploy.
 
 <!-- SCREENSHOT: Google Cloud keyless setup - the Set Up step
-  Page: /orgs/{org}/connections (GCP connect wizard, Set Up step)
+  Page: /{org}/connections (GCP connect wizard, Set Up step)
   Action: Choose Keyless, enter the project ID, keep Everything Planton Can Deploy, open Prefer to Run It Yourself? Show the Setup Script
   Focus: What the setup builds (APIs Turned On, Identity Pool, Provider, Service Account, Roles), the expanded gcloud script, and The Line the Script Printed field
   Alt: Google Cloud keyless connection wizard showing what the setup builds, the gcloud setup script, and its paste-back field
@@ -223,7 +223,7 @@ Google limits provider IDs to 32 characters. For a long connection name, Planton
 7. **Review & Create**: click **Create**. The next screen runs the connection's first Verify and says what it can deploy.
 
 <!-- SCREENSHOT: Azure keyless setup - the Set Up step
-  Page: /orgs/{org}/connections (Azure connect wizard, Set Up step)
+  Page: /{org}/connections (Azure connect wizard, Set Up step)
   Action: Choose Keyless, enter the subscription ID, keep Everything Planton Can Deploy, open Prefer to Run It Yourself? Show the Setup Scripts
   Focus: Set It Up for Me in the footer with the sentence above it, the two script tabs (1. Set Up the App and Role, 2. Trust This Connection), and the Tenant ID and Client ID fields
   Alt: Azure keyless connection wizard showing the one-consent setup, the two setup scripts, and the tenant and client ID fields

@@ -120,7 +120,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Route 53 Zone**](/infra-catalog/aws-route53-zone) — provides the hosted zone for managed DNS validation records
-- [**AWS Private Certificate Authority**](/infra-catalog/aws-private-ca) — signs private certificates, wired via `certificateAuthorityArn`
-- [**AWS ALB**](/infra-catalog/aws-alb) — consumes the certificate on HTTPS listeners via `cert_arn`
-- [**AWS CloudFront**](/infra-catalog/aws-cloud-front) — consumes us-east-1 certificates for custom domain TLS
+- [**AWS Route 53 Zone**](/infra/catalog/aws/route53-zone) — provides the hosted zone for managed DNS validation records
+- [**AWS Private Certificate Authority**](/infra/catalog/aws/private-ca) — signs private certificates, wired via `certificateAuthorityArn`
+- [**AWS ALB**](/infra/catalog/aws/alb) — consumes the certificate on HTTPS listeners via `cert_arn`
+- [**AWS CloudFront**](/infra/catalog/aws/cloud-front) — consumes us-east-1 certificates for custom domain TLS

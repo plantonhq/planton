@@ -125,7 +125,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure VPN Server Configuration**](/infra-catalog/azure-vpn-server-configuration) — the authentication policy the gateway attaches
-- [**Azure Virtual Hub**](/infra-catalog/azure-virtual-hub) — where the gateway lives
-- [**Azure Virtual WAN**](/infra-catalog/azure-virtual-wan) — the managed network umbrella
-- [**Azure VPN Gateway**](/infra-catalog/azure-vpn-gateway) — the hub's site-to-site sibling (branches, not people)
+- [**Azure VPN Server Configuration**](/infra/catalog/azure/vpn-server-configuration) — the authentication policy the gateway attaches
+- [**Azure Virtual Hub**](/infra/catalog/azure/virtual-hub) — where the gateway lives
+- [**Azure Virtual WAN**](/infra/catalog/azure/virtual-wan) — the managed network umbrella
+- [**Azure VPN Gateway**](/infra/catalog/azure/vpn-gateway) — the hub's site-to-site sibling (branches, not people)

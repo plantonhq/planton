@@ -88,5 +88,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SES Email Identity**](/infra-catalog/aws-ses-email-identity) — the verified domains and addresses whose sends the account-wide suppression list protects
-- [**AWS SES Configuration Set**](/infra-catalog/aws-ses-configuration-set) — per-stream sending configuration that can layer its own suppression overrides on top of the account posture
+- [**AWS SES Email Identity**](/infra/catalog/aws/ses-email-identity) — the verified domains and addresses whose sends the account-wide suppression list protects
+- [**AWS SES Configuration Set**](/infra/catalog/aws/ses-configuration-set) — per-stream sending configuration that can layer its own suppression overrides on top of the account posture

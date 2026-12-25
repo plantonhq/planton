@@ -134,8 +134,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EventBridge Rule**](/infra-catalog/aws-event-bridge-rule) — routes matched bus events to the destination's `api_destination_arn`
-- [**AWS EventBridge Pipe**](/infra-catalog/aws-event-bridge-pipe) — streams source events (SQS, Kinesis, DynamoDB) into the destination point-to-point
-- [**AWS EventBridge Scheduler**](/infra-catalog/aws-event-bridge-scheduler) — invokes the destination on a cron or rate schedule via its universal-target arm
-- [**AWS EventBridge Bus**](/infra-catalog/aws-event-bridge-bus) — the custom bus whose rules commonly front the destination
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for the connection's secret material via `kmsKeyIdentifier`
+- [**AWS EventBridge Rule**](/infra/catalog/aws/event-bridge-rule) — routes matched bus events to the destination's `api_destination_arn`
+- [**AWS EventBridge Pipe**](/infra/catalog/aws/event-bridge-pipe) — streams source events (SQS, Kinesis, DynamoDB) into the destination point-to-point
+- [**AWS EventBridge Scheduler**](/infra/catalog/aws/event-bridge-scheduler) — invokes the destination on a cron or rate schedule via its universal-target arm
+- [**AWS EventBridge Bus**](/infra/catalog/aws/event-bridge-bus) — the custom bus whose rules commonly front the destination
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for the connection's secret material via `kmsKeyIdentifier`

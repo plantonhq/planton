@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Target HTTPS Proxy**](/infra-catalog/gcp-target-https-proxy) — consumes `map_uri` as its `certificate_map`
-- [**GCP Cert Manager Cert**](/infra-catalog/gcp-cert-manager-cert) — the certificates entries bind
-- [**GCP Cert Manager DNS Authorization**](/infra-catalog/gcp-cert-manager-dns-authorization) — domain-ownership proof for managed certificates
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project
+- [**GCP Target HTTPS Proxy**](/infra/catalog/gcp/target-https-proxy) — consumes `map_uri` as its `certificate_map`
+- [**GCP Cert Manager Cert**](/infra/catalog/gcp/cert-manager-cert) — the certificates entries bind
+- [**GCP Cert Manager DNS Authorization**](/infra/catalog/gcp/cert-manager-dns-authorization) — domain-ownership proof for managed certificates
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project

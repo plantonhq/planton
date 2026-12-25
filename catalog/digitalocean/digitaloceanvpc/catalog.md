@@ -87,8 +87,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — placed in this network via its `vpc` reference
-- [**DigitalOcean Kubernetes Cluster**](/infra-catalog/digital-ocean-kubernetes-cluster) — cluster networking consumes `vpc_id`
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — private database attachment inside the VPC
-- [**DigitalOcean Load Balancer**](/infra-catalog/digital-ocean-load-balancer) — balancer placement via its `vpc` reference
-- [**DigitalOcean App Platform App**](/infra-catalog/digital-ocean-app) — App Platform egress placement (`spec.vpc`)
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — placed in this network via its `vpc` reference
+- [**DigitalOcean Kubernetes Cluster**](/infra/catalog/digitalocean/kubernetes-cluster) — cluster networking consumes `vpc_id`
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — private database attachment inside the VPC
+- [**DigitalOcean Load Balancer**](/infra/catalog/digitalocean/load-balancer) — balancer placement via its `vpc` reference
+- [**DigitalOcean App Platform App**](/infra/catalog/digitalocean/app) — App Platform egress placement (`spec.vpc`)

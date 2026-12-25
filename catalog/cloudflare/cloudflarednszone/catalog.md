@@ -100,10 +100,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 The zone is the anchor of the Cloudflare resource graph — every zone-scoped kind references its `zone_id` output:
 
-- [**Cloudflare DNS Record**](/infra-catalog/cloudflare-dns-record) — records with lifecycles independent of the zone
-- [**Cloudflare Ruleset**](/infra-catalog/cloudflare-ruleset) — zone-phase rules (WAF, redirects, transforms)
-- [**Cloudflare Load Balancer**](/infra-catalog/cloudflare-load-balancer) — traffic steering on a hostname in the zone
-- [**Cloudflare Certificate Pack**](/infra-catalog/cloudflare-certificate-pack) — advanced edge certificates ordered for the zone
-- [**Cloudflare Custom Hostname**](/infra-catalog/cloudflare-custom-hostname) and [**Cloudflare Custom Hostname Fallback Origin**](/infra-catalog/cloudflare-custom-hostname-fallback-origin) — the Cloudflare-for-SaaS surface on the zone
-- [**Cloudflare Email Routing Zone**](/infra-catalog/cloudflare-email-routing-zone) and [**Cloudflare Email Routing Rule**](/infra-catalog/cloudflare-email-routing-rule) — email routing enabled on the zone
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — Worker routes and custom domains bound to the zone
+- [**Cloudflare DNS Record**](/infra/catalog/cloudflare/dns-record) — records with lifecycles independent of the zone
+- [**Cloudflare Ruleset**](/infra/catalog/cloudflare/ruleset) — zone-phase rules (WAF, redirects, transforms)
+- [**Cloudflare Load Balancer**](/infra/catalog/cloudflare/load-balancer) — traffic steering on a hostname in the zone
+- [**Cloudflare Certificate Pack**](/infra/catalog/cloudflare/certificate-pack) — advanced edge certificates ordered for the zone
+- [**Cloudflare Custom Hostname**](/infra/catalog/cloudflare/custom-hostname) and [**Cloudflare Custom Hostname Fallback Origin**](/infra/catalog/cloudflare/custom-hostname-fallback-origin) — the Cloudflare-for-SaaS surface on the zone
+- [**Cloudflare Email Routing Zone**](/infra/catalog/cloudflare/email-routing-zone) and [**Cloudflare Email Routing Rule**](/infra/catalog/cloudflare/email-routing-rule) — email routing enabled on the zone
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — Worker routes and custom domains bound to the zone

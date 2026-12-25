@@ -133,8 +133,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the URL map is created
-- [**GCP Backend Service**](/infra-catalog/gcp-backend-service) — the dynamic targets this map routes to
-- [**GCP Backend Bucket**](/infra-catalog/gcp-backend-bucket) — the static targets and custom-error-page origins
-- [**GCP Target HTTPS Proxy**](/infra-catalog/gcp-target-https-proxy) — consumes this map's `self_link` behind TLS
-- [**GCP Target HTTP Proxy**](/infra-catalog/gcp-target-http-proxy) — consumes a redirect-only map for the http→https upgrade
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the URL map is created
+- [**GCP Backend Service**](/infra/catalog/gcp/backend-service) — the dynamic targets this map routes to
+- [**GCP Backend Bucket**](/infra/catalog/gcp/backend-bucket) — the static targets and custom-error-page origins
+- [**GCP Target HTTPS Proxy**](/infra/catalog/gcp/target-https-proxy) — consumes this map's `self_link` behind TLS
+- [**GCP Target HTTP Proxy**](/infra/catalog/gcp/target-http-proxy) — consumes a redirect-only map for the http→https upgrade

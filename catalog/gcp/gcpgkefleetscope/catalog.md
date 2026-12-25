@@ -103,7 +103,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP GKE Fleet**](/infra-catalog/gcp-gke-fleet) — the fleet the scope lives in
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — clusters to bind
-- [**GCP GKE Fleet Membership**](/infra-catalog/gcp-gke-fleet-membership) — explicitly registered clusters
-- [**GCP Cloud Identity Group**](/infra-catalog/gcp-cloud-identity-group) — the team's group
+- [**GCP GKE Fleet**](/infra/catalog/gcp/gke-fleet) — the fleet the scope lives in
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — clusters to bind
+- [**GCP GKE Fleet Membership**](/infra/catalog/gcp/gke-fleet-membership) — explicitly registered clusters
+- [**GCP Cloud Identity Group**](/infra/catalog/gcp/cloud-identity-group) — the team's group

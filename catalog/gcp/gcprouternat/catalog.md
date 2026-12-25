@@ -129,7 +129,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the Cloud Router and NAT are created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network that the Cloud Router is attached to
-- [**GCP Address**](/infra-catalog/gcp-address) — EXTERNAL reservations referenced as stable NAT IPs
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — subnetworks scoped for NAT (and NAT64) coverage
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the Cloud Router and NAT are created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network that the Cloud Router is attached to
+- [**GCP Address**](/infra/catalog/gcp/address) — EXTERNAL reservations referenced as stable NAT IPs
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — subnetworks scoped for NAT (and NAT64) coverage

@@ -160,8 +160,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Lambda Event Source Mapping**](/infra-catalog/aws-lambda-event-source-mapping) — consumes the table's `stream_arn` output for change-driven Lambda processing
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides customer-managed encryption keys for the table and its replicas
-- [**AWS Kinesis Data Stream**](/infra-catalog/aws-kinesis-stream) — receives the table's change data through the Kinesis streaming destination
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides the source data for table imports
-- [**AWS IAM Policy**](/infra-catalog/aws-iam-policy) — application policies reference the table ARN and name outputs
+- [**AWS Lambda Event Source Mapping**](/infra/catalog/aws/lambda-event-source-mapping) — consumes the table's `stream_arn` output for change-driven Lambda processing
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides customer-managed encryption keys for the table and its replicas
+- [**AWS Kinesis Data Stream**](/infra/catalog/aws/kinesis-stream) — receives the table's change data through the Kinesis streaming destination
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides the source data for table imports
+- [**AWS IAM Policy**](/infra/catalog/aws/iam-policy) — application policies reference the table ARN and name outputs

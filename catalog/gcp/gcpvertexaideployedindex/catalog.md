@@ -126,7 +126,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Vertex AI Index**](/infra-catalog/gcp-vertex-ai-index) — the vector index this deployment serves
-- [**GCP Vertex AI Index Endpoint**](/infra-catalog/gcp-vertex-ai-index-endpoint) — the serving surface this deployment lives on
-- [**GCP Global Address**](/infra-catalog/gcp-global-address) — the reserved VPC_PEERING ranges a peered deployment pins its IP space to
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the JWT issuers the private query endpoint trusts
+- [**GCP Vertex AI Index**](/infra/catalog/gcp/vertex-ai-index) — the vector index this deployment serves
+- [**GCP Vertex AI Index Endpoint**](/infra/catalog/gcp/vertex-ai-index-endpoint) — the serving surface this deployment lives on
+- [**GCP Global Address**](/infra/catalog/gcp/global-address) — the reserved VPC_PEERING ranges a peered deployment pins its IP space to
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the JWT issuers the private query endpoint trusts

@@ -91,7 +91,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP GKE Fleet Scope**](/infra-catalog/gcp-gke-fleet-scope) — team scopes inside the fleet
-- [**GCP GKE Fleet Feature**](/infra-catalog/gcp-gke-fleet-feature) — fleet-wide features
-- [**GCP GKE Fleet Membership**](/infra-catalog/gcp-gke-fleet-membership) — explicit cluster registration
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — clusters that join through `fleetProject`
+- [**GCP GKE Fleet Scope**](/infra/catalog/gcp/gke-fleet-scope) — team scopes inside the fleet
+- [**GCP GKE Fleet Feature**](/infra/catalog/gcp/gke-fleet-feature) — fleet-wide features
+- [**GCP GKE Fleet Membership**](/infra/catalog/gcp/gke-fleet-membership) — explicit cluster registration
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — clusters that join through `fleetProject`

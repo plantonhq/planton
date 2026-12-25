@@ -130,6 +130,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Transit Gateway**](/infra-catalog/aws-transit-gateway) — the hub this attachment joins; provides `transit_gateway_id`
-- [**AWS Transit Gateway Route Table**](/infra-catalog/aws-transit-gateway-route-table) — associates and propagates this attachment by its `attachment_id`
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the network being attached; provides `vpc_id` and subnets
+- [**AWS Transit Gateway**](/infra/catalog/aws/transit-gateway) — the hub this attachment joins; provides `transit_gateway_id`
+- [**AWS Transit Gateway Route Table**](/infra/catalog/aws/transit-gateway-route-table) — associates and propagates this attachment by its `attachment_id`
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the network being attached; provides `vpc_id` and subnets

@@ -130,10 +130,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**RabbitMQ Cluster Operator**](/infra-catalog/kubernetes-rabbit-mq-operator) — the engine that reconciles this cluster; deploy it first, keep the cluster inside its watched namespaces, and never destroy the operator while clusters exist (its CRD cascade-deletes them).
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first.
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — SSD-backed classes for the per-node data volumes.
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) and [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — issue the TLS Secret the `tls` block references; the certificate must cover the client Service DNS names.
-- [**External Secret**](/infra-catalog/kubernetes-external-secret) — materializes default-user credentials from a cloud secret manager; reference its target Secret in `secretBackend.externalSecretName`.
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — the event-streaming sibling for append-only, replayable logs at scale; reach for it when consumers replay history instead of acknowledging work.
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) and [**Kubernetes CronJob**](/infra-catalog/kubernetes-cron-job) — the workloads that consume the exported `amqp_endpoint` and the default-user Secret for task queues, work distribution, and RPC.
+- [**RabbitMQ Cluster Operator**](/infra/catalog/kubernetes/rabbit-mq-operator) — the engine that reconciles this cluster; deploy it first, keep the cluster inside its watched namespaces, and never destroy the operator while clusters exist (its CRD cascade-deletes them).
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first.
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — SSD-backed classes for the per-node data volumes.
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) and [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — issue the TLS Secret the `tls` block references; the certificate must cover the client Service DNS names.
+- [**External Secret**](/infra/catalog/kubernetes/external-secret) — materializes default-user credentials from a cloud secret manager; reference its target Secret in `secretBackend.externalSecretName`.
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — the event-streaming sibling for append-only, replayable logs at scale; reach for it when consumers replay history instead of acknowledging work.
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) and [**Kubernetes CronJob**](/infra/catalog/kubernetes/cron-job) — the workloads that consume the exported `amqp_endpoint` and the default-user Secret for task queues, work distribution, and RPC.

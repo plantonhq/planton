@@ -123,6 +123,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Colab Runtime Template**](/infra-catalog/gcp-colab-runtime-template) — the machine notebook runs use
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — notebook sources and outputs
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the run identity
+- [**GCP Colab Runtime Template**](/infra/catalog/gcp/colab-runtime-template) — the machine notebook runs use
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — notebook sources and outputs
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the run identity

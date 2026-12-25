@@ -124,8 +124,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the index is created
-- [**GCP Vertex AI Index Endpoint**](/infra-catalog/gcp-vertex-ai-index-endpoint) — the serving surface this index is deployed onto
-- [**GCP Vertex AI Deployed Index**](/infra-catalog/gcp-vertex-ai-deployed-index) — joins this index to an endpoint via `index`; the final resource that makes queries servable
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — holds the vector data files a batch index loads from (compose the bucket name into `contentsDeltaUri`)
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — the customer-managed key for index data at rest
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the index is created
+- [**GCP Vertex AI Index Endpoint**](/infra/catalog/gcp/vertex-ai-index-endpoint) — the serving surface this index is deployed onto
+- [**GCP Vertex AI Deployed Index**](/infra/catalog/gcp/vertex-ai-deployed-index) — joins this index to an endpoint via `index`; the final resource that makes queries servable
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — holds the vector data files a batch index loads from (compose the bucket name into `contentsDeltaUri`)
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — the customer-managed key for index data at rest

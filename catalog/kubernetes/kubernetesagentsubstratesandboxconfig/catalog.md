@@ -124,6 +124,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Agent Substrate Worker Pool**](/infra-catalog/kubernetes-agent-substrate-worker-pool) — resolves the config and keeps it from deletion while it runs.
-- [**Agent Substrate**](/infra-catalog/kubernetes-agent-substrate) — the control plane: the definition, the admission policy and the shipped `gvisor-default`.
-- [**Agent Substrate CSI Driver Config**](/infra-catalog/kubernetes-agent-substrate-csi-driver-config) — your storage for the actors' external volumes.
+- [**Agent Substrate Worker Pool**](/infra/catalog/kubernetes/agent-substrate-worker-pool) — resolves the config and keeps it from deletion while it runs.
+- [**Agent Substrate**](/infra/catalog/kubernetes/agent-substrate) — the control plane: the definition, the admission policy and the shipped `gvisor-default`.
+- [**Agent Substrate CSI Driver Config**](/infra/catalog/kubernetes/agent-substrate-csi-driver-config) — your storage for the actors' external volumes.

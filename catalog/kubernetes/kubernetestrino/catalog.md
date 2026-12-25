@@ -154,10 +154,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the natural postgres catalog; the `catalogs.postgres` foreign-key defaults point at it
-- [**MySQL**](/infra-catalog/kubernetes-mysql) — the natural mysql catalog; the `catalogs.mysql` foreign-key defaults point at it
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the deployment
-- [**KEDA**](/infra-catalog/kubernetes-keda) — the runtime prerequisite for event-driven worker autoscaling
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — the operator CRDs the ServiceMonitors need, and the Prometheus a KEDA trigger queries
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — S3-compatible spooling storage for fault-tolerant execution
-- [**Apache Superset**](/infra-catalog/kubernetes-superset) — a BI layer over the exported coordinator endpoint
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the natural postgres catalog; the `catalogs.postgres` foreign-key defaults point at it
+- [**MySQL**](/infra/catalog/kubernetes/mysql) — the natural mysql catalog; the `catalogs.mysql` foreign-key defaults point at it
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the deployment
+- [**KEDA**](/infra/catalog/kubernetes/keda) — the runtime prerequisite for event-driven worker autoscaling
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — the operator CRDs the ServiceMonitors need, and the Prometheus a KEDA trigger queries
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — S3-compatible spooling storage for fault-tolerant execution
+- [**Apache Superset**](/infra/catalog/kubernetes/superset) — a BI layer over the exported coordinator endpoint

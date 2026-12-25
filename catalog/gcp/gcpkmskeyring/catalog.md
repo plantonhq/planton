@@ -107,5 +107,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the key ring is created
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — the CryptoKeys created inside this ring; its `keyRingId` field consumes the `key_ring_id` output
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the key ring is created
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — the CryptoKeys created inside this ring; its `keyRingId` field consumes the `key_ring_id` output

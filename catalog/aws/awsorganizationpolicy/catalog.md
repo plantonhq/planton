@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Organization**](/infra-catalog/aws-organization) — enables this policy's type via `enabledPolicyTypes`; its `root_id` is the target for root-scoped attachments
-- [**AWS Organizational Unit**](/infra-catalog/aws-organizational-unit) — the usual attachment target; everything beneath the OU inherits the policy
-- [**AWS Organization Account**](/infra-catalog/aws-organization-account) — the target for single-account exceptions and sandbox soak tests
+- [**AWS Organization**](/infra/catalog/aws/organization) — enables this policy's type via `enabledPolicyTypes`; its `root_id` is the target for root-scoped attachments
+- [**AWS Organizational Unit**](/infra/catalog/aws/organizational-unit) — the usual attachment target; everything beneath the OU inherits the policy
+- [**AWS Organization Account**](/infra/catalog/aws/organization-account) — the target for single-account exceptions and sandbox soak tests

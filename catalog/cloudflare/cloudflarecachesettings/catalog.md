@@ -114,7 +114,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the anchor; wire `zoneId` by reference so the dependency is explicit in the graph
-- [**Cloudflare Ruleset**](/infra-catalog/cloudflare-ruleset) — per-URL TTLs, cache keys, and bypass rules layered on top of the zone-wide posture set here
-- [**Cloudflare Zone Settings**](/infra-catalog/cloudflare-zone-settings) — the sibling settings kind for general zone toggles (SSL mode, minification, security level)
-- [**Cloudflare Zone TLS Settings**](/infra-catalog/cloudflare-zone-tls-settings) — the sibling settings kind for the zone's TLS posture
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the anchor; wire `zoneId` by reference so the dependency is explicit in the graph
+- [**Cloudflare Ruleset**](/infra/catalog/cloudflare/ruleset) — per-URL TTLs, cache keys, and bypass rules layered on top of the zone-wide posture set here
+- [**Cloudflare Zone Settings**](/infra/catalog/cloudflare/zone-settings) — the sibling settings kind for general zone toggles (SSL mode, minification, security level)
+- [**Cloudflare Zone TLS Settings**](/infra/catalog/cloudflare/zone-tls-settings) — the sibling settings kind for the zone's TLS posture

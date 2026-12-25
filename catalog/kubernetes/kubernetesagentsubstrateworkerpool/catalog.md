@@ -145,7 +145,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Agent Substrate**](/infra-catalog/kubernetes-agent-substrate) — the control plane the workers register with, and the worker images.
-- [**Agent Substrate Sandbox Config**](/infra-catalog/kubernetes-agent-substrate-sandbox-config) — the runtime the pool runs.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — a namespace per pool or per tenant.
-- [**Kubernetes Priority Class**](/infra-catalog/kubernetes-priority-class) — the workers' scheduling priority.
+- [**Agent Substrate**](/infra/catalog/kubernetes/agent-substrate) — the control plane the workers register with, and the worker images.
+- [**Agent Substrate Sandbox Config**](/infra/catalog/kubernetes/agent-substrate-sandbox-config) — the runtime the pool runs.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — a namespace per pool or per tenant.
+- [**Kubernetes Priority Class**](/infra/catalog/kubernetes/priority-class) — the workers' scheduling priority.

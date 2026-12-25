@@ -158,8 +158,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**OpenTelemetry Operator**](/infra-catalog/kubernetes-otel-operator) — the HARD prerequisite: the engine that reconciles this declaration
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the collector
-- [**Kubernetes ServiceAccount**](/infra-catalog/kubernetes-service-account) + [**Kubernetes RBAC**](/infra-catalog/kubernetes-rbac) — the identity composition for cluster-state pipelines (`k8sattributes`, `kubeletstats`)
-- [**Grafana Loki**](/infra-catalog/kubernetes-loki) — a common logs backend: its gateway ingests OTLP at the `/otlp` route
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes the collector's own metrics through the monitoring Service
+- [**OpenTelemetry Operator**](/infra/catalog/kubernetes/otel-operator) — the HARD prerequisite: the engine that reconciles this declaration
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the collector
+- [**Kubernetes ServiceAccount**](/infra/catalog/kubernetes/service-account) + [**Kubernetes RBAC**](/infra/catalog/kubernetes/rbac) — the identity composition for cluster-state pipelines (`k8sattributes`, `kubeletstats`)
+- [**Grafana Loki**](/infra/catalog/kubernetes/loki) — a common logs backend: its gateway ingests OTLP at the `/otlp` route
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes the collector's own metrics through the monitoring Service

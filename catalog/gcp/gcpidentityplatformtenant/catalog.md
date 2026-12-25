@@ -106,5 +106,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Identity Platform Config**](/infra-catalog/gcp-identity-platform-config) — the project singleton whose `multiTenant.allowTenants` gates tenant creation
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project containing the tenant
+- [**GCP Identity Platform Config**](/infra/catalog/gcp/identity-platform-config) — the project singleton whose `multiTenant.allowTenants` gates tenant creation
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project containing the tenant

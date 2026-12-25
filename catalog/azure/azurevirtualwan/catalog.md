@@ -105,5 +105,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the WAN is created in
-- [**Azure Virtual Hub**](/infra-catalog/azure-virtual-hub) — the regional routers that reference this WAN's `virtual_wan_id`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the WAN is created in
+- [**Azure Virtual Hub**](/infra/catalog/azure/virtual-hub) — the regional routers that reference this WAN's `virtual_wan_id`

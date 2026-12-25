@@ -116,6 +116,6 @@ These are the most important decisions when configuring a Fabric capacity. Explo
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the group the capacity lives in
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the group the capacity lives in
 
 Everything downstream of the capacity — workspaces, lakehouses, warehouses — lives in Microsoft's own Fabric tooling rather than the catalog, so this kind composes with the rest of Fabric outside Planton.

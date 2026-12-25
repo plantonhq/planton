@@ -100,6 +100,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Private CA Pool**](/infra-catalog/gcp-private-ca-pool) — the pool that issues it
-- [**GCP Private CA Certificate Authority**](/infra-catalog/gcp-private-ca-certificate-authority) — the authority that signs it
-- [**GCP Private CA Certificate Template**](/infra-catalog/gcp-private-ca-certificate-template) — the shape it is issued with
+- [**GCP Private CA Pool**](/infra/catalog/gcp/private-ca-pool) — the pool that issues it
+- [**GCP Private CA Certificate Authority**](/infra/catalog/gcp/private-ca-certificate-authority) — the authority that signs it
+- [**GCP Private CA Certificate Template**](/infra/catalog/gcp/private-ca-certificate-template) — the shape it is issued with

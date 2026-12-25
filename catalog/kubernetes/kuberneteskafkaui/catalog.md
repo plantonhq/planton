@@ -154,9 +154,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Apache Kafka**](/infra-catalog/kubernetes-kafka) — bootstrap endpoint and cluster CA for each wired cluster
-- [**Kafka User**](/infra-catalog/kubernetes-kafka-user) — SASL credential Secrets for secured listeners
-- [**Karapace Schema Registry**](/infra-catalog/kubernetes-karapace) — schema registry endpoint for schema-aware browsing
-- [**Kafka Connect**](/infra-catalog/kubernetes-kafka-connect) — REST endpoints for connector monitoring
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — shared exposure composed against the exported Service handles
-- [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) — the Gateway API alternative for the same exposure seam
+- [**Apache Kafka**](/infra/catalog/kubernetes/kafka) — bootstrap endpoint and cluster CA for each wired cluster
+- [**Kafka User**](/infra/catalog/kubernetes/kafka-user) — SASL credential Secrets for secured listeners
+- [**Karapace Schema Registry**](/infra/catalog/kubernetes/karapace) — schema registry endpoint for schema-aware browsing
+- [**Kafka Connect**](/infra/catalog/kubernetes/kafka-connect) — REST endpoints for connector monitoring
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — shared exposure composed against the exported Service handles
+- [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) — the Gateway API alternative for the same exposure seam

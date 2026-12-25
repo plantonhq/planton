@@ -127,10 +127,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the SQL Server is created
-- [**Azure MSSQL Database**](/infra-catalog/azure-mssql-database) — databases attach to this server via its `server_id` output
-- [**Azure MSSQL Elastic Pool**](/infra-catalog/azure-mssql-elastic-pool) — shared-capacity pools attach via `server_id` (same region as the server)
-- [**Azure MSSQL Failover Group**](/infra-catalog/azure-mssql-failover-group) — pairs this server with a partner for cross-region DR
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — private connectivity when public access is off
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed TDE key
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the identity that unwraps the TDE key and the Entra administrator principal
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the SQL Server is created
+- [**Azure MSSQL Database**](/infra/catalog/azure/mssql-database) — databases attach to this server via its `server_id` output
+- [**Azure MSSQL Elastic Pool**](/infra/catalog/azure/mssql-elastic-pool) — shared-capacity pools attach via `server_id` (same region as the server)
+- [**Azure MSSQL Failover Group**](/infra/catalog/azure/mssql-failover-group) — pairs this server with a partner for cross-region DR
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — private connectivity when public access is off
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed TDE key
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the identity that unwraps the TDE key and the Entra administrator principal

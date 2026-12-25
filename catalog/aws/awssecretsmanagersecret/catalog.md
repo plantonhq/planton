@@ -129,7 +129,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — customer-managed encryption for the secret and its replicas, wired via `kmsKeyId`
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the self-managed rotation function, wired via `rotation.rotationLambdaArn`
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the role partner-managed external rotation assumes
-- [**AWS SSM Parameter**](/infra-catalog/aws-ssm-parameter) — the lighter alternative for encrypted values that need neither managed rotation nor replication
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — customer-managed encryption for the secret and its replicas, wired via `kmsKeyId`
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the self-managed rotation function, wired via `rotation.rotationLambdaArn`
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the role partner-managed external rotation assumes
+- [**AWS SSM Parameter**](/infra/catalog/aws/ssm-parameter) — the lighter alternative for encrypted values that need neither managed rotation nor replication

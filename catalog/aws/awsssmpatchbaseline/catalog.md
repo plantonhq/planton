@@ -109,5 +109,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SSM Association**](/infra-catalog/aws-ssm-association) — schedules the recurring `AWS-RunPatchBaseline` scan that evaluates nodes against this baseline
-- [**AWS SSM Maintenance Window**](/infra-catalog/aws-ssm-maintenance-window) — runs the patch install inside a declared window with rate controls and a hard cutoff
+- [**AWS SSM Association**](/infra/catalog/aws/ssm-association) — schedules the recurring `AWS-RunPatchBaseline` scan that evaluates nodes against this baseline
+- [**AWS SSM Maintenance Window**](/infra/catalog/aws/ssm-maintenance-window) — runs the patch install inside a declared window with rate controls and a hard cutoff

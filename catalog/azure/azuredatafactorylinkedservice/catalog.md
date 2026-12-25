@@ -141,9 +141,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Data Factory**](/infra-catalog/azure-data-factory) — the factory the connection lives in, referenced by `dataFactoryId`
-- [**Azure Data Factory Dataset**](/infra-catalog/azure-data-factory-dataset) — every dataset reads through a linked service
-- [**Azure Data Factory Integration Runtime**](/infra-catalog/azure-data-factory-integration-runtime) — the compute the connection runs through, for private targets
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the vault behind the key vault variant and every Key-Vault-sourced secret
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — blob and Data Lake Gen2 connections point at its endpoints
-- [**Azure AI Search Service**](/infra-catalog/azure-search-service) — the search variant references its endpoint output
+- [**Azure Data Factory**](/infra/catalog/azure/data-factory) — the factory the connection lives in, referenced by `dataFactoryId`
+- [**Azure Data Factory Dataset**](/infra/catalog/azure/data-factory-dataset) — every dataset reads through a linked service
+- [**Azure Data Factory Integration Runtime**](/infra/catalog/azure/data-factory-integration-runtime) — the compute the connection runs through, for private targets
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the vault behind the key vault variant and every Key-Vault-sourced secret
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — blob and Data Lake Gen2 connections point at its endpoints
+- [**Azure AI Search Service**](/infra/catalog/azure/search-service) — the search variant references its endpoint output

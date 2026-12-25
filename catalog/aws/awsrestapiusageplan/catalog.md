@@ -137,5 +137,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS REST API Gateway**](/infra-catalog/aws-rest-api-gateway) — the APIs and stages the plan covers; routes demand keys via `apiKeyRequired`
-- [**AWS REST API Domain**](/infra-catalog/aws-rest-api-domain) — the custom hostname consumers call the metered stages through
+- [**AWS REST API Gateway**](/infra/catalog/aws/rest-api-gateway) — the APIs and stages the plan covers; routes demand keys via `apiKeyRequired`
+- [**AWS REST API Domain**](/infra/catalog/aws/rest-api-domain) — the custom hostname consumers call the metered stages through

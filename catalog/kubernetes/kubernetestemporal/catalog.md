@@ -144,7 +144,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the Temporal deployment
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the recommended default and visibility store; the host and credential references resolve to its read-write Service and operator-maintained Secret
-- [**MySQL**](/infra-catalog/kubernetes-mysql) — the MySQL 8 alternative for both stores
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — provides the Prometheus Operator that scrapes the per-service ServiceMonitors
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the Temporal deployment
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the recommended default and visibility store; the host and credential references resolve to its read-write Service and operator-maintained Secret
+- [**MySQL**](/infra/catalog/kubernetes/mysql) — the MySQL 8 alternative for both stores
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — provides the Prometheus Operator that scrapes the per-service ServiceMonitors

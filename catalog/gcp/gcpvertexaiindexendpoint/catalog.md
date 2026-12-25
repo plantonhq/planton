@@ -121,9 +121,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the endpoint is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the VPC a peered endpoint serves inside
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — the customer-managed key for data at rest on the serving replicas
-- [**GCP Global Address**](/infra-catalog/gcp-global-address) + [**GCP Service Networking Connection**](/infra-catalog/gcp-service-networking-connection) — the Private Services Access pair a peered endpoint requires
-- [**GCP Vertex AI Index**](/infra-catalog/gcp-vertex-ai-index) — the vector index deployed onto this endpoint
-- [**GCP Vertex AI Deployed Index**](/infra-catalog/gcp-vertex-ai-deployed-index) — joins an index to this endpoint via `indexEndpoint`
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the endpoint is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the VPC a peered endpoint serves inside
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — the customer-managed key for data at rest on the serving replicas
+- [**GCP Global Address**](/infra/catalog/gcp/global-address) + [**GCP Service Networking Connection**](/infra/catalog/gcp/service-networking-connection) — the Private Services Access pair a peered endpoint requires
+- [**GCP Vertex AI Index**](/infra/catalog/gcp/vertex-ai-index) — the vector index deployed onto this endpoint
+- [**GCP Vertex AI Deployed Index**](/infra/catalog/gcp/vertex-ai-deployed-index) — joins an index to this endpoint via `indexEndpoint`

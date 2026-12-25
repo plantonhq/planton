@@ -138,6 +138,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Container App is created
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — provides the hosting environment with networking, logging, and compute capacity
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — provides credential-free access to Key Vault, ACR, and other Azure services
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Container App is created
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — provides the hosting environment with networking, logging, and compute capacity
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — provides credential-free access to Key Vault, ACR, and other Azure services

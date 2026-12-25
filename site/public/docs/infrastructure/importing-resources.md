@@ -82,14 +82,14 @@ Discovery needs an import recipe: Planton's record of how a kind's resources are
 To start an import, open the Infra Component's **IaC** tab and click **Import** on the **Import Resources** row of its **State** section. An Infra Component that no job has run for yet also shows a **Not Deployed Yet** callout whose **Import Existing** opens the same wizard.
 
 <!-- SCREENSHOT: Import wizard introduction step
-  Page: /[org]/infra-component/[env]/[resourceKind]/[resourceName]/import
+  Page: /[org]/infra/component/[env]/[resourceKind]/[resourceName]/import
   Action: Show the introduction step with the state backend callout visible
   Focus: The state backend indicator and the three safety points
   Alt: Import wizard introduction step showing which state backend will be written to and explaining that import only updates state
 -->
 
 <!-- SCREENSHOT: Import wizard discovery step
-  Page: /[org]/infra-component/[env]/[resourceKind]/[resourceName]/import
+  Page: /[org]/infra/component/[env]/[resourceKind]/[resourceName]/import
   Action: Show the discovery step with every resource listed and its ID worked out
   Focus: The discovered resources and the ID each one is imported by
   Alt: Import wizard discovery step listing each resource and the provider ID it will be imported by

@@ -98,5 +98,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Managed Kafka Cluster**](/infra-catalog/gcp-managed-kafka-cluster) — the cluster the rules apply to
-- [**GCP Managed Kafka Topic**](/infra-catalog/gcp-managed-kafka-topic) — the topics they govern
+- [**GCP Managed Kafka Cluster**](/infra/catalog/gcp/managed-kafka-cluster) — the cluster the rules apply to
+- [**GCP Managed Kafka Topic**](/infra/catalog/gcp/managed-kafka-topic) — the topics they govern

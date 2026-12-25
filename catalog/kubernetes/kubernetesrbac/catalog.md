@@ -134,6 +134,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes ServiceAccount**](/infra-catalog/kubernetes-service-account) — the usual subject: identity there, permissions here.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — namespace-scoped grants reference their namespace so charts deploy in dependency order.
-- [**Kubernetes Deployment**](/infra-catalog/kubernetes-deployment) and the other workload kinds — run as the granted ServiceAccount to exercise the permissions.
+- [**Kubernetes ServiceAccount**](/infra/catalog/kubernetes/service-account) — the usual subject: identity there, permissions here.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — namespace-scoped grants reference their namespace so charts deploy in dependency order.
+- [**Kubernetes Deployment**](/infra/catalog/kubernetes/deployment) and the other workload kinds — run as the granted ServiceAccount to exercise the permissions.

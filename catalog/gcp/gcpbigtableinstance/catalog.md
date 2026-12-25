@@ -114,6 +114,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the Bigtable instance is created
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — provides the Cloud KMS key for per-cluster CMEK encryption
-- [**GCP Bigtable Table**](/infra-catalog/gcp-bigtable-table) — tables created on this instance, referencing its `instance_name` output
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the Bigtable instance is created
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — provides the Cloud KMS key for per-cluster CMEK encryption
+- [**GCP Bigtable Table**](/infra/catalog/gcp/bigtable-table) — tables created on this instance, referencing its `instance_name` output

@@ -92,5 +92,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes PersistentVolumeClaim**](/infra-catalog/kubernetes-persistent-volume-claim) — claims order from the menu by this class's name (and can reference it declaratively on this platform).
-- [**Kubernetes StatefulSet**](/infra-catalog/kubernetes-stateful-set) — volume claim templates name the class for per-replica storage.
+- [**Kubernetes PersistentVolumeClaim**](/infra/catalog/kubernetes/persistent-volume-claim) — claims order from the menu by this class's name (and can reference it declaratively on this platform).
+- [**Kubernetes StatefulSet**](/infra/catalog/kubernetes/stateful-set) — volume claim templates name the class for per-replica storage.

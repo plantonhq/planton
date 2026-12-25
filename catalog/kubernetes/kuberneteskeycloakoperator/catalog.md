@@ -111,6 +111,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Keycloak**](/infra-catalog/kubernetes-keycloak) — the server declarations this operator reconciles; deploy the operator FIRST (in the same namespace under the default watch), and destroy the declarations FIRST on the way out
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the installation namespace by reference
-- [**PostgreSQL**](/infra-catalog/kubernetes-postgres) — the production database a Keycloak declaration composes; co-locate it with the operator+server namespace so credential Secrets are readable
+- [**Keycloak**](/infra/catalog/kubernetes/keycloak) — the server declarations this operator reconciles; deploy the operator FIRST (in the same namespace under the default watch), and destroy the declarations FIRST on the way out
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the installation namespace by reference
+- [**PostgreSQL**](/infra/catalog/kubernetes/postgres) — the production database a Keycloak declaration composes; co-locate it with the operator+server namespace so credential Secrets are readable

@@ -120,7 +120,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — the cluster whose inbound sources this rule set defines
-- [**DigitalOcean Droplet**](/infra-catalog/digital-ocean-droplet) — trusted individually via `dropletIds` or as a tagged fleet via `tags`
-- [**DigitalOcean Kubernetes Cluster**](/infra-catalog/digital-ocean-kubernetes-cluster) — trusted via `kubernetesClusterIds` so cluster workloads reach the database
-- [**DigitalOcean App Platform App**](/infra-catalog/digital-ocean-app) — trusted via `appIds` for App Platform services
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — the cluster whose inbound sources this rule set defines
+- [**DigitalOcean Droplet**](/infra/catalog/digitalocean/droplet) — trusted individually via `dropletIds` or as a tagged fleet via `tags`
+- [**DigitalOcean Kubernetes Cluster**](/infra/catalog/digitalocean/kubernetes-cluster) — trusted via `kubernetesClusterIds` so cluster workloads reach the database
+- [**DigitalOcean App Platform App**](/infra/catalog/digitalocean/app) — trusted via `appIds` for App Platform services

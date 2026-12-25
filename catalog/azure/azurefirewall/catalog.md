@@ -148,9 +148,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the firewall is created
-- [**Azure Virtual Network**](/infra-catalog/azure-virtual-network) — hosts the dedicated AzureFirewallSubnet
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — the exact-name firewall (and management) subnets
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the Standard-SKU static addresses the firewall fronts
-- [**Azure Firewall Policy**](/infra-catalog/azure-firewall-policy) — the rule-and-inspection document this instance enforces
-- [**Azure Route Table**](/infra-catalog/azure-route-table) — steers spoke traffic to this firewall's private IP (the VIRTUAL_APPLIANCE next hop)
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the firewall is created
+- [**Azure Virtual Network**](/infra/catalog/azure/virtual-network) — hosts the dedicated AzureFirewallSubnet
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — the exact-name firewall (and management) subnets
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the Standard-SKU static addresses the firewall fronts
+- [**Azure Firewall Policy**](/infra/catalog/azure/firewall-policy) — the rule-and-inspection document this instance enforces
+- [**Azure Route Table**](/infra/catalog/azure/route-table) — steers spoke traffic to this firewall's private IP (the VIRTUAL_APPLIANCE next hop)

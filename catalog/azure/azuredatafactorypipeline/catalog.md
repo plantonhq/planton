@@ -117,8 +117,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Data Factory**](/infra-catalog/azure-data-factory) — the factory the pipeline lives in, referenced by `dataFactoryId`
-- [**Azure Data Factory Trigger**](/infra-catalog/azure-data-factory-trigger) — schedules, tumbling windows, and event triggers fire this pipeline by name
-- [**Azure Data Factory Dataset**](/infra-catalog/azure-data-factory-dataset) — the sources and sinks copy activities read and write
-- [**Azure Data Factory Linked Service**](/infra-catalog/azure-data-factory-linked-service) — the connections activities authenticate through
-- [**Azure Data Factory Data Flow**](/infra-catalog/azure-data-factory-data-flow) — execute-data-flow activities run transformations built as data flows
+- [**Azure Data Factory**](/infra/catalog/azure/data-factory) — the factory the pipeline lives in, referenced by `dataFactoryId`
+- [**Azure Data Factory Trigger**](/infra/catalog/azure/data-factory-trigger) — schedules, tumbling windows, and event triggers fire this pipeline by name
+- [**Azure Data Factory Dataset**](/infra/catalog/azure/data-factory-dataset) — the sources and sinks copy activities read and write
+- [**Azure Data Factory Linked Service**](/infra/catalog/azure/data-factory-linked-service) — the connections activities authenticate through
+- [**Azure Data Factory Data Flow**](/infra/catalog/azure/data-factory-data-flow) — execute-data-flow activities run transformations built as data flows

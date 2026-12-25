@@ -129,7 +129,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the consumer network the policy authorizes connections into
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — the address space PSC endpoint IPs are drawn from
-- [**GCP Memorystore Instance**](/infra-catalog/gcp-memorystore-instance) — the PSC-first producer that requires this policy before it can deploy
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project that owns the network and the policy
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the consumer network the policy authorizes connections into
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — the address space PSC endpoint IPs are drawn from
+- [**GCP Memorystore Instance**](/infra/catalog/gcp/memorystore-instance) — the PSC-first producer that requires this policy before it can deploy
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project that owns the network and the policy

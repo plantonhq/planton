@@ -143,7 +143,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the server
-- [**Kubernetes StorageClass**](/infra-catalog/kubernetes-storage-class) — fast storage for the data volume
-- [**Cert Manager Certificate**](/infra-catalog/kubernetes-certificate) — cert-manager-issued TLS Secrets for the bolt/https listeners (mind the key-name bridge)
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — composes exposure over the exported service handle instead of a direct LoadBalancer
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the server
+- [**Kubernetes StorageClass**](/infra/catalog/kubernetes/storage-class) — fast storage for the data volume
+- [**Cert Manager Certificate**](/infra/catalog/kubernetes/certificate) — cert-manager-issued TLS Secrets for the bolt/https listeners (mind the key-name bridge)
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — composes exposure over the exported service handle instead of a direct LoadBalancer

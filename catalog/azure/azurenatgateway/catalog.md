@@ -138,7 +138,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the gateway is created in
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the addresses the gateway SNATs through
-- [**Azure Public IP Prefix**](/infra-catalog/azure-public-ip-prefix) — contiguous reserved ranges for scalable egress
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — attaches the gateway via its `natGatewayId` to route the subnet's egress
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the gateway is created in
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the addresses the gateway SNATs through
+- [**Azure Public IP Prefix**](/infra/catalog/azure/public-ip-prefix) — contiguous reserved ranges for scalable egress
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — attaches the gateway via its `natGatewayId` to route the subnet's egress

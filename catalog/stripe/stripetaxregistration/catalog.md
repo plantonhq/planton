@@ -87,6 +87,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Stripe Payment Link**](/infra-catalog/stripe-payment-link) — hosted payment pages that can collect tax automatically.
-- [**Stripe Price**](/infra-catalog/stripe-price) — prices whose tax behavior Stripe Tax reads.
-- [**Stripe Tax Rate**](/infra-catalog/stripe-tax-rate) — manual rates, for accounts that do not use Stripe Tax.
+- [**Stripe Payment Link**](/infra/catalog/stripe/payment-link) — hosted payment pages that can collect tax automatically.
+- [**Stripe Price**](/infra/catalog/stripe/price) — prices whose tax behavior Stripe Tax reads.
+- [**Stripe Tax Rate**](/infra/catalog/stripe/tax-rate) — manual rates, for accounts that do not use Stripe Tax.

@@ -130,7 +130,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone the certificate is uploaded to; wire `zoneId` by reference
-- [**Cloudflare Certificate Pack**](/infra-catalog/cloudflare-certificate-pack) — the managed-renewal alternative; pick it unless an external issuer is mandated
-- [**Cloudflare Zone TLS Settings**](/infra-catalog/cloudflare-zone-tls-settings) — minimum TLS version and Universal SSL posture on the same zone
-- [**Cloudflare Authenticated Origin Pulls Certificate**](/infra-catalog/cloudflare-authenticated-origin-pulls-certificate) — the right kind when the goal is Cloudflare-to-origin authentication rather than visitor-facing TLS
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone the certificate is uploaded to; wire `zoneId` by reference
+- [**Cloudflare Certificate Pack**](/infra/catalog/cloudflare/certificate-pack) — the managed-renewal alternative; pick it unless an external issuer is mandated
+- [**Cloudflare Zone TLS Settings**](/infra/catalog/cloudflare/zone-tls-settings) — minimum TLS version and Universal SSL posture on the same zone
+- [**Cloudflare Authenticated Origin Pulls Certificate**](/infra/catalog/cloudflare/authenticated-origin-pulls-certificate) — the right kind when the goal is Cloudflare-to-origin authentication rather than visitor-facing TLS

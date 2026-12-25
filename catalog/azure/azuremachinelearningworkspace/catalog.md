@@ -147,8 +147,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Machine Learning Datastore**](/infra-catalog/azure-machine-learning-datastore) — saved data connections on the workspace
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — the default artifact storage
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — the workspace's secret store
-- [**Azure Application Insights**](/infra-catalog/azure-application-insights) — workspace telemetry
-- [**Azure Container Registry**](/infra-catalog/azure-container-registry) — environment images
+- [**Azure Machine Learning Datastore**](/infra/catalog/azure/machine-learning-datastore) — saved data connections on the workspace
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — the default artifact storage
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — the workspace's secret store
+- [**Azure Application Insights**](/infra/catalog/azure/application-insights) — workspace telemetry
+- [**Azure Container Registry**](/infra/catalog/azure/container-registry) — environment images

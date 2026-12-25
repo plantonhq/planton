@@ -132,10 +132,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the policy is created
-- [**Azure Firewall**](/infra-catalog/azure-firewall) — the enforcement instance that attaches this policy (`firewallPolicyId`)
-- [**Azure Firewall Policy Rule Collection Group**](/infra-catalog/azure-firewall-policy-rule-collection-group) — the ordered rule documents that nest under this policy
-- [**Azure IP Group**](/infra-catalog/azure-ip-group) — named address sets the policy's IDPS bypasses (and its rule groups) reference
-- [**Azure Key Vault Certificate**](/infra-catalog/azure-key-vault-certificate) — holds the intermediate CA TLS inspection signs with
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the identity that reads the CA from Key Vault
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — receives policy analytics
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the policy is created
+- [**Azure Firewall**](/infra/catalog/azure/firewall) — the enforcement instance that attaches this policy (`firewallPolicyId`)
+- [**Azure Firewall Policy Rule Collection Group**](/infra/catalog/azure/firewall-policy-rule-collection-group) — the ordered rule documents that nest under this policy
+- [**Azure IP Group**](/infra/catalog/azure/ip-group) — named address sets the policy's IDPS bypasses (and its rule groups) reference
+- [**Azure Key Vault Certificate**](/infra/catalog/azure/key-vault-certificate) — holds the intermediate CA TLS inspection signs with
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the identity that reads the CA from Key Vault
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — receives policy analytics

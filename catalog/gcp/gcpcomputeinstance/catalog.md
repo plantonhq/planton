@@ -155,9 +155,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the instance is created
-- [**GCP Compute Disk**](/infra-catalog/gcp-compute-disk) — provides durable boot and data disks that survive the instance
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC network for instance networking
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — provides the subnet for instance placement
-- [**GCP Address**](/infra-catalog/gcp-address) — provides reserved static internal and external IPs
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — provides the runtime identity for the instance
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the instance is created
+- [**GCP Compute Disk**](/infra/catalog/gcp/compute-disk) — provides durable boot and data disks that survive the instance
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC network for instance networking
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — provides the subnet for instance placement
+- [**GCP Address**](/infra/catalog/gcp/address) — provides reserved static internal and external IPs
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — provides the runtime identity for the instance

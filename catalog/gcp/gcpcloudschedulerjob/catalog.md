@@ -128,6 +128,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the scheduler job is created
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — provides the identity for OAuth or OIDC token generation
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — provides the Pub/Sub topic for message publishing targets
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the scheduler job is created
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — provides the identity for OAuth or OIDC token generation
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — provides the Pub/Sub topic for message publishing targets

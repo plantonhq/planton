@@ -112,5 +112,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Spaces Bucket**](/infra-catalog/digital-ocean-bucket) — the buckets grants scope to; workloads use this key against the bucket's regional Spaces endpoint
-- [**DigitalOcean App Platform App**](/infra-catalog/digital-ocean-app) — app services consume the key pair as environment variables for S3-style access to Spaces
+- [**DigitalOcean Spaces Bucket**](/infra/catalog/digitalocean/bucket) — the buckets grants scope to; workloads use this key against the bucket's regional Spaces endpoint
+- [**DigitalOcean App Platform App**](/infra/catalog/digitalocean/app) — app services consume the key pair as environment variables for S3-style access to Spaces

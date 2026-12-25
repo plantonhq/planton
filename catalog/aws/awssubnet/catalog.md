@@ -19,7 +19,7 @@ To build a working network, compose the companion components listed under [Works
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **A VPC** — the subnet must reference a VPC. Deploy an [AWS VPC](/infra-catalog/aws-vpc) first, or reference an existing one by id.
+- **A VPC** — the subnet must reference a VPC. Deploy an [AWS VPC](/infra/catalog/aws/vpc) first, or reference an existing one by id.
 - **Planton Runner** — required when using Runner-based credential delivery. Not needed for inline credentials or cross-account trust authentication modes.
 
 ### AWS Account
@@ -150,7 +150,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 A subnet sits between the VPC and the gateways that give it reachability:
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — the network the subnet draws its range from, referenced by `status.outputs.vpc_id`
-- [**AWS Internet Gateway**](/infra-catalog/aws-internet-gateway) — the default-route target that makes a subnet public
-- [**AWS NAT Gateway**](/infra-catalog/aws-nat-gateway) — the default-route target that gives a private subnet outbound IPv4 access
-- [**AWS Egress-Only Internet Gateway**](/infra-catalog/aws-egress-only-internet-gateway) — the `::/0` target for outbound-only IPv6 from a private dual-stack subnet
+- [**AWS VPC**](/infra/catalog/aws/vpc) — the network the subnet draws its range from, referenced by `status.outputs.vpc_id`
+- [**AWS Internet Gateway**](/infra/catalog/aws/internet-gateway) — the default-route target that makes a subnet public
+- [**AWS NAT Gateway**](/infra/catalog/aws/nat-gateway) — the default-route target that gives a private subnet outbound IPv4 access
+- [**AWS Egress-Only Internet Gateway**](/infra/catalog/aws/egress-only-internet-gateway) — the `::/0` target for outbound-only IPv6 from a private dual-stack subnet

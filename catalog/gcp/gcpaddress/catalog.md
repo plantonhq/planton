@@ -119,10 +119,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Compute Instance**](/infra-catalog/gcp-compute-instance) — consumes reserved internal (networkIp) and external (natIp) addresses on its NICs
-- [**GCP Router NAT**](/infra-catalog/gcp-router-nat) — consumes external reservations (by self link) as its NAT IPs
-- [**GCP DNS Record**](/infra-catalog/gcp-dns-record) — targets the reserved address for internal load balancer records
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the reservation is created
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — anchors peering and interconnect ranges
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — anchors endpoint and resolver addresses
-- [**GCP Global Address**](/infra-catalog/gcp-global-address) — the global-scope sibling for HTTP(S) LB frontends and PSA ranges
+- [**GCP Compute Instance**](/infra/catalog/gcp/compute-instance) — consumes reserved internal (networkIp) and external (natIp) addresses on its NICs
+- [**GCP Router NAT**](/infra/catalog/gcp/router-nat) — consumes external reservations (by self link) as its NAT IPs
+- [**GCP DNS Record**](/infra/catalog/gcp/dns-record) — targets the reserved address for internal load balancer records
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the reservation is created
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — anchors peering and interconnect ranges
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — anchors endpoint and resolver addresses
+- [**GCP Global Address**](/infra/catalog/gcp/global-address) — the global-scope sibling for HTTP(S) LB frontends and PSA ranges

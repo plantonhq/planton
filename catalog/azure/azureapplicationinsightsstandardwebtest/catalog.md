@@ -122,6 +122,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the web test is created
-- [**Azure Application Insights**](/infra-catalog/azure-application-insights) — stores the test's results and hosts its availability metric
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — the workspace behind the Application Insights component, where availability results are queryable with KQL
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the web test is created
+- [**Azure Application Insights**](/infra/catalog/azure/application-insights) — stores the test's results and hosts its availability metric
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — the workspace behind the Application Insights component, where availability results are queryable with KQL

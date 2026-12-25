@@ -92,6 +92,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Binary Authorization Attestor**](/infra-catalog/gcp-binary-authorization-attestor) — the signers a rule requires
-- [**GCP GKE Cluster**](/infra-catalog/gcp-gke-cluster) — enforces the policy
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — signing keys
+- [**GCP Binary Authorization Attestor**](/infra/catalog/gcp/binary-authorization-attestor) — the signers a rule requires
+- [**GCP GKE Cluster**](/infra/catalog/gcp/gke-cluster) — enforces the policy
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — signing keys

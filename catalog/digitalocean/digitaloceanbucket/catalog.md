@@ -121,6 +121,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Spaces Bucket**](/infra-catalog/digital-ocean-bucket) — another bucket as the access-log sink
-- [**DigitalOcean CDN**](/infra-catalog/digital-ocean-cdn) — fronts a public bucket at the edge, consuming the `bucket_domain_name` output as its origin
-- [**DigitalOcean Spaces Access Key**](/infra-catalog/digital-ocean-spaces-key) — mints per-bucket read or read-write credentials scoped to this bucket by name
+- [**DigitalOcean Spaces Bucket**](/infra/catalog/digitalocean/bucket) — another bucket as the access-log sink
+- [**DigitalOcean CDN**](/infra/catalog/digitalocean/cdn) — fronts a public bucket at the edge, consuming the `bucket_domain_name` output as its origin
+- [**DigitalOcean Spaces Access Key**](/infra/catalog/digitalocean/spaces-key) — mints per-bucket read or read-write credentials scoped to this bucket by name

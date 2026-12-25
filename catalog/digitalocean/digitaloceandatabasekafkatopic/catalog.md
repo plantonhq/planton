@@ -109,6 +109,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — the Kafka-engine cluster the topic lives on, and the source of connection host, port, and credentials
-- [**DigitalOcean Database User**](/infra-catalog/digital-ocean-database-user) — per-user Kafka ACLs pair this topic's name with produce/consume permissions
-- [**DigitalOcean Kafka Schema**](/infra-catalog/digital-ocean-database-kafka-schema) — registers the message schema for the topic under the `<topic>-value` subject convention
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — the Kafka-engine cluster the topic lives on, and the source of connection host, port, and credentials
+- [**DigitalOcean Database User**](/infra/catalog/digitalocean/database-user) — per-user Kafka ACLs pair this topic's name with produce/consume permissions
+- [**DigitalOcean Kafka Schema**](/infra/catalog/digitalocean/database-kafka-schema) — registers the message schema for the topic under the `<topic>-value` subject convention

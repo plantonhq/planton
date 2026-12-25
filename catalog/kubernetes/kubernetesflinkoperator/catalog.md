@@ -139,6 +139,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the operator install
-- [**Cert Manager**](/infra-catalog/kubernetes-cert-manager) — a hard prerequisite whenever the webhook is enabled: it issues and rotates the webhook's serving certificate
-- [**Flink Deployment**](/infra-catalog/kubernetes-flink-deployment) — declares the Flink clusters and jobs this operator reconciles
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the operator install
+- [**Cert Manager**](/infra/catalog/kubernetes/cert-manager) — a hard prerequisite whenever the webhook is enabled: it issues and rotates the webhook's serving certificate
+- [**Flink Deployment**](/infra/catalog/kubernetes/flink-deployment) — declares the Flink clusters and jobs this operator reconciles

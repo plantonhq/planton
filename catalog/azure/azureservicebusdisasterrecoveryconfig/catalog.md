@@ -123,7 +123,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Service Bus Namespace**](/infra-catalog/azure-service-bus-namespace) — both sides of the pair (PREMIUM, different regions)
-- [**Azure Service Bus Authorization Rule**](/infra-catalog/azure-service-bus-authorization-rule) — the namespace-scoped rule whose keys the alias connection strings carry
-- [**Azure Service Bus Queue**](/infra-catalog/azure-service-bus-queue) — replicated to the partner as metadata, like every entity in the namespace
-- [**Azure Service Bus Topic**](/infra-catalog/azure-service-bus-topic) — likewise replicated; subscriptions and rules included
+- [**Azure Service Bus Namespace**](/infra/catalog/azure/service-bus-namespace) — both sides of the pair (PREMIUM, different regions)
+- [**Azure Service Bus Authorization Rule**](/infra/catalog/azure/service-bus-authorization-rule) — the namespace-scoped rule whose keys the alias connection strings carry
+- [**Azure Service Bus Queue**](/infra/catalog/azure/service-bus-queue) — replicated to the partner as metadata, like every entity in the namespace
+- [**Azure Service Bus Topic**](/infra/catalog/azure/service-bus-topic) — likewise replicated; subscriptions and rules included

@@ -131,7 +131,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — the group the namespace lives in
-- [**Azure Event Grid Namespace Topic**](/infra-catalog/azure-eventgrid-namespace-topic) — the CloudEvents streams created inside the namespace
-- [**Azure Event Grid Topic**](/infra-catalog/azure-eventgrid-topic) — the classic custom topic MQTT messages route into
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — identities attached for identity-based delivery access
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — the group the namespace lives in
+- [**Azure Event Grid Namespace Topic**](/infra/catalog/azure/eventgrid-namespace-topic) — the CloudEvents streams created inside the namespace
+- [**Azure Event Grid Topic**](/infra/catalog/azure/eventgrid-topic) — the classic custom topic MQTT messages route into
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — identities attached for identity-based delivery access

@@ -158,11 +158,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the project the function is created in
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — holds the versioned source archives
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — the event source for messagePublished triggers
-- [**GCP Serverless VPC Connector**](/infra-catalog/gcp-serverless-vpc-connector) — private VPC egress through a connector
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) / [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — direct VPC egress without a connector
-- [**GCP Artifact Registry Repo**](/infra-catalog/gcp-artifact-registry-repo) — customer-managed image storage (required for CMEK)
-- [**GCP Region Network Endpoint Group**](/infra-catalog/gcp-region-network-endpoint-group) — puts the function behind an external Application Load Balancer
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) / [**GCP Cloud Run Job**](/infra-catalog/gcp-cloud-run-job) — the container-image serving and batch siblings
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the project the function is created in
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — holds the versioned source archives
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — the event source for messagePublished triggers
+- [**GCP Serverless VPC Connector**](/infra/catalog/gcp/serverless-vpc-connector) — private VPC egress through a connector
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) / [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — direct VPC egress without a connector
+- [**GCP Artifact Registry Repo**](/infra/catalog/gcp/artifact-registry-repo) — customer-managed image storage (required for CMEK)
+- [**GCP Region Network Endpoint Group**](/infra/catalog/gcp/region-network-endpoint-group) — puts the function behind an external Application Load Balancer
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) / [**GCP Cloud Run Job**](/infra/catalog/gcp/cloud-run-job) — the container-image serving and batch siblings

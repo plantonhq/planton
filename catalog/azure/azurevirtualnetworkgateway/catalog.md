@@ -142,8 +142,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the gateway is created in
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — the dedicated "GatewaySubnet" the gateway lives in
-- [**Azure Public IP**](/infra-catalog/azure-public-ip) — the addresses tunnels terminate on
-- [**Azure Local Network Gateway**](/infra-catalog/azure-local-network-gateway) — describes each on-premises site
-- [**Azure Virtual Network Gateway Connection**](/infra-catalog/azure-virtual-network-gateway-connection) — the tunnels that terminate on this gateway
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the gateway is created in
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — the dedicated "GatewaySubnet" the gateway lives in
+- [**Azure Public IP**](/infra/catalog/azure/public-ip) — the addresses tunnels terminate on
+- [**Azure Local Network Gateway**](/infra/catalog/azure/local-network-gateway) — describes each on-premises site
+- [**Azure Virtual Network Gateway Connection**](/infra/catalog/azure/virtual-network-gateway-connection) — the tunnels that terminate on this gateway

@@ -109,6 +109,6 @@ Deployment status and the deployment-errors list are deliberately not outputs �
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the SaaS zone this origin serves; `zoneId` references its output
-- [**Cloudflare DNS Record**](/infra-catalog/cloudflare-dns-record) — creates the in-zone record the origin hostname must resolve to
-- [**Cloudflare Custom Hostname**](/infra-catalog/cloudflare-custom-hostname) — the per-customer hostnames that route to this fallback origin
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the SaaS zone this origin serves; `zoneId` references its output
+- [**Cloudflare DNS Record**](/infra/catalog/cloudflare/dns-record) — creates the in-zone record the origin hostname must resolve to
+- [**Cloudflare Custom Hostname**](/infra/catalog/cloudflare/custom-hostname) — the per-customer hostnames that route to this fallback origin

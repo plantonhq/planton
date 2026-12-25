@@ -138,5 +138,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Transit Gateway**](/infra-catalog/aws-transit-gateway) — the hub this routing domain lives inside; provides `transit_gateway_id`
-- [**AWS Transit Gateway VPC Attachment**](/infra-catalog/aws-transit-gateway-vpc-attachment) — the attachments this table associates, propagates, and routes against; provide `attachment_id`
+- [**AWS Transit Gateway**](/infra/catalog/aws/transit-gateway) — the hub this routing domain lives inside; provides `transit_gateway_id`
+- [**AWS Transit Gateway VPC Attachment**](/infra/catalog/aws/transit-gateway-vpc-attachment) — the attachments this table associates, propagates, and routes against; provide `attachment_id`

@@ -124,6 +124,6 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the ECR-pull role SageMaker assumes, wired via `roleArn`
-- [**AWS ECR Repository**](/infra-catalog/aws-ecr-repo) — where the version images live, referenced by registry path in `baseImage`
-- [**AWS SageMaker Domain**](/infra-catalog/aws-sagemaker-domain) — the Studio domain the image attaches to for kernel selection
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the ECR-pull role SageMaker assumes, wired via `roleArn`
+- [**AWS ECR Repository**](/infra/catalog/aws/ecr-repo) — where the version images live, referenced by registry path in `baseImage`
+- [**AWS SageMaker Domain**](/infra/catalog/aws/sagemaker-domain) — the Studio domain the image attaches to for kernel selection

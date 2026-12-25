@@ -121,6 +121,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Virtual Network Gateway**](/infra-catalog/azure-virtual-network-gateway) — the gateway this tunnel terminates on
-- [**Azure Local Network Gateway**](/infra-catalog/azure-local-network-gateway) — describes the on-premises side of a site-to-site tunnel
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the connection is created in
+- [**Azure Virtual Network Gateway**](/infra/catalog/azure/virtual-network-gateway) — the gateway this tunnel terminates on
+- [**Azure Local Network Gateway**](/infra/catalog/azure/local-network-gateway) — describes the on-premises side of a site-to-site tunnel
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the connection is created in

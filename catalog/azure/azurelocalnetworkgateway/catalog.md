@@ -108,6 +108,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the description is created in
-- [**Azure Virtual Network Gateway**](/infra-catalog/azure-virtual-network-gateway) — the Azure-side appliance tunnels terminate on
-- [**Azure Virtual Network Gateway Connection**](/infra-catalog/azure-virtual-network-gateway-connection) — the tunnel that consumes this description
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the description is created in
+- [**Azure Virtual Network Gateway**](/infra/catalog/azure/virtual-network-gateway) — the Azure-side appliance tunnels terminate on
+- [**Azure Virtual Network Gateway Connection**](/infra/catalog/azure/virtual-network-gateway-connection) — the tunnel that consumes this description

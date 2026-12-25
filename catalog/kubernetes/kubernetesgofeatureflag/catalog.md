@@ -164,9 +164,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GO Feature Flag File**](/infra-catalog/kubernetes-go-feature-flag-flag-file) — the typed flags this relay reads through its ConfigMap retriever
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the relay install
-- [**Kubernetes ConfigMap**](/infra-catalog/kubernetes-config-map) — any ConfigMap holding a GO Feature Flag flag file works as a source
-- [**flagd**](/infra-catalog/kubernetes-flagd) — the CNCF OpenFeature alternative engine, for teams that prefer flagd's flag format and gRPC sync
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — provides the Prometheus Operator CRDs the ServiceMonitor needs
-- [**OpenTelemetry Collector**](/infra-catalog/kubernetes-otel-collector) — the OTLP target for the relay's traces
+- [**GO Feature Flag File**](/infra/catalog/kubernetes/go-feature-flag-flag-file) — the typed flags this relay reads through its ConfigMap retriever
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the relay install
+- [**Kubernetes ConfigMap**](/infra/catalog/kubernetes/config-map) — any ConfigMap holding a GO Feature Flag flag file works as a source
+- [**flagd**](/infra/catalog/kubernetes/flagd) — the CNCF OpenFeature alternative engine, for teams that prefer flagd's flag format and gRPC sync
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — provides the Prometheus Operator CRDs the ServiceMonitor needs
+- [**OpenTelemetry Collector**](/infra/catalog/kubernetes/otel-collector) — the OTLP target for the relay's traces

@@ -112,6 +112,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — the archival destination
-- [**GCP BigQuery Dataset**](/infra-catalog/gcp-big-query-dataset) — the queryable destination
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — the streaming destination
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — the archival destination
+- [**GCP BigQuery Dataset**](/infra/catalog/gcp/big-query-dataset) — the queryable destination
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — the streaming destination

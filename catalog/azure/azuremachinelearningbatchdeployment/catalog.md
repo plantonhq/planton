@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Machine Learning Batch Endpoint**](/infra-catalog/azure-machine-learning-batch-endpoint) — the parent endpoint
-- [**Azure Machine Learning Compute Cluster**](/infra-catalog/azure-machine-learning-compute-cluster) — the pooled compute jobs run on
-- [**Azure Machine Learning Workspace**](/infra-catalog/azure-machine-learning-workspace) — the workspace everything lives in
+- [**Azure Machine Learning Batch Endpoint**](/infra/catalog/azure/machine-learning-batch-endpoint) — the parent endpoint
+- [**Azure Machine Learning Compute Cluster**](/infra/catalog/azure/machine-learning-compute-cluster) — the pooled compute jobs run on
+- [**Azure Machine Learning Workspace**](/infra/catalog/azure/machine-learning-workspace) — the workspace everything lives in

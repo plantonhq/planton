@@ -133,6 +133,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — the networks on both sides
-- [**GCP Service Networking Connection**](/infra-catalog/gcp-service-networking-connection) — the Google-managed peering the routes-config form tunes
-- [**GCP HA VPN Gateway**](/infra-catalog/gcp-ha-vpn-gateway) — the dynamic routes `exportCustomRoutes` shares with the peer
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — the networks on both sides
+- [**GCP Service Networking Connection**](/infra/catalog/gcp/service-networking-connection) — the Google-managed peering the routes-config form tunes
+- [**GCP HA VPN Gateway**](/infra/catalog/gcp/ha-vpn-gateway) — the dynamic routes `exportCustomRoutes` shares with the peer

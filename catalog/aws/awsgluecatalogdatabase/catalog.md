@@ -96,5 +96,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 The database carries no foreign key references of its own, but it genuinely co-deploys with:
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — backs the `locationUri` default table storage path and holds the data the catalog describes
-- [**AWS Athena Workgroup**](/infra-catalog/aws-athena-workgroup) — runs SQL queries against the tables cataloged in this database
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — backs the `locationUri` default table storage path and holds the data the catalog describes
+- [**AWS Athena Workgroup**](/infra/catalog/aws/athena-workgroup) — runs SQL queries against the tables cataloged in this database

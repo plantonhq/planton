@@ -112,5 +112,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — the script that exports the workflow class; its `workflows` bindings reference this registration by name
-- [**Cloudflare Queue**](/infra-catalog/cloudflare-queue) — queues feed Workers that create workflow instances; the sibling asynchronous-work building block
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — the script that exports the workflow class; its `workflows` bindings reference this registration by name
+- [**Cloudflare Queue**](/infra/catalog/cloudflare/queue) — queues feed Workers that create workflow instances; the sibling asynchronous-work building block

@@ -147,7 +147,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — where a private namespace's zone is visible, wired via `vpcId`
-- [**AWS ECS Service**](/infra-catalog/aws-ecs-service) — registers its tasks into a service here via the `service_arns` output
-- [**AWS ALB**](/infra-catalog/aws-alb) — the load balancer an alias registration points at, wired via `aliasDnsName`
-- [**AWS EC2 Instance**](/infra-catalog/aws-ec2-instance) — registered by id via `ec2InstanceId`; AWS derives the address
+- [**AWS VPC**](/infra/catalog/aws/vpc) — where a private namespace's zone is visible, wired via `vpcId`
+- [**AWS ECS Service**](/infra/catalog/aws/ecs-service) — registers its tasks into a service here via the `service_arns` output
+- [**AWS ALB**](/infra/catalog/aws/alb) — the load balancer an alias registration points at, wired via `aliasDnsName`
+- [**AWS EC2 Instance**](/infra/catalog/aws/ec2-instance) — registered by id via `ec2InstanceId`; AWS derives the address

@@ -166,10 +166,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS RDS Instance**](/infra-catalog/aws-rds-instance) — the instance target, wired via `target.dbInstanceIdentifier`
-- [**AWS RDS Cluster**](/infra-catalog/aws-rds-cluster) — the Aurora target whose writer/reader topology the proxy tracks
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the secrets-reading role the proxy assumes, wired via `roleArn`
-- [**AWS Secrets Manager Secret**](/infra-catalog/aws-secrets-manager-secret) — the database credentials behind each `auth` entry
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — the proxy's network placement (at least two, in different availability zones)
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — must allow applications in and the database out
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the archetypal client whose connection bursts the proxy absorbs
+- [**AWS RDS Instance**](/infra/catalog/aws/rds-instance) — the instance target, wired via `target.dbInstanceIdentifier`
+- [**AWS RDS Cluster**](/infra/catalog/aws/rds-cluster) — the Aurora target whose writer/reader topology the proxy tracks
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the secrets-reading role the proxy assumes, wired via `roleArn`
+- [**AWS Secrets Manager Secret**](/infra/catalog/aws/secrets-manager-secret) — the database credentials behind each `auth` entry
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — the proxy's network placement (at least two, in different availability zones)
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — must allow applications in and the database out
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the archetypal client whose connection bursts the proxy absorbs

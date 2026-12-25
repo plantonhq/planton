@@ -185,11 +185,11 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the fleet is created
-- [**Azure Subnet**](/infra-catalog/azure-subnet) — provides the instances' network placement
-- [**Azure Load Balancer**](/infra-catalog/azure-load-balancer) — provides the pools instances join, per-instance NAT, and (UNIFORM) the health probe
-- [**Azure Application Gateway**](/infra-catalog/azure-application-gateway) — provides L7 pools instances join
-- [**Azure Virtual Machine**](/infra-catalog/azure-virtual-machine) — a standalone VM can ATTACH to a FLEXIBLE set by referencing this fleet's `scale_set_id`
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — provides the fleet's keyless workload identity
-- [**Azure Disk Encryption Set**](/infra-catalog/azure-disk-encryption-set) — provides customer-managed keys for the OS and data disk templates
-- [**Azure Key Vault**](/infra-catalog/azure-key-vault) — provides certificates installed at provisioning and extension protected settings
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the fleet is created
+- [**Azure Subnet**](/infra/catalog/azure/subnet) — provides the instances' network placement
+- [**Azure Load Balancer**](/infra/catalog/azure/load-balancer) — provides the pools instances join, per-instance NAT, and (UNIFORM) the health probe
+- [**Azure Application Gateway**](/infra/catalog/azure/application-gateway) — provides L7 pools instances join
+- [**Azure Virtual Machine**](/infra/catalog/azure/virtual-machine) — a standalone VM can ATTACH to a FLEXIBLE set by referencing this fleet's `scale_set_id`
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — provides the fleet's keyless workload identity
+- [**Azure Disk Encryption Set**](/infra/catalog/azure/disk-encryption-set) — provides customer-managed keys for the OS and data disk templates
+- [**Azure Key Vault**](/infra/catalog/azure/key-vault) — provides certificates installed at provisioning and extension protected settings

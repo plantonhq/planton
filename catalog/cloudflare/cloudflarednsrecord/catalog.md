@@ -122,5 +122,5 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — provides the zone ID where this DNS record is created
-- [**Cloudflare Custom Hostname Fallback Origin**](/infra-catalog/cloudflare-custom-hostname-fallback-origin) — SaaS zones need an in-zone record backing the fallback origin hostname; this component creates it
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — provides the zone ID where this DNS record is created
+- [**Cloudflare Custom Hostname Fallback Origin**](/infra/catalog/cloudflare/custom-hostname-fallback-origin) — SaaS zones need an in-zone record backing the fallback origin hostname; this component creates it

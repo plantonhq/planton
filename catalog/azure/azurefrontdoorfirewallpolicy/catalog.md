@@ -140,9 +140,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Front Door Security Policy**](/infra-catalog/azure-front-door-security-policy) — attaches this policy to a profile's domains; without one the policy sits idle
-- [**Azure Front Door Profile**](/infra-catalog/azure-front-door-profile) — the delivery container whose sku must match this policy's sku
-- [**Azure Front Door Custom Domain**](/infra-catalog/azure-front-door-custom-domain) — a domain a security policy scopes this WAF to
-- [**Azure Front Door Endpoint**](/infra-catalog/azure-front-door-endpoint) — an endpoint a security policy scopes this WAF to
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the policy lives in
-- [**Azure Web Application Firewall Policy**](/infra-catalog/azure-web-application-firewall-policy) — the DIFFERENT, regional policy type Application Gateways attach; do not confuse the two
+- [**Azure Front Door Security Policy**](/infra/catalog/azure/front-door-security-policy) — attaches this policy to a profile's domains; without one the policy sits idle
+- [**Azure Front Door Profile**](/infra/catalog/azure/front-door-profile) — the delivery container whose sku must match this policy's sku
+- [**Azure Front Door Custom Domain**](/infra/catalog/azure/front-door-custom-domain) — a domain a security policy scopes this WAF to
+- [**Azure Front Door Endpoint**](/infra/catalog/azure/front-door-endpoint) — an endpoint a security policy scopes this WAF to
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the policy lives in
+- [**Azure Web Application Firewall Policy**](/infra/catalog/azure/web-application-firewall-policy) — the DIFFERENT, regional policy type Application Gateways attach; do not confuse the two

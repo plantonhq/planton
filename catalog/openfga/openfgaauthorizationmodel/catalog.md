@@ -113,5 +113,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**OpenFGA Store**](/infra-catalog/openfga-store) — the store the model is created in, wired through `storeId`
-- [**OpenFGA Relationship Tuple**](/infra-catalog/openfga-relationship-tuple) — the authorization data evaluated against this model; tuples can pin to a specific model version via its `id` output
+- [**OpenFGA Store**](/infra/catalog/openfga/store) — the store the model is created in, wired through `storeId`
+- [**OpenFGA Relationship Tuple**](/infra/catalog/openfga/relationship-tuple) — the authorization data evaluated against this model; tuples can pin to a specific model version via its `id` output

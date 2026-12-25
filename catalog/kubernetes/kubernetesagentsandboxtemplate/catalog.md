@@ -138,7 +138,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Agent Sandbox Controller**](/infra-catalog/kubernetes-agent-sandbox-controller) — installs the definition, fences the template's sandboxes, and routes callers to them.
-- [**Agent Sandbox Warm Pool**](/infra-catalog/kubernetes-agent-sandbox-warm-pool) — keeps sandboxes from this template ready to claim.
-- [**Agent Sandbox**](/infra-catalog/kubernetes-agent-sandbox) — the same pod blueprint, for one long-lived sandbox you declare directly.
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — the placement target the template, its pools and their sandboxes share.
+- [**Agent Sandbox Controller**](/infra/catalog/kubernetes/agent-sandbox-controller) — installs the definition, fences the template's sandboxes, and routes callers to them.
+- [**Agent Sandbox Warm Pool**](/infra/catalog/kubernetes/agent-sandbox-warm-pool) — keeps sandboxes from this template ready to claim.
+- [**Agent Sandbox**](/infra/catalog/kubernetes/agent-sandbox) — the same pod blueprint, for one long-lived sandbox you declare directly.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — the placement target the template, its pools and their sandboxes share.

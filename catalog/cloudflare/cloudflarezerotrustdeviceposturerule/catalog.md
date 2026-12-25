@@ -97,7 +97,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Access Policy**](/infra-catalog/cloudflare-zero-trust-access-policy) — requires posture checks in front of applications.
-- [**Cloudflare Zero Trust Gateway Policy**](/infra-catalog/cloudflare-zero-trust-gateway-policy) — requires posture checks for network egress.
-- [**Cloudflare Zero Trust Device Default Profile**](/infra-catalog/cloudflare-zero-trust-device-default-profile) — the WARP client the checks run under.
-- [**Cloudflare Zero Trust List**](/infra-catalog/cloudflare-zero-trust-list) — holds the device identifiers `serial_number` and `unique_client_id` checks read via `input.id`.
+- [**Cloudflare Zero Trust Access Policy**](/infra/catalog/cloudflare/zero-trust-access-policy) — requires posture checks in front of applications.
+- [**Cloudflare Zero Trust Gateway Policy**](/infra/catalog/cloudflare/zero-trust-gateway-policy) — requires posture checks for network egress.
+- [**Cloudflare Zero Trust Device Default Profile**](/infra/catalog/cloudflare/zero-trust-device-default-profile) — the WARP client the checks run under.
+- [**Cloudflare Zero Trust List**](/infra/catalog/cloudflare/zero-trust-list) — holds the device identifiers `serial_number` and `unique_client_id` checks read via `input.id`.

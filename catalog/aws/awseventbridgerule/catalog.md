@@ -135,6 +135,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EventBridge Bus**](/infra-catalog/aws-event-bridge-bus) — provides the custom event bus to attach the rule to
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the invocation role for targets that require assumed credentials
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) — provides dead letter queues for targets that need failed event capture
+- [**AWS EventBridge Bus**](/infra/catalog/aws/event-bridge-bus) — provides the custom event bus to attach the rule to
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the invocation role for targets that require assumed credentials
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — provides dead letter queues for targets that need failed event capture

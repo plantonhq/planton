@@ -125,8 +125,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure MSSQL Server**](/infra-catalog/azure-mssql-server) — the logical server this database attaches to
-- [**Azure MSSQL Elastic Pool**](/infra-catalog/azure-mssql-elastic-pool) — shared capacity the database can join
-- [**Azure MSSQL Failover Group**](/infra-catalog/azure-mssql-failover-group) — lists this database for cross-region DR
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the database-level customer-managed TDE key
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — unwraps the database-level CMK
+- [**Azure MSSQL Server**](/infra/catalog/azure/mssql-server) — the logical server this database attaches to
+- [**Azure MSSQL Elastic Pool**](/infra/catalog/azure/mssql-elastic-pool) — shared capacity the database can join
+- [**Azure MSSQL Failover Group**](/infra/catalog/azure/mssql-failover-group) — lists this database for cross-region DR
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the database-level customer-managed TDE key
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — unwraps the database-level CMK

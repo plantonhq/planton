@@ -149,7 +149,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS REST API Gateway**](/infra-catalog/aws-rest-api-gateway) — the APIs and stages the base-path mappings route to
-- [**AWS ACM Certificate**](/infra-catalog/aws-cert-manager-cert) — the ACM certificate TLS terminates on
-- [**AWS Route 53 DNS Record**](/infra-catalog/aws-route53-dns-record) — the alias record pointing the hostname at the regional or CloudFront target
-- [**AWS VPC Endpoint**](/infra-catalog/aws-vpc-endpoint) — the interface endpoints PRIVATE domains admit through access associations
+- [**AWS REST API Gateway**](/infra/catalog/aws/rest-api-gateway) — the APIs and stages the base-path mappings route to
+- [**AWS ACM Certificate**](/infra/catalog/aws/cert-manager-cert) — the ACM certificate TLS terminates on
+- [**AWS Route 53 DNS Record**](/infra/catalog/aws/route53-dns-record) — the alias record pointing the hostname at the regional or CloudFront target
+- [**AWS VPC Endpoint**](/infra/catalog/aws/vpc-endpoint) — the interface endpoints PRIVATE domains admit through access associations

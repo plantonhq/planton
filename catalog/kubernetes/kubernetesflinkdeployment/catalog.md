@@ -143,6 +143,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Flink Operator**](/infra-catalog/kubernetes-flink-operator) — the PREREQUISITE: reconciles this declaration; its watch scope must cover this namespace
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the deployment
-- [**SeaweedFS**](/infra-catalog/kubernetes-seaweed-fs) — the composed S3-compatible object store for checkpoints, savepoints, and HA metadata; the `state.s3` foreign-key defaults point at it
+- [**Flink Operator**](/infra/catalog/kubernetes/flink-operator) — the PREREQUISITE: reconciles this declaration; its watch scope must cover this namespace
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the deployment
+- [**SeaweedFS**](/infra/catalog/kubernetes/seaweed-fs) — the composed S3-compatible object store for checkpoints, savepoints, and HA metadata; the `state.s3` foreign-key defaults point at it

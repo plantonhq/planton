@@ -116,5 +116,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the namespace for the operator deployment
-- [**MySQL**](/infra-catalog/kubernetes-mysql) — the databases this operator reconciles, one Infra Component per MySQL cluster
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the namespace for the operator deployment
+- [**MySQL**](/infra/catalog/kubernetes/mysql) — the databases this operator reconciles, one Infra Component per MySQL cluster

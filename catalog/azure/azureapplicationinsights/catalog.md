@@ -120,6 +120,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where Application Insights is created
-- [**Azure Log Analytics Workspace**](/infra-catalog/azure-log-analytics-workspace) — provides the workspace that stores telemetry data
-- [**Azure Application Insights Standard Web Test**](/infra-catalog/azure-application-insights-standard-web-test) — availability probes that store their results in this resource via `application_insights_id`
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where Application Insights is created
+- [**Azure Log Analytics Workspace**](/infra/catalog/azure/log-analytics-workspace) — provides the workspace that stores telemetry data
+- [**Azure Application Insights Standard Web Test**](/infra/catalog/azure/application-insights-standard-web-test) — availability probes that store their results in this resource via `application_insights_id`

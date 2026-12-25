@@ -110,7 +110,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the IP Group is created
-- [**Azure Firewall**](/infra-catalog/azure-firewall) — the enforcement point whose policies reference this group's address set
-- [**Azure Firewall Policy**](/infra-catalog/azure-firewall-policy) — carries the rule collections whose rules reference this group by `ip_group_id`
-- [**Azure Route Table**](/infra-catalog/azure-route-table) — the complementary steering layer that sends traffic through the firewall these rules run on
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the IP Group is created
+- [**Azure Firewall**](/infra/catalog/azure/firewall) — the enforcement point whose policies reference this group's address set
+- [**Azure Firewall Policy**](/infra/catalog/azure/firewall-policy) — carries the rule collections whose rules reference this group by `ip_group_id`
+- [**Azure Route Table**](/infra/catalog/azure/route-table) — the complementary steering layer that sends traffic through the firewall these rules run on

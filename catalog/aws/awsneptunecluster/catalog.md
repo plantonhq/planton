@@ -162,7 +162,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for the Neptune subnet group across multiple Availability Zones
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides network access control for the cluster endpoint
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for storage encryption
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides service roles for the S3 bulk loader and Neptune ML
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for the Neptune subnet group across multiple Availability Zones
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides network access control for the cluster endpoint
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for storage encryption
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides service roles for the S3 bulk loader and Neptune ML

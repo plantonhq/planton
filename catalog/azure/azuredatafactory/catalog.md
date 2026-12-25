@@ -143,12 +143,12 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group the factory lives in
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — attached identities for CMK unwrapping and named credentials
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed encryption key
-- [**Azure Data Factory Pipeline**](/infra-catalog/azure-data-factory-pipeline) — the pipelines created against the factory's `data_factory_id`
-- [**Azure Data Factory Linked Service**](/infra-catalog/azure-data-factory-linked-service) — connections to data stores, authenticating as the factory's identity or named credentials
-- [**Azure Data Factory Dataset**](/infra-catalog/azure-data-factory-dataset) — named views over linked-service data
-- [**Azure Data Factory Data Flow**](/infra-catalog/azure-data-factory-data-flow) — visually-authored transformations executed by pipelines
-- [**Azure Data Factory Trigger**](/infra-catalog/azure-data-factory-trigger) — schedules and events that start pipeline runs
-- [**Azure Data Factory Integration Runtime**](/infra-catalog/azure-data-factory-integration-runtime) — the compute pipelines and data flows execute on
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group the factory lives in
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — attached identities for CMK unwrapping and named credentials
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed encryption key
+- [**Azure Data Factory Pipeline**](/infra/catalog/azure/data-factory-pipeline) — the pipelines created against the factory's `data_factory_id`
+- [**Azure Data Factory Linked Service**](/infra/catalog/azure/data-factory-linked-service) — connections to data stores, authenticating as the factory's identity or named credentials
+- [**Azure Data Factory Dataset**](/infra/catalog/azure/data-factory-dataset) — named views over linked-service data
+- [**Azure Data Factory Data Flow**](/infra/catalog/azure/data-factory-data-flow) — visually-authored transformations executed by pipelines
+- [**Azure Data Factory Trigger**](/infra/catalog/azure/data-factory-trigger) — schedules and events that start pipeline runs
+- [**Azure Data Factory Integration Runtime**](/infra/catalog/azure/data-factory-integration-runtime) — the compute pipelines and data flows execute on

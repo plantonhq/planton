@@ -115,6 +115,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Secrets Store**](/infra-catalog/cloudflare-secrets-store) — the one-per-account vault this secret lives in; wire `storeId` by reference.
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — secrets-store bindings that read the secret at runtime.
-- [**Cloudflare AI Gateway**](/infra-catalog/cloudflare-ai-gateway) — BYO-keys authentication backed by secrets like this one.
+- [**Cloudflare Secrets Store**](/infra/catalog/cloudflare/secrets-store) — the one-per-account vault this secret lives in; wire `storeId` by reference.
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — secrets-store bindings that read the secret at runtime.
+- [**Cloudflare AI Gateway**](/infra/catalog/cloudflare/ai-gateway) — BYO-keys authentication backed by secrets like this one.

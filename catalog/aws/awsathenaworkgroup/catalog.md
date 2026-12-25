@@ -132,5 +132,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for query result encryption
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides an execution role for Apache Spark workloads
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for query result encryption
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides an execution role for Apache Spark workloads

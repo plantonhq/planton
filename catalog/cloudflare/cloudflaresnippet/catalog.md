@@ -115,6 +115,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Snippet Rules**](/infra-catalog/cloudflare-snippet-rules) — the zone's routing table that invokes this snippet by name; nothing runs without it.
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — the full Worker for logic that needs bindings, cron, or a custom domain.
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone scope; wire `zoneId` by reference.
+- [**Cloudflare Snippet Rules**](/infra/catalog/cloudflare/snippet-rules) — the zone's routing table that invokes this snippet by name; nothing runs without it.
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — the full Worker for logic that needs bindings, cron, or a custom domain.
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone scope; wire `zoneId` by reference.

@@ -139,9 +139,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the instance is created
-- [**Azure Managed Redis Access Policy Assignment**](/infra-catalog/azure-managed-redis-access-policy-assignment) — grants an Entra identity data-plane access (how clients connect in the keyless default)
-- [**Azure Managed Redis Geo Replication**](/infra-catalog/azure-managed-redis-geo-replication) — links instances declaring the same group name into an active multi-primary group
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed key that wraps the data-encryption key
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — the wrap/unwrap identity for CMK, and the principal granted data-plane access
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — private connectivity with the public endpoint disabled
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the instance is created
+- [**Azure Managed Redis Access Policy Assignment**](/infra/catalog/azure/managed-redis-access-policy-assignment) — grants an Entra identity data-plane access (how clients connect in the keyless default)
+- [**Azure Managed Redis Geo Replication**](/infra/catalog/azure/managed-redis-geo-replication) — links instances declaring the same group name into an active multi-primary group
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed key that wraps the data-encryption key
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — the wrap/unwrap identity for CMK, and the principal granted data-plane access
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — private connectivity with the public endpoint disabled

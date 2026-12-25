@@ -44,7 +44,7 @@ Unlike cloud provider resources that provision infrastructure directly, Kubernet
 Additional providers include Cloudflare, DigitalOcean, Auth0, and OpenFGA.
 
 <!-- SCREENSHOT: Infra Catalog
-  Page: /infra-catalog
+  Page: /infra/catalog
   Action: Show the catalog filtered by a specific provider (e.g., AWS)
   Focus: The grid of available kinds with icons and descriptions
   Alt: Infra Catalog showing AWS resources including VPC, RDS, EKS, and Lambda

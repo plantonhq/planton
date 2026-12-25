@@ -99,7 +99,7 @@ These are the most important decisions when configuring an FSx Lustre file syste
 
 **Root squash and EFA** — `rootSquashConfiguration` maps root users on client instances to an unprivileged UID:GID (with an exempt-NID list) — the POSIX guardrail for shared multi-team clusters; it updates in place. `efaEnabled` (PERSISTENT_2 + metadata configuration required, ForceNew) enables OS-bypass networking and GPUDirect Storage for the most latency-sensitive HPC/ML fleets.
 
-**S3 data repository** — Two generations exist and cannot be mixed on one file system. The legacy in-spec `importPath`/`exportPath` arm works on SCRATCH_1/SCRATCH_2/PERSISTENT_1 and is immutable. The modern generation is the [AWS FSx Data Repository Association](/infra-catalog/aws-fsx-data-repository-association) kind — per-directory links with independent lifecycles and per-event sync policies, and the ONLY option on PERSISTENT_2.
+**S3 data repository** — Two generations exist and cannot be mixed on one file system. The legacy in-spec `importPath`/`exportPath` arm works on SCRATCH_1/SCRATCH_2/PERSISTENT_1 and is immutable. The modern generation is the [AWS FSx Data Repository Association](/infra/catalog/aws/fsx-data-repository-association) kind — per-directory links with independent lifecycles and per-event sync policies, and the ONLY option on PERSISTENT_2.
 
 ## Outputs and Dependencies
 
@@ -141,8 +141,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS VPC**](/infra-catalog/aws-vpc) — provides the subnet for the file system's network interface placement
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — controls Lustre traffic (TCP 988, 1018-1023) access to the file system
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for encryption at rest
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — receives Lustre audit events for compliance and debugging
-- [**AWS FSx Data Repository Association**](/infra-catalog/aws-fsx-data-repository-association) — links directories to S3 buckets with bidirectional sync (consumes `file_system_id`)
+- [**AWS VPC**](/infra/catalog/aws/vpc) — provides the subnet for the file system's network interface placement
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — controls Lustre traffic (TCP 988, 1018-1023) access to the file system
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for encryption at rest
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — receives Lustre audit events for compliance and debugging
+- [**AWS FSx Data Repository Association**](/infra/catalog/aws/fsx-data-repository-association) — links directories to S3 buckets with bidirectional sync (consumes `file_system_id`)

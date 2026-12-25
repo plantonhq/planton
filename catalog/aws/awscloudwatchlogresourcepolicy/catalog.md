@@ -121,5 +121,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS CloudWatch Log Group**](/infra-catalog/aws-cloudwatch-log-group) — the groups the granted services write into; resource-scoped policies pin to one group's ARN
-- [**AWS Route 53 Zone**](/infra-catalog/aws-route53-zone) — zone query logging is the classic consumer of this grant
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — the groups the granted services write into; resource-scoped policies pin to one group's ARN
+- [**AWS Route 53 Zone**](/infra/catalog/aws/route53-zone) — zone query logging is the classic consumer of this grant

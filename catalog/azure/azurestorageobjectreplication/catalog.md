@@ -136,5 +136,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — both ends of the pair; the source needs versioning + change feed, the destination versioning
-- [**Azure Storage Container**](/infra-catalog/azure-storage-container) — the per-rule source and destination containers, referenced by name
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — both ends of the pair; the source needs versioning + change feed, the destination versioning
+- [**Azure Storage Container**](/infra/catalog/azure/storage-container) — the per-rule source and destination containers, referenced by name

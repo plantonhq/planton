@@ -145,9 +145,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — where the job lives
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — provides the compute, network, and logging the job runs on
-- [**Azure Container App**](/infra-catalog/azure-container-app) — the continuously-serving sibling; jobs drain the queues apps fill
-- [**Azure Container App Environment Storage**](/infra-catalog/azure-container-app-environment-storage) — persistent Azure Files volumes for execution results
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — keyless registry pulls, vault reads, and event-source polling
-- [**Azure Service Bus Queue**](/infra-catalog/azure-service-bus-queue) — the classic event-trigger source for the queue-worker pattern
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — where the job lives
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — provides the compute, network, and logging the job runs on
+- [**Azure Container App**](/infra/catalog/azure/container-app) — the continuously-serving sibling; jobs drain the queues apps fill
+- [**Azure Container App Environment Storage**](/infra/catalog/azure/container-app-environment-storage) — persistent Azure Files volumes for execution results
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — keyless registry pulls, vault reads, and event-source polling
+- [**Azure Service Bus Queue**](/infra/catalog/azure/service-bus-queue) — the classic event-trigger source for the queue-worker pattern

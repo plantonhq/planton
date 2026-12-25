@@ -93,5 +93,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Dialogflow CX Agent**](/infra-catalog/gcp-dialogflow-cx-agent) — the agents that apply these settings
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — where exported audio lands
+- [**GCP Dialogflow CX Agent**](/infra/catalog/gcp/dialogflow-cx-agent) — the agents that apply these settings
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — where exported audio lands

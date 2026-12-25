@@ -130,6 +130,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GKE Cluster**](/infra-catalog/gcp-gke-cluster) — the cluster the class lives in; its default compute class switch makes a `default` class cluster-wide.
-- [**GKE Node Pool**](/infra-catalog/gcp-gke-node-pool) — fixed pools a `nodepools` rule uses before GKE creates new ones.
-- [**Service Account**](/infra-catalog/gcp-service-account) — the least-privilege identity the class's nodes run as.
+- [**GKE Cluster**](/infra/catalog/gcp/gke-cluster) — the cluster the class lives in; its default compute class switch makes a `default` class cluster-wide.
+- [**GKE Node Pool**](/infra/catalog/gcp/gke-node-pool) — fixed pools a `nodepools` rule uses before GKE creates new ones.
+- [**Service Account**](/infra/catalog/gcp/service-account) — the least-privilege identity the class's nodes run as.

@@ -112,7 +112,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Event Hub**](/infra-catalog/azure-event-hub) — the single-stream scope for application credentials
-- [**Azure Event Hub Namespace**](/infra-catalog/azure-event-hub-namespace) — the namespace-wide scope for tooling; its root rule's keys are its own outputs
-- [**Azure Event Hub Consumer Group**](/infra-catalog/azure-event-hub-consumer-group) — the cursor a listen-rights holder reads through
-- [**Azure Role Assignment**](/infra-catalog/azure-role-assignment) — the keyless alternative: Entra data-plane roles scoped to the hub or namespace
+- [**Azure Event Hub**](/infra/catalog/azure/event-hub) — the single-stream scope for application credentials
+- [**Azure Event Hub Namespace**](/infra/catalog/azure/event-hub-namespace) — the namespace-wide scope for tooling; its root rule's keys are its own outputs
+- [**Azure Event Hub Consumer Group**](/infra/catalog/azure/event-hub-consumer-group) — the cursor a listen-rights holder reads through
+- [**Azure Role Assignment**](/infra/catalog/azure/role-assignment) — the keyless alternative: Entra data-plane roles scoped to the hub or namespace

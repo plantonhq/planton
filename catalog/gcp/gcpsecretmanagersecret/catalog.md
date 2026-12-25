@@ -128,7 +128,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the workload identity granted read access
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — customer-managed payload encryption
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — rotation-reminder delivery
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — mounts the secret via `valueFromSecret`
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the workload identity granted read access
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — customer-managed payload encryption
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — rotation-reminder delivery
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — mounts the secret via `valueFromSecret`

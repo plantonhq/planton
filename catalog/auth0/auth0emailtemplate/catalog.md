@@ -98,6 +98,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Auth0 Email Provider**](/infra-catalog/auth0-email-provider) — the service these emails are sent through; required.
-- [**Auth0 Tenant Settings**](/infra-catalog/auth0-tenant-settings) — the friendly name and support address the templates can show.
-- [**Auth0 Connection**](/infra-catalog/auth0-connection) — the database connection whose sign-ups and resets send these emails.
+- [**Auth0 Email Provider**](/infra/catalog/auth0/email-provider) — the service these emails are sent through; required.
+- [**Auth0 Tenant Settings**](/infra/catalog/auth0/tenant-settings) — the friendly name and support address the templates can show.
+- [**Auth0 Connection**](/infra/catalog/auth0/connection) — the database connection whose sign-ups and resets send these emails.

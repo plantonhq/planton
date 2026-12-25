@@ -139,10 +139,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the subscription is created
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — provides the topic that the subscription receives messages from, and optionally the dead-letter topic
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — the canonical push target; its `url` output feeds `pushConfig.pushEndpoint`
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — the OIDC identity for authenticated push, or the writing identity for BigQuery/Cloud Storage delivery
-- [**GCP BigQuery Table**](/infra-catalog/gcp-big-query-table) — the destination table for BigQuery delivery
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — provides the destination bucket for Cloud Storage delivery
-- [**GCP Vertex AI Endpoint**](/infra-catalog/gcp-vertex-ai-endpoint) — the model endpoint behind AI-inference message transforms
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the subscription is created
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — provides the topic that the subscription receives messages from, and optionally the dead-letter topic
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — the canonical push target; its `url` output feeds `pushConfig.pushEndpoint`
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — the OIDC identity for authenticated push, or the writing identity for BigQuery/Cloud Storage delivery
+- [**GCP BigQuery Table**](/infra/catalog/gcp/big-query-table) — the destination table for BigQuery delivery
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — provides the destination bucket for Cloud Storage delivery
+- [**GCP Vertex AI Endpoint**](/infra/catalog/gcp/vertex-ai-endpoint) — the model endpoint behind AI-inference message transforms

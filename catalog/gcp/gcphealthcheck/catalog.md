@@ -114,7 +114,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the check is created
-- [**GCP Backend Service**](/infra-catalog/gcp-backend-service) — consumes the check's `self_link` in its `healthCheck` field
-- [**GCP DNS Record**](/infra-catalog/gcp-dns-record) — consumes the check's `self_link` for health-checked DNS routing policies
-- [**GCP Region Network Endpoint Group**](/infra-catalog/gcp-region-network-endpoint-group) — serverless backends behind the same backend service manage their own health; the check covers the non-serverless tiers
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the check is created
+- [**GCP Backend Service**](/infra/catalog/gcp/backend-service) — consumes the check's `self_link` in its `healthCheck` field
+- [**GCP DNS Record**](/infra/catalog/gcp/dns-record) — consumes the check's `self_link` for health-checked DNS routing policies
+- [**GCP Region Network Endpoint Group**](/infra/catalog/gcp/region-network-endpoint-group) — serverless backends behind the same backend service manage their own health; the check covers the non-serverless tiers

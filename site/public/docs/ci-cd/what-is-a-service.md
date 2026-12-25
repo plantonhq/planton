@@ -142,7 +142,7 @@ The web console provides a guided wizard for creating services:
 3. **Deployment configuration**: Choose between Git-based and inline deployment, then add deployment targets per environment — select the cloud provider, resource type, and optionally enable manual approval.
 
 <!-- SCREENSHOT: Service creation wizard
-  Page: /orgs/{org}/services/new (deploy wizard)
+  Page: /{org}/services/new (deploy wizard)
   Action: Show the deployment configuration step with at least one target added
   Focus: The AddTargetModal showing environment, provider, and kind selection
   Alt: Service creation wizard showing deployment target configuration with environment name, cloud provider, and resource kind selection

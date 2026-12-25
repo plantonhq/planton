@@ -129,7 +129,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Data Protection Backup Vault**](/infra-catalog/azure-data-protection-backup-vault) — the vault the policy lives on
-- [**Azure Data Protection Backup Instance**](/infra-catalog/azure-data-protection-backup-instance) — binds a datasource to this policy's schedule and retention
-- [**Azure Managed Disk**](/infra-catalog/azure-managed-disk) / [**Azure Storage Account**](/infra-catalog/azure-storage-account) / [**Azure AKS Cluster**](/infra-catalog/azure-aks-cluster) — the datasources instances put under this policy
-- [**Azure MySQL Flexible Server**](/infra-catalog/azure-mysql-flexible-server) / [**Azure PostgreSQL Flexible Server**](/infra-catalog/azure-postgresql-flexible-server) — the database datasources
+- [**Azure Data Protection Backup Vault**](/infra/catalog/azure/data-protection-backup-vault) — the vault the policy lives on
+- [**Azure Data Protection Backup Instance**](/infra/catalog/azure/data-protection-backup-instance) — binds a datasource to this policy's schedule and retention
+- [**Azure Managed Disk**](/infra/catalog/azure/managed-disk) / [**Azure Storage Account**](/infra/catalog/azure/storage-account) / [**Azure AKS Cluster**](/infra/catalog/azure/aks-cluster) — the datasources instances put under this policy
+- [**Azure MySQL Flexible Server**](/infra/catalog/azure/mysql-flexible-server) / [**Azure PostgreSQL Flexible Server**](/infra/catalog/azure/postgresql-flexible-server) — the database datasources

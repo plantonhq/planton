@@ -121,7 +121,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Config Recorder**](/infra-catalog/aws-config-recorder) — the regional prerequisite; rules only evaluate what the recorder captures
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — the evaluator behind `customLambda` rules, wired via `functionArn`
-- [**AWS Config Aggregator**](/infra-catalog/aws-config-aggregator) — rolls this rule's compliance results up across accounts and regions
-- [**AWS Config Conformance Pack**](/infra-catalog/aws-config-conformance-pack) — the packaged alternative when a whole set of related rules ships as one unit
+- [**AWS Config Recorder**](/infra/catalog/aws/config-recorder) — the regional prerequisite; rules only evaluate what the recorder captures
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — the evaluator behind `customLambda` rules, wired via `functionArn`
+- [**AWS Config Aggregator**](/infra/catalog/aws/config-aggregator) — rolls this rule's compliance results up across accounts and regions
+- [**AWS Config Conformance Pack**](/infra/catalog/aws/config-conformance-pack) — the packaged alternative when a whole set of related rules ships as one unit

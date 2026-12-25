@@ -130,7 +130,7 @@ Nothing composes on a security policy — it is itself the association, the term
 
 ## Works With
 
-- [**Azure Front Door Firewall Policy**](/infra-catalog/azure-front-door-firewall-policy) — the WAF rule set this association enforces, referenced by `firewallPolicyId`; its sku must match the profile's
-- [**Azure Front Door Profile**](/infra-catalog/azure-front-door-profile) — the parent container whose sku also caps the domain list (100 on STANDARD, 500 on PREMIUM)
-- [**Azure Front Door Endpoint**](/infra-catalog/azure-front-door-endpoint) — a protectable target: its `endpoint_id` covers the generated `*.azurefd.net` hostname
-- [**Azure Front Door Custom Domain**](/infra-catalog/azure-front-door-custom-domain) — a protectable target: its `custom_domain_id` covers the branded hostname
+- [**Azure Front Door Firewall Policy**](/infra/catalog/azure/front-door-firewall-policy) — the WAF rule set this association enforces, referenced by `firewallPolicyId`; its sku must match the profile's
+- [**Azure Front Door Profile**](/infra/catalog/azure/front-door-profile) — the parent container whose sku also caps the domain list (100 on STANDARD, 500 on PREMIUM)
+- [**Azure Front Door Endpoint**](/infra/catalog/azure/front-door-endpoint) — a protectable target: its `endpoint_id` covers the generated `*.azurefd.net` hostname
+- [**Azure Front Door Custom Domain**](/infra/catalog/azure/front-door-custom-domain) — a protectable target: its `custom_domain_id` covers the branded hostname

@@ -131,9 +131,9 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — referenced placement; the InfraPipeline orders namespace-first.
-- [**Kubernetes Ingress**](/infra-catalog/kubernetes-ingress) — exposes the UI/API over the exported `server_service` handle (set `server.insecure` and `domain` when composing); [**Kubernetes HTTPRoute**](/infra-catalog/kubernetes-http-route) is the Gateway API alternative.
-- [**Valkey**](/infra-catalog/kubernetes-valkey) — the external Redis arm references its exported service endpoint.
-- [**Kubernetes Secret**](/infra-catalog/kubernetes-secret) — composes the labeled OIDC client-secret Secret and credentialed-repository Secrets next to the install; [**External Secret**](/infra-catalog/kubernetes-external-secret) does the same from an external store.
-- [**kube-prometheus-stack**](/infra-catalog/kubernetes-kube-prometheus-stack) — scrapes the per-component ServiceMonitors when `serviceMonitorsEnabled` is set.
-- [**Kubernetes Manifest**](/infra-catalog/kubernetes-manifest) — declares Applications/AppProjects/ApplicationSets once the control plane runs.
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — referenced placement; the InfraPipeline orders namespace-first.
+- [**Kubernetes Ingress**](/infra/catalog/kubernetes/ingress) — exposes the UI/API over the exported `server_service` handle (set `server.insecure` and `domain` when composing); [**Kubernetes HTTPRoute**](/infra/catalog/kubernetes/http-route) is the Gateway API alternative.
+- [**Valkey**](/infra/catalog/kubernetes/valkey) — the external Redis arm references its exported service endpoint.
+- [**Kubernetes Secret**](/infra/catalog/kubernetes/secret) — composes the labeled OIDC client-secret Secret and credentialed-repository Secrets next to the install; [**External Secret**](/infra/catalog/kubernetes/external-secret) does the same from an external store.
+- [**kube-prometheus-stack**](/infra/catalog/kubernetes/kube-prometheus-stack) — scrapes the per-component ServiceMonitors when `serviceMonitorsEnabled` is set.
+- [**Kubernetes Manifest**](/infra/catalog/kubernetes/manifest) — declares Applications/AppProjects/ApplicationSets once the control plane runs.

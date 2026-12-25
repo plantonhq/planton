@@ -134,7 +134,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS SNS Topic**](/infra-catalog/aws-sns-topic) — the topic this subscription delivers from; its FIFO archive powers `replayPolicy` backfill
-- [**AWS SQS Queue**](/infra-catalog/aws-sqs-queue) — the most common delivery target, and the dead-letter queue for failed deliveries
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — invoke a function per message; pair with the function's `invokePermissions` for the SNS grant
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the delivery role SNS assumes for Firehose subscriptions
+- [**AWS SNS Topic**](/infra/catalog/aws/sns-topic) — the topic this subscription delivers from; its FIFO archive powers `replayPolicy` backfill
+- [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — the most common delivery target, and the dead-letter queue for failed deliveries
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — invoke a function per message; pair with the function's `invokePermissions` for the SNS grant
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the delivery role SNS assumes for Firehose subscriptions

@@ -1,6 +1,6 @@
 # AWS ElastiCache User Group
 
-Deploys an ElastiCache user group — the unit of RBAC attachment for Redis and Valkey. Access control composes through a graph: users ([AWS ElastiCache User](/infra-catalog/aws-elasticache-user)) define WHO and WHAT (identity + ACL access string), and the group defines WHERE — which caches those identities apply to. The group attaches as one object to a replication group or serverless cache; granting or revoking an application's cache access is a membership edit on the group, and the cache itself never changes.
+Deploys an ElastiCache user group — the unit of RBAC attachment for Redis and Valkey. Access control composes through a graph: users ([AWS ElastiCache User](/infra/catalog/aws/elasticache-user)) define WHO and WHAT (identity + ACL access string), and the group defines WHERE — which caches those identities apply to. The group attaches as one object to a replication group or serverless cache; granting or revoking an application's cache access is a membership edit on the group, and the cache itself never changes.
 
 ## What Gets Created
 
@@ -14,7 +14,7 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Planton Setup
 
 - **AWS Provider Connection** — an active connection in the Connect module with credentials for the target AWS account. Map it as the default for your environment, or specify it explicitly when creating the Infra Component.
-- **Member users** — create the [AWS ElastiCache User](/infra-catalog/aws-elasticache-user) resources first (declaration before reference); the group references their `user_id` outputs.
+- **Member users** — create the [AWS ElastiCache User](/infra/catalog/aws/elasticache-user) resources first (declaration before reference); the group references their `user_id` outputs.
 
 ### AWS Account
 
@@ -120,5 +120,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS ElastiCache User**](/infra-catalog/aws-elasticache-user) — the identities this group collects (consumes `user_id`)
-- [**AWS ElastiCache Serverless**](/infra-catalog/aws-serverless-elasticache) — attaches this group via its user group field (`user_group_id`)
+- [**AWS ElastiCache User**](/infra/catalog/aws/elasticache-user) — the identities this group collects (consumes `user_id`)
+- [**AWS ElastiCache Serverless**](/infra/catalog/aws/serverless-elasticache) — attaches this group via its user group field (`user_group_id`)

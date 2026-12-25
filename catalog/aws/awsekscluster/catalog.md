@@ -151,8 +151,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS EKS Node Group**](/infra-catalog/aws-eks-node-group) — managed worker fleets that register with this cluster's `name` output
-- [**AWS Subnet**](/infra-catalog/aws-subnet) — provides the subnets for control plane network interface placement
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — provides the cluster service role (and the Auto Mode node role)
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — provides a customer-managed key for Kubernetes secrets encryption
-- [**AWS Security Group**](/infra-catalog/aws-security-group) — provides additional control-plane security groups
+- [**AWS EKS Node Group**](/infra/catalog/aws/eks-node-group) — managed worker fleets that register with this cluster's `name` output
+- [**AWS Subnet**](/infra/catalog/aws/subnet) — provides the subnets for control plane network interface placement
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — provides the cluster service role (and the Auto Mode node role)
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for Kubernetes secrets encryption
+- [**AWS Security Group**](/infra/catalog/aws/security-group) — provides additional control-plane security groups

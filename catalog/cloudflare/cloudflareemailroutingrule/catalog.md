@@ -127,7 +127,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 
 ## Works With
 
-- [**Cloudflare Email Routing Zone**](/infra-catalog/cloudflare-email-routing-zone) — enables Email Routing on the zone this rule belongs to
-- [**Cloudflare Email Routing Address**](/infra-catalog/cloudflare-email-routing-address) — the verified mailboxes a forwarding rule delivers to
-- [**Cloudflare Worker**](/infra-catalog/cloudflare-worker) — the Email Worker a worker rule hands matched mail to
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone whose inbound mail is filtered; `zoneId` references its output
+- [**Cloudflare Email Routing Zone**](/infra/catalog/cloudflare/email-routing-zone) — enables Email Routing on the zone this rule belongs to
+- [**Cloudflare Email Routing Address**](/infra/catalog/cloudflare/email-routing-address) — the verified mailboxes a forwarding rule delivers to
+- [**Cloudflare Worker**](/infra/catalog/cloudflare/worker) — the Email Worker a worker rule hands matched mail to
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone whose inbound mail is filtered; `zoneId` references its output

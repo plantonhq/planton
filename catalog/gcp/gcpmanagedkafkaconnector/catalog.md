@@ -106,6 +106,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Managed Kafka Connect Cluster**](/infra-catalog/gcp-managed-kafka-connect-cluster) — the workers that run it
-- [**GCP Managed Kafka Topic**](/infra-catalog/gcp-managed-kafka-topic) — the topics it reads or writes
-- [**GCP Pub/Sub Topic**](/infra-catalog/gcp-pub-sub-topic) — a sink or source destination
+- [**GCP Managed Kafka Connect Cluster**](/infra/catalog/gcp/managed-kafka-connect-cluster) — the workers that run it
+- [**GCP Managed Kafka Topic**](/infra/catalog/gcp/managed-kafka-topic) — the topics it reads or writes
+- [**GCP Pub/Sub Topic**](/infra/catalog/gcp/pub-sub-topic) — a sink or source destination

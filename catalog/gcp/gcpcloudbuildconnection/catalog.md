@@ -99,6 +99,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Cloud Build Repository**](/infra-catalog/gcp-cloud-build-repository) — repositories linked through the connection
-- [**GCP Cloud Build Trigger**](/infra-catalog/gcp-cloud-build-trigger) — builds triggered by the repositories' events
-- [**GCP Secret Manager Secret**](/infra-catalog/gcp-secret-manager-secret) — where the tokens live
+- [**GCP Cloud Build Repository**](/infra/catalog/gcp/cloud-build-repository) — repositories linked through the connection
+- [**GCP Cloud Build Trigger**](/infra/catalog/gcp/cloud-build-trigger) — builds triggered by the repositories' events
+- [**GCP Secret Manager Secret**](/infra/catalog/gcp/secret-manager-secret) — where the tokens live

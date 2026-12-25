@@ -115,7 +115,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Datastream Connection Profile**](/infra-catalog/gcp-datastream-connection-profile) — source and destination
-- [**GCP Datastream Private Connection**](/infra-catalog/gcp-datastream-private-connection) — private reachability
-- [**GCP BigQuery Dataset**](/infra-catalog/gcp-bigquery-dataset) — where tables land
-- [**GCP KMS Key**](/infra-catalog/gcp-kms-key) — encryption
+- [**GCP Datastream Connection Profile**](/infra/catalog/gcp/datastream-connection-profile) — source and destination
+- [**GCP Datastream Private Connection**](/infra/catalog/gcp/datastream-private-connection) — private reachability
+- [**GCP BigQuery Dataset**](/infra/catalog/gcp/big-query-dataset) — where tables land
+- [**GCP KMS Key**](/infra/catalog/gcp/kms-key) — encryption

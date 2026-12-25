@@ -146,7 +146,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — provides the regional bucket endpoint origins serve from
-- [**AWS ACM Certificate**](/infra-catalog/aws-cert-manager-cert) — provides the us-east-1 certificate for custom domain HTTPS
-- [**AWS Route 53 DNS Record**](/infra-catalog/aws-route53-dns-record) — points custom domains at the distribution via alias records
-- [**AWS Lambda**](/infra-catalog/aws-lambda) — provides Lambda@Edge versions for behavior-attached edge logic
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — provides the regional bucket endpoint origins serve from
+- [**AWS ACM Certificate**](/infra/catalog/aws/cert-manager-cert) — provides the us-east-1 certificate for custom domain HTTPS
+- [**AWS Route 53 DNS Record**](/infra/catalog/aws/route53-dns-record) — points custom domains at the distribution via alias records
+- [**AWS Lambda**](/infra/catalog/aws/lambda) — provides Lambda@Edge versions for behavior-attached edge logic

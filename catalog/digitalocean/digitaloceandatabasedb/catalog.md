@@ -101,6 +101,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**DigitalOcean Database Cluster**](/infra-catalog/digital-ocean-database-cluster) — the owning cluster, wired via the `cluster` reference
-- [**DigitalOcean Database User**](/infra-catalog/digital-ocean-database-user) — the per-service credential that connects to this database
-- [**DigitalOcean Database Connection Pool**](/infra-catalog/digital-ocean-database-connection-pool) — a PgBouncer pool serving this database by name
+- [**DigitalOcean Database Cluster**](/infra/catalog/digitalocean/database-cluster) — the owning cluster, wired via the `cluster` reference
+- [**DigitalOcean Database User**](/infra/catalog/digitalocean/database-user) — the per-service credential that connects to this database
+- [**DigitalOcean Database Connection Pool**](/infra/catalog/digitalocean/database-connection-pool) — a PgBouncer pool serving this database by name

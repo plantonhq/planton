@@ -154,10 +154,10 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project where the job is created
-- [**GCP Service Account**](/infra-catalog/gcp-service-account) — provides the least-privilege runtime identity
-- [**GCP Cloud SQL**](/infra-catalog/gcp-cloud-sql) — exposes databases as managed Unix sockets via the Cloud SQL volume
-- [**GCP GCS Bucket**](/infra-catalog/gcp-gcs-bucket) — mounts input/output object storage via Cloud Storage FUSE
-- [**GCP VPC Network**](/infra-catalog/gcp-vpc-network) — provides the VPC for Direct VPC Egress connectivity
-- [**GCP Subnetwork**](/infra-catalog/gcp-subnetwork) — provides the subnetwork tasks draw IPs from
-- [**GCP Cloud Run**](/infra-catalog/gcp-cloud-run) — the request-serving sibling for HTTP APIs and websites
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project where the job is created
+- [**GCP Service Account**](/infra/catalog/gcp/service-account) — provides the least-privilege runtime identity
+- [**GCP Cloud SQL**](/infra/catalog/gcp/cloud-sql) — exposes databases as managed Unix sockets via the Cloud SQL volume
+- [**GCP GCS Bucket**](/infra/catalog/gcp/gcs-bucket) — mounts input/output object storage via Cloud Storage FUSE
+- [**GCP VPC Network**](/infra/catalog/gcp/vpc-network) — provides the VPC for Direct VPC Egress connectivity
+- [**GCP Subnetwork**](/infra/catalog/gcp/subnetwork) — provides the subnetwork tasks draw IPs from
+- [**GCP Cloud Run**](/infra/catalog/gcp/cloud-run) — the request-serving sibling for HTTP APIs and websites

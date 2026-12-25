@@ -121,5 +121,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS Bedrock Knowledge Base**](/infra-catalog/aws-bedrock-knowledge-base) — the main consumer: its s3_vectors arm points at an index here via the `index_arns` output
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — the customer-managed key for at-rest encryption, wired via `encryption.kmsKeyArn` at the bucket or per index
+- [**AWS Bedrock Knowledge Base**](/infra/catalog/aws/bedrock-knowledge-base) — the main consumer: its s3_vectors arm points at an index here via the `index_arns` output
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — the customer-managed key for at-rest encryption, wired via `encryption.kmsKeyArn` at the bucket or per index

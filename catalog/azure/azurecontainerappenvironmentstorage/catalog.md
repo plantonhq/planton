@@ -132,8 +132,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Container App Environment**](/infra-catalog/azure-container-app-environment) — where the registration lives
-- [**Azure Storage Share**](/infra-catalog/azure-storage-share) — the Azure Files share being registered
-- [**Azure Storage Account**](/infra-catalog/azure-storage-account) — addresses and authenticates the SMB mount
-- [**Azure Container App**](/infra-catalog/azure-container-app) — mounts the registration through AZURE_FILE / NFS_AZURE_FILE volumes
-- [**Azure Container App Job**](/infra-catalog/azure-container-app-job) — persists execution results through the same volume seam
+- [**Azure Container App Environment**](/infra/catalog/azure/container-app-environment) — where the registration lives
+- [**Azure Storage Share**](/infra/catalog/azure/storage-share) — the Azure Files share being registered
+- [**Azure Storage Account**](/infra/catalog/azure/storage-account) — addresses and authenticates the SMB mount
+- [**Azure Container App**](/infra/catalog/azure/container-app) — mounts the registration through AZURE_FILE / NFS_AZURE_FILE volumes
+- [**Azure Container App Job**](/infra/catalog/azure/container-app-job) — persists execution results through the same volume seam

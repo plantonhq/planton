@@ -137,7 +137,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the grantee and retiring principals grants reference by `role_arn`
-- [**AWS S3 Bucket**](/infra-catalog/aws-s3-bucket) — consumes `key_arn` for SSE-KMS default encryption
-- [**AWS EKS Cluster**](/infra-catalog/aws-eks-cluster) — consumes `key_arn` for secrets envelope encryption
-- [**AWS RDS Instance**](/infra-catalog/aws-rds-instance) — consumes `key_arn` for storage encryption
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the grantee and retiring principals grants reference by `role_arn`
+- [**AWS S3 Bucket**](/infra/catalog/aws/s3-bucket) — consumes `key_arn` for SSE-KMS default encryption
+- [**AWS EKS Cluster**](/infra/catalog/aws/eks-cluster) — consumes `key_arn` for secrets envelope encryption
+- [**AWS RDS Instance**](/infra/catalog/aws/rds-instance) — consumes `key_arn` for storage encryption

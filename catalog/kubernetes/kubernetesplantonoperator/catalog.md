@@ -104,5 +104,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Planton Platform**](/infra-catalog/kubernetes-planton-platform) — the platforms this operator reconciles, one declaration per platform; the operator is the hard prerequisite
-- [**Kubernetes Namespace**](/infra-catalog/kubernetes-namespace) — provides the manager's home namespace when composed in an InfraChart
+- [**Planton Platform**](/infra/catalog/kubernetes/planton-platform) — the platforms this operator reconciles, one declaration per platform; the operator is the hard prerequisite
+- [**Kubernetes Namespace**](/infra/catalog/kubernetes/namespace) — provides the manager's home namespace when composed in an InfraChart

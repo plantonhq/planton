@@ -136,7 +136,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**AWS IAM Role**](/infra-catalog/aws-iam-role) — the execution role DLM assumes, wired via `executionRoleArn`
-- [**AWS KMS Key**](/infra-catalog/aws-kms-key) — the destination-region keys encrypted cross-region copies use, wired via `cmkArn`
-- [**AWS EBS Volume**](/infra-catalog/aws-ebs-volume) — the tagged targets; the policy discovers them by tag at fire time rather than by reference
-- [**AWS EBS Snapshot**](/infra-catalog/aws-ebs-snapshot) — the deliberate one-off captures that complement the policy's recurring cadence
+- [**AWS IAM Role**](/infra/catalog/aws/iam-role) — the execution role DLM assumes, wired via `executionRoleArn`
+- [**AWS KMS Key**](/infra/catalog/aws/kms-key) — the destination-region keys encrypted cross-region copies use, wired via `cmkArn`
+- [**AWS EBS Volume**](/infra/catalog/aws/ebs-volume) — the tagged targets; the policy discovers them by tag at fire time rather than by reference
+- [**AWS EBS Snapshot**](/infra/catalog/aws/ebs-snapshot) — the deliberate one-off captures that complement the policy's recurring cadence

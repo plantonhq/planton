@@ -124,8 +124,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Azure Resource Group**](/infra-catalog/azure-resource-group) — provides the resource group where the Container Registry is created
-- [**Azure User Assigned Identity**](/infra-catalog/azure-user-assigned-identity) — attached to the registry and unwraps the CMK encryption key
-- [**Azure Key Vault Key**](/infra-catalog/azure-key-vault-key) — the customer-managed encryption key (reference its versionless ID so rotation propagates)
-- [**Azure AKS Cluster**](/infra-catalog/azure-aks-cluster) — attaches to the registry by referencing `container_registry_id` for AcrPull image access
-- [**Azure Private Endpoint**](/infra-catalog/azure-private-endpoint) — private connectivity for a registry with public network access disabled
+- [**Azure Resource Group**](/infra/catalog/azure/resource-group) — provides the resource group where the Container Registry is created
+- [**Azure User Assigned Identity**](/infra/catalog/azure/user-assigned-identity) — attached to the registry and unwraps the CMK encryption key
+- [**Azure Key Vault Key**](/infra/catalog/azure/key-vault-key) — the customer-managed encryption key (reference its versionless ID so rotation propagates)
+- [**Azure AKS Cluster**](/infra/catalog/azure/aks-cluster) — attaches to the registry by referencing `container_registry_id` for AcrPull image access
+- [**Azure Private Endpoint**](/infra/catalog/azure/private-endpoint) — private connectivity for a registry with public network access disabled

@@ -119,5 +119,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Bigtable Instance**](/infra-catalog/gcp-bigtable-instance) — the parent instance whose `instance_name` output this table references
-- [**GCP Project**](/infra-catalog/gcp-project) — provides the GCP project when not inherited from the provider connection
+- [**GCP Bigtable Instance**](/infra/catalog/gcp/bigtable-instance) — the parent instance whose `instance_name` output this table references
+- [**GCP Project**](/infra/catalog/gcp/project) — provides the GCP project when not inherited from the provider connection

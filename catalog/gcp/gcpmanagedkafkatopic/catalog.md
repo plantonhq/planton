@@ -92,6 +92,6 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**GCP Managed Kafka Cluster**](/infra-catalog/gcp-managed-kafka-cluster) — the cluster the topic lives on
-- [**GCP Managed Kafka ACL**](/infra-catalog/gcp-managed-kafka-acl) — access for producers and consumers
-- [**GCP Managed Kafka Connector**](/infra-catalog/gcp-managed-kafka-connector) — pipelines in and out of the topic
+- [**GCP Managed Kafka Cluster**](/infra/catalog/gcp/managed-kafka-cluster) — the cluster the topic lives on
+- [**GCP Managed Kafka ACL**](/infra/catalog/gcp/managed-kafka-acl) — access for producers and consumers
+- [**GCP Managed Kafka Connector**](/infra/catalog/gcp/managed-kafka-connector) — pipelines in and out of the topic

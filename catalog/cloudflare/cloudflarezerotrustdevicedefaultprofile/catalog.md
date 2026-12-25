@@ -133,7 +133,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 ## Works With
 
-- [**Cloudflare Zero Trust Device Custom Profile**](/infra-catalog/cloudflare-zero-trust-device-custom-profile) — group-specific overrides of this baseline; lowest precedence wins.
-- [**Cloudflare Zero Trust Device Posture Rule**](/infra-catalog/cloudflare-zero-trust-device-posture-rule) — the health checks Access and Gateway policies demand from these devices.
-- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra-catalog/cloudflare-zero-trust-tunnel-virtual-network) — the routing segments `virtualNetworks` scopes device access to.
-- [**Cloudflare DNS Zone**](/infra-catalog/cloudflare-dns-zone) — the zone `zoneCertificates` provisions WARP client certificates from.
+- [**Cloudflare Zero Trust Device Custom Profile**](/infra/catalog/cloudflare/zero-trust-device-custom-profile) — group-specific overrides of this baseline; lowest precedence wins.
+- [**Cloudflare Zero Trust Device Posture Rule**](/infra/catalog/cloudflare/zero-trust-device-posture-rule) — the health checks Access and Gateway policies demand from these devices.
+- [**Cloudflare Zero Trust Tunnel Virtual Network**](/infra/catalog/cloudflare/zero-trust-tunnel-virtual-network) — the routing segments `virtualNetworks` scopes device access to.
+- [**Cloudflare DNS Zone**](/infra/catalog/cloudflare/dns-zone) — the zone `zoneCertificates` provisions WARP client certificates from.
