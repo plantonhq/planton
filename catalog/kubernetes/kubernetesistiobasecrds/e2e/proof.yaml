@@ -14,10 +14,10 @@ spec:
             - apiextensions.k8s.io/customresourcedefinitions:patch
             - apiextensions.k8s.io/customresourcedefinitions:update
           import:
-            reason: The kind has no import recipe yet.
-            result: not_attempted
+            recipe_digest: 31f33a730cc46040735701b26dedb6595e4653ae0609113781223dbf0064051c
+            result: round_tripped
           module_digest: 75666f8b95c81b7c2ba88f771d584b793cef5cc54ea7ec60e1ad49b5463b2efd
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T09:44:33Z
+          source: e2e-prove run on 2026-12-25T10:28:28Z

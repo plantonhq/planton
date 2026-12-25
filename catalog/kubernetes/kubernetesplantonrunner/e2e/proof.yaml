@@ -60,10 +60,10 @@ spec:
             - apps/deployments:watch
             - apps/replicasets:list
           import:
-            reason: The kind has no import recipe yet.
-            result: not_attempted
+            recipe_digest: ff0e5afea269ecd32472352a50d0d9730b977a85881e1eb7dc6c21180e5b3355
+            result: round_tripped
           module_digest: 71bbde70ab1888d4ec92b8ccb5e69a469d388a430bb0db69a55c65db7bf00034
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T15:51:14Z
+          source: e2e-prove run on 2026-12-25T10:28:28Z

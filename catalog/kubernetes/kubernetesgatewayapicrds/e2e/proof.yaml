@@ -41,11 +41,11 @@ spec:
             - apiextensions.k8s.io/customresourcedefinitions:update
             - apiextensions.k8s.io/customresourcedefinitions:watch
           import:
-            reason: The kind has no import recipe yet.
-            result: not_attempted
+            recipe_digest: 09762352ae02320aa04f4fbe21c3c32ca3f669d12f30f821b8c1539f82c152b6
+            result: round_tripped
           module_digest: d4d1db29f92943de5aabc46fc1e9b2477958da7c7d589861b00edcb857089d82
           proven_on: "2026-12-25"
           scenarios:
             - experimental-channel
             - minimal
-          source: e2e-prove run on 2026-12-25T06:09:26Z
+          source: e2e-prove run on 2026-12-25T10:28:28Z
