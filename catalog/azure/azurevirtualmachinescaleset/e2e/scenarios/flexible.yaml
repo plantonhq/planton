@@ -4,6 +4,12 @@
 # count 1 (the zonal-or-minimal contract), SSH-key auth, and a
 # managed-storage boot-diagnostics block. The throwaway public key
 # exists only so ARM accepts the profile; it grants access to nothing.
+#
+# A password beside the SSH key, and custom data, make the import round
+# trip meet a flexible set's two adoption traps: its importer writes no
+# stand-in password (both modules fix the password at create), and it
+# records custom data as empty (an in-place re-send the import catalog
+# tolerates). The password is per run, and the fleet has no public IP.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureVirtualMachineScaleSet
 metadata:
@@ -33,6 +39,9 @@ spec:
       adminUsername: azureuser
       sshPublicKeys:
         - publicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBvUEIH5UU/EzaIyRcGhmQNt63nyi+zWgfzYFElbfxVd
+      disablePasswordAuthentication: false
+      adminPassword:
+        value: Pk-${E2E_RUN_ID}-Az9
   osDisk:
     caching: READ_WRITE
     storageAccountType: STANDARD_LRS
@@ -50,6 +59,7 @@ spec:
           subnetId:
             valueFrom:
               name: planton-oss-e2e-azure-fixture-subnet
+  customData: I2Nsb3VkLWNvbmZpZwojIHBsYW50b24gZTJlOiBjdXN0b20gZGF0YSBpcyBmaXhlZCBhdCBjcmVhdGUK
   bootDiagnostics:
     enabled: true
   tags:

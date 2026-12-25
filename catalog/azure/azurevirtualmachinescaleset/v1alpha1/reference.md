@@ -521,7 +521,8 @@ profile's admin_username -- the common case.
 The admin account's password. Only meaningful when
 disable_password_authentication is explicitly false; SSH keys are
 the production path. Can be a literal or a reference to a secret
-(e.g. a Config Manager entry). Fixed at creation.
+(e.g. a Config Manager entry). Fixed at create: Azure never returns
+it, so a later edit does nothing and an adopted fleet plans no change.
 
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
@@ -584,7 +585,9 @@ The admin account's username. Fixed at creation.
 
 The admin account's password (8-123 characters, 3 of 4 complexity
 classes -- ARM enforces). Can be a literal or a reference to a
-secret (e.g. a Config Manager entry). Fixed at creation.
+secret (e.g. a Config Manager entry). Fixed at create: Azure never
+returns it, so a later edit does nothing and an adopted fleet plans no
+change.
 
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 

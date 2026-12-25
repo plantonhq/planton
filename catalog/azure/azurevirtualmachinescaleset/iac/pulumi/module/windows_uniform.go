@@ -432,10 +432,13 @@ func createUniformWindows(ctx *pulumi.Context, locals *Locals, azureProvider pul
 		args.EdgeZone = pulumi.StringPtr(spec.EdgeZone)
 	}
 
+	// The admin password is fixed at create: Azure never returns it and a
+	// change replaces the fleet (mirrors the OpenTofu module's ignore_changes).
 	scaleSet, err := compute.NewWindowsVirtualMachineScaleSet(ctx,
 		spec.Name,
 		args,
-		pulumi.Provider(azureProvider))
+		pulumi.Provider(azureProvider),
+		pulumi.IgnoreChanges([]string{"adminPassword"}))
 	if err != nil {
 		return nil, errors.Wrapf(err, "failed to create windows virtual machine scale set %s", spec.Name)
 	}

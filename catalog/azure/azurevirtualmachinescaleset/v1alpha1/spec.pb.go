@@ -1985,7 +1985,8 @@ type AzureVirtualMachineScaleSetLinuxProfile struct {
 	// The admin account's password. Only meaningful when
 	// disable_password_authentication is explicitly false; SSH keys are
 	// the production path. Can be a literal or a reference to a secret
-	// (e.g. a Config Manager entry). Fixed at creation.
+	// (e.g. a Config Manager entry). Fixed at create: Azure never returns
+	// it, so a later edit does nothing and an adopted fleet plans no change.
 	AdminPassword *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=admin_password,json=adminPassword,proto3" json:"admin_password,omitempty"`
 	// Whether SSH password authentication is disabled. Azure's default is
 	// true (keys only) -- the right posture; setting false requires
@@ -2140,7 +2141,9 @@ type AzureVirtualMachineScaleSetWindowsProfile struct {
 	AdminUsername string `protobuf:"bytes,1,opt,name=admin_username,json=adminUsername,proto3" json:"admin_username,omitempty"`
 	// The admin account's password (8-123 characters, 3 of 4 complexity
 	// classes -- ARM enforces). Can be a literal or a reference to a
-	// secret (e.g. a Config Manager entry). Fixed at creation.
+	// secret (e.g. a Config Manager entry). Fixed at create: Azure never
+	// returns it, so a later edit does nothing and an adopted fleet plans no
+	// change.
 	AdminPassword *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=admin_password,json=adminPassword,proto3" json:"admin_password,omitempty"`
 	// FLEXIBLE only: how instance OSes are patched. Unspecified applies
 	// Azure's default (AUTOMATIC_BY_OS: Windows Update as configured in

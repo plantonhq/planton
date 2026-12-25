@@ -7,6 +7,8 @@
 # Lifecycle notes worth knowing before operating this resource:
 # - Orchestration mode, zones (removal), fault domains, placement, and
 #   the plan are fixed at creation -- changing them replaces the fleet.
+# - The admin password is fixed at create: Azure reads it only then, so a
+#   later edit does nothing (see each resource's lifecycle block).
 # - How template changes reach EXISTING instances is governed by
 #   upgrade_mode: Manual leaves them on the old model until upgraded,
 #   Automatic applies immediately, Rolling batches with health checks.
@@ -301,6 +303,15 @@ resource "azurerm_linux_virtual_machine_scale_set" "main" {
   provision_vm_agent           = var.spec.provision_vm_agent
   extension_operations_enabled = var.spec.extension_operations_enabled
   edge_zone                    = var.spec.edge_zone
+
+  # admin_password only steers the create: Azure never returns it, the
+  # provider has no in-place reset, and a change replaces the fleet. So it
+  # is fixed at create, and an adoption plans no change whatever the
+  # manifest says. custom_data stays live: it updates in place. Mirrored by
+  # IgnoreChanges in the Pulumi module.
+  lifecycle {
+    ignore_changes = [admin_password]
+  }
 }
 
 # ---------------------------------------------------------------------
@@ -599,6 +610,15 @@ resource "azurerm_windows_virtual_machine_scale_set" "main" {
   provision_vm_agent           = var.spec.provision_vm_agent
   extension_operations_enabled = var.spec.extension_operations_enabled
   edge_zone                    = var.spec.edge_zone
+
+  # admin_password only steers the create: Azure never returns it, the
+  # provider has no in-place reset, and a change replaces the fleet. So it
+  # is fixed at create, and an adoption plans no change whatever the
+  # manifest says. custom_data stays live: it updates in place. Mirrored by
+  # IgnoreChanges in the Pulumi module.
+  lifecycle {
+    ignore_changes = [admin_password]
+  }
 }
 
 # ---------------------------------------------------------------------
@@ -934,5 +954,18 @@ resource "azurerm_orchestrated_virtual_machine_scale_set" "main" {
     content {
       ultra_ssd_enabled = additional_capabilities.value.ultra_ssd_enabled
     }
+  }
+
+  # The admin password only steers the create: Azure never returns it (the
+  # importer writes no stand-in for a flexible set), the provider has no
+  # in-place reset, and a change replaces the fleet. So it is fixed at
+  # create, and an adoption plans no change whatever the manifest says.
+  # custom_data stays live: it updates in place. Mirrored by IgnoreChanges
+  # in the Pulumi module.
+  lifecycle {
+    ignore_changes = [
+      os_profile[0].linux_configuration[0].admin_password,
+      os_profile[0].windows_configuration[0].admin_password,
+    ]
   }
 }

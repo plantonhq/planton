@@ -476,10 +476,13 @@ func createFlexible(ctx *pulumi.Context, locals *Locals, azureProvider pulumi.Pr
 		}
 	}
 
+	// The admin password is fixed at create: Azure never returns it and a
+	// change replaces the fleet (mirrors the OpenTofu module's ignore_changes).
 	scaleSet, err := compute.NewOrchestratedVirtualMachineScaleSet(ctx,
 		spec.Name,
 		args,
-		pulumi.Provider(azureProvider))
+		pulumi.Provider(azureProvider),
+		pulumi.IgnoreChanges([]string{"osProfile.linuxConfiguration.adminPassword", "osProfile.windowsConfiguration.adminPassword"}))
 	if err != nil {
 		return nil, errors.Wrapf(err, "failed to create orchestrated virtual machine scale set %s", spec.Name)
 	}
