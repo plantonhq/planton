@@ -30,7 +30,7 @@ how far that has progressed.
 | Provider schema (parity baseline) | `aws@6.69.1` |
 | Kinds in the catalog | 202 |
 | Distinct provider resources consumed | 518 |
-| Spec fields authored across all kinds | 7452 |
+| Spec fields authored across all kinds | 7450 |
 | Module pins on `aws` | `~> 6.58` × 202 |
 | Module pins on `time` | `~> 0.13` × 2 |
 
@@ -86,7 +86,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsBatchJobQueue | 12 | 5 | 5 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBatchSchedulingPolicy | 8 | 1 | 4 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsBedrockAgent | 69 | 15 | 38 | 16 | 0 | ✅ | — |
-| AwsBedrockAgentCoreEvaluation | 150 | 10 | 101 | 3 | 97 | ❌ | ✅ pulumi, terraform |
+| AwsBedrockAgentCoreEvaluation | 150 | 10 | 111 | 3 | 76 | ❌ | ✅ pulumi, terraform |
 | AwsBedrockAgentCoreGateway | 201 | 7 | 157 | 4 | 51 | ❌ | ✅ pulumi, terraform |
 | AwsBedrockAgentCoreIdentity | 135 | 10 | 26 | 23 | 78 | ❌ | ✅ pulumi, terraform |
 | AwsBedrockAgentCoreMemory | 43 | 7 | 18 | 2 | 21 | ❌ | ✅ pulumi, terraform |
