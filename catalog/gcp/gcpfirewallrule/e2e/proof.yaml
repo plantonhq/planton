@@ -20,9 +20,9 @@ spec:
           import:
             recipe_digest: 7e75ba9388ad052eec6eecba64116a59cb6c2b82b4ac93104b52185998b3ea5a
             result: round_tripped
-          module_digest: 954e90aea2323aaee1a90f6676459958c72508c1238a4ed79ff42edaf4640628
-          proven_on: "2026-12-21"
+          module_digest: 12ef4f7959869aea1992e1a05129992680053f273a24f719b5951c19d2170ef1
+          proven_on: "2026-12-25"
           scenarios:
             - deny-egress-logged
             - minimal
-          source: e2e-prove run on 2026-12-21T22:34:15Z
+          source: e2e-prove run on 2026-12-25T16:30:15Z
