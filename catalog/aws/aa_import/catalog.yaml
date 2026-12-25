@@ -704,7 +704,11 @@ spec:
       id_format: "{harness_id}"
       notes: >-
         The bare harness id (`aws bedrock-agentcore-control list-harnesses`
-        shows harnessId). Import is by harness_id, not ARN.
+        shows harnessId). Import is by harness_id, not ARN. AWS gives every
+        harness a runtime environment and a memory, and an import reads them
+        even when the manifest names neither, so the first plan shows both
+        leaving. If the live ones were customized, write them in the manifest
+        first.
       # Float32-backed inference leaves (temperature/top_p/summary_ratio/
       # relevance_score) can widen on the import path the same way the
       # bedrockagent prompt variant floats do -- prune them from the
@@ -717,6 +721,8 @@ spec:
       # it).
       config_only_attributes: [timeouts]
       write_normalized_attributes:
+        - environment
+        - environment_actual
         - model.bedrock_model_config.temperature
         - model.bedrock_model_config.top_p
         - model.gemini_model_config.temperature

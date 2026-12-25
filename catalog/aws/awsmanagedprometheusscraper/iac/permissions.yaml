@@ -89,10 +89,11 @@ spec:
         resources:
           - arn:aws:aps:*:*:/scrapers
           - arn:aws:aps:*:*:scraper/*
+          - arn:aws:aps:*:*:workspace/*
         provenance: derived
         reach: target
         privilege: ordinary
-        notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh, scoped to the scraper ARN per the service reference.
+        notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh, on the scraper. AWS also checks the tags of a new scraper against its address before it has an ID, and against the workspace it delivers to.
       - sid: CreateScraperServiceLinkedRole
         actions:
           - iam:CreateServiceLinkedRole
