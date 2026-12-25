@@ -24,10 +24,12 @@ Only explicit spec choices are ever sent to ARM (absent optionals stay
 nil), so an unspecified field and Azure's default deploy identically -- and
 the module stays at behavioral parity with the Terraform module.
 
-Lifecycle notes: name, region, zone, image source, admin credentials,
-`custom_data`, and the security/confidential posture are the VM's identity
--- changing any of them replaces the VM (the OS disk with it; data disks
-and NICs survive, which is exactly why they are referenced). Resizing
+Lifecycle notes: name, region, zone, image source, admin username, and the
+security/confidential posture are the VM's identity -- changing any of them
+replaces the VM (the OS disk with it; data disks and NICs survive, which is
+exactly why they are referenced). The admin password and `custom_data` are
+fixed at create: Azure never returns them, so later edits are ignored and an
+adopted VM plans no change. Resizing
 (`size`) reboots in place. Spot settings are fixed at creation.
 
 ## Resources Created

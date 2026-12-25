@@ -10,6 +10,12 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
+// fixedAtCreate ignores later edits to the admin password and custom data:
+// Azure never returns either, the provider has no in-place reset, and a
+// change replaces the VM, so both only steer the create and an adoption
+// plans no change (mirrors the OpenTofu module's ignore_changes).
+var fixedAtCreate = pulumi.IgnoreChanges([]string{"adminPassword", "customData"})
+
 // Resources deploys the virtual machine -- the compute shell wired to
 // first-class referenced resources.
 //
@@ -25,10 +31,12 @@ import (
 // explicit OS discriminator (os_profile.linux XOR os_profile.windows).
 //
 // Lifecycle notes worth knowing before operating this resource:
-//   - Name, region, zone, image source, admin credentials, custom_data,
-//     and the security/confidential posture are the VM's identity --
-//     changing any of them replaces the VM (the OS disk with it; data
-//     disks and NICs survive, which is exactly why they are referenced).
+//   - Name, region, zone, image source, admin username and the
+//     security/confidential posture are the VM's identity -- changing any
+//     of them replaces the VM (the OS disk with it; data disks and NICs
+//     survive, which is exactly why they are referenced).
+//   - The admin password and custom_data are fixed at create: Azure reads
+//     them only then, so later edits are ignored (fixedAtCreate above).
 //   - Resizing (size) reboots in place. Spot settings are fixed at
 //     creation.
 func Resources(ctx *pulumi.Context, iacInput *azurevirtualmachinev1alpha1.AzureVirtualMachineIacInput) error {
@@ -55,7 +63,8 @@ func Resources(ctx *pulumi.Context, iacInput *azurevirtualmachinev1alpha1.AzureV
 		createdVm, err := compute.NewLinuxVirtualMachine(ctx,
 			spec.Name,
 			buildLinuxArgs(locals),
-			pulumi.Provider(azureProvider))
+			pulumi.Provider(azureProvider),
+			fixedAtCreate)
 		if err != nil {
 			return errors.Wrapf(err, "failed to create linux virtual machine %s", spec.Name)
 		}
@@ -75,7 +84,8 @@ func Resources(ctx *pulumi.Context, iacInput *azurevirtualmachinev1alpha1.AzureV
 		createdVm, err := compute.NewWindowsVirtualMachine(ctx,
 			spec.Name,
 			buildWindowsArgs(locals),
-			pulumi.Provider(azureProvider))
+			pulumi.Provider(azureProvider),
+			fixedAtCreate)
 		if err != nil {
 			return errors.Wrapf(err, "failed to create windows virtual machine %s", spec.Name)
 		}

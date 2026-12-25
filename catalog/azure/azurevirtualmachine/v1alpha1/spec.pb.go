@@ -1022,7 +1022,8 @@ type AzureVirtualMachineSpec struct {
 	Plan *AzureVirtualMachinePlan `protobuf:"bytes,21,opt,name=plan,proto3" json:"plan,omitempty"`
 	// Cloud-init / provisioning data, base64-encoded, delivered once at
 	// first boot. May embed bootstrap secrets, so it is treated as secret
-	// material. Fixed at creation (changing it replaces the VM).
+	// material. Fixed at create: Azure never returns it, so a later edit
+	// does nothing and an adopted VM plans no change.
 	CustomData string `protobuf:"bytes,22,opt,name=custom_data,json=customData,proto3" json:"custom_data,omitempty"`
 	// Arbitrary machine-readable data, base64-encoded, retrievable from
 	// inside the VM via the Instance Metadata Service at any time --
@@ -1393,7 +1394,9 @@ type AzureVirtualMachineLinuxProfile struct {
 	// The admin account's password. Only meaningful when
 	// disable_password_authentication is explicitly false; SSH keys are
 	// the production path. Can be a literal or a reference to a secret
-	// (e.g. a Config Manager entry). Fixed at creation.
+	// (e.g. a Config Manager entry). Fixed at create: Azure never returns
+	// it, so a later edit does nothing and an adopted VM plans no change.
+	// Rotate it with Azure's password reset or inside the machine.
 	AdminPassword *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=admin_password,json=adminPassword,proto3" json:"admin_password,omitempty"`
 	// Whether SSH password authentication is disabled. Azure's default is
 	// true (keys only) -- the right posture; setting false requires
@@ -1551,7 +1554,9 @@ type AzureVirtualMachineWindowsProfile struct {
 	AdminUsername string `protobuf:"bytes,1,opt,name=admin_username,json=adminUsername,proto3" json:"admin_username,omitempty"`
 	// The admin account's password (8-123 characters, 3 of 4 complexity
 	// classes -- ARM enforces). Can be a literal or a reference to a
-	// secret (e.g. a Config Manager entry). Fixed at creation.
+	// secret (e.g. a Config Manager entry). Fixed at create: Azure never
+	// returns it, so a later edit does nothing and an adopted VM plans no
+	// change. Rotate it with Azure's password reset or inside the machine.
 	AdminPassword *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=admin_password,json=adminPassword,proto3" json:"admin_password,omitempty"`
 	// How the OS is patched. Unspecified applies Azure's default
 	// (AUTOMATIC_BY_OS: Windows Update as configured in the image).

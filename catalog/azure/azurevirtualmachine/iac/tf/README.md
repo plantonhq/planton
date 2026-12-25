@@ -25,10 +25,12 @@ The VM is deliberately just the machine (matching Azure's own model):
   validation enforces the pairing).
 
 Lifecycle notes worth knowing before operating this module: name, region,
-zone, image source, admin credentials, `custom_data`, and the
-security/confidential posture are the VM's identity -- changing any of them
-replaces the VM (the OS disk with it; data disks and NICs survive, which is
-exactly why they are referenced). Resizing (`size`) reboots in place. Spot
+zone, image source, admin username, and the security/confidential posture
+are the VM's identity -- changing any of them replaces the VM (the OS disk
+with it; data disks and NICs survive, which is exactly why they are
+referenced). The admin password and `custom_data` are fixed at create: Azure
+never returns them, so a later edit does nothing and an adopted VM plans no
+change. Resizing (`size`) reboots in place. Spot
 settings are fixed at creation.
 
 The provider block is empty: credentials come from the standard `ARM_*`
@@ -73,7 +75,7 @@ are resolved to literal ARM IDs by the platform before the module runs):
 | `gallery_applications` | no | VM Applications installed at deployment (up to 100, ordered) |
 | `termination_notification` / `os_image_notification` | no | Scheduled events; presence enables |
 | `plan` | no | Marketplace purchase plan (third-party images) |
-| `custom_data` / `user_data` | no | Base64: cloud-init (secret, first boot, replaces on change) vs IMDS-readable data (updatable, never secret) |
+| `custom_data` / `user_data` | no | Base64: cloud-init (secret, first boot, fixed at create) vs IMDS-readable data (updatable, never secret) |
 | `extensions_time_budget`, `provision_vm_agent`, `allow_extension_operations` | no | Extension provisioning budget and agent gates (Azure defaults: PT1H30M, true, true) |
 | `disk_controller_type` | no | `SCSI` / `NVME`; unset applies Azure's default for the size/image |
 | `additional_capabilities` | no | Ultra SSD attachability, hibernation |

@@ -10,6 +10,12 @@
 # fixture's zone (a zonal disk only attaches to VMs in the same zone) and
 # the eastus burstable-size constraint. The throwaway SSH public key is
 # public material generated for this suite; it grants access to nothing.
+#
+# A password beside the SSH key, and custom data, make the import round
+# trip meet the two settings Azure reads only at create: the provider's
+# importer writes no stand-in password when a Linux VM has SSH keys, and
+# never reads custom data, so both modules fix them at create. The
+# password is per run and the fixture NIC has no public IP.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureVirtualMachine
 metadata:
@@ -40,6 +46,10 @@ spec:
       adminUsername: azureuser
       sshPublicKeys:
         - publicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKp1QgHKux0e/js6p7UBR4jYOtb5aeedkl+0cNr5RB6Q planton-oss-e2e
+      disablePasswordAuthentication: false
+      adminPassword:
+        value: Pk-${E2E_RUN_ID}-Az9
+  customData: I2Nsb3VkLWNvbmZpZwojIHBsYW50b24gZTJlOiBjdXN0b20gZGF0YSBpcyBmaXhlZCBhdCBjcmVhdGUK
   osDisk:
     caching: READ_WRITE
     storageAccountType: STANDARD_SSD_LRS

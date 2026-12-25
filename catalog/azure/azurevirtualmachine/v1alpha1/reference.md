@@ -351,7 +351,9 @@ profile's admin_username -- the common case.
 The admin account's password. Only meaningful when
 disable_password_authentication is explicitly false; SSH keys are
 the production path. Can be a literal or a reference to a secret
-(e.g. a Config Manager entry). Fixed at creation.
+(e.g. a Config Manager entry). Fixed at create: Azure never returns
+it, so a later edit does nothing and an adopted VM plans no change.
+Rotate it with Azure's password reset or inside the machine.
 
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
@@ -428,7 +430,9 @@ creation.
 
 The admin account's password (8-123 characters, 3 of 4 complexity
 classes -- ARM enforces). Can be a literal or a reference to a
-secret (e.g. a Config Manager entry). Fixed at creation.
+secret (e.g. a Config Manager entry). Fixed at create: Azure never
+returns it, so a later edit does nothing and an adopted VM plans no
+change. Rotate it with Azure's password reset or inside the machine.
 
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: <Kind>, name: <that resource's name>, fieldPath: status.outputs.<output>}}
 
@@ -1199,7 +1203,8 @@ The publisher id. Fixed at creation.
 
 Cloud-init / provisioning data, base64-encoded, delivered once at
 first boot. May embed bootstrap secrets, so it is treated as secret
-material. Fixed at creation (changing it replaces the VM).
+material. Fixed at create: Azure never returns it, so a later edit
+does nothing and an adopted VM plans no change.
 
 - rule: {"string":{"maxBytes":"65536"}}
 

@@ -16,10 +16,13 @@
 # explicit OS discriminator (os_profile.linux XOR os_profile.windows).
 #
 # Lifecycle notes worth knowing before operating this resource:
-# - Name, region, zone, image source, admin credentials, custom_data,
-#   and the security/confidential posture are the VM's identity --
-#   changing any of them replaces the VM (the OS disk with it; data
-#   disks and NICs survive, which is exactly why they are referenced).
+# - Name, region, zone, image source, admin username and the
+#   security/confidential posture are the VM's identity -- changing any
+#   of them replaces the VM (the OS disk with it; data disks and NICs
+#   survive, which is exactly why they are referenced).
+# - The admin password and custom_data are fixed at create: Azure reads
+#   them only then, so a later edit does nothing (see each resource's
+#   lifecycle block).
 # - Resizing (size) reboots in place. Spot settings are fixed at
 #   creation.
 resource "azurerm_linux_virtual_machine" "main" {
@@ -172,7 +175,8 @@ resource "azurerm_linux_virtual_machine" "main" {
   }
 
   # custom_data is delivered once at first boot (may embed bootstrap
-  # secrets); user_data is IMDS-readable and updatable -- never secret.
+  # secrets) and is fixed at create; user_data is IMDS-readable and
+  # updatable -- never secret.
   custom_data = var.spec.custom_data
   user_data   = var.spec.user_data
 
@@ -206,6 +210,16 @@ resource "azurerm_linux_virtual_machine" "main" {
   edge_zone = var.spec.edge_zone
 
   tags = local.final_tags
+  # admin_password and custom_data only steer the create: Azure never
+  # returns either, the provider has no in-place reset, and a change
+  # replaces the VM (its OS disk with it). So both are fixed at create, and
+  # an adoption plans no change whatever the manifest says; a password is
+  # rotated with Azure's own reset or inside the machine. Mirrored by
+  # IgnoreChanges in the Pulumi module; the spec field comments tell
+  # manifest authors the same.
+  lifecycle {
+    ignore_changes = [admin_password, custom_data]
+  }
 }
 
 resource "azurerm_windows_virtual_machine" "main" {
@@ -389,6 +403,16 @@ resource "azurerm_windows_virtual_machine" "main" {
   edge_zone = var.spec.edge_zone
 
   tags = local.final_tags
+  # admin_password and custom_data only steer the create: Azure never
+  # returns either, the provider has no in-place reset, and a change
+  # replaces the VM (its OS disk with it). So both are fixed at create, and
+  # an adoption plans no change whatever the manifest says; a password is
+  # rotated with Azure's own reset or inside the machine. Mirrored by
+  # IgnoreChanges in the Pulumi module; the spec field comments tell
+  # manifest authors the same.
+  lifecycle {
+    ignore_changes = [admin_password, custom_data]
+  }
 }
 
 # Attach the referenced first-class data disks. Each attachment is its

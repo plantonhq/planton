@@ -48,8 +48,9 @@ its users; spec-level validation enforces the pairing).
   Benefit / Linux BYOS), Key Vault certificate installation, NVMe disk
   controller, Ultra-SSD/hibernation capabilities, and edge zones.
 - **`custom_data` vs `user_data` handled honestly** — cloud-init
-  `custom_data` is secret material, delivered once at first boot;
-  `user_data` is IMDS-readable and updatable, never secret.
+  `custom_data` is secret material, delivered once at first boot and
+  fixed at create (a later edit does nothing); `user_data` is
+  IMDS-readable and updatable, never secret.
 - **Composable** — prerequisites are `AzureResourceGroup` and
   `AzureNetworkInterface`; disks, identities, and vault certificates are
   optional referenced seams.
