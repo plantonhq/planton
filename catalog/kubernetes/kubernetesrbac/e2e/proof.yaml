@@ -52,8 +52,8 @@ spec:
             - rbac.authorization.k8s.io/roles:update
             - rbac.authorization.k8s.io/roles:watch
           import:
-            reason: 'plan after blind re-import updates kubernetes_role_binding_v1.binding[0].metadata (changed: [metadata]) -- not a declared config-only/write-normalized attribute of kubernetes_role_binding_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-3064574409/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 18cb28d9769850220d4dc4d55fb7dd998f0c62f6155178aead5a1bb1eb6b29d2
+            reason: 'plan after blind re-import updates kubernetes_role_v1.role[0].metadata (changed: [metadata]) -- not a declared config-only/write-normalized attribute of kubernetes_role_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-646017681/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 3c7c8713676c7b833a7d18852c6f61d879dacd4f83eab607d8f8f9aa221c3865
             result: failed
           module_digest: 963aaaeadab7a3fa58e8402153b6ca78161f139675e67d3efcc467554a109139
           proven_on: "2026-12-25"
@@ -62,4 +62,4 @@ spec:
             - builtin-view-binding
             - cluster-grant
             - namespace-role-grant
-          source: e2e-prove run on 2026-12-25T13:53:53Z
+          source: e2e-prove run on 2026-12-25T14:53:47Z

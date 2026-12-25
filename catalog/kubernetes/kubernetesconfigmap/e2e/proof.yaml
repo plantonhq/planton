@@ -22,9 +22,9 @@ spec:
             recipe_digest: 62e1e539cbc3e55bab95ace991ee7fefeb5c3bb8dcfa880863a4a97b8de1802d
             result: round_tripped
           module_digest: 8d229e103324822bce7df8c36e33e33047e35cb5bcec7950a7682c99a21ccae4
-          proven_on: "2026-12-21"
+          proven_on: "2026-12-25"
           scenarios:
             - binary-and-immutable
             - minimal
             - with-labels-annotations
-          source: e2e-prove run on 2026-12-21T14:42:00Z
+          source: e2e-prove run on 2026-12-25T14:53:47Z

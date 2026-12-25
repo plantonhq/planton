@@ -80,7 +80,7 @@ spec:
                 - api_version
                 - kind
                 - name
-            recipe_digest: 31f65d52b6a0640d9db204670ab43666b536aac7c7e076407579a87c13d62869
+            recipe_digest: 947946c0802cd75ebfbbf9550fc56ceeb694f144154ba48bfc3c592b9f44b3a5
             result: round_tripped
           module_digest: 8bee4fa96de6adad58ec6e7a0c5a507b46e1a2c4adeb5c6444cdff908d13af0c
           proven_on: "2026-12-25"
@@ -100,4 +100,4 @@ spec:
             - with-pvc-retention
             - with-secrets
             - with-update-strategy
-          source: e2e-prove run on 2026-12-25T12:58:27Z
+          source: e2e-prove run on 2026-12-25T14:53:47Z

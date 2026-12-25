@@ -26,7 +26,7 @@ spec:
             recipe_digest: 8277f4e3825e00192c3bd4cda5070fe809ae27eff4a9c2d7f3b7844d6b3ad6b3
             result: round_tripped
           module_digest: d85ef004250b1411dda39bc67cb1d641c6743f3b64fe867e67a54162c5e887ed
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-25"
           scenarios:
             - cluster-ip-minimal
             - cluster-ip-multi-port
@@ -41,4 +41,4 @@ spec:
             - static-cluster-ip
             - with-annotations
             - with-labels
-          source: e2e-prove run on 2026-12-22T08:18:10Z
+          source: e2e-prove run on 2026-12-25T14:53:47Z

@@ -95,7 +95,7 @@ spec:
                 - api_version
                 - kind
                 - name
-            recipe_digest: b0ef05c01f4756f9b85a01cae886d6ee7eb17b9f64de9ce7d6a05fda52397763
+            recipe_digest: 5e74be8d02301e68895f95525512ddd3b91cfc212813e38c03804917b10ccf58
             result: round_tripped
           module_digest: b2461128ea0606a1bccacc009ea69e74f61d2c7cfdb7586cca2bc3ee513899b2
           proven_on: "2026-12-25"
@@ -121,4 +121,4 @@ spec:
             - with-secrets
             - with-strategy
             - with-substrate-identity
-          source: e2e-prove run on 2026-12-25T12:58:27Z
+          source: e2e-prove run on 2026-12-25T14:53:47Z

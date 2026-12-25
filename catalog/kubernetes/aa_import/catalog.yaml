@@ -290,6 +290,10 @@ spec:
     - terraform_type: kubernetes_role_v1
       pulumi_type: kubernetes:rbac.authorization.k8s.io/v1:Role
       id_format: "{role_namespace}/{role_name}"
+      # The importer reads no annotations as none; an empty map in the
+      # module plans `annotations = {}`, a server-side no-op (see
+      # kubernetes_namespace_v1).
+      write_normalized_attributes: [metadata.annotations, metadata.generation, metadata.resource_version]
     - terraform_type: kubernetes_role_binding_v1
       pulumi_type: kubernetes:rbac.authorization.k8s.io/v1:RoleBinding
       id_format: "{role_binding_namespace}/{role_binding_name}"
@@ -302,6 +306,10 @@ spec:
     - terraform_type: kubernetes_cluster_role_v1
       pulumi_type: kubernetes:rbac.authorization.k8s.io/v1:ClusterRole
       id_format: "{cluster_role_name}"
+      # The importer reads no annotations as none; an empty map in the
+      # module plans `annotations = {}`, a server-side no-op (see
+      # kubernetes_namespace_v1).
+      write_normalized_attributes: [metadata.annotations, metadata.generation, metadata.resource_version]
     - terraform_type: kubernetes_cluster_role_binding_v1
       pulumi_type: kubernetes:rbac.authorization.k8s.io/v1:ClusterRoleBinding
       id_format: "{cluster_role_binding_name}"
