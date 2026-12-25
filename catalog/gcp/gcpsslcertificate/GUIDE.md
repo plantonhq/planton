@@ -62,7 +62,7 @@ kind's entire operational burden.
 
 ## Bringing an existing one under Planton
 
-An existing certificate can't be taken over. Google never returns its private key, so the first plan after an import replaces the certificate. Create a new certificate here, point the proxy at it, then delete the old one.
+Adopting a certificate plans no change when the manifest holds the certificate Google has and its own private key. Google never returns the key, but it returns the certificate, so the import records the manifest's key once its public half matches that certificate. A manifest holding any other key or certificate plans a replacement, as it should.
 
 ## Pairs well with
 

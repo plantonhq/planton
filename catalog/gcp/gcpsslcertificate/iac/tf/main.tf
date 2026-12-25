@@ -27,8 +27,9 @@ resource "google_project_service" "compute_api" {
 # create-before-destroy: create the replacement under a new name, repoint the
 # proxy's certificate list, then destroy this one.
 #
-# The private key is write-only in GCP: the API never returns it, the
-# provider tracks it by hash, and this module never surfaces it in outputs.
+# The private key is write-only in GCP: the API never returns it, and this
+# module never surfaces it in outputs. An import records the configured key
+# only when it is the pair of the certificate Google returns.
 resource "google_compute_ssl_certificate" "this" {
   count = local.is_regional ? 0 : 1
 
