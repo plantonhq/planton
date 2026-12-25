@@ -23,6 +23,12 @@ metadata:
     e2e-catalog-kind: azurecognitiveaccount
   annotations:
     planton.dev/e2e: "true"
+    # Azure answers every request to create a content blocklist with an
+    # internal error (seen from 2026-12-22, in every region and API version
+    # tried, the subscription's owner included), so this scenario runs only
+    # where the environment says blocklists work again. without-blocklist
+    # proves the rest of the kind meanwhile.
+    planton.dev/e2e-required-env: PLANTON_E2E_AZURE_RAI_BLOCKLISTS
   tags:
     - planton-e2e
 spec:

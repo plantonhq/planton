@@ -32,4 +32,15 @@ The graded filters (Hate, Sexual, Violence, Selfharm) carry a `severityThreshold
 
 ## A blocklist can fail the whole deploy -- test one before you rely on it
 
-Creating a `raiBlocklists` entry fails today with Azure's own "Failed to create blocklist" (a 500), after about 30 minutes of retries, and the account is left behind half-configured. Measured in December 2026 in one subscription: every region and API version tried, and the subscription's owner calling Azure directly, got the same answer, so it is not a permission. Whether other subscriptions are affected is not known. Before you put `raiBlocklists` in a manifest you depend on, create one by hand in your own subscription. If that fails, deploy the account without the list and add it later: blocklists are separate children, so adding one does not replace the account.
+Creating a `raiBlocklists` entry can fail with Azure's own "Failed to create blocklist" (a 500), after about 30 minutes of retries, leaving the account behind half-configured. Measured in one subscription in December 2026, and still failing there on 2026-12-25: every region and API version tried, and the subscription's owner calling Azure directly, got the same answer, so it is not a permission. Whether other subscriptions are affected is not known.
+
+Before you put `raiBlocklists` in a manifest you depend on, create one by hand in your own subscription (`<account-id>` is the account's ARM id, `/subscriptions/...`):
+
+```
+az rest --method put \
+  --url "https://management.azure.com<account-id>/raiBlocklists/probe?api-version=2024-10-01" \
+  --body '{"properties":{"description":"probe"}}'
+```
+
+If that fails, deploy the account without the list and add it later: blocklists are separate children, so adding one does not replace the account. Planton's own proof of this kind covers the account and its policies; no passing run has yet created a blocklist or adopted one.
+

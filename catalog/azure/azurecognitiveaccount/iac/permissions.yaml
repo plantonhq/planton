@@ -27,6 +27,8 @@ spec:
           - Microsoft.CognitiveServices/accounts/raiBlocklists/delete
         provenance: derived
         privilege: ordinary
+        condition:
+          spec_field_set: rai_blocklists
         notes: One ARM child per rai_blocklists entry (keyed by name) -- azurerm_cognitive_account_rai_blocklist and its Pulumi twin create, refresh, update and destroy them. Blocklist ITEMS are data-plane and outside the modules entirely.
       - purpose: ManageRaiPolicies
         actions:
@@ -35,6 +37,8 @@ spec:
           - Microsoft.CognitiveServices/accounts/raiPolicies/delete
         provenance: derived
         privilege: ordinary
+        condition:
+          spec_field_set: rai_policies
         notes: One ARM child per rai_policies entry (keyed by name) -- created after the blocklists (a policy's content filter may reference a sibling blocklist by name, hence the modules' explicit dependency). Model deployments select a policy by name; that read happens on the deployment's side.
       - purpose: JoinPerimeterSubnets
         actions:

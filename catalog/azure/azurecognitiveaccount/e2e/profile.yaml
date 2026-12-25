@@ -21,13 +21,13 @@ spec:
   # deploy). Deletion is a SOFT delete -- the module purges the ghost
   # on destroy (verified live: recycle bin empty after every lane), and
   # the orphan sweep checks `az cognitiveservices account list-deleted`.
+  # Blocklists: Azure answers every request to create one with an
+  # internal error (seen live from 2026-12-22, every region and API
+  # version tried, the subscription's owner included). The minimal
+  # scenario keeps its blocklist behind PLANTON_E2E_AZURE_RAI_BLOCKLISTS;
+  # without-blocklist proves the rest, so the catalog names rai_blocklists
+  # as the one feature no passing run held.
   tier: 1
-  status: deferred
-  deferred_reason: >-
-    Azure answers every request to create a content
-    blocklist with an internal error, even for the subscription's owner, in
-    every region and API version tried (seen live from 2026-12-22 to
-    2026-12-25). The test uses a blocklist, so it cannot pass until Azure
-    accepts one. An account without blocklists was not run.
+  status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 30
