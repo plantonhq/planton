@@ -17,7 +17,7 @@ spec:
           - Microsoft.CognitiveServices/accounts/delete
           - Microsoft.CognitiveServices/accounts/listKeys/action
           - Microsoft.CognitiveServices/locations/resourceGroups/deletedAccounts/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_cognitive_account / cognitive.NewAccount -- create, refresh, in-place updates, and destroy. listKeys rides every refresh to populate the exported primary/secondary key outputs (dead surface once local_auth_enabled is false -- the outputs are then empty). Deletion is a soft delete, and both engines run with the provider's purge_soft_delete_on_destroy default, so destroy is delete-then-PURGE -- the purge is the location-scoped deletedAccounts delete action, without which the account name stays held by the ghost. Typically held via Cognitive Services Contributor on the resource group.
       - purpose: ManageRaiBlocklists
@@ -35,7 +35,7 @@ spec:
           - Microsoft.CognitiveServices/accounts/raiPolicies/read
           - Microsoft.CognitiveServices/accounts/raiPolicies/write
           - Microsoft.CognitiveServices/accounts/raiPolicies/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         condition:
           spec_field_set: rai_policies
@@ -44,19 +44,19 @@ spec:
         actions:
           - Microsoft.Network/virtualNetworks/subnets/read
           - Microsoft.Network/virtualNetworks/subnets/joinViaServiceEndpoint/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when network_acls.virtual_network_rules allow VNet subnets through the perimeter. A SERVICE-side need -- the modules only carry the subnet IDs, and ARM authorizes each service-endpoint rule with joinViaServiceEndpoint on the SUBNET's own scope at write time.
       - purpose: JoinAgentInjectionSubnet
         actions:
           - Microsoft.Network/virtualNetworks/subnets/read
           - Microsoft.Network/virtualNetworks/subnets/join/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Required only when network_injection places AI Foundry agent workloads in your delegated subnet (AIServices kind). A SERVICE-side need -- Azure checks join on the subnet's scope when the service creates its association link; note the link is removed ASYNCHRONOUSLY after account deletion and the provider waits for it during destroy.
       - purpose: AttachUserAssignedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
-        provenance: derived
+        provenance: proven
         privilege: uses_identity
         notes: Required only when identity.identity_ids attaches user-assigned identities. A SERVICE-side need -- Azure checks assign on each referenced identity's own scope when the account write attaches it.

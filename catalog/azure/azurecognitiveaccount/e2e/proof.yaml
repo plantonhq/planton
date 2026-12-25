@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecognitiveaccount
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCognitiveAccount
+              reach: target
+            - key: ManageRaiPolicies
+              reach: target
+            - key: JoinPerimeterSubnets
+              reach: target
+            - key: JoinAgentInjectionSubnet
+              reach: target
+            - key: AttachUserAssignedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.CognitiveServices/accounts/delete
+            - Microsoft.CognitiveServices/accounts/listKeys/action
+            - Microsoft.CognitiveServices/accounts/raiPolicies/delete
+            - Microsoft.CognitiveServices/accounts/raiPolicies/read
+            - Microsoft.CognitiveServices/accounts/raiPolicies/write
+            - Microsoft.CognitiveServices/accounts/read
+            - Microsoft.CognitiveServices/accounts/write
+            - Microsoft.CognitiveServices/locations/resourceGroups/deletedAccounts/delete
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+            - Microsoft.Network/virtualNetworks/subnets/joinViaServiceEndpoint/action
+            - Microsoft.Network/virtualNetworks/subnets/read
+          import:
+            attributes_supplied:
+                - cognitive_account_id
+            recipe_digest: daff6dd8d25ab68f17695f9293518e601db36c1c2785ca6f252d9f6ebcbc431f
+            result: round_tripped
+          module_digest: 6f6803efb3e0e899561cdbcecee6472434e3078c02a5417044f0a1f25fed8196
+          proven_on: "2026-12-25"
+          scenarios:
+            - without-blocklist
+          source: e2e-prove run on 2026-12-25T18:17:09Z
