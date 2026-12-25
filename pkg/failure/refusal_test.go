@@ -334,3 +334,14 @@ func TestAGoogleRefusalOfABigQuerySourceReadsAsUnnamed(t *testing.T) {
 	}
 	t.Fatal("not read as an unnamed Google refusal")
 }
+
+func TestAGoogleRefusalMadeToTheServicesOwnAccountIsNotTheCallers(t *testing.T) {
+	agent := `Error: Error waiting for Updating Stream: {"@type":"type.googleapis.com/google.rpc.ErrorInfo","domain":"datastream.googleapis.com","metadata":{"message":"The specified secret version doesn't exist or Datastream service account doesn't have the required permissions to access it.","originalMessage":"io.grpc.StatusRuntimeException: PERMISSION_DENIED: Permission 'secretmanager.versions.access' denied on resource (or it may not exist). Remediate access with this Troubleshooter URL or share it with your administrator - https://console.cloud.google.com/iam-admin/troubleshooter/summary;errorId=x .","time":"2026-12-25T07:01:08.728381Z","uuid":"d4ed62ec"},"reason":"PASSWORD_SECRET_ACCESS_DENIED"}`
+	if got := GcpRefusedPermissions(agent); got != nil {
+		t.Fatalf("a refusal made to Datastream's own service account is not the caller's; got %v", got)
+	}
+	caller := "Error: Error creating Stream: googleapi: Error 403: Permission 'datastream.streams.create' denied on resource '//datastream.googleapis.com/projects/p/locations/l' (or it may not exist)."
+	if got := GcpRefusedPermissions(caller); len(got) != 1 || got[0] != "datastream.streams.create" {
+		t.Fatalf("a caller refusal is still read; got %v", got)
+	}
+}

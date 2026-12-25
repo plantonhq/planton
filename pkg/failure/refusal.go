@@ -190,10 +190,17 @@ func GcpRefusedPermissions(output string) []string {
 type gcpRefusal struct{ permission, resource, raw string }
 
 // gcpRefusals reads every refusal that names a permission: the quoted
-// wordings first, then the structured reason.
+// wordings first, then the structured reason. A refusal Google says it made
+// to the service's own account (a service agent reading a secret on the
+// caller's behalf) is not the caller's, so it is left out: the fix is a
+// grant to that service account, never a line in the kind's manifest.
 func gcpRefusals(text string) []gcpRefusal {
 	var refusals []gcpRefusal
-	for _, m := range gcpPermissionDeniedPattern.FindAllStringSubmatch(text, -1) {
+	for _, loc := range gcpPermissionDeniedPattern.FindAllStringSubmatchIndex(text, -1) {
+		if gcpServiceAgentDenial(text, loc[0], loc[1]) {
+			continue
+		}
+		m := submatches(text, loc)
 		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), resource: m[2], raw: m[0]})
 	}
 	for _, m := range gcpIamPermissionDeniedMeta.FindAllStringSubmatch(text, -1) {
@@ -317,4 +324,37 @@ func explainAuth0Refusal(text string) *Failure {
 		return CloudPermissionRefused(&CloudRefusal{Cloud: "auth0", Permission: m[1], Kind: RefusalPlain}, "Auth0", m[0])
 	}
 	return nil
+}
+
+// gcpServiceAgentWording is how Google says a refusal was made to the
+// service's own account rather than to the caller: Datastream's
+// "Datastream service account doesn't have the required permissions" with
+// reason PASSWORD_SECRET_ACCESS_DENIED, and the generic "service agent".
+var gcpServiceAgentWording = regexp.MustCompile(`(?i)service account doesn't have the required permissions|service agent|_SECRET_ACCESS_DENIED"`)
+
+// gcpServiceAgentDenial reports whether the refusal at text[start:end] sits
+// inside an error Google says it made to the service's own account. It reads
+// only the error around the match (the surrounding few hundred characters),
+// so a caller refusal elsewhere in the same output is still read.
+func gcpServiceAgentDenial(text string, start, end int) bool {
+	from, to := start-600, end+600
+	if from < 0 {
+		from = 0
+	}
+	if to > len(text) {
+		to = len(text)
+	}
+	return gcpServiceAgentWording.MatchString(text[from:to])
+}
+
+// submatches turns a FindAllStringSubmatchIndex entry into its strings; an
+// unmatched optional group reads "".
+func submatches(text string, loc []int) []string {
+	out := make([]string, len(loc)/2)
+	for i := range out {
+		if loc[2*i] >= 0 {
+			out[i] = text[loc[2*i]:loc[2*i+1]]
+		}
+	}
+	return out
 }
