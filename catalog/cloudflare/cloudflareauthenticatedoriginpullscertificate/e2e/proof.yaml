@@ -14,11 +14,12 @@ spec:
             - SSL and Certificates Read@com.cloudflare.api.account.zone
             - SSL and Certificates Write@com.cloudflare.api.account.zone
           import:
-            reason: private_key is write-only and RequiresReplace -- a blind import cannot restore it and the only reconcile is a replace; the adoption recipe lives on the import catalog row.
-            recipe_digest: 6b668bb42a2275b02a4a79ad3e8efc1fb64495c2be0e801fd40be915c7264764
-            result: skipped
+            attributes_supplied:
+                - certificate_id
+            recipe_digest: 6b194f8b91755184e3d966bf8feae9efeb94eff2b4ef9f775509ba249d285027
+            result: round_tripped
           module_digest: e631811d0fbb25c6c6323aa1b5b142afe4c21b37f6191c51b6ff0f50d04868f7
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-25"
           scenarios:
             - hostname-upload
-          source: e2e-prove run on 2026-12-22T11:27:05Z
+          source: e2e-prove run on 2026-12-25T18:23:12Z
