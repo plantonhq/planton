@@ -15,6 +15,6 @@ spec:
           - Microsoft.Cache/redis/accessPolicies/read
           - Microsoft.Cache/redis/accessPolicies/write
           - Microsoft.Cache/redis/accessPolicies/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_redis_cache_access_policy -- create (polled to completion), read/refresh, in-place permissions updates, and destroy, addressed as a child of the cache parsed from redis_cache_id (the cache itself is never read; no secondary calls exist).

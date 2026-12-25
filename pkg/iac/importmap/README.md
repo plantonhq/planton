@@ -713,6 +713,9 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azuremachinelearningworkspace` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuremongoclusteruser` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurepointtositevpngateway` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurerediscache` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurerediscacheaccesspolicy` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurerediscacheaccesspolicyassignment` | 2026-12-25, custom-policy-chain (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

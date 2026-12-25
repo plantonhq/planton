@@ -1,0 +1,22 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurerediscache
+spec:
+  # The cache's identity is its full ARM resource ID; everything the
+  # module creates inside it is an ARM child under that ID, keyed by its
+  # name in the spec.
+  values:
+    - name: redis_cache_id
+      derivations:
+        - from_output: redis_cache_id
+      where_to_find: >-
+        Portal -> Azure Cache for Redis -> the cache -> Overview -> JSON
+        View -> Resource ID, or `az redis show -g <rg> -n <name> --query
+        id`.
+    - name: firewall_rule_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The rule's name in the spec's firewall_rules; `az redis
+        firewall-rules list -g <rg> -n <name>` lists the ones that exist.

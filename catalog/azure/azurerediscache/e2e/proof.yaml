@@ -1,0 +1,40 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurerediscache
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCache
+              reach: target
+            - key: ListAccessKeys
+              reach: target
+            - key: ManageFirewallRules
+              reach: target
+            - key: ManagePatchSchedules
+              reach: target
+            - key: JoinInjectedSubnet
+              reach: target
+          granted_permissions:
+            - Microsoft.Cache/redis/delete
+            - Microsoft.Cache/redis/firewallRules/delete
+            - Microsoft.Cache/redis/firewallRules/read
+            - Microsoft.Cache/redis/firewallRules/write
+            - Microsoft.Cache/redis/listKeys/action
+            - Microsoft.Cache/redis/patchSchedules/delete
+            - Microsoft.Cache/redis/patchSchedules/read
+            - Microsoft.Cache/redis/patchSchedules/write
+            - Microsoft.Cache/redis/read
+            - Microsoft.Cache/redis/write
+            - Microsoft.Network/virtualNetworks/subnets/join/action
+          import:
+            attributes_supplied:
+                - redis_cache_id
+            recipe_digest: 76bcaeb50d97d2538c6ce90ecd06743ad110f8c223bd17543f4898f9a03ecbdd
+            result: round_tripped
+          module_digest: 38a73cbd3b03f56107c34adec47a98426c571eed9801d2cf492b0868470e3237
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T09:13:26Z

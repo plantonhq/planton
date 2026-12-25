@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurerediscacheaccesspolicy
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAccessPolicy
+              reach: target
+          granted_permissions:
+            - Microsoft.Cache/redis/accessPolicies/delete
+            - Microsoft.Cache/redis/accessPolicies/read
+            - Microsoft.Cache/redis/accessPolicies/write
+          import:
+            attributes_supplied:
+                - access_policy_id
+            recipe_digest: e0b4c9051fc469474fdaa0e6bc41fb09e90b6487a16f26fa3585a4c121e8af45
+            result: round_tripped
+          module_digest: d9cbdd5e3ae77fb9102ae617659d3c775654ef1a484bfce1d055d9a7880d9b8f
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T09:13:26Z

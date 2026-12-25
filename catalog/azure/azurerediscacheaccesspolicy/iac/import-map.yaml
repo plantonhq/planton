@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurerediscacheaccesspolicy
+spec:
+  # The access policy's identity is its full ARM resource ID.
+  values:
+    - name: access_policy_id
+      derivations:
+        - from_output: access_policy_id
+      where_to_find: >-
+        `az redis access-policy show -g <rg> -n <cache>
+        --access-policy-name <name> --query id`.
