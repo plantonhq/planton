@@ -18,7 +18,7 @@ spec:
           - redshift-serverless:DeleteWorkgroup
         resources:
           - arn:aws:redshift-serverless:*:*:workgroup/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_redshiftserverless_workgroup / redshiftserverless.Workgroup. GetWorkgroup serves every plan/refresh and the provider's wait-for-available; UpdateWorkgroup reconciles capacity, the price-performance dial, network settings, config parameters, and the release track in place (AWS serializes capacity changes, so the provider issues one per update call). All four actions scope to the workgroup ARN per the redshift-serverless service reference -- the ARN carries an AWS-generated workgroup ID, hence the wildcard.
@@ -27,7 +27,7 @@ spec:
           - redshift-serverless:CreateWorkgroup
         resources:
           - arn:aws:redshift-serverless:*:*:namespace/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "AWS checks the create against the namespace the workgroup joins as well as the workgroup. Its published reference names only the workgroup; a live create was refused on the namespace."
@@ -38,7 +38,7 @@ spec:
           - redshift-serverless:ListTagsForResource
         resources:
           - arn:aws:redshift-serverless:*:*:workgroup/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create with the platform's standard tags plus tag reconciliation and the read-back every refresh performs. All three actions scope to the workgroup ARN per the service reference.
@@ -50,7 +50,7 @@ spec:
           - redshift-serverless:DeleteCustomDomainAssociation
         resources:
           - arn:aws:redshift-serverless:*:*:workgroup/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_redshiftserverless_custom_domain_association / redshiftserverless.CustomDomainAssociation -- created only when custom_domain is set (one per workgroup, AWS's own cap). The service reference scopes all four actions to the WORKGROUP ARN, not a domain resource. The ACM certificate is referenced by ARN and only read by AWS itself, so no acm actions surface in the module's call path.
@@ -62,7 +62,7 @@ spec:
           - redshift-serverless:DeleteEndpointAccess
         resources:
           - arn:aws:redshift-serverless:*:*:managedvpcendpoint/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_redshiftserverless_endpoint_access / redshiftserverless.EndpointAccess -- one managed VPC endpoint per endpoint_accesses entry. All four actions scope to the managedvpcendpoint ARN per the service reference (AWS-generated endpoint ID, hence the wildcard).
@@ -71,7 +71,7 @@ spec:
           - redshift-serverless:CreateEndpointAccess
         resources:
           - arn:aws:redshift-serverless:*:*:workgroup/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "AWS checks a new endpoint against the workgroup it opens. A live create was refused on the workgroup."
@@ -85,7 +85,7 @@ spec:
           - arn:aws:ec2:*:*:subnet/*
           - arn:aws:ec2:*:*:security-group/*
           - arn:aws:ec2:*:*:route-table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "AWS's documentation is explicit that creating or modifying Redshift-managed VPC endpoints requires ec2:CreateVpcEndpoint / ec2:ModifyVpcEndpoint in the CALLER's policy, on top of the redshift-serverless actions -- the check passes through even though Redshift performs the actual network work. The wider network plumbing (network interfaces, endpoint deletes, describes) rides the AWSServiceRoleForRedshift service-linked role, not the runner. Left account-wide because CreateVpcEndpoint authorizes against several EC2 resource types (VPC, subnets, security groups, the endpoint itself) in the consumer VPC; tighten to those ARNs once the live capture lane proves the exact set."
@@ -100,7 +100,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Redshift checks the account's network before it creates a workgroup. These are the reads AWS's own Redshift policy grants. EC2 lets no Describe action be scoped to a resource."
@@ -112,7 +112,7 @@ spec:
           - redshift-serverless:DeleteUsageLimit
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_redshiftserverless_usage_limit / redshiftserverless.UsageLimit -- one per usage_limits entry, keyed by (usage_type, period). NON-SCOPABLE -- the service reference lists no resource types for any usage-limit action, so an ARN-scoped grant would be a runtime DENY; the API takes the workgroup ARN as a request PARAMETER instead of an authorization resource.
@@ -121,7 +121,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/redshift.amazonaws.com/AWSServiceRoleForRedshift
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: First-use only -- the account's first Redshift resource makes AWS create the AWSServiceRoleForRedshift service-linked role (which carries the EC2 network permissions Redshift uses on your behalf), and that creation is authorized against the caller. A no-op in accounts where the role already exists; safe to drop there.

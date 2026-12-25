@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockagentcoregateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateGateway
+              reach: target
+            - key: ManageGateway
+              reach: target
+            - key: ManageGatewayTargets
+              reach: target
+            - key: SynchronizeTargets
+              reach: target
+            - key: ManageOwnWorkloadIdentity
+              reach: target
+            - key: TagGateway
+              reach: target
+            - key: PassGatewayExecutionRole
+              reach: target
+          granted_permissions:
+            - bedrock-agentcore:CreateGateway
+            - bedrock-agentcore:CreateGatewayTarget
+            - bedrock-agentcore:CreateWorkloadIdentity
+            - bedrock-agentcore:DeleteGateway
+            - bedrock-agentcore:DeleteGatewayTarget
+            - bedrock-agentcore:DeleteWorkloadIdentity
+            - bedrock-agentcore:GetGateway
+            - bedrock-agentcore:GetGatewayTarget
+            - bedrock-agentcore:GetWorkloadIdentity
+            - bedrock-agentcore:ListGatewayTargets
+            - bedrock-agentcore:ListTagsForResource
+            - bedrock-agentcore:SynchronizeGatewayTargets
+            - bedrock-agentcore:TagResource
+            - bedrock-agentcore:UntagResource
+            - bedrock-agentcore:UpdateGateway
+            - bedrock-agentcore:UpdateGatewayTarget
+            - bedrock-agentcore:UpdateWorkloadIdentity
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - gateway_id
+                - target_id
+            recipe_digest: 5f8e35d8957b1c44173026bc4682d635b3ff3c5ca8fe67e048d33b15fd8a642f
+            result: round_tripped
+          module_digest: 9f359d187e7ff99d6987767fc349a0b2cc52726335725697b2c38aace7f3bce8
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-25T11:33:30Z

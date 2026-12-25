@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssagemakermlflowserver
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTrackingServer
+              reach: target
+            - key: PassArtifactStoreRole
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - sagemaker:AddTags
+            - sagemaker:CreateMlflowTrackingServer
+            - sagemaker:DeleteMlflowTrackingServer
+            - sagemaker:DeleteTags
+            - sagemaker:DescribeMlflowTrackingServer
+            - sagemaker:ListTags
+            - sagemaker:UpdateMlflowTrackingServer
+          import:
+            attributes_supplied:
+                - tracking_server_name
+            recipe_digest: 8b58593864c1fc29f56fd9f615660aea034c30bb26d2d67557eb9174334c8fb3
+            result: round_tripped
+          module_digest: fe2159af3b6b78ebfdcb37d21fd373b663b14e13cdf5256bca0db6bf00e83c01
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-25T11:33:30Z

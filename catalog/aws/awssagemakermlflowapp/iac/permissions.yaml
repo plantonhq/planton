@@ -21,7 +21,7 @@ spec:
           - sagemaker:ListTags
         resources:
           - arn:aws:sagemaker:*:*:mlflow-app/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sagemaker_mlflow_app / sagemaker.MlflowApp -- the modules' single resource -- across create (~2 minutes, serverless), the Describe read on every plan/refresh, in-place updates (name, artifact store URI, account-default status, domain associations, model registration mode, maintenance window), tagging, and teardown. All four lifecycle actions authorize on the mlflow-app ARN format per the service reference, and the tagging trio lists mlflow-app among its resource types; the ARN keys on an AWS-assigned app ID rather than the name, so the grant stays a wildcard over the format. A deleted app soft-deletes (status DELETED) and reads as absent upstream.
@@ -30,7 +30,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateMlflowApp passes the referenced role (role_arn, required by the spec) to SageMaker, which assumes it to read and write the artifact store -- and role_arn is the ONE replace-on-change field, so changing it replaces the app and passes the new role. Add an iam:PassedToService=sagemaker.amazonaws.com condition and narrow to the actual role ARN in a hardened deployment.

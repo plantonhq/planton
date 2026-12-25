@@ -1,0 +1,42 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awseksaddon
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateAddon
+              reach: target
+            - key: ManageAddon
+              reach: target
+            - key: TagOnCreate
+              reach: target
+            - key: ReadUpdates
+              reach: target
+            - key: ManageAddonPodIdentityAssociations
+              reach: target
+            - key: PassAddonRolesToEks
+              reach: target
+          granted_permissions:
+            - eks:CreateAddon
+            - eks:CreatePodIdentityAssociation
+            - eks:DeleteAddon
+            - eks:DeletePodIdentityAssociation
+            - eks:DescribeAddon
+            - eks:DescribePodIdentityAssociation
+            - eks:DescribeUpdate
+            - eks:ListTagsForResource
+            - eks:TagResource
+            - eks:UntagResource
+            - eks:UpdateAddon
+            - eks:UpdatePodIdentityAssociation
+            - iam:PassRole
+          import:
+            recipe_digest: 6c7634520edd207e622eb2c4d3bbd539c73a644fa214b91baa2d754ba7809965
+            result: round_tripped
+          module_digest: 6bc629ba28b519b0a0da828e7407fd13530088f91be721df88e0f99b71f8483d
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T11:33:30Z

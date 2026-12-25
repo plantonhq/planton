@@ -31,7 +31,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/ecs.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The first ECS use in an account creates ECS's service-linked role, AWSServiceRoleForECS, implicitly; a cluster created where it doesn't exist leaves its first service refused with \"Unable to assume the service linked role\". Required once per account, then dormant; scoped to exactly ECS's role path."
@@ -55,7 +55,7 @@ spec:
           - autoscaling:CreateOrUpdateTags
         resources:
           - arn:aws:autoscaling:*:*:autoScalingGroup:*:autoScalingGroupName/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awseksfargateprofile
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFargateProfile
+              reach: target
+            - key: ManageFargateServiceLinkedRole
+              reach: target
+            - key: PassPodExecutionRole
+              reach: target
+          granted_permissions:
+            - eks:CreateFargateProfile
+            - eks:DeleteFargateProfile
+            - eks:DescribeFargateProfile
+            - eks:TagResource
+            - eks:UntagResource
+            - iam:CreateServiceLinkedRole
+            - iam:GetRole
+            - iam:PassRole
+          import:
+            recipe_digest: 5fee9fa8b7341067f7d145a55ac287db3fbb4d00ed5ef96c07551099bd0ccc36
+            result: round_tripped
+          module_digest: 271c276b7f2040a58f6f386db5cea7f59ced30d97882619f499d9985685900ff
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T11:33:30Z

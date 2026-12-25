@@ -1,0 +1,58 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockagentcoreruntime
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateAgentRuntime
+              reach: target
+            - key: ManageAgentRuntime
+              reach: target
+            - key: ManageRuntimeEndpoints
+              reach: target
+            - key: ManageRuntimeResourcePolicy
+              reach: target
+            - key: ManageOwnWorkloadIdentity
+              reach: target
+            - key: ReadRuntimeCode
+              reach: target
+            - key: TagRuntimeResources
+              reach: target
+            - key: PassRuntimeExecutionRole
+              reach: target
+          granted_permissions:
+            - bedrock-agentcore:CreateAgentRuntime
+            - bedrock-agentcore:CreateAgentRuntimeEndpoint
+            - bedrock-agentcore:CreateWorkloadIdentity
+            - bedrock-agentcore:DeleteAgentRuntime
+            - bedrock-agentcore:DeleteAgentRuntimeEndpoint
+            - bedrock-agentcore:DeleteResourcePolicy
+            - bedrock-agentcore:DeleteWorkloadIdentity
+            - bedrock-agentcore:GetAgentRuntime
+            - bedrock-agentcore:GetAgentRuntimeEndpoint
+            - bedrock-agentcore:GetResourcePolicy
+            - bedrock-agentcore:GetWorkloadIdentity
+            - bedrock-agentcore:ListTagsForResource
+            - bedrock-agentcore:PutResourcePolicy
+            - bedrock-agentcore:TagResource
+            - bedrock-agentcore:UntagResource
+            - bedrock-agentcore:UpdateAgentRuntime
+            - bedrock-agentcore:UpdateAgentRuntimeEndpoint
+            - bedrock-agentcore:UpdateWorkloadIdentity
+            - iam:PassRole
+            - s3:GetObject
+            - s3:GetObjectVersion
+          import:
+            attributes_supplied:
+                - agent_runtime_id
+                - resource_arn
+            recipe_digest: 45957657965317ab90bdcb7779eac35ef64caa3b5016b04a7403a598701963fa
+            result: round_tripped
+          module_digest: a99e7b183638c429599f2cb200181af94185f93317580406e075f9f00367cb54
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-25T11:33:30Z

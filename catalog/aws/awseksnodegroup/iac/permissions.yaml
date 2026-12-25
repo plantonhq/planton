@@ -22,7 +22,7 @@ spec:
         resources:
           - arn:aws:eks:*:*:nodegroup/*/*/*
           - arn:aws:eks:*:*:cluster/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_eks_node_group -- the module's only resource. CreateNodegroup authorizes against the cluster ARN; config updates carry scaling, labels, taints, repair, and update settings; version updates roll AMIs.
@@ -32,7 +32,7 @@ spec:
         resources:
           - arn:aws:eks:*:*:cluster/*
           - arn:aws:eks:*:*:nodegroup/*/*/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "EKS changes a node group in the background, and the provider reads that update until it is done."
@@ -41,7 +41,7 @@ spec:
           - iam:ListAttachedRolePolicies
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "EKS checks which policies the node role has, with the permissions of the identity that deploys."
@@ -51,7 +51,7 @@ spec:
           - iam:GetRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: EKS attaches the referenced node role (node_role_arn) to the group's instances; creating the group passes it, and the provider reads it back. Narrow to the actual role ARN in a hardened deployment.
@@ -64,7 +64,7 @@ spec:
           - ec2:DescribeKeyPairs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Validates the referenced subnets, the optional launch template (id and version), and the optional SSH key pair. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.
@@ -73,7 +73,7 @@ spec:
           - autoscaling:DescribeAutoScalingGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The managed group's underlying Auto Scaling group (including its warm pool) is service-managed; the provider reads it to expose the group resources in state. Auto Scaling Describe APIs support no resource-level scoping.
@@ -82,7 +82,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/eks-nodegroup.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The first managed node group in an account creates the EKS nodegroup service-linked role automatically; scoped to exactly that role path.

@@ -1,0 +1,49 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awseksnodegroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageNodeGroup
+              reach: target
+            - key: ReadUpdates
+              reach: target
+            - key: CheckNodeRole
+              reach: target
+            - key: PassNodeRole
+              reach: target
+            - key: DescribeCapacityContext
+              reach: target
+            - key: ReadManagedAutoScalingGroup
+              reach: target
+            - key: CreateEksNodegroupServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - autoscaling:DescribeAutoScalingGroups
+            - ec2:DescribeKeyPairs
+            - ec2:DescribeLaunchTemplateVersions
+            - ec2:DescribeLaunchTemplates
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - eks:CreateNodegroup
+            - eks:DeleteNodegroup
+            - eks:DescribeNodegroup
+            - eks:DescribeUpdate
+            - eks:TagResource
+            - eks:UntagResource
+            - eks:UpdateNodegroupConfig
+            - eks:UpdateNodegroupVersion
+            - iam:CreateServiceLinkedRole
+            - iam:GetRole
+            - iam:ListAttachedRolePolicies
+            - iam:PassRole
+          import:
+            recipe_digest: 7e6d35107883a8b2ef1478c78ff7201cebc9dfd7356f7af331ff47b69b53404e
+            result: round_tripped
+          module_digest: 8cd8e9e791a59390b3a6429fb6aa5722b4654124c3c58767003fde84b639e30c
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T11:33:30Z

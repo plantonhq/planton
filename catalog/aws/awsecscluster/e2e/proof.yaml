@@ -8,11 +8,16 @@ spec:
           granted:
             - key: ManageCluster
               reach: target
+            - key: CreateEcsServiceLinkedRole
+              reach: target
             - key: ManageCapacityProviders
+              reach: target
+            - key: TagAutoScalingGroups
               reach: target
             - key: PassCapacityRoles
               reach: target
           granted_permissions:
+            - autoscaling:CreateOrUpdateTags
             - ecs:CreateCapacityProvider
             - ecs:CreateCluster
             - ecs:DeleteCapacityProvider
@@ -25,17 +30,20 @@ spec:
             - ecs:UntagResource
             - ecs:UpdateCapacityProvider
             - ecs:UpdateCluster
+            - iam:CreateServiceLinkedRole
             - iam:PassRole
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 35ed355535c103c5b91d2e03aeb345bc0dbb00ff58877c2c690a1f3c3747c57d
-          proven_on: "2026-10-20"
+            attributes_supplied:
+                - capacity_provider_arn
+            recipe_digest: 34f589defed337c6e5b5d4bd347def7b9f0059e9502f7e184a69d9fbf2541cf5
+            result: round_tripped
+          module_digest: 91f5e40b52035366a26baa8648e439c1fc2a2fdc7fc3150d9358898b9e6a06d4
+          proven_on: "2026-12-25"
           scenarios:
             - ec2-capacity
             - fargate
             - managed-instances
-          source: backfill from commit b1b9911de9
+          source: e2e-prove run on 2026-12-25T11:33:30Z
         - engine: pulumi
           granted:
             - key: ManageCluster

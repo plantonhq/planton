@@ -62,7 +62,7 @@ spec:
           - arn:aws:rds:*:*:subgrp:*
           - arn:aws:rds:*:*:pg:*
           - arn:aws:rds:*:*:og:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers the conditional aws_db_subnet_group, aws_db_parameter_group, and aws_db_option_group satellites -- each created only when the spec provides subnets, parameters, or options inline. Each is tagged as it is created and its tags are read and changed afterwards, and RDS authorizes those tag calls on the satellite's own ARN (rds:AddTagsToResource on a subgrp ARN was refused on a live create without it), so the tag actions sit here beside the instance's own."
@@ -110,7 +110,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_id, master_user_secret_kms_key_id, or performance_insights_kms_key_id selects a customer-managed key -- RDS creates grants against the key during instance create/modify.

@@ -1,0 +1,68 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockagentcoreidentity
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWorkloadIdentities
+              reach: target
+            - key: ManageCredentialProviders
+              reach: target
+            - key: CreatePolicyEngine
+              reach: target
+            - key: ManagePolicyEngineAndPolicies
+              reach: target
+            - key: ManagePolicyScope
+              reach: target
+            - key: StoreCredentialSecrets
+              reach: target
+            - key: CreateTokenVault
+              reach: target
+            - key: TagIdentityResources
+              reach: target
+          granted_permissions:
+            - bedrock-agentcore:CreateApiKeyCredentialProvider
+            - bedrock-agentcore:CreateOauth2CredentialProvider
+            - bedrock-agentcore:CreatePolicy
+            - bedrock-agentcore:CreatePolicyEngine
+            - bedrock-agentcore:CreateTokenVault
+            - bedrock-agentcore:CreateWorkloadIdentity
+            - bedrock-agentcore:DeleteApiKeyCredentialProvider
+            - bedrock-agentcore:DeleteOauth2CredentialProvider
+            - bedrock-agentcore:DeletePolicy
+            - bedrock-agentcore:DeletePolicyEngine
+            - bedrock-agentcore:DeleteWorkloadIdentity
+            - bedrock-agentcore:GetApiKeyCredentialProvider
+            - bedrock-agentcore:GetOauth2CredentialProvider
+            - bedrock-agentcore:GetPolicy
+            - bedrock-agentcore:GetPolicyEngine
+            - bedrock-agentcore:GetTokenVault
+            - bedrock-agentcore:GetWorkloadIdentity
+            - bedrock-agentcore:ListTagsForResource
+            - bedrock-agentcore:ManageAdminPolicy
+            - bedrock-agentcore:ManageResourceScopedPolicy
+            - bedrock-agentcore:TagResource
+            - bedrock-agentcore:UntagResource
+            - bedrock-agentcore:UpdateApiKeyCredentialProvider
+            - bedrock-agentcore:UpdateOauth2CredentialProvider
+            - bedrock-agentcore:UpdatePolicy
+            - bedrock-agentcore:UpdatePolicyEngine
+            - bedrock-agentcore:UpdateWorkloadIdentity
+            - secretsmanager:CreateSecret
+            - secretsmanager:DeleteSecret
+            - secretsmanager:PutSecretValue
+            - secretsmanager:TagResource
+          import:
+            attributes_supplied:
+                - policy_engine_id
+                - policy_id
+            recipe_digest: 45f32d5ee036f76259f4be8318aee80e3c2cb01c4f6360d55ca9b0a235e7ef09
+            result: round_tripped
+          module_digest: f614de2b4eaca3435bc404e110816f44b4f19a50bf90aae40615b318b3e35389
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-25T11:33:30Z

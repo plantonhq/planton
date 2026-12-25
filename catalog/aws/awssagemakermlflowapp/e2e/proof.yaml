@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssagemakermlflowapp
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageMlflowApp
+              reach: target
+            - key: PassArtifactStoreRole
+              reach: target
+          granted_permissions:
+            - iam:PassRole
+            - sagemaker:AddTags
+            - sagemaker:CreateMlflowApp
+            - sagemaker:DeleteMlflowApp
+            - sagemaker:DeleteTags
+            - sagemaker:DescribeMlflowApp
+            - sagemaker:ListTags
+            - sagemaker:UpdateMlflowApp
+          import:
+            attributes_supplied:
+                - app_arn
+            recipe_digest: 4678709e8829047706d4ae9490e6bb152ebd2992f75551ab8966bd5c09f3ebe6
+            result: round_tripped
+          module_digest: 26b94da54049f481504e617e2725b1d1dbf7d7e3144b8c2e30b8c78328b43e24
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-25T11:33:30Z

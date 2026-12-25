@@ -21,7 +21,7 @@ spec:
           - sagemaker:ListTags
         resources:
           - arn:aws:sagemaker:*:*:mlflow-tracking-server/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_sagemaker_mlflow_tracking_server -- the module's single resource -- across create (~25 minutes), in-place updates (size, artifact store, model registration, maintenance window), tagging, and teardown (also ~25 minutes; the provider's own timeouts are 45m per operation). Every action authorizes on the mlflow-tracking-server ARN format per the service reference.
@@ -30,7 +30,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateMlflowTrackingServer passes the referenced role (role_arn, required by the spec) to SageMaker, which assumes it to read and write the artifact store -- and changing the role replaces the server, passing the new one. Add an iam:PassedToService=sagemaker.amazonaws.com condition and narrow to the actual role ARN in a hardened deployment.

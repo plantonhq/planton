@@ -20,7 +20,7 @@ spec:
         resources:
           - arn:aws:eks:*:*:cluster/*
           - arn:aws:eks:*:*:fargateprofile/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The module is a single aws_eks_fargate_profile resource. CreateFargateProfile authorizes against the cluster ARN (the profile does not exist yet); describe/delete/tag act on the fargateprofile ARN -- both scopes are required.
@@ -30,7 +30,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/eks-fargate.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "EKS looks for its Fargate service-linked role, and creates it once per account, with the permissions of the identity that deploys."
@@ -39,7 +39,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateFargateProfile passes the referenced pod_execution_role_arn to EKS; the module never modifies the role it references. Scope to the actual role ARN in a hardened deployment.

@@ -16,7 +16,7 @@ spec:
         resources:
           - arn:aws:eks:*:*:cluster/*
           - arn:aws:eks:*:*:podidentityassociation/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Create-time call of aws_eks_addon -- the service reference authorizes CreateAddon on the CLUSTER ARN (the add-on's own ARN does not exist yet) and, when spec.pod_identity_associations is set, on the podidentityassociation ARN format as well; both patterns are required or provisioning is denied.
@@ -31,7 +31,7 @@ spec:
         resources:
           - arn:aws:eks:*:*:addon/*
           - arn:aws:eks:*:*:podidentityassociation/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Lifecycle of aws_eks_addon after creation, common to both source arms (the Pulumi module drives the same provider through the pulumi-aws bridge). Describe serves plan/refresh; Update changes version, configuration_values, conflict handling, and the IAM wiring in place (addon_name and namespace_config are create-time immutable and replace via Delete+Create); Tag/Untag/ListTags reconcile and read the platform's identity tags on the addon ARN (cluster/addon-name/uuid path -- the single trailing wildcard covers it). Update and Delete additionally authorize on the podidentityassociation ARN when associations are managed, so that pattern stays granted here too.
@@ -40,7 +40,7 @@ spec:
           - eks:TagResource
         resources:
           - arn:aws:eks:*:*:cluster/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "An add-on created with tags is checked against its cluster, because the add-on does not exist yet."
@@ -50,7 +50,7 @@ spec:
         resources:
           - arn:aws:eks:*:*:cluster/*
           - arn:aws:eks:*:*:addon/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "EKS changes an add-on in the background, and the provider reads that update until it is done."
@@ -63,7 +63,7 @@ spec:
         resources:
           - arn:aws:eks:*:*:cluster/*
           - arn:aws:eks:*:*:podidentityassociation/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Required whenever spec.pod_identity_associations is set: CreateAddon and UpdateAddon create each association through EKS's own association API, and UpdateAddon and DeleteAddon remove the ones they drop, so AWS checks the caller for those actions beside the add-on's. Create authorizes on the CLUSTER ARN (the association's own ARN does not exist yet) and Delete on the podidentityassociation ARN, per the service reference. Met live on demo 2026-12-19: CreateAddon with an association was refused 'not authorized to perform: eks:CreatePodIdentityAssociation on resource: arn:aws:eks:us-east-1:<account>:cluster/<name>'. The provider then reads each association back (DescribePodIdentityAssociation, on the podidentityassociation ARN) on create and every refresh, and an update that changes an association's role updates it in place (UpdatePodIdentityAssociation); the read was refused on demo the same day, once the create was granted. An add-on without associations never exercises this statement."
@@ -72,7 +72,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: Exercised only when the spec wires an IAM identity for the add-on's pods -- both modules submit service_account_role_arn (IRSA; role trusts the cluster's OIDC provider) and/or pod_identity_associations[].role_arn (EKS Pod Identity; role trusts pods.eks.amazonaws.com), and CreateAddon/UpdateAddon validate the caller may pass them. An add-on with neither field passes no roles and never exercises this statement. Narrow the resource to the deployment's add-on role ARNs (or naming convention) once fixed; a PassedToService condition should name pods.eks.amazonaws.com for Pod Identity roles (eks.amazonaws.com receives the IRSA-arm role).
