@@ -8,9 +8,13 @@ spec:
           granted:
             - key: ManageCluster
               reach: target
+            - key: ReadUpdates
+              reach: target
             - key: CreateCluster
               reach: target
             - key: PassClusterRoles
+              reach: target
+            - key: UseSecretsEncryptionKey
               reach: target
             - key: CreateEksServiceLinkedRole
               reach: target
@@ -18,20 +22,23 @@ spec:
             - eks:CreateCluster
             - eks:DeleteCluster
             - eks:DescribeCluster
+            - eks:DescribeUpdate
             - eks:TagResource
             - eks:UntagResource
             - eks:UpdateClusterConfig
             - eks:UpdateClusterVersion
             - iam:CreateServiceLinkedRole
             - iam:PassRole
+            - kms:CreateGrant
+            - kms:DescribeKey
           import:
-            reason: Proven before the adoption round-trip existed.
-            result: not_attempted
-          module_digest: 8f19138d610df038debaec1f1fc8aa85cdde29ea86073455589076cc927a178d
-          proven_on: "2026-10-21"
+            recipe_digest: 3405675609f0eb8006aac39c34443f0e6f40d8cf3de6d1f077f03e32d0c1da2b
+            result: round_tripped
+          module_digest: 674f40ba3a373078c8ae0d8b8eaecab9788496b6c70d397725f473083165f6d8
+          proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: backfill from commit 74af6806d9
+          source: e2e-prove run on 2026-12-25T14:08:24Z
         - engine: pulumi
           granted:
             - key: ManageCluster

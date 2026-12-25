@@ -21,7 +21,7 @@ spec:
           - cloudtrail:StopLogging
         resources:
           - arn:aws:cloudtrail:*:*:trail/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_cloudtrail / cloudtrail.Trail. GetTrail and GetTrailStatus serve every plan/refresh (status carries the logging switch); StartLogging/StopLogging reconcile enable_logging (the provider starts a new trail's delivery unless the spec says otherwise). All seven actions take resource-level scoping on the trail ARN per the service reference. An organization trail (is_organization_trail) additionally requires Organizations trusted access for cloudtrail.amazonaws.com already enabled account-side (the AWSServiceRoleForCloudTrail service-linked role exists once it is) -- an account-global prerequisite, not a module call. AWS also validates the delivery bucket's cloudtrail.amazonaws.com policy at create; that policy is the referenced AwsS3Bucket's contract, so the runner needs no s3 grants here.
@@ -30,7 +30,7 @@ spec:
           - cloudtrail:DescribeTrails
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The provider reads a trail back by describing it. AWS lets this action be scoped to no resource."
@@ -41,7 +41,7 @@ spec:
           - cloudtrail:ListTags
         resources:
           - arn:aws:cloudtrail:*:*:trail/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh. The service reference scopes all three tagging actions to the trail ARN format (they also accept channel, dashboard, and eventdatastore ARNs, none of which this component touches).
@@ -53,7 +53,7 @@ spec:
           - cloudtrail:GetInsightSelectors
         resources:
           - arn:aws:cloudtrail:*:*:trail/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Classic AND advanced selectors both flow through PutEventSelectors (advanced selectors are a parameter of the same API, and the spec's CEL guarantees only one style renders); insight_types flows through PutInsightSelectors. The Get twins run on every refresh even when the manifest sets no selectors, so they are not optional. All four scope to the trail ARN.
@@ -75,7 +75,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         condition:

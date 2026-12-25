@@ -15,7 +15,7 @@ spec:
           - aps:CreateWorkspace
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_prometheus_workspace / amp.Workspace at create. CreateWorkspace takes no resource-level scoping in the aps service reference (the workspace ID does not exist yet), so "*" is the narrowest possible grant. When kms_key_arn is set the runner only passes the ARN -- the three KMS grants the service needs to use the key are the referenced AwsKmsKey's contract, so no kms actions belong here.
@@ -32,7 +32,7 @@ spec:
           - aps:UpdateWorkspaceConfiguration
         resources:
           - arn:aws:aps:*:*:workspace/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers the workspace resource's read/update/delete plus two folded satellites: the logging_configuration block (Create/Describe/Update/Delete LoggingConfiguration) and aws_prometheus_workspace_configuration (DescribeWorkspaceConfiguration on every plan/refresh, UpdateWorkspaceConfiguration for create AND update -- the configuration object is created via update and has NO delete API, so destroy calls nothing and the last-applied retention/limits persist at AWS). All actions here take resource-level scoping on the workspace ARN per the service reference."
@@ -53,7 +53,7 @@ spec:
           - aps:ListAnomalyDetectors
         resources:
           - arn:aws:aps:*:*:workspace/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_prometheus_alert_manager_definition (strictly one per workspace -- its provider ID is the workspace ID), aws_prometheus_query_logging_configuration, aws_prometheus_resource_policy (revision-guarded server-side), and anomaly-detector creation/listing. The service reference scopes every one of these actions to the WORKSPACE ARN -- including CreateAnomalyDetector, whose detector ARN does not exist until after the call.
@@ -66,7 +66,7 @@ spec:
         resources:
           - arn:aws:aps:*:*:anomalydetector/*
           - arn:aws:aps:*:*:workspace/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_prometheus_anomaly_detector reads, in-place updates (query, intervals, RCF knobs, suppression bands, missing-data action), and deletes. The service reference lists BOTH the anomalydetector and workspace ARN formats for all three actions, so the grant carries both.
@@ -78,7 +78,7 @@ spec:
           - aps:DeleteRuleGroupsNamespace
         resources:
           - arn:aws:aps:*:*:rulegroupsnamespace/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_prometheus_rule_group_namespace (one per rule_group_namespaces entry, keyed by name). All four actions scope to the rulegroupsnamespace ARN format (arn:...:rulegroupsnamespace/{WorkspaceId}/{Namespace}) per the service reference; a hardened deployment can pin the workspace ID segment.
@@ -92,7 +92,7 @@ spec:
           - arn:aws:aps:*:*:/workspaces
           - arn:aws:aps:*:*:rulegroupsnamespace/*
           - arn:aws:aps:*:*:anomalydetector/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Creating a workspace with tags is checked against the address /workspaces, because the workspace has no ID yet. The modules tag three taggable resource types (workspace, rule-group namespaces, anomaly detectors -- tags = local.aws_tags), so tag reconciliation and the tag read on every refresh need all three ARN formats, each listed for the tagging trio in the service reference. The other satellites (configuration, alertmanager, query logging, resource policy) are untaggable.
@@ -105,7 +105,7 @@ spec:
           - logs:ListLogDeliveries
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Turning on a workspace's logs sets up a log delivery with the permissions of the identity that deploys. AWS publishes this list, and lets none of it be scoped to a resource."
@@ -115,7 +115,7 @@ spec:
           - logs:DescribeResourcePolicies
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Conditional, for the logging and query_logging arms: AMP vends workspace and query logs through CloudWatch's common logging infrastructure (the service appears in AWS's \"Enable logging from AWS services\" table), and the receiving log group must carry a resource policy admitting the delivery principal. When the referenced log group does not already carry it, AWS creates it during setup using the CALLER's permissions -- the same caller-executed auto-policy behavior AWS documents for CloudWatch-Logs-destination deliveries. Both actions operate on the account's resource-policy set, and the CloudWatch Logs service reference lists NO resource types for them -- IAM evaluates them against Resource \"*\" only, so the wildcard is the narrowest grant that can ever match; an ARN-scoped grant would be a runtime DENY. Omit when the AwsCloudwatchLogGroup component pre-provisions the policy."
@@ -124,7 +124,7 @@ spec:
           - logs:DescribeLogGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "The receiving-log-group read the delivery setup performs. The CloudWatch Logs service reference lists NO resource types for DescribeLogGroups -- IAM evaluates it against Resource \"*\" only, so the wildcard is the narrowest grant that can ever match; an ARN-scoped grant would be a runtime DENY."

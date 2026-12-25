@@ -101,14 +101,12 @@ spec:
             - secretsmanager:TagResource
             - secretsmanager:UpdateSecret
           import:
-            reason: |-
-                Error: modifying Redshift Cluster (planton-oss-e2e-redshift-mmp): operation error Redshift: ModifyCluster, https response error StatusCode: 400, RequestID: 858a3eb1-988b-4065-8965-0a63b96118f6, api error InvalidParameterCombination: No modifications were requested
-                with aws_redshift_cluster.this,
-                on redshift_cluster.tf line 11, in resource "aws_redshift_cluster" "this":
+            attributes_supplied:
+                - usage_limit_id
             recipe_digest: 407c00d25020d0fce3e115d92d430dce775ede3b7edf958553c4160d6127deb9
-            result: failed
+            result: round_tripped
           module_digest: 0f76c51e1666ff19d1c8952ec114f5401c3ae6ad563ac07f5675749238f94de9
           proven_on: "2026-12-25"
           scenarios:
             - managed-password
-          source: e2e-prove run on 2026-12-25T05:03:16Z
+          source: e2e-prove run on 2026-12-25T14:08:25Z

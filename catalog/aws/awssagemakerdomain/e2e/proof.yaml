@@ -1,0 +1,59 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssagemakerdomain
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageDomain
+              reach: target
+            - key: ManageUserProfiles
+              reach: target
+            - key: ManageSpaces
+              reach: target
+            - key: TagSagemakerResources
+              reach: target
+            - key: PassExecutionRolesToSagemaker
+              reach: target
+            - key: DescribeVpcNetworking
+              reach: target
+            - key: EfsForDomainTeardown
+              reach: target
+          granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
+            - elasticfilesystem:DeleteFileSystem
+            - elasticfilesystem:DeleteMountTarget
+            - elasticfilesystem:DescribeFileSystems
+            - elasticfilesystem:DescribeMountTargets
+            - iam:PassRole
+            - sagemaker:AddTags
+            - sagemaker:CreateDomain
+            - sagemaker:CreateSpace
+            - sagemaker:CreateUserProfile
+            - sagemaker:DeleteDomain
+            - sagemaker:DeleteSpace
+            - sagemaker:DeleteTags
+            - sagemaker:DeleteUserProfile
+            - sagemaker:DescribeDomain
+            - sagemaker:DescribeSpace
+            - sagemaker:DescribeUserProfile
+            - sagemaker:ListTags
+            - sagemaker:UpdateDomain
+            - sagemaker:UpdateSpace
+            - sagemaker:UpdateUserProfile
+          import:
+            attributes_supplied:
+                - sagemaker_domain_id
+                - space_arn
+                - user_profile_arn
+            recipe_digest: 1d0f20f841d66a4802e31805a836380bde51379531becf8f33b620d2d6843c85
+            result: round_tripped
+          module_digest: 743eb430e58a718fe8d7d2aa5226e5631062db0e8feb42593f150c00034d866c
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-25T14:08:25Z

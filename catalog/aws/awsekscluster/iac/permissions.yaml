@@ -29,7 +29,7 @@ spec:
           - eks:DescribeUpdate
         resources:
           - arn:aws:eks:*:*:cluster/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "EKS changes a cluster in the background, and the provider reads that update until it is done."
@@ -57,7 +57,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when spec.kms_key_arn selects a customer-managed key for secrets envelope encryption -- EKS creates a grant against the key during cluster create/update.

@@ -1,0 +1,80 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsmanagedprometheus
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateWorkspace
+              reach: target
+            - key: OperateWorkspace
+              reach: target
+            - key: ManageWorkspaceSatellites
+              reach: target
+            - key: OperateAnomalyDetectors
+              reach: target
+            - key: ManageRuleGroupNamespaces
+              reach: target
+            - key: TagWorkspaceResources
+              reach: target
+            - key: DeliverLogs
+              reach: target
+            - key: LogGroupDeliveryPolicy
+              reach: target
+            - key: ReadDeliveryLogGroups
+              reach: target
+          granted_permissions:
+            - aps:CreateAlertManagerDefinition
+            - aps:CreateAnomalyDetector
+            - aps:CreateLoggingConfiguration
+            - aps:CreateQueryLoggingConfiguration
+            - aps:CreateRuleGroupsNamespace
+            - aps:CreateWorkspace
+            - aps:DeleteAlertManagerDefinition
+            - aps:DeleteAnomalyDetector
+            - aps:DeleteLoggingConfiguration
+            - aps:DeleteQueryLoggingConfiguration
+            - aps:DeleteResourcePolicy
+            - aps:DeleteRuleGroupsNamespace
+            - aps:DeleteWorkspace
+            - aps:DescribeAlertManagerDefinition
+            - aps:DescribeAnomalyDetector
+            - aps:DescribeLoggingConfiguration
+            - aps:DescribeQueryLoggingConfiguration
+            - aps:DescribeResourcePolicy
+            - aps:DescribeRuleGroupsNamespace
+            - aps:DescribeWorkspace
+            - aps:DescribeWorkspaceConfiguration
+            - aps:ListAnomalyDetectors
+            - aps:ListTagsForResource
+            - aps:PutAlertManagerDefinition
+            - aps:PutAnomalyDetector
+            - aps:PutResourcePolicy
+            - aps:PutRuleGroupsNamespace
+            - aps:TagResource
+            - aps:UntagResource
+            - aps:UpdateLoggingConfiguration
+            - aps:UpdateQueryLoggingConfiguration
+            - aps:UpdateWorkspaceAlias
+            - aps:UpdateWorkspaceConfiguration
+            - logs:CreateLogDelivery
+            - logs:DeleteLogDelivery
+            - logs:DescribeLogGroups
+            - logs:DescribeResourcePolicies
+            - logs:GetLogDelivery
+            - logs:ListLogDeliveries
+            - logs:PutResourcePolicy
+            - logs:UpdateLogDelivery
+          import:
+            attributes_supplied:
+                - workspace_id
+                - anomaly_detector_id
+                - namespace_arn
+            recipe_digest: a9748e0bc8c4993d9eaa7343c6f518908e3e866559ba90aa167cb25d072421c2
+            result: round_tripped
+          module_digest: 7acfc3c3c671e55820108ac6c19dd9a7fb67a7b9ad56194a234246078fa6c314
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-workspace
+          source: e2e-prove run on 2026-12-25T14:08:25Z

@@ -24,10 +24,10 @@ spec:
           import:
             recipe_digest: a494eb583135eb5b5b817245807a1e12aee0868082ba09f2cf2fbedec96af3c8
             result: round_tripped
-          module_digest: 19e3475957e36c5df206b56e3bafaa6a7894a77ddab685b91dfc22658b351ee2
+          module_digest: 0bc1106e30a3692073221f1a28fc0defd8815e7820146d6758ecc27d8e506547
           proven_on: "2026-12-25"
           scenarios:
             - managed-results
             - s3-results-full-surface
             - spark-monitoring
-          source: e2e-prove run on 2026-12-25T05:03:15Z
+          source: e2e-prove run on 2026-12-25T14:08:24Z

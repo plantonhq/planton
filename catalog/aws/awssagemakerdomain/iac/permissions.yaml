@@ -13,7 +13,7 @@ spec:
           - sagemaker:DeleteDomain
         resources:
           - arn:aws:sagemaker:*:*:domain/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The whole domain lifecycle scopes to the domain ARN per the service reference (CreateDomain included -- SageMaker domain ARNs are deterministic enough for the provider to authorize against the resource shape). One aws_sagemaker_domain per manifest.
@@ -25,7 +25,7 @@ spec:
           - sagemaker:DeleteUserProfile
         resources:
           - arn:aws:sagemaker:*:*:user-profile/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: One aws_sagemaker_user_profile per user_profiles entry (for_each on user_profile_name).
@@ -37,7 +37,7 @@ spec:
           - sagemaker:DeleteSpace
         resources:
           - arn:aws:sagemaker:*:*:space/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: One aws_sagemaker_space per spaces entry (for_each on space_name) -- including the space's provisioned EBS volume settings.
@@ -50,7 +50,7 @@ spec:
           - arn:aws:sagemaker:*:*:domain/*
           - arn:aws:sagemaker:*:*:user-profile/*
           - arn:aws:sagemaker:*:*:space/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The domain, profiles, and spaces carry the component tags (and tag_propagation ENABLED copies them onward); the tag actions scope to the three resource shapes this component creates.
@@ -59,7 +59,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateDomain/CreateUserProfile/UpdateDomain hand execution_role_arn (and any per-profile or Canvas-forecast role) to sagemaker.amazonaws.com -- iam:PassRole on those roles is mandatory. Role ARNs are manifest values (often foreign-key references), so the honest static scope is the wildcard; platforms templating per-deployment policies should substitute the concrete role ARNs.
@@ -70,7 +70,7 @@ spec:
           - ec2:DescribeSecurityGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Domain creation validates vpc_id, subnet_ids, and the security groups; the EC2 Describe* family is NON-SCOPABLE per the EC2 service reference.
@@ -82,7 +82,7 @@ spec:
           - elasticfilesystem:DeleteFileSystem
         resources:
           - arn:aws:elasticfilesystem:*:*:file-system/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The domain auto-creates its home EFS file system on SageMaker's side, but home_efs_retention_policy Delete makes the DESTROY remove that file system on the caller's authority -- the file-system id is cloud-generated, so the wildcard is the honest scope. Retain-mode domains never exercise the two Delete actions.

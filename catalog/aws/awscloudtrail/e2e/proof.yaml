@@ -1,0 +1,45 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awscloudtrail
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTrail
+              reach: target
+            - key: DescribeTrails
+              reach: target
+            - key: TagTrail
+              reach: target
+            - key: ManageEventScope
+              reach: target
+            - key: PassLogDeliveryRole
+              reach: target
+          granted_permissions:
+            - cloudtrail:AddTags
+            - cloudtrail:CreateTrail
+            - cloudtrail:DeleteTrail
+            - cloudtrail:DescribeTrails
+            - cloudtrail:GetEventSelectors
+            - cloudtrail:GetInsightSelectors
+            - cloudtrail:GetTrail
+            - cloudtrail:GetTrailStatus
+            - cloudtrail:ListTags
+            - cloudtrail:PutEventSelectors
+            - cloudtrail:PutInsightSelectors
+            - cloudtrail:RemoveTags
+            - cloudtrail:StartLogging
+            - cloudtrail:StopLogging
+            - cloudtrail:UpdateTrail
+            - iam:PassRole
+          import:
+            attributes_supplied:
+                - trail_arn
+            recipe_digest: 436477b831c654f19fd8cdb5e72c0aaeb66e39c38215c2c2c3fa4a920e37cff4
+            result: round_tripped
+          module_digest: 243d41cbbf44b626bc6eee48fedcd2c17d96a0c2d4946887bfcf384071de288c
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+          source: e2e-prove run on 2026-12-25T14:08:24Z
