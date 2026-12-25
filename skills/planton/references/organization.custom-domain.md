@@ -76,7 +76,7 @@ The recorded state is `custom_domain.status.observation.state`: **`pending`** (o
 
 Before touching DNS, look up whether the organization already manages the name's zone in Planton as an infra component. A record added at the DNS host behind Planton's back makes Planton's record of that zone lie, and the zone's next deploy can remove it (`cloud.exploration.md`, the platform-tracked path).
 
-**Look.** Take the zone from `dns_host.zone` (planton.acme.com usually lives in `acme.com`). List the organization's infra components across environments -- `planton search infra-components --all-envs -o json`, or `list_infra_components` with `kinds` -- and find a zone kind whose zone name is that zone (an `-o json` answer that lists no results -- only `indexFreshness` -- means the organization manages none); read it with `planton get <Kind> <name> -o yaml` (or `get_infra_component`):
+**Look.** Take the zone from `dns_host.zone` (planton.acme.com usually lives in `acme.com`). List the organization's infra components across environments -- `planton search infra-components -o json`, or `list_infra_components` with `kinds` -- and find a zone kind whose zone name is that zone (an `-o json` answer that lists no results -- only `indexFreshness` -- means the organization manages none); read it with `planton get <Kind> <name> -o yaml` (or `get_infra_component`):
 
 | Zone kind | Its zone name | Its records | Record kind (its zone reference) |
 |---|---|---|---|

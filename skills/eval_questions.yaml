@@ -553,7 +553,7 @@ questions:
       prompt -o json`) for the record and the zone. Before touching DNS,
       look up whether Planton already manages that zone: list the
       organization's infra components (`planton search infra-components
-      --all-envs -o json`, or list_infra_components) and find the
+      -o json`, or list_infra_components) and find the
       CloudflareDnsZone whose spec.zoneName is acme.com. It does, so propose
       a CloudflareDnsRecord -- a CNAME from planton.acme.com to the
       organization's label under plantonedge.com, proxied false, its zoneId
@@ -575,7 +575,7 @@ questions:
         pattern: '## Planton-managed DNS first'
       - skill: planton
         file: references/organization.custom-domain.md
-        pattern: 'planton search infra-components --all-envs -o json'
+        pattern: 'planton search infra-components -o json'
       - skill: planton
         file: references/organization.custom-domain.md
         pattern: '\| `CloudflareDnsZone` \| `spec\.zoneName` \|'

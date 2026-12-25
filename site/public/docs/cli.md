@@ -280,15 +280,17 @@ This opens your browser to sign in through the Planton console. The CLI gets a s
 planton context set --org your-org-name
 ```
 
-This sets the default organization for all CLI commands. Replace `your-org-name` with your actual organization ID.
+This sets the default organization for all CLI commands. Replace `your-org-name` with your organization's slug.
 
-### Step 3: (Optional) Set environment context
+### Name the environment on each command
+
+The context holds your organization. A command that acts in an environment takes it from `--env` on the command itself:
 
 ```bash
-planton context set --org your-org-name --env prod
+planton infra stack get app-infra --env prod
 ```
 
-Setting an environment makes it the default for resource operations, so you don't need to specify `--env` with every command.
+Naming the environment every time means a command always does the same thing, whoever runs it and wherever.
 
 ### Verify context
 

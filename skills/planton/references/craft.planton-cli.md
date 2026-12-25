@@ -21,16 +21,18 @@ The infra commands live under one umbrella: `planton infra <noun> <verb>`
 (same commands as `infra chart`); this page writes chart commands in the
 short form and everything else canonically.
 
-## Context — whose org and environment am I in?
+## Context — whose organization am I in?
 
 ```
-planton context get                      # effective org + environment
-planton context set --org <org> -e <env> # change it (a mutation — confirm first)
+planton context get              # the organization commands act in
+planton context set --org <org>  # change it (a mutation — confirm first)
 ```
 
-On local desktop instances the context auto-resolves to the seeded org/env —
-commands work with zero setup. Most commands also accept `--org` / `-e`
-inline for one-off scoping.
+The context is the organization. On local desktop instances it resolves to
+the seeded organization, so commands work with zero setup. A command that
+acts in an environment takes it from `--env` (`-e`) on the command itself;
+name it every time, never rely on a default. `--org` also works inline for
+one-off scoping.
 
 ## Grounding lookups (session start, before proposing architecture)
 
@@ -65,7 +67,7 @@ planton service usage [service] [--month YYYY-MM | --since YYYY-MM] [--by size|s
                                           # size reserved, rebuilt and out of memory, peaks; on Planton's
                                           # machines, their value at GitHub Actions' rates beside $0
 planton search connections                # provider connections (which clouds/clusters)
-planton search infra-components --all-envs -o json  # deployed infra components in every environment;
+planton search infra-components -o json  # deployed infra components in every environment;
                                           # an answer with only indexFreshness means none
 planton connection authorization list     # which connections which envs may use
 planton secret list -o json               # managed secrets ("env" field = scope)

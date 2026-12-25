@@ -14,7 +14,8 @@ repeating a settled question is worse than not asking.
 Before writing anything, look up what the platform already knows — these
 are read-only and fast (see `craft.planton-cli.md` for exact commands):
 
-- The active org and environment (`planton context get`).
+- The active organization (`planton context get`) and its environments
+  (`planton env list`).
 - Existing Infra Charts and their descriptions.
 - Existing Infra Stacks and their deploy status — what has actually been
   built, and did it succeed?

@@ -112,14 +112,17 @@ Clicking the context selector opens a dropdown where you can switch between envi
 **Using the CLI:**
 
 ```bash
-# Set your default context
-planton context set --org acme-corp --env production
+# Set your default organization
+planton context set --org acme-corp
 
 # View your current context
 planton context get
 
-# Look up available organizations and environments
+# Pick your organization from the ones you belong to
 planton context lookup
+
+# Name the environment on each command
+planton infra stack list --env production
 ```
 
 ## Resource Isolation

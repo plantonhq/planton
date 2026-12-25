@@ -76,7 +76,7 @@ On macOS or Linux, the installer puts the CLI at `~/.planton/bin/planton` and pr
 ```bash
 curl -fsSL https://planton.ai/install.sh -o /tmp/planton-install.sh && sh /tmp/planton-install.sh
 planton login
-planton context set --org your-org -e dev
+planton context set --org your-org
 ```
 
 Homebrew and Windows: see [CLI Installation](/docs/cli).

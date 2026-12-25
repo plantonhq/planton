@@ -31,7 +31,7 @@ planton directory mappings               # this scope's rules with their recorde
 planton directory unmap <mapping-id>     # the access it granted dies with it
 ```
 
-The scope is the ambient one: the organization from the CLI context (`planton context get`), or the environment when the context carries one or `--env` names one. `preview` is read-only and free to run; `map` and `unmap` follow the protocol in `cloud.exploration.md` -- the preview is the blast-radius sentence, the confirmation is the yes.
+The scope is the organization from the CLI context (`planton context get`), or the environment when `--env` names one on the command. `preview` is read-only and free to run; `map` and `unmap` follow the protocol in `cloud.exploration.md` -- the preview is the blast-radius sentence, the confirmation is the yes.
 
 The preview has three honest answers. On the LDAP arm, a count of the group's direct members and how many already hold accounts (members without one gain the access at their first sign-in). On the brokered arm: *"This group isn't in the identity server's directory mirror, so member counts can't be known ahead of sign-ins. That is the normal state for a cloud-brokered directory; the mapping takes effect as members sign in."* And for a parent group, its direct members -- nested holders are counted from their own sign-in, not the preview.
 

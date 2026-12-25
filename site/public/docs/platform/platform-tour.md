@@ -50,8 +50,8 @@ Clicking the context selector opens a dropdown that lists your organization and 
 The CLI equivalent is `planton context set`:
 
 ```bash
-# Set your working context
-planton context set --org acme-corp --env production
+# Set your working organization (name the environment on each command with --env)
+planton context set --org acme-corp
 
 # View current context
 planton context get

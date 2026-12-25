@@ -137,8 +137,8 @@ planton promotion-path set acme-corp --stage dev --yes
 # List environments
 planton env list
 
-# Set the environment as your default context
-planton context set --org acme-corp --env dev
+# Set your organization as your default context
+planton context set --org acme-corp
 ```
 
 ## Step 4: Connect a Cloud Provider
@@ -232,8 +232,8 @@ With your first resource deployed, here are the natural next steps:
 These are the CLI commands relevant to the steps in this guide:
 
 ```bash
-# Set your default context (organization and environment)
-planton context set --org <org-slug> --env <env-slug>
+# Set your default organization (name the environment on each command with --env)
+planton context set --org <org-slug>
 
 # View your current context
 planton context get

@@ -150,7 +150,7 @@ name that infrastructure produces, run this check in order:
    producer's `metadata.name` expression (see the naming nuance below).
 3. **The org's existing estate** — the producer was deployed by an earlier
    chart or by hand: ground it with the CLI (`planton search
-   infra-components --all-envs`, whose KIND column names each deployed
+   infra-components`, whose KIND column names each deployed
    resource's kind; `planton get <kind> <name>`; `planton infra stack
    list`) and reference the real deployed name.
 4. **Only when all three come up empty** is a param honest — and even then,
