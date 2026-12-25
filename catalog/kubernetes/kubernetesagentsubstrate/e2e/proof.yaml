@@ -223,7 +223,7 @@ spec:
             recipe_digest: 17a24ef4eac3e92c8075860008f52c83b1730f63223777d006746af4d1a3844f
             result: failed
           module_digest: 6e03ceb6f9301f68ab03b0d8f517f74a768d597bc84facf5537ad19862f8a2ed
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-25"
           scenarios:
             - agentgateway
             - credential-policy-change
@@ -234,4 +234,4 @@ spec:
             - minor-move-kept
             - next-minor
             - release-move
-          source: e2e-prove run on 2026-12-23T21:39:31Z
+          source: e2e-prove run on 2026-12-25T13:53:53Z

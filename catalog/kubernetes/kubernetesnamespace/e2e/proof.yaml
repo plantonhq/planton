@@ -50,11 +50,11 @@ spec:
             - networking.k8s.io/networkpolicies:update
             - networking.k8s.io/networkpolicies:watch
           import:
-            reason: 'address kubernetes_resource_quota_v1.quota[0]: values [resource_quota_name] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            reason: 'plan after blind re-import updates kubernetes_namespace_v1.namespace.metadata (changed: [metadata]) -- not a declared config-only/write-normalized attribute of kubernetes_namespace_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-2012475968/terraform.tfstate.pre-roundtrip'
             recipe_digest: cfc0559eee7ba602015c2f066eb3e3a49fcaca594a6e7aef8dce2f1ac1d9da28
             result: failed
           module_digest: 4ae0b2562b50fb99ffc6198a0c04f34c4504303c70fe40184ff935bba46319f2
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-25"
           scenarios:
             - additional-hard-limits
             - custom-default-limits
@@ -67,4 +67,4 @@ spec:
             - preset-small
             - preset-xlarge
             - with-labels-annotations
-          source: e2e-prove run on 2026-12-22T05:52:33Z
+          source: e2e-prove run on 2026-12-25T13:53:53Z

@@ -96,13 +96,12 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            reason: 'address kubectl_manifest.helm_crds["perconaservermongodbbackups.psmdb.percona.com"]: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
             recipe_digest: 60f06c1456e9f33f93120cf24cb7b42d8704c920c6cc3de25495beda104b6414
-            result: failed
+            result: round_tripped
           module_digest: 65e4b361c9baceb496b22c431dc6abc612132262b5de7afd926db633cd3626aa
-          proven_on: "2026-12-21"
+          proven_on: "2026-12-25"
           scenarios:
             - minimal
             - tuned-full
             - upgrade
-          source: e2e-prove run on 2026-12-21T21:46:25Z
+          source: e2e-prove run on 2026-12-25T13:53:53Z

@@ -38,11 +38,10 @@ spec:
             - /secrets:watch
             - apps/replicasets:list
           import:
-            reason: 'address kubectl_manifest.helm_crds["alertproviders.flagger.app"]: values [namespace] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
             recipe_digest: 958c02e511234a52029193fac08b4aac683f9bdabccb03a9eb53d15418a043fd
-            result: failed
+            result: round_tripped
           module_digest: 41233c6a101f017f1be2b686fa22bf0314dec6060c7b8c21d6a4eaa719187df8
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-25"
           scenarios:
             - crds-cleanup
             - crds-minimal
@@ -50,4 +49,4 @@ spec:
             - minimal
             - oci-registry
             - values-override
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-25T13:53:53Z

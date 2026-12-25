@@ -177,15 +177,15 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            reason: 'plan after blind re-import updates kubernetes_secret_v1.alertmanager_notifications[0].data (changed: [data wait_for_service_account_token]) -- not a declared config-only/write-normalized attribute of kubernetes_secret_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-549578028/terraform.tfstate.pre-roundtrip'
+            reason: 'plan after blind re-import updates kubernetes_secret_v1.alertmanager_notifications[0].data (changed: [data wait_for_service_account_token]) -- not a declared config-only/write-normalized attribute of kubernetes_secret_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-370878236/terraform.tfstate.pre-roundtrip'
             recipe_digest: 2a6a5332b66951815c1c4b2c3681f527540147390e96936cd95d999be32e4b8c
             result: failed
           module_digest: 8931fbf9039f0864d0c38a88e066f49230681a9a172b5ee8514508aec0ce75d5
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-25"
           scenarios:
             - behavioral-alerting
             - behavioral-notifications
             - default-rules-tuned
             - minimal
             - tuned-full
-          source: e2e-prove run on 2026-12-23T07:48:23Z
+          source: e2e-prove run on 2026-12-25T13:53:53Z
