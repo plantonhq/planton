@@ -25,6 +25,10 @@ The starting point, free forever. Up to 3 seats, with everything else — enviro
 
 A per-seat plan for teams shipping together: $20 per seat per month or $192 per seat per year (₹999/₹9,990 in India). Every seat adds a person; nothing else is metered.
 
+### Who takes a seat
+
+A seat is a person in your organization who does the work. A Billing Manager sees plans, invoices and payment, never the work, and never takes a seat, so you can bring in whoever handles your invoices at no cost, even when every seat is taken.
+
 Current prices are always displayed on the **Plans** view in the Billing section of the web console — the price you see there is the price the platform charges, resolved from the same catalog the checkout uses.
 
 <!-- SCREENSHOT: Plans page

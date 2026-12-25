@@ -87,6 +87,17 @@ const faqs: IFaq[] = [
     ),
   },
   {
+    title: 'Does the person who handles our invoices take a seat?',
+    description: (
+      <Box>
+        <TypoB2Regular className="text-text-secondary">
+          No. A Billing Manager sees plans, invoices and payment, never the
+          work, and never takes a seat, even when every seat is taken.
+        </TypoB2Regular>
+      </Box>
+    ),
+  },
+  {
     title: 'How does the 30-day evaluation work on my own cluster?',
     description: (
       <Box>
