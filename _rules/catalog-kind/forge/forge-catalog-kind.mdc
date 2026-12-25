@@ -578,10 +578,18 @@ platform's guided import can derive identifiers instead of asking the user
    `ForceNew` (create-only initialization arguments the API never returns,
    such as a volume's initial filesystem) plans a REPLACE after a blind
    import, which the oracle refuses no matter what is declared; the modules
-   `ignore_changes` such arguments in both engines when they have no
-   post-create meaning (this is also what keeps an adopted resource from
-   being destroyed on its first apply), and a scenario carrying write-only
-   ForceNew SECRETS opts out with the reason-carrying
+   `ignore_changes` such arguments in both engines (this is also what keeps
+   an adopted resource from being destroyed on its first apply): a
+   create-time argument with no post-create meaning, one the provider also
+   sends on updates (Datastream's stream: the value set at create keeps
+   deciding, and the docs say so), and a delete-time argument the provider
+   keeps in state alone (SageMaker's `retention_policy`: the destroy honors
+   the create-time value, and an output reports it). When the provider fills
+   a schema default after `ignore_changes` has run, the import records that
+   default too (`pkg/iac/tofu/importsettle`). A ForceNew SECRET the cloud
+   confirms by a fingerprint (an uploaded certificate's thumbprint) is
+   recorded by the import when the fingerprint matches; one it neither
+   returns nor confirms opts out with the reason-carrying
    `planton.dev/e2e-import-roundtrip-skip` annotation instead (rotation is
    supposed to replace); (b) a scenario whose spec leaves unset an argument the
    provider has no computed value for, on an object that already holds a value
@@ -897,7 +905,18 @@ them and the `lint.catalog-data` lane holds their content to schema:
    AWS caps such a policy by the role's permissions boundary, so a
    connection's boundary must allow them for the roles Planton creates. A GCP group a custom role cannot
    carry (a billing-account reach, or a permission Google publishes as
-   unsupported in custom roles) names its `predefined_role`. A GCP kind
+   unsupported in custom roles) names its `predefined_role`. On Azure the
+   module's own resource types are never the whole list. Azure also checks
+   the caller on every resource the payload names, usually for that
+   resource's `write` or `join/action` (a route's origin group, a backup's
+   VM), and it names one missing action per attempt. Read the provider's
+   source for the rest: a parent it fetches first, a key API it calls on
+   every refresh, and the operation-status read behind each long create or
+   delete, without which Azure creates the resource and the deploy loses
+   track of it. A refusal can also hide: an empty list instead of a 403, or
+   a bare "internal error". An action Azure checks but refuses to accept in a
+   custom role (`InvalidActionOrNotAction`) cannot be granted exactly; say so
+   in the notes and never invent a neighbour for it. A GCP kind
    turns its own APIs on (`serviceusage.services.enable` and the module's
    API enablement), names in `gcp.api_enabled_by` the kinds that do (a
    child of an API-enabling parent), or -- for a resource that lives in no
