@@ -90,6 +90,16 @@ spec:
         reach: target
         privilege: ordinary
         notes: "AgentCore keeps an API key or an OAuth2 client secret in Secrets Manager, with the permissions of the identity that deploys, as AWS's own AgentCore policy grants."
+      - sid: CreateTokenVault
+        actions:
+          - bedrock-agentcore:CreateTokenVault
+          - bedrock-agentcore:GetTokenVault
+        resources:
+          - arn:aws:bedrock-agentcore:*:*:token-vault/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "The first credential provider in an account creates its token vault, with the permissions of the identity that deploys."
       - sid: TagIdentityResources
         actions:
           - bedrock-agentcore:TagResource

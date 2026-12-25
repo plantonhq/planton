@@ -19,3 +19,11 @@ aws:
     resource_types:
       - Stages
       - VpcLinks
+  - action: bedrock-agentcore:CreateTokenVault
+    refusal: >-
+      Seen 2026-12-25 creating an API key and an OAuth2 credential provider with every published action of
+      both calls held on the token vault: "not authorized to perform: bedrock-agentcore:CreateTokenVault on
+      resource: arn:aws:bedrock-agentcore:us-west-2:<account>:token-vault/default". The reference lists
+      GetTokenVault and no create.
+    resource_types:
+      - token-vault

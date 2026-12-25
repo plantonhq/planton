@@ -36,6 +36,7 @@ spec:
           - bedrock-agentcore:GetGatewayTarget
           - bedrock-agentcore:UpdateGatewayTarget
           - bedrock-agentcore:DeleteGatewayTarget
+          - bedrock-agentcore:ListGatewayTargets
         resources:
           - arn:aws:bedrock-agentcore:*:*:gateway/*
         provenance: derived
