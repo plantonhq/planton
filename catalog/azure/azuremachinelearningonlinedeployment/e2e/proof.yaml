@@ -1,0 +1,48 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremachinelearningonlinedeployment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageOnlineDeployment
+              reach: target
+            - key: ReadModel
+              reach: target
+            - key: BuildServingImage
+              reach: target
+            - key: PollDeploymentOperations
+              reach: target
+          granted_permissions:
+            - Microsoft.MachineLearningServices/locations/mfeOperationResults/read
+            - Microsoft.MachineLearningServices/locations/mfeOperationsStatus/read
+            - Microsoft.MachineLearningServices/workspaces/datastores/listsecrets/action
+            - Microsoft.MachineLearningServices/workspaces/datastores/read
+            - Microsoft.MachineLearningServices/workspaces/environments/build/action
+            - Microsoft.MachineLearningServices/workspaces/environments/read
+            - Microsoft.MachineLearningServices/workspaces/environments/readSecrets/action
+            - Microsoft.MachineLearningServices/workspaces/environments/versions/read
+            - Microsoft.MachineLearningServices/workspaces/environments/write
+            - Microsoft.MachineLearningServices/workspaces/experiments/runs/read
+            - Microsoft.MachineLearningServices/workspaces/experiments/runs/submit/action
+            - Microsoft.MachineLearningServices/workspaces/experiments/runs/write
+            - Microsoft.MachineLearningServices/workspaces/metadata/artifacts/read
+            - Microsoft.MachineLearningServices/workspaces/metadata/artifacts/write
+            - Microsoft.MachineLearningServices/workspaces/metadata/secrets/read
+            - Microsoft.MachineLearningServices/workspaces/metadata/snapshots/read
+            - Microsoft.MachineLearningServices/workspaces/metadata/snapshots/write
+            - Microsoft.MachineLearningServices/workspaces/models/read
+            - Microsoft.MachineLearningServices/workspaces/onlineEndpoints/deployments/delete
+            - Microsoft.MachineLearningServices/workspaces/onlineEndpoints/deployments/read
+            - Microsoft.MachineLearningServices/workspaces/onlineEndpoints/deployments/write
+          import:
+            attributes_supplied:
+                - arm_resource_id
+            recipe_digest: 659425b1867bc794e0f58f10b68cac4cbc61b22d2cb570898a66b111dce0212a
+            result: round_tripped
+          module_digest: 0999cf65d4042acbfa29a8f23ebbb441371eab12f912e87bb219bde5f64b1c78
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T07:36:01Z

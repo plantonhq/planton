@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecosmosdbmongocollection
+spec:
+  # The collection's identity is its full ARM resource ID.
+  values:
+    - name: mongo_collection_id
+      derivations:
+        - from_output: mongo_collection_id
+      where_to_find: >-
+        `az cosmosdb mongodb collection show -g <rg> -a <account> -d
+        <database> -n <name> --query id`.

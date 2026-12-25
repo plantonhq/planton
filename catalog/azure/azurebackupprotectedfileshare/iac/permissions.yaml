@@ -17,7 +17,7 @@ spec:
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/delete
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/operationsStatus/read
           - Microsoft.RecoveryServices/Vaults/backupOperations/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_backup_protected_file_share / backup.NewProtectedFileShare -- register the share under the policy (write on the vault-scoped protected item), refresh, the one in-place update the spec allows (policy re-point), and destroy (which stops protection AND deletes backup data -- the modules keep the engines' default). Typically held via Backup Contributor or Contributor on the VAULT's resource group. The create is followed through operationsStatus/read and the destroy through backupOperations/read. Without the first, Azure creates the backup but the deploy fails and loses track of it, and the vault can't be deleted until it is removed.
       - purpose: DiscoverProtectableShares
@@ -27,20 +27,20 @@ spec:
           - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/operationResults/read
           - Microsoft.RecoveryServices/Vaults/backupProtectableItems/read
           - Microsoft.RecoveryServices/Vaults/backupProtectedItems/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Azure discovers protectable shares only inside a storage account already registered with the vault (the AzureBackupContainerStorageAccount component's job) -- the provider lists the registered container's items to locate the named share and can trigger an inquiry when discovery is stale, both on the vault's scope. It then waits for the inquiry's result (operationResults/read) and lists the vault's protectable and protected items to find the share.
       - purpose: ReadVaultAndPolicy
         actions:
           - Microsoft.RecoveryServices/Vaults/read
           - Microsoft.RecoveryServices/Vaults/backupPolicies/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The providers address the protected item as a child of the named vault and validate the referenced backup_policy_id against it at plan and apply time.
       - purpose: ReadStorageAccount
         actions:
           - Microsoft.Storage/storageAccounts/read
           - Microsoft.Storage/storageAccounts/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The modules never call the storage API -- the resolved source_storage_account_id rides the payload -- but ARM validates the account (and that the named share lives in it) on the ACCOUNT's own scope at create time (service-side). Azure also refuses the registration unless the caller may write the account, though nothing on it changes. Accounts in other resource groups need both there.

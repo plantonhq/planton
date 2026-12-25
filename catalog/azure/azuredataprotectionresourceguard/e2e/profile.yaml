@@ -16,6 +16,13 @@ spec:
   # unconstrained (a guard deletes cleanly even while referenced --
   # the approval requirement simply goes with it).
   tier: 1
-  status: green
+  status: deferred
+  deferred_reason: >-
+    Azure checks a guard against
+    Microsoft.DataProtection/resourceGuards actions, which it neither
+    publishes nor accepts in a custom role, so no exact permission list can
+    deploy this kind (seen live on 2026-12-22). It needs a broader role, such
+    as Contributor on the guard's resource group. With broad access it
+    deployed on both engines in August 2026.
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 20

@@ -15,7 +15,7 @@ spec:
           - Microsoft.MachineLearningServices/workspaces/read
           - Microsoft.MachineLearningServices/workspaces/write
           - Microsoft.MachineLearningServices/workspaces/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_machine_learning_workspace -- create, in-place updates, read/refresh, and destroy. Deletion is a SOFT delete; when the provider's purge-on-destroy features flag is enabled the subsequent purge rides the same delete action (the namespace publishes no separate purge operation). Held via Contributor on the resource group or a custom role scoped to Microsoft.MachineLearningServices/workspaces.
       - purpose: ManageOutboundRules
@@ -23,21 +23,21 @@ spec:
           - Microsoft.MachineLearningServices/workspaces/outboundRules/read
           - Microsoft.MachineLearningServices/workspaces/outboundRules/write
           - Microsoft.MachineLearningServices/workspaces/outboundRules/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers the three composed rule resources -- azurerm_machine_learning_workspace_network_outbound_rule_fqdn, ..._private_endpoint, and ..._service_tag -- which all write the workspace's single .../outboundRules/{name} ARM collection (create, read/refresh, replace-on-change for the private-endpoint type, destroy). Only present when the spec's outbound-rule lists are non-empty.
       - purpose: AttachStorageAccountAndKeyVault
         actions:
           - Microsoft.Storage/storageAccounts/write
           - Microsoft.KeyVault/vaults/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Azure lets a principal attach a storage account or a key vault to a workspace only if it may change it, so it checks the matching action on that resource's own scope when the workspace is written (service-side). Read alone is refused.
       - purpose: AttachInsightsAndRegistry
         actions:
           - Microsoft.Insights/components/write
           - Microsoft.ContainerRegistry/registries/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The same check on the other two companions. Azure refuses the workspace unless the caller may change the Application Insights component and the container registry it names, though nothing on them changes. The live run was refused on the component; the registry was confirmed by hand on 2026-12-25. A workspace that names neither needs neither.
       - purpose: ReadCompanionAttachments
@@ -46,6 +46,6 @@ spec:
           - Microsoft.KeyVault/vaults/read
           - Microsoft.Storage/storageAccounts/read
           - Microsoft.ContainerRegistry/registries/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The module itself never calls these -- application_insights_id, key_vault_id, storage_account_id, and container_registry_id arrive as resolved literal ARM IDs and pass straight into the workspace body. The Machine Learning resource provider, however, validates the attachments during the workspace PUT under the deployer's token, so creating a workspace against EXISTING companions needs read on each (Microsoft's own workspace-creation role guidance; migrated here from the module README, which summarized it as "read access on the referenced companion services -- Contributor on the resource group covers it"). The registry read applies only when container_registry_id is set.

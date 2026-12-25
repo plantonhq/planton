@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremanagedredisaccesspolicyassignment
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageAccessPolicyAssignment
+              reach: target
+          granted_permissions:
+            - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/delete
+            - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/read
+            - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/write
+            - Microsoft.Cache/redisEnterprise/databases/read
+          import:
+            attributes_supplied:
+                - access_policy_assignment_id
+            recipe_digest: 5fab56aa4f5d960bfe47a4ab1849bd4f5e7c3560e8d474b66ab61a99edd1a976
+            result: round_tripped
+          module_digest: 1eb2d8750a9b701016fdac5357fb0d7706e03db0f69e98bf47b9d0ee3ea16489
+          proven_on: "2026-12-25"
+          scenarios:
+            - identity-grant-chain
+          source: e2e-prove run on 2026-12-25T07:33:27Z

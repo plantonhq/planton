@@ -12,12 +12,10 @@ spec:
   tier: 1
   status: deferred
   deferred_reason: >-
-    Deferred by owner decision: honest live proof needs TWO
-    BALANCED_B3 clusters (the geo-replication SKU floor) in different
-    regions, each provisioning and deleting in tens of minutes -- the
-    most expensive fixture pair in the Azure suite, for a link/unlink
-    seam the offline gate fully renders. The kind stands on its
-    green offline gate; the scenario runs unchanged once a live window
-    is approved.
+    Azure checks the link against
+    Microsoft.Cache/redisEnterprise/databases/forceLinkToReplicationGroup/action,
+    which it neither publishes nor accepts in a custom role, so no exact
+    permission list can deploy this kind (seen live on 2026-12-25). It needs
+    a broader role, such as Contributor on every member's resource group.
   validated_provisioners: []
   timeout_minutes: 150

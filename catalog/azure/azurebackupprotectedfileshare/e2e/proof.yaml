@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurebackupprotectedfileshare
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageProtectedItem
+              reach: target
+            - key: DiscoverProtectableShares
+              reach: target
+            - key: ReadVaultAndPolicy
+              reach: target
+            - key: ReadStorageAccount
+              reach: target
+          granted_permissions:
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/inquire/action
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/items/read
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/operationResults/read
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/delete
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/operationsStatus/read
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/read
+            - Microsoft.RecoveryServices/Vaults/backupFabrics/protectionContainers/protectedItems/write
+            - Microsoft.RecoveryServices/Vaults/backupOperations/read
+            - Microsoft.RecoveryServices/Vaults/backupPolicies/read
+            - Microsoft.RecoveryServices/Vaults/backupProtectableItems/read
+            - Microsoft.RecoveryServices/Vaults/backupProtectedItems/read
+            - Microsoft.RecoveryServices/Vaults/read
+            - Microsoft.Storage/storageAccounts/read
+            - Microsoft.Storage/storageAccounts/write
+          import:
+            attributes_supplied:
+                - backup_protected_file_share_id
+            recipe_digest: dade7568bae22c36ba83ab191eb6c0b1c57c58b89f2542ce34c191452b9fd8ff
+            result: round_tripped
+          module_digest: 92547d16966fe21a230df379f2f3151ca4ca1a7a4631da7d84be7edb2ef42120
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T07:07:08Z

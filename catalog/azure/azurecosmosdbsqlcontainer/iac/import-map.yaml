@@ -1,0 +1,13 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: azurecosmosdbsqlcontainer
+spec:
+  # The container's identity is its full ARM resource ID.
+  values:
+    - name: sql_container_id
+      derivations:
+        - from_output: sql_container_id
+      where_to_find: >-
+        `az cosmosdb sql container show -g <rg> -a <account> -d <database>
+        -n <name> --query id`.

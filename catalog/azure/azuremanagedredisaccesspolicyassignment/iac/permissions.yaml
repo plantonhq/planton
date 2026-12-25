@@ -12,9 +12,10 @@ spec:
     groups:
       - purpose: ManageAccessPolicyAssignment
         actions:
+          - Microsoft.Cache/redisEnterprise/databases/read
           - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/read
           - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/write
           - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
-        notes: Covers azurerm_managed_redis_access_policy_assignment -- create, read/refresh, and destroy on the default database's accessPolicyAssignments child endpoint (every field is ForceNew, so updates are replacements); the module parses managed_redis_id client-side and performs no secondary reads.
+        notes: Covers azurerm_managed_redis_access_policy_assignment -- create, read/refresh, and destroy on the default database's accessPolicyAssignments child endpoint (every field is ForceNew, so updates are replacements); the provider first reads the default database the assignment belongs to, which is what databases/read is for.

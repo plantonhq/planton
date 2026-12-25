@@ -1,0 +1,43 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremachinelearningworkspace
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWorkspace
+              reach: target
+            - key: ManageOutboundRules
+              reach: target
+            - key: AttachStorageAccountAndKeyVault
+              reach: target
+            - key: AttachInsightsAndRegistry
+              reach: target
+            - key: ReadCompanionAttachments
+              reach: target
+          granted_permissions:
+            - Microsoft.ContainerRegistry/registries/read
+            - Microsoft.ContainerRegistry/registries/write
+            - Microsoft.Insights/Components/Read
+            - Microsoft.Insights/components/write
+            - Microsoft.KeyVault/vaults/read
+            - Microsoft.KeyVault/vaults/write
+            - Microsoft.MachineLearningServices/workspaces/delete
+            - Microsoft.MachineLearningServices/workspaces/outboundRules/delete
+            - Microsoft.MachineLearningServices/workspaces/outboundRules/read
+            - Microsoft.MachineLearningServices/workspaces/outboundRules/write
+            - Microsoft.MachineLearningServices/workspaces/read
+            - Microsoft.MachineLearningServices/workspaces/write
+            - Microsoft.Storage/storageAccounts/read
+            - Microsoft.Storage/storageAccounts/write
+          import:
+            attributes_supplied:
+                - machine_learning_workspace_id
+            recipe_digest: 5f53501d1387f61dc7851f4a75111c2cdcf5f3a3b5657c3fe5c96b2076d2c64f
+            result: round_tripped
+          module_digest: 05d88dbc0665761f8c238bdc7d277884788b13894b4cc38d9befec740d915490
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T07:36:01Z

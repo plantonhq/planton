@@ -1,0 +1,29 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecosmosdbsqlcontainer
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageSqlContainer
+              reach: target
+            - key: ManageContainerThroughput
+              reach: target
+          granted_permissions:
+            - Microsoft.DocumentDB/databaseAccounts/read
+            - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/delete
+            - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/read
+            - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings/read
+            - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/throughputSettings/write
+            - Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers/write
+          import:
+            attributes_supplied:
+                - sql_container_id
+            recipe_digest: 6121ce392b8bb2f066e8edef90baa7b1b3f8b1f3dba4e52172aa53a87d973411
+            result: round_tripped
+          module_digest: e649d098f93085ecc91252ccb04f4de2f2e0c89b57c51fd1c9cd9d26396140ae
+          proven_on: "2026-12-25"
+          scenarios:
+            - sql-chain
+          source: e2e-prove run on 2026-12-25T07:36:01Z

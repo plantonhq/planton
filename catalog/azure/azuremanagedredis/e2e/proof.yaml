@@ -1,0 +1,30 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremanagedredis
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageRedisEnterpriseCluster
+              reach: target
+            - key: ListAccessKeys
+              reach: target
+          granted_permissions:
+            - Microsoft.Cache/redisEnterprise/databases/delete
+            - Microsoft.Cache/redisEnterprise/databases/listKeys/action
+            - Microsoft.Cache/redisEnterprise/databases/read
+            - Microsoft.Cache/redisEnterprise/databases/write
+            - Microsoft.Cache/redisEnterprise/delete
+            - Microsoft.Cache/redisEnterprise/read
+            - Microsoft.Cache/redisEnterprise/write
+          import:
+            attributes_supplied:
+                - managed_redis_id
+            recipe_digest: 317b150a0d6f0f33f681fb6a435d22f13745e467eedc137a2354b4528c1a2aa0
+            result: round_tripped
+          module_digest: 604c55c1952cf8d3b562d7d3a44e92e6d8406794fffc7445f833af69bdfabc5c
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T06:38:19Z

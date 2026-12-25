@@ -1,0 +1,25 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurecontainerappenvironmentcertificate
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageEnvironmentCertificate
+              reach: target
+          granted_permissions:
+            - Microsoft.App/managedEnvironments/read
+            - Microsoft.App/managedenvironments/certificates/delete
+            - Microsoft.App/managedenvironments/certificates/read
+            - Microsoft.App/managedenvironments/certificates/write
+          import:
+            attributes_supplied:
+                - certificate_id
+            recipe_digest: b733e2684c451387288077e11722a974bee89023cba304ecd98fbc63e19b254c
+            result: round_tripped
+          module_digest: 5151cca376f2152583f3925828e472c685e28c521a326908dd6f7881acfd0c98
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T07:33:26Z

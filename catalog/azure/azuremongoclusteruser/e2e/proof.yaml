@@ -1,0 +1,24 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremongoclusteruser
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageMongoClusterUser
+              reach: target
+          granted_permissions:
+            - Microsoft.DocumentDB/mongoClusters/users/delete
+            - Microsoft.DocumentDB/mongoClusters/users/read
+            - Microsoft.DocumentDB/mongoClusters/users/write
+          import:
+            attributes_supplied:
+                - mongo_cluster_user_id
+            recipe_digest: c29710e73d675e9785c2d31a6bef2ed6f4adcfc5f7fa80ae5f4eae2471da28fe
+            result: round_tripped
+          module_digest: 8d4572405f6b997fa175bfe9cdc587bcc5ab49dfe70961ac28767bd8aeb4b550
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T07:36:01Z

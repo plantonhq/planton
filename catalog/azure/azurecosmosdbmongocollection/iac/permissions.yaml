@@ -16,13 +16,13 @@ spec:
           - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/write
           - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/delete
           - Microsoft.DocumentDB/databaseAccounts/read
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Covers azurerm_cosmosdb_mongo_collection / cosmosdb.NewMongoCollection -- create with the shard key, TTL, and index list riding the collection payload; refresh; in-place updates (indexes, TTL); and destroy. Both modules parse the resource group, account, and database names locally from the resolved mongo_database_id -- then the provider reads the account (never the database) on every refresh, to learn whether it is serverless -- and Cosmos child operations are long-running, so both providers poll the collection until provisioning settles (read persists through creates, updates, and destroys). Typically held via DocumentDB Account Contributor, Contributor, or Owner on the resource group."
       - purpose: ManageCollectionThroughput
         actions:
           - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings/read
           - Microsoft.DocumentDB/databaseAccounts/mongodbDatabases/collections/throughputSettings/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "Needed when the spec sets throughput or autoscale_max_throughput: dedicated throughput rides the create payload, but the provider reads the collection's throughput settings on every refresh to detect drift and issues throughputSettings/write for in-place throughput changes. A collection sharing the database's throughput (both fields unset) has no throughput sub-resource, and these actions go unused."

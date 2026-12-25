@@ -13,7 +13,7 @@ spec:
       - purpose: ChangePartnerNamespace
         actions:
           - Microsoft.ServiceBus/namespaces/write
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Azure lets a principal pair a namespace only if it may change that namespace, so it checks this action on the PARTNER namespace's own scope when the pairing is written (service-side), as it does for an Event Hubs pairing. A partner in another resource group or subscription needs it there.
       - purpose: ManageDisasterRecoveryConfig
@@ -21,7 +21,7 @@ spec:
           - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/read
           - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/write
           - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_servicebus_namespace_disaster_recovery_config -- create the pairing under the primary namespace (parsed from primary_namespace_id), poll it to the Succeeded provisioning state, read/refresh, and destroy; after deleting, the provider polls Get until the config returns 404.
       - purpose: BreakAndReleasePairing
@@ -29,12 +29,12 @@ spec:
           - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/breakPairing/action
           - Microsoft.ServiceBus/namespaces/disasterrecoveryconfigs/checkNameAvailability/action
           - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: The provider's lifecycle choreography beyond plain CRUD -- changing partner_namespace_id break-pairs before re-pairing, destroy break-pairs before deleting, and after deletion the provider polls the namespace-scoped name-availability check until Azure releases the alias name. Spellings match Azure's operation inventory (lowercase disasterrecoveryconfigs on the name-availability action).
       - purpose: ReadAliasKeys
         actions:
           - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/authorizationRules/listkeys/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: On every read the provider lists keys through the pairing's authorization-rule path -- the rule named by alias_authorization_rule_id, or the namespace's built-in RootManageSharedAccessKey when unset -- to surface the alias connection strings and keys as sensitive outputs. Returns data-plane credentials but is itself a management-plane POST action.

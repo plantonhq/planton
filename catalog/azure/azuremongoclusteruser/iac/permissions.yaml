@@ -15,6 +15,6 @@ spec:
           - Microsoft.DocumentDB/mongoClusters/users/read
           - Microsoft.DocumentDB/mongoClusters/users/write
           - Microsoft.DocumentDB/mongoClusters/users/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_mongo_cluster_user -- create (polled to completion), read/refresh, and destroy, addressed as a child of the cluster parsed from mongo_cluster_id (the cluster itself is never read). Every spec field is create-only, so any change is a delete-and-recreate exercising the same three actions; no secondary calls exist.

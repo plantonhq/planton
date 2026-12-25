@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureservicebusdisasterrecoveryconfig
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ChangePartnerNamespace
+              reach: target
+            - key: ManageDisasterRecoveryConfig
+              reach: target
+            - key: BreakAndReleasePairing
+              reach: target
+            - key: ReadAliasKeys
+              reach: target
+          granted_permissions:
+            - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/action
+            - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/authorizationRules/listkeys/action
+            - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/breakPairing/action
+            - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/delete
+            - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/read
+            - Microsoft.ServiceBus/namespaces/disasterRecoveryConfigs/write
+            - Microsoft.ServiceBus/namespaces/disasterrecoveryconfigs/checkNameAvailability/action
+            - Microsoft.ServiceBus/namespaces/write
+          import:
+            attributes_supplied:
+                - disaster_recovery_config_id
+            recipe_digest: 8947895af8edd5bb0ee0423a85926b9e0b852f533ae9f97877042440791b4edd
+            result: round_tripped
+          module_digest: ea3209dd7b0d71445f3e576aef7fdfc50a6292447de4db6db3a9572f3c61af94
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T06:38:19Z

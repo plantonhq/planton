@@ -380,11 +380,11 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azureeventhubcluster` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
 | `azureeventhubnamespacecustomermanagedkey` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
 | `azurefrontdoorsecret` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
-| `azuremanagedredis` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
-| `azuremanagedredisaccesspolicyassignment` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azuremanagedredis` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremanagedredisaccesspolicyassignment` | 2026-12-25, identity-grant-chain (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azuremanagedredisgeoreplication` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
 | `azureredislinkedserver` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
-| `azureservicebusdisasterrecoveryconfig` | **offline-validated only**: its live lane is deferred, for the reason in its `e2e/profile.yaml` | — |
+| `azureservicebusdisasterrecoveryconfig` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `gcpiamcustomrole` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpfirewallrule` | 2026-12-22, `deny-egress-logged`, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
 | `gcpworkloadidentitypoolprovider` | 2026-12-22, `minimal` (nothing asked for) | provider-only settings (config-only, see the catalog rows) |
@@ -705,6 +705,14 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azuremongocluster` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevpngateway` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurevpngatewayconnection` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurebackupprotectedfileshare` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecontainerappenvironmentcertificate` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecosmosdbmongocollection` | 2026-12-25, mongo-chain (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurecosmosdbsqlcontainer` | 2026-12-25, sql-chain (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremachinelearningonlinedeployment` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremachinelearningworkspace` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremongoclusteruser` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurepointtositevpngateway` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

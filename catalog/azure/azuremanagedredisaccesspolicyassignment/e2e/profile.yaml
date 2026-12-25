@@ -13,13 +13,6 @@ spec:
   # The scenario-local cluster dominates the runtime: Managed Redis
   # provisions and deletes in tens of minutes.
   tier: 1
-  status: deferred
-  deferred_reason: >-
-    Deferred by owner decision: the scenario-local Managed Redis
-    cluster fixture provisions and deletes in tens of minutes, so the
-    dual-engine chain exceeds the pre-approved live-E2E window. The
-    kind stands on its green offline gate -- 100% parity audit,
-    full tofu plan, spec tests, and the outputs conformance case. The
-    scenario runs unchanged once a live window is approved.
-  validated_provisioners: []
+  status: green
+  validated_provisioners: [terraform]
   timeout_minutes: 120
