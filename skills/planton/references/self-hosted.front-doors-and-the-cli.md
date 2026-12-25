@@ -52,7 +52,7 @@ planton whoami
 `planton login` has two paths and chooses itself:
 
 - **Through the console** (the broker path): the browser opens the console's device picker at `/device/auth`, the person signs in, the console redeems the code and hands the CLI a ticket. This is the same route the desktop app's sign-in takes.
-- **Direct** (when the console is not answering): a PKCE sign-in against the identity server on a loopback callback (port 8088). The CLI says which it took: "Auth Method OAuth (broker)" or "OAuth (keycloak)".
+- **Direct** (when the console is not answering): a PKCE sign-in against the identity server on a loopback callback (port 8088; the console path takes the first free port from 8089). The CLI says which it took: "Auth Method OAuth (broker)" or "OAuth (keycloak)". When another program holds 8088, the direct sign-in stops before opening a browser with "Port 8088 Is in Use" and the command that shows which program holds it (`lsof -nP -iTCP:8088 -sTCP:LISTEN`); close that program and sign in again.
 
 If `instance add` ran while the console was down, the manifest is saved broker-only (no issuer, no client id) with a warning; a later `planton login` while the console answers fills it in. If both the console is down and the manifest is broker-only, the CLI says so in one sentence and stops -- there is no other way in until the console answers.
 
