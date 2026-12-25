@@ -113,7 +113,7 @@ not free.
 
 ## Bringing an existing one under Planton
 
-An existing tunnel can't be taken over. Google never returns its shared secret, so the first plan after an import replaces the tunnel and its traffic stops meanwhile. Create a second connection here beside the old one, wait for its sessions to come up, then remove the old one.
+An existing tunnel can't be taken over. Google never returns its shared secret, and the hash it returns is made by a method Google doesn't publish, so nothing can confirm the secret in your manifest; the first plan after an import replaces the tunnel and its traffic stops meanwhile. Create a second connection here beside the old one, wait for its sessions to come up, then remove the old one.
 
 ## What has been tested live
 
