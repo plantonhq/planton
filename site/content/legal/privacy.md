@@ -2,7 +2,7 @@
 
 *Effective date: December 19, 2026*
 
-*Last updated: December 19, 2026*
+*Last updated: December 25, 2026*
 
 ## Introduction
 
@@ -47,9 +47,11 @@ This Policy does not apply where Planton acts as a data processor on behalf of c
 
 ### C. Data Received from Third-Party Sign-In Providers
 
-When you sign in to Planton using a third-party identity provider such as Google, GitHub, or Microsoft, we receive certain profile information from that provider. The specific data depends on the provider and the permissions you grant during sign-in:
+When you sign in to Planton using a third-party identity provider such as Google, Apple, GitHub, or Microsoft, we receive certain profile information from that provider. The specific data depends on the provider and the permissions you grant during sign-in:
 
 - **Google Sign-In.** We receive your name, email address, and profile picture from your Google Account. We use this information solely to create and manage your Planton account, display your identity within the Service, and communicate with you. Signing in requests no access to your Google Drive, Gmail, Calendar, or any other Google service data beyond basic profile information. Connecting a Google Cloud account is a separate step you choose, described in Section 6.
+
+- **Sign in with Apple.** We receive your name and email address from your Apple Account. If you choose Hide My Email, we receive an address Apple relays to your email instead of your own. We use this information solely to create and manage your Planton account, display your identity within the Service, and communicate with you.
 
 - **GitHub Sign-In.** We receive your name, email address, profile picture, and GitHub username. Your GitHub username is also used to attribute Git commits to your Planton identity for CI/CD pipeline authorization and audit trails.
 
