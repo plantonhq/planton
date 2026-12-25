@@ -115,6 +115,8 @@ These are the most important decisions when configuring an RDS instance. Explore
 
 **Adopting an instance whose password you hold** — `manageMasterUserPassword: true` hands the password to AWS, which replaces it on the first apply, and applications using the old one stop connecting. Leave it `false` and set the password you have. If AWS already manages the password, keep it `true`: AWS doesn't report the setting to an import, so the first plan shows it as a change either way. Give `engineVersion` in full too, as AWS shows it (`16.13`, not `16`).
 
+**Changing a parameter and another setting in one deploy** — a changed parameter keeps the instance busy for about a minute while AWS applies it, and the provider then changes the instance at once, so the deploy can stop with `InvalidDBInstanceState: Database instance is not in available state`. The parameter has changed; the other setting hasn't. Deploy again once the instance shows Available (about a minute later) and the rest applies.
+
 **Instance sizing** — Choose `instanceClass` per workload (burstable `db.t4g.*` for dev, `db.m6g.*` general purpose, `db.r6g.*` memory-heavy). `allocatedStorageGb` sets the initial size; `maxAllocatedStorageGb` enables storage autoscaling; `storageType: gp3` tunes `iops` and `storageThroughput` independently.
 
 **High availability** — Set `multiAz: true` for production to deploy a synchronous standby replica in a different Availability Zone. Failover is automatic and typically completes within 60 seconds. Multi-AZ roughly doubles the instance cost.

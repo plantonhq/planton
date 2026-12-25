@@ -87,6 +87,8 @@ These are the most important decisions when configuring an ECS cluster. Explore 
 
 **Capacity model** — Capacity is a spectrum. A serverless cluster associates the `FARGATE` / `FARGATE_SPOT` built-ins and never thinks about instances. An EC2-backed cluster defines `ec2CapacityProviders` — each wrapping a referenced auto-scaling group whose fleet ECS scales through managed scaling. A managed-instances cluster defines `managedInstancesCapacityProviders` — ECS launches and retires the EC2 instances itself from attribute-based requirements (memory, vCPUs, CPU manufacturer, accelerators), with a purchase model per provider (`ON_DEMAND`, `SPOT`, or `RESERVED` against capacity reservations). Services blend across all of it by provider name.
 
+**Changing an EC2 capacity provider right after the first deploy** — AWS keeps attaching a new provider's managed scaling for a little while after the deploy ends, and an update in that window fails with `Cluster … is processing a previous update`. Deploy the change again a minute later.
+
 **Default capacity provider strategy** — What ECS uses when a service or run-task does not declare its own strategy. Every entry must name an associated provider (a Fargate built-in or a folded entry from either list), and only one entry may set a non-zero `base`. The classic cost posture: FARGATE base 1 / weight 1 plus FARGATE_SPOT weight 4 keeps one guaranteed on-demand task and runs ~80% of scaled capacity on Spot.
 
 **Container Insights** — `containerInsights` accepts `enabled`, `enhanced` (container-level observability with automatic dashboards — the production choice), or `disabled`. Unset keeps the account default. Updatable in place.

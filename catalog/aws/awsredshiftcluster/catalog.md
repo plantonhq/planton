@@ -122,7 +122,7 @@ These are the most important decisions when configuring a Redshift cluster. Expl
 
 **Password management** — Set `manageMasterPassword: true` (recommended) to let AWS Secrets Manager store and rotate the master password automatically; the secret's ARN is exported as `master_password_secret_arn`. Optionally provide `masterPasswordSecretKmsKeyId` to encrypt the secret with a customer-managed KMS key. When `manageMasterPassword` is `false`, provide `masterPassword` as an org-secret reference.
 
-**Adopting a cluster whose password you hold** — `manageMasterPassword: true` hands the password to AWS, which replaces it on the first apply, and applications using the old one stop connecting. Leave it `false` and set the password you have. If AWS already manages the password, keep it `true`: AWS doesn't report the setting to an import, so the first plan shows it as a change either way.
+**Adopting a cluster whose password you hold** — `manageMasterPassword: true` hands the password to AWS, which replaces it on the first apply, and applications using the old one stop connecting. Leave it `false` and set the password you have. If AWS already manages the password, keep it `true`: the import records it from the secret Redshift reports, so the first plan shows no change.
 
 **Audit logging** — Configure `logging` with `logDestinationType` set to `"s3"` or `"cloudwatch"`. CloudWatch delivery exports exactly the log types you list in `logExports` (`connectionlog`, `useractivitylog`, `userlog`); S3 delivery always writes all three to the designated bucket. The user activity log only produces data when the `enable_user_activity_logging` parameter is set.
 
