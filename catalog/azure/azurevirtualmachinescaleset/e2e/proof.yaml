@@ -28,12 +28,11 @@ spec:
           import:
             attributes_supplied:
                 - scale_set_id
-                - scale_set_id
-            recipe_digest: 65090f964d4b5ad01f2e821db9db10fea75e722c2cafd7386368796c2e083321
+            recipe_digest: 696179932f6ce1c29670d3d18c8f9bfbdb0d16b30314a263b2efd43d7b5879c1
             result: round_tripped
-          module_digest: 689f3b6f54465747d6080cabadb8ddf940e72a6cec174e43ed674f8901acdf46
-          proven_on: "2026-12-23"
+          module_digest: c412a6348073232eed2cc137ed6adfe2f76b230d717b2e129f0a2530463ec0db
+          proven_on: "2026-12-25"
           scenarios:
             - flexible
             - uniform
-          source: e2e-prove run on 2026-12-23T02:48:39Z
+          source: e2e-prove run on 2026-12-25T17:58:23Z
