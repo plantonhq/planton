@@ -182,18 +182,188 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 
 | Kind | Live round-trip | Tolerated declared updates / notes |
 |-----------|-----------------|------------------------------------|
-| `awss3bucket` | 2026-08-11, both scenarios re-proven post-depth-closure (full-surface: 14 resources blind incl. the abac row and the three new `{bucket}:{name}` composites — analytics/inventory/metric — via `for_each` keys; run-scoped bucket names via `${E2E_RUN_ID}`) | `aws_s3_bucket.force_destroy` (config-only); the metadata-configuration row is offline-validated only (its arm is a recorded live deferral) |
-| `awsvpc` | 2026-08-11, minimal re-proven post-depth-closure — the ipv4 association id derives BLIND via `from_output_keyed_by_address` over the module's association-id map output (previously user-supplied/offline-only) | ipv6-association and encryption-control rows offline-validated only (no scenario deploys those arms; recorded deferrals) |
-| `awssecuritygroup` | 2026-07-10, rules-rich | `aws_security_group.revoke_rules_on_delete` (config-only) |
-| `awsecrrepo` | 2026-07-10, full-surface (repository + lifecycle policy) | `aws_ecr_repository.force_delete` (config-only) |
-| `awssubnet` | 2026-07-10, minimal + routed (subnet + route table + `{subnet_id}/{route_table_id}` association composite) | — |
-| `awsinternetgateway` | 2026-07-10, smoke | — |
-| `awsnatgateway` | 2026-07-10, minimal | — |
-| `awsiamrole` | 2026-07-10, smoke (role + inline `{role_name}:{inline_policy_name}` + attachment `{role_name}/{managed_policy_arn}`, both via `for_each` keys) | `aws_iam_role.force_detach_policies` declared (provider-documented config-only; scenario does not set it) |
-| `awsdynamodb` | 2026-08-13, BOTH scenarios post-capacity-fold (on-demand-full-surface: table + resource policy + table- and GSI-level contributor insights incl. the optional `{index_name?}` segment and account id; provisioned-autoscaled: table + both `aws_appautoscaling_target`s and the read `aws_appautoscaling_policy` blind via the composed `{service_namespace}/{scaling_resource_id}/{scalable_dimension}` IDs — the `from_metadata_name_prefix` arm's and the scoped-literal declarations' first live proof — with the scheduled action's skip-and-recreate path the FIRST live exercise of `not_importable_upstream_reason`). Earlier: 2026-07-10, on-demand-full-surface | `aws_dynamodb_resource_policy.policy`/`revision_id` (write-normalized); `aws_dynamodb_kinesis_streaming_destination` not composed by the scenario, offline-validated only; `aws_appautoscaling_scheduled_action` not importable upstream (recorded reason; reconcile-apply re-puts it) |
-| `awssqsqueue` | 2026-07-10, fifo-full-surface (queue URL id) | — |
-| `awssnstopic` | 2026-07-10, standard-topic (topic ARN id) | `aws_sns_topic_data_protection_policy` not composed by the scenario, offline-validated only |
-| `awskmskey` | 2026-08-11, minimal re-proven post-depth-closure (key UUID + `alias/...` via `for_each` key + the NEW `{kms_key_id}:{grant_id}` composite — the cloud-generated grant id derives BLIND via `from_output_keyed_by_address` over the grant_ids output) | `aws_kms_key.deletion_window_in_days` declared (provider-documented config-only; scenario does not set it) |
+| `awsalb` | 2026-12-24, `minimal` (asks for `load_balancer_arn`, `api_arn`) | tolerated settings: see the catalog rows |
+| `awsapigatewayaccountsettings` | 2026-12-23, `logging-role` (asks for `account_id`) | tolerated settings: see the catalog rows |
+| `awsappsyncapi` | 2026-12-23, `events-core`, `graphql-core` (asks for `api_id`, `api_key_id`, `function_id`) | tolerated settings: see the catalog rows |
+| `awsathenaworkgroup` | 2026-12-25, `managed-results`, `s3-results-full-surface`, `spark-monitoring` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsauroradsql` | 2026-12-24, `single-region` (asks for `dsql_cluster_identifier`) | tolerated settings: see the catalog rows |
+| `awsautoscalinggroup` | 2026-12-24, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsbackupframework` | 2026-12-22, `coverage-audit` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsbackupplan` | 2026-12-24, `daily-tagged-plan` (asks for `plan_id`, `selection_id`) | tolerated settings: see the catalog rows |
+| `awsbackupreportplan` | 2026-12-22, `daily-job-report` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsbackuprestoretestingplan` | 2026-12-22, `weekly-drills` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsbackupsettings` | 2026-12-23, `region-opt-ins` (asks for `region`) | tolerated settings: see the catalog rows |
+| `awsbackupvault` | 2026-12-23, `air-gapped-minimal`, `standard-vault-full` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsbatchcomputeenvironment` | 2026-12-23, `fargate-full` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsbatchjobdefinition` | 2026-12-25, `ec2-container`, `eks-pod` (asks for `job_definition_arn`) | tolerated settings: see the catalog rows |
+| `awsbatchjobqueue` | 2026-12-23, `single-environment` (asks for `job_queue_arn`) | tolerated settings: see the catalog rows |
+| `awsbatchschedulingpolicy` | 2026-12-23, `fair-share` (asks for `scheduling_policy_arn`) | tolerated settings: see the catalog rows |
+| `awsbedrockagentcoreevaluation` | 2026-12-25, `full-surface`, `minimal` (asks for `evaluator_id`, `harness_id`) | tolerated settings: see the catalog rows |
+| `awsbedrockagentcoregateway` | 2026-12-25, `full-surface`, `minimal` (asks for `gateway_id`, `target_id`) | tolerated settings: see the catalog rows |
+| `awsbedrockagentcoreidentity` | 2026-12-25, `full-surface`, `minimal` (asks for `policy_engine_id`, `policy_id`) | tolerated settings: see the catalog rows |
+| `awsbedrockagentcorememory` | 2026-12-24, `full-surface`, `minimal` (asks for `memory_id`, `memory_strategy_id`) | tolerated settings: see the catalog rows |
+| `awsbedrockagentcoreruntime` | 2026-12-25, `full-surface`, `minimal` (asks for `agent_runtime_id`, `resource_arn`) | tolerated settings: see the catalog rows |
+| `awsbedrockagentcoretokenvault` | 2026-12-25, `customer-managed-cmk`, `service-managed` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsbedrockagentcoretools` | 2026-12-24, `full-surface`, `minimal` (asks for `browser_id`, `profile_id`, `code_interpreter_id`) | tolerated settings: see the catalog rows |
+| `awsbedrockflow` | 2026-12-24, `full-surface`, `minimal` (asks for `flow_id`) | tolerated settings: see the catalog rows |
+| `awsbedrockguardrail` | 2026-12-24, `full-surface`, `minimal` (asks for `guardrail_id`, `guardrail_arn`, `version`) | tolerated settings: see the catalog rows |
+| `awsbedrockinferenceprofile` | 2026-12-25, `minimal` (asks for `inference_profile_id`) | tolerated settings: see the catalog rows |
+| `awsbedrockinvocationlogging` | 2026-12-24, `cloudwatch-delivery`, `full-delivery` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsbedrockknowledgebase` | 2026-12-24, `full-surface`, `minimal` (asks for `data_source_id`, `knowledge_base_id`) | tolerated settings: see the catalog rows |
+| `awsbedrockprompt` | 2026-12-24, `full-surface`, `minimal` (asks for `prompt_id`) | tolerated settings: see the catalog rows |
+| `awsbudget` | 2026-12-22, `cost-guardrail` (asks for `account_id`, `action_id`) | tolerated settings: see the catalog rows |
+| `awscertmanagercert` | 2026-12-23, `minimal` (asks for `certificate_arn`) | tolerated settings: see the catalog rows |
+| `awsclientvpn` | 2026-12-25, `composed-association`, `endpoint-only` (asks for `client_vpn_endpoint_id`, `client_vpn_association_id`) | tolerated settings: see the catalog rows |
+| `awscloudfront` | 2026-12-23, `minimal` (asks for `distribution_id`) | tolerated settings: see the catalog rows |
+| `awscloudmapnamespace` | 2026-12-23, `http-min`, `private-dns-full`, `public-dns-health` (asks for `namespace_id`, `instance_service_id`, `service_id`) | tolerated settings: see the catalog rows |
+| `awscloudtrail` | 2026-12-25, `full-surface` (asks for `trail_arn`) | tolerated settings: see the catalog rows |
+| `awscloudwatchalarm` | 2026-12-22, `error-rate-metric-math` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awscloudwatchcompositealarm` | 2026-12-22, `suppressed-single-alarm` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awscloudwatchdashboard` | 2026-12-22, `service-dashboard` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awscloudwatchlogaccountpolicy` | 2026-12-22, `field-index` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awscloudwatchloganomalydetector` | 2026-12-22, `log-group-detector` (asks for `anomaly_detector_arn`) | tolerated settings: see the catalog rows |
+| `awscloudwatchlogdelivery` | 2026-12-22, `cross-account-sink`, `vended-pipeline` (asks for `delivery_id`) | tolerated settings: see the catalog rows |
+| `awscloudwatchloggroup` | 2026-12-22, `full-surface` (asks for `log_group_arn`) | tolerated settings: see the catalog rows |
+| `awscloudwatchlogresourcepolicy` | 2026-12-24, `service-grant` (asks for `policy_id`) | tolerated settings: see the catalog rows |
+| `awscloudwatchsynthetics` | 2026-12-22, `heartbeat-canary` (asks for `canary_arn`) | tolerated settings: see the catalog rows |
+| `awscodebuildproject` | 2026-12-23, `full-surface` (asks for `resource_arn`) | tolerated settings: see the catalog rows |
+| `awscodepipeline` | 2026-12-22, `s3-codebuild-chain` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awscognitoidentityprovider` | 2026-12-23, `apple-login`, `google-social-login`, `oidc-login`, `saml-login` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awscognitoresourceserver` | 2026-12-22, `api-scopes` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awscognitouserpool` | 2026-12-22, `full-surface-pool` (asks for `user_pool_id`) | tolerated settings: see the catalog rows |
+| `awscognitouserpoolclient` | 2026-12-23, `oauth-web-client` (asks for `client_id`) | tolerated settings: see the catalog rows |
+| `awsconfigaggregator` | 2026-12-23, `both-arms` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsconfigconformancepack` | 2026-12-22, `account-pack` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsconfigrecorder` | 2026-12-22, `recording-posture` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsconfigrule` | 2026-12-22, `custom-policy-rule`, `managed-rule` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awscostanomalymonitor` | 2026-12-23, `tagged-spend-monitor` (asks for `monitor_arn`, `subscription_arn`) | tolerated settings: see the catalog rows |
+| `awscostcategory` | 2026-12-22, `cost-center` (asks for `cost_category_arn`) | tolerated settings: see the catalog rows |
+| `awsdlmlifecyclepolicy` | 2026-12-23, `daily-volume-backups` (asks for `policy_id`) | tolerated settings: see the catalog rows |
+| `awsdocumentdb` | 2026-12-25, `managed-password` (asks for `db_cluster_instance_identifier`) | tolerated settings: see the catalog rows |
+| `awsdynamodb` | 2026-12-24, `on-demand-full-surface`, `provisioned-autoscaled` (asks for `table_arn`) | tolerated settings: see the catalog rows |
+| `awsebssnapshot` | 2026-12-23, `volume-snapshot` (asks for `snapshot_id`) | tolerated settings: see the catalog rows |
+| `awsebsvolume` | 2026-12-23, `attached-data-volume` (asks for `volume_id`) | tolerated settings: see the catalog rows |
+| `awsec2instance` | 2026-12-23, `minimal` (asks for `instance_id`) | tolerated settings: see the catalog rows |
+| `awsecrregistrysettings` | 2026-12-22, `registry-posture` (asks for `registry_id`) | tolerated settings: see the catalog rows |
+| `awsecrrepo` | 2026-12-22, `full-surface` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsecscluster` | 2026-12-25, `ec2-capacity`, `fargate`, `managed-instances` (asks for `capacity_provider_arn`) | tolerated settings: see the catalog rows |
+| `awsecsexpressgatewayservice` | 2026-12-25, `minimal`, `with-secrets` (asks for `service_arn`, `secret_arn`, `version_id`) | tolerated settings: see the catalog rows |
+| `awsecsservice` | 2026-12-24, `autoscaled`, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsecstaskdefinition` | 2026-12-24, `minimal`, `with-secret-env` (asks for `task_definition_arn`, `secret_arn`, `version_id`) | tolerated settings: see the catalog rows |
+| `awsefsaccesspoint` | 2026-12-23, `app-data` (asks for `access_point_id`) | tolerated settings: see the catalog rows |
+| `awsegressonlyinternetgateway` | 2026-12-23, `minimal` (asks for `egress_only_internet_gateway_id`) | tolerated settings: see the catalog rows |
+| `awseksaccessentry` | 2026-12-24, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awseksaddon` | 2026-12-25, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsekscluster` | 2026-12-25, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awseksfargateprofile` | 2026-12-25, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awseksnodegroup` | 2026-12-25, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awselasticacheuser` | 2026-12-24, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awselasticacheusergroup` | 2026-12-23, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awselasticfilesystem` | 2026-12-23, `full-surface` (asks for `file_system_id`, `mount_target_id`) | tolerated settings: see the catalog rows |
+| `awselasticip` | 2026-12-22, `associated`, `minimal` (asks for `allocation_id`) | tolerated settings: see the catalog rows |
+| `awseventbridgeapidestination` | 2026-12-22, `webhook` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awseventbridgebus` | 2026-12-24, `production-bus` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awseventbridgepipe` | 2026-12-22, `sqs-to-sqs` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awseventbridgerule` | 2026-12-22, `pattern-sqs-targets` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awseventbridgescheduler` | 2026-12-22, `rate-to-sqs` (asks for `group_name`) | tolerated settings: see the catalog rows |
+| `awsglobalaccelerator` | 2026-12-22, `eip-endpoint-composed`, `minimal` (asks for `accelerator_arn`, `endpoint_group_arn`, `accelerator_listener_arn`) | tolerated settings: see the catalog rows |
+| `awsgluecatalogdatabase` | 2026-12-22, `full-surface` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsguardduty` | 2026-12-23, `full-surface` (asks for `detector_id`, `ip_set_id`, `destination_id`, `threat_intel_set_id`) | tolerated settings: see the catalog rows |
+| `awsguarddutymalwareprotectionplan` | 2026-12-22, `bucket-protection` (asks for `malware_protection_plan_id`) | tolerated settings: see the catalog rows |
+| `awshttpapidomain` | 2026-12-23, `mapped-domain` (asks for `api_mapping_id`) | tolerated settings: see the catalog rows |
+| `awshttpapigateway` | 2026-12-23, `lambda-and-proxy-routes` (asks for `api_id`, `integration_id`, `route_id`) | tolerated settings: see the catalog rows |
+| `awshttpapivpclink` | 2026-12-23, `two-az-link` (asks for `vpc_link_id`) | tolerated settings: see the catalog rows |
+| `awsiamaccountsettings` | 2026-12-22, `password-policy-and-sts` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsiamgroup` | 2026-12-22, `group-with-policies` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsiaminstanceprofile` | 2026-12-22, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsiamoidcprovider` | 2026-12-22, `minimal` (asks for `oidc_provider_arn`) | tolerated settings: see the catalog rows |
+| `awsiampolicy` | 2026-12-22, `minimal` (asks for `policy_arn`) | tolerated settings: see the catalog rows |
+| `awsiamrole` | 2026-12-22, `minimal`, `oidc-trust` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsiamsamlprovider` | 2026-12-22, `corporate-idp` (asks for `provider_arn`) | tolerated settings: see the catalog rows |
+| `awsiamuser` | 2026-12-22, `minimal` (asks for `access_key_id`) | tolerated settings: see the catalog rows |
+| `awsinternetgateway` | 2026-12-22, `minimal` (asks for `internet_gateway_id`) | tolerated settings: see the catalog rows |
+| `awskinesisfirehose` | 2026-12-24, `extended-s3-chain`, `splunk-processors` (asks for `delivery_stream_arn`) | tolerated settings: see the catalog rows |
+| `awskinesisstream` | 2026-12-22, `full-surface` (asks for `resource_arn`) | tolerated settings: see the catalog rows |
+| `awskinesisstreamconsumer` | 2026-12-22, `enhanced-fan-out-chain` (asks for `consumer_arn`) | tolerated settings: see the catalog rows |
+| `awskmskey` | 2026-12-22, `minimal` (asks for `kms_key_id`, `grant_id`) | tolerated settings: see the catalog rows |
+| `awslambda` | 2026-12-23, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awslambdaeventsourcemapping` | 2026-12-23, `sqs-worker` (asks for `event_source_mapping_uuid`) | tolerated settings: see the catalog rows |
+| `awslambdalayer` | 2026-12-23, `shared-utils` (asks for `layer_version_arn`, `layer_arn`, `layer_version`) | tolerated settings: see the catalog rows |
+| `awslaunchtemplate` | 2026-12-23, `minimal` (asks for `launch_template_id`) | tolerated settings: see the catalog rows |
+| `awslblistener` | 2026-12-23, `minimal` (asks for `listener_arn`) | tolerated settings: see the catalog rows |
+| `awslblistenerrule` | 2026-12-23, `minimal` (asks for `listener_rule_arn`) | tolerated settings: see the catalog rows |
+| `awslbtargetgroup` | 2026-12-22, `minimal` (asks for `target_group_arn`) | tolerated settings: see the catalog rows |
+| `awsmanagedprefixlist` | 2026-12-22, `office-cidrs` (asks for `prefix_list_id`) | tolerated settings: see the catalog rows |
+| `awsmanagedprometheus` | 2026-12-25, `full-workspace` (asks for `workspace_id`, `anomaly_detector_id`, `namespace_arn`) | tolerated settings: see the catalog rows |
+| `awsmanagedprometheusscraper` | 2026-12-25, `vpc-scraper` (asks for `scraper_id`) | tolerated settings: see the catalog rows |
+| `awsmemcachedelasticache` | 2026-12-23, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsmemorydbacl` | 2026-12-23, `user-membership` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsmemorydbuser` | 2026-12-24, `iam-user`, `password-user` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsnatgateway` | 2026-12-22, `minimal`, `regional` (asks for `nat_gateway_id`) | tolerated settings: see the catalog rows |
+| `awsneptunecluster` | 2026-12-24, `serverless` (asks for `db_cluster_instance_identifier`) | tolerated settings: see the catalog rows |
+| `awsnetworkacl` | 2026-12-22, `subnet-firewall` (asks for `network_acl_id`) | tolerated settings: see the catalog rows |
+| `awsnlb` | 2026-12-23, `minimal` (asks for `load_balancer_arn`) | tolerated settings: see the catalog rows |
+| `awsopensearchdomain` | 2026-12-24, `public-single-node` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsopensearchserverlesscollection` | 2026-12-24, `full-surface` (asks for `collection_id`) | tolerated settings: see the catalog rows |
+| `awsplantonrunner` | 2026-12-24, `minimal` (asks for `task_definition_arn`, `secret_arn`, `version_id`, `security_group_id`) | tolerated settings: see the catalog rows |
+| `awsprivateca` | 2026-12-23, `short-lived-root` (asks for `issued_certificate_arn`, `certificate_authority_arn`) | tolerated settings: see the catalog rows |
+| `awsrdscluster` | 2026-12-25, `serverless-v2` (asks for `db_cluster_endpoint_identifier`, `db_cluster_instance_identifier`) | tolerated settings: see the catalog rows |
+| `awsrdsinstance` | 2026-12-25, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsrdsproxy` | 2026-12-23, `postgres-instance` (asks for `db_proxy_name`, `target_group_name`, `target_type`, `target_rds_resource_id`) | tolerated settings: see the catalog rows |
+| `awsrediselasticache` | 2026-12-24, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsredshiftcluster` | 2026-12-25, `managed-password` (asks for `usage_limit_id`) | tolerated settings: see the catalog rows |
+| `awsredshiftserverlessnamespace` | 2026-12-25, `managed-password` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsredshiftserverlessworkgroup` | 2026-12-25, `base-capacity` (asks for `usage_limit_id`) | tolerated settings: see the catalog rows |
+| `awsrestapidomain` | 2026-12-23, `mapped-domain` (asks for `domain_name`) | tolerated settings: see the catalog rows |
+| `awsrestapigateway` | 2026-12-23, `full-surface`, `minimal` (asks for `rest_api_id`, `authorizer_id`, `resource_id`, `http_method`, `status_code`, `stage_name`) | tolerated settings: see the catalog rows |
+| `awsrestapiusageplan` | 2026-12-23, `full-surface` (asks for `api_key_id`, `usage_plan_id`, `usage_plan_key_id`) | tolerated settings: see the catalog rows |
+| `awsrestapivpclink` | 2026-12-23, `nlb-link` (asks for `vpc_link_id`) | tolerated settings: see the catalog rows |
+| `awsroute53dnsrecord` | 2026-12-22, `weighted-a-record` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsroute53healthcheck` | 2026-12-23, `calculated-aggregate`, `http-default-port`, `https-endpoint` (asks for `health_check_id`) | tolerated settings: see the catalog rows |
+| `awsroute53resolverendpoint` | 2026-12-23, `inbound-min`, `outbound-forward-full` (asks for `endpoint_id`, `rule_id`, `rule_association_id`) | tolerated settings: see the catalog rows |
+| `awsroute53resolverfirewall` | 2026-12-23, `full-surface` (asks for `domain_list_id`, `rule_group_id`, `rule_match_id`, `firewall_association_id`) | tolerated settings: see the catalog rows |
+| `awsroute53resolverquerylog` | 2026-12-23, `cloudwatch-destination` (asks for `query_log_config_id`, `query_log_association_id`) | tolerated settings: see the catalog rows |
+| `awsroute53zone` | 2026-12-22, `private-vpc`, `public-zone` (asks for `hosted_zone_id`) | tolerated settings: see the catalog rows |
+| `awss3bucket` | 2026-12-23, `full-surface`, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awss3directorybucket` | 2026-12-22, `express-scratch` (asks for `bucket_name`) | tolerated settings: see the catalog rows |
+| `awss3objectset` | 2026-12-22, `full-surface`, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awss3tablebucket` | 2026-12-22, `iceberg-analytics` (asks for `table_bucket_arn`) | tolerated settings: see the catalog rows |
+| `awss3vectorbucket` | 2026-12-22, `kb-embeddings` (asks for `index_arn`, `vector_bucket_arn`) | tolerated settings: see the catalog rows |
+| `awssagemakerdomain` | 2026-12-25, `full-surface`, `minimal` (asks for `sagemaker_domain_id`, `space_arn`, `user_profile_arn`) | tolerated settings: see the catalog rows |
+| `awssagemakerendpoint` | 2026-12-24, `full-surface`, `minimal` (asks for `endpoint_name`, `endpoint_config_name`) | tolerated settings: see the catalog rows |
+| `awssagemakerfeaturegroup` | 2026-12-25, `full-surface`, `minimal` (asks for `feature_group_name`) | tolerated settings: see the catalog rows |
+| `awssagemakerimage` | 2026-12-24, `full-surface`, `minimal` (asks for `image_name`) | tolerated settings: see the catalog rows |
+| `awssagemakermlflowapp` | 2026-12-25, `full-surface`, `minimal` (asks for `app_arn`) | tolerated settings: see the catalog rows |
+| `awssagemakermlflowserver` | 2026-12-25, `full-surface` (asks for `tracking_server_name`) | tolerated settings: see the catalog rows |
+| `awssagemakermodel` | 2026-12-24, `full-surface`, `minimal` (asks for `model_name`) | tolerated settings: see the catalog rows |
+| `awssagemakermodelregistry` | 2026-12-24, `full-surface`, `minimal` (asks for `model_package_group_name`) | tolerated settings: see the catalog rows |
+| `awssagemakernotebookinstance` | 2026-12-24, `full-surface`, `minimal` (asks for `notebook_instance_name`, `lifecycle_config_name`) | tolerated settings: see the catalog rows |
+| `awssagemakerpipeline` | 2026-12-24, `full-surface`, `minimal` (asks for `pipeline_name`) | tolerated settings: see the catalog rows |
+| `awssecretsmanagersecret` | 2026-12-22, `full-surface`, `minimal` (asks for `secret_arn`, `version_id`) | tolerated settings: see the catalog rows |
+| `awssecuritygroup` | 2026-12-23, `rules-rich` (asks for `security_group_id`) | tolerated settings: see the catalog rows |
+| `awsserverlesselasticache` | 2026-12-24, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awssesaccountsettings` | 2026-12-22, `suppression-and-vdm` (asks for `account_id`) | tolerated settings: see the catalog rows |
+| `awssesconfigurationset` | 2026-12-22, `event-destinations`, `minimal` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awssesemailidentity` | 2026-12-22, `domain-easy-dkim` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awssnssubscription` | 2026-12-22, `sqs-fanout` (asks for `subscription_arn`) | tolerated settings: see the catalog rows |
+| `awssnstopic` | 2026-12-22, `standard-topic` (asks for `topic_arn`) | tolerated settings: see the catalog rows |
+| `awssqsqueue` | 2026-12-22, `fifo-full-surface`, `standard-opt-out` (asks for `queue_url`) | tolerated settings: see the catalog rows |
+| `awsssmassociation` | 2026-12-22, `tagged-patch-scan` (asks for `association_id`) | tolerated settings: see the catalog rows |
+| `awsssmdocument` | 2026-12-22, `command-document` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsssmmaintenancewindow` | 2026-12-23, `disabled-patch-window` (asks for `window_id`, `target_id`, `task_id`) | tolerated settings: see the catalog rows |
+| `awsssmparameter` | 2026-12-22, `plain-config`, `secure-string` (nothing asked for) | tolerated settings: see the catalog rows |
+| `awsssmpatchbaseline` | 2026-12-23, `rocky-security-baseline` (asks for `baseline_id`) | tolerated settings: see the catalog rows |
+| `awsstepfunction` | 2026-12-23, `standard-published` (asks for `state_machine_alias_arn`, `state_machine_arn`) | tolerated settings: see the catalog rows |
+| `awssubnet` | 2026-12-23, `minimal`, `routed` (asks for `subnet_id`, `route_table_id`) | tolerated settings: see the catalog rows |
+| `awstransitgateway` | 2026-12-23, `full-dial-hub` (asks for `transit_gateway_id`) | tolerated settings: see the catalog rows |
+| `awstransitgatewayroutetable` | 2026-12-22, `isolated-domain` (asks for `transit_gateway_route_table_id`) | tolerated settings: see the catalog rows |
+| `awstransitgatewayvpcattachment` | 2026-12-23, `two-az-attachment` (asks for `transit_gateway_attachment_id`) | tolerated settings: see the catalog rows |
+| `awsvpc` | 2026-12-22, `minimal` (asks for `vpc_id`, `cidr_association_id`) | tolerated settings: see the catalog rows |
+| `awsvpcendpoint` | 2026-12-22, `gateway-s3`, `interface-sts` (asks for `vpc_endpoint_id`) | tolerated settings: see the catalog rows |
+| `awsvpcpeering` | 2026-12-22, `auto-accept` (asks for `peering_connection_id`) | tolerated settings: see the catalog rows |
+| `awswafipset` | 2026-12-22, `office-allowlist` (asks for `ip_set_id`) | tolerated settings: see the catalog rows |
+| `awswafregexpatternset` | 2026-12-22, `scanner-probes` (asks for `regex_pattern_set_id`) | tolerated settings: see the catalog rows |
+| `awswafwebacl` | 2026-12-23, `full-surface` (asks for `web_acl_id`) | tolerated settings: see the catalog rows |
 | `kubernetesdeployment` | 2026-07-21, all 13 scenarios (workload + service + HPA + PDB + env Secret + created namespace) | `kubernetes_deployment_v1.wait_for_rollout`, `kubernetes_service_v1.wait_for_load_balancer`, `kubernetes_secret_v1.wait_for_service_account_token` (config-only) |
 | `kubernetesstatefulset` | 2026-07-21, all 13 scenarios | same config-only knobs; `kubernetes_stateful_set_v1` `spec.update_strategy` (write-normalized dotted sub-path: the provider importer does not read the block back) |
 | `kubernetesdaemonset` | 2026-07-21, all 5 scenarios | `kubernetes_daemon_set_v1.wait_for_rollout` (config-only) |
