@@ -1,0 +1,55 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: kubernetesplantonplatform
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: /namespaces:create,delete,get,patch,update
+              reach: target
+            - key: /secrets:create,delete,get,patch,update
+              reach: target
+            - key: planton.ai/plantonplatforms:create,delete,get,list,patch,update
+              reach: target
+            - key: planton.ai/plantonplatforms:watch
+              reach: target
+            - key: /secrets:list,watch
+              reach: target
+            - key: /namespaces:list,watch
+              reach: target
+          granted_permissions:
+            - /namespaces:create
+            - /namespaces:delete
+            - /namespaces:get
+            - /namespaces:list
+            - /namespaces:patch
+            - /namespaces:update
+            - /namespaces:watch
+            - /secrets:create
+            - /secrets:delete
+            - /secrets:get
+            - /secrets:list
+            - /secrets:patch
+            - /secrets:update
+            - /secrets:watch
+            - planton.ai/plantonplatforms:create
+            - planton.ai/plantonplatforms:delete
+            - planton.ai/plantonplatforms:get
+            - planton.ai/plantonplatforms:list
+            - planton.ai/plantonplatforms:patch
+            - planton.ai/plantonplatforms:update
+            - planton.ai/plantonplatforms:watch
+          import:
+            attributes_supplied:
+                - name
+            recipe_digest: 748857875fa57aadb637d38c346cfd96d74f80f2d4a336f1fc067e1221dd7542
+            result: round_tripped
+          module_digest: 3de1eb97341202c42f50cca780b8a512d9b04ea0b83efb06095082498c08a03d
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+            - sized
+            - with-observability
+            - with-vault-keys
+          source: e2e-prove run on 2026-12-25T10:06:25Z
