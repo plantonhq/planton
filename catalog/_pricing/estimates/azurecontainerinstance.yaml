@@ -26,7 +26,7 @@ spec:
           quantity_basis: this container's vCPUs x 730 hours -- the group restarts and runs all month
           list_unit_price: "0.0405"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "14.7825"
         - service_name: Container Instances
           sku_meter: Memory duration
@@ -35,7 +35,7 @@ spec:
           quantity_basis: this container's memory in GB x 730 hours -- the group restarts and runs all month
           list_unit_price: "0.00445"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "3.2485"
       total_list_cost: "18.0310"
       exclusions:
@@ -54,7 +54,7 @@ spec:
           quantity_basis: this container's vCPUs x 730 hours -- the group restarts and runs all month
           list_unit_price: "0.0405"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "29.5650"
         - service_name: Container Instances
           sku_meter: Memory duration
@@ -63,7 +63,7 @@ spec:
           quantity_basis: this container's memory in GB x 730 hours -- the group restarts and runs all month
           list_unit_price: "0.00445"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "6.4970"
       total_list_cost: "36.0620"
       exclusions:
@@ -81,14 +81,14 @@ spec:
           pricing_unit: vCPU-hours
           list_unit_price: "0.01215"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard Spot vCPU Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every hour each vCPU is allocated while the group runs at the Spot rate
         - sku_meter: Memory duration
           service_name: Container Instances
           pricing_unit: GB-hours
           list_unit_price: "0.001335"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq 'eastus' and meterName eq 'Standard Spot Memory Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every hour each GB of memory is allocated while the group runs at the Spot rate
       exclusions:
         - the seconds a group spends pulling its images bill too

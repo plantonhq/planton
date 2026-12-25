@@ -25,14 +25,14 @@ spec:
           pricing_unit: 1K runs
           list_unit_price: "1"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'Cloud Orchestration Activity Run' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every 1,000 activity, trigger and debug runs on Azure's own integration runtimes
         - sku_meter: activity runs on self-hosted machines
           service_name: Azure Data Factory v2
           pricing_unit: 1K runs
           list_unit_price: "1.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'Self Hosted Orchestration Activity Run' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every 1,000 activity runs on a self-hosted integration runtime
       exclusions:
         - how many runs there are follows the pipelines, so what they add up to is not in the total
@@ -50,8 +50,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: each managed private endpoint bills every hour it exists (730 a month), approved or not
           list_unit_price: "0.01"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'global' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           list_cost: "7.3000"
       total_list_cost: "7.3000"
       rates:
@@ -60,14 +60,14 @@ spec:
           pricing_unit: 1K runs
           list_unit_price: "1"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'Cloud Orchestration Activity Run' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every 1,000 activity, trigger and debug runs on Azure's own integration runtimes
         - sku_meter: activity runs on self-hosted machines
           service_name: Azure Data Factory v2
           pricing_unit: 1K runs
           list_unit_price: "1.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'Self Hosted Orchestration Activity Run' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every 1,000 activity runs on a self-hosted integration runtime
       exclusions:
         - how many runs there are follows the pipelines, so what they add up to is not in the total

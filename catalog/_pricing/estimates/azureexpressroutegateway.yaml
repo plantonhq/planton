@@ -26,7 +26,7 @@ spec:
           quantity_basis: the gateway bills its configured scale units (about 2 Gbps of circuit-to-WAN throughput each; the spec requires an explicit 1-10 value, and scaling is a manual operation in Virtual WAN, so the configured value is what bills) x 730 hours at the flat first-five rate -- units 6-10 refuse above
           list_unit_price: "0.42"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'ExpressRoute Scale Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "306.6000"
       total_list_cost: "306.6000"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: the gateway bills its configured scale units (about 2 Gbps of circuit-to-WAN throughput each; the spec requires an explicit 1-10 value, and scaling is a manual operation in Virtual WAN, so the configured value is what bills) x 730 hours at the flat first-five rate -- units 6-10 refuse above
           list_unit_price: "0.42"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'ExpressRoute Scale Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "306.6000"
         - service_name: Virtual WAN
           sku_meter: ExpressRoute connection units
@@ -54,7 +54,7 @@ spec:
           quantity_basis: each composed connection joins one circuit peering to the hub and bills one ExpressRoute connection unit per hour -- Microsoft counts circuit connections, uniformly per connection, so the repeated field's element count is the quantity; a connectionless gateway emits nothing here
           list_unit_price: "0.05"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq 'eastus' and meterName eq 'ExpressRoute Connection Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "36.5000"
       total_list_cost: "343.1000"
       exclusions:

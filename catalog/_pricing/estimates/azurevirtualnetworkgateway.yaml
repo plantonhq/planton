@@ -26,7 +26,7 @@ spec:
           quantity_basis: one gateway x 730 hours at the SKU's own hourly rate -- the tier alone fixes the price (the generation knob changes throughput ceilings, not the rate, and an active-active pair bills the same single SKU rate as active-standby)
           list_unit_price: "0.21"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'VPN Gateway' and armRegionName eq 'eastus' and meterName eq 'VpnGw1AZ' and productName eq 'VPN Gateway' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "153.3000"
       total_list_cost: "153.3000"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: one gateway x 730 hours at the SKU's own hourly rate -- the tier alone fixes the price (the generation knob changes throughput ceilings, not the rate, and an active-active pair bills the same single SKU rate as active-standby)
           list_unit_price: "0.54"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'VPN Gateway' and armRegionName eq 'eastus' and meterName eq 'VpnGw2AZ' and productName eq 'VPN Gateway' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "394.2000"
       total_list_cost: "394.2000"
       exclusions:
@@ -65,7 +65,7 @@ spec:
           quantity_basis: one gateway x 730 hours at the SKU's own hourly rate -- the tier alone fixes the price (the generation knob changes throughput ceilings, not the rate, and an active-active pair bills the same single SKU rate as active-standby)
           list_unit_price: "0.21"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'VPN Gateway' and armRegionName eq 'eastus' and meterName eq 'VpnGw1AZ' and productName eq 'VPN Gateway' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "153.3000"
       total_list_cost: "153.3000"
       exclusions:

@@ -26,7 +26,7 @@ spec:
           quantity_basis: always-ready instances x their memory in GB (2 when unset) x 2,628,000 seconds a month (730 hours) at the baseline rate
           list_unit_price: "0.000004"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'Always Ready Baseline' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "21.0240"
       total_list_cost: "21.0240"
       rates:
@@ -35,14 +35,14 @@ spec:
           pricing_unit: GB-seconds
           list_unit_price: "0.000016"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'Always Ready Execution Time' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB-second an always-ready instance spends running functions, on top of its baseline
         - sku_meter: on demand execution time
           service_name: Functions
           pricing_unit: GB-seconds
           list_unit_price: "0.000026"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'On Demand Execution Time' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB-second an on-demand instance spends running functions, after the first 100,000 a month
       exclusions:
         - executions bill a small fee per million, after the first 250,000 a month on demand
@@ -58,7 +58,7 @@ spec:
           pricing_unit: GB-seconds
           list_unit_price: "0.000026"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'On Demand Execution Time' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB-second an on-demand instance spends running functions, after the first 100,000 a month
       exclusions:
         - executions bill a small fee per million, after the first 250,000 a month on demand
@@ -76,7 +76,7 @@ spec:
           quantity_basis: always-ready instances x their memory in GB (2 when unset) x 2,628,000 seconds a month (730 hours) at the baseline rate
           list_unit_price: "0.000004"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'Always Ready Baseline' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "21.0240"
       total_list_cost: "21.0240"
       rates:
@@ -85,14 +85,14 @@ spec:
           pricing_unit: GB-seconds
           list_unit_price: "0.000016"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'Always Ready Execution Time' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB-second an always-ready instance spends running functions, on top of its baseline
         - sku_meter: on demand execution time
           service_name: Functions
           pricing_unit: GB-seconds
           list_unit_price: "0.000026"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq 'eastus' and meterName eq 'On Demand Execution Time' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB-second an on-demand instance spends running functions, after the first 100,000 a month
       exclusions:
         - executions bill a small fee per million, after the first 250,000 a month on demand

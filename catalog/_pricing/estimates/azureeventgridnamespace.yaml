@@ -26,7 +26,7 @@ spec:
           quantity_basis: capacity TUs (Azure's default 1 when unset; 1-40, updatable in place) x 730 hours at the Standard Throughput Unit rate -- pre-purchased capacity that bills every hour it is provisioned, traffic or none
           list_unit_price: "0.04"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'eastus' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "29.2000"
       total_list_cost: "29.2000"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: capacity TUs (Azure's default 1 when unset; 1-40, updatable in place) x 730 hours at the Standard Throughput Unit rate -- pre-purchased capacity that bills every hour it is provisioned, traffic or none
           list_unit_price: "0.04"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'eastus' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "29.2000"
       total_list_cost: "29.2000"
       exclusions:

@@ -21,7 +21,7 @@ spec:
       total_list_cost: "0.00"
       exclusions:
         - apps on the Consumption profile bill their own vCPU, memory and requests on their own components
-      notes: The environment has no charge of its own. The apps placed in it do.
+      notes: In Azure's own network the environment has no charge of its own. The apps placed in it do.
     - preset: 02-workload-profiles-vnet
       region_assumption: eastus
       currency: USD
@@ -34,7 +34,7 @@ spec:
           quantity_basis: the profile machine's vCPUs x minimum_count x 730 hours
           list_unit_price: "0.057077"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated vCPU Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "166.66484"
           at_most_quantity: "14600"
           at_most_basis: the profile machine's vCPUs x maximum_count x 730 hours
@@ -46,7 +46,7 @@ spec:
           quantity_basis: one management fee for every hour the environment has a dedicated profile
           list_unit_price: "0.1"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated Plan Management' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "73.0000"
         - service_name: Azure Container Apps
           sku_meter: dedicated memory GiB hours
@@ -55,7 +55,7 @@ spec:
           quantity_basis: the profile machine's memory in GiB x minimum_count x 730 hours
           list_unit_price: "0.004978"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Dedicated Memory Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "58.14304"
           at_most_quantity: "58400"
           at_most_basis: the profile machine's memory in GiB x maximum_count x 730 hours

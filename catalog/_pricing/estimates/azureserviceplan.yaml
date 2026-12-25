@@ -26,7 +26,7 @@ spec:
           quantity_basis: worker_count instances (1 when unset, the platform default) x 730 hours at the declared (SKU, OS) pair's hourly rate -- serverless SKUs provision no always-on instances and emit no committed line
           list_unit_price: "0.095"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure App Service' and armRegionName eq 'eastus' and meterName eq 'S1 App' and productName eq 'Azure App Service Standard Plan - Linux' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "69.3500"
       total_list_cost: "69.3500"
       exclusions:
@@ -43,7 +43,7 @@ spec:
           quantity_basis: worker_count instances (1 when unset, the platform default) x 730 hours at the declared (SKU, OS) pair's hourly rate -- serverless SKUs provision no always-on instances and emit no committed line
           list_unit_price: "0.155"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure App Service' and armRegionName eq 'eastus' and meterName eq 'P1 v3 App' and productName eq 'Azure App Service Premium v3 Plan - Linux' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "339.4500"
       total_list_cost: "339.4500"
       exclusions:

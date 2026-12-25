@@ -25,14 +25,14 @@ spec:
           pricing_unit: vCPU-seconds
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every second an execution runs, for each vCPU its containers ask for
         - sku_meter: active memory usage
           service_name: Azure Container Apps
           pricing_unit: GiB-seconds
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every second an execution runs, for each GiB of memory its containers ask for
       exclusions:
         - how often the job runs, and for how long, follows its trigger and its work, so what it adds up to is not in the total
@@ -49,14 +49,14 @@ spec:
           pricing_unit: vCPU-seconds
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every second an execution runs, for each vCPU its containers ask for
         - sku_meter: active memory usage
           service_name: Azure Container Apps
           pricing_unit: GiB-seconds
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every second an execution runs, for each GiB of memory its containers ask for
       exclusions:
         - how often the job runs, and for how long, follows its trigger and its work, so what it adds up to is not in the total
@@ -73,14 +73,14 @@ spec:
           pricing_unit: vCPU-seconds
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every second an execution runs, for each vCPU its containers ask for
         - sku_meter: active memory usage
           service_name: Azure Container Apps
           pricing_unit: GiB-seconds
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every second an execution runs, for each GiB of memory its containers ask for
       exclusions:
         - how often the job runs, and for how long, follows its trigger and its work, so what it adds up to is not in the total

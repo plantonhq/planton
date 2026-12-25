@@ -26,7 +26,7 @@ spec:
           quantity_basis: one Premium SSD disk at the flat monthly fee of the smallest tier that holds disk_size_gb
           list_unit_price: "38.012142"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P15 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "38.012142"
       total_list_cost: "38.012142"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: IOPS above the 3,000 every Premium SSD v2 disk includes, every hour of the month
           list_unit_price: "0.000007"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned IOPS' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "25.5500"
         - service_name: Storage
           sku_meter: provisioned capacity
@@ -54,7 +54,7 @@ spec:
           quantity_basis: disk_size_gb billed per GiB-hour, every hour of the month
           list_unit_price: "0.00011"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned Capacity' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "10.2784"
         - service_name: Storage
           sku_meter: provisioned throughput
@@ -63,7 +63,7 @@ spec:
           quantity_basis: MBps above the 125 every Premium SSD v2 disk includes, every hour of the month
           list_unit_price: "0.000055"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned Throughput (MBps)' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "7.02625"
       total_list_cost: "42.85465"
       exclusions:

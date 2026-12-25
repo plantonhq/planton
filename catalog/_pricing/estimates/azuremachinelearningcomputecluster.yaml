@@ -26,7 +26,7 @@ spec:
           pricing_unit: hours
           list_unit_price: "0.293"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every hour one node runs, including the idle time before it is removed
       exclusions:
         - nodes added for jobs, up to max_node_count, bill for as long as they run
@@ -44,7 +44,7 @@ spec:
           pricing_unit: hours
           list_unit_price: "3.06"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_NC6s_v3' and meterName eq 'NC6s v3' and productName eq 'Virtual Machines NCSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every hour one node runs, including the idle time before it is removed
       exclusions:
         - nodes added for jobs, up to max_node_count, bill for as long as they run
@@ -62,7 +62,7 @@ spec:
           pricing_unit: hours
           list_unit_price: "0.0585"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2 Low Priority' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every hour one low-priority node runs, including the idle time before it is removed
       exclusions:
         - nodes added for jobs, up to max_node_count, bill for as long as they run

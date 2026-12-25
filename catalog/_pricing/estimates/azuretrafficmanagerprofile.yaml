@@ -25,7 +25,7 @@ spec:
           pricing_unit: 1M queries
           list_unit_price: "0.54"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and meterName eq 'DNS Queries' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every million DNS queries answered, up to the first billion in a month
       exclusions:
         - how many queries there are follows the visitors, so what they add up to is not in the total
@@ -42,7 +42,7 @@ spec:
           pricing_unit: 1M queries
           list_unit_price: "0.54"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and meterName eq 'DNS Queries' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every million DNS queries answered, up to the first billion in a month
       exclusions:
         - how many queries there are follows the visitors, so what they add up to is not in the total

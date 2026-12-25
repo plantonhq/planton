@@ -26,7 +26,7 @@ spec:
           quantity_basis: an M30 shard provisions 2 vCores, x shard_count shards x 730 hours -- the published per-node price is exactly the vCore count times the general-purpose per-vCore meter; high availability runs one standby shard per primary with the same compute configuration, billing the same 2 vCores x shard_count x 730 hours again
           list_unit_price: "0.068961"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Cosmos_DB_for_MongoDB_Coordinator_Node_1vCore' and productName eq 'Azure DocumentDB' and skuName eq 'Coordinator Node 1 vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "201.36612"
         - service_name: Azure Cosmos DB
           sku_meter: shard storage
@@ -35,7 +35,7 @@ spec:
           quantity_basis: every physical shard carries the same provisioned storage, so storage_size_in_gb x shard_count bills per GiB-month whether used or empty; high availability runs one standby shard per primary with the same storage configuration, billing the same provisioned GiB again
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq 'eastus' and armSkuName eq 'Azure_Cosmos_DB_for_MongoDB_General_Purpose_Storage' and meterName eq 'General Purpose Storage Data Stored' and productName eq 'Azure DocumentDB' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "29.4400"
       total_list_cost: "230.80612"
       exclusions:

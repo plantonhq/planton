@@ -26,7 +26,7 @@ spec:
           quantity_basis: search units = replicas x partitions (each defaults to 1, the service default when unset) x 730 hours at the sku's per-SU hourly rate
           list_unit_price: "0.336"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cognitive Search' and armRegionName eq 'eastus' and meterName eq 'Standard S1 Unit' and productName eq 'Azure AI Search' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "735.8400"
       total_list_cost: "735.8400"
       exclusions:
@@ -44,7 +44,7 @@ spec:
           quantity_basis: search units = replicas x partitions (each defaults to 1, the service default when unset) x 730 hours at the sku's per-SU hourly rate
           list_unit_price: "0.101"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cognitive Search' and armRegionName eq 'eastus' and meterName eq 'Basic Unit' and productName eq 'Azure AI Search' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "73.7300"
       total_list_cost: "73.7300"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: search units = replicas x partitions (each defaults to 1, the service default when unset) x 730 hours at the sku's per-SU hourly rate
           list_unit_price: "0.336"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cognitive Search' and armRegionName eq 'eastus' and meterName eq 'Standard S1 Unit' and productName eq 'Azure AI Search' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "490.5600"
       total_list_cost: "490.5600"
       exclusions:

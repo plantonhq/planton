@@ -26,7 +26,7 @@ spec:
           quantity_basis: the instance count x 730 hours at the size's Linux pay-as-you-go rate
           list_unit_price: "0.096"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "210.2400"
       total_list_cost: "210.2400"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: "the instance count x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills"
           list_unit_price: "0.096"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "210.2400"
       total_list_cost: "210.2400"
       exclusions:

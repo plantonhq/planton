@@ -25,7 +25,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "2.3"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Log Analytics' and armRegionName eq 'eastus' and meterName eq 'Analytics Logs Data Ingestion' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB of analytics logs sent to the workspace, after the first 5 GB a month
       exclusions:
         - pay-as-you-go ingestion bills per GB ingested past the billing account's 5 GB monthly free grant, following what the estate's agents, diagnostic settings, and applications write
@@ -44,7 +44,7 @@ spec:
           quantity_basis: the commitment tier bills its flat fee once per day regardless of ingested volume -- 730 hours / 24 = 30.416667 days a month at the 100 GB/day tier's daily rate, accruing from the moment the tier is selected
           list_unit_price: "196"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq '100 GB Commitment Tier Capacity Reservation' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "5961.666732"
       total_list_cost: "5961.666732"
       exclusions:
@@ -63,7 +63,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "2.3"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Log Analytics' and armRegionName eq 'eastus' and meterName eq 'Analytics Logs Data Ingestion' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB of analytics logs sent to the workspace, after the first 5 GB a month
       exclusions:
         - pay-as-you-go ingestion bills per GB ingested past the billing account's 5 GB monthly free grant, following what the estate's agents, diagnostic settings, and applications write

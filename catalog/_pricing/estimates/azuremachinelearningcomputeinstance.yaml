@@ -26,7 +26,7 @@ spec:
           quantity_basis: one always-on VM x 730 hours at the virtual_machine_size's Linux pay-as-you-go rate; Azure Machine Learning adds no fee of its own
           list_unit_price: "0.293"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "213.8900"
         - service_name: Storage
           sku_meter: instance disk
@@ -35,7 +35,7 @@ spec:
           quantity_basis: Azure keeps one 128 GiB Premium SSD (P10) for the instance, and it bills every month, even while the instance is stopped
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "19.7100"
       total_list_cost: "233.6000"
       exclusions:
@@ -56,7 +56,7 @@ spec:
           quantity_basis: one always-on VM x 730 hours at the virtual_machine_size's Linux pay-as-you-go rate; Azure Machine Learning adds no fee of its own
           list_unit_price: "0.293"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "213.8900"
         - service_name: Storage
           sku_meter: instance disk
@@ -65,7 +65,7 @@ spec:
           quantity_basis: Azure keeps one 128 GiB Premium SSD (P10) for the instance, and it bills every month, even while the instance is stopped
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "19.7100"
       total_list_cost: "233.6000"
       exclusions:

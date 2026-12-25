@@ -25,7 +25,7 @@ spec:
           pricing_unit: 100K operations
           list_unit_price: "0.06"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'eastus' and meterName eq 'Standard Operations' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every event published, every delivery attempt and every advanced filter check, counted in 64 KB units
       exclusions:
         - how many operations there are follows the events, so what they add up to is not in the total
@@ -42,7 +42,7 @@ spec:
           pricing_unit: 100K operations
           list_unit_price: "0.06"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'eastus' and meterName eq 'Standard Operations' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every event published, every delivery attempt and every advanced filter check, counted in 64 KB units
       exclusions:
         - how many operations there are follows the events, so what they add up to is not in the total

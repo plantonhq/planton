@@ -26,7 +26,7 @@ spec:
           quantity_basis: one port pair's 10 Gbps monthly fee with metered data (the default when billing_type is unset)
           list_unit_price: "6000"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "6000.0000"
       total_list_cost: "6000.0000"
       exclusions:
@@ -46,7 +46,7 @@ spec:
           quantity_basis: one port pair's 10 Gbps monthly fee with metered data (the default when billing_type is unset)
           list_unit_price: "6000"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "6000.0000"
       total_list_cost: "6000.0000"
       exclusions:
@@ -66,7 +66,7 @@ spec:
           quantity_basis: one port pair's 100 Gbps monthly fee with unlimited data
           list_unit_price: "250000"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port Unlimited 100 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "250000.0000"
       total_list_cost: "250000.0000"
       exclusions:

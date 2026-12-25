@@ -25,21 +25,21 @@ spec:
           pricing_unit: 10K transactions
           list_unit_price: "0.03"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every authenticated call on a secret, a certificate or an RSA 2048-bit key
         - sku_meter: advanced key operations
           service_name: Key Vault
           pricing_unit: 10K transactions
           list_unit_price: "0.15"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Advanced Key Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every operation on a larger RSA key or an elliptic-curve key
         - sku_meter: certificate renewals
           service_name: Key Vault
           pricing_unit: renewals
           list_unit_price: "3"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Certificate Renewal Request' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every certificate the vault renews with its issuer
       exclusions:
         - hardware-protected keys and scheduled key rotations bill on the key components in this vault
@@ -55,21 +55,21 @@ spec:
           pricing_unit: 10K transactions
           list_unit_price: "0.03"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Operations' and skuName eq 'Premium' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every authenticated call on a secret, a certificate or an RSA 2048-bit key
         - sku_meter: advanced key operations
           service_name: Key Vault
           pricing_unit: 10K transactions
           list_unit_price: "0.15"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Advanced Key Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every operation on a larger RSA key or an elliptic-curve key
         - sku_meter: certificate renewals
           service_name: Key Vault
           pricing_unit: renewals
           list_unit_price: "3"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Certificate Renewal Request' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every certificate the vault renews with its issuer
       exclusions:
         - hardware-protected keys and scheduled key rotations bill on the key components in this vault
@@ -85,21 +85,21 @@ spec:
           pricing_unit: 10K transactions
           list_unit_price: "0.03"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every authenticated call on a secret, a certificate or an RSA 2048-bit key
         - sku_meter: advanced key operations
           service_name: Key Vault
           pricing_unit: 10K transactions
           list_unit_price: "0.15"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Advanced Key Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every operation on a larger RSA key or an elliptic-curve key
         - sku_meter: certificate renewals
           service_name: Key Vault
           pricing_unit: renewals
           list_unit_price: "3"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Certificate Renewal Request' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every certificate the vault renews with its issuer
       exclusions:
         - hardware-protected keys and scheduled key rotations bill on the key components in this vault

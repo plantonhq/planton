@@ -18,10 +18,6 @@ spec:
     assumption: eastus
   lines:
     - sku_meter: Registry unit
-      applies_when:
-        - field_path: sku
-          op: not_equals
-          value: BASIC
       quantity:
         - constant: "30.4167"
       price_lookup:
@@ -42,11 +38,6 @@ spec:
       price_slug: acr-premium-registry-replication-unit
       basis: one Premium replication unit per geo-replica x 30.4167 days -- each replica actually bills at its own location's rate, and replica locations are deployment choices, so every replica is priced at the registry's own region's rate
   exclusions:
-    - applies_when:
-        - field_path: sku
-          op: equals
-          value: BASIC
-      text: the Basic tier's daily registry-unit meter is not yet in the price book
     - text: storage beyond the SKU's included quota bills per GB-month (the Data Stored meter), and each geo-replica's storage bills again in its region
     - text: ACR Tasks (image builds) bill per vCPU-second of build time (the Task vCPU Duration meter)
     - text: image pulls bill network egress to wherever the pullers run

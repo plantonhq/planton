@@ -26,7 +26,7 @@ spec:
           quantity_basis: a STANDARD firewall bills its flat deployment fee every hour it exists (x 730), regardless of scale -- Azure autoscales the underlying instances without changing this meter, and availability zones add nothing
           list_unit_price: "1.25"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Firewall' and armRegionName eq 'eastus' and meterName eq 'Standard Deployment' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "912.5000"
       total_list_cost: "912.5000"
       exclusions:
@@ -47,7 +47,7 @@ spec:
           quantity_basis: a STANDARD firewall bills its flat deployment fee every hour it exists (x 730), regardless of scale -- Azure autoscales the underlying instances without changing this meter, and availability zones add nothing
           list_unit_price: "1.25"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Firewall' and armRegionName eq 'eastus' and meterName eq 'Standard Deployment' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "912.5000"
       total_list_cost: "912.5000"
       exclusions:

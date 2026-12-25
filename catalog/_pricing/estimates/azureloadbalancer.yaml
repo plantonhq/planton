@@ -25,8 +25,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: load-balancing and outbound rules bill one hourly fee together for the first five; inbound NAT rules are free
           list_unit_price: "0.025"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           list_cost: "18.2500"
       total_list_cost: "18.2500"
       rates:
@@ -34,8 +34,8 @@ spec:
           service_name: Load Balancer
           pricing_unit: GB
           list_unit_price: "0.005"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           basis: every GB the load-balancing and outbound rules carry
       exclusions:
         - the referenced public IPs and the backend machines bill on their own components
@@ -51,8 +51,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: load-balancing and outbound rules bill one hourly fee together for the first five; inbound NAT rules are free
           list_unit_price: "0.025"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           list_cost: "18.2500"
       total_list_cost: "18.2500"
       rates:
@@ -60,8 +60,8 @@ spec:
           service_name: Load Balancer
           pricing_unit: GB
           list_unit_price: "0.005"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           basis: every GB the load-balancing and outbound rules carry
       exclusions:
         - the referenced public IPs and the backend machines bill on their own components
@@ -77,8 +77,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: load-balancing and outbound rules bill one hourly fee together for the first five; inbound NAT rules are free
           list_unit_price: "0.025"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           list_cost: "18.2500"
       total_list_cost: "18.2500"
       rates:
@@ -86,8 +86,8 @@ spec:
           service_name: Load Balancer
           pricing_unit: GB
           list_unit_price: "0.005"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           basis: every GB the load-balancing and outbound rules carry
       exclusions:
         - the referenced public IPs and the backend machines bill on their own components

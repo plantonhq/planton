@@ -26,7 +26,7 @@ spec:
           quantity_basis: the v2 fixed meter bills every provisioned hour at the SKU's rate (x 730) -- the same per hour regardless of instance count, even at an autoscale floor of zero
           list_unit_price: "0.2"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "146.0000"
         - service_name: Application Gateway
           sku_meter: capacity units
@@ -35,7 +35,7 @@ spec:
           quantity_basis: the autoscale minimum is a billing floor -- min_capacity instances reserve 10 capacity units each, billed whether or not traffic arrives; min_capacity x 10 x 730 at the SKU's capacity-unit rate
           list_unit_price: "0.008"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "116.8000"
       total_list_cost: "262.8000"
       exclusions:
@@ -56,7 +56,7 @@ spec:
           quantity_basis: the v2 fixed meter bills every provisioned hour at the SKU's rate (x 730) -- the same per hour regardless of instance count, even at an autoscale floor of zero
           list_unit_price: "0.36"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway WAF v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "262.8000"
         - service_name: Application Gateway
           sku_meter: capacity units
@@ -65,7 +65,7 @@ spec:
           quantity_basis: the autoscale minimum is a billing floor -- min_capacity instances reserve 10 capacity units each, billed whether or not traffic arrives; min_capacity x 10 x 730 at the SKU's capacity-unit rate
           list_unit_price: "0.0144"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway WAF v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "210.2400"
       total_list_cost: "473.0400"
       exclusions:
@@ -86,7 +86,7 @@ spec:
           quantity_basis: the v2 fixed meter bills every provisioned hour at the SKU's rate (x 730) -- the same per hour regardless of instance count, even at an autoscale floor of zero
           list_unit_price: "0.2"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "146.0000"
         - service_name: Application Gateway
           sku_meter: capacity units
@@ -95,7 +95,7 @@ spec:
           quantity_basis: each manually scaled instance reserves 10 capacity units billed every hour the gateway is active, load or no load -- capacity x 10 x 730 at the SKU's capacity-unit rate
           list_unit_price: "0.008"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq 'eastus' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "116.8000"
       total_list_cost: "262.8000"
       exclusions:

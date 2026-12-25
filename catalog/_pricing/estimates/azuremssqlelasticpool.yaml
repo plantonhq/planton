@@ -26,7 +26,7 @@ spec:
           quantity_basis: the pool's provisioned eDTU capacity bills per eDTU per day; 30.4167 days is the 730-hour month convention divided by 24 (the same convention every hourly line uses, rounded at the fourth decimal)
           list_unit_price: "0.0725"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and productName eq 'SQL Database Elastic Pool - Standard' and skuName eq '1 DTU' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "220.521075"
       total_list_cost: "220.521075"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: a General Purpose pool bills its provisioned capacity in vCores x 730 hours at the Gen5 per-vCore rate
           list_unit_price: "0.152217"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "444.47364"
         - service_name: SQL Database
           sku_meter: pool storage
@@ -54,7 +54,7 @@ spec:
           quantity_basis: the pool storage cap (max_size_gb) plus the 30 percent Azure adds for log files bills per GB-month at the General Purpose rate whether used or empty
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'General Purpose Data Stored' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "76.5440"
       total_list_cost: "521.01764"
       exclusions:
@@ -73,7 +73,7 @@ spec:
           quantity_basis: pay-as-you-go SQL licensing bills per provisioned vCore-hour at the Business Critical license rate -- Azure's default when license_type is unset; BASE_PRICE removes this line
           list_unit_price: "0.375"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool Business Critical - SQL License' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "1095.0000"
         - service_name: SQL Database
           sku_meter: pool compute
@@ -82,7 +82,7 @@ spec:
           quantity_basis: a Business Critical pool bills its provisioned capacity in vCores x 730 hours at the Gen5 per-vCore rate, local SSD and the built-in replicas included
           list_unit_price: "0.304435"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool Business Critical - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "888.9502"
         - service_name: SQL Database
           sku_meter: pool storage
@@ -91,7 +91,7 @@ spec:
           quantity_basis: the pool storage cap (max_size_gb) plus the 30 percent Azure adds for log files bills per GB-month at the Business Critical local-SSD rate whether used or empty
           list_unit_price: "0.25"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'Business Critical Data Stored' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "83.2000"
       total_list_cost: "2067.1502"
       exclusions:

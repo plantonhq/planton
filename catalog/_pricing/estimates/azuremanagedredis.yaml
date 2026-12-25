@@ -26,7 +26,7 @@ spec:
           quantity_basis: one instance billed every hour of the month at its size's rate, which includes the high-availability pair
           list_unit_price: "0.032"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'B1 Cache Instance' and productName eq 'Azure Managed Redis - Balanced' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "23.3600"
       total_list_cost: "23.3600"
       exclusions:
@@ -44,7 +44,7 @@ spec:
           quantity_basis: one instance billed every hour of the month at its size's rate, which includes the high-availability pair
           list_unit_price: "0.216"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'M10 Cache Instance' and productName eq 'Azure Managed Redis - Memory Optimized' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "157.6800"
       total_list_cost: "157.6800"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: one instance billed every hour of the month at its size's rate, which includes the high-availability pair
           list_unit_price: "0.065"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'B3 Cache Instance' and productName eq 'Azure Managed Redis - Balanced' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "47.4500"
       total_list_cost: "47.4500"
       exclusions:

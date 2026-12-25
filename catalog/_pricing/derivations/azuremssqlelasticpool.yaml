@@ -1,7 +1,7 @@
 # Cost derivation: the machine-executable rules turning any
 # AzureMssqlElasticPool manifest's spec values into metered quantities
-# and price choices -- per-eDTU-day bundled pricing for the Standard DTU
-# pool, per-vCore compute plus the pay-as-you-go SQL license meter for
+# and price choices -- per-eDTU-day bundled pricing for the Basic and
+# Standard DTU pools, per-vCore compute plus the pay-as-you-go SQL license meter for
 # the General Purpose and Business Critical vCore pools, and the
 # provisioned pool storage cap per GB-month. The estimate generator
 # replays the catalog presets through these rules; a server-side
@@ -21,6 +21,9 @@ spec:
     - when:
         - field_path: sku_name
           op: not_equals
+          value: BasicPool
+        - field_path: sku_name
+          op: not_equals
           value: StandardPool
         - field_path: sku_name
           op: not_equals
@@ -28,7 +31,7 @@ spec:
         - field_path: sku_name
           op: not_equals
           value: BC_Gen5
-      reason: only the StandardPool, GP_Gen5, and BC_Gen5 pool skus are pinned in the price book -- pricing any other sku would guess its rate
+      reason: only the BasicPool, StandardPool, GP_Gen5, and BC_Gen5 pool skus are pinned in the price book -- pricing any other sku would guess its rate
     - when:
         - field_path: max_size_bytes
           op: is_set
@@ -63,6 +66,17 @@ spec:
           op: is_set
       reason: an explicit cap on a Standard pool can exceed the capacity's included storage allowance, and the extra-storage meter is not in the price book -- leave the cap unset to ride the included allowance
   lines:
+    - sku_meter: pool eDTUs
+      applies_when:
+        - field_path: sku_name
+          op: equals
+          value: BasicPool
+      quantity:
+        - field_value:
+            field_path: capacity
+        - constant: "30.4167"
+      price_slug: mssql-basic-pool-edtu
+      basis: the pool's provisioned eDTU capacity bills per eDTU per day; 30.4167 days is the 730-hour month convention divided by 24 (the same convention every hourly line uses, rounded at the fourth decimal)
     - sku_meter: pool eDTUs
       applies_when:
         - field_path: sku_name
@@ -150,6 +164,11 @@ spec:
     - text: point-in-time-restore backup storage beyond the free allowance follows the member databases' churn and retention settings
     - text: network egress follows client placement
   notes:
+    - applies_when:
+        - field_path: sku_name
+          op: equals
+          value: BasicPool
+      text: A Basic pool's storage is fixed by its eDTU capacity and included in the eDTU rate (a 100-eDTU Basic pool holds 9.765625 GB); a max_size_gb set at that cap or below adds nothing, and Basic offers no extra storage to buy.
     - applies_when:
         - field_path: sku_name
           op: equals

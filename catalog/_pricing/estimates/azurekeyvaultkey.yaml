@@ -25,7 +25,7 @@ spec:
           pricing_unit: 10K transactions
           list_unit_price: "0.03"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every operation on this key by the services that use it
       exclusions:
         - the number of operations follows the services that use this key, so what they add up to is not in the total
@@ -41,7 +41,7 @@ spec:
           quantity_basis: a hardware-protected RSA 2048-bit key bills a flat monthly fee for its one active version
           list_unit_price: "1"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Premium HSM-protected RSA 2048-bit key' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "1.0000"
       total_list_cost: "1.0000"
       rates:
@@ -50,14 +50,14 @@ spec:
           pricing_unit: 10K transactions
           list_unit_price: "0.03"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every operation on this key by the services that use it
         - sku_meter: automated key rotation
           service_name: Key Vault
           pricing_unit: rotations
           list_unit_price: "1"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Automated Key Rotation' and skuName eq 'Premium' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every rotation the policy schedules
       exclusions:
         - the number of operations follows the services that use this key, so what they add up to is not in the total
@@ -75,7 +75,7 @@ spec:
           pricing_unit: 10K transactions
           list_unit_price: "0.15"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Advanced Key Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every signature or verification with this key; elliptic-curve keys bill the advanced rate
       exclusions:
         - the number of operations follows the services that use this key, so what they add up to is not in the total

@@ -25,14 +25,14 @@ spec:
           pricing_unit: emails
           list_unit_price: "0.00002"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Emails' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every email sent
         - sku_meter: push notifications
           service_name: Azure Monitor
           pricing_unit: notifications
           list_unit_price: "0.00002"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Notifications Push Notification' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every push notification to the Azure mobile app
       exclusions:
         - how many notifications there are follows the alerts, so what they add up to is not in the total
@@ -51,7 +51,7 @@ spec:
           pricing_unit: 10 notifications
           list_unit_price: "0.00006"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Notifications Secure web hook' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every 10 calls to a webhook that signs in with Entra ID
       exclusions:
         - how many notifications there are follows the alerts, so what they add up to is not in the total
@@ -69,7 +69,7 @@ spec:
           pricing_unit: emails
           list_unit_price: "0.00002"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Emails' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every email sent, one to each person who holds the role
       exclusions:
         - how many notifications there are follows the alerts, so what they add up to is not in the total

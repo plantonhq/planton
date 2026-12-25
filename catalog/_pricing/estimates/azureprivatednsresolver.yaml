@@ -26,7 +26,7 @@ spec:
           quantity_basis: one flat monthly fee per declared inbound endpoint, prorated to hours if deleted earlier -- the rate is uniform across endpoints and identical in every Azure DNS billing geography, so endpoint count is the whole quantity
           list_unit_price: "180"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Resolver Inbound Endpoint' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "180.0000"
         - service_name: Azure DNS
           sku_meter: outbound resolver endpoints
@@ -35,7 +35,7 @@ spec:
           quantity_basis: one flat monthly fee per declared outbound endpoint, the same list rate as the inbound meter -- an inbound-only resolver simply has zero of these
           list_unit_price: "180"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Resolver Outbound Endpoint' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "180.0000"
       total_list_cost: "360.0000"
       exclusions:
@@ -54,7 +54,7 @@ spec:
           quantity_basis: one flat monthly fee per declared inbound endpoint, prorated to hours if deleted earlier -- the rate is uniform across endpoints and identical in every Azure DNS billing geography, so endpoint count is the whole quantity
           list_unit_price: "180"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Resolver Inbound Endpoint' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "180.0000"
       total_list_cost: "180.0000"
       exclusions:

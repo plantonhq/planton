@@ -26,7 +26,7 @@ spec:
           quantity_basis: one machine x 730 hours at the size's Linux pay-as-you-go rate
           list_unit_price: "0.096"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "70.0800"
       total_list_cost: "70.0800"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: "one machine x 730 hours at the base rate: Azure Hybrid Benefit brings your own Windows license, so only the machine bills"
           list_unit_price: "0.096"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3' and meterName eq 'D2s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "70.0800"
         - service_name: Storage
           sku_meter: OS disk storage
@@ -54,7 +54,7 @@ spec:
           quantity_basis: one Premium SSD OS disk at the monthly fee of the smallest tier that holds os_disk.disk_size_gb
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "19.7100"
       total_list_cost: "89.7900"
       exclusions:
@@ -72,7 +72,7 @@ spec:
           quantity_basis: Spot has no figure for now -- Azure moves its price with spare capacity, never above the pay-as-you-go price
           list_unit_price: "0.192"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v3' and meterName eq 'D4s v3' and productName eq 'Virtual Machines DSv3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "0.0000"
           at_most_quantity: "730"
           at_most_basis: one machine x 730 hours at the size's Linux pay-as-you-go rate, which Spot never exceeds

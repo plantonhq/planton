@@ -25,7 +25,7 @@ spec:
           pricing_unit: vCore-hour
           list_unit_price: "0.27325"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'Azure Data Factory v2 Data Flow - General Purpose' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every vCore-hour a data flow cluster is up, on general purpose machines (Azure's default), including the time it stays warm
       exclusions:
         - how long data flows run follows the pipelines, so what they add up to is not in the total

@@ -3469,3 +3469,47 @@
   rates:
   - sns-deliveries-email
   - sns-payload-filtering
+- name: a Basic registry pays its daily unit
+  kind: azurecontainerregistry
+  spec:
+    region: eastus
+    sku: BASIC
+  region: eastus
+  lines:
+  - acr-basic-registry-unit x 30.4167
+- name: a Basic elastic pool pays per eDTU
+  kind: azuremssqlelasticpool
+  spec:
+    region: westus3
+    sku_name: BasicPool
+    capacity: 50
+    max_size_gb: 4.8828125
+  region: westus3
+  lines:
+  - mssql-basic-pool-edtu x 1520.835
+- name: an environment in Azure's own network has no charge of its own
+  kind: azurecontainerappenvironment
+  spec:
+    region: eastus
+  region: eastus
+- name: an environment in its own subnet pays for its load balancer and address
+  kind: azurecontainerappenvironment
+  spec:
+    region: centralus
+    infrastructure_subnet_id:
+      value: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/net/providers/Microsoft.Network/virtualNetworks/vnet/subnets/apps
+  region: centralus
+  lines:
+  - standard-lb-included-rules x 730
+  - standard-static-public-ip x 730
+- name: an internal environment pays for the same load balancer and address
+  kind: azurecontainerappenvironment
+  spec:
+    region: centralus
+    infrastructure_subnet_id:
+      value: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/net/providers/Microsoft.Network/virtualNetworks/vnet/subnets/apps
+    internal_load_balancer_enabled: true
+  region: centralus
+  lines:
+  - standard-lb-included-rules x 730
+  - standard-static-public-ip x 730

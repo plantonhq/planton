@@ -26,7 +26,7 @@ spec:
           quantity_basis: the autoscaling floor (min_count) x 730 hours at the machine size's pay-as-you-go rate
           list_unit_price: "0.192"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "280.3200"
           at_most_quantity: "7300"
           at_most_basis: the autoscaling ceiling (max_count) x 730 hours at the pay-as-you-go rate
@@ -38,7 +38,7 @@ spec:
           quantity_basis: "one managed OS disk per node at the autoscaling floor -- AKS picks the default node disk from the machine's vCPUs: 128 GiB (P10) below 8, 256 GiB (P15) below 16, 512 GiB (P20) below 64, and 1 TiB (P30) from there"
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "39.4200"
           at_most_quantity: "10"
           at_most_basis: one managed OS disk per node at the autoscaling ceiling (max_count)
@@ -61,7 +61,7 @@ spec:
           quantity_basis: Spot nodes have no figure for now -- Azure moves their price with spare capacity, never above the pay-as-you-go price
           list_unit_price: "0.192"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "0.0000"
           at_most_quantity: "14600"
           at_most_basis: the autoscaling ceiling (max_count) of Spot nodes x 730 hours, at the pay-as-you-go price Spot never exceeds
@@ -73,7 +73,7 @@ spec:
           quantity_basis: "one managed OS disk per node at the autoscaling floor -- AKS picks the default node disk from the machine's vCPUs: 128 GiB (P10) below 8, 256 GiB (P15) below 16, 512 GiB (P20) below 64, and 1 TiB (P30) from there"
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "0.0000"
           at_most_quantity: "20"
           at_most_basis: one managed OS disk per node at the autoscaling ceiling (max_count)
@@ -98,7 +98,7 @@ spec:
           quantity_basis: a fixed node_count x 730 hours at the machine size's pay-as-you-go rate
           list_unit_price: "0.526"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_NC4as_T4_v3' and meterName eq 'NC4as T4 v3' and productName eq 'Virtual Machines NCasT4 v3 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "383.9800"
         - service_name: Storage
           sku_meter: node OS disk
@@ -107,7 +107,7 @@ spec:
           quantity_basis: "one managed OS disk per fixed node -- AKS picks the default node disk from the machine's vCPUs: 128 GiB (P10) below 8, 256 GiB (P15) below 16, 512 GiB (P20) below 64, and 1 TiB (P30) from there"
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "19.7100"
       total_list_cost: "403.6900"
       exclusions:

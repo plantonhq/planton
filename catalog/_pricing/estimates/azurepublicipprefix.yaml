@@ -26,7 +26,7 @@ spec:
           quantity_basis: a /28 reserves 2^(32-28) = 16 addresses, each billing every hour of the month (x 730) from the moment the prefix exists, drawn or idle
           list_unit_price: "0.006"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard Static IP Addresses' and productName eq 'Public IP Prefix' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "70.0800"
       total_list_cost: "70.0800"
       exclusions:
@@ -44,7 +44,7 @@ spec:
           quantity_basis: a /30 reserves 2^(32-30) = 4 addresses, each billing every hour of the month (x 730) from the moment the prefix exists, drawn or idle
           list_unit_price: "0.006"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard Static IP Addresses' and productName eq 'Public IP Prefix' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "17.5200"
       total_list_cost: "17.5200"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: a /28 reserves 2^(32-28) = 16 addresses, each billing every hour of the month (x 730) from the moment the prefix exists, drawn or idle
           list_unit_price: "0.006"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard Static IP Addresses' and productName eq 'Public IP Prefix' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "70.0800"
       total_list_cost: "70.0800"
       exclusions:

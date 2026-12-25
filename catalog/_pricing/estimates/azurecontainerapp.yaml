@@ -26,14 +26,14 @@ spec:
           quantity_basis: this container's memory in GiB x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Idle Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "7.8840"
           at_most_quantity: "26280000"
           at_most_basis: this container's memory in GiB x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
           at_most_cost: "78.8400"
           at_most_list_unit_price: "0.000003"
           at_most_price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-          at_most_retrieved_on: "2026-12-23"
+          at_most_retrieved_on: "2026-12-25"
         - service_name: Azure Container Apps
           sku_meter: idle vCPU seconds
           pricing_unit: vCPU-seconds
@@ -41,14 +41,14 @@ spec:
           quantity_basis: this container's vCPUs x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Idle Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "3.9420"
           at_most_quantity: "13140000"
           at_most_basis: this container's vCPUs x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
           at_most_cost: "315.3600"
           at_most_list_unit_price: "0.000024"
           at_most_price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          at_most_retrieved_on: "2026-12-23"
+          at_most_retrieved_on: "2026-12-25"
       total_list_cost: "11.8260"
       total_at_most_cost: "394.2000"
       rates:
@@ -57,14 +57,14 @@ spec:
           pricing_unit: vCPU-seconds
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every vCPU-second a replica spends starting or serving work, in place of the idle rate
         - sku_meter: requests
           service_name: Azure Container Apps
           pricing_unit: million requests
           list_unit_price: "0.4"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Requests' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every million requests the app's ingress serves
       exclusions:
         - Azure's monthly free allowance (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription) is not taken off
@@ -81,7 +81,7 @@ spec:
           quantity_basis: this container's vCPUs x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "0.0000"
           at_most_quantity: "3285000"
           at_most_basis: this container's vCPUs x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
@@ -93,7 +93,7 @@ spec:
           quantity_basis: this container's memory in GiB x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "0.0000"
           at_most_quantity: "6570000"
           at_most_basis: this container's memory in GiB x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
@@ -106,7 +106,7 @@ spec:
           pricing_unit: vCPU-seconds
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every vCPU-second a replica spends starting or serving work, in place of the idle rate
       exclusions:
         - Azure's monthly free allowance (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription) is not taken off
@@ -124,14 +124,14 @@ spec:
           quantity_basis: this container's memory in GiB x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Idle Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "31.5360"
           at_most_quantity: "105120000"
           at_most_basis: this container's memory in GiB x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
           at_most_cost: "315.3600"
           at_most_list_unit_price: "0.000003"
           at_most_price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-          at_most_retrieved_on: "2026-12-23"
+          at_most_retrieved_on: "2026-12-25"
         - service_name: Azure Container Apps
           sku_meter: idle vCPU seconds
           pricing_unit: vCPU-seconds
@@ -139,14 +139,14 @@ spec:
           quantity_basis: this container's vCPUs x min_replicas x 2,628,000 seconds a month (730 hours) at the idle rate
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Idle Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "15.7680"
           at_most_quantity: "52560000"
           at_most_basis: this container's vCPUs x max_replicas (10 when unset) x 2,628,000 seconds at the active rate
           at_most_cost: "1261.4400"
           at_most_list_unit_price: "0.000024"
           at_most_price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          at_most_retrieved_on: "2026-12-23"
+          at_most_retrieved_on: "2026-12-25"
       total_list_cost: "47.3040"
       total_at_most_cost: "1576.8000"
       rates:
@@ -155,14 +155,14 @@ spec:
           pricing_unit: vCPU-seconds
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every vCPU-second a replica spends starting or serving work, in place of the idle rate
         - sku_meter: requests
           service_name: Azure Container Apps
           pricing_unit: million requests
           list_unit_price: "0.4"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Requests' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every million requests the app's ingress serves
       exclusions:
         - Azure's monthly free allowance (180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription) is not taken off

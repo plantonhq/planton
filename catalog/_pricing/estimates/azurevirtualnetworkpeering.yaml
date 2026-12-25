@@ -25,7 +25,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.01"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Intra-Region Egress' and productName eq 'Virtual Network Peering' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every GB that leaves this network for one in the same region, and again for every GB that comes back
       exclusions:
         - how much crosses the peering follows the workloads, so what it adds up to is not in the total
@@ -42,7 +42,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.01"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Intra-Region Egress' and productName eq 'Virtual Network Peering' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every GB that leaves this network for one in the same region, and again for every GB that comes back
       exclusions:
         - how much crosses the peering follows the workloads, so what it adds up to is not in the total
@@ -59,7 +59,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.01"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Intra-Region Egress' and productName eq 'Virtual Network Peering' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every GB that leaves this network for one in the same region, and again for every GB that comes back
       exclusions:
         - how much crosses the peering follows the workloads, so what it adds up to is not in the total

@@ -26,7 +26,7 @@ spec:
           quantity_basis: instance_count instances (the service default 1 when unspecified -- ARM carries the count as the deployment's SKU capacity) x 730 hours at the instance_type's Linux pay-as-you-go rate; managed deployments do not scale to zero
           list_unit_price: "0.293"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "213.8900"
       total_list_cost: "213.8900"
       exclusions:
@@ -44,7 +44,7 @@ spec:
           quantity_basis: instance_count instances (the service default 1 when unspecified -- ARM carries the count as the deployment's SKU capacity) x 730 hours at the instance_type's Linux pay-as-you-go rate; managed deployments do not scale to zero
           list_unit_price: "0.293"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_DS3_v2' and meterName eq 'DS3 v2' and productName eq 'Virtual Machines DSv2 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "427.7800"
       total_list_cost: "427.7800"
       exclusions:

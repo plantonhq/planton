@@ -25,7 +25,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.0208"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Hot LRS Data Stored' and productName eq 'General Block Blob v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB of blobs kept in the Hot tier for a month (the rate for the first 50 TB)
       exclusions:
         - reads, writes and other operations bill per 10,000 and follow how the data is used
@@ -43,7 +43,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.0468"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Hot GZRS Data Stored' and productName eq 'General Block Blob v2' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB of blobs kept in the Hot tier for a month (the rate for the first 50 TB)
       exclusions:
         - reads, writes and other operations bill per 10,000 and follow how the data is used
@@ -72,7 +72,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.026"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Hot ZRS Data Stored' and productName eq 'General Block Blob v2 Hierarchical Namespace' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB of blobs kept in the Hot tier for a month (the rate for the first 50 TB)
       exclusions:
         - reads, writes and other operations bill per 10,000 and follow how the data is used

@@ -36,7 +36,7 @@ spec:
           quantity_basis: every GB of quota_gb bills every month, used or not, at the storage account's redundancy (LRS when it sets none)
           list_unit_price: "0.16"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'Premium LRS Provisioned' and productName eq 'Premium Files' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "16.0000"
       total_list_cost: "16.0000"
       exclusions:

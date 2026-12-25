@@ -26,7 +26,7 @@ spec:
           quantity_basis: a Burstable server bills its size every hour of the month, and once more for a standby
           list_unit_price: "0.017"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'B1MS' and productName eq 'Azure Database for MySQL Flexible Server Burstable BS Series Compute' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "12.4100"
         - service_name: Azure Database for MySQL
           sku_meter: server storage
@@ -35,7 +35,7 @@ spec:
           quantity_basis: provisioned storage in GiB, used or empty (20 when unset), and once more for a standby
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "2.3000"
       total_list_cost: "14.7100"
       at_most_unknown_reason: storage auto-grow is on by default, and nothing in this manifest caps how far it raises the storage
@@ -54,7 +54,7 @@ spec:
           quantity_basis: General Purpose vCores bill every hour of the month at the machine series' per-vCore rate, and once more for a standby
           list_unit_price: "0.0855"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'Azure Database for MySQL Flexible Server General Purpose Series Compute' and skuName eq '1 vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "499.3200"
         - service_name: Azure Database for MySQL
           sku_meter: server storage
@@ -63,7 +63,7 @@ spec:
           quantity_basis: provisioned storage in GiB, used or empty (20 when unset), and once more for a standby
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "58.8800"
       total_list_cost: "558.2000"
       at_most_unknown_reason: storage auto-grow is on, and nothing in this manifest caps how far it raises the storage
@@ -85,7 +85,7 @@ spec:
           quantity_basis: General Purpose vCores bill every hour of the month at the machine series' per-vCore rate, and once more for a standby
           list_unit_price: "0.0855"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'Azure Database for MySQL Flexible Server General Purpose Series Compute' and skuName eq '1 vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "249.6600"
         - service_name: Azure Database for MySQL
           sku_meter: server storage
@@ -94,7 +94,7 @@ spec:
           quantity_basis: provisioned storage in GiB, used or empty (20 when unset), and once more for a standby
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "14.7200"
       total_list_cost: "264.3800"
       at_most_unknown_reason: storage auto-grow is on, and nothing in this manifest caps how far it raises the storage

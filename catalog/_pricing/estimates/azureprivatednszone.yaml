@@ -26,7 +26,7 @@ spec:
           quantity_basis: one private zone billed per month (prorated daily by Azure) at the first-25-zones list rate -- a stated assumption, since the tier is counted across the whole subscription and invisible here; zones from the subscription's 26th bill at a fifth of this rate, so the line never understates a single zone's fee
           list_unit_price: "0.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
       rates:
@@ -35,7 +35,7 @@ spec:
           pricing_unit: million queries
           list_unit_price: "0.4"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Queries' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every million queries the zone answers, at the rate for the first billion a month
       exclusions:
         - this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state
@@ -53,7 +53,7 @@ spec:
           quantity_basis: one private zone billed per month (prorated daily by Azure) at the first-25-zones list rate -- a stated assumption, since the tier is counted across the whole subscription and invisible here; zones from the subscription's 26th bill at a fifth of this rate, so the line never understates a single zone's fee
           list_unit_price: "0.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "0.5000"
       total_list_cost: "0.5000"
       rates:
@@ -62,7 +62,7 @@ spec:
           pricing_unit: million queries
           list_unit_price: "0.4"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Queries' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every million queries the zone answers, at the rate for the first billion a month
       exclusions:
         - this is the commercial price -- Azure charges more for a US Government subscription, which this resource does not state

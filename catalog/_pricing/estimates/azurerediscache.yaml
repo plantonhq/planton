@@ -26,7 +26,7 @@ spec:
           quantity_basis: shard count (1 unless Premium clustering sets it) x 730 hours at the tier-and-size rate -- Microsoft's listed rate covers the tier's full node complement, so no per-node multiplication applies
           list_unit_price: "0.138"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'C1 Cache' and productName eq 'Azure Redis Cache Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "100.7400"
       total_list_cost: "100.7400"
       exclusions:
@@ -43,7 +43,7 @@ spec:
           quantity_basis: shard count (1 unless Premium clustering sets it) x 730 hours at the tier-and-size rate -- Microsoft's listed rate covers the tier's full node complement, so no per-node multiplication applies
           list_unit_price: "0.555"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'P1 Cache' and productName eq 'Azure Redis Cache Premium' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "1215.4500"
       total_list_cost: "1215.4500"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: shard count (1 unless Premium clustering sets it) x 730 hours at the tier-and-size rate -- Microsoft's listed rate covers the tier's full node complement, so no per-node multiplication applies
           list_unit_price: "0.022"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq 'eastus' and meterName eq 'C0 Cache' and productName eq 'Azure Redis Cache Basic' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "16.0600"
       total_list_cost: "16.0600"
       exclusions:

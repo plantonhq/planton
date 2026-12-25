@@ -25,7 +25,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Network Watcher' and armRegionName eq 'eastus' and meterName eq 'Standard VNet Flow Logs Collected' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every GB of flow logs collected
       exclusions:
         - how much is collected follows the network's traffic, so what it adds up to is not in the total
@@ -42,14 +42,14 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.5"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Network Watcher' and armRegionName eq 'eastus' and meterName eq 'Standard VNet Flow Logs Collected' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every GB of flow logs collected
         - sku_meter: traffic analytics processing
           service_name: Network Watcher
           pricing_unit: GB
           list_unit_price: "2.3"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Network Watcher' and armRegionName eq 'eastus' and meterName eq 'Standard Traffic Analytics Processing' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every GB of flow logs Traffic Analytics processes, every 60 minutes
       exclusions:
         - how much is collected follows the network's traffic, so what it adds up to is not in the total

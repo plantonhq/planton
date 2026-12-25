@@ -25,7 +25,7 @@ spec:
           pricing_unit: renewals
           list_unit_price: "3"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq 'eastus' and meterName eq 'Certificate Renewal Request' and skuName eq 'Standard' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every renewal the vault performs when the certificate nears its expiry
       exclusions:
         - reading and using the certificate bills as operations on the vault

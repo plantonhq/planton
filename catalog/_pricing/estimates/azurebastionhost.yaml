@@ -26,7 +26,7 @@ spec:
           quantity_basis: one BASIC host (the default) billed every hour of the month; its two instances are included
           list_unit_price: "0.19"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Basic Gateway' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "138.7000"
       total_list_cost: "138.7000"
       exclusions:
@@ -45,7 +45,7 @@ spec:
           quantity_basis: one STANDARD host billed every hour of the month; its first two scale units are included
           list_unit_price: "0.29"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "211.7000"
         - service_name: Azure Bastion
           sku_meter: additional instance hours
@@ -54,7 +54,7 @@ spec:
           quantity_basis: each scale unit beyond the first two x 730 hours
           list_unit_price: "0.14"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq 'eastus' and meterName eq 'Standard Additional Gateway' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "204.4000"
       total_list_cost: "416.1000"
       exclusions:

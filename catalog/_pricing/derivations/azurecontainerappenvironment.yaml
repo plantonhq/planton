@@ -1,7 +1,10 @@
-# Cost derivation: an environment is free while its apps use the
-# Consumption profile. A dedicated workload profile bills its machines'
-# vCPUs and memory by the hour, plus one management fee for the
-# environment. Schema: finops/catalogkindcostderivation/v1.
+# Cost derivation: an environment in Azure's own network is free while
+# its apps use the Consumption profile. One placed in the company's own
+# subnet bills the Standard load balancer and the public IPv4 address
+# Azure makes for it in its infrastructure resource group, every hour it
+# stands. A dedicated workload profile bills its machines' vCPUs and
+# memory by the hour, plus one management fee for the environment.
+# Schema: finops/catalogkindcostderivation/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostDerivation
 metadata:
@@ -151,7 +154,28 @@ spec:
         - hours_in_month: true
       price_slug: containerapps-dedicated-plan-management-hour
       basis: one management fee for every hour the environment has a dedicated profile
+    - sku_meter: included load balancer rules
+      applies_when:
+        - field_path: infrastructure_subnet_id
+          op: is_set
+      quantity:
+        - hours_in_month: true
+      price_slug: standard-lb-included-rules
+      basis: an environment in the company's subnet gets a Standard Load Balancer (capp-svc-lb) in its infrastructure resource group, whose included-rules bundle bills every hour, internal or external
+    - sku_meter: standard static public IP
+      applies_when:
+        - field_path: infrastructure_subnet_id
+          op: is_set
+      quantity:
+        - constant: "1"
+        - hours_in_month: true
+      price_slug: standard-static-public-ip
+      basis: the one Standard IPv4 address (capp-svc-lb-ip) Azure gives that load balancer x 730 hours
   exclusions:
+    - applies_when:
+        - field_path: infrastructure_subnet_id
+          op: is_set
+      text: the load balancer's processed data bills per GB with the traffic the apps serve
     - text: apps on the Consumption profile bill their own vCPU, memory and requests on their own components
     - applies_when:
         - field_path: log_analytics_workspace_id
@@ -161,7 +185,13 @@ spec:
     - applies_when:
         - field_path: workload_profiles
           op: is_unset
-      text: The environment has no charge of its own. The apps placed in it do.
+        - field_path: infrastructure_subnet_id
+          op: is_unset
+      text: In Azure's own network the environment has no charge of its own. The apps placed in it do.
+    - applies_when:
+        - field_path: infrastructure_subnet_id
+          op: is_set
+      text: In your own subnet, Azure runs the environment's traffic through a Standard load balancer and a public IPv4 address it makes in the environment's infrastructure resource group, and bills both every hour the environment stands, whatever its apps do.
     - applies_when:
         - field_path: workload_profiles
           op: is_set

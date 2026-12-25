@@ -26,7 +26,7 @@ spec:
           quantity_basis: one gateway billed every hour of the month, idle or busy
           list_unit_price: "0.045"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'NAT Gateway' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "32.8500"
       total_list_cost: "32.8500"
       rates:
@@ -35,7 +35,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.045"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'NAT Gateway' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB that passes through the gateway, in either direction
       exclusions:
         - the attached public IPs and prefixes bill on their own components
@@ -51,7 +51,7 @@ spec:
           quantity_basis: one gateway billed every hour of the month, idle or busy
           list_unit_price: "0.045"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'NAT Gateway' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "32.8500"
       total_list_cost: "32.8500"
       rates:
@@ -60,7 +60,7 @@ spec:
           pricing_unit: GB
           list_unit_price: "0.045"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'NAT Gateway' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           basis: every GB that passes through the gateway, in either direction
       exclusions:
         - the attached public IPs and prefixes bill on their own components

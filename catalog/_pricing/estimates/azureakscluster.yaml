@@ -26,7 +26,7 @@ spec:
           quantity_basis: the default pool's autoscaling floor (min_count) x 730 hours at the machine size's Linux pay-as-you-go rate
           list_unit_price: "0.192"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "420.4800"
           at_most_quantity: "3650"
           at_most_basis: the default pool's autoscaling ceiling (max_count) x 730 hours
@@ -38,7 +38,7 @@ spec:
           quantity_basis: sku_tier STANDARD bills the uptime-SLA control plane every hour of the month
           list_unit_price: "0.1"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Kubernetes Service' and armRegionName eq 'eastus' and meterName eq 'Standard Uptime SLA' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "73.0000"
         - service_name: Storage
           sku_meter: node OS disk storage
@@ -47,7 +47,7 @@ spec:
           quantity_basis: "one managed OS disk per node at the autoscaling floor -- AKS picks the default node disk from the machine's vCPUs: 128 GiB (P10) below 8, 256 GiB (P15) below 16, 512 GiB (P20) below 64, and 1 TiB (P30) from there"
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "59.1300"
           at_most_quantity: "5"
           at_most_basis: one managed OS disk per node at the autoscaling ceiling (max_count)
@@ -58,8 +58,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: the default outbound_type (LOAD_BALANCER) provisions a Standard Load Balancer whose included-rules bundle bills every hour
           list_unit_price: "0.025"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           list_cost: "18.2500"
         - service_name: Virtual Network
           sku_meter: standard static public IP
@@ -68,7 +68,7 @@ spec:
           quantity_basis: the managed outbound public IPs (Azure's default is one) x 730 hours
           list_unit_price: "0.005"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard IPv4 Static Public IP' and productName eq 'IP Addresses' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "3.6500"
       total_list_cost: "574.5100"
       total_at_most_cost: "894.2500"
@@ -88,7 +88,7 @@ spec:
           quantity_basis: the default pool's autoscaling floor (min_count) x 730 hours at the machine size's Linux pay-as-you-go rate
           list_unit_price: "0.192"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "420.4800"
           at_most_quantity: "3650"
           at_most_basis: the default pool's autoscaling ceiling (max_count) x 730 hours
@@ -100,7 +100,7 @@ spec:
           quantity_basis: sku_tier STANDARD bills the uptime-SLA control plane every hour of the month
           list_unit_price: "0.1"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Kubernetes Service' and armRegionName eq 'eastus' and meterName eq 'Standard Uptime SLA' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "73.0000"
         - service_name: Storage
           sku_meter: node OS disk storage
@@ -109,7 +109,7 @@ spec:
           quantity_basis: "one managed OS disk per node at the autoscaling floor -- AKS picks the default node disk from the machine's vCPUs: 128 GiB (P10) below 8, 256 GiB (P15) below 16, 512 GiB (P20) below 64, and 1 TiB (P30) from there"
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "59.1300"
           at_most_quantity: "5"
           at_most_basis: one managed OS disk per node at the autoscaling ceiling (max_count)
@@ -120,8 +120,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: the default outbound_type (LOAD_BALANCER) provisions a Standard Load Balancer whose included-rules bundle bills every hour
           list_unit_price: "0.025"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           list_cost: "18.2500"
         - service_name: Virtual Network
           sku_meter: standard static public IP
@@ -130,7 +130,7 @@ spec:
           quantity_basis: the managed outbound public IPs (Azure's default is one) x 730 hours
           list_unit_price: "0.005"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard IPv4 Static Public IP' and productName eq 'IP Addresses' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "3.6500"
       total_list_cost: "574.5100"
       total_at_most_cost: "894.2500"
@@ -150,7 +150,7 @@ spec:
           quantity_basis: the default pool's autoscaling floor (min_count) x 730 hours at the machine size's Linux pay-as-you-go rate
           list_unit_price: "0.192"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D4s_v5' and meterName eq 'D4s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "420.4800"
           at_most_quantity: "3650"
           at_most_basis: the default pool's autoscaling ceiling (max_count) x 730 hours
@@ -162,7 +162,7 @@ spec:
           quantity_basis: sku_tier STANDARD bills the uptime-SLA control plane every hour of the month
           list_unit_price: "0.1"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Kubernetes Service' and armRegionName eq 'eastus' and meterName eq 'Standard Uptime SLA' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "73.0000"
         - service_name: Storage
           sku_meter: node OS disk storage
@@ -171,7 +171,7 @@ spec:
           quantity_basis: "one managed OS disk per node at the autoscaling floor -- AKS picks the default node disk from the machine's vCPUs: 128 GiB (P10) below 8, 256 GiB (P15) below 16, 512 GiB (P20) below 64, and 1 TiB (P30) from there"
           list_unit_price: "19.71"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq 'eastus' and meterName eq 'P10 LRS Disk' and productName eq 'Premium SSD Managed Disks' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "59.1300"
           at_most_quantity: "5"
           at_most_basis: one managed OS disk per node at the autoscaling ceiling (max_count)
@@ -182,8 +182,8 @@ spec:
           pricing_quantity: "730"
           quantity_basis: the default outbound_type (LOAD_BALANCER) provisions a Standard Load Balancer whose included-rules bundle bills every hour
           list_unit_price: "0.025"
-          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq 'global' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
           list_cost: "18.2500"
         - service_name: Virtual Network
           sku_meter: standard static public IP
@@ -192,7 +192,7 @@ spec:
           quantity_basis: the managed outbound public IPs (Azure's default is one) x 730 hours
           list_unit_price: "0.005"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard IPv4 Static Public IP' and productName eq 'IP Addresses' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "3.6500"
       total_list_cost: "574.5100"
       total_at_most_cost: "894.2500"

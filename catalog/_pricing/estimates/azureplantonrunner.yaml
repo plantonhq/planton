@@ -26,7 +26,7 @@ spec:
           quantity_basis: one replica that never stops x its vCPUs (0.5 when unset) x 2,628,000 seconds a month (730 hours)
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "31.5360"
         - service_name: Azure Container Apps
           sku_meter: memory GiB seconds
@@ -35,7 +35,7 @@ spec:
           quantity_basis: one replica that never stops x its memory in GiB (1 when unset) x 2,628,000 seconds a month (730 hours)
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "7.8840"
       total_list_cost: "39.4200"
       exclusions:
@@ -54,7 +54,7 @@ spec:
           quantity_basis: one replica that never stops x its vCPUs (0.5 when unset) x 2,628,000 seconds a month (730 hours)
           list_unit_price: "0.000024"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "126.1440"
         - service_name: Azure Container Apps
           sku_meter: memory GiB seconds
@@ -63,7 +63,7 @@ spec:
           quantity_basis: one replica that never stops x its memory in GiB (1 when unset) x 2,628,000 seconds a month (730 hours)
           list_unit_price: "0.000003"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq 'eastus' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "31.5360"
       total_list_cost: "157.6800"
       exclusions:

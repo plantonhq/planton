@@ -26,7 +26,7 @@ spec:
           quantity_basis: a Burstable server bills its size every hour of the month, once more for a standby, and once for each node of an elastic cluster
           list_unit_price: "0.017"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'B1MS' and productName eq 'Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "12.4100"
         - service_name: Azure Database for PostgreSQL
           sku_meter: server storage
@@ -35,7 +35,7 @@ spec:
           quantity_basis: provisioned storage in GiB (storage_mb / 1024; 32 GiB when unset), once more for a standby, and once for each node of an elastic cluster
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for PostgreSQL Flex Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "3.6800"
       total_list_cost: "16.0900"
       exclusions:
@@ -54,7 +54,7 @@ spec:
           quantity_basis: General Purpose vCores bill every hour of the month at the machine series' per-vCore rate, once more for a standby, and once for each node of an elastic cluster
           list_unit_price: "0.089"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'Azure Database for PostgreSQL Flexible Server General Purpose Ddsv5 Series Compute' and skuName eq '1 vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "519.7600"
         - service_name: Azure Database for PostgreSQL
           sku_meter: server storage
@@ -63,7 +63,7 @@ spec:
           quantity_basis: provisioned storage in GiB (storage_mb / 1024; 32 GiB when unset), once more for a standby, and once for each node of an elastic cluster
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for PostgreSQL Flex Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "58.8800"
       total_list_cost: "578.6400"
       at_most_unknown_reason: storage auto-grow can raise the provisioned storage, and nothing in this manifest caps it
@@ -84,7 +84,7 @@ spec:
           quantity_basis: General Purpose vCores bill every hour of the month at the machine series' per-vCore rate, once more for a standby, and once for each node of an elastic cluster
           list_unit_price: "0.089"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'Azure Database for PostgreSQL Flexible Server General Purpose Ddsv5 Series Compute' and skuName eq '1 vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "259.8800"
         - service_name: Azure Database for PostgreSQL
           sku_meter: server storage
@@ -93,7 +93,7 @@ spec:
           quantity_basis: provisioned storage in GiB (storage_mb / 1024; 32 GiB when unset), once more for a standby, and once for each node of an elastic cluster
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq 'eastus' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for PostgreSQL Flex Server Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "14.7200"
       total_list_cost: "274.6000"
       exclusions:

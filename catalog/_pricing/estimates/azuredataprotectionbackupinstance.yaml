@@ -34,7 +34,7 @@ spec:
           quantity_basis: with included_namespaces empty the backup covers every namespace (minus exclusions) and the fee follows the cluster's LIVE namespace count, invisible in this manifest -- one namespace-month is the stated committed FLOOR (every cluster carries at least one namespace), never the ceiling
           list_unit_price: "12"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Backup' and armRegionName eq 'eastus' and meterName eq 'AKS Namespace' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "12.0000"
       total_list_cost: "12.0000"
       exclusions:
@@ -54,7 +54,7 @@ spec:
           quantity_basis: "setting container names is the spec's documented vault-tier shape, and vaulted blob protection bills one protected-instance fee per protected storage account -- priced at the full >=1 TB rate as a stated assumption: accounts holding less protected data bill 10% (below 10 GB), 30% (10-100 GB), or 60% (100 GB-1 TB) of this figure, and the data size is invisible in this manifest"
           list_unit_price: "10"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Backup' and armRegionName eq 'eastus' and meterName eq 'Azure Blob Protected Instance' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "10.0000"
       total_list_cost: "10.0000"
       exclusions:

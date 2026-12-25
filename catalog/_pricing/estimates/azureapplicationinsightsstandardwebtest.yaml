@@ -26,7 +26,7 @@ spec:
           quantity_basis: every 300 seconds from each location is 2,628,000 / 300 = 8,760 executions per location per month, times the location count
           list_unit_price: "0.0005"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Standard Web Test Execution' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "13.1400"
       total_list_cost: "13.1400"
       exclusions:
@@ -46,7 +46,7 @@ spec:
           quantity_basis: every 300 seconds from each location is 2,628,000 / 300 = 8,760 executions per location per month, times the location count
           list_unit_price: "0.0005"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq 'eastus' and meterName eq 'Standard Web Test Execution' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "4.3800"
       total_list_cost: "4.3800"
       exclusions:

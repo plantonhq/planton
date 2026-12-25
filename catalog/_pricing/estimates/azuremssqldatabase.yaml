@@ -26,7 +26,7 @@ spec:
           quantity_basis: the size's vCores x 730 hours at its tier's Gen5 rate; the Business Critical rate includes the replicas that tier keeps
           list_unit_price: "0.152217"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "222.23682"
         - service_name: SQL Database
           sku_meter: SQL Server license
@@ -35,7 +35,7 @@ spec:
           quantity_basis: the SQL license bills for the same vCores x 730 hours, unless license_type is BASE_PRICE (Azure Hybrid Benefit)
           list_unit_price: "0.099966"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - SQL License' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "145.95036"
         - service_name: SQL Database
           sku_meter: database storage
@@ -44,7 +44,7 @@ spec:
           quantity_basis: max_size_gb plus the 30 percent Azure adds for the log file, billed every month, used or empty
           list_unit_price: "0.115"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'General Purpose Data Stored' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "19.1360"
       total_list_cost: "387.32318"
       exclusions:
@@ -62,7 +62,7 @@ spec:
           quantity_basis: the size's vCores x 730 hours at its tier's Gen5 rate; the Business Critical rate includes the replicas that tier keeps; each readable replica runs the same vCores as the primary x 730 hours
           list_unit_price: "0.18266"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'vCore' and productName eq 'SQL Database SingleDB/Elastic Pool Hyperscale - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "1600.1016"
       total_list_cost: "1600.1016"
       rates:
@@ -71,7 +71,7 @@ spec:
           pricing_unit: GB-months
           list_unit_price: "0.25"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq 'eastus' and meterName eq 'Hyperscale Data Stored' and productName eq 'SQL Database Hyperscale - Storage' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           basis: every GB Azure allocates as the data grows, for a month
       exclusions:
         - Hyperscale storage follows how much data the database holds, so what it adds up to is not in the total

@@ -26,7 +26,7 @@ spec:
           quantity_basis: one Standard static IPv4 address x 730 hours -- the meter runs from creation (Azure starts the clock the second hour, a one-hour assignment grace) to deletion, attached or idle, and bills in Azure's Global region at a rate that does not vary by deployment region
           list_unit_price: "0.005"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard IPv4 Static Public IP' and productName eq 'IP Addresses' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "3.6500"
       total_list_cost: "3.6500"
       exclusions:
@@ -43,7 +43,7 @@ spec:
           quantity_basis: one Standard static IPv4 address x 730 hours -- the meter runs from creation (Azure starts the clock the second hour, a one-hour assignment grace) to deletion, attached or idle, and bills in Azure's Global region at a rate that does not vary by deployment region
           list_unit_price: "0.005"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq 'eastus' and meterName eq 'Standard IPv4 Static Public IP' and productName eq 'IP Addresses' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           list_cost: "3.6500"
       total_list_cost: "3.6500"
       exclusions:

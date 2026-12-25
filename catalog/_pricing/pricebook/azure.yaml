@@ -33,7 +33,7 @@ spec:
         - region: global
           list_unit_price: "35"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Standard Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           azure_selector:
             service_name: Azure Front Door Service
             arm_region_name: Zone 1
@@ -49,7 +49,7 @@ spec:
         - region: global
           list_unit_price: "330"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Front Door Service' and armRegionName eq 'Zone 1' and meterName eq 'Premium Base Fees' and productName eq 'Azure Front Door' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-23"
+          retrieved_on: "2026-12-25"
           azure_selector:
             service_name: Azure Front Door Service
             arm_region_name: Zone 1
@@ -63,7 +63,7 @@ spec:
         - region: global
           list_unit_price: "0.06"
           price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq 'Global' and meterName eq 'Standard Operations' and priceType eq 'Consumption'"
-          retrieved_on: "2026-12-24"
+          retrieved_on: "2026-12-25"
           azure_selector:
             service_name: Event Grid
             arm_region_name: Global
@@ -75,7 +75,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Kubernetes Service' and armRegionName eq '{region}' and meterName eq 'Standard Uptime SLA' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Kubernetes Service
         meter_name: Standard Uptime SLA
@@ -85,8 +85,8 @@ spec:
       service_name: Load Balancer
       pricing_unit: hours
       currency: USD
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq '{region}' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Included LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Load Balancer
         meter_name: Standard Included LB Rules and Outbound Rules
@@ -97,7 +97,7 @@ spec:
       pricing_unit: IP-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq '{region}' and meterName eq 'Standard IPv4 Static Public IP' and productName eq 'IP Addresses' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual Network
         meter_name: Standard IPv4 Static Public IP
@@ -109,7 +109,7 @@ spec:
       pricing_unit: GB-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq '{region}' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for PostgreSQL Flex Server Storage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Database for PostgreSQL
         meter_name: Storage Data Stored
@@ -121,7 +121,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'NAT Gateway' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: NAT Gateway
         meter_name: Standard Gateway
@@ -132,7 +132,7 @@ spec:
       pricing_unit: zone-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Public Zone' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure DNS
         meter_name: Public Zone
@@ -144,7 +144,7 @@ spec:
       pricing_unit: vCPU-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq '{region}' and meterName eq 'Standard vCPU Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Container Instances
         meter_name: Standard vCPU Duration
@@ -156,7 +156,7 @@ spec:
       pricing_unit: GB-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq '{region}' and meterName eq 'Standard Memory Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Container Instances
         meter_name: Standard Memory Duration
@@ -164,6 +164,20 @@ spec:
         unit_of_measure: 1 GB Hour
       rows:
         - prices: {australiacentral: "0.00806", australiacentral2: "0.00806", australiaeast: "0.00532", australiasoutheast: "0.00645", austriaeast: "0.00511", belgiumcentral: "0.00511", brazilsouth: "0.00889", brazilsoutheast: "0.010235", canadacentral: "0.00487", canadaeast: "0.00533", centralindia: "0.00466", centralus: "0.00533", chilecentral: "0.00623", denmarkeast: "0.00511", eastasia: "0.00689", eastus: "0.00445", eastus2: "0.00445", francecentral: "0.0053", francesouth: "0.00722", germanynorth: "0.00664", germanywestcentral: "0.00511", indiasouthcentral: "0.00466", indonesiacentral: "0.004977", israelcentral: "0.006364", israelnorthwest: "0.006364", italynorth: "0.00511", japaneast: "0.00553", japanwest: "0.00689", jioindiacentral: "0.00466", jioindiawest: "0.00466", koreacentral: "0.00511", koreasouth: "0.006", malaysiawest: "0.004977", mexicocentral: "0.004895", newzealandnorth: "0.005586", northcentralus: "0.00445", northeurope: "0.00445", norwayeast: "0.005621", norwaywest: "0.007307", polandcentral: "0.00511", qatarcentral: "0.006364", saudiarabiaeast: "0.006364", southafricanorth: "0.006", southafricawest: "0.008446", southcentralus: "0.00533", southeastasia: "0.00553", southeastasia3: "0.004977", southindia: "0.00667", spaincentral: "0.00511", swedencentral: "0.00511", swedensouth: "0.00539", switzerlandnorth: "0.00562", switzerlandwest: "0.00675", taiwannorth: "0.00553", taiwannorthwest: "0.007189", uaecentral: "0.00533", uaenorth: "0.00694", uksouth: "0.00511", ukwest: "0.00556", usgovarizona: "0.0053", usgovtexas: "0.00556", usgovvirginia: "0.0053", westcentralus: "0.00533", westeurope: "0.00511", westindia: "0.00622", westus: "0.00511", westus2: "0.00445", westus3: "0.00445"}
+    - name: acr-basic-registry-unit
+      service_name: Container Registry
+      pricing_unit: days
+      currency: USD
+      attributes:
+        sku: BASIC
+      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq '{region}' and meterName eq 'Basic Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
+      retrieved_on: "2026-12-25"
+      azure_selector:
+        service_name: Container Registry
+        meter_name: Basic Registry Unit
+        product_name: Container Registry
+      rows:
+        - prices: {australiacentral: "0.1666", australiacentral2: "0.1666", australiaeast: "0.1666", australiasoutheast: "0.1666", austriaeast: "0.1666", belgiumcentral: "0.1666", brazilsouth: "0.1666", brazilsoutheast: "0.1666", canadacentral: "0.1666", canadaeast: "0.1666", centralindia: "0.1666", centralus: "0.1666", chilecentral: "0.1666", denmarkeast: "0.1666", eastasia: "0.1666", eastus: "0.1666", eastus2: "0.1666", eastus3: "0.1666", francecentral: "0.1666", francesouth: "0.1666", germanynorth: "0.1666", germanywestcentral: "0.1666", indiasouthcentral: "0.1666", indonesiacentral: "0.1666", israelcentral: "0.1666", israelnorthwest: "0.1666", italynorth: "0.1666", japaneast: "0.1666", japanwest: "0.1666", jioindiacentral: "0.1666", jioindiawest: "0.1666", koreacentral: "0.1666", koreasouth: "0.1666", malaysiawest: "0.1666", mexicocentral: "0.1666", newzealandnorth: "0.1666", northcentralus: "0.1666", northeurope: "0.1666", norwayeast: "0.1666", polandcentral: "0.1666", qatarcentral: "0.1666", saudiarabiaeast: "0.1666", southafricanorth: "0.1666", southafricawest: "0.1666", southcentralus: "0.1666", southeastasia: "0.1666", southeastasia3: "0.1666", southindia: "0.1666", spaincentral: "0.1666", swedencentral: "0.1666", swedensouth: "0.1666", switzerlandnorth: "0.1666", switzerlandwest: "0.1666", taiwannorth: "0.1666", taiwannorthwest: "0.167", uaecentral: "0.1666", uaenorth: "0.1666", uksouth: "0.1666", ukwest: "0.1666", usgovvirginia: "0.208", westcentralus: "0.1666", westeurope: "0.1666", westus: "0.1666", westus2: "0.1666", westus3: "0.1666"}
     - name: acr-standard-registry-unit
       service_name: Container Registry
       pricing_unit: days
@@ -171,7 +185,7 @@ spec:
       attributes:
         sku: STANDARD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq '{region}' and meterName eq 'Standard Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Container Registry
         meter_name: Standard Registry Unit
@@ -185,7 +199,7 @@ spec:
       attributes:
         sku: PREMIUM
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq '{region}' and meterName eq 'Premium Registry Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Container Registry
         meter_name: Premium Registry Unit
@@ -197,7 +211,7 @@ spec:
       pricing_unit: days
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Registry' and armRegionName eq '{region}' and meterName eq 'Premium Registry Replication Unit' and productName eq 'Container Registry' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Container Registry
         meter_name: Premium Registry Replication Unit
@@ -209,7 +223,7 @@ spec:
       pricing_unit: GB-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and meterName eq 'General Purpose Data Stored' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Storage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: General Purpose Data Stored
@@ -221,7 +235,7 @@ spec:
       pricing_unit: GB-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and meterName eq 'Business Critical Data Stored' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: Business Critical Data Stored
@@ -232,7 +246,7 @@ spec:
       pricing_unit: vCore-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - SQL License' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: vCore
@@ -244,19 +258,31 @@ spec:
       pricing_unit: vCore-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool Business Critical - SQL License' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: vCore
         product_name: SQL Database Single/Elastic Pool Business Critical - SQL License
       rows:
         - prices: {global: "0.375"}
+    - name: mssql-basic-pool-edtu
+      service_name: SQL Database
+      pricing_unit: eDTU-days
+      currency: USD
+      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and productName eq 'SQL Database Elastic Pool - Basic' and skuName eq '1 DTU' and priceType eq 'Consumption'"
+      retrieved_on: "2026-12-25"
+      azure_selector:
+        service_name: SQL Database
+        product_name: SQL Database Elastic Pool - Basic
+        sku_name: 1 DTU
+      rows:
+        - prices: {australiacentral: "0.0536", australiacentral2: "0.0536", australiaeast: "0.0536", australiasoutheast: "0.0536", austriaeast: "0.0484", belgiumcentral: "0.0484", brazilsouth: "0.0588", brazilsoutheast: "0.0764", canadacentral: "0.0532", canadaeast: "0.0532", centralindia: "0.0554", centralus: "0.0484", chilecentral: "0.06776", denmarkeast: "0.0484", eastasia: "0.0484", eastus: "0.0484", eastus2: "0.0484", eastus3: "0.0484", francecentral: "0.061", francesouth: "0.0793", germanynorth: "0.0787", germanywestcentral: "0.0484", indiasouthcentral: "0.0554", indonesiacentral: "0.0484", israelcentral: "0.063888", israelnorthwest: "0.063888", italynorth: "0.0484", japaneast: "0.0548", japanwest: "0.0548", jioindiacentral: "0.0554", jioindiawest: "0.0554", koreacentral: "0.0536", koreasouth: "0.0536", malaysiawest: "0.0484", mexicocentral: "0.05324", newzealandnorth: "0.05628", northcentralus: "0.0484", northeurope: "0.0484", norwayeast: "0.05324", norwaywest: "0.069212", polandcentral: "0.0484", qatarcentral: "0.0484", saudiarabiaeast: "0.063888", southafricanorth: "0.0707", southafricawest: "0.0813", southcentralus: "0.0484", southeastasia: "0.0484", southeastasia3: "0.0484", southindia: "0.0554", spaincentral: "0.0484", swedencentral: "0.0484", swedensouth: "0.06292", switzerlandnorth: "0.05324", switzerlandwest: "0.069227", taiwannorth: "0.0484", taiwannorthwest: "0.06292", uaecentral: "0.081312", uaenorth: "0.063888", uksouth: "0.061", ukwest: "0.061", usgovarizona: "0.0604", usgovtexas: "0.0604", usgovvirginia: "0.0604", westcentralus: "0.0484", westeurope: "0.0484", westindia: "0.0554", westus: "0.0484", westus2: "0.0484", westus3: "0.0484"}
     - name: mssql-standard-pool-edtu
       service_name: SQL Database
       pricing_unit: eDTU-days
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and productName eq 'SQL Database Elastic Pool - Standard' and skuName eq '1 DTU' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         product_name: SQL Database Elastic Pool - Standard
@@ -268,7 +294,7 @@ spec:
       pricing_unit: GB-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq '{region}' and meterName eq 'Storage Data Stored' and productName eq 'Azure Database for MySQL Flexible Server Storage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Database for MySQL
         meter_name: Storage Data Stored
@@ -280,7 +306,7 @@ spec:
       pricing_unit: vCore-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq '{region}' and armSkuName eq 'Azure_Cosmos_DB_for_MongoDB_Coordinator_Node_1vCore' and productName eq 'Azure DocumentDB' and skuName eq 'Coordinator Node 1 vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Cosmos DB
         arm_sku_name: Azure_Cosmos_DB_for_MongoDB_Coordinator_Node_1vCore
@@ -293,7 +319,7 @@ spec:
       pricing_unit: GB-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cosmos DB' and armRegionName eq '{region}' and armSkuName eq 'Azure_Cosmos_DB_for_MongoDB_General_Purpose_Storage' and meterName eq 'General Purpose Storage Data Stored' and productName eq 'Azure DocumentDB' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Cosmos DB
         arm_sku_name: Azure_Cosmos_DB_for_MongoDB_General_Purpose_Storage
@@ -306,7 +332,7 @@ spec:
       pricing_unit: CU-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Microsoft Fabric' and armRegionName eq '{region}' and armSkuName eq 'Compute Pool' and meterName eq 'Compute Pool Capacity Usage CU' and productName eq 'Fabric Capacity' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Microsoft Fabric
         arm_sku_name: Compute Pool
@@ -319,7 +345,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq '{region}' and meterName eq 'Dedicated Capacity Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Event Hubs
         meter_name: Dedicated Capacity Unit
@@ -331,7 +357,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq '{region}' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Event Hubs
         meter_name: Standard Throughput Unit
@@ -342,7 +368,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Hubs' and armRegionName eq '{region}' and meterName eq 'Premium Processing Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Event Hubs
         meter_name: Premium Processing Unit
@@ -353,7 +379,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq '{region}' and meterName eq 'VPN S2S Scale Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual WAN
         meter_name: VPN S2S Scale Unit
@@ -364,7 +390,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq '{region}' and meterName eq 'VPN S2S Connection Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual WAN
         meter_name: VPN S2S Connection Unit
@@ -375,7 +401,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq '{region}' and meterName eq 'VPN P2S Scale Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual WAN
         meter_name: VPN P2S Scale Unit
@@ -386,7 +412,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq '{region}' and meterName eq 'ExpressRoute Scale Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual WAN
         meter_name: ExpressRoute Scale Unit
@@ -397,7 +423,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq '{region}' and meterName eq 'ExpressRoute Connection Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual WAN
         meter_name: ExpressRoute Connection Unit
@@ -408,7 +434,7 @@ spec:
       pricing_unit: IP-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq '{region}' and meterName eq 'Standard Static IP Addresses' and productName eq 'Public IP Prefix' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual Network
         meter_name: Standard Static IP Addresses
@@ -419,8 +445,8 @@ spec:
       service_name: Virtual Network
       pricing_unit: hours
       currency: USD
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and armRegionName eq '{region}' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Standard Private Endpoint' and priceType eq 'Consumption'"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual Network
         meter_name: Standard Private Endpoint
@@ -431,7 +457,7 @@ spec:
       pricing_unit: zone-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Zone' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure DNS
         meter_name: Private Zone
@@ -443,7 +469,7 @@ spec:
       pricing_unit: endpoint-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Resolver Inbound Endpoint' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure DNS
         meter_name: Private Resolver Inbound Endpoint
@@ -454,7 +480,7 @@ spec:
       pricing_unit: endpoint-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Resolver Outbound Endpoint' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure DNS
         meter_name: Private Resolver Outbound Endpoint
@@ -467,7 +493,7 @@ spec:
       attributes:
         sku: STANDARD_V2
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq '{region}' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Application Gateway
         meter_name: Standard Fixed Cost
@@ -481,7 +507,7 @@ spec:
       attributes:
         sku: STANDARD_V2
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq '{region}' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Application Gateway
         meter_name: Standard Capacity Units
@@ -495,7 +521,7 @@ spec:
       attributes:
         sku: WAF_V2
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq '{region}' and meterName eq 'Standard Fixed Cost' and productName eq 'Application Gateway WAF v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Application Gateway
         meter_name: Standard Fixed Cost
@@ -509,7 +535,7 @@ spec:
       attributes:
         sku: WAF_V2
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Application Gateway' and armRegionName eq '{region}' and meterName eq 'Standard Capacity Units' and productName eq 'Application Gateway WAF v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Application Gateway
         meter_name: Standard Capacity Units
@@ -521,7 +547,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Firewall' and armRegionName eq '{region}' and meterName eq 'Standard Deployment' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Firewall
         meter_name: Standard Deployment
@@ -532,7 +558,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq '{region}' and meterName eq 'Basic Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Bastion
         meter_name: Basic Gateway
@@ -543,7 +569,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq '{region}' and meterName eq 'Standard Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Bastion
         meter_name: Standard Gateway
@@ -554,7 +580,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq '{region}' and meterName eq 'Standard Additional Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Bastion
         meter_name: Standard Additional Gateway
@@ -565,7 +591,7 @@ spec:
       pricing_unit: port-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: Port 10 Gbps Port
@@ -577,7 +603,7 @@ spec:
       pricing_unit: port-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port Unlimited 100 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: Port Unlimited 100 Gbps Port
@@ -589,7 +615,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq '{region}' and meterName eq 'Standard Hub Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual WAN
         meter_name: Standard Hub Unit
@@ -600,7 +626,7 @@ spec:
       pricing_unit: endpoint-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and meterName eq 'Azure Endpoint Health Checks' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Traffic Manager
         meter_name: Azure Endpoint Health Checks
@@ -611,7 +637,7 @@ spec:
       pricing_unit: endpoint-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and meterName eq 'Non-Azure Endpoint Health Checks' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Traffic Manager
         meter_name: Non-Azure Endpoint Health Checks
@@ -622,7 +648,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq '{region}' and meterName eq 'Standard Throughput Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Event Grid
         meter_name: Standard Throughput Unit
@@ -633,7 +659,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq '{region}' and meterName eq 'Premium Messaging Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Service Bus
         meter_name: Premium Messaging Unit
@@ -644,7 +670,7 @@ spec:
       pricing_unit: months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Service Bus' and armRegionName eq '{region}' and meterName eq 'Standard Base Unit' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Service Bus
         meter_name: Standard Base Unit
@@ -656,7 +682,7 @@ spec:
       pricing_unit: GiB-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq 'Premium LRS Provisioned Capacity' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: Premium LRS Provisioned Capacity
@@ -668,7 +694,7 @@ spec:
       pricing_unit: IOPS-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq 'Premium LRS Provisioned IOPS' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: Premium LRS Provisioned IOPS
@@ -681,7 +707,7 @@ spec:
       pricing_unit: MBps-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq 'Premium LRS Provisioned Throughput (MBps)' and productName eq 'Azure Premium SSD v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: Premium LRS Provisioned Throughput (MBps)
@@ -694,7 +720,7 @@ spec:
       pricing_unit: time-series-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Alerts Metric Monitored' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Alerts Metric Monitored
@@ -706,7 +732,7 @@ spec:
       pricing_unit: time-series-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Alerts Dynamic Threshold' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Alerts Dynamic Threshold
@@ -717,7 +743,7 @@ spec:
       pricing_unit: time-series-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Alerts System Log Monitored at 5 Minute Frequency' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Alerts System Log Monitored at 5 Minute Frequency
@@ -728,7 +754,7 @@ spec:
       pricing_unit: executions
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Standard Web Test Execution' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Standard Web Test Execution
@@ -739,7 +765,7 @@ spec:
       pricing_unit: vCPU-seconds
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq '{region}' and meterName eq 'Standard vCPU Idle Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Container Apps
         meter_name: Standard vCPU Idle Usage
@@ -750,7 +776,7 @@ spec:
       pricing_unit: GiB-seconds
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq '{region}' and meterName eq 'Standard Memory Idle Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Container Apps
         meter_name: Standard Memory Idle Usage
@@ -761,7 +787,7 @@ spec:
       pricing_unit: vCPU-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq '{region}' and meterName eq 'Dedicated vCPU Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Container Apps
         meter_name: Dedicated vCPU Usage
@@ -772,7 +798,7 @@ spec:
       pricing_unit: GiB-hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq '{region}' and meterName eq 'Dedicated Memory Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Container Apps
         meter_name: Dedicated Memory Usage
@@ -783,7 +809,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq '{region}' and meterName eq 'Dedicated Plan Management' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Container Apps
         meter_name: Dedicated Plan Management
@@ -794,7 +820,7 @@ spec:
       pricing_unit: days
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq '100 GB Commitment Tier Capacity Reservation' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: 100 GB Commitment Tier Capacity Reservation
@@ -805,7 +831,7 @@ spec:
       pricing_unit: GB-seconds
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq '{region}' and meterName eq 'Always Ready Baseline' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Functions
         meter_name: Always Ready Baseline
@@ -816,7 +842,7 @@ spec:
       pricing_unit: key-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq '{region}' and meterName eq 'Premium HSM-protected RSA 2048-bit key' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Key Vault
         meter_name: Premium HSM-protected RSA 2048-bit key
@@ -827,7 +853,7 @@ spec:
       pricing_unit: rotations
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq '{region}' and meterName eq 'Automated Key Rotation' and skuName eq 'Premium' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Key Vault
         meter_name: Automated Key Rotation
@@ -839,7 +865,7 @@ spec:
       pricing_unit: namespace-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Backup' and armRegionName eq '{region}' and meterName eq 'AKS Namespace' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Backup
         meter_name: AKS Namespace
@@ -850,7 +876,7 @@ spec:
       pricing_unit: instance-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Backup' and armRegionName eq '{region}' and meterName eq 'Azure Blob Protected Instance' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Backup
         meter_name: Azure Blob Protected Instance
@@ -861,7 +887,7 @@ spec:
       pricing_unit: GB
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'NAT Gateway' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: NAT Gateway
         meter_name: Standard Data Processed
@@ -871,8 +897,8 @@ spec:
       service_name: Load Balancer
       pricing_unit: rule-hours
       currency: USD
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq '{region}' and meterName eq 'Standard Overage LB Rules and Outbound Rules' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Overage LB Rules and Outbound Rules' and priceType eq 'Consumption'"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Load Balancer
         meter_name: Standard Overage LB Rules and Outbound Rules
@@ -882,8 +908,8 @@ spec:
       service_name: Load Balancer
       pricing_unit: GB
       currency: USD
-      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and armRegionName eq '{region}' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Standard Data Processed' and priceType eq 'Consumption'"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Load Balancer
         meter_name: Standard Data Processed
@@ -894,7 +920,7 @@ spec:
       pricing_unit: hours
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Load Balancer
         meter_name: Gateway
@@ -905,7 +931,7 @@ spec:
       pricing_unit: GB
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Load Balancer' and meterName eq 'Gateway Data Processed' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Load Balancer
         meter_name: Gateway Data Processed
@@ -918,7 +944,7 @@ spec:
       attributes:
         sku: STANDARD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq '{region}' and meterName eq 'Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Key Vault
         meter_name: Operations
@@ -932,7 +958,7 @@ spec:
       attributes:
         sku: PREMIUM
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq '{region}' and meterName eq 'Operations' and skuName eq 'Premium' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Key Vault
         meter_name: Operations
@@ -944,7 +970,7 @@ spec:
       pricing_unit: 10K transactions
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq '{region}' and meterName eq 'Advanced Key Operations' and skuName eq 'Standard' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Key Vault
         meter_name: Advanced Key Operations
@@ -956,7 +982,7 @@ spec:
       pricing_unit: renewals
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq '{region}' and meterName eq 'Certificate Renewal Request' and skuName eq 'Standard' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Key Vault
         meter_name: Certificate Renewal Request
@@ -968,7 +994,7 @@ spec:
       pricing_unit: vCPU-seconds
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq '{region}' and meterName eq 'Standard vCPU Active Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Container Apps
         meter_name: Standard vCPU Active Usage
@@ -979,7 +1005,7 @@ spec:
       pricing_unit: GiB-seconds
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq '{region}' and meterName eq 'Standard Memory Active Usage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Container Apps
         meter_name: Standard Memory Active Usage
@@ -990,7 +1016,7 @@ spec:
       pricing_unit: million requests
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Container Apps' and armRegionName eq '{region}' and meterName eq 'Standard Requests' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Container Apps
         meter_name: Standard Requests
@@ -1003,7 +1029,7 @@ spec:
       attributes:
         priority: SPOT
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq '{region}' and meterName eq 'Standard Spot vCPU Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Container Instances
         meter_name: Standard Spot vCPU Duration
@@ -1017,7 +1043,7 @@ spec:
       attributes:
         priority: SPOT
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq '{region}' and meterName eq 'Standard Spot Memory Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Container Instances
         meter_name: Standard Spot Memory Duration
@@ -1029,7 +1055,7 @@ spec:
       pricing_unit: vCPU-seconds
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Container Instances' and armRegionName eq '{region}' and meterName eq 'Standard Windows Software Duration' and productName eq 'Container Instances' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Container Instances
         meter_name: Standard Windows Software Duration
@@ -1041,7 +1067,7 @@ spec:
       pricing_unit: million queries
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Public Queries' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure DNS
         meter_name: Public Queries
@@ -1053,7 +1079,7 @@ spec:
       pricing_unit: million queries
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure DNS' and meterName eq 'Private Queries' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure DNS
         meter_name: Private Queries
@@ -1067,7 +1093,7 @@ spec:
       attributes:
         sku: PREMIUM
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq '{region}' and meterName eq 'Premium Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Bastion
         meter_name: Premium Gateway
@@ -1081,7 +1107,7 @@ spec:
         sku: PREMIUM
         unit: additional
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Bastion' and armRegionName eq '{region}' and meterName eq 'Premium Additional Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Bastion
         meter_name: Premium Additional Gateway
@@ -1094,7 +1120,7 @@ spec:
       attributes:
         state: executing
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq '{region}' and meterName eq 'Always Ready Execution Time' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Functions
         meter_name: Always Ready Execution Time
@@ -1107,7 +1133,7 @@ spec:
       attributes:
         state: on-demand
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Functions' and armRegionName eq '{region}' and meterName eq 'On Demand Execution Time' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Functions
         meter_name: On Demand Execution Time
@@ -1119,7 +1145,7 @@ spec:
       pricing_unit: GB
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Log Analytics' and armRegionName eq '{region}' and meterName eq 'Analytics Logs Data Ingestion' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Log Analytics
         meter_name: Analytics Logs Data Ingestion
@@ -1135,7 +1161,7 @@ spec:
         namespace: flat
       size_attribute: replication
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'General Block Blob v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: "{meter_name}"
@@ -1169,7 +1195,7 @@ spec:
         namespace: flat
       size_attribute: replication
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'General Block Blob v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: "{meter_name}"
@@ -1203,7 +1229,7 @@ spec:
         namespace: flat
       size_attribute: replication
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'General Block Blob v2' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: "{meter_name}"
@@ -1237,7 +1263,7 @@ spec:
         namespace: hierarchical
       size_attribute: replication
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'General Block Blob v2 Hierarchical Namespace' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: "{meter_name}"
@@ -1271,7 +1297,7 @@ spec:
         namespace: hierarchical
       size_attribute: replication
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'General Block Blob v2 Hierarchical Namespace' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: "{meter_name}"
@@ -1305,7 +1331,7 @@ spec:
         namespace: hierarchical
       size_attribute: replication
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'General Block Blob v2 Hierarchical Namespace' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: "{meter_name}"
@@ -1338,7 +1364,7 @@ spec:
         namespace: premium-block-blob
       size_attribute: replication
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq 'Premium {size} Data Stored' and productName eq 'Premium Block Blob' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: Premium {size} Data Stored
@@ -1356,7 +1382,7 @@ spec:
         redundancy: LRS
       size_attribute: disk_tier
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq '{size} LRS Disk' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: "{size} LRS Disk"
@@ -1487,7 +1513,7 @@ spec:
         redundancy: ZRS
       size_attribute: disk_tier
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq '{size} ZRS Disk' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: "{size} ZRS Disk"
@@ -1583,7 +1609,7 @@ spec:
       currency: USD
       size_attribute: series
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq '{product_name}' and skuName eq '1 vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Database for PostgreSQL
         meter_name: "{meter_name}"
@@ -1676,7 +1702,7 @@ spec:
       currency: USD
       size_attribute: sku_name
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for PostgreSQL' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Database for PostgreSQL
         meter_name: "{meter_name}"
@@ -1712,7 +1738,7 @@ spec:
       currency: USD
       size_attribute: sku_name
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Database for MySQL
         meter_name: "{meter_name}"
@@ -1792,7 +1818,7 @@ spec:
       currency: USD
       size_attribute: series
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Database for MySQL' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq '{product_name}' and skuName eq '1 vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Database for MySQL
         meter_name: "{meter_name}"
@@ -1825,7 +1851,7 @@ spec:
       currency: USD
       size_attribute: sku_name
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq '{product_name}' and skuName eq '{size}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: "{meter_name}"
@@ -1900,7 +1926,7 @@ spec:
         component: compute
         tier: GP
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool General Purpose - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: vCore
@@ -1916,7 +1942,7 @@ spec:
         component: compute
         tier: BC
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and meterName eq 'vCore' and productName eq 'SQL Database Single/Elastic Pool Business Critical - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: vCore
@@ -1932,7 +1958,7 @@ spec:
         component: compute
         tier: HS
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and meterName eq 'vCore' and productName eq 'SQL Database SingleDB/Elastic Pool Hyperscale - Compute Gen5' and skuName eq 'vCore' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: vCore
@@ -1948,7 +1974,7 @@ spec:
         component: premium-files
       size_attribute: replication
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Storage' and armRegionName eq '{region}' and meterName eq 'Premium {size} Provisioned' and productName eq 'Premium Files' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Storage
         meter_name: Premium {size} Provisioned
@@ -1967,7 +1993,7 @@ spec:
         sku_tier: STANDARD
       size_attribute: bandwidth_in_mbps
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq '{meter_name}' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: "{meter_name}"
@@ -2006,7 +2032,7 @@ spec:
         sku_tier: STANDARD
       size_attribute: bandwidth_in_mbps
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq '{meter_name}' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: "{meter_name}"
@@ -2045,7 +2071,7 @@ spec:
         sku_tier: PREMIUM
       size_attribute: bandwidth_in_mbps
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq '{meter_name}' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: "{meter_name}"
@@ -2084,7 +2110,7 @@ spec:
         sku_tier: PREMIUM
       size_attribute: bandwidth_in_mbps
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq '{meter_name}' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: "{meter_name}"
@@ -2123,7 +2149,7 @@ spec:
         sku_tier: LOCAL
       size_attribute: bandwidth_in_mbps
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq '{meter_name}' and productName eq 'ExpressRoute' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: "{meter_name}"
@@ -2146,7 +2172,7 @@ spec:
       pricing_unit: port-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port Unlimited 10 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: Port Unlimited 10 Gbps Port
@@ -2158,7 +2184,7 @@ spec:
       pricing_unit: port-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'ExpressRoute' and meterName eq 'Port 100 Gbps Port' and productName eq 'ExpressRoute Direct' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: ExpressRoute
         meter_name: Port 100 Gbps Port
@@ -2170,7 +2196,7 @@ spec:
       pricing_unit: key-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Key Vault' and armRegionName eq '{region}' and meterName eq 'Premium HSM-protected Advanced Key' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Key Vault
         meter_name: Premium HSM-protected Advanced Key
@@ -2184,7 +2210,7 @@ spec:
       attributes:
         sku_name: Basic
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and meterName eq 'B DTU' and productName eq 'SQL Database Single Basic' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: B DTU
@@ -2199,7 +2225,7 @@ spec:
         cache_sku: BASIC
       size_attribute: cache_capacity
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq '{region}' and meterName eq 'C{size} Cache' and productName eq 'Azure Redis Cache Basic' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Redis Cache
         meter_name: C{size} Cache
@@ -2227,7 +2253,7 @@ spec:
         cache_sku: STANDARD
       size_attribute: cache_capacity
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq '{region}' and meterName eq 'C{size} Cache' and productName eq 'Azure Redis Cache Standard' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Redis Cache
         meter_name: C{size} Cache
@@ -2255,7 +2281,7 @@ spec:
         cache_sku: PREMIUM
       size_attribute: cache_capacity
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq '{region}' and meterName eq 'P{size} Cache' and productName eq 'Azure Redis Cache Premium' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Redis Cache
         meter_name: P{size} Cache
@@ -2277,7 +2303,7 @@ spec:
       currency: USD
       size_attribute: sku_name
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Redis Cache' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Redis Cache
         meter_name: "{meter_name}"
@@ -2467,7 +2493,7 @@ spec:
         os: LINUX
       size_attribute: plan_sku
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure App Service' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure App Service
         meter_name: "{meter_name}"
@@ -2633,7 +2659,7 @@ spec:
         os: WINDOWS
       size_attribute: plan_sku
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure App Service' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure App Service
         meter_name: "{meter_name}"
@@ -2797,7 +2823,7 @@ spec:
       currency: USD
       size_attribute: gateway_sku
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'VPN Gateway' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'VPN Gateway' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: VPN Gateway
         meter_name: "{meter_name}"
@@ -2827,7 +2853,7 @@ spec:
       currency: USD
       size_attribute: search_sku
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Cognitive Search' and armRegionName eq '{region}' and meterName eq '{meter_name}' and productName eq 'Azure AI Search' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Cognitive Search
         meter_name: "{meter_name}"
@@ -2859,7 +2885,7 @@ spec:
         os: LINUX
       size_attribute: vm_size
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq '{region}' and armSkuName eq '{size}' and meterName eq '{meter_name}' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual Machines
         arm_sku_name: "{size}"
@@ -6574,7 +6600,7 @@ spec:
         os: WINDOWS
       size_attribute: vm_size
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq '{region}' and armSkuName eq '{size}' and meterName eq '{meter_name}' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-23"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual Machines
         arm_sku_name: "{size}"
@@ -9934,7 +9960,7 @@ spec:
       pricing_unit: GB-months
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'SQL Database' and armRegionName eq '{region}' and meterName eq 'Hyperscale Data Stored' and productName eq 'SQL Database Hyperscale - Storage' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: SQL Database
         meter_name: Hyperscale Data Stored
@@ -9946,7 +9972,7 @@ spec:
       pricing_unit: 100K operations
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Event Grid' and armRegionName eq '{region}' and meterName eq 'Standard Operations' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Event Grid
         meter_name: Standard Operations
@@ -9958,7 +9984,7 @@ spec:
       pricing_unit: 1K runs
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq '{region}' and meterName eq 'Cloud Orchestration Activity Run' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Data Factory v2
         meter_name: Cloud Orchestration Activity Run
@@ -9969,7 +9995,7 @@ spec:
       pricing_unit: 1K runs
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq '{region}' and meterName eq 'Self Hosted Orchestration Activity Run' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Data Factory v2
         meter_name: Self Hosted Orchestration Activity Run
@@ -9983,7 +10009,7 @@ spec:
         component: data-flow
         compute_type: General
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq '{region}' and meterName eq 'vCore' and productName eq 'Azure Data Factory v2 Data Flow - General Purpose' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Data Factory v2
         meter_name: vCore
@@ -9998,7 +10024,7 @@ spec:
         component: data-flow
         compute_type: ComputeOptimized
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq '{region}' and meterName eq 'vCore' and productName eq 'Azure Data Factory v2 Data Flow - Compute Optimized' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Data Factory v2
         meter_name: vCore
@@ -10013,7 +10039,7 @@ spec:
         component: data-flow
         compute_type: MemoryOptimized
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Data Factory v2' and armRegionName eq '{region}' and meterName eq 'vCore' and productName eq 'Azure Data Factory v2 Data Flow - Memory Optimized' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Data Factory v2
         meter_name: vCore
@@ -10025,7 +10051,7 @@ spec:
       pricing_unit: 1M queries
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Traffic Manager' and meterName eq 'DNS Queries' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Traffic Manager
         meter_name: DNS Queries
@@ -10037,7 +10063,7 @@ spec:
       pricing_unit: GB
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Network Watcher' and armRegionName eq '{region}' and meterName eq 'Standard VNet Flow Logs Collected' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Network Watcher
         meter_name: Standard VNet Flow Logs Collected
@@ -10049,7 +10075,7 @@ spec:
       pricing_unit: GB
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Network Watcher' and armRegionName eq '{region}' and meterName eq 'Standard Traffic Analytics Processing' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Network Watcher
         meter_name: Standard Traffic Analytics Processing
@@ -10060,7 +10086,7 @@ spec:
       pricing_unit: GB
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Network Watcher' and armRegionName eq '{region}' and meterName eq 'Standard Traffic Analytics Processing at 10-Minute Interval' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Network Watcher
         meter_name: Standard Traffic Analytics Processing at 10-Minute Interval
@@ -10071,7 +10097,7 @@ spec:
       pricing_unit: GB
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Network' and meterName eq 'Intra-Region Egress' and productName eq 'Virtual Network Peering' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual Network
         meter_name: Intra-Region Egress
@@ -10083,7 +10109,7 @@ spec:
       pricing_unit: emails
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Emails' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Emails
@@ -10095,7 +10121,7 @@ spec:
       pricing_unit: notifications
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Notifications Push Notification' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Notifications Push Notification
@@ -10107,7 +10133,7 @@ spec:
       pricing_unit: 10 notifications
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Notifications Web hook' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Notifications Web hook
@@ -10119,7 +10145,7 @@ spec:
       pricing_unit: 10 notifications
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Notifications Secure web hook' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Notifications Secure web hook
@@ -10131,7 +10157,7 @@ spec:
       pricing_unit: events
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Azure Monitor' and armRegionName eq '{region}' and meterName eq 'Notifications ITSM Connector Create/Update Event' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Azure Monitor
         meter_name: Notifications ITSM Connector Create/Update Event
@@ -10143,7 +10169,7 @@ spec:
       pricing_unit: GB
       currency: USD
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual WAN' and armRegionName eq '{region}' and meterName eq 'Standard Hub Data Processed' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual WAN
         meter_name: Standard Hub Data Processed
@@ -10158,7 +10184,7 @@ spec:
         priority: LOW_PRIORITY
       size_attribute: vm_size
       price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq '{region}' and armSkuName eq '{size}' and meterName eq '{meter_name}' and productName eq '{product_name}' and priceType eq 'Consumption'"
-      retrieved_on: "2026-12-24"
+      retrieved_on: "2026-12-25"
       azure_selector:
         service_name: Virtual Machines
         arm_sku_name: "{size}"
