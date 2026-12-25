@@ -56,12 +56,24 @@ spec:
     - terraform_type: kubernetes_namespace_v1
       pulumi_type: kubernetes:core/v1:Namespace
       id_format: "{namespace_name}"
+      # The importer reads a live object with no annotations as no
+      # annotations at all, while a module that writes an empty map plans
+      # `annotations = {}`: a server-side no-op. That one-attribute update
+      # also marks the server-kept generation and resource_version unknown,
+      # so both are pruned with it.
+      write_normalized_attributes: [metadata.annotations, metadata.generation, metadata.resource_version]
     - terraform_type: kubernetes_storage_class_v1
       pulumi_type: kubernetes:storage.k8s.io/v1:StorageClass
       id_format: "{storage_class_name}"
     - terraform_type: kubernetes_priority_class_v1
       pulumi_type: kubernetes:scheduling.k8s.io/v1:PriorityClass
       id_format: "{priority_class_name}"
+      # The importer reads a live object with no annotations as no
+      # annotations at all, while a module that writes an empty map plans
+      # `annotations = {}`: a server-side no-op. That one-attribute update
+      # also marks the server-kept generation and resource_version unknown,
+      # so both are pruned with it.
+      write_normalized_attributes: [metadata.annotations, metadata.generation, metadata.resource_version]
 
     # --- Workloads (namespace-scoped) ----------------------------------------
     # wait_for_rollout on the workload types is a Terraform-provider lifecycle
@@ -87,6 +99,9 @@ spec:
     - terraform_type: kubernetes_job_v1
       pulumi_type: kubernetes:batch/v1:Job
       id_format: "{job_namespace}/{job_name}"
+      # Provider-side lifecycle settings with no cluster side: whether
+      # apply blocks until the Job completes, and how long it waits.
+      config_only_attributes: [wait_for_completion, timeouts]
     - terraform_type: kubernetes_cron_job_v1
       pulumi_type: kubernetes:batch/v1:CronJob
       id_format: "{cron_job_namespace}/{cron_job_name}"
@@ -278,12 +293,24 @@ spec:
     - terraform_type: kubernetes_role_binding_v1
       pulumi_type: kubernetes:rbac.authorization.k8s.io/v1:RoleBinding
       id_format: "{role_binding_namespace}/{role_binding_name}"
+      # The importer reads a live object with no annotations as no
+      # annotations at all, while a module that writes an empty map plans
+      # `annotations = {}`: a server-side no-op. That one-attribute update
+      # also marks the server-kept generation and resource_version unknown,
+      # so both are pruned with it.
+      write_normalized_attributes: [metadata.annotations, metadata.generation, metadata.resource_version]
     - terraform_type: kubernetes_cluster_role_v1
       pulumi_type: kubernetes:rbac.authorization.k8s.io/v1:ClusterRole
       id_format: "{cluster_role_name}"
     - terraform_type: kubernetes_cluster_role_binding_v1
       pulumi_type: kubernetes:rbac.authorization.k8s.io/v1:ClusterRoleBinding
       id_format: "{cluster_role_binding_name}"
+      # The importer reads a live object with no annotations as no
+      # annotations at all, while a module that writes an empty map plans
+      # `annotations = {}`: a server-side no-op. That one-attribute update
+      # also marks the server-kept generation and resource_version unknown,
+      # so both are pruned with it.
+      write_normalized_attributes: [metadata.annotations, metadata.generation, metadata.resource_version]
     # --- Admission registration (cluster-scoped) ------------------------------
     - terraform_type: kubernetes_validating_webhook_configuration_v1
       pulumi_type: kubernetes:admissionregistration.k8s.io/v1:ValidatingWebhookConfiguration
