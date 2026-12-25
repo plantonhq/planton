@@ -21,14 +21,14 @@ spec:
             - datastream.streams.start
             - datastream.streams.update
           import:
-            reason: Google never returns createWithoutValidation and a change to it replaces the stream, so this manifest plans a replacement
+            reason: the fixture's source database does not exist, so the scenario creates the stream with createWithoutValidation; an adopted stream validates its later updates (the import records false), and this fixture's update cannot pass validation. The import itself round-trips (gcp-20261225-065144); the private connection proves the fix
             recipe_digest: 9e401d76ea6947d61e48c01ba568ce3023f97076da63171e9fb3539869d64476
             result: skipped
-          module_digest: 3fdbf2383664192bcd02f6628f2fdc447679e55dc0553ec031f984c6f90f594c
-          proven_on: "2026-12-22"
+          module_digest: 0b722dec582ec0c87cc7bc7e745eca545c45ff82d865f0297c786369ab0ad0d4
+          proven_on: "2026-12-25"
           scenarios:
             - not-started-postgresql-to-bigquery
-          source: e2e-prove run on 2026-12-22T00:22:18Z
+          source: e2e-prove run on 2026-12-25T07:47:07Z
         - engine: pulumi
           granted:
             - key: ManageStream
