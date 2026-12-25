@@ -182,7 +182,10 @@ top and win on a key conflict.
 
 Create the profile without Google's connectivity test. Useful when the
 database or its network is not reachable yet; a wrong host or
-password then surfaces when a stream starts. Immutable.
+password then surfaces when a stream starts. The value set at create
+also decides whether later updates are validated. Fixed at create:
+Google never returns it, so a later edit does nothing, and an adopted
+profile plans no change and keeps validating its updates.
 
 ### spec.bigqueryProfile
 

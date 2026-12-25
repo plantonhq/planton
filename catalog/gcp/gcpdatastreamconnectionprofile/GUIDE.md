@@ -22,4 +22,4 @@ Google tests connectivity at create. `createWithoutValidation: true` skips the t
 
 ## Bringing an existing one under Planton
 
-Leave `createWithoutValidation` out of the manifest of a profile you import. Google never returns it, and setting it replaces the profile. Without it, an import changes nothing.
+An import plans no change over `createWithoutValidation`. Google never returns it, so the import records `false`: an adopted profile's later updates are validated, whatever the manifest says. On a profile Planton creates, the value set at create also decides whether its later updates are validated, and a later edit to it does nothing.

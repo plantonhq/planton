@@ -228,9 +228,13 @@ func connectionProfile(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Pro
 		args.DeletionPolicy = pulumi.String(spec.DeletionPolicy)
 	}
 
+	// createWithoutValidation is fixed at create: a change replaces the
+	// profile, and the value set at create keeps deciding whether updates are
+	// validated (mirrors the OpenTofu module).
 	created, err := datastream.NewConnectionProfile(ctx, resourceName, args,
 		pulumi.Provider(gcpProvider),
-		pulumi.DependsOn([]pulumi.Resource{createdApi}))
+		pulumi.DependsOn([]pulumi.Resource{createdApi}),
+		pulumi.IgnoreChanges([]string{"createWithoutValidation"}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create datastream connection profile")
 	}

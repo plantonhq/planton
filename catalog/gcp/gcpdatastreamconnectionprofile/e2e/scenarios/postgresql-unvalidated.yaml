@@ -16,9 +16,6 @@ metadata:
   annotations:
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e: "true"
-    planton.dev/e2e-import-roundtrip-skip: >-
-      Google never returns create_without_validation and a change to it
-      replaces the profile; an adopted profile's manifest leaves it out
     planton.dev/e2e-prerequisites: "GcpSecretManagerSecret"
   tags:
     - planton-e2e

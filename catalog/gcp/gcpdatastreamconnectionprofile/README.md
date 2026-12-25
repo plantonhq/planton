@@ -66,7 +66,7 @@ planton apply -f datastream-connection-profile.yaml
 | `mongodbProfile` | `object` | -- | `hostAddresses`, `username`, password, `replicaSet`, SRV or standard format, `sslConfig`, `additionalOptions`. |
 | `privateConnection` | `StringValueOrRef` | public connectivity | A `GcpDatastreamPrivateConnection`. |
 | `forwardSshConnectivity` | `object` | -- | An SSH bastion: `hostname`, `port`, `username`, `password` or `privateKey`. |
-| `createWithoutValidation` | `bool` | `false` | Skip Google's connectivity test. Immutable. |
+| `createWithoutValidation` | `bool` | `false` | Skip Google's connectivity test, at create and on every later update. Fixed at create: a later edit does nothing, and an adopted profile plans no change and keeps validating its updates. |
 | `labels` | `map<string,string>` | none | Merged with the platform attribution labels. |
 | `deletionPolicy` | `string` | `DELETE` | `DELETE`, `PREVENT`, or `ABANDON`. |
 

@@ -1186,7 +1186,10 @@ type GcpDatastreamConnectionProfileSpec struct {
 	Labels map[string]string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Create the profile without Google's connectivity test. Useful when the
 	// database or its network is not reachable yet; a wrong host or
-	// password then surfaces when a stream starts. Immutable.
+	// password then surfaces when a stream starts. The value set at create
+	// also decides whether later updates are validated. Fixed at create:
+	// Google never returns it, so a later edit does nothing, and an adopted
+	// profile plans no change and keeps validating its updates.
 	CreateWithoutValidation bool `protobuf:"varint,6,opt,name=create_without_validation,json=createWithoutValidation,proto3" json:"create_without_validation,omitempty"`
 	// A BigQuery destination. Google's block has no settings -- the stream
 	// decides datasets -- so true declares it. Datastream's service agent
