@@ -28,9 +28,9 @@ spec:
                 - environment_id
             recipe_digest: 53a0dfa516146c711c589920c0ca5c1b29892d503dfd3f9af8076fc2c12adb13
             result: round_tripped
-          module_digest: bd48388cca815f8735c16b821d8ea512a4b23e53a4ceff94023ab2d88a90df2d
-          proven_on: "2026-12-24"
+          module_digest: 002feb9f63db077391aaf29f095739d6329593e2688948387aa0bf89507c0d41
+          proven_on: "2026-12-25"
           scenarios:
             - minimal
             - minimal.to
-          source: e2e-prove run on 2026-12-24T04:03:46Z
+          source: e2e-prove run on 2026-12-25T17:58:23Z
