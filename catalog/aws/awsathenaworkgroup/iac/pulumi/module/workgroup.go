@@ -267,9 +267,12 @@ func workgroup(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) erro
 	// update. The family is the replacement trigger, so a change of family
 	// replaces the workgroup and a version change within one family updates
 	// it in place. The engine version is never ignored, so the new workgroup
-	// is created on the new engine.
+	// is created on the new engine. A workgroup's name is its identity, so
+	// the old one is deleted before the new one is created (AWS refuses a
+	// second workgroup of the same name), as OpenTofu's replacement does.
 	wg, err := athena.NewWorkgroup(ctx, locals.Target.Metadata.Name, args, pulumi.Provider(provider),
-		pulumi.ReplacementTrigger(pulumi.String(engineFamily(selectedEngineVersion))))
+		pulumi.ReplacementTrigger(pulumi.String(engineFamily(selectedEngineVersion))),
+		pulumi.DeleteBeforeReplace(true))
 	if err != nil {
 		return errors.Wrap(err, "failed to create Athena workgroup")
 	}
