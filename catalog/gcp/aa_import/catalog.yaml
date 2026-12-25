@@ -64,9 +64,9 @@ spec:
       pulumi_type: gcp:compute/firewall:Firewall
       id_format: "{firewall_name}"
       # params (the Resource Manager tags bound at creation) is not listed: the
-      # read never returns it AND a change to it replaces the rule, so adopting
-      # a rule with those tags in the manifest plans a replacement, which no
-      # tolerance may hide.
+      # read never returns it and a change to it replaces the rule, so both
+      # modules fix it at create (ignore_changes) and an adoption plans no
+      # change over it.
       config_only_attributes: [deletion_policy]
     - terraform_type: google_compute_firewall_policy
       pulumi_type: gcp:compute/firewallPolicy:FirewallPolicy
@@ -111,9 +111,10 @@ spec:
       pulumi_type: gcp:compute/externalVpnGateway:ExternalVpnGateway
       id_format: "{external_gateway_name}"
       config_only_attributes: [deletion_policy, labels, terraform_labels]
-    # shared_secret is not listed: Google never returns it AND it replaces the
+    # shared_secret is not listed: Google never returns it and it replaces the
     # tunnel, so adopting a tunnel plans a replacement, which no tolerance may
-    # hide.
+    # hide. Google returns only shared_secret_hash, made by an undocumented
+    # method, so nothing can confirm a configured key either.
     - terraform_type: google_compute_vpn_tunnel
       pulumi_type: gcp:compute/vPNTunnel:VPNTunnel
       id_format: "{region}/{tunnel_name}"
@@ -691,6 +692,9 @@ spec:
         Google's provider ships no importer for a Dataproc cluster (8.7.0),
         and creating one whose name is taken is refused. A cluster is replaced
         rather than adopted: deploy a new one beside it and move the jobs.
+    # create_without_validation: both modules fix it at create (ignore_changes),
+    # and the provider's own diff suppress treats an imported null as its
+    # default of false, so no importsettle entry is needed.
     - terraform_type: google_datastream_connection_profile
       pulumi_type: gcp:datastream/connectionProfile:ConnectionProfile
       id_format: "{location}/{connection_profile_id}"

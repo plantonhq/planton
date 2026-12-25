@@ -206,9 +206,10 @@ type GcpFirewallRuleSpec struct {
 	LogConfig *GcpFirewallLogConfig `protobuf:"bytes,16,opt,name=log_config,json=logConfig,proto3" json:"log_config,omitempty"`
 	// Resource Manager tags bound to the firewall rule at create time, for
 	// org-policy conditions and IAM scoping. Keys are "tagKeys/{tag_key_id}"
-	// and values "tagValues/{tag_value_id}" (IDs, not short names). Changing
-	// tags REPLACES the firewall rule (the provider sends them through a
-	// create-only params block) -- plan tag changes deliberately.
+	// and values "tagValues/{tag_value_id}" (IDs, not short names). Fixed at
+	// create: Google never returns them, so a later edit does nothing and an
+	// adopted rule plans no change. To bind tags to a rule that exists, use a
+	// GcpTagBinding naming the rule by its numeric id.
 	ResourceManagerTags map[string]string `protobuf:"bytes,17,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// What happens to the firewall rule in GCP when this resource is destroyed.
 	//

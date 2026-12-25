@@ -109,9 +109,10 @@ variable "spec" {
 
     # Resource Manager tags bound to the firewall rule at create time, for
     # org-policy conditions and IAM scoping. Keys are "tagKeys/{tag_key_id}"
-    # and values "tagValues/{tag_value_id}" (IDs, not short names). Changing
-    # tags REPLACES the firewall rule (the provider sends them through a
-    # create-only params block) -- plan tag changes deliberately.
+    # and values "tagValues/{tag_value_id}" (IDs, not short names). Fixed at
+    # create: Google never returns them, so a later edit does nothing and an
+    # adopted rule plans no change. To bind tags to a rule that exists, use a
+    # GcpTagBinding naming the rule by its numeric id.
     resource_manager_tags = optional(map(string), {})
 
     # What happens to the firewall rule in GCP when this resource is destroyed.

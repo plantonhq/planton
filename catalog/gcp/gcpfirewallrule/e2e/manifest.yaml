@@ -27,8 +27,8 @@ spec:
   targetTags:
     - web-server
   # Resource Manager tags for org-policy conditions and IAM scoping
-  # (tagKeys/tagValues IDs, not short names). Changing them REPLACES the
-  # firewall rule — plan tag changes deliberately.
+  # (tagKeys/tagValues IDs, not short names). Fixed at create: a later edit
+  # does nothing; bind tags to an existing rule with a GcpTagBinding.
   resourceManagerTags:
     tagKeys/281475123456789: tagValues/281476987654321
   # Delete the rule on destroy (GCP's default, made explicit). PREVENT

@@ -40,8 +40,8 @@ resource "google_compute_firewall" "this" {
     }
   }
 
-  # Create-time Resource Manager tag bindings; the params block is
-  # create-only, so tag changes replace the firewall rule.
+  # Create-time Resource Manager tag bindings, sent through the create-only
+  # params block (fixed at create; see the lifecycle block below).
   dynamic "params" {
     for_each = length(var.spec.resource_manager_tags) > 0 ? [1] : []
     content {
@@ -50,4 +50,13 @@ resource "google_compute_firewall" "this" {
   }
 
   deletion_policy = var.spec.deletion_policy != "" ? var.spec.deletion_policy : null
+
+  # params only steers the create: Google never returns it and a change
+  # replaces the rule. So it is fixed at create, and an adoption plans no
+  # change whatever the manifest says; tags on a rule that exists are bound
+  # with a GcpTagBinding instead. Mirrored by IgnoreChanges in the Pulumi
+  # module; the spec field comment tells manifest authors the same.
+  lifecycle {
+    ignore_changes = [params]
+  }
 }

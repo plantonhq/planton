@@ -42,10 +42,15 @@ cheap insurance.
 ## Tags at create time only
 
 `resourceManagerTags` binds org tag values for IAM conditions and
-org-policy scoping — and the provider sends them through a create-only
-params block, so changing them REPLACES the rule (a brief enforcement
-gap on the replaced rule). Plan tag changes with the same care as a rule
-rewrite.
+org-policy scoping, through a block Google reads only at create and never
+returns. So the tags are fixed at create: a later edit to them does
+nothing, and adopting a rule that already carries tags plans no change.
+
+To change the tags on a rule that exists, bind them with a
+`GcpTagBinding` whose `resourceName` is
+`//compute.googleapis.com/projects/{project number}/global/firewalls/{rule id}`.
+Google takes numeric ids there: `gcloud compute firewall-rules describe
+<rule> --format='value(id)'` prints the rule's.
 
 ## Teardown discipline
 

@@ -22,7 +22,7 @@ spec:
         provenance: proven
         reach: target
         privilege: ordinary
-        notes: Covers google_compute_firewall -- create, read/refresh, in-place updates (allow/deny sets, ranges, tags, priority, disabled, log_config are mutable; resource_manager_tags changes REPLACE the rule), destroy, and polling the global operation every mutation returns. Unlike the other load-balancing modules, this one declares no google_project_service, so no serviceusage permissions are needed.
+        notes: Covers google_compute_firewall -- create, read/refresh, in-place updates (allow/deny sets, ranges, tags, priority, disabled, log_config are mutable; resource_manager_tags are fixed at create), destroy, and polling the global operation every mutation returns. Unlike the other load-balancing modules, this one declares no google_project_service, so no serviceusage permissions are needed.
       - purpose: AuthorizeNetworkPolicyChange
         permissions:
           - compute.networks.updatePolicy
@@ -39,4 +39,4 @@ spec:
         privilege: ordinary
         condition:
           spec_field_set: resource_manager_tags
-        notes: Attaching a tag at create time authorizes on both sides, the binding on the firewall rule and the use of each named tag value (tag values are org-level resources, so the tagValueBindings grant lives there). The module sends tags only through the create-only params block; tag changes replace the rule, re-running these checks.
+        notes: Attaching a tag at create time authorizes on both sides, the binding on the firewall rule and the use of each named tag value (tag values are org-level resources, so the tagValueBindings grant lives there). The module sends tags only through the create-only params block, which both modules fix at create, so only a create runs these checks.

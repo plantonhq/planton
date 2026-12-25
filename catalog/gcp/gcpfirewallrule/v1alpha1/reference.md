@@ -50,8 +50,8 @@ spec:
   targetTags:
     - web-server
   # Resource Manager tags for org-policy conditions and IAM scoping
-  # (tagKeys/tagValues IDs, not short names). Changing them REPLACES the
-  # firewall rule — plan tag changes deliberately.
+  # (tagKeys/tagValues IDs, not short names). Fixed at create: a later edit
+  # does nothing; bind tags to an existing rule with a GcpTagBinding.
   resourceManagerTags:
     tagKeys/281475123456789: tagValues/281476987654321
   # Delete the rule on destroy (GCP's default, made explicit). PREVENT
@@ -270,9 +270,10 @@ Metadata inclusion mode for firewall logs.
 
 Resource Manager tags bound to the firewall rule at create time, for
 org-policy conditions and IAM scoping. Keys are "tagKeys/{tag_key_id}"
-and values "tagValues/{tag_value_id}" (IDs, not short names). Changing
-tags REPLACES the firewall rule (the provider sends them through a
-create-only params block) -- plan tag changes deliberately.
+and values "tagValues/{tag_value_id}" (IDs, not short names). Fixed at
+create: Google never returns them, so a later edit does nothing and an
+adopted rule plans no change. To bind tags to a rule that exists, use a
+GcpTagBinding naming the rule by its numeric id.
 
 ### spec.deletionPolicy
 

@@ -86,6 +86,8 @@ This creates an INGRESS ALLOW rule permitting TCP ports 80 and 443 from any sour
 | `targetServiceAccounts` | `string[]` | — | Target service accounts (max 10). Mutually exclusive with tag fields. |
 | `disabled` | `bool` | `false` | When `true`, the rule exists but is not enforced. |
 | `logConfig.metadata` | `string` | — | When present, enables firewall logging. Must be `EXCLUDE_ALL_METADATA` or `INCLUDE_ALL_METADATA`. |
+| `resourceManagerTags` | `map<string,string>` | — | Org tag bindings, `tagKeys/{id}` to `tagValues/{id}`. Fixed at create: a later edit does nothing, and an adopted rule plans no change. Bind tags to an existing rule with a `GcpTagBinding`. |
+| `deletionPolicy` | `string` | `DELETE` | `DELETE`, `PREVENT` or `ABANDON`. |
 
 ### GcpFirewallProtocolPort
 

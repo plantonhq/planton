@@ -81,8 +81,8 @@ func firewall(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) er
 		}
 	}
 
-	// Create-time Resource Manager tag bindings; the params block is
-	// create-only, so tag changes replace the firewall rule.
+	// Create-time Resource Manager tag bindings, sent through the create-only
+	// params block (fixed at create; see IgnoreChanges below).
 	if len(spec.ResourceManagerTags) > 0 {
 		args.Params = &compute.FirewallParamsArgs{
 			ResourceManagerTags: pulumi.ToStringMap(spec.ResourceManagerTags),
@@ -93,7 +93,10 @@ func firewall(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) er
 		args.DeletionPolicy = pulumi.StringPtr(spec.DeletionPolicy)
 	}
 
-	createdFirewall, err := compute.NewFirewall(ctx, "firewall-rule", args, pulumi.Provider(gcpProvider))
+	// params is fixed at create: Google never returns it and a change
+	// replaces the rule (mirrors the OpenTofu module's ignore_changes).
+	createdFirewall, err := compute.NewFirewall(ctx, "firewall-rule", args, pulumi.Provider(gcpProvider),
+		pulumi.IgnoreChanges([]string{"params"}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create firewall rule")
 	}
