@@ -73,7 +73,8 @@ resource "aws_eks_cluster" "this" {
     content {
       authentication_mode = access_config.value.authentication_mode != "" ? access_config.value.authentication_mode : null
       # Proto-optional: explicit false ("no creator admin") must be
-      # distinguishable from unset (AWS defaults to true). Create-only.
+      # distinguishable from unset (AWS defaults to true). Fixed at create
+      # (see the lifecycle block below).
       bootstrap_cluster_creator_admin_permissions = access_config.value.bootstrap_cluster_creator_admin_permissions
     }
   }
@@ -157,8 +158,22 @@ resource "aws_eks_cluster" "this" {
   deletion_protection = var.spec.deletion_protection
 
   # Proto-optional: explicit false ("bring your own add-ons") must be
-  # distinguishable from unset (AWS defaults to true). Create-only.
+  # distinguishable from unset (AWS defaults to true). Fixed at create
+  # (see the lifecycle block below).
   bootstrap_self_managed_addons = var.spec.bootstrap_self_managed_addons
 
   tags = local.aws_tags
+
+  # bootstrap_cluster_creator_admin_permissions and
+  # bootstrap_self_managed_addons only steer the create: AWS never reports
+  # either, an import assumes true for both, and a change replaces the
+  # cluster. So both are fixed at create, and an adoption plans no change
+  # whatever the manifest says. Mirrored by IgnoreChanges in the Pulumi
+  # module; the spec field comments tell manifest authors the same.
+  lifecycle {
+    ignore_changes = [
+      access_config[0].bootstrap_cluster_creator_admin_permissions,
+      bootstrap_self_managed_addons,
+    ]
+  }
 }

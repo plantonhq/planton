@@ -35,9 +35,6 @@ spec:
       fieldPath: status.outputs.role_arn
   accessConfig:
     authenticationMode: API
-    # AWS's own default, said out loud: an import assumes it, and leaving it out
-    # makes the first plan after an adoption replace the cluster.
-    bootstrapClusterCreatorAdminPermissions: true
   upgradeSupportType: STANDARD
   controlPlaneScalingTier: standard
   remoteNetworks:

@@ -126,7 +126,9 @@ variable "spec" {
       # cluster-admin. AWS defaults this to true. Set false for clusters
       # whose admins are managed explicitly through access entries -- with no
       # other admin configured, false can lock everyone out of a fresh
-      # cluster. Create-only.
+      # cluster. Fixed at create: AWS never reports it, so a later edit does
+      # nothing, and adopting an existing cluster plans no change whatever
+      # this says.
       bootstrap_cluster_creator_admin_permissions = optional(bool)
     }))
 
@@ -172,7 +174,9 @@ variable "spec" {
     # Whether EKS installs the default self-managed add-ons (vpc-cni,
     # kube-proxy, CoreDNS) at creation. AWS defaults this to true; set false
     # for a "bring your own add-ons" cluster that manages every add-on
-    # explicitly (the GitOps-friendly posture). Create-only.
+    # explicitly (the GitOps-friendly posture). Fixed at create: AWS never
+    # reports it, so a later edit does nothing, and adopting an existing
+    # cluster plans no change whatever this says.
     bootstrap_self_managed_addons = optional(bool)
 
     # Force the Kubernetes version update even if pods cannot be safely

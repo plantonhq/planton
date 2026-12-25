@@ -198,7 +198,12 @@ func Resources(ctx *pulumi.Context, iacInput *awseksclusterv1alpha1.AwsEksCluste
 		clusterArgs.BootstrapSelfManagedAddons = pulumi.BoolPtr(*spec.BootstrapSelfManagedAddons)
 	}
 
-	createdCluster, err := eks.NewCluster(ctx, target.Metadata.Name, clusterArgs, pulumi.Provider(provider))
+	// The creator's bootstrap admin access and the self-managed add-ons are
+	// fixed at create: AWS reports neither and a change replaces the
+	// cluster, so later edits are ignored (mirrors the OpenTofu module's
+	// ignore_changes).
+	createdCluster, err := eks.NewCluster(ctx, target.Metadata.Name, clusterArgs, pulumi.Provider(provider),
+		pulumi.IgnoreChanges([]string{"accessConfig.bootstrapClusterCreatorAdminPermissions", "bootstrapSelfManagedAddons"}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create EKS cluster")
 	}

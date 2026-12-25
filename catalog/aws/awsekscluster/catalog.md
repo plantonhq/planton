@@ -95,7 +95,7 @@ These are the most important decisions when configuring an EKS cluster. Explore 
 
 **Authentication mode** — `accessConfig.authenticationMode` chooses between EKS access entries (`API`, the modern model), the legacy aws-auth ConfigMap (`CONFIG_MAP`), or both. Migration toward `API` is one-way on a live cluster — new clusters should start there and grant access through AWS EKS Access Entry resources.
 
-**Adopting a cluster you already run** — when the manifest has `accessConfig`, set `accessConfig.bootstrapClusterCreatorAdminPermissions: true` in it, even if the cluster was created without it. AWS doesn't report that setting and an import assumes `true`, so any other value, or leaving it out, makes the first plan replace the cluster and everything running on it. Don't apply a first plan that says `must be replaced`.
+**Adopting a cluster you already run** — an import plans no change over `accessConfig.bootstrapClusterCreatorAdminPermissions` or `bootstrapSelfManagedAddons`, whatever the manifest says: both are decided when a cluster is created, AWS reports neither, and a later edit to either does nothing.
 
 **Compute model** — Explicit AWS EKS Node Group fleets, or `autoMode.enabled: true` to have AWS provision compute, block storage, and load balancing itself. Alternatives, not companions — pick one per cluster.
 
