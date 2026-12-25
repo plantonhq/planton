@@ -14,7 +14,8 @@ resource "azurerm_container_app_environment" "main" {
   logs_destination           = local.logs_destination
 
   # The Dapr telemetry connection string is write-only in ARM (never
-  # returned on read), which is why it is ForceNew.
+  # returned on read) and ForceNew, so it is fixed at create (see the
+  # lifecycle block below).
   dapr_application_insights_connection_string = var.spec.dapr_application_insights_connection_string
 
   # VNet injection: the subnet must be /21 or larger; ILB and zone
@@ -62,6 +63,15 @@ resource "azurerm_container_app_environment" "main" {
   }
 
   tags = local.final_tags
+
+  # dapr_application_insights_connection_string only steers the create:
+  # Azure never returns it and a change replaces the environment and every
+  # app in it. So it is fixed at create, and an adoption plans no change
+  # whatever the manifest says. Mirrored by IgnoreChanges in the Pulumi
+  # module; the spec field comment tells manifest authors the same.
+  lifecycle {
+    ignore_changes = [dapr_application_insights_connection_string]
+  }
 }
 
 # The custom DNS suffix is a property of the environment itself (ARM

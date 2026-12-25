@@ -35,7 +35,7 @@ variable "spec" {
     log_analytics_workspace_id = optional(string)
 
     # Application Insights connection string Dapr uses for service-to-
-    # service telemetry. Write-only in ARM; ForceNew.
+    # service telemetry. Write-only in ARM; fixed at create.
     dapr_application_insights_connection_string = optional(string)
 
     # Existing subnet ARM ID for VNet injection (/21 or larger). ForceNew.

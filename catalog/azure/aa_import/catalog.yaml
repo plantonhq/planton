@@ -835,9 +835,9 @@ spec:
       pulumi_type: azure:containerapp/environment:Environment
       id_format: "{environment_id}"
       # Azure never returns the Dapr Application Insights connection
-      # string, and the provider replaces the environment when it changes.
-      # No tolerance covers a replace: an adopted environment configured
-      # with one would be rebuilt.
+      # string, and the provider replaces the environment when it changes,
+      # so both modules fix it at create (ignore_changes) and an adoption
+      # plans no change.
     - terraform_type: azurerm_container_app_environment_custom_domain
       pulumi_type: azure:containerapp/environmentCustomDomain:EnvironmentCustomDomain
       id_format: "{environment_id}"
@@ -1385,16 +1385,14 @@ spec:
       pulumi_type: azure:compute/linuxVirtualMachine:LinuxVirtualMachine
       id_format: "{vm_id}"
       # Azure never returns admin_password or custom_data, and the
-      # provider replaces the machine when either changes. No tolerance
-      # covers a replace: an adopted machine configured with one would be
-      # rebuilt.
+      # provider replaces the machine when either changes, so both modules
+      # fix them at create (ignore_changes) and an adoption plans no change.
     - terraform_type: azurerm_windows_virtual_machine
       pulumi_type: azure:compute/windowsVirtualMachine:WindowsVirtualMachine
       id_format: "{vm_id}"
       # Azure never returns admin_password or custom_data, and the
-      # provider replaces the machine when either changes. No tolerance
-      # covers a replace: an adopted machine configured with one would be
-      # rebuilt.
+      # provider replaces the machine when either changes, so both modules
+      # fix them at create (ignore_changes) and an adoption plans no change.
     - terraform_type: azurerm_virtual_machine_data_disk_attachment
       pulumi_type: azure:compute/dataDiskAttachment:DataDiskAttachment
       id_format: "{vm_id}/dataDisks/{data_disk_name}"
@@ -1402,19 +1400,24 @@ spec:
       pulumi_type: azure:compute/linuxVirtualMachineScaleSet:LinuxVirtualMachineScaleSet
       id_format: "{scale_set_id}"
       # Azure never returns custom_data, so it is re-sent once in place.
-      # admin_password is not returned either, and the provider replaces
-      # the scale set when it changes, which no tolerance covers.
+      # admin_password is not returned either and a change replaces the
+      # scale set, so both modules fix it at create (ignore_changes).
       write_normalized_attributes: [custom_data]
     - terraform_type: azurerm_windows_virtual_machine_scale_set
       pulumi_type: azure:compute/windowsVirtualMachineScaleSet:WindowsVirtualMachineScaleSet
       id_format: "{scale_set_id}"
       # Azure never returns custom_data, so it is re-sent once in place.
-      # admin_password is not returned either, and the provider replaces
-      # the scale set when it changes, which no tolerance covers.
+      # admin_password is not returned either and a change replaces the
+      # scale set, so both modules fix it at create (ignore_changes).
       write_normalized_attributes: [custom_data]
     - terraform_type: azurerm_orchestrated_virtual_machine_scale_set
       pulumi_type: azure:compute/orchestratedVirtualMachineScaleSet:OrchestratedVirtualMachineScaleSet
       id_format: "{scale_set_id}"
+      # Azure never returns os_profile custom_data (the import records it
+      # empty), so it is re-sent once in place. The importer writes no
+      # stand-in admin password and a change replaces the scale set, so
+      # both modules fix the password at create (ignore_changes).
+      write_normalized_attributes: [os_profile.custom_data]
     - terraform_type: azurerm_virtual_network
       pulumi_type: azure:network/virtualNetwork:VirtualNetwork
       id_format: "{virtual_network_id}"

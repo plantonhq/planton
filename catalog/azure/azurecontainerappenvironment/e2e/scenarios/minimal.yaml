@@ -32,5 +32,9 @@ spec:
       name: planton-oss-e2e-azure-fixture-rg
   environmentName: planton-oss-e2e-cae-smoke
   mutualTlsEnabled: true
+  # A well-formed Dapr telemetry connection string with an all-zero key,
+  # so the import round trip meets a setting Azure never returns (fixed
+  # at create).
+  daprApplicationInsightsConnectionString: InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndpoint=https://centralus-0.in.applicationinsights.azure.com/
   tags:
     e2e-suite: azure

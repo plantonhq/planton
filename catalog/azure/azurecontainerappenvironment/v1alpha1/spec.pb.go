@@ -345,9 +345,11 @@ func (AzureContainerAppEnvironmentIdentityType) EnumDescriptor() ([]byte, []int)
 // (e.g. apps.example.com) backed by a wildcard certificate. This is the
 // environment-wide suffix; per-app custom domains bind on the app itself.
 //
+// **Fixed at create** (a later edit does nothing):
+// `dapr_application_insights_connection_string`.
+//
 // **ForceNew fields** (changing these destroys and recreates the environment
 // -- and every app in it): `environment_name`, `region`, `resource_group`,
-// `dapr_application_insights_connection_string`,
 // `infrastructure_resource_group_name`, `infrastructure_subnet_id`,
 // `internal_load_balancer_enabled`, `zone_redundancy_enabled`. Workload
 // profiles can be added and removed in place.
@@ -402,8 +404,8 @@ type AzureContainerAppEnvironmentSpec struct {
 	// The connection string embeds the instrumentation key -- a write
 	// credential for your telemetry stream -- so it is handled as a secret.
 	//
-	// **ForceNew**: Changing this destroys and recreates the environment
-	// (Azure never returns it on read, so it cannot be updated in place).
+	// Fixed at create: Azure never returns it, so a later edit does nothing
+	// and an adopted environment plans no change.
 	DaprApplicationInsightsConnectionString string `protobuf:"bytes,6,opt,name=dapr_application_insights_connection_string,json=daprApplicationInsightsConnectionString,proto3" json:"dapr_application_insights_connection_string,omitempty"`
 	// The existing Subnet to use for the Container Apps infrastructure.
 	// When provided, the environment is VNet-injected, enabling private

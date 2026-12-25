@@ -50,7 +50,8 @@ func Resources(ctx *pulumi.Context, iacInput *azurecontainerappenvironmentv1alph
 	}
 
 	// The Dapr telemetry connection string is write-only in ARM (never
-	// returned on read), which is why it is ForceNew.
+	// returned on read) and ForceNew, so it is fixed at create (see
+	// IgnoreChanges below).
 	if spec.DaprApplicationInsightsConnectionString != "" {
 		envArgs.DaprApplicationInsightsConnectionString = pulumi.String(spec.DaprApplicationInsightsConnectionString)
 	}
@@ -143,10 +144,14 @@ func Resources(ctx *pulumi.Context, iacInput *azurecontainerappenvironmentv1alph
 	}
 	envArgs.WorkloadProfiles = profiles
 
+	// The Dapr connection string is fixed at create: Azure never returns it
+	// and a change replaces the environment (mirrors the OpenTofu module's
+	// ignore_changes).
 	createdEnvironment, err := containerapp.NewEnvironment(ctx,
 		spec.EnvironmentName,
 		envArgs,
-		pulumi.Provider(azureProvider))
+		pulumi.Provider(azureProvider),
+		pulumi.IgnoreChanges([]string{"daprApplicationInsightsConnectionString"}))
 	if err != nil {
 		return errors.Wrapf(err, "failed to create Container App Environment %s", spec.EnvironmentName)
 	}
