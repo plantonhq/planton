@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockagentcoretokenvault
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageTokenVaultKeySetting
+              reach: target
+            - key: UseTokenVaultKey
+              reach: target
+          granted_permissions:
+            - bedrock-agentcore:GetTokenVault
+            - bedrock-agentcore:SetTokenVaultCMK
+            - kms:CreateGrant
+            - kms:Decrypt
+            - kms:DescribeKey
+            - kms:Encrypt
+            - kms:GenerateDataKey
+            - kms:GenerateDataKeyWithoutPlaintext
+            - kms:ReEncryptFrom
+            - kms:ReEncryptTo
+          import:
+            recipe_digest: 7b7a72fa2efb28d3b2f421f7b9b6f3d966e3ae40272a6211268bc656443307ad
+            result: round_tripped
+          module_digest: 33814f2d7ac835e023b8a33b286df945e65228b0c8721ae450b36bc06463185a
+          proven_on: "2026-12-25"
+          scenarios:
+            - customer-managed-cmk
+            - service-managed
+          source: e2e-prove run on 2026-12-25T15:09:00Z

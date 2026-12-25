@@ -1,0 +1,77 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsbedrockagentcoreevaluation
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateEvaluationResources
+              reach: target
+            - key: ManageEvaluators
+              reach: target
+            - key: ManageHarnesses
+              reach: target
+            - key: ManageOnlineEvaluationConfigs
+              reach: target
+            - key: CallJudgeModel
+              reach: target
+            - key: CheckEvaluatorFunction
+              reach: target
+            - key: CreateHarnessRuntimeAndMemory
+              reach: target
+            - key: ManageHarnessRuntimeAndMemory
+              reach: target
+            - key: ManageHarnessWorkloadIdentity
+              reach: target
+            - key: TagEvaluationResources
+              reach: target
+            - key: PassExecutionRoles
+              reach: target
+          granted_permissions:
+            - bedrock-agentcore:CreateAgentRuntime
+            - bedrock-agentcore:CreateAgentRuntimeEndpoint
+            - bedrock-agentcore:CreateEvaluator
+            - bedrock-agentcore:CreateHarness
+            - bedrock-agentcore:CreateMemory
+            - bedrock-agentcore:CreateOnlineEvaluationConfig
+            - bedrock-agentcore:CreateWorkloadIdentity
+            - bedrock-agentcore:DeleteAgentRuntime
+            - bedrock-agentcore:DeleteAgentRuntimeEndpoint
+            - bedrock-agentcore:DeleteEvaluator
+            - bedrock-agentcore:DeleteHarness
+            - bedrock-agentcore:DeleteMemory
+            - bedrock-agentcore:DeleteOnlineEvaluationConfig
+            - bedrock-agentcore:DeleteWorkloadIdentity
+            - bedrock-agentcore:GetAgentRuntime
+            - bedrock-agentcore:GetAgentRuntimeEndpoint
+            - bedrock-agentcore:GetEvaluator
+            - bedrock-agentcore:GetHarness
+            - bedrock-agentcore:GetMemory
+            - bedrock-agentcore:GetOnlineEvaluationConfig
+            - bedrock-agentcore:GetWorkloadIdentity
+            - bedrock-agentcore:ListTagsForResource
+            - bedrock-agentcore:TagResource
+            - bedrock-agentcore:UntagResource
+            - bedrock-agentcore:UpdateAgentRuntime
+            - bedrock-agentcore:UpdateAgentRuntimeEndpoint
+            - bedrock-agentcore:UpdateEvaluator
+            - bedrock-agentcore:UpdateHarness
+            - bedrock-agentcore:UpdateMemory
+            - bedrock-agentcore:UpdateOnlineEvaluationConfig
+            - bedrock-agentcore:UpdateWorkloadIdentity
+            - bedrock:InvokeModel
+            - bedrock:InvokeModelWithResponseStream
+            - iam:PassRole
+            - lambda:GetFunction
+            - lambda:InvokeFunction
+          import:
+            reason: 'plan after blind re-import updates aws_bedrockagentcore_harness.this["planton_e2e_bench"].environment (changed: [environment environment_actual memory memory_actual]) -- not a declared config-only/write-normalized attribute of aws_bedrockagentcore_harness nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1873629377/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 1a8b5b5f62dc082770122d8fcd44ffad731221de4eab13aac51ffaa8cdb67c23
+            result: failed
+          module_digest: a29339c587e7894c8d862ea087d248815b473c558bb29d1fe140056b1eff7163
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-25T15:09:00Z

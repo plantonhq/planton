@@ -18,7 +18,7 @@ spec:
           - arn:aws:bedrock-agentcore:*:*:token-vault/*
           - arn:aws:bedrock-agentcore:*:*:/identities/set-token-vault-cmk
           - arn:aws:bedrock-agentcore:*:*:/identities/get-token-vault
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Covers aws_bedrockagentcore_token_vault_cmk / bedrock.AgentcoreTokenVaultCmk -- the module's ONLY resource. SetTokenVaultCMK applies the key_type/kms_key_arn pair at create AND update (and again on the revert-to-ServiceManagedKey apply the destroy-is-a-no-op lifecycle requires); GetTokenVault serves every plan/refresh. Both actions take resource-level scoping on the token-vault ARN per the bedrock-agentcore service reference -- with token_vault_id unset the module targets the account's one 'default' vault, so a hardened deployment can pin arn:aws:bedrock-agentcore:REGION:ACCOUNT:token-vault/default. Destroy calls no AWS API (the provider has no delete for this setting), so no delete grant exists to give. A customer-managed key also needs UseTokenVaultKey. No tagging actions: the provider resource carries no tags argument."
@@ -34,7 +34,7 @@ spec:
           - kms:ReEncryptTo
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
