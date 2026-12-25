@@ -177,9 +177,12 @@ func EnsureAgentCoreCodeBundleFixture(ctx context.Context) error {
 }
 
 // agentCoreCodeBundle assembles the minimal managed-runtime bundle: one
-// main.py exposing the HTTP contract the PYTHON_3_13 managed runtime
-// expects. The lanes never invoke the runtime, so the handler body only
-// needs to be syntactically plausible.
+// main.py serving AgentCore's HTTP contract on 0.0.0.0:8080 (GET /ping,
+// POST /invocations), standard library only. The runtime must stay up and
+// answer health requests for the whole session, or AgentCore marks the
+// runtime CREATE_FAILED; a module that only defines a handler and exits is
+// refused (live-caught). The lanes never invoke it, so every POST answers
+// the same small body.
 func agentCoreCodeBundle() ([]byte, error) {
 	var buf bytes.Buffer
 	writer := zip.NewWriter(&buf)
@@ -188,8 +191,22 @@ func agentCoreCodeBundle() ([]byte, error) {
 		return nil, err
 	}
 	if _, err := entry.Write([]byte(
-		"def handler(event, context):\n" +
-			"    return {\"status\": \"ok\", \"echo\": event}\n",
+		"from http.server import BaseHTTPRequestHandler, HTTPServer\n\n\n" +
+			"class Handler(BaseHTTPRequestHandler):\n" +
+			"    def _ok(self, body):\n" +
+			"        self.send_response(200)\n" +
+			"        self.send_header(\"Content-Type\", \"application/json\")\n" +
+			"        self.send_header(\"Content-Length\", str(len(body)))\n" +
+			"        self.end_headers()\n" +
+			"        self.wfile.write(body)\n\n" +
+			"    def do_GET(self):\n" +
+			"        self._ok(b'{\"status\": \"Healthy\"}')\n\n" +
+			"    def do_POST(self):\n" +
+			"        length = int(self.headers.get(\"Content-Length\") or 0)\n" +
+			"        self.rfile.read(length)\n" +
+			"        self._ok(b'{\"status\": \"ok\"}')\n\n\n" +
+			"if __name__ == \"__main__\":\n" +
+			"    HTTPServer((\"0.0.0.0\", 8080), Handler).serve_forever()\n",
 	)); err != nil {
 		return nil, err
 	}
