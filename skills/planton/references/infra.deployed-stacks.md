@@ -242,12 +242,21 @@ from there; never estimate it yourself.
   protection is the one the plan judges: "Turns Off Deletion Protection"
   is worth saying first.
 - **Monthly limit**: an environment may have one monthly limit in US
-  dollars. Each resource's job is checked against it when it runs: what
-  the environment costs now, what is being built, and that change. A job
-  that would take the environment past it, or that Planton can't price,
-  waits for a person, and its record says why in one sentence; relay
-  that sentence. Applying the same thing again waits again. A change that
-  adds nothing or makes something smaller never waits.
+  dollars. A stack is judged against it once, when its plan is shown and
+  applied: what the environment costs now, what is being built, and what
+  the plan adds; the plan's cost ends with that sentence. When the plan
+  would take the environment past the limit, or Planton can't price it,
+  `review_required` is true and applying files one request (it needs the
+  person's message), even where the environment isn't protected: relay
+  the sentence and stop. A stack that fits runs, and its jobs never ask
+  again. A resource deployed on its own is checked when its job runs, and
+  one that would pass the limit waits with its own sentence; applying the
+  same thing again waits again. A change that adds nothing or makes
+  something smaller never waits. Approving a job or a stack request the
+  limit holds, and raising or removing the limit, take a person's passkey
+  in the console: you can't do either, whatever your person told you, so
+  tell them and give them the job's id or the request. Lowering a limit,
+  or setting a first one, needs no passkey.
 
 In the console the plan opens **View Architecture** (`F`): the stack's
 graph as the run will walk it, each resource marked with what the plan
