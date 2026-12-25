@@ -17,6 +17,12 @@ metadata:
   annotations:
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e: "true"
+    planton.dev/e2e-import-roundtrip-skip: >-
+      the fixture's source database does not exist, so the scenario creates
+      the stream with createWithoutValidation; an adopted stream validates
+      its later updates (the import records false), and this fixture's
+      update cannot pass validation. The import itself round-trips
+      (gcp-20261225-065144); the private connection proves the fix
     planton.dev/e2e-upgrade-manifest: not-started-postgresql-to-bigquery.to.yaml # the in-place update act
     planton.dev/e2e-prerequisites: "GcpSecretManagerSecret,catalog/gcp/gcpdatastreamstream/e2e/prerequisites/postgresql-source-profile.yaml"
   tags:
