@@ -1,0 +1,30 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: kubernetesistiobasecrds
+spec:
+  # The module applies Istio's base CustomResourceDefinitions through one
+  # kubectl_manifest resource, "istio_base_crds", whose for_each is keyed by
+  # each definition's own metadata.name (main.tf). Every definition is
+  # cluster-scoped, so the composed ID has no namespace segment.
+  values:
+    - name: api_version
+      derivations:
+        - literal: apiextensions.k8s.io/v1
+      where_to_find: Always "apiextensions.k8s.io/v1" -- the CRD group/version.
+    - name: kind
+      derivations:
+        - literal: CustomResourceDefinition
+      where_to_find: Always "CustomResourceDefinition".
+    - name: name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        Each definition's metadata.name (the for_each key) -- `kubectl get
+        crd | grep istio.io` (virtualservices.networking.istio.io,
+        peerauthentications.security.istio.io and the rest of the base set).
+    - name: namespace
+      where_to_find: >-
+        Not applicable -- CustomResourceDefinitions are cluster-scoped, so
+        the composed import ID has no namespace segment (the optional
+        [//{namespace}] group drops).

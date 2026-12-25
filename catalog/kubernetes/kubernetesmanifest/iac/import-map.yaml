@@ -1,0 +1,56 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: kubernetesmanifest
+spec:
+  # One kubectl_manifest per document, "documents", whose for_each is keyed
+  # by the document's own identity, "<apiVersion>/<Kind>/<namespace>/<name>"
+  # (locals.tf, manifest_docs_by_identity). The namespace segment is the
+  # document's own metadata.namespace, empty when the document names none;
+  # such a namespaced document lands in spec.namespace, the anchor, and a
+  # cluster-scoped one has no namespace at all. The apiVersion is "<group>/<version>"
+  # or a bare core "<version>", so the pattern reads the version segment by
+  # its leading "v". The anchor namespace itself is imported when
+  # create_namespace is true.
+  values:
+    - name: api_version
+      tofu_resource_name: documents
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^(?P<api>(?:[^/]+/)?v[^/]+)/[^/]+/[^/]*/[^/]+$"
+            group: api
+      where_to_find: The document's own apiVersion, as written in the manifest (`v1`, `apps/v1`, `apiextensions.k8s.io/v1`).
+    - name: kind
+      tofu_resource_name: documents
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^(?:[^/]+/)?v[^/]+/(?P<kind>[^/]+)/[^/]*/[^/]+$"
+            group: kind
+      where_to_find: The document's own kind, as written in the manifest.
+    - name: name
+      tofu_resource_name: documents
+      derivations:
+        - from_address_key_pattern:
+            pattern: "/(?P<name>[^/]+)$"
+            group: name
+      where_to_find: The document's metadata.name, as written in the manifest.
+    - name: namespace
+      tofu_resource_name: documents
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^(?:[^/]+/)?v[^/]+/[^/]+/(?P<ns>[^/]+)/[^/]+$"
+            group: ns
+        - from_spec_field: namespace.value
+      where_to_find: >-
+        The document's own metadata.namespace; for a namespaced document that
+        names none, spec.namespace (the anchor it was applied in). Leave it
+        empty for a cluster-scoped document (a CustomResourceDefinition, a
+        ClusterRole, a PriorityClass) -- `kubectl api-resources --namespaced=false`
+        lists the cluster-scoped kinds.
+    - name: namespace_name
+      derivations:
+        - from_output: namespace
+        - from_spec_field: namespace.value
+      where_to_find: >-
+        Only imported when create_namespace is true; the anchor namespace
+        itself.

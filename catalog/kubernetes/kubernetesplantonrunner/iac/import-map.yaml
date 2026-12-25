@@ -1,0 +1,42 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: kubernetesplantonrunner
+spec:
+  # Three objects: the runner's Helm release, the Secret holding its join
+  # token, and the namespace when create_namespace is true. The release is
+  # named after the resource (metadata.name) and its token Secret
+  # "<metadata.name>-token" (locals.tf), both in spec.namespace.
+  values:
+    - name: release_name
+      derivations:
+        - from_output: release_name
+        - from_metadata_name: true
+      where_to_find: >-
+        The runner's Helm release, named after the resource -- `helm list -n
+        <namespace>` (NAME column).
+    - name: release_namespace
+      derivations:
+        - from_output: namespace
+        - from_spec_field: namespace.value
+      where_to_find: >-
+        The namespace the runner runs in -- `helm list -A` (NAMESPACE column).
+    - name: secret_name
+      derivations:
+        - from_output: token_secret_name
+        - from_metadata_name_suffix: -token
+      where_to_find: >-
+        "<release name>-token" -- `kubectl get secret -n <namespace>`; it holds
+        the token the runner joins its control plane with.
+    - name: secret_namespace
+      derivations:
+        - from_output: namespace
+        - from_spec_field: namespace.value
+      where_to_find: The runner's namespace, the same as the release's.
+    - name: namespace_name
+      derivations:
+        - from_output: namespace
+        - from_spec_field: namespace.value
+      where_to_find: >-
+        Only imported when create_namespace is true; the runner's namespace
+        itself.

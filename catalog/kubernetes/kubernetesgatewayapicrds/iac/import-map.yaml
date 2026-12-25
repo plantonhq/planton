@@ -1,0 +1,74 @@
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindImportMap
+metadata:
+  name: kubernetesgatewayapicrds
+spec:
+  # The module applies upstream's Gateway API bundle through two
+  # kubectl_manifest resources whose for_each is keyed by each document's own
+  # "<Kind>/<metadata.name>" (locals.tf, bundle_documents): "gateway_api"
+  # holds the CustomResourceDefinitions, "gateway_api_policy" upstream's
+  # safe-upgrades ValidatingAdmissionPolicy and its binding. Every document is
+  # cluster-scoped, so the composed ID has no namespace segment. The kind and
+  # name come from the address key itself; the apiVersion is fixed per
+  # resource, since each holds one API group.
+  values:
+    # -- the CustomResourceDefinitions (for_each resource "gateway_api") ----
+    - name: api_version
+      tofu_resource_name: gateway_api
+      derivations:
+        - literal: apiextensions.k8s.io/v1
+      where_to_find: Always "apiextensions.k8s.io/v1" -- the CRD group/version.
+    - name: kind
+      tofu_resource_name: gateway_api
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^(?P<kind>[^/]+)/"
+            group: kind
+      where_to_find: Always "CustomResourceDefinition" -- the part of the state address key before the "/".
+    - name: name
+      tofu_resource_name: gateway_api
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^[^/]+/(?P<name>.+)$"
+            group: name
+      where_to_find: >-
+        Each definition's metadata.name, the part of the state address key
+        after the "/" -- `kubectl get crd | grep gateway.networking`
+        (gateways.gateway.networking.k8s.io, httproutes.gateway.networking.k8s.io
+        and the rest of the channel's bundle).
+    - name: namespace
+      tofu_resource_name: gateway_api
+      where_to_find: >-
+        Not applicable -- CustomResourceDefinitions are cluster-scoped, so
+        the composed import ID has no namespace segment (the optional
+        [//{namespace}] group drops).
+    # -- upstream's admission policy and binding ("gateway_api_policy") ----
+    - name: api_version
+      tofu_resource_name: gateway_api_policy
+      derivations:
+        - literal: admissionregistration.k8s.io/v1
+      where_to_find: Always "admissionregistration.k8s.io/v1".
+    - name: kind
+      tofu_resource_name: gateway_api_policy
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^(?P<kind>[^/]+)/"
+            group: kind
+      where_to_find: >-
+        "ValidatingAdmissionPolicy" or "ValidatingAdmissionPolicyBinding" --
+        the part of the state address key before the "/".
+    - name: name
+      tofu_resource_name: gateway_api_policy
+      derivations:
+        - from_address_key_pattern:
+            pattern: "^[^/]+/(?P<name>.+)$"
+            group: name
+      where_to_find: >-
+        The policy's or binding's metadata.name, after the "/" in the state
+        address key -- `kubectl get validatingadmissionpolicy,validatingadmissionpolicybinding
+        | grep safe-upgrades`.
+    - name: namespace
+      tofu_resource_name: gateway_api_policy
+      where_to_find: >-
+        Not applicable -- the admission policy and its binding are
+        cluster-scoped.
