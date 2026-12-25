@@ -16,7 +16,7 @@ spec:
           - Microsoft.DocumentDB/mongoClusters/write
           - Microsoft.DocumentDB/mongoClusters/delete
           - Microsoft.DocumentDB/mongoClusters/listConnectionStrings/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: Covers azurerm_mongo_cluster -- create (including the provider's staged post-create updates for Data API enablement and Free/M25 tier upgrades), read/refresh, in-place updates, and destroy. listConnectionStrings/action backs the module's connection-string output, which the provider derives by calling the list API on every read.
       - purpose: ManageFirewallRules
@@ -24,12 +24,12 @@ spec:
           - Microsoft.DocumentDB/mongoClusters/firewallRules/read
           - Microsoft.DocumentDB/mongoClusters/firewallRules/write
           - Microsoft.DocumentDB/mongoClusters/firewallRules/delete
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: One azurerm_mongo_cluster_firewall_rule per named rule in firewall_rules -- creates, in-place address updates, and per-rule deletes as the set changes.
       - purpose: AssignUserManagedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
-        provenance: derived
+        provenance: proven
         privilege: uses_identity
         notes: Required only when user_assigned_identity_ids attaches the CMK unwrap identity -- ARM checks assign/action on every identity referenced in the cluster payload (service-side; the modules only pass the resolved identity IDs). The identity's own wrap/unwrap access on the Key Vault must exist BEFORE create and is the identity's grant, not the runner's.

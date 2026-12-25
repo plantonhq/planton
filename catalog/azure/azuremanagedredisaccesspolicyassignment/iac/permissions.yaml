@@ -12,7 +12,9 @@ spec:
     groups:
       - purpose: ManageAccessPolicyAssignment
         actions:
-          - Microsoft.Cache/redisEnterprise/databases/*
+          - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/read
+          - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/write
+          - Microsoft.Cache/redisEnterprise/databases/accessPolicyAssignments/delete
         provenance: derived
         privilege: ordinary
-        notes: Covers azurerm_managed_redis_access_policy_assignment -- create, read/refresh, and destroy on the default database's accessPolicyAssignments child endpoint (every field is ForceNew, so updates are replacements); the module parses managed_redis_id client-side and performs no secondary reads. The wildcard is deliberate and wider than the three operations the provider actually calls (accessPolicyAssignments read/write/delete under the database) -- ARM evaluates those exact child action strings at request time, but its published provider-operations inventory does not yet define ANY accessPolicyAssignments operations under redisEnterprise (only under classic redis), so the databases-scope wildcard is the narrowest grant that both provably exists in ARM's own inventory and genuinely authorizes the child operations ARM checks. When ARM's inventory publishes the granular operations, this grant tightens to exactly accessPolicyAssignments read, write, and delete.
+        notes: Covers azurerm_managed_redis_access_policy_assignment -- create, read/refresh, and destroy on the default database's accessPolicyAssignments child endpoint (every field is ForceNew, so updates are replacements); the module parses managed_redis_id client-side and performs no secondary reads.

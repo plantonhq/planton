@@ -24,6 +24,26 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: Azure reads the deployment's model as the deploying principal when the deployment is written, and refuses the deployment without this. A deployment that brings its own code or environment was not tried.
+      - purpose: BuildServingImage
+        actions:
+          - Microsoft.MachineLearningServices/workspaces/environments/read
+          - Microsoft.MachineLearningServices/workspaces/environments/write
+          - Microsoft.MachineLearningServices/workspaces/environments/versions/read
+          - Microsoft.MachineLearningServices/workspaces/environments/build/action
+          - Microsoft.MachineLearningServices/workspaces/environments/readSecrets/action
+          - Microsoft.MachineLearningServices/workspaces/experiments/runs/read
+          - Microsoft.MachineLearningServices/workspaces/experiments/runs/write
+          - Microsoft.MachineLearningServices/workspaces/experiments/runs/submit/action
+          - Microsoft.MachineLearningServices/workspaces/datastores/read
+          - Microsoft.MachineLearningServices/workspaces/datastores/listsecrets/action
+          - Microsoft.MachineLearningServices/workspaces/metadata/snapshots/read
+          - Microsoft.MachineLearningServices/workspaces/metadata/snapshots/write
+          - Microsoft.MachineLearningServices/workspaces/metadata/artifacts/read
+          - Microsoft.MachineLearningServices/workspaces/metadata/artifacts/write
+          - Microsoft.MachineLearningServices/workspaces/metadata/secrets/read
+        provenance: derived
+        privilege: ordinary
+        notes: Azure builds the deployment's container image as the deploying principal, in the workspace. Without these it accepts the deployment, then hangs or fails with only an internal or image build error. Found by hand on 2026-12-25 by taking actions away from a set that works, with an MLflow model that brings no code or environment of its own; a whole deployment succeeded with exactly this list. A deployment that names a ready-made environment was not tried and may need less.
       - purpose: PollDeploymentOperations
         actions:
           - Microsoft.MachineLearningServices/locations/mfeOperationsStatus/read

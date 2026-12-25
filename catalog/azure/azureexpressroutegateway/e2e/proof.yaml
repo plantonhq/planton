@@ -1,0 +1,35 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azureexpressroutegateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageExpressRouteGateway
+              reach: target
+            - key: ManageExpressRouteConnections
+              reach: target
+            - key: ReadVirtualHub
+              reach: target
+            - key: JoinExpressRouteCircuit
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/expressRouteCircuits/join/action
+            - Microsoft.Network/expressRouteGateways/delete
+            - Microsoft.Network/expressRouteGateways/expressRouteConnections/delete
+            - Microsoft.Network/expressRouteGateways/expressRouteConnections/read
+            - Microsoft.Network/expressRouteGateways/expressRouteConnections/write
+            - Microsoft.Network/expressRouteGateways/read
+            - Microsoft.Network/expressRouteGateways/write
+            - Microsoft.Network/virtualHubs/read
+          import:
+            attributes_supplied:
+                - express_route_gateway_id
+            recipe_digest: 8089532b8bf7e53e5adfdcef6480e63958e9d9bff05b8f3bb9323401ab8d1651
+            result: round_tripped
+          module_digest: 9a660eddcc67bfdf14471f404f7f5931fdf5ab48e174f1dc9700f6fb01ec3448
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T05:01:42Z

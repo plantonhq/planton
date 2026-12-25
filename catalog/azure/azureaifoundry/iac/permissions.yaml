@@ -27,6 +27,13 @@ spec:
         provenance: proven
         privilege: ordinary
         notes: Azure lets a principal attach a storage account or a key vault to a hub only if it may change it, so it checks the matching action on that resource's own scope when the hub is written (service-side). Read alone is refused.
+      - purpose: AttachInsightsAndRegistry
+        actions:
+          - Microsoft.Insights/components/write
+          - Microsoft.ContainerRegistry/registries/write
+        provenance: derived
+        privilege: ordinary
+        notes: Only for a hub that names an Application Insights component or a container registry. A hub is the same Azure resource type as a machine learning workspace, where Azure refused both without these (confirmed by hand on 2026-12-25). The live test's hub names neither.
       - purpose: ReadCompanionAttachments
         actions:
           - Microsoft.KeyVault/vaults/read

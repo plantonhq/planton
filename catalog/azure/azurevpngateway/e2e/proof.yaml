@@ -1,0 +1,32 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azurevpngateway
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageVpnGateway
+              reach: target
+            - key: ManageNatRules
+              reach: target
+            - key: ReadVirtualHub
+              reach: target
+          granted_permissions:
+            - Microsoft.Network/virtualHubs/read
+            - Microsoft.Network/vpnGateways/delete
+            - Microsoft.Network/vpnGateways/natRules/delete
+            - Microsoft.Network/vpnGateways/natRules/read
+            - Microsoft.Network/vpnGateways/natRules/write
+            - Microsoft.Network/vpnGateways/read
+            - Microsoft.Network/vpnGateways/write
+          import:
+            attributes_supplied:
+                - vpn_gateway_id
+            recipe_digest: bd4b4a465279ae4bf2312b009e3cc8c5ae64b38a5860f4bf679c446398df0f46
+            result: round_tripped
+          module_digest: c7a5536874ee32a5aa9da20bec62343d52c1807903ce278ea891dd6cebfbdfd1
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T05:01:42Z

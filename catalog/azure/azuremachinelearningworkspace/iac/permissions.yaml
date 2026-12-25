@@ -33,6 +33,13 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: Azure lets a principal attach a storage account or a key vault to a workspace only if it may change it, so it checks the matching action on that resource's own scope when the workspace is written (service-side). Read alone is refused.
+      - purpose: AttachInsightsAndRegistry
+        actions:
+          - Microsoft.Insights/components/write
+          - Microsoft.ContainerRegistry/registries/write
+        provenance: derived
+        privilege: ordinary
+        notes: The same check on the other two companions. Azure refuses the workspace unless the caller may change the Application Insights component and the container registry it names, though nothing on them changes. The live run was refused on the component; the registry was confirmed by hand on 2026-12-25. A workspace that names neither needs neither.
       - purpose: ReadCompanionAttachments
         actions:
           - Microsoft.Insights/Components/Read

@@ -701,6 +701,10 @@ only (noted per row); the lane proves exactly what the fixtures exercise.
 | `azureexpressrouteport` | 2026-12-24, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurefrontdoorroute` | 2026-12-24, minimal, rule-set-attach (adopted with OpenTofu, Planton's own outputs withheld) | — |
 | `azurenetworkinterface` | 2026-12-24, lb-membership, minimal, two-ip-configurations (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azureexpressroutegateway` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azuremongocluster` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevpngateway` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
+| `azurevpngatewayconnection` | 2026-12-25, minimal (adopted with OpenTofu, Planton's own outputs withheld) | — |
 
 Kinds where an import map is **deliberately not applicable** (recorded so
 absence is never mistaken for an oversight):

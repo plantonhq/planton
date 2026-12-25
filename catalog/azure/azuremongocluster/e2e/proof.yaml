@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: azuremongocluster
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageCluster
+              reach: target
+            - key: ManageFirewallRules
+              reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+          granted_permissions:
+            - Microsoft.DocumentDB/mongoClusters/delete
+            - Microsoft.DocumentDB/mongoClusters/firewallRules/delete
+            - Microsoft.DocumentDB/mongoClusters/firewallRules/read
+            - Microsoft.DocumentDB/mongoClusters/firewallRules/write
+            - Microsoft.DocumentDB/mongoClusters/listConnectionStrings/action
+            - Microsoft.DocumentDB/mongoClusters/read
+            - Microsoft.DocumentDB/mongoClusters/write
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+          import:
+            attributes_supplied:
+                - mongo_cluster_id
+            recipe_digest: 3cfa241792f024fbf7390a062329df2ecbf6d137a47b1dc7cd972c7082e64ca7
+            result: round_tripped
+          module_digest: 491ef487f508fa5624d368b5966471dce686afbfc1d1c501c6d85ea186ed76a3
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-25T05:01:45Z
