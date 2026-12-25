@@ -73,7 +73,7 @@ Seat-based pricing — automation is never metered for billing.
 
 ### Day 1: Getting Started
 
-1. Sign up with email or Google account
+1. Sign up with email, Google, Apple or GitHub
 2. Create your organization
 3. Connect your cloud account (AWS, GCP, or Azure)
 4. Create your first environment (dev, staging, or prod)
@@ -82,7 +82,7 @@ Seat-based pricing — automation is never metered for billing.
   Page: /signup
   Action: Show the signup page with login options
   Focus: Full page
-  Alt: Planton signup page showing email and Google login options
+  Alt: Planton signup page showing email, Google, Apple and GitHub options
 -->
 
 ### Day 2: First Infrastructure
