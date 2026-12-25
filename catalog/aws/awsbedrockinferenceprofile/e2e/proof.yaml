@@ -18,11 +18,12 @@ spec:
             - bedrock:TagResource
             - bedrock:UntagResource
           import:
-            reason: The import recipe changed after the run that tested it; it needs a new run.
-            recipe_digest: 063312385d6bcab93931f4ec0b16a6000758a7237caadb1252ef00f0ff7f201a
-            result: not_attempted
+            attributes_supplied:
+                - inference_profile_id
+            recipe_digest: 1a556ffbfc898df075ed4ac73062c1c7c16a7dd3f87615ac0a897739aa0673ae
+            result: round_tripped
           module_digest: e47f9a4e60aba4b68c8071acaae0e8c4acc281b79fed9e11db5ee2ce6d163347
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T14:02:10Z
+          source: e2e-prove run on 2026-12-25T05:03:16Z

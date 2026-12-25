@@ -1,0 +1,33 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsathenaworkgroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageWorkgroup
+              reach: target
+            - key: TagWorkgroup
+              reach: target
+            - key: PassSparkExecutionRole
+              reach: target
+          granted_permissions:
+            - athena:CreateWorkGroup
+            - athena:DeleteWorkGroup
+            - athena:GetWorkGroup
+            - athena:ListTagsForResource
+            - athena:TagResource
+            - athena:UntagResource
+            - athena:UpdateWorkGroup
+            - iam:PassRole
+          import:
+            recipe_digest: a494eb583135eb5b5b817245807a1e12aee0868082ba09f2cf2fbedec96af3c8
+            result: round_tripped
+          module_digest: 19e3475957e36c5df206b56e3bafaa6a7894a77ddab685b91dfc22658b351ee2
+          proven_on: "2026-12-25"
+          scenarios:
+            - managed-results
+            - s3-results-full-surface
+            - spark-monitoring
+          source: e2e-prove run on 2026-12-25T05:03:15Z

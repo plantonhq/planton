@@ -22,7 +22,7 @@ spec:
           - ecs:ListTagsForResource
         resources:
           - arn:aws:ecs:*:*:service/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         fixed_boundary_actions:
@@ -34,7 +34,7 @@ spec:
           - ecs:RegisterTaskDefinition
         resources:
           - arn:aws:ecs:*:*:task-definition/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Express Mode registers the service's task definition with the permissions of the identity that deploys."
@@ -43,7 +43,7 @@ spec:
           - ecs:CreateCluster
         resources:
           - arn:aws:ecs:*:*:cluster/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "A service that names no cluster runs in the region's \"default\" cluster. Creating the service makes AWS check this permission on that cluster for the identity that deploys, not for the infrastructure role."
@@ -52,7 +52,7 @@ spec:
           - ecs:ListTasks
         resources:
           - arn:aws:ecs:*:*:container-instance/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: "Not the module's: a deploy's online check reads the service's stopped tasks when the rollout fails or stalls, because why a task stopped (a secret its execution role could not read, an image it could not pull, a health check it failed) is on the task and never on the service. ListTasks filtered by the service and desired status STOPPED finds them. IAM authorizes ListTasks against the cluster's container instances, arn:aws:ecs:<region>:<account>:container-instance/<cluster>/*, even for a Fargate service that has none: AWS's refusal names that resource, and a grant on it lets a Fargate service's ListTasks through (measured in the AWS test account)."
@@ -61,7 +61,7 @@ spec:
           - ecs:DescribeTasks
         resources:
           - arn:aws:ecs:*:*:task/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Not the module's -- the online check describes the stopped tasks ListTasks found and quotes the newest one's stoppedReason (and its first failed container's reason) in the run's verdict.
@@ -70,7 +70,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: CreateExpressGatewayService and UpdateExpressGatewayService pass the infrastructure role (to ecs.amazonaws.com) and the execution and task roles (to ecs-tasks.amazonaws.com). Scope to the actual role ARNs, with iam:PassedToService, in a hardened deployment.
@@ -79,7 +79,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The first ECS use in an account creates its service-linked role implicitly -- required once per account, then dormant. The load balancer's and Application Auto Scaling's service-linked roles are created by ECS with the infrastructure role.
@@ -98,7 +98,7 @@ spec:
           - secretsmanager:UpdateSecretVersionStage
         resources:
           - arn:aws:secretsmanager:*:*:secret:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

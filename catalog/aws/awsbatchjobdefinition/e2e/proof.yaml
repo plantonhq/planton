@@ -25,9 +25,9 @@ spec:
                 - job_definition_arn
             recipe_digest: 04ccfc8beb24776d6c4d379c3b2b70d2ce405bd983c826eff624ebf77eb2d9d2
             result: round_tripped
-          module_digest: 9a246c6c0871141068f73be6b72fb2ea1e15540a12b41caf35b8136a9517da83
-          proven_on: "2026-12-24"
+          module_digest: 68d86e28ab92740789c7f0dd53cf9462506e24278cf2aec2dc3bac5b07c3bdd2
+          proven_on: "2026-12-25"
           scenarios:
             - ec2-container
             - eks-pod
-          source: e2e-prove run on 2026-12-24T04:49:45Z
+          source: e2e-prove run on 2026-12-25T05:03:15Z

@@ -56,11 +56,12 @@ spec:
             - secretsmanager:DescribeSecret
             - secretsmanager:TagResource
           import:
-            reason: 'plan after blind re-import updates aws_docdb_cluster.this.manage_master_user_password (changed: [allow_major_version_upgrade apply_immediately manage_master_user_password]) -- not a declared config-only/write-normalized attribute of aws_docdb_cluster nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1403945185/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 32544065c15814c1b958daf21722c526572322fe3076fc34751aa00420bdad24
-            result: failed
+            attributes_supplied:
+                - db_cluster_instance_identifier
+            recipe_digest: 29c52ad2ffd19409d94dc8cbd3984424429fa0a65bee1344c0a9da19fbb8b115
+            result: round_tripped
           module_digest: 50c7b38c9465fad8345e5b023e9ddc4c87a975dc7462bac3186efb3080904064
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-25"
           scenarios:
             - managed-password
-          source: e2e-prove run on 2026-12-24T04:49:45Z
+          source: e2e-prove run on 2026-12-25T05:03:16Z

@@ -27,7 +27,7 @@ spec:
           - arn:aws:redshift:*:*:subnetgroup:*
           - arn:aws:redshift:*:*:parametergroup:*
           - arn:aws:redshift:*:*:usagelimit:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_redshift_cluster across its create shapes -- fresh cluster and snapshot restore (snapshot_identifier / snapshot_arn) -- plus resizes and setting changes via ModifyCluster, IAM role association changes (iam_roles / default_iam_role_arn), tagging, and teardown. RestoreFromClusterSnapshot authorizes against the source snapshot ARN as well as the cluster, and the tag actions (CreateTags/DeleteTags) authorize against each tagged resource's own ARN -- the module tags the subnet group, parameter group, and usage limits alongside the cluster.
@@ -38,7 +38,7 @@ spec:
         resources:
           - arn:aws:redshift:*:*:snapshot:*
           - arn:aws:redshift:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The final snapshot on teardown (skip_final_snapshot=false) and reads of the source snapshot for restore-based creates. CreateClusterSnapshot authorizes against both the source cluster and the snapshot ARNs.
@@ -54,7 +54,7 @@ spec:
         resources:
           - arn:aws:redshift:*:*:subnetgroup:*
           - arn:aws:redshift:*:*:parametergroup:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers the conditional aws_redshift_subnet_group (spec.subnet_ids without an existing group name) and aws_redshift_parameter_group (inline spec.parameters) satellites.
@@ -64,7 +64,7 @@ spec:
           - redshift:DescribeClusterParameterGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Read-side of the group satellites during plan/refresh. The service reference lists NO resource types for these two Describe actions (DescribeClusterParameters, by contrast, DOES scope to the parameter-group ARN and stays in the scoped statement), so IAM evaluates them against Resource "*" -- ARN-scoped grants never match. The wildcard is the narrowest possible scope.
@@ -78,7 +78,7 @@ spec:
           - redshift:ModifySnapshotCopyRetentionPeriod
         resources:
           - arn:aws:redshift:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_redshift_logging (spec.logging) and aws_redshift_snapshot_copy (spec.snapshot_copy) -- both cluster settings keyed by the cluster identifier. S3-destination logging additionally requires the target bucket's own policy to grant the Redshift service write access; that policy lives on the bucket, not on this principal.
@@ -89,7 +89,7 @@ spec:
         resources:
           - arn:aws:redshift:*:*:snapshotschedule:*
           - arn:aws:redshift:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: aws_redshift_snapshot_schedule_association attaches the cluster to the existing schedule named by spec.snapshot_schedule_identifier; the schedule itself is account-scoped and not created here.
@@ -102,7 +102,7 @@ spec:
         resources:
           - arn:aws:redshift:*:*:usagelimit:*
           - arn:aws:redshift:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: One aws_redshift_usage_limit per spec.usage_limits entry, keyed by (feature, limit type, period). CreateUsageLimit authorizes against the cluster ARN as well as the usage-limit ARN.
@@ -114,7 +114,7 @@ spec:
           - redshift:DescribeScheduledActions
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: One aws_redshift_scheduled_action per spec.scheduled_actions entry. Scheduled-action ARNs are account-scoped names outside the cluster's ARN space, so the statement stays unscoped; narrow to arn:aws:redshift:*:*:scheduledaction:* patterns in a hardened deployment if the account's IAM supports it.
@@ -129,7 +129,7 @@ spec:
           - redshift:DescribeEndpointAuthorization
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Covers aws_redshift_endpoint_access (spec.endpoint_accesses) and aws_redshift_endpoint_authorization (spec.endpoint_authorizations) -- the managed VPC endpoints and their cross-account grants. Endpoint operations validate against cluster and account scopes the provider addresses by name.
@@ -143,7 +143,7 @@ spec:
           - arn:aws:ec2:*:*:subnet/*
           - arn:aws:ec2:*:*:security-group/*
           - arn:aws:ec2:*:*:route-table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -156,7 +156,7 @@ spec:
           - redshift:ResizeCluster
         resources:
           - arn:aws:redshift:*:*:cluster:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -167,7 +167,7 @@ spec:
           - iam:PassRole
         resources:
           - arn:aws:iam::*:role/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: uses_identity
         notes: Associating spec.iam_roles / default_iam_role_arn with the cluster and giving scheduled actions their scheduler role (iam_role_arn) passes those roles to the Redshift service. Narrow the role ARN in a hardened deployment.
@@ -181,7 +181,7 @@ spec:
           - secretsmanager:TagResource
         resources:
           - 'arn:aws:secretsmanager:*:*:secret:redshift!*'
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -192,7 +192,7 @@ spec:
           - secretsmanager:GetRandomPassword
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -219,7 +219,7 @@ spec:
           - kms:CreateGrant
         resources:
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_id or master_password_secret_kms_key_id selects a customer-managed key -- Redshift creates grants against the key during cluster create/modify.
@@ -230,7 +230,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Subnet-group creation, security-group attachment, and managed-endpoint placement validate their references. EC2 Describe APIs support no resource-level scoping, so the wildcard is the narrowest possible scope.

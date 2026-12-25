@@ -1,0 +1,60 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsecsexpressgatewayservice
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageExpressGatewayService
+              reach: target
+            - key: RegisterTaskDefinition
+              reach: target
+            - key: CreateDefaultCluster
+              reach: target
+            - key: ListStoppedTasks
+              reach: target
+            - key: DescribeStoppedTasks
+              reach: target
+            - key: PassServiceRoles
+              reach: target
+            - key: CreateServiceLinkedRole
+              reach: target
+            - key: ManageKeptSecrets
+              reach: target
+          granted_permissions:
+            - ecs:CreateCluster
+            - ecs:CreateExpressGatewayService
+            - ecs:DeleteExpressGatewayService
+            - ecs:DescribeExpressGatewayService
+            - ecs:DescribeServices
+            - ecs:DescribeTasks
+            - ecs:ListTagsForResource
+            - ecs:ListTasks
+            - ecs:RegisterTaskDefinition
+            - ecs:TagResource
+            - ecs:UntagResource
+            - ecs:UpdateExpressGatewayService
+            - iam:CreateServiceLinkedRole
+            - iam:PassRole
+            - secretsmanager:CreateSecret
+            - secretsmanager:DeleteResourcePolicy
+            - secretsmanager:DeleteSecret
+            - secretsmanager:DescribeSecret
+            - secretsmanager:GetResourcePolicy
+            - secretsmanager:GetSecretValue
+            - secretsmanager:PutResourcePolicy
+            - secretsmanager:PutSecretValue
+            - secretsmanager:TagResource
+            - secretsmanager:UntagResource
+            - secretsmanager:UpdateSecretVersionStage
+          import:
+            reason: 'plan after blind re-import updates aws_ecs_express_gateway_service.this.primary_container (changed: [current_deployment ingress_paths primary_container service_revision_arn wait_for_steady_state]) -- not a declared config-only/write-normalized attribute of aws_ecs_express_gateway_service nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-496791884/terraform.tfstate.pre-roundtrip'
+            recipe_digest: 36460e3c7fdc219a10de4358d63c6de76829369bfb669dbf55d7bebe0b6e8aad
+            result: failed
+          module_digest: 55c50599d66410cab4d9d059ebb4f66efceadeb2ddcad1a6e846519af44fb3d2
+          proven_on: "2026-12-25"
+          scenarios:
+            - minimal
+            - with-secrets
+          source: e2e-prove run on 2026-12-25T05:03:16Z

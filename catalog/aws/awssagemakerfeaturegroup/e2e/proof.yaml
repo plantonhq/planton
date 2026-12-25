@@ -1,0 +1,41 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awssagemakerfeaturegroup
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: ManageFeatureGroup
+              reach: target
+            - key: TagFeatureGroup
+              reach: target
+            - key: CatalogOfflineStore
+              reach: target
+            - key: PassExecutionRole
+              reach: target
+          granted_permissions:
+            - glue:CreateDatabase
+            - glue:CreateTable
+            - glue:GetDatabase
+            - glue:GetTable
+            - glue:UpdateTable
+            - iam:PassRole
+            - sagemaker:AddTags
+            - sagemaker:CreateFeatureGroup
+            - sagemaker:DeleteFeatureGroup
+            - sagemaker:DeleteTags
+            - sagemaker:DescribeFeatureGroup
+            - sagemaker:ListTags
+            - sagemaker:UpdateFeatureGroup
+          import:
+            attributes_supplied:
+                - feature_group_name
+            recipe_digest: 6cec7281d412501fabbd5d58943c977b3c78336157c72e050b92240e1551a7c8
+            result: round_tripped
+          module_digest: 007211343dc48d46cc48868691f7a9ba7fc83620294358a24384f390d33e7b70
+          proven_on: "2026-12-25"
+          scenarios:
+            - full-surface
+            - minimal
+          source: e2e-prove run on 2026-12-25T05:03:16Z
