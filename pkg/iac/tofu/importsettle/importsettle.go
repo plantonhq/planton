@@ -24,9 +24,9 @@
 //     (impliedValues). Delete the entry once the provider's Read sets the
 //     value itself.
 //  3. A configured value the cloud confirms (confirmedValues). The cloud never
-//     returns the value but returns a fingerprint of it, so the value is taken
-//     from the configuration being imported, and recorded only when the
-//     fingerprint matches. A configuration that holds something else keeps
+//     returns the value but returns a fingerprint of it, or the certificate a
+//     private key belongs to, so the value is taken from the configuration
+//     being imported, and recorded only when it matches. A configuration that holds something else keeps
 //     the null, and the plan honestly shows the change.
 //  4. A configured value in place of the importer's stand-in (standIns). Some
 //     importers fill what they can't read with stand-ins: a setting that has
@@ -123,6 +123,29 @@ var confirmedValues = map[string]confirmed{
 	"azurerm_container_app_environment_certificate": {
 		attributes: []string{"certificate_blob_base64", "certificate_password"},
 		confirm:    pfxMatchesThumbprint("certificate_blob_base64", "certificate_password", "thumbprint"),
+	},
+	// Google never returns a certificate's private key, and the provider
+	// replaces the certificate when it changes (google 8.7.0, compute). It
+	// does return the certificate, so a key whose public half is the
+	// certificate's is the one Google holds.
+	"google_compute_ssl_certificate": {
+		attributes: []string{"private_key"},
+		confirm:    keyMatchesCertificate("private_key", "certificate"),
+	},
+	"google_compute_region_ssl_certificate": {
+		attributes: []string{"private_key"},
+		confirm:    keyMatchesCertificate("private_key", "certificate"),
+	},
+	// Cloudflare never returns an origin-pull certificate's private key, on
+	// either scope (cloudflare 5.30.0, origin_tls_client_auth), but returns
+	// the certificate: the same confirmation holds.
+	"cloudflare_authenticated_origin_pulls_certificate": {
+		attributes: []string{"private_key"},
+		confirm:    keyMatchesCertificate("private_key", "certificate"),
+	},
+	"cloudflare_authenticated_origin_pulls_hostname_certificate": {
+		attributes: []string{"private_key"},
+		confirm:    keyMatchesCertificate("private_key", "certificate"),
 	},
 }
 

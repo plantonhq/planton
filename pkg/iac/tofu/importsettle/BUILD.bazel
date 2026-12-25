@@ -4,6 +4,7 @@ go_library(
     name = "importsettle",
     srcs = [
         "importsettle.go",
+        "keypair.go",
         "kubectlmanifest.go",
         "pfx.go",
     ],
@@ -20,6 +21,7 @@ go_test(
     name = "importsettle_test",
     srcs = [
         "importsettle_test.go",
+        "keypair_test.go",
         "pfx_test.go",
     ],
     data = glob(["testdata/**"]),
