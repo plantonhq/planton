@@ -1,0 +1,53 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: awsmanagedprometheusscraper
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: CreateScraper
+              reach: target
+            - key: ManageScraper
+              reach: target
+            - key: DescribeSourceCluster
+              reach: target
+            - key: DescribeVpcContext
+              reach: target
+            - key: ReadDestinationWorkspace
+              reach: target
+            - key: ManageScraperLogging
+              reach: target
+            - key: ResolveDefaultConfiguration
+              reach: target
+            - key: TagScraper
+              reach: target
+            - key: CreateScraperServiceLinkedRole
+              reach: target
+          granted_permissions:
+            - aps:CreateScraper
+            - aps:DeleteScraper
+            - aps:DeleteScraperLoggingConfiguration
+            - aps:DescribeScraper
+            - aps:DescribeScraperLoggingConfiguration
+            - aps:DescribeWorkspace
+            - aps:GetDefaultScraperConfiguration
+            - aps:ListTagsForResource
+            - aps:TagResource
+            - aps:UntagResource
+            - aps:UpdateScraper
+            - aps:UpdateScraperLoggingConfiguration
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - eks:DescribeCluster
+            - iam:CreateServiceLinkedRole
+          import:
+            attributes_supplied:
+                - scraper_id
+            recipe_digest: c7bd3f70fe8840c4b5ad6ebeba3b1f739ea1679c15cde00e2eee3b55c05764ae
+            result: round_tripped
+          module_digest: 3307e15a4d3be95272beef4c0e82089fd0f6831b61cea3b4a165982ab19993d6
+          proven_on: "2026-12-25"
+          scenarios:
+            - vpc-scraper
+          source: e2e-prove run on 2026-12-25T16:37:05Z

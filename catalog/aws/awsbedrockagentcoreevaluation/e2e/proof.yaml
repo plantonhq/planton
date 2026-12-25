@@ -66,12 +66,14 @@ spec:
             - lambda:GetFunction
             - lambda:InvokeFunction
           import:
-            reason: 'plan after blind re-import updates aws_bedrockagentcore_harness.this["planton_e2e_bench"].environment (changed: [environment environment_actual memory memory_actual]) -- not a declared config-only/write-normalized attribute of aws_bedrockagentcore_harness nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1873629377/terraform.tfstate.pre-roundtrip'
-            recipe_digest: 1a8b5b5f62dc082770122d8fcd44ffad731221de4eab13aac51ffaa8cdb67c23
-            result: failed
+            attributes_supplied:
+                - evaluator_id
+                - harness_id
+            recipe_digest: 82c159dcc12b3fc99ee0bcc8be58e1a8ea39de33cd8e7226f1fbe4071176ebca
+            result: round_tripped
           module_digest: a29339c587e7894c8d862ea087d248815b473c558bb29d1fe140056b1eff7163
           proven_on: "2026-12-25"
           scenarios:
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-25T15:09:00Z
+          source: e2e-prove run on 2026-12-25T16:37:05Z
