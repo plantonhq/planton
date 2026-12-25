@@ -26,11 +26,10 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Google never returns a certificate's private key and a change to it replaces the certificate, so every import plans a replacement
             recipe_digest: df625e2e9db6a8f44da976cc50d2e6d134eddb1515bebf18e85d402be76e2de7
-            result: skipped
-          module_digest: c55147a918a5bac6ee864282c9b374733ccc0323e0e9ea0b3051d04833c19b19
-          proven_on: "2026-12-22"
+            result: round_tripped
+          module_digest: 9d9062b643df2f833a9f1e459a7e9c72a638de1471257e14b250dbbfd8333033
+          proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T16:24:10Z
+          source: e2e-prove run on 2026-12-25T18:16:18Z
