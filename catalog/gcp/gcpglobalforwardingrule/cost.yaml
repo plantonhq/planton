@@ -11,7 +11,7 @@ spec:
     - service_name: Networking
       sku_meter: forwarding rule hours
       pricing_unit: hours
-      description: "The VIP's hourly service charge, accruing from creation whether or not any traffic arrives. Global rules are billed per project in a band: the first five rules share one $0.025/hour minimum charge (one rule costs the same as five), and each rule beyond five adds $0.01/hour."
+      description: "The VIP's hourly service charge, accruing from creation whether or not any traffic arrives. Global rules are billed per project in a band: the first five rules share one hourly minimum charge (one rule costs the same as five), and each rule beyond five adds its own smaller hourly charge."
   cost_drivers:
     - field_path: load_balancing_scheme
       sku_meter: PSC endpoint hours
@@ -30,4 +30,4 @@ spec:
     - inbound and outbound data processing follows traffic, billed per GiB by the region where it is processed
     - internet data transfer out to clients follows traffic and destination
     - everything behind the VIP -- target proxies, URL maps, backend services, Cloud Armor policies, Cloud CDN, SSL certificates -- is separate wiring with its own charges
-  notes: "The forwarding-rule band is project-wide and invisible from any single manifest: a project's first global rule pays the full $0.025/hour minimum, rules two through five ride the same charge for free, and the classic port-80-redirect-plus-port-443 pair costs no more than either rule alone. The hourly fee is committed; the per-GiB data processing is why the model is hybrid."
+  notes: "The forwarding-rule band is project-wide and invisible from any single manifest: a project's first global rule pays the full hourly minimum, rules two through five ride the same charge for free, and the classic port-80-redirect-plus-port-443 pair costs no more than either rule alone. The hourly fee is committed; the per-GiB data processing is why the model is hybrid."

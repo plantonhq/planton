@@ -11,7 +11,7 @@ spec:
     - field_path: destination
       sku_meter: API destination invocation events
       pricing_unit: events
-      impact: Every event delivered through the destination bills per million invocations ($0.20 per million on the EventBridge pricing page), counted in 64 KB chunks -- a 256 KB payload bills as 4 events. The destination and its connection carry no existence fee; the meter runs exactly as fast as the rules, pipes, and schedules pointed at it fire.
+      impact: Every event delivered through the destination bills per million invocations, counted in 64 KB chunks -- a 256 KB payload bills as 4 events. The destination and its connection carry no existence fee; the meter runs exactly as fast as the rules, pipes, and schedules pointed at it fire.
     - field_path: destination.invocation_rate_limit_per_second
       sku_meter: API destination invocation events
       pricing_unit: events
@@ -22,10 +22,10 @@ spec:
       impact: "Pointing the connection at a private endpoint moves each invocation's bytes onto AWS PrivateLink and VPC Lattice, whose data-transfer meters bill per GB carried -- the pricing page says private invocations are 'billed at standard AWS PrivateLink and Amazon VPC Lattice charges'. Public endpoints instead pay standard internet data-transfer-out rates."
   free_tier: "API destinations have NO free allotment -- the per-million invocation meter bills from the very first event, permanently. What costs nothing is existence: the connection and destination objects carry no hourly or monthly fee, so an idle destination is a true zero (commitment absence, not an allowance)."
   estimate_exclusions:
-    - invocation volume is entirely upstream-driven -- the same manifest costs nothing until a rule, pipe, or schedule fires events at it, then bills $0.20 per million delivered in 64 KB chunks
+    - invocation volume is entirely upstream-driven -- the same manifest costs nothing until a rule, pipe, or schedule fires events at it, then bills per million delivered in 64 KB chunks
     - data transfer out to the internet for public HTTPS endpoints bills at standard AWS data-transfer rates on top of the invocation meter
     - private endpoints ride PrivateLink and VPC Lattice, whose per-GB data-transfer meters bill on those services
     - the INVOKING side bills separately on its own component -- custom events ingested by an event bus, pipe requests, or scheduler invocations each carry their own meter
     - a customer-managed key on connection.kms_key_identifier bills its monthly key fee and per-request charges on the referenced AwsKmsKey
     - the SaaS or internal API being invoked prices its own ingestion entirely outside AWS
-  notes: "The whole kind is pay-per-delivery: a connection (auth trust anchor) and a destination (HTTPS endpoint + method + rate limit) both exist for free, and the only EventBridge meter is $0.20 per million invocation events in 64 KB chunks -- an order of magnitude cheaper than the $1.00-per-million custom-event ingestion the invoking bus may already be paying. OAuth token fetches EventBridge performs before invoking are not metered. The classic surprise is payload chunking (big events multiply the count) and forgetting that the rate limit only queues -- it never discounts."
+  notes: "The whole kind is pay-per-delivery: a connection (auth trust anchor) and a destination (HTTPS endpoint + method + rate limit) both exist for free, and the only EventBridge meter is per million invocation events in 64 KB chunks -- an order of magnitude cheaper than the per-million custom-event ingestion the invoking bus may already be paying. OAuth token fetches EventBridge performs before invoking are not metered. The classic surprise is payload chunking (big events multiply the count) and forgetting that the rate limit only queues -- it never discounts."

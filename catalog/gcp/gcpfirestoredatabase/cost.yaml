@@ -11,7 +11,7 @@ spec:
     - field_path: database_edition
       sku_meter: document operations
       pricing_unit: operations
-      impact: STANDARD (the default) bills per document operation -- $0.03 per 100,000 reads, $0.09 per 100,000 writes, $0.01 per 100,000 deletes in us-central1, with stored data at $0.000205479/GiB-hour. ENTERPRISE switches to size-based units (read units per 4 KiB at $0.05/million, write units per 1 KiB at $0.26/million) and a higher storage rate of $0.000328767/GiB-hour. Immutable -- the meter family is fixed at creation.
+      impact: STANDARD (the default) bills per document operation -- per 100,000 reads, writes and deletes in us-central1, each at its own rate, with stored data billed per GiB-hour. ENTERPRISE switches to size-based units (read units per 4 KiB and write units per 1 KiB, each billed per million) and a higher per-GiB-hour storage rate. Immutable -- the meter family is fixed at creation.
     - field_path: location_id
       sku_meter: document operations
       pricing_unit: operations
@@ -23,11 +23,11 @@ spec:
     - field_path: point_in_time_recovery_enablement
       sku_meter: PITR data
       pricing_unit: GiB-months
-      impact: Enabling PITR bills a second storage meter at $0.000205479/GiB-hour, separate from database storage -- Google's own guidance is that PITR data storage costs about as much as the database itself, and it has no free quota.
+      impact: Enabling PITR bills a second storage meter per GiB-hour, separate from database storage -- Google's own guidance is that PITR data storage costs about as much as the database itself, and it has no free quota.
     - field_path: realtime_updates_mode
       sku_meter: real-time update units
       pricing_unit: units
-      impact: On ENTERPRISE databases, live query subscriptions bill real-time update units at $0.30 per million (one unit per 4 KiB of updated data pushed to a listener) on top of the initial query's read units.
+      impact: On ENTERPRISE databases, live query subscriptions bill real-time update units per million (one unit per 4 KiB of updated data pushed to a listener) on top of the initial query's read units.
     - field_path: kms_key_name
       sku_meter: Cloud KMS key usage
       impact: CMEK itself adds no Firestore charge; the key's version storage and per-operation charges bill on the GcpKmsKey component protecting the database.
@@ -58,6 +58,6 @@ spec:
   estimate_exclusions:
     - an empty database bills nothing -- document reads, writes, and deletes accrue per operation (STANDARD) or per data-sized unit (ENTERPRISE) as applications use it, and stored data bills per GiB-month including index and metadata overhead
     - TTL deletes bill like ordinary deletes and have no free quota
-    - scheduled backups bill their own storage meter on the GcpFirestoreBackupSchedule that creates them; restore and clone operations bill $0.20 per GiB when run
+    - scheduled backups bill their own storage meter on the GcpFirestoreBackupSchedule that creates them; restore and clone operations bill per GiB when run
     - network egress beyond the free allowance follows read traffic (first 10 GiB per month free to worldwide destinations)
   notes: "A Firestore database is a serverless meter bank: creation is free and there is no always-on charge -- every dollar follows operations performed, bytes stored (indexes included), and bytes served. The edition picks the meter family, the location prices it, and PITR is the one field that doubles the storage bill on data-heavy databases. Prices echoed from the Firestore Standard and Enterprise pricing pages (us-central1)."

@@ -11,7 +11,7 @@ spec:
     - service_name: Advanced Certificate Manager
       sku_meter: ACM add-on subscription
       pricing_unit: subscription-months
-      description: "Every pack this kind can create is an advanced certificate pack (the spec only accepts type \"advanced\"), and \"To order advanced certificates, you must purchase the Advanced Certificate Manager add-on\" -- availability \"Paid add-on\" on Free, Pro, Business, AND Enterprise (https://developers.cloudflare.com/ssl/edge-certificates/advanced-certificate-manager/, retrieved 2026-08-22). The published price is \"Advanced Certificate Manager ... $10/mo\" (https://www.cloudflare.com/plans/, retrieved 2026-08-22). The add-on activates on a zone (Cloudflare's ACM dashboard is zone-scoped) and is shared by every advanced pack and ACM feature on that zone -- stated assumption, since the plans page publishes the price without spelling out the zone scoping."
+      description: "Every pack this kind can create is an advanced certificate pack (the spec only accepts type \"advanced\"), and \"To order advanced certificates, you must purchase the Advanced Certificate Manager add-on\" -- availability \"Paid add-on\" on Free, Pro, Business, AND Enterprise (https://developers.cloudflare.com/ssl/edge-certificates/advanced-certificate-manager/, retrieved 2026-08-22). The add-on bills a flat monthly price (https://www.cloudflare.com/plans/, retrieved 2026-08-22). The add-on activates on a zone (Cloudflare's ACM dashboard is zone-scoped) and is shared by every advanced pack and ACM feature on that zone -- stated assumption, since the plans page publishes the price without spelling out the zone scoping."
   cost_drivers:
     - field_path: type
       sku_meter: ACM add-on subscription

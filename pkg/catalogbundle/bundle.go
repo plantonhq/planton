@@ -52,7 +52,7 @@ package catalogbundle
 
 // FormatVersion identifies the bundle layout. Consumers refuse versions they
 // do not understand -- loudly, with the version named.
-const FormatVersion = "2"
+const FormatVersion = "3"
 
 // Manifest is the bundle's self-description (manifest.yaml).
 type Manifest struct {

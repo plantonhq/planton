@@ -11,7 +11,7 @@ spec:
     - field_path: instance
       sku_meter: database storage
       pricing_unit: GiB-months
-      impact: The parent instance's configuration sets the rate for every byte this database stores -- regional SSD is $0.000410959/GiB-hour in us-central1 (the price includes all three replicas), HDD is $0.000082192, and dual-region or multi-region configurations carry higher rates plus replication charges per write. The instance's node/processing-unit compute bills on that component, not here.
+      impact: The parent instance's configuration sets the rate for every byte this database stores -- regional SSD bills per GiB-hour (the price includes all three replicas), HDD at a lower per-GiB-hour rate, and dual-region or multi-region configurations carry higher rates plus replication charges per write. The instance's node/processing-unit compute bills on that component, not here.
     - field_path: version_retention_period
       sku_meter: database storage
       pricing_unit: GiB-months

@@ -444,47 +444,46 @@ func applyCargoSummaries(entry *CatalogEntry, c *kindCargo) error {
 }
 
 // computeCostSummary derives the entry's cost summary from the cost
-// profile's billing model and, when the kind ships priced preset
-// estimates, the min/max of their monthly totals -- what anyone pays,
-// list price less the provider's automatic discounts. The bounds echo the
-// estimate's own decimal strings verbatim -- the projection never
-// re-renders money. Priced presets must agree on one currency; a
-// disagreement is a build failure, never a published range.
+// profile's billing model and what it is billed on and, when the kind ships
+// priced preset estimates, its first priced preset's published monthly price
+// (list price less the provider's automatic discounts, else the list price)
+// and its published ceiling when it can grow. Figures echo the estimate's own
+// decimal strings verbatim -- the projection never re-renders money.
 func computeCostSummary(cost *costprofilev1.CatalogKindCostProfile, estimate *costestimatev1.CatalogKindCostEstimate) (*CatalogEntryCostSummary, error) {
-	summary := &CatalogEntryCostSummary{BillingModel: cost.GetSpec().GetBillingModel().String()}
-	if estimate == nil {
-		return summary, nil
+	summary := &CatalogEntryCostSummary{
+		BillingModel: cost.GetSpec().GetBillingModel().String(),
+		BilledOn:     cost.GetSpec().GetBilledOn(),
 	}
-
-	var minRat, maxRat *big.Rat
 	for _, preset := range estimate.GetSpec().GetPresets() {
-		total := preset.GetTotalPublishedCost()
+		total := firstSet(preset.GetTotalPublishedCost(), preset.GetTotalListCost())
 		if total == "" {
-			total = preset.GetTotalListCost()
-		}
-		if total == "" {
-			// Capacity-footprint presets state no dollars -- they never
-			// bound a monetary range.
+			// Capacity-footprint presets state no dollars.
 			continue
 		}
-		rat, ok := new(big.Rat).SetString(total)
-		if !ok {
+		if _, ok := new(big.Rat).SetString(total); !ok {
 			return nil, fmt.Errorf("preset %s total %q is not a decimal", preset.GetPreset(), total)
 		}
-		if summary.Currency == "" {
-			summary.Currency = preset.GetCurrency()
-		} else if summary.Currency != preset.GetCurrency() {
-			return nil, fmt.Errorf("presets disagree on currency (%s vs %s) -- a range across currencies is not a number",
-				summary.Currency, preset.GetCurrency())
+		summary.FirstPreset = CatalogEntryPresetPrice{
+			Preset:              preset.GetPreset(),
+			RegionAssumption:    preset.GetRegionAssumption(),
+			Currency:            preset.GetCurrency(),
+			PublishedMonthly:    total,
+			AtMostMonthly:       firstSet(preset.GetTotalAtMostPublishedCost(), preset.GetTotalAtMostCost()),
+			AtMostUnknownReason: preset.GetAtMostUnknownReason(),
 		}
-		if minRat == nil || rat.Cmp(minRat) < 0 {
-			minRat, summary.MonthlyMin = rat, total
-		}
-		if maxRat == nil || rat.Cmp(maxRat) > 0 {
-			maxRat, summary.MonthlyMax = rat, total
-		}
+		break
 	}
 	return summary, nil
+}
+
+// firstSet returns the first non-empty decimal string.
+func firstSet(values ...string) string {
+	for _, value := range values {
+		if value != "" {
+			return value
+		}
+	}
+	return ""
 }
 
 // computeControlSummary counts the profile's postures per status. The

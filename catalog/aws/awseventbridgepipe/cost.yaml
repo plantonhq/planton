@@ -11,7 +11,7 @@ spec:
     - field_path: source
       sku_meter: Pipe requests
       pricing_unit: requests
-      impact: The pipe's only EventBridge meter -- requests billed per million ($0.40 per million on the EventBridge pricing page), counted in 64 KB payload chunks, running exactly as fast as the source produces. An idle pipe on an empty source costs nothing at rest; a firehose source bills continuously.
+      impact: The pipe's only EventBridge meter -- requests billed per million on the EventBridge pricing page, counted in 64 KB payload chunks, running exactly as fast as the source produces. An idle pipe on an empty source costs nothing at rest; a firehose source bills continuously.
     - field_path: source_parameters.filter_criteria
       sku_meter: Pipe requests
       pricing_unit: requests
@@ -26,11 +26,11 @@ spec:
       impact: Execution logging ships bytes to the configured destinations, which bill ingestion and storage on their own components (AwsCloudwatchLogGroup, AwsKinesisFirehose, AwsS3Bucket). TRACE with include_execution_data writes full payloads -- the volume, and the bill, scale with event traffic.
   free_tier: "Pipes have NO free allotment -- the per-million request meter bills from the first matched event, permanently. Existence is what costs nothing: a pipe (RUNNING on an empty source, or STOPPED) carries no hourly fee, so the zero is commitment absence, not an allowance."
   estimate_exclusions:
-    - request volume is entirely source-driven -- $0.40 per million requests after filtering, in 64 KB chunks, a rate the manifest cannot see
+    - request volume is entirely source-driven -- billed per million requests after filtering, in 64 KB chunks, a rate the manifest cannot see
     - the enrichment step's own execution bills on ITS component -- Lambda invocations and duration, Step Functions Express charges, or API-destination invocation events
     - the target's work bills on ITS component -- Lambda invocations, SQS requests, Kinesis puts, ECS/Fargate task runtime, Batch compute, Redshift Data API, SageMaker pipeline executions
     - dead-letter deliveries of exhausted batches bill SQS or SNS requests on the referenced queue or topic
     - execution-log bytes bill ingestion and storage on the configured CloudWatch Logs, Firehose, or S3 destinations
     - a customer-managed key on kms_key_identifier bills its monthly fee and per-request charges on the referenced AwsKmsKey
     - source services meter their own request, retention, and storage charges on their own kinds (SQS requests, Kinesis shard hours, MSK brokers)
-  notes: "A pipe is a toll road between two services you already pay for: EventBridge's own charge is only $0.40 per million post-filter requests, and the real spend usually sits at the ends -- what the source charges to hold events and what the target charges to process them. The three levers that shape the toll are the filter (fewer billable requests), the batch size (many events per request), and payload size (64 KB chunking multiplies). desired_state STOPPED pauses consumption -- and the meter -- without deleting the pipe."
+  notes: "A pipe is a toll road between two services you already pay for: EventBridge's own charge is only a per-million fee on post-filter requests, and the real spend usually sits at the ends -- what the source charges to hold events and what the target charges to process them. The three levers that shape the toll are the filter (fewer billable requests), the batch size (many events per request), and payload size (64 KB chunking multiplies). desired_state STOPPED pauses consumption -- and the meter -- without deleting the pipe."

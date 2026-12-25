@@ -11,7 +11,7 @@ spec:
     - field_path: storage_billing_model
       sku_meter: dataset storage
       pricing_unit: GiB-months
-      impact: LOGICAL (the GCP default) bills uncompressed bytes at $0.000031507/GiB-hour active in us-central1; PHYSICAL bills compressed bytes on disk at $0.000054795/GiB-hour active -- often cheaper overall for compressible data, but under PHYSICAL the time-travel and fail-safe copies bill too, which LOGICAL storage never charges for.
+      impact: LOGICAL (the GCP default) bills uncompressed bytes per GiB-hour active; PHYSICAL bills compressed bytes on disk at a higher per-GiB-hour active rate -- often cheaper overall for compressible data, but under PHYSICAL the time-travel and fail-safe copies bill too, which LOGICAL storage never charges for.
     - field_path: location
       sku_meter: dataset storage
       pricing_unit: GiB-months
@@ -33,6 +33,6 @@ spec:
       impact: CMEK itself adds no BigQuery charge; the key's version storage and per-operation charges bill on the GcpKmsKey component protecting the data.
   estimate_exclusions:
     - an empty dataset stores nothing -- storage bills per GiB-month as tables load, active rate for data modified in the last 90 days, roughly half that once a table or partition sits unmodified past 90 days (first 10 GiB each month free)
-    - query compute bills to the project running the query, not to this container -- on-demand at $6.25/TiB scanned after the first free 1 TiB each month, or slot-based editions capacity
+    - query compute bills to the project running the query, not to this container -- on-demand per TiB scanned after the first free 1 TiB each month, or slot-based editions capacity
     - streaming inserts, Storage Read/Write API traffic, and data extraction follow the pipelines using the dataset
   notes: "A dataset is a container with a rate card: creation is free, and every charge follows bytes stored in its tables or scanned by queries against them. storage_billing_model and location set the rates; the expiration defaults and time-travel window decide how long bytes keep billing. Prices echoed from the BigQuery pricing page (us-central1)."

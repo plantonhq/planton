@@ -19,7 +19,7 @@ func repoRoot(t *testing.T) string {
 }
 
 // TestPriceProvenanceGate is the CI guardrail. The live scan over the
-// catalog's markdown must not carry a dollar token outside the
+// catalog's markdown and cost profiles must not carry a dollar token outside the
 // baseline's two lists, and neither list may hold a stale entry. On failure:
 // rewrite the price to driver-teaching copy (prices live only in
 // catalog/_pricing/), or -- ONLY for a user-chosen dollar-typed config
@@ -115,8 +115,8 @@ func TestGateVerdicts(t *testing.T) {
 }
 
 // TestScanExclusions proves the two structural exclusions: catalog/_pricing/
-// (the verified-data home where dollars BELONG) and non-markdown files are
-// never scanned.
+// (the verified-data home where dollars BELONG) and files other than markdown
+// and a kind's cost profile are never scanned.
 func TestScanExclusions(t *testing.T) {
 	root := repoRoot(t)
 	findings, err := Scan(root)
@@ -130,8 +130,8 @@ func TestScanExclusions(t *testing.T) {
 		if match, _ := filepath.Match("catalog/_pricing/*", f.Path); match || len(f.Path) > 17 && f.Path[:17] == "catalog/_pricing/" {
 			t.Errorf("finding inside the excluded verified-data home: %s", f.Path)
 		}
-		if filepath.Ext(f.Path) != ".md" {
-			t.Errorf("finding in a non-markdown file: %s", f.Path)
+		if !scanned(filepath.Base(f.Path)) {
+			t.Errorf("finding in a file this gate does not hold: %s", f.Path)
 		}
 	}
 }

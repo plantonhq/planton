@@ -11,11 +11,11 @@ spec:
     - field_path: mode
       sku_meter: artifact storage
       pricing_unit: GiB-months
-      impact: Standard and remote repositories store artifacts and bill $0.000136986 per GiB-hour past the billing account's shared 0.5 GiB-month free tier -- a remote cache accrues storage for every upstream artifact it pulls through. Virtual repositories store nothing; their spend lands on the upstream repositories they serve from.
+      impact: Standard and remote repositories store artifacts and bill per GiB-hour past the billing account's shared 0.5 GiB-month free tier -- a remote cache accrues storage for every upstream artifact it pulls through. Virtual repositories store nothing; their spend lands on the upstream repositories they serve from.
     - field_path: location
       sku_meter: data transfer
       pricing_unit: GiB delivered
-      impact: Storage rates are identical for regional and multi-regional repositories, so location is a transfer decision -- pulls within the same location are free, cross-region pulls in US/Canada bill $0.01/GiB rising to $0.08/GiB across continents and $0.15/GiB to or from Oceania, and internet egress bills at Premium tier rates. Co-locating the repository with GKE/Cloud Run/build infrastructure kills the biggest meter.
+      impact: Storage rates are identical for regional and multi-regional repositories, so location is a transfer decision -- pulls within the same location are free, cross-region pulls in US/Canada bill per GiB, at a rate that rises across continents and rises again to or from Oceania, and internet egress bills at Premium tier rates. Co-locating the repository with GKE/Cloud Run/build infrastructure kills the biggest meter.
     - field_path: cleanup_policies
       sku_meter: artifact storage
       pricing_unit: GiB-months
@@ -27,9 +27,9 @@ spec:
     - field_path: vulnerability_scanning_enablement
       sku_meter: vulnerability scanning
       pricing_unit: scans
-      impact: With the Container Scanning API enabled on the project, empty/INHERITED scans every newly pushed digest at $0.26 per scan (the initial scan only -- re-pulls and re-tags of the same digest are free); DISABLED opts this repository out regardless of the project setting.
+      impact: With the Container Scanning API enabled on the project, empty/INHERITED scans every newly pushed digest, billed per scan (the initial scan only -- re-pulls and re-tags of the same digest are free); DISABLED opts this repository out regardless of the project setting.
   estimate_exclusions:
     - an empty repository bills nothing -- storage accrues per GiB-hour as CI pushes artifacts, past the 0.5 GiB-month free tier shared across the whole billing account
     - data transfer bills per GiB delivered and follows pull traffic and topology; transfer into Google Cloud (a remote cache's upstream fetches included) is free
-    - vulnerability scan charges follow push cadence, one $0.26 scan per new digest where scanning is on
+    - vulnerability scan charges follow push cadence, one billed scan per new digest where scanning is on
   notes: "A repository is a rate card waiting for pushes: creation is free, and every charge follows bytes stored, bytes delivered, or digests scanned (Artifact Registry pricing page; scan price from Artifact Analysis pricing). The free storage tier is per BILLING ACCOUNT, not per repository, so a fleet of repositories shares one 0.5 GiB-month allowance. deletion_policy ABANDON leaves the repository standing -- storing and serving -- so its storage keeps billing after the resource is unmanaged."

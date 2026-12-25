@@ -20,9 +20,9 @@ spec:
     - field_path: size
       sku_meter: MLflow tracking server storage
       pricing_unit: GB-months
-      impact: Experiment METADATA stored on the server itself (runs, params, metrics -- not the S3 artifacts) bills $0.10 per GB-month (us-east-1, the offer's TrackingServerStorage meter). Volume follows tracking activity, not any spec field; it starts near zero and grows with logged runs.
+      impact: Experiment METADATA stored on the server itself (runs, params, metrics -- not the S3 artifacts) bills per GB-month (us-east-1, the offer's TrackingServerStorage meter). Volume follows tracking activity, not any spec field; it starts near zero and grows with logged runs.
   estimate_exclusions:
-    - metadata stored on the tracking server bills $0.10 per GB-month as tracking activity accumulates -- workload-driven, near zero at creation
+    - metadata stored on the tracking server bills per GB-month as tracking activity accumulates -- workload-driven, near zero at creation
     - MLflow artifacts (model files, run outputs) live in the artifact_store_uri S3 location, which bills its storage and requests on the bucket's own component
     - models auto-registered into the SageMaker Model Registry (automatic_model_registration) add no registry charge -- the registry is free
     - data transfer out of the region follows client traffic

@@ -13,7 +13,7 @@ spec:
     - field_path: app_check.recaptcha_enterprise
       sku_meter: reCAPTCHA Enterprise assessments
       pricing_unit: assessments
-      impact: Configuring reCAPTCHA Enterprise attestation makes every App Check token exchange an Enterprise assessment against the site key's project -- free for the first 10,000 assessments a month, then a flat $8 a month up to 100,000, then $1 per 1,000 beyond that; the meter follows how often the site's users attest, roughly once per token lifetime per active browser. reCAPTCHA v3 (the other arm) is free.
+      impact: Configuring reCAPTCHA Enterprise attestation makes every App Check token exchange an Enterprise assessment against the site key's project -- free for the first 10,000 assessments a month, then a flat monthly fee up to 100,000, then billed per 1,000 beyond that; the meter follows how often the site's users attest, roughly once per token lifetime per active browser. reCAPTCHA v3 (the other arm) is free.
   estimate_exclusions:
     - Firebase Cloud Messaging is free at any volume -- registering the app and delivering push to browsers adds no meter
     - App Check with reCAPTCHA v3 and debug tokens are free

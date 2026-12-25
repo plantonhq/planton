@@ -32,7 +32,7 @@ spec:
     - field_path: infrastructure_subnet_id
       sku_meter: included load balancer rules
       pricing_unit: hours
-      impact: "Placing the environment in your own subnet turns its networking into a standing charge on your bill: a Standard load balancer and a public IPv4 address, about $22 a month together at list price in most regions. Left unset, Azure runs the network and nothing of it reaches your bill."
+      impact: "Placing the environment in your own subnet turns its networking into a standing charge on your bill: a Standard load balancer and a public IPv4 address, each billing every hour at list price. Left unset, Azure runs the network and nothing of it reaches your bill."
     - field_path: workload_profiles
       sku_meter: dedicated vCPU hours
       pricing_unit: vCPU-hours

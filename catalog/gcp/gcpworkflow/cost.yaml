@@ -11,7 +11,7 @@ spec:
     - field_path: source_contents
       sku_meter: workflow steps
       pricing_unit: steps
-      impact: The source IS the meter -- every executed step bills, in increments of 1,000. Internal steps (googleapis.com calls, *.run.app calls, variable assignments, conditionals, connector polling) bill $0.01 per 1,000 past the first 5,000 free each month; external steps (external APIs, Google Cloud resources behind CUSTOM domains, callback waits) bill $0.025 per 1,000 past the first 2,000 free. Retries in the source count -- each retry attempt is a fresh billed step.
+      impact: The source IS the meter -- every executed step bills, in increments of 1,000. Internal steps (googleapis.com calls, *.run.app calls, variable assignments, conditionals, connector polling) bill per 1,000 past the first 5,000 free each month; external steps (external APIs, Google Cloud resources behind CUSTOM domains, callback waits) bill a higher rate per 1,000 past the first 2,000 free. Retries in the source count -- each retry attempt is a fresh billed step.
     - field_path: call_log_level
       sku_meter: Cloud Logging ingestion
       pricing_unit: GiB

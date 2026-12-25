@@ -12,6 +12,7 @@ import (
 	"sigs.k8s.io/yaml"
 
 	costestimatev1 "github.com/plantonhq/planton/finops/catalogkindcostestimate/v1"
+	costprofilev1 "github.com/plantonhq/planton/finops/catalogkindcostprofile/v1"
 	assignablerolesv1 "github.com/plantonhq/planton/iac/assignableroles/v1"
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
 	"github.com/plantonhq/planton/pkg/iac/actioninventory"
@@ -164,30 +165,34 @@ func TestFactSheetCargoRoundTrip(t *testing.T) {
 	if err := protobufyaml.LoadYamlBytes(estimateRaw, estimate); err != nil {
 		t.Fatal(err)
 	}
-	var wantMin, wantMax *big.Rat
-	var wantMinStr, wantMaxStr string
+	// The summary is the first preset that states dollars, read independently
+	// of the projection: never a span across presets.
+	var want CatalogEntryPresetPrice
 	for _, preset := range estimate.GetSpec().GetPresets() {
-		total := preset.GetTotalListCost()
+		total := preset.GetTotalPublishedCost()
+		if total == "" {
+			total = preset.GetTotalListCost()
+		}
 		if total == "" {
 			continue
 		}
-		rat, ratOK := new(big.Rat).SetString(total)
-		if !ratOK {
+		if _, ratOK := new(big.Rat).SetString(total); !ratOK {
 			t.Fatalf("preset %s total %q is not a decimal", preset.GetPreset(), total)
 		}
-		if wantMin == nil || rat.Cmp(wantMin) < 0 {
-			wantMin, wantMinStr = rat, total
+		want = CatalogEntryPresetPrice{
+			Preset:           preset.GetPreset(),
+			RegionAssumption: preset.GetRegionAssumption(),
+			Currency:         preset.GetCurrency(),
+			PublishedMonthly: total,
 		}
-		if wantMax == nil || rat.Cmp(wantMax) > 0 {
-			wantMax, wantMaxStr = rat, total
-		}
+		break
 	}
-	if exemplar.CostSummary.MonthlyMin != wantMinStr || exemplar.CostSummary.MonthlyMax != wantMaxStr {
-		t.Errorf("AwsAlb cost range = [%s, %s], independent read of its estimate says [%s, %s]",
-			exemplar.CostSummary.MonthlyMin, exemplar.CostSummary.MonthlyMax, wantMinStr, wantMaxStr)
+	if exemplar.CostSummary.FirstPreset != want {
+		t.Errorf("AwsAlb first preset = %+v, independent read of its estimate says %+v",
+			exemplar.CostSummary.FirstPreset, want)
 	}
-	if exemplar.CostSummary.Currency != "USD" {
-		t.Errorf("AwsAlb currency = %q, want USD", exemplar.CostSummary.Currency)
+	if want.Preset != "01-internet-facing" || want.Currency != "USD" {
+		t.Errorf("AwsAlb's first priced preset = %+v, want 01-internet-facing in USD", want)
 	}
 	if exemplar.CostSummary.BillingModel != "hybrid" {
 		t.Errorf("AwsAlb billing model = %q, want hybrid", exemplar.CostSummary.BillingModel)
@@ -415,5 +420,26 @@ func TestCollectCargoRefusesOrphanDerivation(t *testing.T) {
 		t.Fatal("a derivation without a covered kind must fail cargo collection")
 	} else if !strings.Contains(err.Error(), "derivations price covered kinds only") {
 		t.Fatalf("the refusal must name the rule, got: %v", err)
+	}
+}
+
+// A kind priced only by use states how it bills and what the bill is counted
+// on, and no preset figure: an absent key, never an empty one or $0.
+func TestCostSummaryOfAKindWithNoPricedPresetCarriesNoFigure(t *testing.T) {
+	profile := &costprofilev1.CatalogKindCostProfile{Spec: &costprofilev1.CatalogKindCostProfileSpec{
+		BillingModel: costprofilev1.BillingModel_usage_based,
+		BilledOn:     "the requests it serves",
+	}}
+	summary, err := computeCostSummary(profile, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := yaml.Marshal(summary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(raw)
+	if strings.Contains(got, "firstPreset") || !strings.Contains(got, "billedOn: the requests it serves") {
+		t.Errorf("summary of a use-billed kind = %q, want its billing words and no firstPreset key", got)
 	}
 }

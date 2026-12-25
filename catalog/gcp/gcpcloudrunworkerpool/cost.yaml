@@ -36,7 +36,7 @@ spec:
     - field_path: node_selector.accelerator
       sku_meter: GPU seconds
       pricing_unit: GPU-seconds
-      impact: One GPU per instance for the instance's entire lifetime -- NVIDIA L4 without zonal redundancy bills $0.0001867 per second in us-central1 (read 2026-08-22), roughly 10x the CPU meter of a 4-vCPU instance; the dominant meter whenever it is set.
+      impact: One GPU per instance for the instance's entire lifetime -- NVIDIA L4 without zonal redundancy bills per second in us-central1 (read 2026-08-22), roughly 10x the CPU meter of a 4-vCPU instance; the dominant meter whenever it is set.
     - field_path: gpu_zonal_redundancy_disabled
       sku_meter: GPU seconds
       pricing_unit: GPU-seconds
@@ -44,10 +44,10 @@ spec:
     - field_path: containers.env.secret_value
       sku_meter: Secret Manager active secret versions
       pricing_unit: versions per location per month
-      impact: Each variable set through secret_value keeps one Secret Manager secret with one active version in the pool's region -- $0.06 per active version per location per month, prorated by the hour, with the first 6 active versions per billing account free (cloud.google.com/secret-manager/pricing, read 2026-09-24). A replaced version is destroyed, and destroyed versions are free; access operations bill $0.03 per 10,000 beyond the first 10,000 a month, one read per instance start.
+      impact: Each variable set through secret_value keeps one Secret Manager secret with one active version in the pool's region -- billed per active version per location per month, prorated by the hour, with the first 6 active versions per billing account free (cloud.google.com/secret-manager/pricing, read 2026-09-24). A replaced version is destroyed, and destroyed versions are free; access operations bill per 10,000 beyond the first 10,000 a month, one read per instance start.
   free_tier: ""
   estimate_exclusions:
-    - Secret Manager active versions for secret_value variables -- one per variable in the pool's region at $0.06 a month (first 6 per billing account free); cents at most, and the count of variables is the manifest's, the free allowance the billing account's
+    - Secret Manager active versions for secret_value variables -- one per variable in the pool's region, billed monthly (first 6 per billing account free); a small charge at most, and the count of variables is the manifest's, the free allowance the billing account's
     - network egress follows what the workers talk to; direct VPC egress and Serverless VPC Access connectors bill under their own meters
     - Secret Manager access, Cloud SQL, GCS FUSE reads, and the queues the workers pull from bill under those components
   notes: "The instances are the whole committed spend: instance count x (cpu + memory) at the worker pool rates, around the clock, because a worker pool allocates CPU for the instance's whole lifetime -- an idle worker bills like a busy one. Size the count for the work and park the pool (manual_instance_count 0) when nothing needs doing."

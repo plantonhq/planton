@@ -57,7 +57,7 @@ spec:
     - field_path: total_egress_bandwidth_tier
       sku_meter: Tier_1 networking premium
       impact: TIER_1 egress bandwidth is a premium networking capability billed on top of standard egress rates.
-  free_tier: The GKE free tier credits $74.40 per month per billing account -- one zonal or Autopilot cluster's management fee. The credit never applies to regional clusters and unused credit does not roll over.
+  free_tier: The GKE free tier credits one zonal or Autopilot cluster's monthly management fee per billing account. The credit never applies to regional clusters and unused credit does not roll over.
   estimate_exclusions:
     - node compute for Standard clusters -- node pools are separate GcpGkeNodePool resources with their own cost profiles
     - Autopilot pod charges depend on what workloads run and what they request

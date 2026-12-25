@@ -16,7 +16,7 @@ spec:
     - field_path: version_template.protection_level
       sku_meter: active key version months
       pricing_unit: version-months
-      impact: SOFTWARE versions bill $0.06 per month; HSM versions bill $1.00 (RSA-3072/4096 and elliptic-curve HSM versions $2.50, dropping to $1.00 past 2,000 per account); EXTERNAL and EXTERNAL_VPC versions bill $3.00 plus whatever the external key manager charges on its side. Immutable at creation -- the rate class is fixed for the key's life.
+      impact: Versions bill a monthly rate set by their protection level. SOFTWARE is the lowest class; HSM bills more (RSA-3072/4096 and elliptic-curve HSM versions bill higher still, dropping to the standard HSM rate past 2,000 per account); EXTERNAL and EXTERNAL_VPC versions bill the highest rate plus whatever the external key manager charges on its side. Immutable at creation -- the rate class is fixed for the key's life.
     - field_path: rotation_period
       sku_meter: active key version months
       pricing_unit: version-months
@@ -24,11 +24,11 @@ spec:
     - field_path: purpose
       sku_meter: cryptographic operations
       pricing_unit: operations
-      impact: Every encrypt, decrypt, sign, verify, or MAC operation against the key's versions bills per 10,000 calls ($0.03 for software and HSM-symmetric classes, $0.15 for HSM RSA-3072/4096 and elliptic-curve classes); the purpose determines which operations the key serves. Admin operations are free.
+      impact: Every encrypt, decrypt, sign, verify, or MAC operation against the key's versions bills per 10,000 calls (software and HSM-symmetric classes at one rate, HSM RSA-3072/4096 and elliptic-curve classes at a higher one); the purpose determines which operations the key serves. Admin operations are free.
     - field_path: skip_initial_version_creation
       sku_meter: active key version months
       pricing_unit: version-months
-      impact: When true the key is created with zero versions and bills nothing until a version is created or imported -- the import-only/BYOK posture starts at $0.00 committed.
+      impact: When true the key is created with zero versions and bills nothing until a version is created or imported -- the import-only/BYOK posture starts at zero committed.
     - field_path: destroy_scheduled_duration
       sku_meter: active key version months
       pricing_unit: version-months

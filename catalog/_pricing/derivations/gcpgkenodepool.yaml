@@ -373,7 +373,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
-      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate, less Google's sustained-use discount only when the machine is N1, N2 or N2D (E2 earns none)
       at_most_quantity:
         - field_value:
             field_path: autoscaling.max_nodes
@@ -420,7 +420,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
-      basis: the autoscaling floor (total_min_nodes across all zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate
+      basis: the autoscaling floor (total_min_nodes across all zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate, less Google's sustained-use discount only when the machine is N1, N2 or N2D (E2 earns none)
       at_most_quantity:
         - field_value:
             field_path: autoscaling.total_max_nodes
@@ -467,7 +467,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
-      basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate
+      basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate, less Google's sustained-use discount only when the machine is N1, N2 or N2D (E2 earns none)
     - sku_meter: node vCPU
       applies_when:
         - field_path: node_config.spot
@@ -721,7 +721,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
-      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate
+      basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate, less Google's sustained-use discount only when the machine is N1, N2 or N2D (E2 earns none)
       at_most_quantity:
         - field_value:
             field_path: autoscaling.max_nodes
@@ -768,7 +768,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
-      basis: the autoscaling floor (total_min_nodes across all zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate
+      basis: the autoscaling floor (total_min_nodes across all zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate, less Google's sustained-use discount only when the machine is N1, N2 or N2D (E2 earns none)
       at_most_quantity:
         - field_value:
             field_path: autoscaling.total_max_nodes
@@ -815,7 +815,7 @@ spec:
               column: family
               field_path: node_config.machine_type
               default_when_unset: e2-medium
-      basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate
+      basis: a fixed pool (node_count per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate, less Google's sustained-use discount only when the machine is N1, N2 or N2D (E2 earns none)
     - sku_meter: node memory
       applies_when:
         - field_path: node_config.spot

@@ -11,7 +11,7 @@ spec:
     - service_name: Amazon Elastic Block Store
       sku_meter: volume storage
       pricing_unit: GB-months
-      description: Every volume bills its provisioned capacity per GB-month from creation until deletion -- full or empty, attached or not, and while the attached instance is stopped. Billing is per-second with a 60-second minimum. The rate follows the volume type (us-east-1 from the EBS pricing page -- gp3 $0.08, gp2 $0.10, io1/io2 $0.125, st1 $0.045, sc1 $0.015 per GB-month).
+      description: Every volume bills its provisioned capacity per GB-month from creation until deletion -- full or empty, attached or not, and while the attached instance is stopped. Billing is per-second with a 60-second minimum. The per-GB-month rate follows the volume type (gp3, gp2, io1/io2, st1 and sc1 each carry their own rate on the EBS pricing page).
   cost_drivers:
     - field_path: type
       sku_meter: I/O requests
@@ -28,11 +28,11 @@ spec:
     - field_path: iops
       sku_meter: provisioned IOPS
       pricing_unit: IOPS-months
-      impact: gp3 includes 3,000 IOPS free per volume and bills only the EXCESS above it ($0.005 per provisioned IOPS-month in us-east-1); io1/io2 have no included baseline -- every provisioned IOPS bills from the first.
+      impact: gp3 includes 3,000 IOPS free per volume and bills only the EXCESS above it, per provisioned IOPS-month; io1/io2 have no included baseline -- every provisioned IOPS bills from the first.
     - field_path: throughput_mibps
       sku_meter: provisioned throughput
       pricing_unit: GiBps-months
-      impact: gp3-only. 125 MiB/s is included free per volume; only the excess above 125 bills ($0.04 per provisioned MiB/s-month in us-east-1, published as $40.96 per GiB/s-month).
+      impact: gp3-only. 125 MiB/s is included free per volume; only the excess above 125 bills, per provisioned MiB/s-month.
     - field_path: snapshot_id
       sku_meter: volume storage
       pricing_unit: GB-months
@@ -40,7 +40,7 @@ spec:
     - field_path: volume_initialization_rate
       sku_meter: volume initialization
       pricing_unit: GB
-      impact: A one-time hydration fee, not a monthly meter -- charged per GiB of the FULL SNAPSHOT SIZE at the chosen rate (us-east-1 example on the EBS pricing page -- $0.0036 per GiB at 300 MiB/s). The snapshot's actual size is unknowable from this manifest.
+      impact: A one-time hydration fee, not a monthly meter -- charged per GiB of the FULL SNAPSHOT SIZE at the chosen rate (the EBS pricing page prices each hydration rate per GiB). The snapshot's actual size is unknowable from this manifest.
     - field_path: copy_from
       sku_meter: volume clone
       pricing_unit: GB
@@ -48,7 +48,7 @@ spec:
     - field_path: final_snapshot
       sku_meter: snapshot storage
       pricing_unit: GB-months
-      impact: The teardown safety net starts a new meter -- the final snapshot bills standard snapshot storage ($0.05 per GB-month us-east-1) from destroy day until someone deletes it, and it is not tracked by this resource.
+      impact: The teardown safety net starts a new meter -- the final snapshot bills standard snapshot storage per GB-month from destroy day until someone deletes it, and it is not tracked by this resource.
     - field_path: kms_key_id
       sku_meter: KMS requests
       pricing_unit: requests

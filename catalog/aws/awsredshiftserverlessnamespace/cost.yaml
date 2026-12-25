@@ -16,7 +16,7 @@ spec:
     - field_path: region
       sku_meter: Redshift Managed Storage
       pricing_unit: GB-months
-      impact: Everything the warehouse stores bills Redshift Managed Storage at a fixed regional GB-month rate ($0.024 in us-east-1), computed hourly on the actual data present -- the same rate whether the bytes sit on RMS's SSDs or have been offloaded to S3. An empty-on-create namespace stores nothing and bills nothing; the meter starts with the first loaded row and grows with the data.
+      impact: Everything the warehouse stores bills Redshift Managed Storage at a fixed regional GB-month rate, computed hourly on the actual data present -- the same rate whether the bytes sit on RMS's SSDs or have been offloaded to S3. An empty-on-create namespace stores nothing and bills nothing; the meter starts with the first loaded row and grows with the data.
     - field_path: log_exports
       sku_meter: CloudWatch Logs ingestion
       pricing_unit: GB
@@ -33,9 +33,9 @@ spec:
       sku_meter: KMS requests
       pricing_unit: requests
       impact: A customer-managed key wrapping the managed-password secret likewise bills on the referenced AwsKmsKey; empty rides the AWS-managed aws/secretsmanager key at no charge.
-  free_tier: "A TRIAL, not a permanent tier: first-time Redshift Serverless users get a $300 credit expiring after 90 days that draws down against both compute and storage. There is no recurring free storage allotment -- every stored GB-month bills once the credit is gone."
+  free_tier: "A TRIAL, not a permanent tier: first-time Redshift Serverless users get a one-time credit expiring after 90 days that draws down against both compute and storage. There is no recurring free storage allotment -- every stored GB-month bills once the credit is gone."
   estimate_exclusions:
-    - Redshift Managed Storage bills $0.024 per GB-month (us-east-1) on actual stored bytes, accrued hourly -- data volume is entirely workload-driven
+    - Redshift Managed Storage bills per GB-month on actual stored bytes, accrued hourly -- data volume is entirely workload-driven
     - automatic recovery points (every 30 minutes, restorable across the last 24 hours) are free of charge; RETAINING a recovery point beyond 24 hours bills as part of RMS
     - manual snapshots bill at the region's snapshot rate on the TOTAL UNIQUE data blocks across all active snapshots -- shared blocks count once, and snapshots keep billing after the namespace is gone until deleted
     - cross-region snapshot copy and cross-region datasharing bill per-terabyte transfer at the rates on the Redshift pricing page

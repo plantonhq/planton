@@ -103,26 +103,50 @@ type CatalogEntry struct {
 	ImportRecipeDigest string `json:"importRecipeDigest,omitempty"`
 }
 
-// CatalogEntryCostSummary is the price-tag projection: enough for a card
-// chip ("~$18-140/mo"), with the full story (per-preset line items, sources,
-// exclusions) in the estimates/ cargo. The range spans the kind's
-// priced preset estimates at published list prices; the bounds echo the
-// estimate documents' own decimal strings.
+// CatalogEntryCostSummary is how a kind costs money, at a glance: how it
+// bills, and one real figure for its first priced preset -- a configuration a
+// person can actually create, priced in the region it assumes. It is never a
+// span across presets: a card that reads "$16-$2,944" tells nobody what
+// anything costs. The full story (every preset's line items, sources and
+// exclusions) is the estimates/ cargo.
 type CatalogEntryCostSummary struct {
 	// BillingModel classifies how cost accrues, in the cost profile's own
 	// vocabulary: always_on, usage_based, hybrid, free, or cluster_capacity.
 	BillingModel string `json:"billingModel"`
-	// Currency is the ISO 4217 currency of the range below. Empty when no
-	// priced preset estimate exists (rate-delegated and cluster-capacity
-	// kinds state no dollar figure -- an honest absence, never 0).
-	Currency string `json:"currency,omitempty"`
-	// MonthlyMin and MonthlyMax bound the monthly totals across the
-	// kind's priced preset estimates, as decimal strings: list price less
-	// the provider's automatic discounts, what anyone pays. A genuine
-	// zero-committed preset yields "0.00" -- that is a verified number, not
-	// a missing one.
-	MonthlyMin string `json:"monthlyMin,omitempty"`
-	MonthlyMax string `json:"monthlyMax,omitempty"`
+	// BilledOn names, for a kind billed only by what something else uses,
+	// what the bill is counted on (the cost profile's billed_on, a phrase
+	// that reads after "billed on"). Empty when the profile names none.
+	BilledOn string `json:"billedOn,omitempty"`
+	// FirstPreset is the first of the kind's presets that has a dollar
+	// figure. Presets are ordered most common first, so this is the kind's
+	// usual starting point, not its cheapest. Absent when no preset is priced
+	// in dollars (a rate-delegated or cluster-capacity kind): an honest
+	// absence, never $0.
+	FirstPreset CatalogEntryPresetPrice `json:"firstPreset,omitzero"`
+}
+
+// CatalogEntryPresetPrice is one preset's published monthly price, echoing
+// the estimate document's own decimal strings -- the projection never
+// re-renders money.
+type CatalogEntryPresetPrice struct {
+	// Preset is the preset's rank-prefixed stem ("01-internet-facing"), the
+	// name the preset tools take.
+	Preset string `json:"preset"`
+	// RegionAssumption is the region the preset was priced in.
+	RegionAssumption string `json:"regionAssumption,omitempty"`
+	// Currency is the ISO 4217 currency of the figures.
+	Currency string `json:"currency"`
+	// PublishedMonthly is what the preset costs a month at published
+	// prices: list price less the provider's automatic discounts, what
+	// anyone pays. A genuine zero-committed preset reads "0.00" -- a verified
+	// number, not a missing one.
+	PublishedMonthly string `json:"publishedMonthly"`
+	// AtMostMonthly is the most the preset can cost a month at published
+	// prices, set only when it can grow past PublishedMonthly.
+	AtMostMonthly string `json:"atMostMonthly,omitempty"`
+	// AtMostUnknownReason says why the preset can grow to cost more with no
+	// known ceiling. Never set together with AtMostMonthly.
+	AtMostUnknownReason string `json:"atMostUnknownReason,omitempty"`
 }
 
 // CatalogEntryControlSummary counts the kind's stance per control

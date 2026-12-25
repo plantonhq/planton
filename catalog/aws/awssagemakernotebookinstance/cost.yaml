@@ -20,7 +20,7 @@ spec:
     - field_path: instance_type
       sku_meter: notebook instance hours
       pricing_unit: hours
-      impact: The instance type picks the hourly rate -- ml.t3.medium is the cheapest current-generation choice at roughly $0.05/hour, and a GPU type like ml.g4dn.xlarge is roughly 15x that, every running hour.
+      impact: The instance type picks the hourly rate -- ml.t3.medium is the cheapest current-generation choice, and a GPU type like ml.g4dn.xlarge is roughly 15x that, every running hour.
     - field_path: volume_size_gb
       sku_meter: notebook ML storage
       pricing_unit: GB-months

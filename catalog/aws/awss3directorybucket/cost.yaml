@@ -36,7 +36,7 @@ spec:
       sku_meter: S3 Express One Zone retrievals
       pricing_unit: GB
       impact: Every GB read bills, on top of the request.
-  free_tier: "No permanent free allotment exists on the S3 Express One Zone class -- every stored byte and every billable request meters from the first one. What IS permanently free: the bucket's existence (the pricing page's 'You pay for storing objects in your S3 buckets' framing starts the meter at data, and no per-bucket or per-zone existence fee appears anywhere on the page) and DELETE/CANCEL requests. New-account AWS Free Tier credits (up to $200) are a time-boxed trial that expires, not an S3 Express allotment."
+  free_tier: "No permanent free allotment exists on the S3 Express One Zone class -- every stored byte and every billable request meters from the first one. What IS permanently free: the bucket's existence (the pricing page's 'You pay for storing objects in your S3 buckets' framing starts the meter at data, and no per-bucket or per-zone existence fee appears anywhere on the page) and DELETE/CANCEL requests. New-account AWS Free Tier credits are a time-boxed trial that expires, not an S3 Express allotment."
   estimate_exclusions:
     - S3 Express One Zone storage bills per GB-month from the first byte -- entirely workload-driven, and this manifest creates an empty bucket
     - PUT, COPY, POST, and LIST requests bill per 1,000; RenameObject -- an API only this storage class supports -- bills at the same per-1,000 rate per the pricing page's request footnote

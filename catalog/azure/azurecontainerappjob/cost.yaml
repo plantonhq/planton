@@ -16,11 +16,11 @@ spec:
     - field_path: containers.cpu
       sku_meter: active vCPU usage
       pricing_unit: vCPU-seconds
-      impact: "Every second an execution runs, each replica bills its containers' summed vCPU allocation at the Consumption active rate -- $0.000024 per vCPU-second in eastus (Retail Prices API, retrieved 2026-08-18). Jobs never earn the reduced idle rate: the pricing page bills executions at the active rate from start to completion."
+      impact: "Every second an execution runs, each replica bills its containers' summed vCPU allocation at the Consumption active rate -- billed per vCPU-second in eastus (Retail Prices API, retrieved 2026-08-18). Jobs never earn the reduced idle rate: the pricing page bills executions at the active rate from start to completion."
     - field_path: containers.memory
       sku_meter: active memory usage
       pricing_unit: GiB-seconds
-      impact: "The memory twin of the vCPU meter: each replica bills its allocated GiB per second of execution at $0.000003 per GiB-second in eastus (Retail Prices API, retrieved 2026-08-18). CPU and memory scale together in Azure's allowed pairings, so sizing one sizes the other's bill."
+      impact: "The memory twin of the vCPU meter: each replica bills its allocated GiB per second of execution at a per-GiB-second rate in eastus (Retail Prices API, retrieved 2026-08-18). CPU and memory scale together in Azure's allowed pairings, so sizing one sizes the other's bill."
     - field_path: workload_profile_name
       sku_meter: Dedicated plan compute
       pricing_unit: ""
@@ -45,4 +45,4 @@ spec:
     - AZURE_FILE and NFS_AZURE_FILE volumes bill capacity and transactions on the storage account behind the environment storage registration, not here
     - Key Vault secret reads (key_vault_secret_id) bill per-transaction on the vault's component; image pulls and storage bill on the registry's component
     - data the workload sends across zones, regions, or to the internet bills standard bandwidth meters
-  notes: "The job is the scale-to-zero ideal made literal: between executions there is no replica, no idle meter, and no charge -- the pricing page's job rule (active rate from start to completion, nothing otherwise) means jobs never touch the idle rates that min-replica Container Apps pay. The bill is therefore a pure product of four knobs: allocation per replica (containers), replicas per execution (parallelism), executions per month (trigger cadence or event pressure), and seconds per execution (bounded by replica_timeout_in_seconds, multiplied by retries). Rates quoted eastus from the Retail Prices API on 2026-08-18: $0.000024 per active vCPU-second, $0.000003 per active GiB-second; source pages https://azure.microsoft.com/en-us/pricing/details/container-apps/ and https://prices.azure.com."
+  notes: "The job is the scale-to-zero ideal made literal: between executions there is no replica, no idle meter, and no charge -- the pricing page's job rule (active rate from start to completion, nothing otherwise) means jobs never touch the idle rates that min-replica Container Apps pay. The bill is therefore a pure product of four knobs: allocation per replica (containers), replicas per execution (parallelism), executions per month (trigger cadence or event pressure), and seconds per execution (bounded by replica_timeout_in_seconds, multiplied by retries). Rates come from the Retail Prices API for eastus (2026-08-18), one per active vCPU-second and one per active GiB-second; source pages https://azure.microsoft.com/en-us/pricing/details/container-apps/ and https://prices.azure.com."

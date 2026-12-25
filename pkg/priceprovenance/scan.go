@@ -21,10 +21,13 @@
 //   - a non-price token the scanner cannot distinguish (a regex
 //     backreference like "/v2/$1" in a rewrite example).
 //
-// The scanned surfaces are every markdown file under catalog/ EXCEPT
-// catalog/_pricing/ (the one legitimate dollar home). Generated reference.md pages are deliberately IN scope:
-// their dollar figures originate in proto comments, and the fix belongs at
-// the proto source followed by `make generate-reference`.
+// The scanned surfaces are every markdown file and every kind's cost.yaml
+// under catalog/ EXCEPT catalog/_pricing/ (the one legitimate dollar home).
+// A cost profile's notes, drivers and exclusions teach what bills, never at
+// what price: its kind's estimate is priced from the book, so a figure typed
+// beside it is a second source that drifts. Generated reference.md pages are
+// deliberately IN scope: their dollar figures originate in proto comments,
+// and the fix belongs at the proto source followed by `make generate-reference`.
 //
 // The descriptor of accepted gaps lives in baseline.yaml -- a burn-down list
 // mirroring pkg/secretcoverage's and pkg/anatomy's baselines (a reader who
@@ -77,7 +80,7 @@ func (f Finding) ID() string {
 var scanRoots = []string{"catalog"}
 
 // Scan walks the scanned surfaces under repoRoot and returns every dollar
-// token in every markdown file, sorted by path then token.
+// token in every scanned file, sorted by path then token.
 func Scan(repoRoot string) ([]Finding, error) {
 	var findings []Finding
 	for _, root := range scanRoots {
@@ -95,7 +98,7 @@ func Scan(repoRoot string) ([]Finding, error) {
 				}
 				return nil
 			}
-			if !strings.HasSuffix(d.Name(), ".md") {
+			if !scanned(d.Name()) {
 				return nil
 			}
 			rel, relErr := filepath.Rel(repoRoot, path)
@@ -120,6 +123,12 @@ func Scan(repoRoot string) ([]Finding, error) {
 		return findings[i].Token < findings[j].Token
 	})
 	return findings, nil
+}
+
+// scanned reports whether a file under catalog/ is held by this gate: the
+// kind's prose (markdown) and its cost profile.
+func scanned(name string) bool {
+	return strings.HasSuffix(name, ".md") || name == "cost.yaml"
 }
 
 func scanFile(path, rel string) ([]Finding, error) {

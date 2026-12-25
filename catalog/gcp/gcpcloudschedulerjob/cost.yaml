@@ -11,7 +11,7 @@ spec:
     - service_name: Cloud Scheduler
       sku_meter: job days
       pricing_unit: job-days
-      description: "A flat fee per job per day it exists -- roughly $0.10 per job per month -- accruing from creation regardless of how many times the schedule fires. Executions themselves are not metered at all."
+      description: "A flat fee per job per day it exists, accruing from creation regardless of how many times the schedule fires. Executions themselves are not metered at all."
   cost_drivers:
     - field_path: paused
       sku_meter: job days

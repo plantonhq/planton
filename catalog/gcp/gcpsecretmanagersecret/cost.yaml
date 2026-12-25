@@ -24,7 +24,7 @@ spec:
     - field_path: rotation.rotation_period
       sku_meter: rotation notifications
       pricing_unit: notifications
-      impact: Every SECRET_ROTATE reminder published to the configured topics bills $0.05 beyond the billing account's 3 free notifications per month; the cadence sets how many fire.
+      impact: Every SECRET_ROTATE reminder published to the configured topics bills per notification beyond the billing account's 3 free notifications per month; the cadence sets how many fire.
     - field_path: version_destroy_ttl
       sku_meter: active secret version storage
       pricing_unit: version-location-months

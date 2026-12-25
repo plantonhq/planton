@@ -8,12 +8,12 @@ spec:
     - service_name: AmazonSageMaker
       sku_meter: provisioned ML storage
       pricing_unit: GB-months
-      description: Each space entry provisions a gp3 EBS volume of its pinned ebsVolumeSizeInGb, billing $0.112 per GB-month (us-east-1) around the clock whether anyone opens the space or not -- the one committed meter on an otherwise free control-plane shell.
+      description: Each space entry provisions a gp3 EBS volume of its pinned ebsVolumeSizeInGb, billing per GB-month around the clock whether anyone opens the space or not -- the one committed meter on an otherwise free control-plane shell.
   cost_drivers:
     - field_path: spaces
       sku_meter: provisioned ML storage
       pricing_unit: GB-months
-      impact: The committed meter -- each space entry provisions a gp3 EBS volume of spaceSettings.spaceStorageSettings.ebsVolumeSizeInGb, billing $0.112 per GB-month (us-east-1) around the clock whether anyone opens the space or not. The domain, user profiles, and spaces themselves carry no existence fee.
+      impact: The committed meter -- each space entry provisions a gp3 EBS volume of spaceSettings.spaceStorageSettings.ebsVolumeSizeInGb, billing per GB-month around the clock whether anyone opens the space or not. The domain, user profiles, and spaces themselves carry no existence fee.
     - field_path: default_user_settings
       sku_meter: studio instance hours
       pricing_unit: instance-hours

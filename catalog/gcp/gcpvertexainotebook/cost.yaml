@@ -52,11 +52,11 @@ spec:
     - field_path: machine_type
       sku_meter: instance vCPU
       pricing_unit: vCPU-hours
-      impact: Sets the vCPU count and the machine family's per-core and per-GiB rates -- the dominant lever on a CPU notebook (e2-standard-4 lands near $137/month running 24x7 before disks; n1-standard-8 more than doubles that).
+      impact: Sets the vCPU count and the machine family's per-core and per-GiB rates -- the dominant lever on a CPU notebook (n1-standard-8 costs more than double e2-standard-4 running 24x7, before disks).
     - field_path: accelerator_config.type
       sku_meter: accelerator hours
       pricing_unit: hours
-      impact: Picks the per-GPU hourly rate -- a single T4 adds about $358/month (usage plus management fee) running 24x7; A100-class types cost many times more.
+      impact: Picks the per-GPU hourly rate -- a single T4 adds its hourly usage plus management fee every hour it runs; A100-class types cost many times more.
     - field_path: accelerator_config.core_count
       sku_meter: accelerator hours
       pricing_unit: hours

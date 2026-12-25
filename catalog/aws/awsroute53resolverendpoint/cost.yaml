@@ -11,12 +11,12 @@ spec:
     - service_name: AmazonRoute53
       sku_meter: resolver network interface hours
       pricing_unit: hours
-      description: Every ENI the endpoint places bills $0.125 per hour (us-east-1, from the AmazonRoute53 offer) around the clock from creation to deletion, queries or none. AWS requires at least 2 ENIs, so the floor is 2 x 730 x $0.125 = $182.50 a month -- one of the steepest always-on floors on a networking primitive.
+      description: Every ENI the endpoint places bills an hourly rate around the clock from creation to deletion, queries or none. AWS requires at least 2 ENIs, so the floor is two ENIs billing every hour of the month -- one of the steepest always-on floors on a networking primitive.
   cost_drivers:
     - field_path: ip_addresses
       sku_meter: resolver network interface hours
       pricing_unit: hours
-      impact: The committed multiplier -- one ENI per entry (2-10), each billing its own $0.125/hour. Every entry beyond the 2-ENI minimum adds $91.25 a month; scale past 2 only for query throughput (each ENI handles up to 10,000 queries/second) or extra-AZ resilience.
+      impact: The committed multiplier -- one ENI per entry (2-10), each billing its own hourly rate. Every entry beyond the 2-ENI minimum adds another ENI billing every hour of the month; scale past 2 only for query throughput (each ENI handles up to 10,000 queries/second) or extra-AZ resilience.
     - field_path: direction
       sku_meter: resolver query charges
       pricing_unit: queries
@@ -24,11 +24,11 @@ spec:
     - field_path: protocols
       sku_meter: resolver network interface hours
       pricing_unit: hours
-      impact: DoH/DoH-FIPS interfaces meter under the security-enabled usage type -- the same $0.125/hour in us-east-1 as plain Do53, a SKU distinction rather than a price one there.
+      impact: DoH/DoH-FIPS interfaces meter under the security-enabled usage type -- the same hourly rate as plain Do53 in us-east-1, a SKU distinction rather than a price one there.
     - field_path: rules
       sku_meter: resolver query charges
       pricing_unit: queries
-      impact: Rules and their VPC associations are free to exist -- what they do is steer queries THROUGH the endpoint, and each forwarded query bills the per-query meter ($0.40 per million for the first billion each month, $0.20 beyond, us-east-1).
+      impact: Rules and their VPC associations are free to exist -- what they do is steer queries THROUGH the endpoint, and each forwarded query bills the per-query meter, per million queries, at a lower rate past the first billion each month.
     - field_path: rni_enhanced_metrics_enabled
       sku_meter: CloudWatch metrics
       pricing_unit: metrics
@@ -37,9 +37,9 @@ spec:
       sku_meter: resolver network interface hours
       pricing_unit: hours
       impact: The ENI-hour and per-query rates are published per region.
-  free_tier: "None. The ENI-hour meter has no free band -- the $182.50/month two-ENI floor is committed from apply. (Queries that stay entirely inside the VPC on Route 53's default resolver are free, but those never touch this endpoint.)"
+  free_tier: "None. The ENI-hour meter has no free band -- the two-ENI floor is committed from apply. (Queries that stay entirely inside the VPC on Route 53's default resolver are free, but those never touch this endpoint.)"
   estimate_exclusions:
-    - queries through the endpoint bill $0.40 per million for the first billion each month and $0.20 per million beyond (us-east-1) -- query volume is workload DNS behavior no manifest can know
+    - queries through the endpoint bill per million, at a lower rate past the first billion each month -- query volume is workload DNS behavior no manifest can know
     - enhanced RNI and per-target-name-server metrics bill CloudWatch vended-metric charges when enabled
     - the security groups and subnets the endpoint references bill nothing here; cross-AZ data transfer for DNS traffic is negligible and unmetered per query
-  notes: "The commitment lives in the ENI count, not the traffic: an idle endpoint and a saturated one pay the same $182.50 floor at 2 ENIs. Resolver RULES are free -- forwarding rules, SYSTEM holes, and VPC associations carry no meter of their own, which is why the outbound preset's two rules add nothing committed. Both catalog presets pin exactly 2 ENIs in us-east-1."
+  notes: "The commitment lives in the ENI count, not the traffic: an idle endpoint and a saturated one pay the same two-ENI floor. Resolver RULES are free -- forwarding rules, SYSTEM holes, and VPC associations carry no meter of their own, which is why the outbound preset's two rules add nothing committed. Both catalog presets pin exactly 2 ENIs in us-east-1."

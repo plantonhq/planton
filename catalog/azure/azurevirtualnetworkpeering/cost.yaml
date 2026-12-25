@@ -20,7 +20,7 @@ spec:
     - field_path: remote_virtual_network_id
       sku_meter: VNet peering data transfer
       pricing_unit: GB
-      impact: "Where the remote network sits decides the rate class. Same region: intra-region peering bills $0.01 per GB ingress and $0.01 per GB egress (Global meters), so a GB crossing the pair costs $0.02 combined. Another region: global peering bills zonal per-direction rates at each end -- $0.035 per GB in Zone 1 regions (eastus, westeurope...), $0.09 in Zone 2 (japaneast, southeastasia...), $0.16 in Zone 3 (brazilsouth, UAE, South Africa), $0.044 in US Gov (Retail Prices API, retrieved 2026-08-18)."
+      impact: "Where the remote network sits decides the rate class. Same region: intra-region peering bills per GB ingress and per GB egress (Global meters), so a GB crossing the pair bills twice. Another region: global peering bills zonal per-direction rates per GB at each end -- one rate for Zone 1 regions (eastus, westeurope...), another for Zone 2 (japaneast, southeastasia...), another for Zone 3 (brazilsouth, UAE, South Africa), and another for US Gov (Retail Prices API)."
     - field_path: allow_forwarded_traffic
       sku_meter: VNet peering data transfer
       pricing_unit: GB
@@ -34,7 +34,7 @@ spec:
       pricing_unit: GB
       impact: "Riding the hub's gateway routes this network's on-premises traffic through it -- the gateway's hourly and per-GB meters bill on the gateway's own component, and the hop between spoke and hub bills standard peering data rates here."
   estimate_exclusions:
-    - every GB crossing the peering bills at both ends -- intra-region $0.01 per GB ingress plus $0.01 per GB egress; global peering at zonal per-direction rates ($0.035 Zone 1, $0.09 Zone 2, $0.16 Zone 3, $0.044 US Gov per GB) -- and traffic volume is runtime behavior no manifest predicts
+    - every GB crossing the peering bills at both ends -- intra-region per GB ingress plus per GB egress; global peering at zonal per-direction rates per GB (Zone 1, Zone 2, Zone 3, US Gov) -- and traffic volume is runtime behavior no manifest predicts
     - transit topologies (forwarded traffic through a hub NVA or firewall) bill each crossed peering separately, plus the appliance's per-GB processing on its own component
     - gateway transit (use_remote_gateways) adds the remote gateway's hourly and data-processing meters, carried on the gateway's component
     - subnet-scoped peering narrows WHICH addresses can generate billable traffic but rides the same per-GB meters at the same rates

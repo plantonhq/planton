@@ -11,11 +11,11 @@ spec:
     - service_name: Cloud Run
       sku_meter: min-instance idle vCPU
       pricing_unit: vCPU-seconds
-      description: Every instance scaling.min_instance_count keeps warm bills its allocated vCPUs at the idle rate ($0.0000025 per vCPU-second in Tier 1 regions, per cloud.google.com/run/pricing read 2026-08-22) for every second it sits idle -- committed spend that starts at deploy and runs around the clock while the floor is above zero. A floor of zero (the default) makes this charge vanish entirely.
+      description: Every instance scaling.min_instance_count keeps warm bills its allocated vCPUs at the idle rate, per vCPU-second, for every second it sits idle -- committed spend that starts at deploy and runs around the clock while the floor is above zero. A floor of zero (the default) makes this charge vanish entirely.
     - service_name: Cloud Run
       sku_meter: min-instance idle memory
       pricing_unit: GiB-seconds
-      description: The same warm instances bill their allocated memory at the idle rate ($0.0000025 per GiB-second in Tier 1 regions, same source) for every idle second -- the second half of the min-instance commitment.
+      description: The same warm instances bill their allocated memory at the idle rate, per GiB-second, for every idle second -- the second half of the min-instance commitment.
     - service_name: Cloud Run
       sku_meter: instance vCPU
       pricing_unit: vCPU-seconds
@@ -44,21 +44,21 @@ spec:
     - field_path: containers.resources.cpu
       sku_meter: active vCPU
       pricing_unit: vCPU-seconds
-      impact: Each container's CPU limit multiplies every billed second -- $0.000024 per vCPU-second while serving requests under request-based billing, $0.000018 per vCPU-second for the whole instance lifetime under instance-based billing (Tier 1, read 2026-08-22) -- and multiplies the idle floor when min instances are set. Sidecars add their limits to the instance total.
+      impact: Each container's CPU limit multiplies every billed second -- per vCPU-second while serving requests under request-based billing, or per vCPU-second for the whole instance lifetime at a lower rate under instance-based billing -- and multiplies the idle floor when min instances are set. Sidecars add their limits to the instance total.
     - field_path: containers.resources.memory
       sku_meter: active memory
       pricing_unit: GiB-seconds
-      impact: Each container's memory limit bills alongside the CPU -- $0.0000025 per GiB-second active (request-based) or $0.000002 per GiB-second (instance-based) in Tier 1 -- and multiplies the idle floor when min instances are set.
+      impact: Each container's memory limit bills alongside the CPU -- per GiB-second while active (request-based) or per GiB-second for the whole instance lifetime (instance-based) -- and multiplies the idle floor when min instances are set.
     - field_path: containers.resources.cpu_idle
       sku_meter: active vCPU
       impact: The billing-model switch. True is request-based billing -- CPU billed only while requests are in flight, plus the idle rate on min instances and a fee per request. False is instance-based billing -- every instance bills its full lifetime, with no separate idle rate and no per-request fee. Left out, it is true, except on a GPU service or beside a container that says false, where it is false.
     - field_path: node_selector.accelerator
       sku_meter: GPU seconds
       pricing_unit: GPU-seconds
-      impact: One GPU per instance for the instance's entire lifetime -- NVIDIA L4 without zonal redundancy bills $0.0001867 per second in us-central1 (read 2026-08-22), roughly 10x the CPU meter of a 4-vCPU instance; the dominant meter whenever it is set. GPU services keep the GPU allocated even between requests.
+      impact: One GPU per instance for the instance's entire lifetime -- NVIDIA L4 without zonal redundancy bills per second, roughly 10x the CPU meter of a 4-vCPU instance; the dominant meter whenever it is set. GPU services keep the GPU allocated even between requests.
     - field_path: gpu_zonal_redundancy_disabled
       sku_meter: GPU seconds
-      impact: The GPU rate selector -- false (the default) buys zonally redundant GPU capacity at $0.0002909 per L4-second in us-central1; true takes single-zone capacity at $0.0001867 per second, about 36% cheaper, in exchange for zonal-failure risk.
+      impact: The GPU rate selector -- false (the default) buys zonally redundant GPU capacity, billed per L4-second; true takes single-zone capacity, about 36% cheaper per second, in exchange for zonal-failure risk.
     - field_path: region
       sku_meter: active vCPU
       impact: Picks the price tier -- Tier 1 regions (us-central1, europe-west1, ...) bill the base rates; Tier 2 regions (asia-southeast1, australia-southeast1, ...) bill higher ones. Multi-region services multiply the serving footprint across every region listed.
@@ -68,15 +68,15 @@ spec:
     - field_path: containers.env.secret_value
       sku_meter: Secret Manager active secret versions
       pricing_unit: versions per location per month
-      impact: Each variable set through secret_value keeps one Secret Manager secret with one active version in each replica region (the service's region, or every multi-region region) -- $0.06 per active version per location per month, prorated by the hour, with the first 6 active versions per billing account free (cloud.google.com/secret-manager/pricing, read 2026-09-24). A replaced version is destroyed, and destroyed versions are free; access operations bill $0.03 per 10,000 beyond the first 10,000 a month, one read per instance start.
+      impact: Each variable set through secret_value keeps one Secret Manager secret with one active version in each replica region (the service's region, or every multi-region region) -- billed per active version per location per month, prorated by the hour, with the first 6 active versions per billing account free (cloud.google.com/secret-manager/pricing, read 2026-09-24). A replaced version is destroyed, and destroyed versions are free; access operations bill per 10,000 beyond the first 10,000 a month, one read per instance start.
   free_tier: Under request-based billing Google zero-rates the first 180,000 vCPU-seconds and 360,000 GiB-seconds of active time plus the first 2,000,000 requests each month, aggregated per billing account (instance-based billing gets 240,000 vCPU-seconds and 450,000 GiB-seconds instead); applied as a spend-based discount at Tier 1 pricing per cloud.google.com/run/pricing (read 2026-08-22). Estimates state list prices and never net the free tier out.
   estimate_exclusions:
-    - Secret Manager active versions for secret_value variables -- one per variable per replica region at $0.06 a month (first 6 per billing account free); cents at most, and the count of variables is the manifest's, the free allowance the billing account's
-    - requests -- $0.40 per million beyond the free 2 million under request-based billing, billed only for requests that pass authentication; volume is the workload's, not the manifest's
-    - active-time upcharge on warm instances -- every second a min instance actually serves swaps the $0.0000025 idle vCPU rate for the $0.000024 active rate, so real traffic bills above the committed idle floor
+    - Secret Manager active versions for secret_value variables -- one per variable per replica region, billed monthly (first 6 per billing account free); a small charge at most, and the count of variables is the manifest's, the free allowance the billing account's
+    - requests -- billed per million beyond the free 2 million under request-based billing, billed only for requests that pass authentication; volume is the workload's, not the manifest's
+    - active-time upcharge on warm instances -- every second a min instance actually serves swaps the idle vCPU rate for the higher active rate, so real traffic bills above the committed idle floor
     - GPU seconds -- billed per instance lifetime; a GPU service that scales to zero owes nothing between requests, and its instance count follows traffic up to max_instance_count
     - network egress to the internet and to VPC networks follows Google Cloud networking pricing; same-region traffic to other GCP services is free
     - Cloud Build minutes and Artifact Registry storage for deploy-from-source services (build_config) bill on those services per deploy
     - Secret Manager access operations for secret env vars and volumes bill on the secret's project
-    - ephemeral disk (empty_dir DISK volumes) bills $0.000109589 per GiB-hour in us-central1 while instances run
+    - ephemeral disk (empty_dir DISK volumes) bills per GiB-hour while instances run
   notes: "What the manifest commits is the instances it keeps running: count x (vCPU + memory, and the GPU when there is one) x seconds in the month, at the idle rates under request-based billing and at the full instance rates under instance-based billing. Under request-based billing everything else -- requests, active compute, egress -- follows traffic. max_instance_count fixes the most it can cost: every instance busy all month at the active rates under request-based billing, running all month under instance-based billing, with Google's default of 100 per revision when it is unset (a GPU service has no such default)."

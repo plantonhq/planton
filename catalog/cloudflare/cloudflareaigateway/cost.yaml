@@ -26,7 +26,7 @@ spec:
       impact: >-
         Turning logpush on ships gateway logs on the Workers Logpush meter,
         available only on the Workers Paid plan -- 10 million requests per
-        month included, then $0.05 per additional million
+        month included, then billed per additional million
         (https://developers.cloudflare.com/ai-gateway/reference/pricing/,
         retrieved 2026-08-22).
   estimate_exclusions:
@@ -39,7 +39,7 @@ spec:
     (https://developers.cloudflare.com/ai-gateway/reference/pricing/,
     retrieved 2026-08-22). Two spec fields start Cloudflare-side meters:
     guardrails (billed as Workers AI token-based inference per evaluated
-    request) and logpush (Workers Paid plan only, $0.05/million past 10
+    request) and logpush (Workers Paid plan only, billed per million past 10
     million/month). Even so, the DOMINANT spend is at the MODEL PROVIDERS
     the gateway fronts (OpenAI, Anthropic, Workers AI inference, and kin),
     driven by traffic volume no manifest can predict -- which is exactly

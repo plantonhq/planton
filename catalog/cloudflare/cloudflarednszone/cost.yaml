@@ -11,19 +11,19 @@ spec:
     - service_name: Cloudflare zone plan
       sku_meter: zone plan subscription
       pricing_unit: zone-months
-      description: "CONDITIONAL -- charged only when the spec sets subscription.rate_plan to a paid plan; a zone left on the default free plan commits nothing. When set, the subscription is a real per-zone plan billed in advance: Pro is \"$20 /mo billed annually, or $25/mo billed monthly\" and Business is \"$200 /mo billed annually, or $250/mo billed monthly\" (https://www.cloudflare.com/plans/, retrieved 2026-08-22); Cloudflare bills plans per domain (https://developers.cloudflare.com/billing/understand/how-billing-works/, retrieved 2026-08-22). Enterprise is contract-priced; the lite, pro_plus, and partner rate-plan identifiers the API accepts are not published on Cloudflare's plans page."
+      description: "CONDITIONAL -- charged only when the spec sets subscription.rate_plan to a paid plan; a zone left on the default free plan commits nothing. When set, the subscription is a real per-zone plan billed in advance: Pro and Business each carry a monthly price that is lower when billed annually, and Business costs more than Pro (https://www.cloudflare.com/plans/, retrieved 2026-08-22); Cloudflare bills plans per domain (https://developers.cloudflare.com/billing/understand/how-billing-works/, retrieved 2026-08-22). Enterprise is contract-priced; the lite, pro_plus, and partner rate-plan identifiers the API accepts are not published on Cloudflare's plans page."
   cost_drivers:
     - field_path: subscription.rate_plan
       sku_meter: zone plan subscription
       pricing_unit: zone-months
-      impact: "THE switch between free and paid -- setting a paid rate plan creates a real Cloudflare subscription with real billing from apply (the deploying token needs Billing Write scope, per the spec's own contract). \"pro\" bills $25/mo (or $20/mo billed annually), \"business\" $250/mo (or $200/mo billed annually), \"enterprise\" is contract-priced; \"lite\", \"pro_plus\", and the partner variants have no published price."
+      impact: "THE switch between free and paid -- setting a paid rate plan creates a real Cloudflare subscription with real billing from apply (the deploying token needs Billing Write scope, per the spec's own contract). \"pro\" and \"business\" bill a monthly plan fee (lower when billed annually, higher for business), \"enterprise\" is contract-priced; \"lite\", \"pro_plus\", and the partner variants have no published price."
     - field_path: subscription.frequency
       sku_meter: zone plan subscription
-      impact: "Renewal cadence moves the effective monthly rate -- Cloudflare's plans page prices annual billing lower than monthly (Pro $20 vs $25, Business $200 vs $250 per month)."
+      impact: "Renewal cadence moves the effective monthly rate -- Cloudflare's plans page prices annual billing lower than monthly, for both Pro and Business."
     - field_path: vanity_name_servers
       sku_meter: zone plan subscription
       impact: Custom (vanity) name servers are available only on Business and Enterprise plans -- populating this field presupposes one of those paid plans on the zone.
-  free_tier: "A zone on the default plan is entirely free -- DNS hosting, records, resolution, unmetered DDoS protection, and the free managed WAF ruleset are included at $0, and DNS queries are included in all plans at no extra charge (https://developers.cloudflare.com/billing/understand/how-charges-accrue/, retrieved 2026-08-22)."
+  free_tier: "A zone on the default plan is entirely free -- DNS hosting, records, resolution, unmetered DDoS protection, and the free managed WAF ruleset are included at no charge, and DNS queries are included in all plans at no extra charge (https://developers.cloudflare.com/billing/understand/how-charges-accrue/, retrieved 2026-08-22)."
   estimate_exclusions:
     - "the enterprise rate plan is contract-priced (\"Custom. Billed annually\" on the plans page) -- no publishable list rate"
     - "the lite, pro_plus, and partner rate-plan identifiers (partners_free, partners_pro, partners_business, partners_enterprise, partners_ent) are accepted by the API but not priced on Cloudflare's plans page -- legacy and partner identifiers with no publishable rate"

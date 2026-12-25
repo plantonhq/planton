@@ -3,7 +3,7 @@
 # =============================================================================
 # Fails the PR when a hand-typed dollar figure ships in catalog PROSE
 # (kind READMEs, guides, catalog pages, preset docs, generated reference
-# pages) outside the accepted baseline. Verified
+# pages) or in a kind's cost profile (cost.yaml) outside the accepted baseline. Verified
 # prices have exactly one home -- the pinned, source-dated price books and
 # generated estimates in catalog/_pricing/ -- and prose teaches cost DRIVERS,
 # never dollar amounts a provider can silently reprice. It also fails on a

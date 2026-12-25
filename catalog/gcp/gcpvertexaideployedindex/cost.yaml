@@ -16,7 +16,7 @@ spec:
     - field_path: dedicated_resources.machine_type
       sku_meter: index serving node hours
       pricing_unit: hours
-      impact: Picks the per-node-hour rate (e.g. e2-standard-16 in us-central1 bills $0.7504672 per hour -- about $548 per node-month). Which types are valid depends on the referenced index's shard size. Immutable.
+      impact: Picks the per-node-hour rate, which depends on the machine type. Which types are valid depends on the referenced index's shard size. Immutable.
     - field_path: dedicated_resources.min_replica_count
       sku_meter: index serving node hours
       pricing_unit: hours
@@ -40,6 +40,6 @@ spec:
   estimate_exclusions:
     - autoscaling above the min-replica floor -- extra nodes follow query load no manifest can know
     - shard multiplication -- replicas run per index shard, and the shard count is a property of the referenced GcpVertexAiIndex
-    - index building and update charges ($3.00 per GiB processed; $0.45 per GiB for streaming inserts) -- they bill the GcpVertexAiIndex resource, not this deployment
+    - index building and update charges (per GiB processed, and per GiB for streaming inserts) -- they bill the GcpVertexAiIndex resource, not this deployment
     - access-log ingestion volume when enable_access_logging is true
   notes: "Undeploying (destroy under DELETE) stops the node-hour meter; deletion_policy ABANDON leaves the deployment serving -- and billing -- unmanaged in GCP. The index endpoint itself is free; all the money is in this deployment's nodes."

@@ -15,7 +15,7 @@ spec:
         Whether delivery itself is metered depends on this field. The
         workers_trace_events dataset bills on the Workers Logpush meter,
         available only on the Workers Paid plan -- 10 million requests per
-        month included, then $0.05 per additional million, charged "for
+        month included, then billed per additional million, charged "for
         request logs that reach your end destination after applying
         filtering or sampling"
         (https://developers.cloudflare.com/workers/platform/pricing/#workers-trace-events-logpush,
@@ -31,7 +31,7 @@ spec:
     Cloudflare bills nothing for the job object itself, and whether delivery
     carries a fee is DATASET-CONDITIONAL: Enterprise zone datasets ride the
     plan entitlement with no per-delivery charge, while workers_trace_events
-    and the AI Gateway datasets bill $0.05/million delivered past 10
+    and the AI Gateway datasets bill per million delivered past 10
     million/month on the Workers Paid plan (URLs above, retrieved
     2026-08-22). Two real costs sit on either side of it. Logpush is an
     ENTITLEMENT -- most datasets require an Enterprise plan (a few, such as

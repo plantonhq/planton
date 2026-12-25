@@ -60,7 +60,7 @@ spec:
     - field_path: viewer_certificate
       sku_meter: dedicated-IP TLS endpoints
       pricing_unit: months
-      impact: Choosing dedicated-IP SSL (ssl_support_method vip) instead of free SNI bills about $600 per month per distribution -- the single most expensive checkbox on this spec.
+      impact: Choosing dedicated-IP SSL (ssl_support_method vip) instead of free SNI bills a large flat monthly fee per distribution -- the single most expensive checkbox on this spec.
     - field_path: staging
       sku_meter: data transfer out
       pricing_unit: GB

@@ -11,7 +11,7 @@ spec:
     - field_path: email_identity
       sku_meter: outbound email
       pricing_unit: emails
-      impact: The identity is what UNLOCKS the sending meter -- once the domain or address verifies, every message sent from it bills $0.10 per 1,000 emails a la carte plus $0.12 per GB of attachment data. Verification itself, whether by DNS or mailbox link, is free and stays free forever; the meter belongs to the traffic.
+      impact: The identity is what UNLOCKS the sending meter -- once the domain or address verifies, every message sent from it bills per 1,000 emails a la carte plus per GB of attachment data. Verification itself, whether by DNS or mailbox link, is free and stays free forever; the meter belongs to the traffic.
     - field_path: configuration_set
       sku_meter: outbound email
       pricing_unit: emails
@@ -24,9 +24,9 @@ spec:
       sku_meter: attachment data
       pricing_unit: GB
       impact: Every GB of attachments sent bills, on top of the emails.
-  free_tier: "SES prices sending, not identities: verification, Easy DKIM (including AWS's key generation and rotation), BYODKIM, the custom MAIL FROM domain, feedback forwarding, and authorization policies carry no meter at any volume -- permanent, not a trial. The only trial on the pricing page is the new-account AWS Free Tier credit ($200, usable 6-12 months); there is no permanent free sending allotment a la carte."
+  free_tier: "SES prices sending, not identities: verification, Easy DKIM (including AWS's key generation and rotation), BYODKIM, the custom MAIL FROM domain, feedback forwarding, and authorization policies carry no meter at any volume -- permanent, not a trial. The only trial on the pricing page is the new-account AWS Free Tier credit (usable 6-12 months); there is no permanent free sending allotment a la carte."
   estimate_exclusions:
-    - outbound sending bills $0.10 per 1,000 emails a la carte plus $0.12 per GB of attachment data -- entirely workload-driven, invisible to this manifest
+    - outbound sending bills per 1,000 emails a la carte plus per GB of attachment data -- entirely workload-driven, invisible to this manifest
     - the cost posture inherited through configuration_set (VDM per-email fees, dedicated IP pool charges) bills per that set's own profile
     - messages sent by delegate senders under this identity's policies are billed to the delegate's AWS account, not to this one
     - the DKIM CNAMEs and the MAIL FROM domain's MX and SPF records bill as records and queries on the AwsRoute53DnsRecord components and their hosted zone

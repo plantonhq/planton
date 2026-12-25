@@ -23,7 +23,7 @@ spec:
     - field_path: instance
       sku_meter: backup storage
       pricing_unit: GiB-months
-      impact: The instance's configuration sets the backup rate and the copy count -- regional configurations bill $0.000136986/GiB-hour and dual-region/multi-region $0.000410959/GiB-hour (us-central1 page rates), and backup pricing already includes every replica of the configuration, additional read-only replicas included.
+      impact: The instance's configuration sets the backup rate and the copy count -- regional configurations bill one per-GiB-hour rate and dual-region/multi-region configurations a higher one (us-central1 page rates), and backup pricing already includes every replica of the configuration, additional read-only replicas included.
     - field_path: encryption_config
       sku_meter: Cloud KMS key usage
       impact: CUSTOMER_MANAGED_ENCRYPTION adds no Spanner charge; the key's (or per-region keys') version storage and per-operation charges bill on the referenced GcpKmsKey components.

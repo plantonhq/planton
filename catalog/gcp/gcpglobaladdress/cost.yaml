@@ -11,7 +11,7 @@ spec:
     - service_name: Compute Engine
       sku_meter: reserved external IPv4
       pricing_unit: IP-hours
-      description: A static global EXTERNAL IPv4 bills hourly only while reserved but unattached ($0.01/hr). Assigned to a global forwarding rule -- the only thing a global address can actually be attached to -- it is FREE, so an address doing its job costs nothing.
+      description: A static global EXTERNAL IPv4 bills hourly only while reserved but unattached. Assigned to a global forwarding rule -- the only thing a global address can actually be attached to -- it is FREE, so an address doing its job costs nothing.
   cost_drivers:
     - field_path: address_type
       sku_meter: reserved external IPv4
@@ -26,4 +26,4 @@ spec:
   estimate_exclusions:
     - the attached state -- assigned to a global forwarding rule the IP is free; the forwarding rule and its load balancer bill on their own resources, outside this manifest
     - whatever managed services fill an INTERNAL peering range bill as their own components
-  notes: "The global variant of the idleness tax: the reservation bills $0.01/hr ONLY between reserve and attach. Its one purpose is fronting a global load balancer, and in that state Google charges nothing for it. INTERNAL ranges (VPC peering, PSC) and external IPv6 never bill."
+  notes: "The global variant of the idleness tax: the reservation bills hourly ONLY between reserve and attach. Its one purpose is fronting a global load balancer, and in that state Google charges nothing for it. INTERNAL ranges (VPC peering, PSC) and external IPv6 never bill."

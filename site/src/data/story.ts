@@ -109,7 +109,7 @@ export const CHAPTERS: readonly Chapter[] = [
     claim:
       'Before anything is created, Planton tells you what it will cost each month with its coverage stated honestly, which permissions it needs and no more, and which technical controls each kind enforces. Proof at creation, not detection after.',
     proof: [
-      'Every deployment-changing job is born with a verified monthly cost: an exact figure with line items when the pricing rules can derive one, a range otherwise, and plainly \u201cunpriced\u201d when neither is possible. A zero never stands in for unknown.',
+      'Every deployment-changing job is born with a verified monthly cost: one exact figure with its line items, the most it can grow to, a rate for what bills by use, or plainly \u201cnot priced\u201d. A zero never stands in for unknown.',
       'The cost names the catalog release its prices came from and, when both can be priced exactly, how much more or less this will cost each month than what is deployed today.',
       'The least-privilege permission policy is derived from exactly what is composed, per kind.',
       'Every covered kind states which of a fixed list of 17 technical controls it enforces, with evidence for each claim.',

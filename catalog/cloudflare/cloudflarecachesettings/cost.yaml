@@ -18,11 +18,11 @@ spec:
         (https://developers.cloudflare.com/billing/understand/how-billing-works/,
         retrieved 2026-08-22; the product page marks it "Add-on feature",
         https://developers.cloudflare.com/argo-smart-routing/, retrieved
-        2026-08-22). The base fee is USD 5.00 per month at the entry tier:
-        the plans page lists "Smart Shield + Argo Smart Routing -- Starting
-        at $5/mo" (https://www.cloudflare.com/plans/, retrieved 2026-08-22)
-        and Cloudflare's own invoice example prices "Smart Shield Argo Zone
-        Level Plan - Basic" at $5.00
+        2026-08-22). The base fee is set at the entry tier: the plans page
+        lists "Smart Shield + Argo Smart Routing" with a "Starting at"
+        monthly price (https://www.cloudflare.com/plans/, retrieved
+        2026-08-22) and Cloudflare's own invoice example prices a "Smart
+        Shield Argo Zone Level Plan - Basic" line
         (https://developers.cloudflare.com/billing/understand/how-billing-works/,
         retrieved 2026-08-22); "Starting at" means advanced selections can
         set the subscription above the entry tier. Once started it survives
@@ -38,9 +38,8 @@ spec:
         month included
         (https://developers.cloudflare.com/billing/understand/usage-based-billing/,
         retrieved 2026-08-22). Cloudflare's own billing documentation shows
-        the accelerated-gigabytes rate at $0.10 per GB in its invoice
-        example ("Smart Shield Argo Accelerated Gigabytes (First GB is
-        included) -- $0.10",
+        the per-GB accelerated-gigabytes rate in its invoice example
+        ("Smart Shield Argo Accelerated Gigabytes (First GB is included)",
         https://developers.cloudflare.com/billing/understand/how-billing-works/,
         retrieved 2026-08-22). Cloudflare has NO delete for this setting --
         destroying the resource with it still on KEEPS BILLING; apply false
@@ -58,7 +57,7 @@ spec:
         retrieved 2026-08-22). The usage side persists cached objects in
         Cloudflare's durable storage tier, billing stored bytes and
         operations while enabled (the same page's invoice example shows
-        Cache Reserve Reads at $0.36 per 1,000,000). Like Argo, it has no
+        Cache Reserve Reads billed per 1,000,000). Like Argo, it has no
         delete -- turn it off explicitly to stop the charges.
   estimate_exclusions:
     - Argo per-GB charges are traffic-dependent
@@ -69,8 +68,8 @@ spec:
     only cost surface, and both keep billing until explicitly turned off --
     destroy alone never stops them. The class is hybrid because each paid
     toggle pins a subscription the moment it is enabled: argo_smart_routing
-    commits the Argo add-on's $5.00 entry-tier monthly base fee plus the
-    $0.10/GB meter, and cache_reserve commits its own flat monthly add-on
+    commits the Argo add-on's entry-tier monthly base fee plus the
+    per-GB meter, and cache_reserve commits its own flat monthly add-on
     fee (dollar amount not published on the billing page) plus storage and
     operation meters -- while a manifest that leaves both toggles off
     commits nothing.

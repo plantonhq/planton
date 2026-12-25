@@ -19,7 +19,7 @@ spec:
     - field_path: managed
       sku_meter: Managed Knowledge Base index storage
       pricing_unit: GB-months
-      impact: "The managed arm trades backend ops for two AWS meters: index storage at $5.00 per GB of raw data per month, and Standard Retrieval at $1.00 per 1,000 Retrieve API calls (Agentic Retrieval $4.00 per 1,000 calls plus the underlying retrieves). Parsing, built-in embedding, and built-in re-ranking are included at $0 -- so the bill tracks exactly two things: how much you store and how often you retrieve."
+      impact: "The managed arm trades backend ops for two AWS meters: index storage per GB of raw data per month, and Standard Retrieval per 1,000 Retrieve API calls (Agentic Retrieval bills its own higher per-1,000-calls rate plus the underlying retrieves). Parsing, built-in embedding, and built-in re-ranking are included at no charge -- so the bill tracks exactly two things: how much you store and how often you retrieve."
     - field_path: data_sources
       sku_meter: Bedrock model inference input tokens
       pricing_unit: 1M tokens
@@ -27,7 +27,7 @@ spec:
     - field_path: data_sources.vector_ingestion.parsing
       sku_meter: Bedrock Data Automation standard output pages
       pricing_unit: pages
-      impact: "Upgrading from the free default parser changes ingestion economics: BEDROCK_DATA_AUTOMATION bills per page ($0.010 per standard-output page via the Knowledge Bases integration -- AWS's own example prices a 1,000-page document at $10), while BEDROCK_FOUNDATION_MODEL bills the parsing model's input AND output tokens per document. Both re-bill on every re-ingestion of changed content."
+      impact: "Upgrading from the free default parser changes ingestion economics: BEDROCK_DATA_AUTOMATION bills per page (per standard-output page via the Knowledge Bases integration, so a document's charge scales with its page count), while BEDROCK_FOUNDATION_MODEL bills the parsing model's input AND output tokens per document. Both re-bill on every re-ingestion of changed content."
     - field_path: sql
       sku_meter: Structured Data Retrieval SQL generation
       pricing_unit: requests
@@ -44,10 +44,10 @@ spec:
   estimate_exclusions:
     - embedding-token volume is corpus- and traffic-driven -- ingestion syncs re-embed changed content and every query embeds the question, at the chosen embedding model's own rate
     - the vector store bills on its referenced backend component (OpenSearch Serverless OCUs, Aurora cluster hours, S3 Vectors storage/queries) or on an external SaaS contract (Pinecone, MongoDB Atlas, Redis Enterprise Cloud) this estimate cannot see
-    - managed-type index storage ($5.00 per GB raw data per month) and Retrieve API calls ($1.00 per 1,000; Agentic $4.00 per 1,000 plus underlying retrieves) start with the first sync and the first query
+    - managed-type index storage (per GB raw data per month) and Retrieve API calls (per 1,000; Agentic at its own higher per-1,000 rate plus underlying retrieves) start with the first sync and the first query
     - RetrieveAndGenerate answers add generation-model tokens on top of retrieval -- billed at whatever model the caller selects, invisible to this manifest
     - premium parsing (Bedrock Data Automation per page, foundation-model parsing per token) bills on every ingestion of changed documents
     - rerank models, when callers apply them at query time, bill per query on the Bedrock rerank rate card
     - the SQL type's Redshift compute and the Kendra type's index hours bill always-on on their referenced components
     - source-side reads during sync (S3 GET requests, SaaS API calls) bill on the source systems
-  notes: "A knowledge base is free plumbing wrapped around three real meters -- embed, store, retrieve -- and the type arm decides who owns them. The vector type keeps AWS's meters small (embedding tokens) and pushes the recurring bill into your chosen store, where the spread is enormous: S3 Vectors idles near zero while OpenSearch Serverless bills OCUs around the clock. The managed type flips that: AWS owns storage at $5.00 per GB-month and retrieval at $1.00 per 1,000 calls, with parsing and built-in embedding thrown in at $0. The sql and kendra types have no vectors at all -- they ride always-on warehouses and indexes that bill whether or not anyone asks a question. The one habit that controls all four: syncs are explicit, so ingest deliberately -- every re-sync of changed content re-runs the embedding and parsing meters."
+  notes: "A knowledge base is free plumbing wrapped around three real meters -- embed, store, retrieve -- and the type arm decides who owns them. The vector type keeps AWS's meters small (embedding tokens) and pushes the recurring bill into your chosen store, where the spread is enormous: S3 Vectors idles near zero while OpenSearch Serverless bills OCUs around the clock. The managed type flips that: AWS owns storage, billed per GB-month, and retrieval, billed per 1,000 calls, with parsing and built-in embedding thrown in at no charge. The sql and kendra types have no vectors at all -- they ride always-on warehouses and indexes that bill whether or not anyone asks a question. The one habit that controls all four: syncs are explicit, so ingest deliberately -- every re-sync of changed content re-runs the embedding and parsing meters."

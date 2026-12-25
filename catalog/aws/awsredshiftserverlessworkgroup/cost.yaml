@@ -28,13 +28,13 @@ spec:
       sku_meter: RPU-hours
       pricing_unit: RPU-hours
       impact: The max_query_* workload limits (execution time, CPU, scanned rows) kill or bound expensive queries before they burn RPU-hours at scale -- query-level cost defense, free in itself.
-  free_tier: "A TRIAL, not a permanent tier: first-time Redshift Serverless users get a $300 credit that expires after 90 days, consumed at the rate of actual compute and storage use. After it is exhausted or expired, every RPU-hour bills."
+  free_tier: "A TRIAL, not a permanent tier: first-time Redshift Serverless users get a one-time credit that expires after 90 days, consumed at the rate of actual compute and storage use. After it is exhausted or expired, every RPU-hour bills."
   estimate_exclusions:
-    - RPU-hours are entirely workload-driven -- billed per second with a 60-second minimum per query (AWS's us-east-1 example rate is $0.375 per RPU-hour); an idle workgroup meters zero, verbatim per the pricing page
+    - RPU-hours are entirely workload-driven -- billed per second with a 60-second minimum per query; an idle workgroup meters zero, verbatim per the pricing page
     - the data itself bills on the attached AwsRedshiftServerlessNamespace -- Redshift Managed Storage GB-month, snapshots, and recovery points retained beyond 24 hours all live there, not here
     - queries over open file formats in S3 (Spectrum-style) and concurrency scaling are INCLUDED in the RPU-hour price -- no separate meters, but they add RPU-hours
     - cross-region datasharing bills per-terabyte transfer in addition to compute; same-region datasharing is free
     - data transfer out of AWS and cross-AZ zero-ETL movement bill at standard AWS transfer rates
     - Serverless Reservations (1- or 3-year, payer-account level) can discount RPU-hours up to 45 percent -- a billing-account decision outside this manifest
     - Redshift ML model training bills SageMaker meters after its own free tier
-  notes: "The workgroup is the COMPUTE plane and the only place RPU meters run; the attached namespace carries the storage meters. Nothing on this spec commits spend on existence -- AWS states 'no charges during idle periods' verbatim, so a provisioned-but-quiet workgroup bills $0.00 regardless of base_capacity. The pinned baseline is a rate-setter while queries run, which is why the capped dev preset (base 8) and the governed preset (base 32, daily 200 RPU-hour deactivate limit) are cost postures, not commitments."
+  notes: "The workgroup is the COMPUTE plane and the only place RPU meters run; the attached namespace carries the storage meters. Nothing on this spec commits spend on existence -- AWS states 'no charges during idle periods' verbatim, so a provisioned-but-quiet workgroup bills nothing regardless of base_capacity. The pinned baseline is a rate-setter while queries run, which is why the capped dev preset (base 8) and the governed preset (base 32, daily 200 RPU-hour deactivate limit) are cost postures, not commitments."

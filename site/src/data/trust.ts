@@ -65,7 +65,7 @@ export const TRUST_PAGES: readonly TrustPage[] = [
       { label: 'One Statement on Every Surface', text: verified.proof[4] },
     ],
     honesty: [
-      'The figure is a verified monthly cost from the catalog\u2019s pricing rules, not a bill. Its coverage is always beside it: exact with line items, a range, or plainly unpriced.',
+      'The figure is a verified monthly cost from the catalog\u2019s pricing rules, not a bill. It is always one of four: one exact figure with its line items, the most it can grow to, a rate for what bills by use, or plainly \u201cnot priced\u201d.',
       'A component that the pricing rules cannot price says so. A zero never stands in for unknown.',
       'Planton does not tell you what you will save. It tells you what this will cost before it exists.',
     ],

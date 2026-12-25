@@ -19,7 +19,7 @@ spec:
     - field_path: retention
       sku_meter: backup data
       pricing_unit: GiB-months
-      impact: Each backup bills for the proportion of the month it is retained, at $0.000041096/GiB-hour in us-central1 -- retention up to 14 weeks multiplies the standing count, it is the schedule's only mutable field, and changes apply to backups created afterward.
+      impact: Each backup bills for the proportion of the month it is retained, at a per-GiB-hour rate in us-central1 -- retention up to 14 weeks multiplies the standing count, it is the schedule's only mutable field, and changes apply to backups created afterward.
     - field_path: database
       sku_meter: backup data
       pricing_unit: GiB-months
@@ -27,5 +27,5 @@ spec:
   estimate_exclusions:
     - the schedule object itself is free -- backup storage accrues per GiB-month as backups of a data-bearing database are taken, and a backup of an empty database stores almost nothing
     - the database's own operations and storage bill on GcpFirestoreDatabase
-    - a restore operation bills $0.20 per GiB of the backup's size when run, and the restored database then bills on its own
+    - a restore operation bills per GiB of the backup's size when run, and the restored database then bills on its own
   notes: "A backup schedule is a cadence with a rate card: nothing bills until a backup of real data is taken, then each backup -- sized exactly as the database was at that moment -- bills for the days it is retained. Backups outlive both the schedule and the database, aging out per their retention. This is the protection layer beyond PITR: point-in-time recovery covers 7 days of versions on the database; these backups extend to 14 weeks and survive database deletion. Prices echoed from the Firestore pricing page (us-central1)."

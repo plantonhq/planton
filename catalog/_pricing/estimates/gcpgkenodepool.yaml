@@ -23,7 +23,7 @@ spec:
           sku_meter: node vCPU
           pricing_unit: vCPU-hours
           pricing_quantity: "8760"
-          quantity_basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate
+          quantity_basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's vCPUs (e2-medium when unset) x 730 hours at the on-demand rate, less Google's sustained-use discount only when the machine is N1, N2 or N2D (E2 earns none)
           list_unit_price: "0.031611"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-24"
@@ -42,7 +42,7 @@ spec:
           sku_meter: node memory
           pricing_unit: GiB-hours
           pricing_quantity: "35040"
-          quantity_basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate
+          quantity_basis: the autoscaling floor (min_nodes per zone x the pool's zones) x the machine type's GiB of memory (e2-medium when unset) x 730 hours at the on-demand rate, less Google's sustained-use discount only when the machine is N1, N2 or N2D (E2 earns none)
           list_unit_price: "0.004237"
           price_source: https://cloudbilling.googleapis.com/v1/services/6F81-5844-456A/skus
           retrieved_on: "2026-12-24"

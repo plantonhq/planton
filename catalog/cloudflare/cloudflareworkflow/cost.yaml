@@ -28,4 +28,4 @@ spec:
     Registering a workflow costs nothing -- the bill comes from INSTANCE
     RUNS, which consume Workers requests, CPU time, and storage under the
     account's Workers plan. Production-scale usage rides Workers Paid
-    ($5/mo) limits.
+    limits.

@@ -11,12 +11,12 @@ spec:
     - service_name: AmazonCloudWatch
       sku_meter: canary runs
       pricing_unit: runs
-      description: A canary created with start_canary true commits its schedule's full cadence from apply -- every scheduled run bills $0.0012 (us-east-1), pass or fail, so rate(5 minutes) is ~8,760 runs (~$10.51) a month before anyone looks at a dashboard. The per-run Lambda/Logs/S3 cascade bills on those services' own meters.
+      description: A canary created with start_canary true commits its schedule's full cadence from apply -- every scheduled run bills a per-run fee, pass or fail, so rate(5 minutes) is ~8,760 runs a month before anyone looks at a dashboard. The per-run Lambda/Logs/S3 cascade bills on those services' own meters.
   cost_drivers:
     - field_path: canary.schedule.expression
       sku_meter: canary runs
       pricing_unit: runs
-      impact: "The cadence IS the committed bill: every scheduled run bills $0.0012 (us-east-1, from the AmazonCloudWatch offer) whether the probe passes or fails. rate(5 minutes) on a running canary is ~8,760 runs a month (~$10.51); rate(1 hour) is 730. rate(0 minute) runs only on manual starts -- zero committed runs."
+      impact: "The cadence IS the committed bill: every scheduled run bills a per-run fee (from the AmazonCloudWatch offer) whether the probe passes or fails. rate(5 minutes) on a running canary is ~8,760 runs a month; rate(1 hour) is 730. rate(0 minute) runs only on manual starts -- zero committed runs."
     - field_path: canary.start_canary
       sku_meter: canary runs
       pricing_unit: runs
@@ -60,4 +60,4 @@ spec:
     - the canary emits CloudWatch custom metrics per run, and executeStep()/executeHttpStep() instrumentation adds more, all at custom-metric rates
     - retries after failed runs bill as additional runs -- failure frequency is the monitored endpoint's behavior, not this manifest's
     - alarms watching canary metrics bill on their own AwsCloudwatchAlarm components; SSE_KMS key charges bill on the referenced AwsKmsKey
-  notes: "The per-run fee is the visible meter, but AWS's own pricing example shows the cascade routinely costing more than the runs: for five 5-minute canaries the page works out $53.57 of runs against $14.89 Lambda + $3.55 Logs + $1.25 S3 a month. Synthetics GROUPS carry no meter at all -- they are name-and-tags containers, so a groups-only instance of this kind is genuinely free. The committed run count lives inside schedule.expression: a rate gives an exact number of runs a month, while a cron timetable is not counted."
+  notes: "The per-run fee is the visible meter, but AWS's own pricing example shows the cascade billing on top of the runs: for five 5-minute canaries the page works out the run fees plus Lambda, Logs and S3 charges each month. Synthetics GROUPS carry no meter at all -- they are name-and-tags containers, so a groups-only instance of this kind is genuinely free. The committed run count lives inside schedule.expression: a rate gives an exact number of runs a month, while a cron timetable is not counted."

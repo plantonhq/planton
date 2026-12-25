@@ -32,7 +32,7 @@ spec:
     - field_path: production_variants.serverless.provisioned_concurrency
       sku_meter: serverless provisioned concurrency
       pricing_unit: seconds
-      impact: Pre-warmed concurrency bills per second for every provisioned unit from the moment it is configured, traffic or not -- the one serverless setting that converts $0-idle into a standing charge.
+      impact: Pre-warmed concurrency bills per second for every provisioned unit from the moment it is configured, traffic or not -- the one serverless setting that converts a free idle into a standing charge.
     - field_path: production_variants.volume_size_gb
       sku_meter: endpoint ML storage
       pricing_unit: GB-months

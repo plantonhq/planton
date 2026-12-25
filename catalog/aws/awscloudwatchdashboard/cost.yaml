@@ -11,7 +11,7 @@ spec:
     - service_name: AmazonCloudWatch
       sku_meter: dashboard months
       pricing_unit: dashboard-months
-      description: Every custom dashboard bills a flat $3.00 per dashboard per month (the offer's DashboardsUsageHour-Basic meter, prorated by the hour the dashboard exists), viewed or not, from creation to deletion. The rate is region-uniform -- the offer prices it at location "Any".
+      description: Every custom dashboard bills a flat rate per dashboard per month (the offer's DashboardsUsageHour-Basic meter, prorated by the hour the dashboard exists), viewed or not, from creation to deletion. The rate is region-uniform -- the offer prices it at location "Any".
   cost_drivers:
     - field_path: dashboard_body
       sku_meter: logs insights data scanned
