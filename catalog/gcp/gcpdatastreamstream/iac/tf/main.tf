@@ -875,4 +875,15 @@ resource "google_datastream_stream" "this" {
   # Client-side destroy behavior: DELETE (default), PREVENT, or ABANDON.
   # Sent only when set so the provider default stays in charge otherwise.
   deletion_policy = local.deletion_policy
+
+  # create_without_validation is never returned by Google and a change
+  # replaces the stream. The value set at create also decides whether later
+  # updates are validated (the provider sends it with every update), so it
+  # is fixed at create, and an import (which records the provider's default
+  # of false) plans no change and keeps updates validated. Mirrored by
+  # IgnoreChanges in the Pulumi module; the spec field comment tells manifest
+  # authors the same.
+  lifecycle {
+    ignore_changes = [create_without_validation]
+  }
 }

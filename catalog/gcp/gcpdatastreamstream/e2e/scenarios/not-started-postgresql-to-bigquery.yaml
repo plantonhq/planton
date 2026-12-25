@@ -17,10 +17,6 @@ metadata:
   annotations:
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e: "true"
-    # The fixture's database does not exist, so the stream needs the setting.
-    planton.dev/e2e-import-roundtrip-skip: >-
-      Google never returns createWithoutValidation and a change to it replaces
-      the stream, so this manifest plans a replacement
     planton.dev/e2e-upgrade-manifest: not-started-postgresql-to-bigquery.to.yaml # the in-place update act
     planton.dev/e2e-prerequisites: "GcpSecretManagerSecret,catalog/gcp/gcpdatastreamstream/e2e/prerequisites/postgresql-source-profile.yaml"
   tags:
@@ -57,7 +53,7 @@ spec:
       writeMode: MERGE
   backfillNone: true
   desiredState: NOT_STARTED
-  createWithoutValidation: true
+  createWithoutValidation: true # the fixture's database does not exist, so the stream skips validation
   labels:
     e2e-arm: not-started
   deletionPolicy: DELETE

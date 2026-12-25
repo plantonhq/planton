@@ -79,7 +79,10 @@ variable "spec" {
     #   must be deleted by hand when no longer needed.
     # "Delete": the EFS file system is deleted with the domain -- the right choice for
     #   ephemeral and test domains, and the only choice that leaves nothing behind.
-    # ForceNew: the retention decision is fixed at create time.
+    # Fixed at create: AWS keeps the decision nowhere but in the delete request, so a
+    # later edit (Retain included) does not apply and the destroy uses the value set at
+    # create, which the home_efs_retention_on_delete output reports. An adopted domain
+    # plans no change over it and keeps AWS's Retain.
     home_efs_retention_policy = optional(string)
 
     # default_user_settings defines the default configuration inherited by all user profiles

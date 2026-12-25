@@ -2350,7 +2350,10 @@ a started stream never returns to NOT_STARTED.
 
 Create the stream without Google's validation (source reachable,
 objects exist, destination writable). Problems then surface when it
-starts. Immutable.
+starts. The value set at create also decides whether later updates are
+validated. Fixed at create: Google never returns it, so a later edit
+does nothing, and an adopted stream plans no change and keeps
+validating its updates.
 
 ### spec.deletionPolicy
 

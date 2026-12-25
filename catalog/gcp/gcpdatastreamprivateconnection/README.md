@@ -59,7 +59,7 @@ planton apply -f datastream-private-connection.yaml
 | `displayName` | `string` | `metadata.name` | Immutable. |
 | `vpcPeeringConfig` | `object` | -- | `vpc` (`GcpVpcNetwork` reference) and a free /29 `subnet`. |
 | `pscInterfaceConfig` | `object` | -- | `networkAttachment` in the same region. |
-| `createWithoutValidation` | `bool` | `false` | Skip Google's create-time checks. Immutable. |
+| `createWithoutValidation` | `bool` | `false` | Skip Google's create-time checks. Fixed at create: a later edit does nothing, and an import plans no change. |
 | `labels` | `map<string,string>` | none | Merged with the platform attribution labels. |
 | `deletionPolicy` | `string` | `FORCE` | `FORCE`, `DELETE`, `PREVENT`, or `ABANDON`. |
 

@@ -169,7 +169,8 @@ type GcpDatastreamPrivateConnectionSpec struct {
 	PscInterfaceConfig *GcpDatastreamPrivateConnectionPscInterfaceConfig `protobuf:"bytes,6,opt,name=psc_interface_config,json=pscInterfaceConfig,proto3" json:"psc_interface_config,omitempty"`
 	// Skip Google's checks at create (for example, that the /29 is free).
 	// Useful when the network is still being built; a real conflict then
-	// surfaces when a profile first connects. Immutable.
+	// surfaces when a profile first connects. Fixed at create: Google never
+	// returns it, so a later edit does nothing and an import plans no change.
 	CreateWithoutValidation bool `protobuf:"varint,7,opt,name=create_without_validation,json=createWithoutValidation,proto3" json:"create_without_validation,omitempty"`
 	// Labels on the private connection. The platform attribution labels are
 	// added on top and win on a key conflict.

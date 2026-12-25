@@ -144,7 +144,8 @@ Datastream's service project. Immutable.
 
 Skip Google's checks at create (for example, that the /29 is free).
 Useful when the network is still being built; a real conflict then
-surfaces when a profile first connects. Immutable.
+surfaces when a profile first connects. Fixed at create: Google never
+returns it, so a later edit does nothing and an import plans no change.
 
 ### spec.labels
 

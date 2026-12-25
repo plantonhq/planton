@@ -3779,7 +3779,10 @@ type GcpDatastreamStreamSpec struct {
 	DesiredState string `protobuf:"bytes,12,opt,name=desired_state,json=desiredState,proto3" json:"desired_state,omitempty"`
 	// Create the stream without Google's validation (source reachable,
 	// objects exist, destination writable). Problems then surface when it
-	// starts. Immutable.
+	// starts. The value set at create also decides whether later updates are
+	// validated. Fixed at create: Google never returns it, so a later edit
+	// does nothing, and an adopted stream plans no change and keeps
+	// validating its updates.
 	CreateWithoutValidation bool `protobuf:"varint,13,opt,name=create_without_validation,json=createWithoutValidation,proto3" json:"create_without_validation,omitempty"`
 	// What happens to the stream when this resource is destroyed:
 	//

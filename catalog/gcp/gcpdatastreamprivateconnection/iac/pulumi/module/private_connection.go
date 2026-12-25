@@ -66,9 +66,12 @@ func privateConnection(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Pro
 		args.DeletionPolicy = pulumi.String(spec.DeletionPolicy)
 	}
 
+	// createWithoutValidation only steers the create and a change replaces
+	// the connection, so it is fixed at create (mirrors the OpenTofu module).
 	created, err := datastream.NewPrivateConnection(ctx, resourceName, args,
 		pulumi.Provider(gcpProvider),
-		pulumi.DependsOn([]pulumi.Resource{createdApi}))
+		pulumi.DependsOn([]pulumi.Resource{createdApi}),
+		pulumi.IgnoreChanges([]string{"createWithoutValidation"}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create datastream private connection")
 	}

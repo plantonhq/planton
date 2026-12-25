@@ -80,7 +80,11 @@ func stream(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) erro
 		args.DeletionPolicy = pulumi.String(spec.DeletionPolicy)
 	}
 
-	created, err := datastream.NewStream(ctx, resourceName, args, pulumi.Provider(gcpProvider))
+	// createWithoutValidation is fixed at create: a change replaces the
+	// stream, and the value set at create keeps deciding whether updates are
+	// validated (mirrors the OpenTofu module).
+	created, err := datastream.NewStream(ctx, resourceName, args, pulumi.Provider(gcpProvider),
+		pulumi.IgnoreChanges([]string{"createWithoutValidation"}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create datastream stream")
 	}

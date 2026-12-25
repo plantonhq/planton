@@ -157,10 +157,13 @@ variable "spec" {
     # Valid values depend on the AWS region and change over time as AWS releases
     # new engine versions. AWS validates at apply time.
     #
-    # The engine family is fixed when the workgroup is created: AWS refuses to
-    # move a workgroup between an Apache Spark engine ("Apache Spark version
-    # ...") and an SQL engine (AUTO, "Athena engine version ...") in place.
-    # To change family, create a new workgroup.
+    # The engine family is fixed when the workgroup is created. There are
+    # three: Apache Spark ("Apache Spark version ..."), PySpark ("PySpark
+    # engine version ..."), and SQL (AUTO, "Athena engine version ..."). AWS
+    # refuses to move a workgroup between any two of them in place (measured
+    # 2026-12-25: a PySpark workgroup refused both AUTO and "Athena engine
+    # version 3", and "Apache Spark version 3.5"). To change family, create a
+    # new workgroup.
     selected_engine_version = optional(string, "")
 
     # IAM role ARN assumed by the workgroup for Apache Spark workloads and for

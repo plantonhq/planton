@@ -15,10 +15,6 @@ metadata:
   annotations:
     planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
     planton.dev/e2e: "true"
-    planton.dev/e2e-import-roundtrip-skip: >-
-      Google's provider never records createWithoutValidation on an import and
-      a change to it replaces the connection, so every import plans a
-      replacement
   tags:
     - planton-e2e
 spec:

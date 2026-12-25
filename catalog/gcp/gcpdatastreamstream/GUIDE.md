@@ -28,4 +28,4 @@ Datastream acts as `service-{project-number}@gcp-sa-datastream.iam.gserviceaccou
 
 ## Bringing an existing one under Planton
 
-Don't deploy the first plan after an import when it says the stream will be replaced. Google never returns `createWithoutValidation`, and any difference there is a replacement.
+An import plans no change over `createWithoutValidation`. Google never returns it, so the import records `false`: an adopted stream's later updates are validated, whatever the manifest says. On a stream Planton creates, the value set at create also decides whether its later updates are validated, and a later edit to it does nothing.

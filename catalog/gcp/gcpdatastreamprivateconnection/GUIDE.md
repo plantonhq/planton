@@ -17,4 +17,4 @@ Delete the profiles that use a connection before the connection. The default `de
 
 ## Bringing an existing one under Planton
 
-Don't deploy the first plan after an import: it replaces the connection, even when nothing in the manifest differs, and the streams that use it lose their source meanwhile. Google's provider never records `createWithoutValidation` on an import, and any difference there is a replacement.
+An import plans no change, so the streams that use the connection keep their source. `createWithoutValidation` only steers the create: Google never returns it, so the import records `false` and a later edit to it does nothing.

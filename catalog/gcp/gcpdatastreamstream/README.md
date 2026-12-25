@@ -86,7 +86,7 @@ planton apply -f datastream-stream.yaml
 | `ruleSets` | `list` | none | Per-object BigQuery partitioning or clustering. |
 | `customerManagedEncryptionKey` | `StringValueOrRef` | Google-managed | CMEK for data in flight. Immutable. |
 | `desiredState` | `string` | `NOT_STARTED` | `NOT_STARTED`, `RUNNING`, or `PAUSED`. |
-| `createWithoutValidation` | `bool` | `false` | Skip Google's validation. Immutable. |
+| `createWithoutValidation` | `bool` | `false` | Skip Google's validation, at create and on every later update. Fixed at create: a later edit does nothing, and an adopted stream plans no change and keeps validating its updates. |
 | `labels` | `map<string,string>` | none | Merged with the platform attribution labels. |
 | `deletionPolicy` | `string` | `DELETE` | `DELETE`, `PREVENT`, or `ABANDON`. |
 
