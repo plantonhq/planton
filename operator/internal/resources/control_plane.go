@@ -1346,6 +1346,10 @@ func identityEnvVars(binding *IdentityBinding) []corev1.EnvVar {
 		{Name: "IDP_INTERNAL_URL", Value: binding.InternalIssuerURL},
 		{Name: "IDP_TOKEN_CUSTOM_CLAIMS_KEY", Value: "https://planton.ai"},
 		{Name: "PLANTON_CLOUD_API_AUDIENCE", Value: IDPAPIAudience},
+		// The console's own sign-in client: only a sign-in issued to it may add or
+		// remove a person's passkeys. The CLI's sign-in (planton-cli) is kept on a
+		// device, where a coding agent could use it.
+		{Name: "IDP_CONSOLE_CLIENT_ID", Value: IdentityConsoleClientID},
 
 		// ── user-directory capability (least-privilege realm-users client) ──
 		// Drives user lifecycle in the bundled identity server: first-run
