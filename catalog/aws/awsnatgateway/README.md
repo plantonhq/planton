@@ -14,7 +14,7 @@ This resource makes the NAT gateway a first-class, independently composable buil
 ## Key Features
 
 - **Public and private connectivity**: `connectivityType: public` (Elastic IP, internet egress) or `private` (no Elastic IP, egress to peered/transit/VPN networks only).
-- **Zonal and regional placement**: the classic single-subnet gateway (`availabilityMode: zonal`, the default) or one AWS-managed gateway spanning every AZ of a VPC (`availabilityMode: regional` + `vpcId`), with the per-AZ layout either AWS-chosen (auto mode) or pinned explicitly via `availabilityZoneAddresses`.
+- **Zonal and regional placement**: the classic single-subnet gateway (`availabilityMode: zonal`, the default) or one AWS-managed gateway for a whole VPC, active in each AZ where the VPC has workloads (`availabilityMode: regional` + `vpcId`), with the per-AZ layout either AWS-chosen (auto mode) or pinned explicitly via `availabilityZoneAddresses`.
 - **EIP by reference**: A zonal public gateway binds a stable outbound address via `allocationId`, referencing an `AwsElasticIp` or a literal `eipalloc-` id. Never embeds an IP allocation. Regional gateways carry per-zone allocations in `availabilityZoneAddresses` (or let AWS manage them).
 - **High-throughput options**: Additional Elastic IPs (`secondaryAllocationIds`) for public gateways or additional private IPs (`secondaryPrivateIpAddresses` / `secondaryPrivateIpAddressCount`) for private gateways, to widen the source-port range under heavy egress.
 - **Consistent tagging**: Standard resource-identity tags are applied to the gateway.
@@ -36,7 +36,7 @@ This resource makes the NAT gateway a first-class, independently composable buil
 ## Use Cases
 
 - **Private-subnet internet egress**: The canonical pattern — private subnets route `0.0.0.0/0` to a public NAT gateway in a public subnet for outbound access to package repos, APIs, and AWS services.
-- **High-availability egress**: One regional NAT gateway spanning every AZ — or, in the classic form, one zonal gateway per availability zone, each in that zone's public subnet, so zonal failures do not sever egress.
+- **High-availability egress**: One regional NAT gateway active in every AZ the workloads use — or, in the classic form, one zonal gateway per availability zone, each in that zone's public subnet, so zonal failures do not sever egress.
 - **Private inter-network egress**: A private NAT gateway for outbound communication to other VPCs or on-premises networks without any internet exposure.
 
 ## Production Features

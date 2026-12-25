@@ -1,0 +1,47 @@
+# GENERATED -- DO NOT EDIT. Regenerate with `make generate-cost-estimates`.
+# This file replays the kind's presets through its cost derivation
+# (../derivations/, the machine-executable value-to-quantity rules) against
+# the provider's price book (../pricebook/, pinned unit prices with source
+# URL and retrieval date): every line cost and preset total is computed
+# exactly, lines are ordered largest cost first, and the catalog-data
+# conformance gate re-verifies all arithmetic. A preset the derivation
+# refuses to price (a rate delegated to a referenced resource) carries no
+# entry here -- absence is the honest state, never a guessed number.
+# Schema: finops/catalogkindcostestimate/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostEstimate
+metadata:
+  name: awsebssnapshot
+spec:
+  presets:
+    - preset: 01-volume-backup
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: Amazon Elastic Block Store
+          sku_meter: snapshot storage
+          pricing_unit: GB-months
+          pricing_quantity: "0"
+          quantity_basis: the stored data is counted only at most, because the volume's written blocks decide it
+          list_unit_price: "0.05"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261224172308/us-east-1/index.csv
+          retrieved_on: "2026-12-25"
+          list_cost: "0.0000"
+          at_most_quantity: "100"
+          at_most_basis: no more than the source volume's size in GB for a month; AWS stores only the blocks written
+          at_most_cost: "5.0000"
+      total_list_cost: "0.00"
+      total_at_most_cost: "5.0000"
+      left_out_now:
+        - its stored data
+      exclusions:
+        - archive retrieval and early deletion before 90 days bill per GB when they happen
+    - preset: 02-cross-region-dr-copy
+      region_assumption: us-west-2
+      currency: USD
+      hours_per_month: 730
+      total_list_cost: "0.00"
+      exclusions:
+        - the copy stores the source snapshot's data, which this manifest cannot size; cross-region copies also bill transfer per GB
+        - archive retrieval and early deletion before 90 days bill per GB when they happen

@@ -31,6 +31,27 @@ spec:
           at_most_quantity: "14600"
           at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
           at_most_cost: "591.0080"
+        - service_name: Elastic Load Balancing
+          sku_meter: Application Load Balancer hours
+          pricing_unit: hours
+          pricing_quantity: "730"
+          quantity_basis: the HTTPS load balancer AWS runs for Express services in this VPC, billed every hour of the month
+          list_unit_price: "0.0225"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "16.4250"
+        - service_name: Amazon Virtual Private Cloud
+          sku_meter: public IPv4 address usage
+          pricing_unit: IP-hours
+          pricing_quantity: "1460"
+          quantity_basis: in the default VPC the load balancer is public, with at least one address in each of the two or more zones it spans, x 730 hours
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "7.3000"
+          at_most_quantity: "4380"
+          at_most_basis: one address in every zone of the region, x 730 hours; the load balancer may add more while it scales out under heavy load
+          at_most_cost: "21.9000"
         - service_name: AWS Fargate
           sku_meter: task memory hours
           pricing_unit: GB-hours
@@ -43,8 +64,22 @@ spec:
           at_most_quantity: "29200"
           at_most_basis: the most tasks the service scales to x memory x 730 hours
           at_most_cost: "129.7940"
-      total_list_cost: "36.0401"
-      total_at_most_cost: "720.8020"
+        - service_name: Amazon Virtual Private Cloud
+          sku_meter: public IPv4 address usage
+          pricing_unit: IP-hours
+          pricing_quantity: "0"
+          quantity_basis: a task's public address is counted only at most, because AWS decides whether a task gets one
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "14600"
+          at_most_basis: one public address for each task, up to the most tasks the service scales to, x 730 hours
+          at_most_cost: "73.0000"
+      total_list_cost: "59.7651"
+      total_at_most_cost: "832.1270"
+      left_out_now:
+        - its tasks' public addresses, when AWS gives them one
       rates:
         - sku_meter: load balancer capacity units
           service_name: Elastic Load Balancing
@@ -54,10 +89,9 @@ spec:
           retrieved_on: "2026-12-24"
           basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
       exclusions:
-        - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
+        - up to 25 Express services in one VPC share its load balancer; AWS bills it once, and each service shows it here
         - a NAT gateway or VPC endpoints for tasks in private subnets bill on their own components
         - data transfer out to the internet and between zones follows traffic
-        - secrets this component keeps bill per secret per month in Secrets Manager
     - preset: 02-private-subnets-request-scaled
       region_assumption: us-east-1
       currency: USD
@@ -75,6 +109,15 @@ spec:
           at_most_quantity: "7300"
           at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
           at_most_cost: "295.5040"
+        - service_name: Elastic Load Balancing
+          sku_meter: Application Load Balancer hours
+          pricing_unit: hours
+          pricing_quantity: "730"
+          quantity_basis: the HTTPS load balancer AWS runs for Express services in this VPC, billed every hour of the month
+          list_unit_price: "0.0225"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "16.4250"
         - service_name: AWS Fargate
           sku_meter: task memory hours
           pricing_unit: GB-hours
@@ -87,8 +130,23 @@ spec:
           at_most_quantity: "14600"
           at_most_basis: the most tasks the service scales to x memory x 730 hours
           at_most_cost: "64.8970"
-      total_list_cost: "72.0802"
-      total_at_most_cost: "360.4010"
+        - service_name: Amazon Virtual Private Cloud
+          sku_meter: public IPv4 address usage
+          pricing_unit: IP-hours
+          pricing_quantity: "0"
+          quantity_basis: the load balancer's public addresses are counted only at most, because the subnets decide whether it is public; a task's public address is counted only at most, because AWS decides whether a task gets one
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "8760"
+          at_most_basis: when its subnets are public, one load balancer address per subnet's zone, x 730 hours; the load balancer may add more while it scales out under heavy load; one public address for each task, up to the most tasks the service scales to, x 730 hours
+          at_most_cost: "43.8000"
+      total_list_cost: "88.5052"
+      total_at_most_cost: "420.6260"
+      left_out_now:
+        - its load balancer's public addresses, when its subnets are public
+        - its tasks' public addresses, when AWS gives them one
       rates:
         - sku_meter: load balancer capacity units
           service_name: Elastic Load Balancing
@@ -98,10 +156,9 @@ spec:
           retrieved_on: "2026-12-24"
           basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
       exclusions:
-        - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
+        - up to 25 Express services in one VPC share its load balancer; AWS bills it once, and each service shows it here
         - a NAT gateway or VPC endpoints for tasks in private subnets bill on their own components
         - data transfer out to the internet and between zones follows traffic
-        - secrets this component keeps bill per secret per month in Secrets Manager
     - preset: 03-secrets-by-arn-and-kept
       region_assumption: us-east-1
       currency: USD
@@ -119,6 +176,27 @@ spec:
           at_most_quantity: "14600"
           at_most_basis: the most tasks the service scales to (max_task_count, 20 when unset) x cpu x 730 hours
           at_most_cost: "591.0080"
+        - service_name: Elastic Load Balancing
+          sku_meter: Application Load Balancer hours
+          pricing_unit: hours
+          pricing_quantity: "730"
+          quantity_basis: the HTTPS load balancer AWS runs for Express services in this VPC, billed every hour of the month
+          list_unit_price: "0.0225"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/20261210175411/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "16.4250"
+        - service_name: Amazon Virtual Private Cloud
+          sku_meter: public IPv4 address usage
+          pricing_unit: IP-hours
+          pricing_quantity: "1460"
+          quantity_basis: in the default VPC the load balancer is public, with at least one address in each of the two or more zones it spans, x 730 hours
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "7.3000"
+          at_most_quantity: "4380"
+          at_most_basis: one address in every zone of the region, x 730 hours; the load balancer may add more while it scales out under heavy load
+          at_most_cost: "21.9000"
         - service_name: AWS Fargate
           sku_meter: task memory hours
           pricing_unit: GB-hours
@@ -131,8 +209,22 @@ spec:
           at_most_quantity: "29200"
           at_most_basis: the most tasks the service scales to x memory x 730 hours
           at_most_cost: "129.7940"
-      total_list_cost: "36.0401"
-      total_at_most_cost: "720.8020"
+        - service_name: Amazon Virtual Private Cloud
+          sku_meter: public IPv4 address usage
+          pricing_unit: IP-hours
+          pricing_quantity: "0"
+          quantity_basis: a task's public address is counted only at most, because AWS decides whether a task gets one
+          list_unit_price: "0.005"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonVPC/20261214171413/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.0000"
+          at_most_quantity: "14600"
+          at_most_basis: one public address for each task, up to the most tasks the service scales to, x 730 hours
+          at_most_cost: "73.0000"
+      total_list_cost: "59.7651"
+      total_at_most_cost: "832.1270"
+      left_out_now:
+        - its tasks' public addresses, when AWS gives them one
       rates:
         - sku_meter: load balancer capacity units
           service_name: Elastic Load Balancing
@@ -142,7 +234,6 @@ spec:
           retrieved_on: "2026-12-24"
           basis: "the load balancer's work for this service: new and open connections, bytes and rule checks"
       exclusions:
-        - the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
+        - up to 25 Express services in one VPC share its load balancer; AWS bills it once, and each service shows it here
         - a NAT gateway or VPC endpoints for tasks in private subnets bill on their own components
         - data transfer out to the internet and between zones follows traffic
-        - secrets this component keeps bill per secret per month in Secrets Manager

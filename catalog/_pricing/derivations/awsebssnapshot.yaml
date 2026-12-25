@@ -1,0 +1,85 @@
+# Cost derivation: the machine-executable rules turning any AwsEbsSnapshot
+# manifest's spec values into metered quantities and price choices. A
+# snapshot bills the data it holds per GB-month, which its source decides:
+# a volume's written blocks, a copied snapshot's data or an imported image.
+# The volume arm reads the source volume's size through a link, so the most
+# a snapshot can store is stated and the stored data itself is left out of
+# the figure for now; the copy and import arms name no size this manifest
+# can read. Fast snapshot restore bills per zone-hour for every zone it is
+# enabled in. The estimate generator replays the catalog presets through
+# these rules to emit ../estimates/awsebssnapshot.yaml; a server-side
+# estimator evaluates the same rules against live manifests. Prices live in
+# the provider's price book (../pricebook/). Schema:
+# finops/catalogkindcostderivation/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostDerivation
+metadata:
+  name: awsebssnapshot
+spec:
+  currency: USD
+  hours_per_month: 730
+  region:
+    from_field: region
+    assumption: us-east-1
+  links:
+    - name: volume
+      via_field: volume_id
+      kind: AwsEbsVolume
+      preset_spec:
+        size_gb: 100
+  at_most_refusals:
+    - when:
+        - field_path: volume_id
+          op: is_set
+        - field_path: $volume.size_gb
+          op: equals
+          value: "0"
+      reason: the source volume states no size_gb (it takes its own snapshot's size), so the most this snapshot can store is unknown
+  lines:
+    - sku_meter: snapshot storage
+      applies_when:
+        - field_path: volume_id
+          op: is_set
+        - field_path: storage_tier
+          op: not_equals
+          value: archive
+      at_most_quantity:
+        - field_value:
+            field_path: $volume.size_gb
+      basis: the stored data is counted only at most, because the volume's written blocks decide it
+      at_most_basis: no more than the source volume's size in GB for a month; AWS stores only the blocks written
+      price_slug: ebs-snapshot-storage
+      left_out_now: its stored data
+    - sku_meter: archive snapshot storage
+      applies_when:
+        - field_path: volume_id
+          op: is_set
+        - field_path: storage_tier
+          op: equals
+          value: archive
+      at_most_quantity:
+        - field_value:
+            field_path: $volume.size_gb
+      basis: the stored data is counted only at most, because the volume's written blocks decide it
+      at_most_basis: no more than the source volume's size in GB for a month; an archived snapshot is a full copy of the blocks written
+      price_slug: ebs-snapshot-archive-storage
+      left_out_now: its stored data
+    - sku_meter: fast snapshot restore
+      applies_when:
+        - field_path: fast_restore_availability_zones
+          op: is_set
+      quantity:
+        - count_of: fast_restore_availability_zones
+        - hours_in_month: true
+      price_slug: ebs-fast-snapshot-restore
+      basis: one zone-hour for every zone fast snapshot restore is enabled in, x 730 hours
+  exclusions:
+    - applies_when:
+        - field_path: copy_from
+          op: is_set
+      text: the copy stores the source snapshot's data, which this manifest cannot size; cross-region copies also bill transfer per GB
+    - applies_when:
+        - field_path: import_from
+          op: is_set
+      text: the import stores the disk image's data, which this manifest cannot size
+    - text: archive retrieval and early deletion before 90 days bill per GB when they happen

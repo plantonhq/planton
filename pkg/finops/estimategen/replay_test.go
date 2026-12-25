@@ -296,8 +296,10 @@ func TestPresetReplayHonesty(t *testing.T) {
 		if serverless, ok := presets["03-aurora-serverless-v2"]; !ok {
 			t.Fatal("the serverless-v2 preset is missing -- min_capacity 0 must price to an honest 0.00, not disappear")
 		} else if lines := linesForMeter(serverless, "serverless capacity"); len(lines) != 1 || lines[0].GetPricingQuantity() != "0" ||
-			serverless.GetTotalListCost() != "0.00" || serverless.GetTotalAtMostCost() == "" {
-			t.Errorf("serverless-v2: want 0.00 now and a stated maximum, got %q now, %q at most, lines %+v",
+			lines[0].GetListCost() != "0.0000" || serverless.GetTotalAtMostCost() == "" {
+			// The figure for now is the managed password's secret alone: the
+			// paused capacity contributes nothing.
+			t.Errorf("serverless-v2: want capacity at 0.00 now and a stated maximum, got %q now, %q at most, lines %+v",
 				serverless.GetTotalListCost(), serverless.GetTotalAtMostCost(), lines)
 		}
 	})

@@ -29,11 +29,33 @@ spec:
         - field_path: availability_mode
           op: equals
           value: regional
+        - field_path: availability_zone_addresses
+          op: is_set
       quantity:
-        - constant: "2"
+        - count_of: availability_zone_addresses
         - hours_in_month: true
-      price_slug: nat-gateway-hours
-      basis: a regional gateway bills NAT hours once per Availability Zone it spans; priced at the two-AZ minimum of a multi-AZ VPC, 2 x 730 hours
+      price_slug: nat-gateway-regional-hours
+      basis: a regional gateway bills its hours once per zone it is active in; one zone for each availability_zone_addresses entry, x 730 hours
+    - sku_meter: NAT gateway hours
+      applies_when:
+        - field_path: availability_mode
+          op: equals
+          value: regional
+        - field_path: availability_zone_addresses
+          op: is_unset
+      quantity:
+        - hours_in_month: true
+      price_slug: nat-gateway-regional-hours
+      basis: a regional gateway bills its hours once per zone it is active in; at least one zone, x 730 hours
+      at_most_quantity:
+        - from_table:
+            table: region_zones
+            column: zones
+            field_path: region
+            # The region assumption above, for a preset that leaves region a placeholder.
+            default_when_unset: us-west-2
+        - hours_in_month: true
+      at_most_basis: AWS adds a zone wherever the VPC has workloads, up to every zone in the region, x 730 hours
   rates:
     - sku_meter: NAT gateway data processed
       price_slug: nat-gateway-data-processed
@@ -47,7 +69,7 @@ spec:
         - field_path: availability_mode
           op: not_equals
           value: regional
-      text: the attached Elastic IP bills as a public IPv4 address on its own AwsElasticIp component
+      text: the Elastic IP named in allocation_id bills as a public IPv4 address, on its own AwsElasticIp component when it is one
     - applies_when:
         - field_path: availability_mode
           op: not_equals
@@ -57,12 +79,9 @@ spec:
         - field_path: availability_mode
           op: equals
           value: regional
-      text: each additional Availability Zone in the VPC adds another 730 gateway-hours per month
-    - applies_when:
-        - field_path: availability_mode
-          op: equals
-          value: regional
-      text: the AWS-managed public IPv4 addresses (one per zone) bill per address
+        - field_path: availability_zone_addresses
+          op: is_set
+      text: the Elastic IPs each zone names bill as public IPv4 addresses, on their own AwsElasticIp components when they are ones
   notes:
     - applies_when:
         - field_path: connectivity_type
@@ -81,4 +100,20 @@ spec:
         - field_path: availability_mode
           op: equals
           value: regional
-      text: Estimated at the smallest multi-AZ layout; a three-AZ VPC raises the gateway-hours line by half again.
+        - field_path: availability_zone_addresses
+          op: is_unset
+      text: In automatic mode AWS runs the gateway in each zone where the VPC has workloads, so the figure for now is one zone and the most is every zone in the region.
+  tables:
+    # AWS's Availability Zones per Region, from its Regions and Availability
+    # Zones documentation (docs.aws.amazon.com/global-infrastructure/latest/
+    # regions/aws-availability-zones.html, read 2026-12-25). The most zones a
+    # resource in the Region can span; a Region not listed states no maximum.
+    # awsecsexpressgatewayservice.yaml holds the same table.
+    - name: region_zones
+      rows:
+        - match: [us-east-1]
+          values: {zones: "6"}
+        - match: [us-west-2, ap-northeast-1, ap-northeast-2, eu-west-2]
+          values: {zones: "4"}
+        - match: [us-east-2, us-west-1, ca-central-1, ca-west-1, mx-central-1, af-south-1, ap-east-1, ap-east-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-3, il-central-1, me-central-1, me-south-1, sa-east-1]
+          values: {zones: "3"}

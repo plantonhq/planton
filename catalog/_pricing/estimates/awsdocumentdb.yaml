@@ -28,7 +28,16 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDocDB/20261221164713/us-west-2/index.json
           retrieved_on: "2026-12-24"
           list_cost: "384.1990"
-      total_list_cost: "384.1990"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "384.5990"
       rates:
         - sku_meter: cluster storage
           service_name: Amazon DocumentDB (with MongoDB compatibility)
@@ -80,8 +89,17 @@ spec:
           at_most_quantity: "11680"
           at_most_basis: every serverless instance at the scaling ceiling's DCUs (max_capacity) x 730 hours
           at_most_cost: "960.0960"
-      total_list_cost: "30.0030"
-      total_at_most_cost: "960.0960"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "30.4030"
+      total_at_most_cost: "960.4960"
       rates:
         - sku_meter: cluster storage
           service_name: Amazon DocumentDB (with MongoDB compatibility)

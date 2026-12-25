@@ -11,16 +11,16 @@ spec:
     - service_name: Amazon Virtual Private Cloud
       sku_meter: NAT gateway hours
       pricing_unit: hours
-      description: The gateway bills hourly from creation, idle or busy -- and a regional gateway bills those hours once per Availability Zone it spans.
+      description: The gateway bills hourly from creation, idle or busy -- and a regional gateway bills those hours once per Availability Zone it is active in.
   cost_drivers:
     - field_path: availability_mode
       sku_meter: NAT gateway hours
       pricing_unit: hours
-      impact: The biggest multiplier in the spec -- regional runs the gateway in every AZ of the VPC and bills per AZ-hour, so a three-AZ VPC roughly triples the standing charge of the default zonal mode.
+      impact: The biggest multiplier in the spec -- a regional gateway bills per zone it is active in, at its own hourly price. In automatic mode AWS runs it in each zone where the VPC has workloads, so a VPC with workloads in three zones roughly triples the standing charge of the default zonal mode.
     - field_path: connectivity_type
       sku_meter: public IPv4 address usage
       pricing_unit: IP-hours
-      impact: public requires Elastic IPs, each a billed public IPv4 address (charged on the referenced AwsElasticIp components, or AWS-managed addresses in regional mode); private drops the addresses and keeps only the NAT rates.
+      impact: public requires Elastic IPs, each a billed public IPv4 address (charged on the referenced AwsElasticIp components when they are ones); private drops the addresses and keeps only the NAT rates.
     - field_path: secondary_allocation_ids
       sku_meter: public IPv4 address usage
       pricing_unit: IP-hours
@@ -35,6 +35,6 @@ spec:
       impact: Public or private, the gateway bills every GB that passes through it, in either direction. Traffic sets this charge, so it is stated as a rate and never part of the monthly figure.
   estimate_exclusions:
     - data processing bills every byte that flows through the gateway, in both directions -- the dominant real-world cost for chatty private-subnet workloads, and no spec field caps it
-    - the Elastic IPs a public gateway uses bill on their own AwsElasticIp components (AWS-managed addresses in regional mode bill per address)
+    - the Elastic IPs a public gateway names bill as public IPv4 addresses, on their own AwsElasticIp components when they are ones
     - cross-AZ data transfer applies when traffic reaches a gateway in another zone
   notes: "The hourly charge is the certainty; the per-GB data-processing charge is the silent amplifier. Zonal-versus-regional is availability economics: one gateway-hour per month versus one per AZ, against the blast radius of losing a zone."

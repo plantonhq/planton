@@ -1,11 +1,10 @@
 # Cost profile: what drives this component's bill. Field paths are
 # spec-relative proto field names, held to the served contract by the
 # catalog-data conformance gate. Express Mode itself carries no charge: the
-# service pays for its Fargate tasks, its share of the load balancer AWS
-# runs for it, and its logs. This kind ships no estimate model: the task
-# count moves with load between the scaling floor and ceiling, and the load
-# balancer is shared by up to 25 services in a VPC, so a dollar figure here
-# would be a guess wearing a dollar sign. Schema:
+# service pays for its Fargate tasks, the load balancer AWS runs for its VPC
+# and that load balancer's public addresses, the secrets it keeps, and its
+# logs. Its rules (../../_pricing/derivations/awsecsexpressgatewayservice.yaml)
+# price the scaling floor now and the ceiling at most. Schema:
 # finops/catalogkindcostprofile/v1.
 apiVersion: finops.planton.dev/v1
 kind: CatalogKindCostProfile
@@ -24,8 +23,16 @@ spec:
       description: The memory half of the same always-on bill -- each running task's memory allocation per hour.
     - service_name: Elastic Load Balancing
       sku_meter: Application Load Balancer hours
-      pricing_unit: LB-hours
-      description: The HTTPS load balancer AWS runs for Express services bills per hour; up to 25 Express services in one VPC share it, so its hourly charge spreads across them.
+      pricing_unit: hours
+      description: The HTTPS load balancer AWS runs for Express services bills per hour. Up to 25 Express services in one VPC share it; AWS bills it once, and each service shows it.
+    - service_name: Amazon Virtual Private Cloud
+      sku_meter: public IPv4 address usage
+      pricing_unit: IP-hours
+      description: A public load balancer holds one public IPv4 address in each zone it spans, more while it scales out, and a task AWS gives a public address holds one too. The default VPC's load balancer is public; with named subnets, public subnets make it public.
+    - service_name: AWS Secrets Manager
+      sku_meter: Secrets Manager secrets
+      pricing_unit: secret-months
+      description: Each environment variable whose value this component keeps (secret_value) is one secret that bills monthly for as long as the service exists.
     - service_name: Elastic Load Balancing
       sku_meter: load balancer capacity units
       pricing_unit: LCU-hours
@@ -61,7 +68,7 @@ spec:
       impact: Container output ships to CloudWatch Logs at ingestion rates and is stored per GB-month under the log group's retention.
   estimate_exclusions:
     - the task count moves with load between min_task_count and max_task_count, so the monthly bill depends on traffic this manifest cannot see
-    - the load balancer's hourly charge is shared by every Express service in the VPC
+    - up to 25 Express services in one VPC share the load balancer; AWS bills it once, and each service shows it
     - data transfer out to the internet and between zones follows traffic
-    - secrets this component keeps bill per secret per month and per 10,000 API calls in Secrets Manager
-  notes: "The honest estimate is floor x per-task rate x hours, plus the shared load balancer: min_task_count tasks of cpu and memory around the clock, with max_task_count bounding the spike."
+    - reading the secrets this component keeps bills per 10,000 API calls in Secrets Manager
+  notes: "The estimate is the floor's tasks around the clock, the VPC's load balancer and, in the default VPC, its public addresses, with max_task_count bounding the spike. With named subnets, whether the load balancer is public is the subnets' choice, so its addresses are counted only at most."

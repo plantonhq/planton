@@ -40,8 +40,17 @@ spec:
           at_most_quantity: "200"
           at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
           at_most_cost: "46.0000"
-      total_list_cost: "243.6400"
-      total_at_most_cost: "278.1400"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "244.0400"
+      total_at_most_cost: "278.5400"
       rates:
         - sku_meter: backup storage
           service_name: Amazon Relational Database Service
@@ -87,8 +96,17 @@ spec:
           at_most_quantity: "200"
           at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
           at_most_cost: "46.0000"
-      total_list_cost: "233.4200"
-      total_at_most_cost: "267.9200"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "233.8200"
+      total_at_most_cost: "268.3200"
       rates:
         - sku_meter: backup storage
           service_name: Amazon Relational Database Service
@@ -163,8 +181,17 @@ spec:
           at_most_quantity: "500"
           at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
           at_most_cost: "115.0000"
-      total_list_cost: "386.1800"
-      total_at_most_cost: "455.1800"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "386.5800"
+      total_at_most_cost: "455.5800"
       rates:
         - sku_meter: backup storage
           service_name: Amazon Relational Database Service
@@ -204,8 +231,17 @@ spec:
           at_most_quantity: "500"
           at_most_basis: the size storage autoscaling may grow the volume to (max_allocated_storage_gb)
           at_most_cost: "115.0000"
-      total_list_cost: "267.9200"
-      total_at_most_cost: "336.9200"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "268.3200"
+      total_at_most_cost: "337.3200"
       rates:
         - sku_meter: backup storage
           service_name: Amazon Relational Database Service

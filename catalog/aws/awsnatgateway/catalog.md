@@ -1,6 +1,6 @@
 # AWS NAT Gateway
 
-Gives instances in a private subnet outbound network access while keeping them unreachable from inbound connections — the standard way to let private workloads reach the internet (or other private networks) without exposing them. A NAT gateway is an AWS-managed, highly-available service referenced by subnets' route tables as the target of their default route: classically one gateway per subnet/AZ (`zonal`), or — since re:Invent 2025 — one regional gateway spanning every AZ of a VPC. It is a first-class, independently composable building block rather than something bundled inside the VPC: create it as its own graph node, place it exactly where you intend, and reference its id from the subnets that should egress through it.
+Gives instances in a private subnet outbound network access while keeping them unreachable from inbound connections — the standard way to let private workloads reach the internet (or other private networks) without exposing them. A NAT gateway is an AWS-managed, highly-available service referenced by subnets' route tables as the target of their default route: classically one gateway per subnet/AZ (`zonal`), or — since re:Invent 2025 — one regional gateway for a whole VPC, active in each AZ where the VPC has workloads. It is a first-class, independently composable building block rather than something bundled inside the VPC: create it as its own graph node, place it exactly where you intend, and reference its id from the subnets that should egress through it.
 
 ## What Gets Created
 
@@ -94,7 +94,7 @@ A NAT gateway's value is in how it composes; most deployments touch only a few f
 
 **Connectivity type** — `connectivityType` is required and immutable: `public` (Elastic IP, internet egress) or `private` (no Elastic IP, egress to peered/transit/VPN networks only). Changing it replaces the gateway.
 
-**Placement mode** — `availabilityMode` picks the placement model: `zonal` (default) builds the classic gateway inside one subnet (`subnetId`, required and immutable there); `regional` builds one AWS-managed gateway spanning every AZ of the referenced `vpcId`, either letting AWS pick zones (auto mode) or pinning them via `availabilityZoneAddresses` (switching a live gateway between auto and manual replaces it). `region` must match the subnet's (or VPC's) region.
+**Placement mode** — `availabilityMode` picks the placement model: `zonal` (default) builds the classic gateway inside one subnet (`subnetId`, required and immutable there); `regional` builds one AWS-managed gateway for the referenced `vpcId`, active in each AZ where it has workloads, either letting AWS pick zones (auto mode) or pinning them via `availabilityZoneAddresses` (switching a live gateway between auto and manual replaces it). `region` must match the subnet's (or VPC's) region.
 
 **Elastic IP (public)** — for a zonal public gateway `allocationId` is required and references an `AwsElasticIp` (`status.outputs.allocation_id`) rather than embedding an address, so the IP keeps its own lifecycle. Add `secondaryAllocationIds` only for very high-throughput egress that exhausts a single EIP's source ports. A regional public gateway carries per-zone allocations inside `availabilityZoneAddresses` instead — or none at all in auto mode.
 
@@ -137,7 +137,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 **Private-subnet internet egress** — the canonical pattern: a public NAT gateway in a public subnet, with private subnets routing `0.0.0.0/0` to its `nat_gateway_id`. Start from the **Public NAT Gateway (greenfield)** preset.
 
-**High-availability egress** — a single regional gateway (start from the **Regional NAT Gateway** preset) that spans every AZ with zone-local egress; or, in the classic form, one zonal NAT gateway per Availability Zone, each in that zone's public subnet, so a zonal failure does not sever egress and cross-AZ data-processing charges are avoided.
+**High-availability egress** — a single regional gateway (start from the **Regional NAT Gateway** preset) active in every AZ the workloads use, with zone-local egress; or, in the classic form, one zonal NAT gateway per Availability Zone, each in that zone's public subnet, so a zonal failure does not sever egress and cross-AZ data-processing charges are avoided.
 
 **Private inter-network egress** — a private NAT gateway for outbound communication to other VPCs or on-premises networks (via peering/Transit Gateway/VPN) without any internet exposure. Start from the **Private NAT Gateway** preset.
 

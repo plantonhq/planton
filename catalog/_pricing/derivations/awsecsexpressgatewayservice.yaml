@@ -2,7 +2,12 @@
 # AwsEcsExpressGatewayService manifest's spec values into metered
 # quantities, price choices and usage rates. Tasks run on Fargate between
 # the scaling floor and ceiling. cpu is in units of 1/1024 vCPU and memory
-# in MiB, so each carries a 1/1024 factor. The estimate generator replays
+# in MiB, so each carries a 1/1024 factor. The HTTPS load balancer AWS runs
+# for the VPC's Express services is billed in full here, as every service
+# sharing it shows it (AWS bills it once). Its public addresses are certain
+# in the default VPC, whose subnets are public; with named subnets, the
+# subnets decide, so they are left out of the figure for now. A task's own
+# public address is AWS's choice, so it is left out of now too. The estimate generator replays
 # the catalog presets through these rules to emit
 # ../estimates/awsecsexpressgatewayservice.yaml; a server-side estimator
 # evaluates the same rules against live manifests. Prices live in the
@@ -63,6 +68,59 @@ spec:
         - constant: "0.0009765625"
         - hours_in_month: true
       at_most_basis: the most tasks the service scales to x memory x 730 hours
+    - sku_meter: Application Load Balancer hours
+      quantity:
+        - hours_in_month: true
+      price_slug: alb-hours
+      basis: the HTTPS load balancer AWS runs for Express services in this VPC, billed every hour of the month
+    - sku_meter: public IPv4 address usage
+      applies_when:
+        - field_path: network.subnets
+          op: is_unset
+      quantity:
+        - constant: "2"
+        - hours_in_month: true
+      price_slug: public-ipv4-in-use
+      basis: in the default VPC the load balancer is public, with at least one address in each of the two or more zones it spans, x 730 hours
+      at_most_quantity:
+        - from_table:
+            table: region_zones
+            column: zones
+            field_path: region
+            # The region assumption above, for a preset that leaves region a placeholder.
+            default_when_unset: us-east-1
+        - hours_in_month: true
+      at_most_basis: one address in every zone of the region, x 730 hours; the load balancer may add more while it scales out under heavy load
+    - sku_meter: public IPv4 address usage
+      applies_when:
+        - field_path: network.subnets
+          op: is_set
+      at_most_quantity:
+        - count_of: network.subnets
+        - hours_in_month: true
+      basis: the load balancer's public addresses are counted only at most, because the subnets decide whether it is public
+      at_most_basis: when its subnets are public, one load balancer address per subnet's zone, x 730 hours; the load balancer may add more while it scales out under heavy load
+      price_slug: public-ipv4-in-use
+      left_out_now: its load balancer's public addresses, when its subnets are public
+    - sku_meter: public IPv4 address usage
+      at_most_quantity:
+        - field_value:
+            field_path: scaling_target.max_task_count
+            default_when_unset: "20"
+        - hours_in_month: true
+      basis: a task's public address is counted only at most, because AWS decides whether a task gets one
+      at_most_basis: one public address for each task, up to the most tasks the service scales to, x 730 hours
+      price_slug: public-ipv4-in-use
+      left_out_now: its tasks' public addresses, when AWS gives them one
+    - sku_meter: Secrets Manager secrets
+      expand_over: primary_container.environment
+      element_applies_when:
+        - field_path: secret_value
+          op: is_set
+      quantity:
+        - constant: "1"
+      price_slug: secretsmanager-secret
+      basis: one secret for each environment variable whose value this component keeps in Secrets Manager, for as long as the service exists
   rates:
     - sku_meter: load balancer capacity units
       price_slug: alb-lcu-used
@@ -74,7 +132,20 @@ spec:
       price_slug: cloudwatch-logs-ingestion
       basis: every GB of container output written to CloudWatch
   exclusions:
-    - text: the load balancer's hourly charge is shared by up to 25 Express services in the VPC, so this service's share is not in either figure
+    - text: up to 25 Express services in one VPC share its load balancer; AWS bills it once, and each service shows it here
     - text: a NAT gateway or VPC endpoints for tasks in private subnets bill on their own components
     - text: data transfer out to the internet and between zones follows traffic
-    - text: secrets this component keeps bill per secret per month in Secrets Manager
+  tables:
+    # AWS's Availability Zones per Region, from its Regions and Availability
+    # Zones documentation (docs.aws.amazon.com/global-infrastructure/latest/
+    # regions/aws-availability-zones.html, read 2026-12-25). The most zones a
+    # resource in the Region can span; a Region not listed states no maximum.
+    # awsnatgateway.yaml holds the same table.
+    - name: region_zones
+      rows:
+        - match: [us-east-1]
+          values: {zones: "6"}
+        - match: [us-west-2, ap-northeast-1, ap-northeast-2, eu-west-2]
+          values: {zones: "4"}
+        - match: [us-east-2, us-west-1, ca-central-1, ca-west-1, mx-central-1, af-south-1, ap-east-1, ap-east-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-3, il-central-1, me-central-1, me-south-1, sa-east-1]
+          values: {zones: "3"}

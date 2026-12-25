@@ -3513,3 +3513,121 @@
   lines:
   - standard-lb-included-rules x 730
   - standard-static-public-ip x 730
+- name: an Express service in the default VPC keeps a secret
+  kind: awsecsexpressgatewayservice
+  spec:
+    region: us-east-1
+    primary_container:
+      image: nginx:1.27
+      environment:
+      - name: API_KEY
+        secret_value: kept-by-planton
+      - name: LOG_LEVEL
+        value: info
+  region: us-east-1
+  lines:
+  - fargate-vcpu-hours x 730 up to 14600
+  - fargate-memory-gb-hours x 1460 up to 29200
+  - alb-hours x 730
+  - public-ipv4-in-use x 1460 up to 4380
+  - public-ipv4-in-use x 0 up to 14600
+  - secretsmanager-secret x 1
+  left_out_now:
+  - its tasks' public addresses, when AWS gives them one
+  rates:
+  - alb-lcu-used
+- name: an Express service on named subnets leaves its addresses out of now
+  kind: awsecsexpressgatewayservice
+  spec:
+    region: eu-west-1
+    primary_container:
+      image: nginx:1.27
+    network:
+      subnets:
+      - value: subnet-0a1b2c3d
+      - value: subnet-0e5f6a7b
+    scaling_target:
+      min_task_count: 2
+      max_task_count: 4
+  region: eu-west-1
+  lines:
+  - fargate-vcpu-hours x 1460 up to 2920
+  - fargate-memory-gb-hours x 2920 up to 5840
+  - alb-hours x 730
+  - public-ipv4-in-use x 0 up to 4380
+  left_out_now:
+  - its load balancer's public addresses, when its subnets are public
+  - its tasks' public addresses, when AWS gives them one
+  rates:
+  - alb-lcu-used
+- name: a regional NAT gateway that pins three zones
+  kind: awsnatgateway
+  spec:
+    region: us-east-1
+    availability_mode: regional
+    vpc_id:
+      value: vpc-0a1b2c3d
+    availability_zone_addresses:
+    - availability_zone: us-east-1a
+    - availability_zone: us-east-1b
+    - availability_zone: us-east-1c
+  region: us-east-1
+  lines:
+  - nat-gateway-regional-hours x 2190
+  rates:
+  - nat-gateway-data-processed
+- name: a regional NAT gateway in automatic mode reaches every zone at most
+  kind: awsnatgateway
+  spec:
+    region: eu-west-2
+    availability_mode: regional
+    vpc_id:
+      value: vpc-0a1b2c3d
+  region: eu-west-2
+  lines:
+  - nat-gateway-regional-hours x 730 up to 2920
+  rates:
+  - nat-gateway-data-processed
+- name: a snapshot of a known volume with fast restore in two zones
+  kind: awsebssnapshot
+  parent_spec:
+    size_gb: 500
+  spec:
+    region: us-east-1
+    volume_id:
+      value_from:
+        kind: AwsEbsVolume
+        name: data
+    fast_restore_availability_zones:
+    - us-east-1a
+    - us-east-1b
+  region: us-east-1
+  lines:
+  - ebs-snapshot-storage x 0 up to 500
+  - ebs-fast-snapshot-restore x 1460
+  left_out_now:
+  - its stored data
+- name: a snapshot of a volume that is not at hand states no maximum
+  kind: awsebssnapshot
+  spec:
+    region: us-east-1
+    volume_id:
+      value: vol-0123456789abcdef0
+  region: us-east-1
+  maximum_unknown: true
+  left_out_now:
+  - its stored data
+- name: an RDS instance whose password AWS keeps
+  kind: awsrdsinstance
+  spec:
+    region: us-east-1
+    engine: postgres
+    instance_class: db.m7g.large
+    allocated_storage_gb: 100
+    storage_type: gp3
+    manage_master_user_password: true
+  region: us-east-1
+  lines:
+  - rds-postgres-db-m7g-large x 730
+  - rds-gp3-storage x 100
+  - secretsmanager-secret x 1

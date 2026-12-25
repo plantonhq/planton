@@ -1,6 +1,6 @@
 # Regional NAT Gateway
 
-A regional NAT gateway: one AWS-managed gateway that spans every availability zone of a VPC, replacing the classic per-AZ gateway fleet. AWS places capacity in each zone, allocates and rotates the Elastic IPs, and keeps egress zone-local -- one resource instead of one gateway, one EIP, and one route-table edit per AZ.
+A regional NAT gateway: one AWS-managed gateway for a whole VPC, replacing the classic per-AZ gateway fleet. AWS runs it in each zone where the VPC has workloads, allocates and rotates the Elastic IPs, and keeps egress zone-local -- one resource instead of one gateway, one EIP, and one route-table edit per AZ.
 
 ## When to Use
 

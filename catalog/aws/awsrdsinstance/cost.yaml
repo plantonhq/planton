@@ -16,6 +16,10 @@ spec:
       sku_meter: provisioned storage
       pricing_unit: GB-months
       description: The allocated volume bills per GB-month at the storage_type's rate from creation, full or empty.
+    - service_name: AWS Secrets Manager
+      sku_meter: Secrets Manager secrets
+      pricing_unit: secret-months
+      description: With manage_master_user_password, AWS keeps the master password as one Secrets Manager secret, which bills monthly for as long as the database exists.
   cost_drivers:
     - field_path: instance_class
       sku_meter: instance hours

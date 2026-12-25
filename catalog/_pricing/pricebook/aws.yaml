@@ -1695,6 +1695,341 @@ spec:
           usage_type_prefix: USW1-
       rows:
         - prices: {af-south-1: "0.057", ap-east-1: "0.065", ap-east-2: "0.0558", ap-northeast-1: "0.062", ap-northeast-2: "0.059", ap-northeast-3: "0.062", ap-south-1: "0.056", ap-south-2: "0.056", ap-southeast-1: "0.059", ap-southeast-2: "0.059", ap-southeast-3: "0.059", ap-southeast-4: "0.059", ap-southeast-5: "0.05015", ap-southeast-6: "0.06195", ap-southeast-7: "0.05015", ca-central-1: "0.05", ca-west-1: "0.05", eu-central-1: "0.052", eu-central-2: "0.0572", eu-north-1: "0.046", eu-south-1: "0.05", eu-south-2: "0.048", eu-west-1: "0.048", eu-west-2: "0.05", eu-west-3: "0.05", il-central-1: "0.0504", me-central-1: "0.0528", me-south-1: "0.0528", mx-central-1: "0.04725", sa-east-1: "0.093", us-east-1: "0.045", us-east-2: "0.045", us-gov-east-1: "0.054", us-gov-west-1: "0.054", us-west-1: "0.048", us-west-2: "0.045"}
+    - name: nat-gateway-regional-hours
+      service_name: Amazon Virtual Private Cloud
+      pricing_unit: hours
+      currency: USD
+      price_source: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261224172308/{region}/index.csv"
+      retrieved_on: "2026-12-25"
+      aws_selector:
+        offer_code: AmazonEC2
+        usage_type: RegionalNatGateway-Hours
+        operation: RegionalNatGateway
+      regions:
+        - region: us-west-2
+          usage_type_prefix: USW2-
+        - region: af-south-1
+          usage_type_prefix: AFS1-
+        - region: ap-east-1
+          usage_type_prefix: APE1-
+        - region: ap-east-2
+          usage_type_prefix: APE2-
+        - region: ap-northeast-1
+          usage_type_prefix: APN1-
+        - region: ap-northeast-2
+          usage_type_prefix: APN2-
+        - region: ap-northeast-3
+          usage_type_prefix: APN3-
+        - region: ap-south-1
+          usage_type_prefix: APS3-
+        - region: ap-south-2
+          usage_type_prefix: APS5-
+        - region: ap-southeast-1
+          usage_type_prefix: APS1-
+        - region: ap-southeast-2
+          usage_type_prefix: APS2-
+        - region: ap-southeast-3
+          usage_type_prefix: APS4-
+        - region: ap-southeast-4
+          usage_type_prefix: APS6-
+        - region: ap-southeast-5
+          usage_type_prefix: APS7-
+        - region: ap-southeast-6
+          usage_type_prefix: APS8-
+        - region: ap-southeast-7
+          usage_type_prefix: APS9-
+        - region: ca-central-1
+          usage_type_prefix: CAN1-
+        - region: ca-west-1
+          usage_type_prefix: CAN2-
+        - region: eu-central-1
+          usage_type_prefix: EUC1-
+        - region: eu-central-2
+          usage_type_prefix: EUC2-
+        - region: eu-north-1
+          usage_type_prefix: EUN1-
+        - region: eu-south-1
+          usage_type_prefix: EUS1-
+        - region: eu-south-2
+          usage_type_prefix: EUS2-
+        - region: eu-west-1
+          usage_type_prefix: EU-
+        - region: eu-west-2
+          usage_type_prefix: EUW2-
+        - region: eu-west-3
+          usage_type_prefix: EUW3-
+        - region: il-central-1
+          usage_type_prefix: ILC1-
+        - region: me-central-1
+          usage_type_prefix: MEC1-
+        - region: me-south-1
+          usage_type_prefix: MES1-
+        - region: mx-central-1
+          usage_type_prefix: MXC1-
+        - region: sa-east-1
+          usage_type_prefix: SAE1-
+        - region: us-east-1
+        - region: us-east-2
+          usage_type_prefix: USE2-
+        - region: us-gov-east-1
+          usage_type_prefix: UGE1-
+        - region: us-gov-west-1
+          usage_type_prefix: UGW1-
+        - region: us-west-1
+          usage_type_prefix: USW1-
+      rows:
+        - prices: {af-south-1: "0.057", ap-east-1: "0.065", ap-east-2: "0.0558", ap-northeast-1: "0.062", ap-northeast-2: "0.059", ap-northeast-3: "0.062", ap-south-1: "0.056", ap-south-2: "0.056", ap-southeast-1: "0.059", ap-southeast-2: "0.059", ap-southeast-3: "0.059", ap-southeast-4: "0.059", ap-southeast-5: "0.05015", ap-southeast-6: "0.06195", ap-southeast-7: "0.05015", ca-central-1: "0.05", ca-west-1: "0.05", eu-central-1: "0.052", eu-central-2: "0.0572", eu-north-1: "0.046", eu-south-1: "0.05", eu-south-2: "0.048", eu-west-1: "0.048", eu-west-2: "0.05", eu-west-3: "0.05", il-central-1: "0.0504", me-central-1: "0.0528", me-south-1: "0.0528", mx-central-1: "0.04725", sa-east-1: "0.093", us-east-1: "0.045", us-east-2: "0.045", us-west-1: "0.048", us-west-2: "0.045"}
+    - name: ebs-fast-snapshot-restore
+      service_name: Amazon Elastic Block Store
+      pricing_unit: hours
+      currency: USD
+      price_source: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261224172308/{region}/index.csv"
+      retrieved_on: "2026-12-25"
+      aws_selector:
+        offer_code: AmazonEC2
+        usage_type: EBS:FastSnapshotRestore
+        operation: EnableFastSnapshotRestore
+      regions:
+        - region: us-west-2
+          usage_type_prefix: USW2-
+        - region: af-south-1
+          usage_type_prefix: AFS1-
+        - region: ap-east-1
+          usage_type_prefix: APE1-
+        - region: ap-east-2
+          usage_type_prefix: APE2-
+        - region: ap-northeast-1
+          usage_type_prefix: APN1-
+        - region: ap-northeast-2
+          usage_type_prefix: APN2-
+        - region: ap-northeast-3
+          usage_type_prefix: APN3-
+        - region: ap-south-1
+          usage_type_prefix: APS3-
+        - region: ap-south-2
+          usage_type_prefix: APS5-
+        - region: ap-southeast-1
+          usage_type_prefix: APS1-
+        - region: ap-southeast-2
+          usage_type_prefix: APS2-
+        - region: ap-southeast-3
+          usage_type_prefix: APS4-
+        - region: ap-southeast-4
+          usage_type_prefix: APS6-
+        - region: ap-southeast-5
+          usage_type_prefix: APS7-
+        - region: ap-southeast-6
+          usage_type_prefix: APS8-
+        - region: ap-southeast-7
+          usage_type_prefix: APS9-
+        - region: ca-central-1
+          usage_type_prefix: CAN1-
+        - region: ca-west-1
+          usage_type_prefix: CAN2-
+        - region: eu-central-1
+          usage_type_prefix: EUC1-
+        - region: eu-central-2
+          usage_type_prefix: EUC2-
+        - region: eu-north-1
+          usage_type_prefix: EUN1-
+        - region: eu-south-1
+          usage_type_prefix: EUS1-
+        - region: eu-south-2
+          usage_type_prefix: EUS2-
+        - region: eu-west-1
+          usage_type_prefix: EU-
+        - region: eu-west-2
+          usage_type_prefix: EUW2-
+        - region: eu-west-3
+          usage_type_prefix: EUW3-
+        - region: il-central-1
+          usage_type_prefix: ILC1-
+        - region: me-central-1
+          usage_type_prefix: MEC1-
+        - region: me-south-1
+          usage_type_prefix: MES1-
+        - region: mx-central-1
+          usage_type_prefix: MXC1-
+        - region: sa-east-1
+          usage_type_prefix: SAE1-
+        - region: us-east-1
+          usage_type_prefix: USE1-
+        - region: us-east-2
+          usage_type_prefix: USE2-
+        - region: us-gov-east-1
+          usage_type_prefix: UGE1-
+        - region: us-gov-west-1
+          usage_type_prefix: UGW1-
+        - region: us-west-1
+          usage_type_prefix: USW1-
+      rows:
+        - prices: {af-south-1: "0.98175", ap-east-1: "0.99", ap-east-2: "0.81", ap-northeast-1: "0.9", ap-northeast-2: "0.855", ap-northeast-3: "0.9", ap-south-1: "0.855", ap-south-2: "0.855", ap-southeast-1: "0.9", ap-southeast-2: "0.9", ap-southeast-3: "0.9", ap-southeast-4: "0.9", ap-southeast-5: "0.81", ap-southeast-6: "0.945", ap-southeast-7: "0.81", ca-central-1: "0.825", ca-west-1: "0.825", eu-central-1: "0.893", eu-central-2: "0.982", eu-north-1: "0.784", eu-south-1: "0.86625", eu-south-2: "0.825", eu-west-1: "0.825", eu-west-2: "0.87", eu-west-3: "0.87", il-central-1: "0.99", me-central-1: "0.9075", me-south-1: "0.9075", mx-central-1: "0.79", sa-east-1: "1.43", us-east-1: "0.75", us-east-2: "0.75", us-gov-east-1: "0.9", us-gov-west-1: "0.9", us-west-1: "0.9", us-west-2: "0.75"}
+    - name: ebs-snapshot-storage
+      service_name: Amazon Elastic Block Store
+      pricing_unit: GB-months
+      currency: USD
+      price_source: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261224172308/{region}/index.csv"
+      retrieved_on: "2026-12-25"
+      aws_selector:
+        offer_code: AmazonEC2
+        usage_type: EBS:SnapshotUsage
+      regions:
+        - region: us-west-2
+          usage_type_prefix: USW2-
+        - region: af-south-1
+          usage_type_prefix: AFS1-
+        - region: ap-east-1
+          usage_type_prefix: APE1-
+        - region: ap-east-2
+          usage_type_prefix: APE2-
+        - region: ap-northeast-1
+          usage_type_prefix: APN1-
+        - region: ap-northeast-2
+          usage_type_prefix: APN2-
+        - region: ap-northeast-3
+          usage_type_prefix: APN3-
+        - region: ap-south-1
+          usage_type_prefix: APS3-
+        - region: ap-south-2
+          usage_type_prefix: APS5-
+        - region: ap-southeast-1
+          usage_type_prefix: APS1-
+        - region: ap-southeast-2
+          usage_type_prefix: APS2-
+        - region: ap-southeast-3
+          usage_type_prefix: APS4-
+        - region: ap-southeast-4
+          usage_type_prefix: APS6-
+        - region: ap-southeast-5
+          usage_type_prefix: APS7-
+        - region: ap-southeast-6
+          usage_type_prefix: APS8-
+        - region: ap-southeast-7
+          usage_type_prefix: APS9-
+        - region: ca-central-1
+          usage_type_prefix: CAN1-
+        - region: ca-west-1
+          usage_type_prefix: CAN2-
+        - region: eu-central-1
+          usage_type_prefix: EUC1-
+        - region: eu-central-2
+          usage_type_prefix: EUC2-
+        - region: eu-north-1
+          usage_type_prefix: EUN1-
+        - region: eu-south-1
+          usage_type_prefix: EUS1-
+        - region: eu-south-2
+          usage_type_prefix: EUS2-
+        - region: eu-west-1
+          usage_type_prefix: EU-
+        - region: eu-west-2
+          usage_type_prefix: EUW2-
+        - region: eu-west-3
+          usage_type_prefix: EUW3-
+        - region: il-central-1
+          usage_type_prefix: ILC1-
+        - region: me-central-1
+          usage_type_prefix: MEC1-
+        - region: me-south-1
+          usage_type_prefix: MES1-
+        - region: mx-central-1
+          usage_type_prefix: MXC1-
+        - region: sa-east-1
+          usage_type_prefix: SAE1-
+        - region: us-east-1
+        - region: us-east-2
+          usage_type_prefix: USE2-
+        - region: us-gov-east-1
+          usage_type_prefix: UGE1-
+        - region: us-gov-west-1
+          usage_type_prefix: UGW1-
+        - region: us-west-1
+          usage_type_prefix: USW1-
+      rows:
+        - prices: {af-south-1: "0.0595", ap-east-1: "0.055", ap-east-2: "0.045", ap-northeast-1: "0.05", ap-northeast-2: "0.05", ap-northeast-3: "0.05", ap-south-1: "0.05", ap-south-2: "0.05", ap-southeast-1: "0.05", ap-southeast-2: "0.055", ap-southeast-3: "0.05", ap-southeast-4: "0.055", ap-southeast-5: "0.045", ap-southeast-6: "0.0577", ap-southeast-7: "0.045", ca-central-1: "0.055", ca-west-1: "0.055", eu-central-1: "0.054", eu-central-2: "0.059", eu-north-1: "0.0475", eu-south-1: "0.0525", eu-south-2: "0.05", eu-west-1: "0.05", eu-west-2: "0.053", eu-west-3: "0.053", il-central-1: "0.06", me-central-1: "0.055", me-south-1: "0.055", mx-central-1: "0.053", sa-east-1: "0.068", us-east-1: "0.05", us-east-2: "0.05", us-gov-east-1: "0.066", us-gov-west-1: "0.066", us-west-1: "0.055", us-west-2: "0.05"}
+    - name: ebs-snapshot-archive-storage
+      service_name: Amazon Elastic Block Store
+      pricing_unit: GB-months
+      currency: USD
+      price_source: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261224172308/{region}/index.csv"
+      retrieved_on: "2026-12-25"
+      aws_selector:
+        offer_code: AmazonEC2
+        usage_type: EBS:SnapshotArchiveStorage
+      regions:
+        - region: us-west-2
+          usage_type_prefix: USW2-
+        - region: af-south-1
+          usage_type_prefix: AFS1-
+        - region: ap-east-1
+          usage_type_prefix: APE1-
+        - region: ap-east-2
+          usage_type_prefix: APE2-
+        - region: ap-northeast-1
+          usage_type_prefix: APN1-
+        - region: ap-northeast-2
+          usage_type_prefix: APN2-
+        - region: ap-northeast-3
+          usage_type_prefix: APN3-
+        - region: ap-south-1
+          usage_type_prefix: APS3-
+        - region: ap-south-2
+          usage_type_prefix: APS5-
+        - region: ap-southeast-1
+          usage_type_prefix: APS1-
+        - region: ap-southeast-2
+          usage_type_prefix: APS2-
+        - region: ap-southeast-3
+          usage_type_prefix: APS4-
+        - region: ap-southeast-4
+          usage_type_prefix: APS6-
+        - region: ap-southeast-5
+          usage_type_prefix: APS7-
+        - region: ap-southeast-6
+          usage_type_prefix: APS8-
+        - region: ap-southeast-7
+          usage_type_prefix: APS9-
+        - region: ca-central-1
+          usage_type_prefix: CAN1-
+        - region: ca-west-1
+          usage_type_prefix: CAN2-
+        - region: eu-central-1
+          usage_type_prefix: EUC1-
+        - region: eu-central-2
+          usage_type_prefix: EUC2-
+        - region: eu-north-1
+          usage_type_prefix: EUN1-
+        - region: eu-south-1
+          usage_type_prefix: EUS1-
+        - region: eu-south-2
+          usage_type_prefix: EUS2-
+        - region: eu-west-1
+          usage_type_prefix: EU-
+        - region: eu-west-2
+          usage_type_prefix: EUW2-
+        - region: eu-west-3
+          usage_type_prefix: EUW3-
+        - region: il-central-1
+          usage_type_prefix: ILC1-
+        - region: me-central-1
+          usage_type_prefix: MEC1-
+        - region: me-south-1
+          usage_type_prefix: MES1-
+        - region: mx-central-1
+          usage_type_prefix: MXC1-
+        - region: sa-east-1
+          usage_type_prefix: SAE1-
+        - region: us-east-1
+        - region: us-east-2
+          usage_type_prefix: USE2-
+        - region: us-gov-east-1
+          usage_type_prefix: UGE1-
+        - region: us-gov-west-1
+          usage_type_prefix: UGW1-
+        - region: us-west-1
+          usage_type_prefix: USW1-
+      rows:
+        - prices: {af-south-1: "0.0148", ap-east-1: "0.01375", ap-east-2: "0.01125", ap-northeast-1: "0.0125", ap-northeast-2: "0.0125", ap-northeast-3: "0.0125", ap-south-1: "0.0125", ap-south-2: "0.0125", ap-southeast-1: "0.0125", ap-southeast-2: "0.01375", ap-southeast-3: "0.0125", ap-southeast-4: "0.01375", ap-southeast-5: "0.0113", ap-southeast-6: "0.0144", ap-southeast-7: "0.0113", ca-central-1: "0.01375", ca-west-1: "0.01375", eu-central-1: "0.0135", eu-central-2: "0.01475", eu-north-1: "0.011875", eu-south-1: "0.013125", eu-south-2: "0.0125", eu-west-1: "0.0125", eu-west-2: "0.01325", eu-west-3: "0.01325", il-central-1: "0.015", me-central-1: "0.01375", me-south-1: "0.01375", mx-central-1: "0.0131", sa-east-1: "0.017", us-east-1: "0.0125", us-east-2: "0.0125", us-gov-east-1: "0.0165", us-gov-west-1: "0.0165", us-west-1: "0.01375", us-west-2: "0.0125"}
     - name: nat-gateway-data-processed
       service_name: Amazon Virtual Private Cloud
       pricing_unit: GB

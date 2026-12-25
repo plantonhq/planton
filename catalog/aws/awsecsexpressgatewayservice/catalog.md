@@ -1,6 +1,6 @@
 # AWS ECS Express Gateway Service
 
-Runs one container image as an HTTPS service with nothing around it to build. ECS Express Mode puts the container on Fargate behind its own address, `https://<id>.ecs.<region>.on.aws`, and provisions and owns the rest: the cluster, an Application Load Balancer shared by up to 25 Express services in a VPC, its certificate and HTTPS listener, security groups, autoscaling, a log group and a deployment alarm. You give an image and two IAM roles; every update rolls out as a canary and rolls back on failure. Express itself carries no charge: you pay for the Fargate tasks, the load balancer and logs.
+Runs one container image as an HTTPS service with nothing around it to build. ECS Express Mode puts the container on Fargate behind its own address, `https://<id>.ecs.<region>.on.aws`, and provisions and owns the rest: the cluster, an Application Load Balancer shared by up to 25 Express services in a VPC, its certificate and HTTPS listener, security groups, autoscaling, a log group and a deployment alarm. You give an image and two IAM roles; every update rolls out as a canary and rolls back on failure. Express itself carries no charge: you pay for the Fargate tasks, the load balancer and its public addresses, the secrets it keeps, and logs.
 
 ## What Gets Created
 

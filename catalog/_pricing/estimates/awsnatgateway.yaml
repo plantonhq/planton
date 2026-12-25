@@ -39,7 +39,7 @@ spec:
           basis: every GB that passes through the gateway, in either direction
       exclusions:
         - data processing bills per GB in both directions -- the dominant real-world cost, entirely traffic-dependent
-        - the attached Elastic IP bills as a public IPv4 address on its own AwsElasticIp component
+        - the Elastic IP named in allocation_id bills as a public IPv4 address, on its own AwsElasticIp component when it is one
         - cross-AZ transfer applies for traffic reaching the gateway from other zones
       notes: The hourly charge is the committed floor; a chatty private subnet can multiply it through data processing.
     - preset: 02-private-nat-gateway
@@ -77,13 +77,17 @@ spec:
         - service_name: Amazon Virtual Private Cloud
           sku_meter: NAT gateway hours
           pricing_unit: hours
-          pricing_quantity: "1460"
-          quantity_basis: a regional gateway bills NAT hours once per Availability Zone it spans; priced at the two-AZ minimum of a multi-AZ VPC, 2 x 730 hours
+          pricing_quantity: "730"
+          quantity_basis: a regional gateway bills its hours once per zone it is active in; at least one zone, x 730 hours
           list_unit_price: "0.045"
-          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261223191750/us-west-2/index.csv
-          retrieved_on: "2026-12-24"
-          list_cost: "65.7000"
-      total_list_cost: "65.7000"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261224172308/us-west-2/index.csv
+          retrieved_on: "2026-12-25"
+          list_cost: "32.8500"
+          at_most_quantity: "2920"
+          at_most_basis: AWS adds a zone wherever the VPC has workloads, up to every zone in the region, x 730 hours
+          at_most_cost: "131.4000"
+      total_list_cost: "32.8500"
+      total_at_most_cost: "131.4000"
       rates:
         - sku_meter: NAT gateway data processed
           service_name: Amazon Virtual Private Cloud
@@ -94,6 +98,4 @@ spec:
           basis: every GB that passes through the gateway, in either direction
       exclusions:
         - data processing bills per GB in both directions -- the dominant real-world cost, entirely traffic-dependent
-        - each additional Availability Zone in the VPC adds another 730 gateway-hours per month
-        - the AWS-managed public IPv4 addresses (one per zone) bill per address
-      notes: Estimated at the smallest multi-AZ layout; a three-AZ VPC raises the gateway-hours line by half again.
+      notes: In automatic mode AWS runs the gateway in each zone where the VPC has workloads, so the figure for now is one zone and the most is every zone in the region.

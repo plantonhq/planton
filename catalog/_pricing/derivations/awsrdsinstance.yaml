@@ -877,6 +877,15 @@ spec:
           - key: deployment
             constant: single-az
       basis: gp3 includes 125 MiB/s free -- only the excess over it (storage_throughput minus 125) bills monthly
+    - sku_meter: Secrets Manager secrets
+      applies_when:
+        - field_path: manage_master_user_password
+          op: equals
+          value: "true"
+      quantity:
+        - constant: "1"
+      price_slug: secretsmanager-secret
+      basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
   rates:
     - sku_meter: backup storage
       applies_when:

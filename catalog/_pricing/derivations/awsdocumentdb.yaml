@@ -104,6 +104,15 @@ spec:
             field_path: serverless_v2_scaling.max_capacity
         - hours_in_month: true
       at_most_basis: every serverless instance at the scaling ceiling's DCUs (max_capacity) x 730 hours
+    - sku_meter: Secrets Manager secrets
+      applies_when:
+        - field_path: manage_master_user_password
+          op: equals
+          value: "true"
+      quantity:
+        - constant: "1"
+      price_slug: secretsmanager-secret
+      basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
   rates:
     - sku_meter: cluster storage
       applies_when:

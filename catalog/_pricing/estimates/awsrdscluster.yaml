@@ -28,7 +28,16 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           list_cost: "379.6000"
-      total_list_cost: "379.6000"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "380.0000"
       rates:
         - sku_meter: cluster storage
           service_name: Amazon Relational Database Service
@@ -78,7 +87,16 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           list_cost: "379.6000"
-      total_list_cost: "379.6000"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "380.0000"
       rates:
         - sku_meter: cluster storage
           service_name: Amazon Relational Database Service
@@ -126,6 +144,15 @@ spec:
       currency: USD
       hours_per_month: 730
       line_items:
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
         - service_name: Amazon Relational Database Service
           sku_meter: serverless capacity
           pricing_unit: ACU-hours
@@ -138,8 +165,8 @@ spec:
           at_most_quantity: "11680"
           at_most_basis: each serverless instance at the most capacity units it can use (max_capacity) x 730 hours
           at_most_cost: "1401.6000"
-      total_list_cost: "0.00"
-      total_at_most_cost: "1401.6000"
+      total_list_cost: "0.4000"
+      total_at_most_cost: "1402.0000"
       rates:
         - sku_meter: cluster storage
           service_name: Amazon Relational Database Service
@@ -190,7 +217,16 @@ spec:
           price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/20261218175724/us-west-2/index.json
           retrieved_on: "2026-12-24"
           list_cost: "189.8000"
-      total_list_cost: "189.8000"
+        - service_name: AWS Secrets Manager
+          sku_meter: Secrets Manager secrets
+          pricing_unit: secret-months
+          pricing_quantity: "1"
+          quantity_basis: the master password AWS keeps in Secrets Manager, one secret for as long as the database exists
+          list_unit_price: "0.4"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSSecretsManager/20261210175428/us-west-2/index.json
+          retrieved_on: "2026-12-24"
+          list_cost: "0.4000"
+      total_list_cost: "190.2000"
       rates:
         - sku_meter: cluster storage
           service_name: Amazon Relational Database Service
