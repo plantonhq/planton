@@ -17,6 +17,9 @@ spec:
   #   role fixture, managed logging and CloudWatch logging with no log types
   #   (the defaults the modules state); the second act turns managed
   #   logging off.
+  # - spark-to-sql: an Apache Spark 3.5 workgroup moved to AUTO, a SQL
+  #   engine; AWS refuses a change of engine family in place, so the second
+  #   act is judged a replacement.
   #
   # Excluded from live lanes with reasons (proven by spec tests + the
   # offline plan gate against e2e/manifest.yaml):

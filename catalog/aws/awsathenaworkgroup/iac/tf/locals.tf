@@ -39,6 +39,16 @@ locals {
   # workgroup an explicit AUTO would.
   selected_engine_version = var.spec.selected_engine_version != "" ? var.spec.selected_engine_version : "AUTO"
 
+  # The engine family, fixed when the workgroup is created: AWS refuses to
+  # move a workgroup between Apache Spark, PySpark and SQL engines in place.
+  # A version change within one family updates in place; a change of family
+  # replaces the workgroup through terraform_data.engine_family.
+  engine_family = (
+    startswith(local.selected_engine_version, "Apache Spark") ? "apache-spark" :
+    startswith(local.selected_engine_version, "PySpark") ? "pyspark" :
+    "sql"
+  )
+
   # AWS keeps monitoring only on Apache Spark engines (the spec refuses it
   # elsewhere), and turns managed logging on when such a workgroup is
   # created. So every Spark workgroup sends its monitoring block with managed

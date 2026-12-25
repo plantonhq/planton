@@ -16,7 +16,9 @@ Use an Athena workgroup to:
 - **Enforce governance**: Lock workgroup configuration so individual queries
   cannot override result locations or encryption settings.
 - **Pin engine versions**: Control which Athena engine version runs queries,
-  avoiding surprises from automatic upgrades.
+  avoiding surprises from automatic upgrades. A version change within one
+  engine family (Apache Spark, PySpark, SQL) updates the workgroup in place;
+  a change of family replaces it, with its query history and saved queries.
 - **Run Spark workloads**: Use Apache Spark on Athena with an execution role
   for PySpark notebooks, with session content encrypted under your KMS key.
 - **Propagate workforce identity**: Integrate IAM Identity Center so queries

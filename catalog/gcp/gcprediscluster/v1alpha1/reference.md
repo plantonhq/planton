@@ -22,9 +22,9 @@ engine should be Valkey rather than Redis.
 Behavior an operator must know:
 
   - Immutable after creation: project_id, cluster_name, region,
-    authorization_mode, transit_encryption_mode, and the seed sources
-    (gcs_source / managed_backup_source) -- a change replaces the
-    cluster, and removing a seed source counts as a change.
+    authorization_mode, transit_encryption_mode, psc_configs, and the
+    seed sources (gcs_source / managed_backup_source) -- a change
+    replaces the cluster, and removing a seed source counts as a change.
     zone_distribution_config is fixed too, but a change replaces nothing:
     the provider plans it in place, sends nothing, and re-plans forever.
     Everything else -- shard_count, replica_count, node_type,
@@ -246,7 +246,10 @@ supported subset are accepted. Updates in place.
 Consumer networks for Google-managed Private Service Connect
 endpoints. Google supports one entry today. Leave empty to publish
 service attachments only and register hand-built connections through
-GcpRedisClusterEndpointSet. Updates in place.
+GcpRedisClusterEndpointSet. Fixed at creation: Google refuses to move a
+running cluster to another network, so a change replaces the cluster
+(the old one is deleted first, with its data; deletion protection makes
+Google refuse it). Adding or removing the entry counts as a change.
 
 - rule: {"repeated":{"maxItems":"1"}}
 

@@ -10,6 +10,9 @@ Provisions an Amazon Athena workgroup using Pulumi (Go).
   Center integration, S3 Access Grants, and, on Apache Spark engines, the
   three monitoring/logging arms (CloudWatch, managed, S3), with managed
   logging always stated so AWS's own setting never shows as a change.
+  AWS refuses to move a workgroup between engine families (Apache Spark,
+  PySpark, SQL) in place, so a change of family replaces the workgroup,
+  shown in the plan; a version change within one family updates it.
 
 ## How It Works
 

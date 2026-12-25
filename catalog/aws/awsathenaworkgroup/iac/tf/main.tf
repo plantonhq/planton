@@ -16,6 +16,17 @@
 #     (managed results, the three logging arms), the block's presence in the
 #     spec asserts it: enabled is hardcoded true because "present but
 #     disabled" and "absent" are the same AWS state.
+# AWS refuses to move a workgroup between engine families in place
+# (Apache Spark, PySpark, SQL), while the provider plans that move as an
+# update. This tracker holds the family, so a change of family replaces the
+# workgroup, visibly in the plan, and a version change within one family
+# still updates it in place. It holds nothing in AWS: an import through
+# Planton creates it before the next plan, and a workgroup Planton deployed
+# before it existed gets it from its next deploy without a replacement.
+resource "terraform_data" "engine_family" {
+  input = local.engine_family
+}
+
 resource "aws_athena_workgroup" "this" {
   name = local.workgroup_name
 
@@ -31,6 +42,10 @@ resource "aws_athena_workgroup" "this" {
   # queries or prepared statements.
   force_destroy = var.spec.force_destroy
   tags          = local.tags
+
+  lifecycle {
+    replace_triggered_by = [terraform_data.engine_family]
+  }
 
   configuration {
     # 0 means "no limit" in the spec; the provider expresses no-limit by

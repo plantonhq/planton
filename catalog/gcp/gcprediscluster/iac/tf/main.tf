@@ -20,6 +20,27 @@ resource "google_project_service" "networkconnectivity_api" {
   disable_on_destroy         = false
 }
 
+# Google fixes a cluster's private network at creation: psc_configs is not
+# in the fields it lets an update change, yet the provider sends it on a
+# change, and Google refuses that with a 400. The provider also never reads
+# psc_configs back, so after an import it would always look changed. The
+# cluster therefore ignores psc_configs, and this tracker carries the
+# networks instead: a changed network replaces the cluster, visibly in the
+# plan, and the new cluster is created on the new network. Deletion
+# protection, when on, makes Google refuse that replacement.
+#
+# The tracker holds nothing in Google Cloud and has no import of its own.
+# OpenTofu replaces the cluster when the tracker is created in the same plan
+# as well as when it changes, so an import must create it before the next
+# plan. An import through Planton does; by hand, run
+# `tofu apply -target=terraform_data.psc_configs`. A cluster Planton deployed
+# before this tracker existed keeps it too: when the networks equal what the
+# cluster last applied, Planton's deploy creates the tracker and leaves the
+# cluster alone.
+resource "terraform_data" "psc_configs" {
+  input = [for psc in var.spec.psc_configs : psc.network]
+}
+
 # The Memorystore for Redis Cluster. Connectivity is Private Service
 # Connect: with psc_configs set, service connectivity automation places
 # the endpoints (a GcpServiceConnectionPolicy for the gcp-memorystore-redis
@@ -28,13 +49,13 @@ resource "google_project_service" "networkconnectivity_api" {
 # their own forwarding rules through GcpRedisClusterEndpointSet.
 #
 # The immutables (ForceNew, a change replaces the cluster): project, name,
-# region, authorization_mode, transit_encryption_mode, and the seed sources
-# (removing one counts as a change). zone_distribution_config is ForceNew
-# on the block only, not on mode or zone, so a changed value plans in
-# place, sends nothing, and re-plans on every deploy. shard_count,
-# replica_count, node_type, redis_configs, kms_key, psc_configs,
-# persistence, backups, maintenance, the replication role, labels, and
-# deletion protection all update in place.
+# region, authorization_mode, transit_encryption_mode, the seed sources
+# (removing one counts as a change), and psc_configs (through the tracker
+# above). zone_distribution_config is ForceNew on the block only, not on
+# mode or zone, so a changed value plans in place, sends nothing, and
+# re-plans on every deploy. shard_count, replica_count, node_type,
+# redis_configs, kms_key, persistence, backups, maintenance, the
+# replication role, labels, and deletion protection all update in place.
 resource "google_redis_cluster" "this" {
   name        = local.cluster_name
   project     = local.project_id
@@ -194,6 +215,11 @@ resource "google_redis_cluster" "this" {
     content {
       backup = managed_backup_source.value.backup
     }
+  }
+
+  lifecycle {
+    ignore_changes       = [psc_configs]
+    replace_triggered_by = [terraform_data.psc_configs]
   }
 
   depends_on = [

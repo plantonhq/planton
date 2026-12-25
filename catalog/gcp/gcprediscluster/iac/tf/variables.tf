@@ -63,7 +63,10 @@ variable "spec" {
     # Consumer networks for Google-managed Private Service Connect
     # endpoints. Google supports one entry today. Leave empty to publish
     # service attachments only and register hand-built connections through
-    # GcpRedisClusterEndpointSet. Updates in place.
+    # GcpRedisClusterEndpointSet. Fixed at creation: Google refuses to move a
+    # running cluster to another network, so a change replaces the cluster
+    # (the old one is deleted first, with its data; deletion protection makes
+    # Google refuse it). Adding or removing the entry counts as a change.
     psc_configs = optional(list(object({
       # Consumer VPC network the automatic endpoints land in. The API takes
       # the relative resource path (projects/{project}/global/networks/{name});

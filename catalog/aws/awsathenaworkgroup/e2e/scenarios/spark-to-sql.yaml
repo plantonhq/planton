@@ -1,0 +1,31 @@
+# AwsAthenaWorkgroup engine-family scenario: AWS refuses to move a workgroup
+# between engine families in place, so moving an Apache Spark workgroup to a
+# SQL engine must replace it. The first act is an Apache Spark 3.5 workgroup
+# with its execution role (e2e/prerequisites/awsiamrole.yaml); the second act
+# moves it to AUTO, a SQL engine, and is judged a replacement.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsAthenaWorkgroup
+metadata:
+  name: planton-oss-e2e-awsathwg-s2sql
+  id: planton-oss-e2e-awsathwg-s2sql
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsathenaworkgroup
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: spark-to-sql.to.yaml # the change of family
+    planton.dev/e2e-prerequisites: "AwsIamRole"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E Athena workgroup moved from Apache Spark to SQL
+  selectedEngineVersion: Apache Spark version 3.5
+  executionRole:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-athena-spark-role
+      fieldPath: status.outputs.role_arn
+  forceDestroy: true

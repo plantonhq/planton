@@ -262,7 +262,14 @@ func workgroup(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) erro
 		args.Description = pulumi.StringPtr(spec.Description)
 	}
 
-	wg, err := athena.NewWorkgroup(ctx, locals.Target.Metadata.Name, args, pulumi.Provider(provider))
+	// AWS refuses to move a workgroup between engine families in place
+	// (Apache Spark, PySpark, SQL), while the provider plans that move as an
+	// update. The family is the replacement trigger, so a change of family
+	// replaces the workgroup and a version change within one family updates
+	// it in place. The engine version is never ignored, so the new workgroup
+	// is created on the new engine.
+	wg, err := athena.NewWorkgroup(ctx, locals.Target.Metadata.Name, args, pulumi.Provider(provider),
+		pulumi.ReplacementTrigger(pulumi.String(engineFamily(selectedEngineVersion))))
 	if err != nil {
 		return errors.Wrap(err, "failed to create Athena workgroup")
 	}
@@ -280,4 +287,17 @@ func workgroup(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) erro
 	ctx.Export(OpEffectiveEngineVersion, wg.Configuration.EngineVersion().EffectiveEngineVersion().Elem())
 
 	return nil
+}
+
+// engineFamily names the engine family a selected engine version belongs to:
+// "apache-spark", "pyspark" or "sql" (AUTO and every "Athena engine version").
+func engineFamily(selectedEngineVersion string) string {
+	switch {
+	case strings.HasPrefix(selectedEngineVersion, "Apache Spark"):
+		return "apache-spark"
+	case strings.HasPrefix(selectedEngineVersion, "PySpark"):
+		return "pyspark"
+	default:
+		return "sql"
+	}
 }

@@ -1,0 +1,26 @@
+# The second act of spark-to-sql.yaml: the same workgroup moved to AUTO, a
+# SQL engine. AWS refuses that in place, so the workgroup is replaced. Not a
+# scenario of its own: the second-act annotation keeps discovery from running
+# it as a lane.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsAthenaWorkgroup
+metadata:
+  name: planton-oss-e2e-awsathwg-s2sql
+  id: planton-oss-e2e-awsathwg-s2sql
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsathenaworkgroup
+  annotations:
+    planton.dev/e2e: 'true'
+    planton.dev/e2e-prerequisites: AwsIamRole
+    planton.dev/e2e-second-act: spark-to-sql.yaml
+    planton.dev/e2e-expect-upgrade: replaced
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E Athena workgroup moved from Apache Spark to SQL
+  selectedEngineVersion: AUTO
+  forceDestroy: true

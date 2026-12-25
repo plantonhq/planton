@@ -137,8 +137,10 @@ type AwsAthenaWorkgroupSpec struct {
 	// engine version ..."), and SQL (AUTO, "Athena engine version ..."). AWS
 	// refuses to move a workgroup between any two of them in place (measured
 	// 2026-12-25: a PySpark workgroup refused both AUTO and "Athena engine
-	// version 3", and "Apache Spark version 3.5"). To change family, create a
-	// new workgroup.
+	// version 3", and "Apache Spark version 3.5"). A change of family
+	// replaces the workgroup, shown in the plan, and its query history and
+	// saved queries go with it; a version change within one family updates in
+	// place.
 	SelectedEngineVersion string `protobuf:"bytes,11,opt,name=selected_engine_version,json=selectedEngineVersion,proto3" json:"selected_engine_version,omitempty"`
 	// IAM role ARN assumed by the workgroup for Apache Spark workloads and for
 	// IAM Identity Center-enabled workgroups. Standard Athena SQL workgroups do
