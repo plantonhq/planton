@@ -52,6 +52,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: "AWS checks the network the scraper joins. EC2 lets no Describe action be scoped to a resource."
+      - sid: ReadDestinationWorkspace
+        actions:
+          - aps:DescribeWorkspace
+        resources:
+          - arn:aws:aps:*:*:workspace/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: "AWS reads the workspace the scraper delivers to with the permissions of the identity that deploys."
       - sid: ManageScraperLogging
         actions:
           - aps:UpdateScraperLoggingConfiguration

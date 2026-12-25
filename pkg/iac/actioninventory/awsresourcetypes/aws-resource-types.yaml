@@ -1403,6 +1403,8 @@ services:
       - "GetPrompt"
       - "GetProvisionedModelThroughput"
       - "GetUseCaseForModelAccess"
+      - "InvokeModel"
+      - "InvokeModelWithResponseStream"
       - "ListFoundationModelAgreementOffers"
       - "ListTagsForResource"
       - "PrepareAgent"
@@ -1491,6 +1493,8 @@ services:
           - "CreateInferenceProfile"
           - "DeleteInferenceProfile"
           - "GetInferenceProfile"
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -1498,6 +1502,7 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:async-invoke/${ResourceId}"
         actions:
+          - "InvokeModel"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -1519,6 +1524,12 @@ services:
           - "TagResource"
           - "UntagResource"
           - "UpdateGuardrail"
+      - name: "bedrock-marketplace-model-endpoint"
+        arn_formats:
+          - "arn:${Partition}:bedrock:${Region}:${Account}:marketplace/model-endpoint/all-access"
+        actions:
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
       - name: "blueprint"
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:blueprint/${BlueprintId}"
@@ -1548,6 +1559,8 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:custom-model-deployment/${ResourceId}"
         actions:
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -1579,6 +1592,12 @@ services:
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
+      - name: "default-prompt-router"
+        arn_formats:
+          - "arn:${Partition}:bedrock:${Region}:${Account}:default-prompt-router/${ResourceId}"
+        actions:
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
       - name: "evaluation-job"
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:evaluation-job/${ResourceId}"
@@ -1610,6 +1629,8 @@ services:
           - "CreateInferenceProfile"
           - "CreateModelCustomizationJob"
           - "CreateProvisionedModelThroughput"
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
       - name: "guardrail"
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:guardrail/${GuardrailId}"
@@ -1631,6 +1652,8 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:imported-model/${ResourceId}"
         actions:
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -1640,6 +1663,8 @@ services:
         actions:
           - "CreateInferenceProfile"
           - "GetInferenceProfile"
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
       - name: "knowledge-base"
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:knowledge-base/${KnowledgeBaseId}"
@@ -1701,6 +1726,8 @@ services:
           - "arn:${Partition}:bedrock:${Region}:${Account}:project/${ResourceId}"
         actions:
           - "AllowVendedLogDeliveryForResource"
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -1718,6 +1745,8 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:prompt-router/${ResourceId}"
         actions:
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -1736,6 +1765,8 @@ services:
         actions:
           - "DeleteProvisionedModelThroughput"
           - "GetProvisionedModelThroughput"
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
@@ -1757,9 +1788,17 @@ services:
         arn_formats:
           - "arn:${Partition}:bedrock:${Region}:${Account}:smart-router/${ResourceId}"
         actions:
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
           - "ListTagsForResource"
           - "TagResource"
           - "UntagResource"
+      - name: "system-tool"
+        arn_formats:
+          - "arn:${Partition}:bedrock::${Account}:system-tool/${ResourceId}"
+        actions:
+          - "InvokeModel"
+          - "InvokeModelWithResponseStream"
   - prefix: bedrock-agentcore
     source_url: https://servicereference.us-east-1.amazonaws.com/v1/bedrock-agentcore/bedrock-agentcore.json
     source_modified: "2026-12-15"
@@ -6007,6 +6046,7 @@ services:
       - "GetPolicy"
       - "GetProvisionedConcurrencyConfig"
       - "GetRuntimeManagementConfig"
+      - "InvokeFunction"
       - "ListEventSourceMappings"
       - "ListTags"
       - "ListVersionsByFunction"
@@ -6079,6 +6119,7 @@ services:
           - "GetFunctionUrlConfig"
           - "GetPolicy"
           - "GetRuntimeManagementConfig"
+          - "InvokeFunction"
           - "ListTags"
           - "ListVersionsByFunction"
           - "PublishVersion"

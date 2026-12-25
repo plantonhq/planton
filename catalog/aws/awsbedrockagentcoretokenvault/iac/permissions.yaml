@@ -27,7 +27,11 @@ spec:
           - kms:DescribeKey
           - kms:CreateGrant
           - kms:Decrypt
+          - kms:Encrypt
           - kms:GenerateDataKey
+          - kms:GenerateDataKeyWithoutPlaintext
+          - kms:ReEncryptFrom
+          - kms:ReEncryptTo
         resources:
           - arn:aws:kms:*:*:key/*
         provenance: derived

@@ -54,6 +54,80 @@ spec:
         reach: target
         privilege: ordinary
         notes: Covers aws_bedrockagentcore_online_evaluation_config / bedrock.AgentcoreOnlineEvaluationConfig for spec.online_evaluation_configs entries. Update also carries the enabled knob's execution_status half (ENABLED/DISABLED), so toggling continuous evaluation is an Update, not a replace. All three scope to the online-evaluation-config ARN.
+      - sid: CallJudgeModel
+        actions:
+          - bedrock:InvokeModel
+          - bedrock:InvokeModelWithResponseStream
+        resources:
+          - arn:aws:bedrock:*::foundation-model/*
+          - arn:aws:bedrock:*:*:inference-profile/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: evaluators
+        notes: "AgentCore makes a test call to an evaluator's judge model with the permissions of the identity that deploys. Its refusal blames the role; CloudTrail names the deployer."
+      - sid: CheckEvaluatorFunction
+        actions:
+          - lambda:GetFunction
+          - lambda:InvokeFunction
+        resources:
+          - arn:aws:lambda:*:*:function:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: evaluators
+        notes: "AgentCore looks up a code evaluator's function with the permissions of the identity that deploys. AWS publishes both actions."
+      - sid: CreateHarnessRuntimeAndMemory
+        actions:
+          - bedrock-agentcore:CreateAgentRuntime
+          - bedrock-agentcore:CreateMemory
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: harnesses
+        notes: "A harness is built on a runtime and a memory of its own, which have no ID yet when AWS checks this."
+      - sid: ManageHarnessRuntimeAndMemory
+        actions:
+          - bedrock-agentcore:GetAgentRuntime
+          - bedrock-agentcore:UpdateAgentRuntime
+          - bedrock-agentcore:DeleteAgentRuntime
+          - bedrock-agentcore:CreateAgentRuntimeEndpoint
+          - bedrock-agentcore:GetAgentRuntimeEndpoint
+          - bedrock-agentcore:UpdateAgentRuntimeEndpoint
+          - bedrock-agentcore:DeleteAgentRuntimeEndpoint
+          - bedrock-agentcore:GetMemory
+          - bedrock-agentcore:UpdateMemory
+          - bedrock-agentcore:DeleteMemory
+        resources:
+          - arn:aws:bedrock-agentcore:*:*:runtime/*
+          - arn:aws:bedrock-agentcore:*:*:memory/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: harnesses
+        notes: "Changing or deleting a harness changes or deletes the runtime and memory under it, with the permissions of the identity that deploys."
+      - sid: ManageHarnessWorkloadIdentity
+        actions:
+          - bedrock-agentcore:CreateWorkloadIdentity
+          - bedrock-agentcore:GetWorkloadIdentity
+          - bedrock-agentcore:UpdateWorkloadIdentity
+          - bedrock-agentcore:DeleteWorkloadIdentity
+          - bedrock-agentcore:TagResource
+          - bedrock-agentcore:UntagResource
+        resources:
+          - arn:aws:bedrock-agentcore:*:*:workload-identity-directory/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: harnesses
+        notes: "The harness's runtime gets a workload identity, made and tagged with the permissions of the identity that deploys."
       - sid: TagEvaluationResources
         actions:
           - bedrock-agentcore:TagResource
@@ -63,6 +137,8 @@ spec:
           - arn:aws:bedrock-agentcore:*:*:evaluator/*
           - arn:aws:bedrock-agentcore:*:*:harness/*
           - arn:aws:bedrock-agentcore:*:*:online-evaluation-config/*
+          - arn:aws:bedrock-agentcore:*:*:runtime/*
+          - arn:aws:bedrock-agentcore:*:*:memory/*
         provenance: derived
         reach: target
         privilege: ordinary
