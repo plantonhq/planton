@@ -65,14 +65,16 @@ The authentication page handles both login and registration. Click **Sign up** t
 
 - **Email and password** — enter your email and create a password
 - **Continue with Google** — authenticate with your Google account
+- **Continue with Apple** — authenticate with your Apple account
+- **Continue with GitHub** — authenticate with your GitHub account
 
 After completing signup, the console asks you to create your organization.
 
 <!-- SCREENSHOT: Authentication page
   Page: /auth/signup
-  Action: Show the signup form with email/password fields and Google option
+  Action: Show the signup form with email/password fields and the Google, Apple and GitHub options
   Focus: The signup form area
-  Alt: Planton signup page showing email and password fields with Continue with Google option
+  Alt: Planton signup page showing email and password fields with Continue with Google, Apple and GitHub options
 -->
 
 ## Step 2: Create Your Organization
