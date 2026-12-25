@@ -2,7 +2,7 @@
 
 *Effective date: December 19, 2026*
 
-*Last updated: December 25, 2026*
+*Last updated: December 26, 2026*
 
 ## Introduction
 
@@ -53,7 +53,7 @@ When you sign in to Planton using a third-party identity provider such as Google
 
 - **Sign in with Apple.** We receive your name and email address from your Apple Account. If you choose Hide My Email, we receive an address Apple relays to your email instead of your own. We use this information solely to create and manage your Planton account, display your identity within the Service, and communicate with you.
 
-- **GitHub Sign-In.** We receive your name, email address, profile picture, and GitHub username. Your GitHub username is also used to attribute Git commits to your Planton identity for CI/CD pipeline authorization and audit trails.
+- **GitHub Sign-In.** We receive your name, email address, profile picture, and GitHub username from your GitHub account. We use this information solely to create and manage your Planton account, display your identity within the Service, and communicate with you. Signing in with GitHub gives Planton no access to your repositories.
 
 - **Microsoft Sign-In.** We receive your name, email address, and profile picture from your Microsoft account. We use this information solely to create and manage your Planton account, display your identity within the Service, and communicate with you. We do not request access to Microsoft 365, OneDrive, Outlook, or any other Microsoft service data beyond basic profile information.
 
