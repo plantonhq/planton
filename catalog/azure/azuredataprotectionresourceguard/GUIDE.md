@@ -21,3 +21,7 @@ Vaults reference the guard by ARM ID; there is no per-vault guard object. One we
 ## Deleting the guard removes the gate
 
 The guard deletes cleanly even while vaults reference it -- and with it goes the approval requirement. Treat guard deletion as itself a privileged operation: gate it with resource locks or pipeline approvals, because Azure will not gate the guard with itself.
+
+## No custom role with exact permissions can deploy a guard
+
+Azure authorizes calls on a guard against `Microsoft.DataProtection/resourceGuards/*`, a name it does not publish and refuses to accept in a custom role (`InvalidActionOrNotAction`). A role holding every published resource-guard action is still refused. The deploying identity needs a role whose wildcard covers the name, such as Contributor. Keep that grant to the guard's own resource group, which should belong to a different administrator than the vaults anyway.

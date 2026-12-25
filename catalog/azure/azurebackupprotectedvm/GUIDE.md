@@ -16,7 +16,7 @@ The protection delete is asynchronous beyond what the IaC engines poll: after a 
 
 ## Soft delete holds backup data for 14 days after deletion
 
-Deleting protection soft-deletes the recovery points -- they hold vault storage (unbilled) and the VM's registration for 14 days. Re-protecting the same VM inside that window collides with the ghost: the provider recovers it automatically only when its `recover_soft_deleted_backup_protected_vm` feature is on; otherwise undelete manually (`az backup protection undelete`) or wait out the window.
+Deleting protection soft-deletes the recovery points -- they hold vault storage (unbilled) and the VM's registration for 14 days. Re-protecting the same VM inside that window collides with the ghost: the provider recovers it automatically only when its `recover_soft_deleted_backup_protected_vm` feature is on; otherwise undelete manually (`az backup protection undelete`) or wait out the window. You may not be able to switch soft delete off to skip the wait: Azure refused that on a newly created vault (`BMSUserErrorDisablingSoftDeleteStateNotAllowed`, December 2026). A vault that holds only soft-deleted items can still be deleted.
 
 ## Disk filters: exclude for savings, include for surgical protection
 

@@ -19,6 +19,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Two or more Managed Redis instances** already declaring the SAME `geoReplicationGroupName` on their default databases (set at each instance's creation — joining later recreates the database).
 - **Every member meets the group preconditions** Azure enforces at link time: BALANCED_B3 or larger, no AOF/RDB persistence, and only the RediSearch/RedisJSON modules.
+- **A role broader than this kind's exact permissions** — Azure checks an action for the linking step that it refuses to accept in a custom role, so a connection limited to the exact list is refused. Contributor on the resource group of every member covers it.
 
 ## Deploy
 

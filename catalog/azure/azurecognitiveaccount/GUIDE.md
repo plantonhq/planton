@@ -29,3 +29,7 @@ Filters live on the account (`raiPolicies`), deployments opt in by name (`raiPol
 ## Binary content filters deploy through Terraform only (for now)
 
 The graded filters (Hate, Sexual, Violence, Selfharm) carry a `severityThreshold` and deploy on both engines. The severity-less BINARY filters (Jailbreak, Indirect Attack, Protected Material Text/Code) deploy through Terraform only: the classic Pulumi SDK still requires a severity on every filter while Azure rejects one on the binary names, so the Pulumi module fails loudly rather than send a value Azure never asked for. A policy that must include a binary filter pins the resource to the Terraform provisioner until a v5-bridged Pulumi SDK ships.
+
+## A blocklist can fail the whole deploy -- test one before you rely on it
+
+Creating a `raiBlocklists` entry fails today with Azure's own "Failed to create blocklist" (a 500), after about 30 minutes of retries, and the account is left behind half-configured. Measured in December 2026 in one subscription: every region and API version tried, and the subscription's owner calling Azure directly, got the same answer, so it is not a permission. Whether other subscriptions are affected is not known. Before you put `raiBlocklists` in a manifest you depend on, create one by hand in your own subscription. If that fails, deploy the account without the list and add it later: blocklists are separate children, so adding one does not replace the account.
