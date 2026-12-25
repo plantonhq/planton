@@ -1,6 +1,6 @@
 # The second act of full-surface.yaml: the same object with one change in
-# place: the insight types. Not a scenario of its own:
-# the second-act annotation keeps discovery from running it as a lane.
+# place: only the events that change something are recorded. Not a scenario of
+# its own: the second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsCloudTrail
 metadata:
@@ -45,5 +45,9 @@ spec:
     - field: eventCategory
       equals:
       - Management
+    - field: readOnly
+      equals:
+      - 'false'
   insightTypes:
   - ApiCallRateInsight
+  - ApiErrorRateInsight

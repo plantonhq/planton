@@ -59,6 +59,7 @@ spec:
         notes: Covers aws_prometheus_alert_manager_definition (strictly one per workspace -- its provider ID is the workspace ID), aws_prometheus_query_logging_configuration, aws_prometheus_resource_policy (revision-guarded server-side), and anomaly-detector creation/listing. The service reference scopes every one of these actions to the WORKSPACE ARN -- including CreateAnomalyDetector, whose detector ARN does not exist until after the call.
       - sid: OperateAnomalyDetectors
         actions:
+          - aps:CreateAnomalyDetector
           - aps:DescribeAnomalyDetector
           - aps:PutAnomalyDetector
           - aps:DeleteAnomalyDetector
