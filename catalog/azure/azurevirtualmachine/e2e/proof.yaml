@@ -29,8 +29,8 @@ spec:
                 - vm_id
             recipe_digest: 06de24b8def34281a797da7b4f224807b9cac8ee5790de53031aaad72cfd4a00
             result: round_tripped
-          module_digest: b5775061688328573cebbee694cc113453a70848b6a1fcecedb66c1866420a35
-          proven_on: "2026-12-24"
+          module_digest: e1768b779a8b8691bd036b4e4e48c6077b46ff31fa7c42442992023f91f57450
+          proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T12:17:57Z
+          source: e2e-prove run on 2026-12-25T17:58:23Z
