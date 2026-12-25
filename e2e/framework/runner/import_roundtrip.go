@@ -99,12 +99,15 @@ func restoreRoundTripState(tc *provider.KindTestContext) error {
 
 // settleImport records into the re-imported state what the provider can't
 // read back (importsettle says which attributes, and why), exactly as the
-// platform's import job does. A type whose values are confirmed against the
-// configuration is planned first, targeted and without a refresh, from the
-// lane's own work folder: the deployed state set aside is never read, so the
-// proof stays blind. That plan holds secrets (a certificate and its password),
-// so it is run without the lane's logger and its file is removed at once. The
-// lane's state is a local file no one else writes, so it is rewritten in place.
+// platform's import job does. A type whose configured values the import
+// records (a certificate the cloud confirms by its thumbprint, a kubectl
+// manifest's settings and, when the live object holds it, its manifest) is
+// planned first, targeted and without a refresh, from the lane's own work
+// folder: the deployed state set aside is never read, so the proof stays
+// blind. That plan can hold secrets (a certificate and its password, a
+// Secret's data), so it is run without the lane's logger and its file is
+// removed at once. The lane's state is a local file no one else writes, so it
+// is rewritten in place.
 func settleImport(tc *provider.KindTestContext, opts *tt.Options, statePath string, addresses []string) error {
 	document, err := os.ReadFile(statePath)
 	if os.IsNotExist(err) {
@@ -146,11 +149,11 @@ func plannedValues(tc *provider.KindTestContext, opts *tt.Options, addresses []s
 		args = append(args, "-target="+address)
 	}
 	if _, err := tt.RunTerraformCommandE(tc.T, &silenced, args...); err != nil {
-		return nil, errors.Wrap(err, "planning the imported values the cloud confirms")
+		return nil, errors.Wrap(err, "planning the configured values the import records")
 	}
 	plan, err := tt.ShowWithStructE(tc.T, &silenced)
 	if err != nil {
-		return nil, errors.Wrap(err, "reading the plan of the imported values the cloud confirms")
+		return nil, errors.Wrap(err, "reading the plan of the configured values the import records")
 	}
 	planned := map[string]map[string]any{}
 	for _, address := range addresses {

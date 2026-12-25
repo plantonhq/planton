@@ -1937,6 +1937,8 @@ this class (tolerances cover in-place diffs; these fields force
 replaces) — the module-side ignore is the only honest fix, after which
 the tolerance is dead weight and gets retired.
 
+A third class turns a tolerated in-place diff into a replacement through the module's own wiring: the CASCADE. An importer that writes stand-ins (a setting with no cloud side at its schema default, the desired document as the live object) leaves an in-place diff the tolerances accept, and `replace_triggered_by` on that resource replaces every waiter it names, while `force_new` replaces the resource itself. First measured on `kubectl_manifest` (the four rollout-waiting workload kinds, the Job, the CloudNativePG series backup, two operators' readiness gates). The stand-in can be dangerous as well as noisy: the importer writes `apply_only = false`, and the provider's delete reads it from the state, so replacing a rollout waiter that applies the workload a second time would delete the workload. No tolerance can absorb a replace, and dropping the trigger breaks what it is for, so the import records the configured values over the importer's stand-ins (`pkg/iac/tofu/importsettle`, shape 4): the settings always, and the manifest when the live object holds every field it sets. A live object that really differs keeps its manifest, and the plan shows the difference.
+
 The SECRET sub-class takes the OPPOSITE remedy. When the never-read-back
 ForceNew field is a write-only SECRET (first live case: a container
 group's secure environment variables), `ignore_changes` is wrong --

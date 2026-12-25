@@ -40,6 +40,7 @@ go_test(
         "//catalog/digitalocean/digitaloceanbucket/v1alpha1",
         "//iac/catalogkindimportmap/v1:catalogkindimportmap",
         "//pkg/catalogkindreflect",
+        "//pkg/iac/tofu/importsettle",
         "//shared/foreignkey/v1:foreignkey",
         "@in_gopkg_yaml_v3//:yaml_v3",
         "@org_golang_google_protobuf//proto",

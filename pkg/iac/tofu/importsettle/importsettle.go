@@ -13,9 +13,8 @@
 //
 // So the import settles these attributes itself, writing into the state the
 // value the provider would have recorded had it created the resource. Nothing
-// is sent to the cloud, and an attribute that already holds a value is never
-// changed. An entry has one of three shapes, and each holds only while it is
-// true for the provider release the catalog locks:
+// is sent to the cloud. An entry has one of four shapes, and each holds only
+// while it is true for the provider release the catalog locks:
 //
 //  1. A provider's default (providerDefaults). The attribute has a schema
 //     default, the provider never reads it back, and either its update can't
@@ -28,9 +27,22 @@
 //     returns the value but returns a fingerprint of it, so the value is taken
 //     from the configuration being imported, and recorded only when the
 //     fingerprint matches. A configuration that holds something else keeps
-//     the null, and the plan honestly shows the change. Only this shape needs
-//     the planned configuration: PlannedAddresses names the addresses a caller
-//     must plan for it.
+//     the null, and the plan honestly shows the change.
+//  4. A configured value in place of the importer's stand-in (standIns). Some
+//     importers fill what they can't read with stand-ins: a setting that has
+//     no cloud side gets its schema default, and the desired document gets
+//     the live object. The settings are taken from the configuration, the
+//     only truth they have; the document is taken from it only when the live
+//     object holds everything the configured document sets, and otherwise
+//     the live object stays and the plan honestly shows the difference.
+//     Delete the entry once the provider's importer stops writing stand-ins.
+//
+// Shapes 1 to 3 fill only an attribute that is still null and never change a
+// value. Shape 4 replaces values, but only the importer's own: each entry
+// recognises the document the importer wrote by a mark a configured one never
+// carries, so a resource Planton applied, imported again, is left exactly as
+// it was. Shapes 3 and 4 need the planned configuration: PlannedAddresses
+// names the addresses a caller must plan for them.
 package importsettle
 
 import (
@@ -50,6 +62,7 @@ const (
 	ProviderDefault Shape = "the provider's default"
 	ImpliedValue    Shape = "a value the cloud implies"
 	ConfirmedValue  Shape = "a configured value the cloud confirms"
+	StandInReplaced Shape = "a configured value in place of the importer's stand-in"
 )
 
 // Settled is one attribute an import recorded.
@@ -113,13 +126,56 @@ var confirmedValues = map[string]confirmed{
 	},
 }
 
+// standIn is an importer that writes stand-ins (shape 4). Its settings are
+// recorded from the planned configuration whenever the importer's mark is on
+// the imported attributes; its document attributes (the desired document
+// first, then those the provider derives from it) only when liveHolds says
+// the imported live object holds everything the planned document sets.
+type standIn struct {
+	importerWrote func(imported map[string]any) bool
+	settings      []string
+	document      []string
+	liveHolds     func(planned, imported map[string]any) bool
+}
+
+var standIns = map[string]standIn{
+	// alekc/kubectl's importer (provider 3.0.3, internal/framework,
+	// ImportState and fillNullDefaults) stores the live object, status and
+	// managed fields included, as yaml_body, and every apply option at its
+	// schema default. The option that matters most is apply_only: the
+	// provider's Delete reads it from the state, so an imported waiter that
+	// applies a module's workload a second time (a rollout wait) would, on
+	// its first replacement, delete the workload itself. And the live object
+	// as yaml_body differs from any configured manifest, so the first plan
+	// always updates it, which replace_triggered_by turns into a replacement
+	// of every waiter on it, and force_new into a replacement of the object.
+	"kubectl_manifest": {
+		importerWrote: kubectlImporterWrote,
+		settings:      kubectlManifestSettings,
+		document:      []string{"yaml_body", "yaml_body_parsed"},
+		liveHolds:     kubectlLiveHoldsManifest,
+	},
+}
+
+// StandInSettings returns the settings shape 4 records for a resource type,
+// the ones its importer fills with stand-ins; nil when the type has no such
+// entry. The provider import catalog declares the same attributes as
+// config_only_attributes, and its conformance test holds the two together.
+func StandInSettings(resourceType string) []string {
+	return append([]string(nil), standIns[resourceType].settings...)
+}
+
 // PlannedAddresses returns the addresses, of those given, whose resource type
-// has a shape-3 entry: the ones a caller plans before Settle, so their planned
-// values can be confirmed. Nil when none has one, and no plan is needed.
+// has a shape-3 or shape-4 entry: the ones a caller plans before Settle, so
+// their planned values can be confirmed or recorded. Nil when none has one,
+// and no plan is needed.
 func PlannedAddresses(addresses []string) []string {
 	var planned []string
 	for _, address := range addresses {
-		if _, ok := confirmedValues[resourceType(address)]; ok {
+		kind := resourceType(address)
+		_, confirms := confirmedValues[kind]
+		_, standsIn := standIns[kind]
+		if confirms || standsIn {
 			planned = append(planned, address)
 		}
 	}
@@ -189,6 +245,9 @@ func Settle(document []byte, addresses []string, planned map[string]map[string]a
 					}
 				}
 			}
+			if entry, ok := standIns[kind]; ok && planned[address] != nil && entry.importerWrote(attributes) {
+				settleStandIns(entry, planned[address], attributes, record)
+			}
 		}
 	}
 	if len(settled) == 0 {
@@ -204,6 +263,40 @@ func Settle(document []byte, addresses []string, planned map[string]map[string]a
 		return nil, nil, errors.Wrap(err, "failed to encode the state with the import's settled attributes")
 	}
 	return out.Bytes(), settled, nil
+}
+
+// settleStandIns records a shape-4 entry: every setting whose planned value is
+// known and differs from the importer's, and the document attributes together
+// when every one is known and the live object holds the planned document. A
+// value the plan leaves unknown (null in the plan) is never recorded.
+func settleStandIns(entry standIn, planned, imported map[string]any, record func(string, any, Shape)) {
+	for _, name := range entry.settings {
+		if value := planned[name]; value != nil && !sameValue(value, imported[name]) {
+			record(name, value, StandInReplaced)
+		}
+	}
+	for _, name := range entry.document {
+		if planned[name] == nil {
+			return
+		}
+	}
+	if !entry.liveHolds(planned, imported) {
+		return
+	}
+	for _, name := range entry.document {
+		if !sameValue(planned[name], imported[name]) {
+			record(name, planned[name], StandInReplaced)
+		}
+	}
+}
+
+// sameValue compares a planned value with one decoded from the state by their
+// JSON: the state's numbers are json.Number, a plan's may be float64, and the
+// two must not read as different when they spell the same number.
+func sameValue(a, b any) bool {
+	left, errLeft := json.Marshal(a)
+	right, errRight := json.Marshal(b)
+	return errLeft == nil && errRight == nil && bytes.Equal(left, right)
 }
 
 // Attributes lists what was recorded, as "address.attribute (shape)", for a

@@ -138,6 +138,8 @@ that forces it, and do not deploy. When a `terraform_data` resource being
 created is what forces it, the cause is the module and no manifest edit avoids
 it: leave the resource out of Planton, and say so.
 
+One replacement is not a deletion: a Kubernetes workload's rollout waiter, `kubectl_manifest.rollout`. It applies only the workload's name, with `apply_only` on, and waits for the rollout, so it runs again after every change to the workload and its replacement deletes nothing. When it is the only replacement, beside an in-place update of the workload itself, say what the update changes and go on. Any other replacement still stops the work.
+
 When unsure of the exact format, check the tofu/terraform provider's import
 documentation for that resource type — the `--dry-run` output is a safe way
 to show the user exactly what would run before committing.

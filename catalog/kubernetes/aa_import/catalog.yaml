@@ -159,8 +159,11 @@ spec:
       id_format: "{api_version}//{kind}//{name}[//{namespace}]"
       # The importer reconstructs yaml_body from the live object and resets
       # every provider-side knob to its schema default -- none of these exist
-      # cluster-side, so a configured non-default value re-appears in the
-      # first post-import plan as an in-place update (a server-side no-op).
+      # cluster-side. The import then records the configured knobs over those
+      # stand-ins (pkg/iac/tofu/importsettle, whose list its conformance test
+      # holds equal to this one), so the first post-import plan leaves them
+      # alone. The defaults matter: apply_only = false would make a waiter's
+      # replacement delete the workload it applies a second time.
       config_only_attributes:
         - server_side_apply
         - force_conflicts
@@ -181,10 +184,14 @@ spec:
         - drift_engine
         - mask_paths
         # yaml_body itself is write-normalized rather than config-only: the
-        # importer stores the STRIPPED LIVE object (server defaults included,
-        # volatile metadata removed), so the first post-import plan re-asserts
-        # the module's rendered manifest -- a server-side no-op that
-        # converges on the second plan.
+        # importer stores the live object, status, server defaults and
+        # managedFields included (only the uid, resourceVersion,
+        # creationTimestamp, selfLink and last-applied annotation are
+        # stripped). The import records the module's rendered manifest in its
+        # place when the live object holds every field the manifest sets;
+        # when it doesn't, the first post-import plan re-applies the manifest
+        # (an in-place update, or a replacement on a force_new resource, and
+        # on every waiter whose replace_triggered_by names it).
       write_normalized_attributes:
         - yaml_body
         - yaml_body_parsed

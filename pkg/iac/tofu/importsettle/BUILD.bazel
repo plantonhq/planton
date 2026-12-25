@@ -4,6 +4,7 @@ go_library(
     name = "importsettle",
     srcs = [
         "importsettle.go",
+        "kubectlmanifest.go",
         "pfx.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/iac/tofu/importsettle",
@@ -11,6 +12,7 @@ go_library(
     deps = [
         "@com_github_pkg_errors//:errors",
         "@com_sslmate_software_src_go_pkcs12//:go-pkcs12",
+        "@in_gopkg_yaml_v3//:yaml_v3",
     ],
 )
 
@@ -20,5 +22,7 @@ go_test(
         "importsettle_test.go",
         "pfx_test.go",
     ],
+    data = glob(["testdata/**"]),
     embed = [":importsettle"],
+    deps = ["@com_sslmate_software_src_go_pkcs12//:go-pkcs12"],
 )

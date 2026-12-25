@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,6 +20,7 @@ import (
 
 	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/iac/tofu/importsettle"
 )
 
 // requireStrictYAML fails the test when a file does not survive a strict YAML
@@ -127,6 +129,17 @@ func TestImportMapConformance(t *testing.T) {
 			for _, attr := range rt.GetWriteNormalizedAttributes() {
 				if strings.TrimSpace(attr) == "" {
 					t.Errorf("%s catalog: %s declares an empty write_normalized_attributes entry", provider, rt.GetTerraformType())
+				}
+			}
+			// A type whose importer writes stand-ins for its settings has them
+			// recorded from the configuration at import (importsettle, shape
+			// 4): those settings are exactly the ones this row declares as
+			// config-only, so neither list may change without the other.
+			if settings := importsettle.StandInSettings(rt.GetTerraformType()); settings != nil {
+				declared := slices.Sorted(slices.Values(rt.GetConfigOnlyAttributes()))
+				if recorded := slices.Sorted(slices.Values(settings)); !slices.Equal(declared, recorded) {
+					t.Errorf("%s catalog: %s declares config_only_attributes %v, but the import records the stand-in settings %v (pkg/iac/tofu/importsettle)",
+						provider, rt.GetTerraformType(), declared, recorded)
 				}
 			}
 		}
