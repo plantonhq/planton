@@ -1,0 +1,53 @@
+# AzureCognitiveAccount without a blocklist: the OpenAI-kind S0 account
+# with a custom subdomain and one responsible-AI policy of graded filters,
+# proving the account and its policies on their own. The minimal scenario
+# adds a blocklist, and runs only once Azure accepts blocklists again; the
+# catalog then names rai_blocklists as the one feature no passing run held.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureCognitiveAccount
+metadata:
+  name: planton-oss-e2e-azurecognitiveaccount-nobl
+  id: planton-oss-e2e-azurecognitiveaccount-nobl
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurecognitiveaccount
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: eastus
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  name: planton-oss-e2e-cogacc-nobl
+  kind: OpenAI
+  skuName: S0
+  customSubdomainName: planton-oss-e2e-cogacc-nobl
+  raiPolicies:
+    - name: e2e-strict-chat
+      basePolicyName: Microsoft.Default
+      contentFilters:
+        - name: Hate
+          filterEnabled: true
+          blockEnabled: true
+          source: Prompt
+          severityThreshold: LOW
+        # Violence on Completion: the second graded filter proves a
+        # second severity level and the completion-side source. A
+        # BINARY filter (Jailbreak et al.) cannot ride this scenario:
+        # binary filters are severity-less and severity-less filters
+        # deploy through Terraform only (PARITY-EXCEPTION on the spec's
+        # severity_threshold field) -- this scenario runs on BOTH
+        # engines, so it carries graded filters exclusively.
+        - name: Violence
+          filterEnabled: true
+          blockEnabled: true
+          source: Completion
+          severityThreshold: MEDIUM
+      mode: BLOCKING
+  tags:
+    e2e-suite: azure
+    purpose: without-blocklist
