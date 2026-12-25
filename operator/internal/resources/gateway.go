@@ -109,6 +109,19 @@ func GatewayPortForwardCommand(crName, namespace string, localPort int32) string
 //     100m limit because nginx's 1m default would 413 large manifest applies
 //     and state-file uploads (the relay additionally enforces its 50MB
 //     transfer cap itself).
+//   - The browser API's location also carries WebSocket upgrades: a two-way
+//     gRPC call (a terminal session) reaches a browser as a WebSocket at the
+//     method's own path under /rpc, which the control plane bridges to the
+//     native call. nginx drops the hop-by-hop Upgrade and Connection headers
+//     unless they are set again, so the location forwards Upgrade as the
+//     client sent it and Connection through the standard
+//     $http_upgrade -> $connection_upgrade map ("upgrade" for a socket,
+//     "close" -- nginx's own default -- for every other request). The same
+//     3600s read and send timeouts keep an idle shell open; the session's
+//     own 15s pings keep it well inside them. The Ingress and Gateway API
+//     doors need nothing for this: ingress-nginx and Gateway
+//     implementations pass upgrades by default, and the /rpc rule already
+//     carries the long timeouts there (ingress.go, httproute.go).
 //   - Identity and console routes: proxy_set_header Host preserves the
 //     browser's localhost:port origin, from which the identity server's
 //     sign-in pages and OIDC responses derive URLs (KC_PROXY_HEADERS=
@@ -128,7 +141,9 @@ func GatewayPortForwardCommand(crName, namespace string, localPort int32) string
 //     sets the same response-side fact as an annotation (ingress.go).
 func GatewayNginxConfig(crName, namespace string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;\n\nserver {\n    listen %d;\n    large_client_header_buffers 4 32k;\n\n", gatewayContainerPort)
+	fmt.Fprintf(&b, "resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;\n\n"+
+		"map $http_upgrade $connection_upgrade {\n    default upgrade;\n    '' close;\n}\n\n"+
+		"server {\n    listen %d;\n    large_client_header_buffers 4 32k;\n\n", gatewayContainerPort)
 
 	routes := FrontDoorRoutes()
 	upstreamVar := func(r FrontDoorRoute) string {
@@ -172,6 +187,10 @@ func GatewayNginxConfig(crName, namespace string) string {
 			b.WriteString("        proxy_buffering off;\n        proxy_request_buffering off;\n" +
 				"        proxy_read_timeout 3600s;\n        proxy_send_timeout 3600s;\n" +
 				"        client_max_body_size 100m;\n")
+			if r.PathPrefix == APIPathPrefix {
+				b.WriteString("        proxy_set_header Upgrade $http_upgrade;\n" +
+					"        proxy_set_header Connection $connection_upgrade;\n")
+			}
 		default:
 			b.WriteString("        proxy_set_header Host $http_host;\n" +
 				"        proxy_set_header X-Forwarded-For $remote_addr;\n" +

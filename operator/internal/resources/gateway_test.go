@@ -193,3 +193,53 @@ func TestGatewayService_TargetsNginx(t *testing.T) {
 		t.Errorf("target port = %d, want the nginx container port", svc.Spec.Ports[0].TargetPort.IntValue())
 	}
 }
+
+// A two-way gRPC call (a terminal session) reaches a browser as a WebSocket
+// at the method's own path under /rpc. nginx drops the hop-by-hop Upgrade
+// and Connection headers unless the location sets them again, so the API
+// location forwards both, through the standard map, and keeps the long
+// timeouts an idle shell needs. Only the API location: no other route
+// carries a socket.
+func TestGatewayNginxConfig_ForwardsWebSocketUpgradesOnTheAPIPath(t *testing.T) {
+	config := GatewayNginxConfig("planton", "planton-ns")
+
+	mapBlock := "map $http_upgrade $connection_upgrade {\n    default upgrade;\n    '' close;\n}\n"
+	if !strings.Contains(config, mapBlock) {
+		t.Errorf("the config must declare the $connection_upgrade map at http level:\n%s", config)
+	}
+	if strings.Index(config, mapBlock) > strings.Index(config, "server {") {
+		t.Error("the map must sit outside the server block (nginx allows map only in the http context)")
+	}
+
+	api := locationBlock(t, config, "location "+APIPathPrefix+" {")
+	for _, want := range []string{
+		"proxy_http_version 1.1;",
+		"proxy_set_header Upgrade $http_upgrade;",
+		"proxy_set_header Connection $connection_upgrade;",
+		"proxy_read_timeout 3600s;",
+		"proxy_send_timeout 3600s;",
+	} {
+		if !strings.Contains(api, want) {
+			t.Errorf("the %s location must carry %q:\n%s", APIPathPrefix, want, api)
+		}
+	}
+
+	if n := strings.Count(config, "proxy_set_header Upgrade"); n != 1 {
+		t.Errorf("Upgrade is forwarded on %d locations, want exactly one (the API path)", n)
+	}
+}
+
+// locationBlock returns one rendered location, from its opening line to its
+// closing brace.
+func locationBlock(t *testing.T, config, opening string) string {
+	t.Helper()
+	start := strings.Index(config, opening)
+	if start < 0 {
+		t.Fatalf("no %q in:\n%s", opening, config)
+	}
+	end := strings.Index(config[start:], "\n    }\n")
+	if end < 0 {
+		t.Fatalf("the %q location never closes:\n%s", opening, config)
+	}
+	return config[start : start+end]
+}
