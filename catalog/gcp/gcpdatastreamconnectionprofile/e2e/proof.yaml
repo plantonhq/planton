@@ -23,13 +23,13 @@ spec:
           import:
             recipe_digest: 73af7fce17f22b316ebe255734d4e6d46f9c59707d68e62da9d984d32ad8fb15
             result: round_tripped
-          module_digest: d44bfa0d36e3e20a921feb13e7cc117280294347325e9e000aca8a184ef42a3d
-          proven_on: "2026-12-24"
+          module_digest: 615811015302ff6d9a1cea8164e5d20bd7046bbab0709e52012c3e3fe9545c31
+          proven_on: "2026-12-25"
           scenarios:
             - bigquery
             - gcs
             - postgresql-unvalidated
-          source: e2e-prove run on 2026-12-24T05:07:12Z
+          source: e2e-prove run on 2026-12-25T16:30:15Z
         - engine: pulumi
           granted:
             - key: EnableApi
