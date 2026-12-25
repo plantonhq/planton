@@ -15,7 +15,6 @@ go_library(
     importpath = "github.com/plantonhq/planton/catalog/kubernetes/kubernetesstigmer/iac/pulumi/module",
     visibility = ["//visibility:public"],
     deps = [
-        "//pkg/iac/specprojection",
         "//catalog/kubernetes",
         "//catalog/kubernetes/kubernetesstigmer/v1alpha1",
         "//pkg/failure",
@@ -24,6 +23,7 @@ go_library(
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/pulumikubernetesprovider",
         "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/workloadowner",
+        "//pkg/iac/specprojection",
         "//shared/catalogkind",
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_kubernetes_sdk_v4//go/kubernetes/apiextensions",
