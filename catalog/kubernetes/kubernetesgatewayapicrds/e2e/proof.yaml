@@ -10,6 +10,10 @@ spec:
               reach: target
             - key: admissionregistration.k8s.io/validatingadmissionpolicies,validatingadmissionpolicybindings:list,watch
               reach: target
+            - key: apiextensions.k8s.io/customresourcedefinitions:list
+              reach: target
+            - key: admissionregistration.k8s.io/validatingadmissionpolicybindings:list
+              reach: target
             - key: apiextensions.k8s.io/customresourcedefinitions:create,delete,get,patch,update
               reach: target
             - key: apiextensions.k8s.io/customresourcedefinitions:list,watch
@@ -39,9 +43,9 @@ spec:
           import:
             reason: The kind has no import recipe yet.
             result: not_attempted
-          module_digest: d3681737eb7c71b18114835c8a7c545cb4b307f1b485958d89032f8dc35695e3
-          proven_on: "2026-12-22"
+          module_digest: d4d1db29f92943de5aabc46fc1e9b2477958da7c7d589861b00edcb857089d82
+          proven_on: "2026-12-25"
           scenarios:
             - experimental-channel
             - minimal
-          source: e2e-prove run on 2026-12-22T17:09:10Z
+          source: e2e-prove run on 2026-12-25T06:09:26Z
