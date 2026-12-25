@@ -21,15 +21,14 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            reason: Google's provider never reads back psc_configs and Google refuses to update it, so the first deploy after an import of a cluster that sets it fails
-            recipe_digest: f99d0674fa8ff2de1b8084f0906f656fb83251faa20a53558ec0c6b051b5c7b3
-            result: skipped
-          module_digest: f171c58772d048d47349f18d5b9353d5b503265f85346883a152f41b142b1523
-          proven_on: "2026-12-24"
+            recipe_digest: 0dd704548de66b47c052c04e9e9d155c81f11c1038e01b4d8bf4e03ed36567f7
+            result: round_tripped
+          module_digest: f22e6da5af35cea1f8f1b42a82e5c0c28d17f1c5c499b56f170992ef690022be
+          proven_on: "2026-12-25"
           scenarios:
             - ha-backups-aof
             - minimal
-          source: e2e-prove run on 2026-12-24T09:43:05Z
+          source: e2e-prove run on 2026-12-25T18:13:28Z
         - engine: pulumi
           granted:
             - key: EnableRedisApis
