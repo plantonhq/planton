@@ -272,10 +272,21 @@ func (v *TemporalVerifier) proveWorkflowExecution(ctx context.Context, kubeconfi
 	runCtx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 
-	run, err := dialed.ExecuteWorkflow(runCtx, temporalclient.StartWorkflowOptions{
-		ID:        workflowId,
-		TaskQueue: taskQueue,
-	}, temporalProofWorkflow)
+	// A namespace answers DESCRIBE on the frontend before every Temporal
+	// service has it in its namespace cache, which refreshes on its own
+	// interval; until then a start is refused with "Namespace <name> is not
+	// found" (live-caught on a fresh install). Retry that refusal alone.
+	var run temporalclient.WorkflowRun
+	for attempt := 0; ; attempt++ {
+		run, err = dialed.ExecuteWorkflow(runCtx, temporalclient.StartWorkflowOptions{
+			ID:        workflowId,
+			TaskQueue: taskQueue,
+		}, temporalProofWorkflow)
+		if err == nil || attempt >= 24 || !namespaceNotYetCached(err) {
+			break
+		}
+		time.Sleep(5 * time.Second)
+	}
 	if err != nil {
 		return errors.Wrap(err, "starting the proof workflow")
 	}
@@ -325,4 +336,11 @@ func (v *TemporalVerifier) proveWorkflowSurvived(ctx context.Context, kubeconfig
 		time.Sleep(5 * time.Second)
 	}
 	return errors.Wrapf(lastErr, "describing the completed workflow %q after pod replacement", workflowId)
+}
+
+// namespaceNotYetCached reports a start refused only because a Temporal
+// service has not yet loaded a namespace the frontend already describes.
+func namespaceNotYetCached(err error) bool {
+	text := err.Error()
+	return strings.Contains(text, "Namespace") && strings.Contains(text, "is not found")
 }
