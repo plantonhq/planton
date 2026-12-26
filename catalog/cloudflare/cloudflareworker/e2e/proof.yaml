@@ -20,13 +20,13 @@ spec:
             - Workers Scripts Read@com.cloudflare.api.account
             - Workers Scripts Write@com.cloudflare.api.account
           import:
-            reason: |-
-                Error: Saved plan is stale
-                The given plan file can no longer be applied because the state was changed
-                by another operation after the plan was created.
-            recipe_digest: 6c2ff56a3e0aebb0c6bb200895c0cab3b36fd8b9f3e210e81570e1f2decfec19
-            result: failed
-          module_digest: a829ca8058659ab86149192084c838bdbbdb0c99aeb78b428aa89daeb82818ff
+            attributes_supplied:
+                - worker_id
+                - version_id
+                - deployment_id
+            recipe_digest: 82cd88377d167b136f47c122173b3acec9e8f9c5e88adab2f4c9cb61650ccf3e
+            result: round_tripped
+          module_digest: 764c3586cc97fa73c5e699b7b1a2ed946260096fb6f81c93e908705113614934
           proven_on: "2026-12-26"
           scenarios:
             - canary
@@ -36,5 +36,6 @@ spec:
             - observability-json
             - observability-redaction
             - runtime-settings
+            - takeover
             - worker-loader
-          source: e2e-prove run on 2026-12-26T06:49:52Z
+          source: e2e-prove run on 2026-12-26T07:55:17Z
