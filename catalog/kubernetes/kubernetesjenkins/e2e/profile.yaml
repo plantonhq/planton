@@ -4,7 +4,8 @@ metadata:
   name: kubernetesjenkins
 spec:
   tier: 2
-  status: green
+  status: deferred
+  deferred_reason: "the OpenTofu module requires spec.ingress, which the minimal manifest leaves out, so OpenTofu refuses the plan (planton-platform issue 2026-12-27-013000)"
   validated_provisioners:
     - pulumi
     - terraform
