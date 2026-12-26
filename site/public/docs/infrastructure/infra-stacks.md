@@ -35,7 +35,7 @@ The stack carries its own copy of the chart's templates and `values.yaml`. Chart
 The web console provides a creation flow: browse the chart catalog, pick the environment, fill in the values form (generated from the chart's declarations, each default shown as a placeholder), then **Review Plan**.
 
 <!-- SCREENSHOT: Infra Stack creation from chart
-  Page: /{org}/infra/stacks/new/{infraChartId}
+  Page: /{org}/infra/stacks/new/{chartSlug}
   Action: Show the creation wizard with chart parameters form
   Focus: The parameter form and environment selector
   Alt: Infra Stack creation wizard showing chart parameters and environment selection for an AWS ECS environment chart
