@@ -127,7 +127,7 @@ spec:
             reason: 'plan after blind re-import updates kubernetes_job_v1.agent_reader[0].spec (changed: [spec timeouts wait_for_completion]) -- not a declared config-only/write-normalized attribute of kubernetes_job_v1 nor an import-normalized sub-path of the kind map; deployed state kept at /var/folders/wl/2_91vnrs1t5cqqy2_f6f377h0000gn/T/planton-e2e-tf-1141645622/terraform.tfstate.pre-roundtrip'
             recipe_digest: f02657b86e5ab2fa2e457f3ac6bd3ec84b845f92c702babac4fd4266a9f5a557
             result: failed
-          module_digest: 18a2ec281fe7ed11b4216201ba265b628e8c3927c73d5051b714b86bc72d91d6
+          module_digest: 6478ba63e39f09f80ef4068ee688004e2d5cd5f39010ffb1cf10a0b950f048af
           proven_on: "2026-12-25"
           scenarios:
             - behavioral-agent-reader
@@ -136,4 +136,4 @@ spec:
             - behavioral-sso
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-25T17:59:21Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4e061d56a1; last live run 2026-12-25'

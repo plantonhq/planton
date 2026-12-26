@@ -122,9 +122,9 @@ spec:
             - rbac.authorization.k8s.io/clusterroles:update
             - rbac.authorization.k8s.io/clusterroles:watch
           import:
-            recipe_digest: 22fcd024588a6c45cf65f42aa170b18f70b7d7b3cd314cc79e47210fefb915ee
+            recipe_digest: e8a01f532cfd7bd6b2ff41d4013721f0dd6a70c97ad5f9c51bca66d9ab0ebc20
             result: round_tripped
-          module_digest: af5f3c1627e459aef3d3ca1ce7f4446d2c09c9bd5ff4c76883d1324cc3a60c69
+          module_digest: 94858f20e7e366eb126c609c0f025827566b19eba6cbf0477123db09f238740c
           proven_on: "2026-12-22"
           scenarios:
             - full-surface
@@ -132,4 +132,4 @@ spec:
             - router-enforcing-cni
             - sdk-ready
             - upgrade
-          source: e2e-prove run on 2026-12-22T14:32:17Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4312ea18f9; last live run 2026-12-22'

@@ -104,10 +104,10 @@ spec:
                 - password_value
             recipe_digest: 69e0c3b20f1e0e502b3bfc2310fc3fac2330c06ec6f8e004482142ea9c70ee83
             result: round_tripped
-          module_digest: 8daa644ed7d7af80b7c35aabe74ec862e8e3941b76db21a806084459dc19b471
+          module_digest: 99be6eb1e8de77998440e0b1c43fe088d3531287f801ca3d97e4c28a494f0059
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-persistence
             - minimal
             - with-replication
-          source: e2e-prove run on 2026-12-26T04:09:32Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'

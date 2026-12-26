@@ -45,11 +45,11 @@ spec:
                 - name
             recipe_digest: 748857875fa57aadb637d38c346cfd96d74f80f2d4a336f1fc067e1221dd7542
             result: round_tripped
-          module_digest: 3de1eb97341202c42f50cca780b8a512d9b04ea0b83efb06095082498c08a03d
+          module_digest: 1bdf8023b64ab61a28bbddeb3c7406b37beeabf702ebe92885869770fa709d55
           proven_on: "2026-12-25"
           scenarios:
             - minimal
             - sized
             - with-observability
             - with-vault-keys
-          source: e2e-prove run on 2026-12-25T10:06:25Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since b0e7b85135; last live run 2026-12-25'

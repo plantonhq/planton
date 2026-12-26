@@ -21,10 +21,10 @@ spec:
           import:
             recipe_digest: 2f4e2b72b6e0579dbc5240806627b5c1706433187fa6456bd773008846f0e4c0
             result: round_tripped
-          module_digest: bedccbda401c3aa20bae5234e1167b9987caaa2e8d4935c42f3a63fbb8412918
+          module_digest: 8383106582ed79a1ed9a507f71769d091b52007566d54c9dc1dc3a0869698643
           proven_on: "2026-12-25"
           scenarios:
             - delete-from-storage
             - delete-from-storage-destroy
             - minimal
-          source: e2e-prove run on 2026-12-25T06:47:29Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 52d06ee934; last live run 2026-12-25'

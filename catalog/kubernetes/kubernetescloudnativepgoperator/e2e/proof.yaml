@@ -119,8 +119,8 @@ spec:
                 on main.tf line 34, in resource "helm_release" "cloudnative_pg":
             recipe_digest: a4ea152581e4d0fcdf9277364e9dc19f9fbfc9ec0e547eaeb7921ff335fda0b5
             result: failed
-          module_digest: 1f8e419c5c3478425fdfe32f2567c0cc588d58c81c111a78ef5a367f1cf6262d
+          module_digest: f996aa93633c54617475689ae849612038e496942d8e824b1a47ea01b5d355a2
           proven_on: "2026-12-26"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-26T04:09:31Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'

@@ -21,11 +21,11 @@ spec:
           import:
             recipe_digest: 05a5ace014523514d646344e04c1cdf27e5979051da802181bacd70ab153df26
             result: round_tripped
-          module_digest: 6f6629f384d090caedf96dd291ce7e2380c7fe0d95bd2d003e0876212c9a7b84
+          module_digest: e98e966dcb6b3971f1008e0ed35a9198466809f2c2c7cbf1732b3f68c6a75945
           proven_on: "2026-12-24"
           scenarios:
             - behavioral-routing
             - composed-chain
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-24T14:12:04Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since acdbf258d5; last live run 2026-12-24'

@@ -101,11 +101,11 @@ spec:
           import:
             recipe_digest: d531e60cfd9cb3e05860fd5904896625b4e05d83f07b23e0b7171cf62ffc36ac
             result: round_tripped
-          module_digest: 15c63ffc8d8e6b8e0ce8f76920d058c0becadd141f27652d3254696f8805d9bc
+          module_digest: 394974b3c03283237b684b3d01710abafa78c1fad8829f37fccd541c5ca225ac
           proven_on: "2026-12-26"
           scenarios:
             - aws-keyless
             - listener-sets
             - minimal
             - tuned
-          source: e2e-prove run on 2026-12-26T03:38:52Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'

@@ -97,13 +97,13 @@ spec:
                 - release_name
             recipe_digest: 745306738a644c892c9c4e95ca94413619f748a6fb5cb6b5e6dfc579325876af
             result: round_tripped
-          module_digest: 20f0e97cef08576a51fc359069a521420fe750ff20c95b25dbf7eda7ea295e6d
+          module_digest: 7e0f0a42cae24d3f8497186f15f1cd63f31a664b2678e5bb9b281a704ab07818
           proven_on: "2026-12-22"
           scenarios:
             - full-surface
             - least-privilege
             - minimal
-          source: e2e-prove run on 2026-12-22T17:09:10Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c9b32d9618; last live run 2026-12-22'
         - engine: pulumi
           granted:
             - key: /secrets:create,delete,get,list,patch,update

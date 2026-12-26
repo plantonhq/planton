@@ -38,9 +38,9 @@ spec:
             - /secrets:watch
             - apps/replicasets:list
           import:
-            recipe_digest: 1cc467bd721790b7d27d025d7aef9c36a0b72dbe732c166fe23ab2a0a8c57d5a
+            recipe_digest: 746bc449e9b2f0a2c7e0d8ac4d71813dfd22b0244585043298a3daff56539be7
             result: round_tripped
-          module_digest: 41233c6a101f017f1be2b686fa22bf0314dec6060c7b8c21d6a4eaa719187df8
+          module_digest: 726bb206c225a6d8bd77a59ea45b2e1acb2e5e0d7cfe2c7e6b08cc79c40c7b0e
           proven_on: "2026-12-26"
           scenarios:
             - crds-cleanup
@@ -49,4 +49,4 @@ spec:
             - minimal
             - oci-registry
             - values-override
-          source: e2e-prove run on 2026-12-26T04:09:31Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'

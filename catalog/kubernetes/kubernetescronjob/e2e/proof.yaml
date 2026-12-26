@@ -52,7 +52,7 @@ spec:
           import:
             recipe_digest: 7322e0e9ff9173243ae5a3f6c43ff72b5a52549a5a6f628431a7884ba9081225
             result: round_tripped
-          module_digest: 6cdd29e92c21d73804082bc7f39ffa63f988fc1768b1e054f1dd7ac391a5b17b
+          module_digest: 12eedeedc2449f180a28b6b8023cbe3ea17db77aeb0d13d288a85641b3445887
           proven_on: "2026-12-26"
           scenarios:
             - indexed-template
@@ -60,4 +60,4 @@ spec:
             - suspended
             - with-external-secret-delivery
             - with-timezone
-          source: e2e-prove run on 2026-12-26T03:38:51Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'

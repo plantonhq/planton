@@ -139,10 +139,10 @@ spec:
                 - password_value
             recipe_digest: b5d07fd3ae255d83a087509c038df9ac2680ed90bd5f7b610ab0a64c40664513
             result: round_tripped
-          module_digest: 21371eeae7c51769fd0af437b699581e01e0c6e41ac10224e327e8c8050b4572
+          module_digest: 5cffafa6b88a4595954216d9dbb8725890459860db8f15ac2289b9346b850c88
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-dag-delivery
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-26T04:09:31Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'

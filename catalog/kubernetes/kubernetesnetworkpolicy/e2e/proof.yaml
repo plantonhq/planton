@@ -21,7 +21,7 @@ spec:
           import:
             recipe_digest: 8d66839ac02181c6f3239e0bad0115cc25feea7a1b74bbab0ef15a1ad344fe86
             result: round_tripped
-          module_digest: e627a5fb4e3cd12a08e8cb1715e95052e57d24cc57b480b07f2041424ba4ee3e
+          module_digest: 456ceb54d0577ad1e38093400e9be87d34ce3142332f5e2e52d3288763c34eaf
           proven_on: "2026-12-25"
           scenarios:
             - allow-from-monitoring
@@ -29,4 +29,4 @@ spec:
             - behavioral-deny
             - default-deny-all
             - egress-dns-and-world
-          source: e2e-prove run on 2026-12-25T14:53:47Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a543a3346a; last live run 2026-12-25'
