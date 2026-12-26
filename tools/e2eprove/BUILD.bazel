@@ -4,6 +4,7 @@ go_library(
     name = "e2eprove_lib",
     srcs = [
         "main.go",
+        "reattest.go",
         "record.go",
         "rerecord.go",
         "restamp.go",
