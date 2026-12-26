@@ -64,18 +64,17 @@ locals {
   final_labels = merge(
     var.spec.template.labels,
     {
-      "planton-resource"      = "true"
-      "planton-resource-name" = local.mig_name
-      "planton-resource-kind" = "gcpcomputemig"
+      "planton_dev_name" = local.mig_name
+      "planton_dev_kind" = "gcpcomputemig"
     },
     var.metadata.id != null && var.metadata.id != "" ? {
-      "planton-resource-id" = var.metadata.id
+      "planton_dev_id" = var.metadata.id
     } : {},
     var.metadata.org != null && var.metadata.org != "" ? {
-      "planton-organization" = var.metadata.org
+      "planton_dev_org" = var.metadata.org
     } : {},
     var.metadata.env != null && var.metadata.env != "" ? {
-      "planton-environment" = var.metadata.env
+      "planton_dev_env" = var.metadata.env
     } : {}
   )
 
