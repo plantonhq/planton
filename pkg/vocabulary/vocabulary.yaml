@@ -237,8 +237,8 @@ allow:
   # Dated changelog entries keep the keys of their day; history is never
   # rewritten.
   - pattern: '((^|[^\w./-]|[^/:]/)planton|planton\\+)\.ai\\*/(id|kind|name|org|env|organization|environment|resource(-id|-kind|-name)?|workload|person|agent|entry|purpose|owner|e2e-proof|e2e-edit|config-hash|config-sha256|crd-source(-chart|-version)?|agent-substrate-(version|minor)|backup-series|asks-consent|platform-uid|vault-token-accessor|derived-hostname|secrets-key|openbao-(init|seal|token)|realm-import-hash|(ldap|email)-ca-hash|identity-theme-hash|gateway-config-hash|one-time-password|minimum-(platform|operator)-version|managed|credential-hash|pipeline-build-stage-workflow-id|service-pipeline-id)([^\w./-]|$)|planton-ai_[a-z]|(service-hub|infra-hub|build-cluster|cliflag|audit|e2e|hack|example)\\*\.planton\\*\.ai/([a-uw-z]|v[^0-9])'
-    paths: ['_changelog/**']
-    reason: dated changelog entries written before every key moved to planton.dev
+    paths: ['_changelog/**', 'tools/e2eprove/testdata/label-key-rename.yaml', 'tools/e2eprove/reattest.go', 'tools/e2eprove/reattest_test.go']
+    reason: dated changelog entries written before every key moved to planton.dev, and the prover's map of that rename (old key to new) with its tests, which must name the old keys
   # Dated changelog entries keep the words of their day; history is never
   # rewritten. Every newer entry speaks "platform module".
   - pattern: '(?i)official[ _-]?(iac[ _-]?)?modules?'
