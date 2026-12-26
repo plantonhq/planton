@@ -12,6 +12,11 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
+// readerAPIs are the APIs a reader of the service calls, turned on beside the
+// Cloud Run Admin API: its metrics live in Cloud Monitoring, its logs in Cloud
+// Logging.
+var readerAPIs = []string{"monitoring.googleapis.com", "logging.googleapis.com"}
+
 // service provisions the Cloud Run v2 service — a stable serving endpoint
 // plus a revision template. Every update that touches the template stamps
 // out a new immutable revision; the traffic block controls how requests are
@@ -39,6 +44,23 @@ func service(
 		"cloudrun-run.googleapis.com", serviceArgs, pulumi.Provider(gcpProvider))
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to enable run.googleapis.com api")
+	}
+
+	// Turn on the APIs a reader of the service calls: Cloud Monitoring, where
+	// its requests, latencies and instances are read, and Cloud Logging, where
+	// its logs are read. A project made for Cloud Run alone can have neither
+	// on. Same blast-radius rule: never turned off on teardown.
+	for _, api := range readerAPIs {
+		readerArgs := &projects.ServiceArgs{
+			Service:          pulumi.String(api),
+			DisableOnDestroy: pulumi.BoolPtr(false),
+		}
+		if spec.ProjectId.GetValue() != "" {
+			readerArgs.Project = pulumi.String(spec.ProjectId.GetValue())
+		}
+		if _, err := projects.NewService(ctx, "cloudrun-"+api, readerArgs, pulumi.Provider(gcpProvider)); err != nil {
+			return nil, errors.Wrapf(err, "failed to enable %s api", api)
+		}
 	}
 
 	// Secret values the env carries are stored in Secret Manager before the

@@ -9,6 +9,25 @@ resource "google_project_service" "run_api" {
   disable_on_destroy         = false
 }
 
+# Turn on the APIs a reader of the service calls: Cloud Monitoring, where its
+# requests, latencies and instances are read, and Cloud Logging, where its logs
+# are read. A project made for Cloud Run alone can have neither on, and then
+# every chart and log read of the service is refused. Same blast-radius rule
+# as run_api: never turned off on teardown.
+resource "google_project_service" "monitoring_api" {
+  project = local.project_id
+  service = "monitoring.googleapis.com"
+
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "logging_api" {
+  project = local.project_id
+  service = "logging.googleapis.com"
+
+  disable_on_destroy = false
+}
+
 # The Cloud Run service: a stable serving endpoint plus a revision template.
 # Every apply that changes the template stamps out a new immutable revision;
 # the traffic block controls how requests split across revisions.
