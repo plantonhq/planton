@@ -59,6 +59,21 @@ login needs to exist where you run:
   cluster, and the refusal says so. "The cloud refused … eks:ListAddons"
   means the cluster's cloud connection lacks the Managed Clusters use:
   update that connection's grant.
+- **A Cloud Run service Planton deployed**: name its GcpCloudRun component
+  (environment and slug). `planton cloudrun services describe -r
+  <env>/GcpCloudRun/<slug>` answers whether it serves, where traffic goes,
+  why the newest revision didn't come up in Cloud Run's own words, and the
+  Planton change behind each revision; `planton cloudrun revisions list`,
+  `planton cloudrun services metrics` and `planton cloudrun services logs`
+  (`--revision`, `--instance`, `--severity`, `--since`, `--grep`, `-f`) read
+  the rest. On the platform-tools arm the tools are `get_cloud_run_service`,
+  `list_cloud_run_revisions`, `get_cloud_run_metrics` and the bounded
+  `read_cloud_run_logs`. Each look and each read of logs is a line in the
+  organization's Access Log, judged in the component's environment; an agent
+  only looks and reads logs there, never changes the service (traffic, scale
+  and images go through its Planton service or component). "Google refused
+  … logging.logEntries.list" means the connection's grant lacks Cloud Run
+  Operations: apply its grant again; no Planton role fixes it.
 - **A Cloudflare Worker Planton deployed**: `planton workers status|deployments|versions|describe|metrics -r <env>/CloudflareWorker/<slug>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
