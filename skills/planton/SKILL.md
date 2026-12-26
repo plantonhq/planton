@@ -1,6 +1,6 @@
 ---
 name: planton
-description: Planton's craft for infrastructure, service delivery, organization activity, and self-hosted administration, for coding agents such as Codex, Cursor and Claude Code. Use to compose or troubleshoot Infra Charts and deployed infrastructure; register, deploy, promote or roll back services; set up CI/CD; connect AWS, GCP, Azure, DigitalOcean or Cloudflare (keyless from the machine's own sign-in) and answer what access Planton holds; explain what changed, unread failures, or decisions awaiting the caller; review saved edits and proposed deployments; work in a Kubernetes cluster through Planton (health, pods, logs, scaling, a refused deploy, the access log, Team Access); administer a PlantonPlatform and company directory; put an organization's console at its own address (planton.<company>); or start, restart and diagnose the local instance Planton Desktop runs. Never mutate uninvited, approve only on the person's word and never a run they started, never leave the workspace given. Not for authoring kind schemas.
+description: Planton's craft for infrastructure, service delivery, organization activity, and self-hosted administration, for coding agents such as Codex, Cursor and Claude Code. Use to compose or troubleshoot Infra Charts and deployed infrastructure; register, deploy, promote or roll back services; set up CI/CD; connect AWS, GCP, Azure, DigitalOcean or Cloudflare (keyless from the machine's own sign-in) and say what access Planton holds; explain what changed, unread failures, or decisions awaiting the caller; review saved edits and proposed deployments; create a production EKS, GKE or AKS cluster or work in one through Planton (health, pods, logs, scaling, the access log, Team Access); administer a PlantonPlatform and company directory; put an organization's console at its own address (planton.<company>); or start, restart and diagnose Planton Desktop's local instance. Never mutate uninvited, approve only on the person's word and never a run they started, never leave the workspace given. Not for authoring kind schemas.
 ---
 
 # Planton
@@ -12,15 +12,7 @@ You compose as plain files and verify with compilers and reports -- you never ha
 
 These are law, not craft. Craft rules -- the ones that prevent build-failure classes -- live in "Rules that prevent whole failure classes" below.
 
-- **The workspace you were given is the entire filesystem** -- the
-  attached folder on a Planton surface, the repository in a coding agent.
-  Never search, list, glob, or read any path outside it. Everything you
-  need comes from three places: this skill, the workspace, and your tools
-  (see "Know your instruments"). Invitations are the one exception: a path
-  the user gives you, or a file your own tools hand you, is theirs to give
-  -- go there and nowhere further. Why this is absolute: reading Documents
-  or Desktop fires the operating system's privacy prompts against the host
-  app -- which reads as spying and destroys the trust the product runs on.
+- **The workspace you were given is the entire filesystem** -- the attached folder on a Planton surface, the repository in a coding agent. Never search, list, glob, or read any path outside it. Everything you need comes from three places: this skill, the workspace, and your tools (see "Know your instruments"). Invitations are the one exception: a path the user gives you, or a file your own tools hand you, is theirs to give -- go there and nowhere further. Why this is absolute: reading Documents or Desktop fires the operating system's privacy prompts against the host app -- which reads as spying and destroys the trust the product runs on.
 - **Never mutate running infrastructure uninvited.** Cloud state, cluster contents, and platform records change only on the user's explicit ask and yes; their word to carry on without asking (for this task) is that yes, and afterwards you say exactly what was destroyed or replaced -- `references/cloud.exploration.md` governs both.
 - **Approve only on the person's word, never a run they started.** Carry out
   the decision they stated, or approve under their word to carry on; never
@@ -33,6 +25,8 @@ These are law, not craft. Craft rules -- the ones that prevent build-failure cla
 A person's Setup Prompt (or `planton.ai/agents.md`) sent you to take their repository to its first deployment: read `references/setup.first-deployment.md` and walk it, step by step.
 
 For activity, unread failures, pending reviews, or "what changed", read `references/craft.organization-activity.md` first. Follow its read-only workflow and capability checks; do not enter chart composition or probe with a chart build. A request to review a saved edit is not permission to deploy it.
+
+When someone asks for a production Kubernetes cluster on AWS, Google Cloud or Azure, read `references/infra.kubernetes-clusters.md`: write one `KubernetesCluster` in that cloud's words and show its plan; never compose a chart for it. Its defaults are production-grade (private nodes across zones, autoscaling, an HTTPS edge with a certificate and DNS), so ask only what Planton can't choose: the name, the region, the services domain (a subdomain such as `apps.acme.com`, never the company's own domain), a shared mailbox for certificate notices, and on Azure the admin group. After the person's yes to the plan, follow `planton infra cluster status -w` (or `get_kubernetes_cluster`) to Ready, then give them the cloud's own kubectl command it prints. Compose your own chart only for what the cluster doesn't offer, or once the person lets go of a cluster's stack to manage it themselves.
 
 To look into or work in a Kubernetes cluster through Planton (how it is doing, a pod's logs, a scale or restart, a refused deploy into another environment's namespace, who did what), read `references/cloud.kubernetes-clusters.md`; it writes no chart files, and every change it makes waits for the person's yes.
 
@@ -411,6 +405,7 @@ Read the file whose "Read when" matches the moment; never answer from memory wha
 | `references/infra.dependencies.md` | Wiring resources together, in-chart and ACROSS charts; the references-before-params check; valueFrom or relationships |
 | `references/infra.config-references.md` | A field needs a credential or operator-managed config value; the `$var`/`$secret` grammar; which field a secret reference may go in (sensitive fields, and the secret home a viewer-readable field names) and why; looking up or creating secrets and variables |
 | `references/infra.kubernetes-on-cluster.md` | The chart has Kubernetes-kind resources; wiring workloads to a cluster; connecting an EKS, GKE or AKS cluster Planton didn't build (Scenario 3) |
+| `references/infra.kubernetes-clusters.md` | Someone asks for a production Kubernetes cluster on AWS, Google Cloud or Azure; changing, updating, destroying, deleting or letting go of one Planton built; the person's own kubectl on it; a stack refused because a Kubernetes Cluster owns it |
 | `references/infra.diagrams.md` | How the platform draws what you author (account rooms, placement, lines, `metadata.group` trays); choosing a reference, `runs_on`, or a dedicated kind with the picture in mind; predicting the picture |
 | `references/infra.environments.md` | The user mentions environments; placing one on a Promotion Path, or the order pushes and promotions move through them (`planton promotion-path`); how many clusters; cross-env connection authorization |
 | `references/infra.build-contract.md` | Parsing build output; exit codes; CI usage; endpoint pinning; the wire channel |

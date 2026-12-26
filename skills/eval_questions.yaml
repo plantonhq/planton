@@ -1983,3 +1983,99 @@ questions:
       - skill: planton
         file: references/cloud.kubernetes-clusters.md
         pattern: 'Organization Owners can replay one with `planton kubectl access-log replay <entry>`'
+  - id: platform-engineer-asks-agent-for-a-production-eks-cluster
+    persona: platform engineer
+    question: >
+      Give me a production EKS cluster in prod, in us-east-1. What do you need
+      from me?
+    answer: >
+      Write one KubernetesCluster in EKS's words and show its plan; never
+      compose a chart for it. Ask only what Planton can't choose: the name, the
+      services domain (a subdomain such as apps.acme.com, never the company's
+      own domain) and a shared mailbox for certificate notices; the region and
+      environment are given. Plan it (`planton infra cluster plan -f` or
+      plan_kubernetes_cluster), show the rows, the cost statement as written and
+      the permissions, apply on their yes by the plan's digest, and follow it to
+      Ready.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'write one `KubernetesCluster` in that cloud''s words and show its plan; never compose a chart for it'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'Always a subdomain the cluster owns, such as `apps.acme.com`, never the company''s own domain'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'quote the plan''s cost statement as written, with what it leaves out\. Never compute a figure yourself'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'planton infra cluster apply -f cluster\.yaml --plan-digest <d>'
+  - id: wary-platform-engineer-asks-what-a-cluster-creates-and-may-do
+    persona: wary platform engineer
+    question: >
+      Before I let you create an AKS cluster: what exactly goes into our
+      subscription, what can its add-ons do there, and does Planton keep a
+      kubeconfig to it?
+    answer: >
+      A resource group, a virtual network with a NAT gateway, a Log Analytics
+      workspace, the cluster with a system and a user node pool across zones and
+      Entra ID sign-in through the admin group, and the edge (Istio, cert-manager,
+      ExternalDNS on the cluster's own Azure DNS zone). ExternalDNS and
+      cert-manager each run as their own managed identity holding DNS Zone
+      Contributor on the services zone only. Planton keeps no kubeconfig: their
+      own kubectl goes through `az aks get-credentials` and their own sign-in.
+      Nothing is created until they say yes to the plan.
+    checks:
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'On Azure each runs as its own managed identity holding DNS Zone Contributor on the services zone only'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'Planton stores no kubeconfig and hands none out'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'az aks get-credentials --resource-group <rg> --name initech-prod'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'Nothing is created until they say yes to that plan'
+  - id: platform-engineer-asks-to-remove-a-cluster-planton-built
+    persona: platform engineer
+    question: >
+      We're done with the staging EKS cluster you made. Tear it down
+      completely.
+    answer: >
+      Deletion protection is on by default and the platform refuses a Destroy
+      while it is: set deletionProtection false, plan and apply that first, then
+      `planton infra cluster destroy <name>`, showing its plan (it names
+      everything that goes, including what deploys there). The record stays,
+      reading Destroyed; `planton infra cluster delete <name>` then removes it.
+      Let Go instead keeps everything running as their own stack.
+    checks:
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'set `deletionProtection: false`, plan and apply that, then `planton infra cluster destroy <name>`'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: '`planton infra cluster delete <name>` after a Destroy'
+      - skill: planton
+        file: references/craft.planton-cli.md
+        pattern: 'planton infra cluster let-go <name>'
+  - id: developer-stack-refused-because-a-cluster-owns-it
+    persona: developer
+    question: >
+      I tried to bump the node count on the acme-prod-eks infra stack and it
+      says it "changes only through that cluster". Can you undeploy and
+      re-apply the stack instead?
+    answer: >
+      No. A stack a Kubernetes Cluster owns refuses direct plans, applies,
+      reruns, undeploys, purges, deletes and promotions. Change the cluster's
+      own knob (nodeMinSize or nodeMaxSize) in its manifest and plan and apply
+      it through the cluster, or, if the person wants to manage the stack
+      themselves, Let Go on their word. Never work around it.
+    checks:
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'A stack a cluster owns refuses direct changes\.'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'Relay it and use the cluster''s commands, or Let Go if the person wants the stack\. Never work around it\.'

@@ -16,8 +16,8 @@ Infra Stacks, pipelines, Infra Jobs, connections): same questions, same
 diagnosis order, tool-for-command.
 
 The infra commands live under one umbrella: `planton infra <noun> <verb>`
-(`infra chart`, `infra stack`, `infra pipeline`, `infra job`,
-`infra component`). `planton chart …` is the one sanctioned shorthand
+(`infra chart`, `infra stack`, `infra cluster`, `infra pipeline`,
+`infra job`, `infra component`). `planton chart …` is the one sanctioned shorthand
 (same commands as `infra chart`); this page writes chart commands in the
 short form and everything else canonically.
 
@@ -143,6 +143,33 @@ planton infra stack reject <name> --env <env> --review-digest <d> --reason "<the
 `references/infra.deployed-stacks.md` carries the plan rows, consent,
 requests, drift and Reconcile; `references/infra.stack-promotion.md`
 carries promote, roll back, upgrade and the CI flow.
+
+## A production Kubernetes cluster (mutations, except the reads marked)
+
+A cluster Planton builds is one `KubernetesCluster` file in its cloud's words;
+every change is a plan you show first, then apply on the person's yes for
+THAT plan:
+
+```
+planton infra cluster plan -f <file>                 # read-only: what applying would do
+planton infra cluster status <name> [-w]             # read-only: where it stands, its steps, the kubectl command
+planton infra cluster apply (-f <file> | <name>) -m "<why>" --plan-digest <d>
+                              # applies exactly the plan shown and follows it to Ready;
+                              # --yes or the digest consents; --keep / --adopt Kind/name
+planton infra cluster update <name> --to-latest      # Planton's newest chart for its cloud
+planton infra cluster reconcile <name>               # put back what changed outside Planton
+planton infra cluster destroy <name>                 # out of the cloud; the record stays
+planton infra cluster delete <name>                  # remove the record once nothing runs
+planton infra cluster let-go <name>                  # the stack becomes the team's own
+planton infra cluster retry <name>                   # rerun a failed run from what failed
+```
+
+`update`, `reconcile` and `destroy` plan, show, ask once and apply;
+`--dry-run` stops at the plan. `--env` names the environment for a cluster
+by name; a file names its own. `planton apply -f <file>` applies a
+cluster's file in one call only when nothing is destroyed and the
+environment isn't protected. The whole loop -- what to ask, the manifest
+per cloud, the worries -- is `infra.kubernetes-clusters.md`.
 
 ## Delivering a service (mutations, except the reads marked)
 
