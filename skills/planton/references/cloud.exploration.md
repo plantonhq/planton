@@ -65,7 +65,7 @@ login needs to exist where you run:
   why the newest revision didn't come up in Cloud Run's own words, and the
   Planton change behind each revision; `planton cloudrun revisions list`,
   `planton cloudrun services metrics` and `planton cloudrun services logs`
-  (`--revision`, `--instance`, `--severity`, `--since`, `--grep`, `-f`) read
+  (`--revision`, `--instance-id`, `--severity`, `--since`, `--grep`, `-f`) read
   the rest. On the platform-tools arm the tools are `get_cloud_run_service`,
   `list_cloud_run_revisions`, `get_cloud_run_metrics` and the bounded
   `read_cloud_run_logs`. Each look and each read of logs is a line in the
@@ -73,7 +73,11 @@ login needs to exist where you run:
   only looks and reads logs there, never changes the service (traffic, scale
   and images go through its Planton service or component). "Google refused
   … logging.logEntries.list" means the connection's grant lacks Cloud Run
-  Operations: apply its grant again; no Planton role fixes it.
+  Operations: apply its grant again; no Planton role fixes it. "Google
+  Cloud's Cloud Monitoring API … is turned off in project …" names an API
+  off in the connection's own project: applying the connection's grant again
+  turns it on. A revision reading Retired serves nothing since another took
+  its traffic; Google's kept sentence says whether it ever came up.
 - **A Cloudflare Worker Planton deployed**: `planton workers status|deployments|versions|describe|metrics -r CloudflareWorker/<slug> --env <env>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
 - **An ECS service Planton deployed**: `planton ecs status <service> --env <env>`
   (or `-r AwsEcsService/<slug> --env <env>` for a traditional service,
