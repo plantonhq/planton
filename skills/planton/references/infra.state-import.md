@@ -50,7 +50,8 @@ planton pulumi state import <IC_ID | Kind name> \
 ```
 
 - The target is the **InfraComponent the unrecorded resource belongs to**: pass its
-  id (`ic_...`) or `<Kind> <name>` under the current org/env context (e.g.
+  id (`ic_...`) or `<Kind> <name>` in the organization in context and the environment
+  `--env` names (e.g.
   `GcpGkeCluster prod-cluster`). Find it with
   `planton search infra-components --org <org> -e <env>`.
 - `--dry-run` prints the equivalent native `tofu import`/`pulumi import`
