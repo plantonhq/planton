@@ -148,12 +148,17 @@ func tofuRefreshDrift(tc *provider.KindTestContext) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return judgeTofuRefresh([]byte(planJSON), schemas)
+	ignored, err := driftsettings.TofuIgnoredChanges(opts.TerraformDir)
+	if err != nil {
+		return nil, err
+	}
+	return judgeTofuRefresh([]byte(planJSON), schemas, ignored)
 }
 
 // judgeTofuRefresh names each setting a refresh-only plan's resource_drift
-// changed, after leaving out the values only each provider computes.
-func judgeTofuRefresh(planJSON []byte, schemas *providerschema.Schemas) ([]string, error) {
+// changed, after leaving out the values only each provider computes and the
+// settings the module declares it never reconciles (lifecycle.ignore_changes).
+func judgeTofuRefresh(planJSON []byte, schemas *providerschema.Schemas, ignored map[string][]string) ([]string, error) {
 	var plan struct {
 		ResourceDrift []struct {
 			Address      string `json:"address"`
@@ -189,8 +194,9 @@ func judgeTofuRefresh(planJSON []byte, schemas *providerschema.Schemas) ([]strin
 			}
 			block = b
 		}
-		before := driftsettings.PruneComputed(resource.Change.Before, block)
-		after := driftsettings.PruneComputed(resource.Change.After, block)
+		skip := ignored[driftsettings.ResourceKey(resource.Address)]
+		before := driftsettings.DropIgnored(driftsettings.PruneComputed(resource.Change.Before, block), skip)
+		after := driftsettings.DropIgnored(driftsettings.PruneComputed(resource.Change.After, block), skip)
 		for _, key := range changedKeys(before, after) {
 			drifted = append(drifted, resource.Address+" "+key)
 		}
@@ -233,12 +239,44 @@ func pulumiRefreshDrift(tc *provider.KindTestContext) ([]string, error) {
 	if err != nil {
 		return nil, errors.Wrap(err, "pulumi refresh preview failed")
 	}
-	return judgePulumiRefresh(result.Stdout)
+	exported, err := runPulumi(tc.ModuleDir, tc.BackendURL, "", "", []string{"stack", "export", "--stack", tc.StackName}, laneEnv...)
+	if err != nil {
+		return nil, errors.Wrap(err, "pulumi stack export failed")
+	}
+	ignored, err := pulumiIgnoredChanges(exported.Stdout)
+	if err != nil {
+		return nil, err
+	}
+	return judgePulumiRefresh(result.Stdout, ignored)
+}
+
+// pulumiIgnoredChanges is each resource's ignoreChanges option, by URN, as the
+// stack's state keeps it.
+func pulumiIgnoredChanges(export string) (map[string][]string, error) {
+	var state struct {
+		Deployment struct {
+			Resources []struct {
+				URN           string   `json:"urn"`
+				IgnoreChanges []string `json:"ignoreChanges"`
+			} `json:"resources"`
+		} `json:"deployment"`
+	}
+	if err := json.Unmarshal([]byte(export), &state); err != nil {
+		return nil, errors.Wrap(err, "failed to read the stack's state")
+	}
+	ignored := map[string][]string{}
+	for _, r := range state.Deployment.Resources {
+		if len(r.IgnoreChanges) > 0 {
+			ignored[r.URN] = r.IgnoreChanges
+		}
+	}
+	return ignored, nil
 }
 
 // judgePulumiRefresh names each setting a refresh preview's events show
-// changed on a custom resource (never the stack, a component or a provider).
-func judgePulumiRefresh(events string) ([]string, error) {
+// changed on a custom resource (never the stack, a component or a provider),
+// leaving out the paths the resource's ignoreChanges covers.
+func judgePulumiRefresh(events string, ignored map[string][]string) ([]string, error) {
 	var drifted []string
 	scanner := bufio.NewScanner(strings.NewReader(events))
 	scanner.Buffer(make([]byte, 0, 1<<20), 64<<20)
@@ -272,7 +310,8 @@ func judgePulumiRefresh(events string) ([]string, error) {
 			for path := range m.DetailedDiff {
 				detailed = append(detailed, path)
 			}
-			for _, path := range driftsettings.PulumiSettingPaths(driftsettings.PulumiDiffPaths(detailed, m.Diffs), recorded, refreshed) {
+			paths := driftsettings.PulumiDropIgnored(driftsettings.PulumiDiffPaths(detailed, m.Diffs), ignored[m.URN])
+			for _, path := range driftsettings.PulumiSettingPaths(paths, recorded, refreshed) {
 				applied, inCloud := driftsettings.PulumiValues(path, recorded, refreshed)
 				if driftsettings.IsPulumiSecret(applied) || driftsettings.IsPulumiSecret(inCloud) || !driftsettings.SameSetting(applied, inCloud) {
 					drifted = append(drifted, fmt.Sprintf("%s %s", m.URN, path))

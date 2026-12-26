@@ -14,6 +14,10 @@
 //     the provider computes is in no inputs. PulumiSettingPaths keeps the changed paths the
 //     recorded or refreshed inputs hold, and PulumiValues reads each side's value.
 //
+// A setting the module itself declares it never reconciles -- OpenTofu's lifecycle.ignore_changes,
+// Pulumi's ignoreChanges, for a value sent once at create and never read back -- is not drift
+// either (TofuIgnoredChanges, DropIgnored, PulumiDropIgnored).
+//
 // Two readers apply it: the platform's drift check, which reports each changed setting, and the
 // catalog's e2e harness, whose REFRESH-CLEAN phase proves a refresh right after an apply finds
 // nothing. Neither keeps a rule of its own.

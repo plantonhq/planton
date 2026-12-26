@@ -4,6 +4,7 @@ go_library(
     name = "driftsettings",
     srcs = [
         "doc.go",
+        "ignored.go",
         "prune.go",
         "pulumi.go",
         "same.go",
@@ -12,6 +13,10 @@ go_library(
     visibility = ["//visibility:public"],
     deps = [
         "//pkg/iac/tofu/providerschema",
+        "@com_github_hashicorp_hcl_v2//:hcl",
+        "@com_github_hashicorp_hcl_v2//hclparse",
+        "@com_github_hashicorp_hcl_v2//hclsyntax",
+        "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_sdk_v3//go/common/resource",
         "@com_github_pulumi_pulumi_sdk_v3//go/common/resource/sig",
     ],
@@ -19,7 +24,10 @@ go_library(
 
 go_test(
     name = "driftsettings_test",
-    srcs = ["driftsettings_test.go"],
+    srcs = [
+        "driftsettings_test.go",
+        "ignored_test.go",
+    ],
     data = glob(["testdata/**"]),
     embed = [":driftsettings"],
     deps = ["//pkg/iac/tofu/providerschema"],

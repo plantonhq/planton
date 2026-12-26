@@ -30,15 +30,17 @@ func schemasForTest(t *testing.T) *providerschema.Schemas {
 	return s
 }
 
-// The refresh a Cloudflare Worker reads right after its deploy: only values the provider fills in.
+// The refresh a Cloudflare Worker reads right after its deploy: only values the provider fills in,
+// and the code update strategy the module sends once and declares in ignore_changes (Cloudflare
+// never returns it).
 func TestJudgeTofuRefresh_ComputedValuesAreClean(t *testing.T) {
 	plan := `{"resource_drift":[
 	 {"address":"cloudflare_workers_deployment.main","mode":"managed","type":"cloudflare_workers_deployment","provider_name":"registry.opentofu.org/cloudflare/cloudflare",
-	  "change":{"actions":["update"],"before":{"script_name":"s","created_on":null,"source":null,"annotations":null},
+	  "change":{"actions":["update"],"before":{"script_name":"s","created_on":null,"source":null,"annotations":null,"code_update_strategy":{"mode":"deferred","max_delay":60}},
 	            "after":{"script_name":"s","created_on":"2026-12-26T10:00:00Z","source":"terraform","annotations":{"workers_message":null,"workers_triggered_by":"deployment"}}}},
 	 {"address":"cloudflare_worker.main","mode":"managed","type":"cloudflare_worker","provider_name":"registry.opentofu.org/cloudflare/cloudflare",
 	  "change":{"actions":["update"],"before":{"name":"s","deployed_on":"a"},"after":{"name":"s","deployed_on":"b"}}}]}`
-	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t))
+	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t), map[string][]string{"cloudflare_workers_deployment.main": {"code_update_strategy"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +55,7 @@ func TestJudgeTofuRefresh_ASettingChangedOutsideIsReported(t *testing.T) {
 	  "change":{"actions":["update"],"before":{"name":"s","logpush":false,"deployed_on":"a"},"after":{"name":"s","logpush":true,"deployed_on":"b"}}},
 	 {"address":"cloudflare_worker.gone","mode":"managed","type":"cloudflare_worker","provider_name":"registry.opentofu.org/cloudflare/cloudflare",
 	  "change":{"actions":["delete"],"before":{"name":"g"},"after":null}}]}`
-	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t))
+	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t), map[string][]string{"cloudflare_workers_deployment.main": {"code_update_strategy"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +75,7 @@ func TestJudgePulumiRefresh_InputsDecideWhatIsASetting(t *testing.T) {
 	 "diffs":["deployedOn","logpush","tags"]}}}
 {"sequence":2,"resOutputsEvent":{"metadata":{"op":"update","urn":"urn:pulumi:dev::p::pulumi:providers:cloudflare::cf","type":"pulumi:providers:cloudflare","old":{"custom":true},"new":{"custom":true},"diffs":["version"]}}}`
 	// A stream is one event per line; the fixture is wrapped above for reading.
-	drifted, err := judgePulumiRefresh(strings.ReplaceAll(strings.ReplaceAll(events, "\n\t ", ""), "\n{", "\n\n{"))
+	drifted, err := judgePulumiRefresh(strings.ReplaceAll(strings.ReplaceAll(events, "\n\t ", ""), "\n{", "\n\n{"), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
