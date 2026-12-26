@@ -168,6 +168,26 @@ login needs to exist where you run:
   again shortly. A component not deployed yet, torn down, or whose database
   was deleted or recreated outside Planton is said so, and nothing in AWS is
   read for it.
+- **An EC2 instance Planton deployed**: `planton ec2 status <instance> --env <env>`
+  (or `-r AwsEc2Instance/<slug> --env <env>`) answers in EC2's own words
+  whether the instance is healthy: its state, "2/3 checks passed" and which
+  check failed (the system and EBS checks are AWS's side, the instance check
+  is the owner's: its operating system and network), AWS's remedy, what AWS
+  scheduled for it (a retirement, a reboot), the CloudWatch alarms that watch
+  it with their condition, and what Planton recorded at its last deploy
+  beside the live state (a public IPv4 that isn't an Elastic IP changes on
+  every stop and start). `planton ec2 describe` prints its AMI, type,
+  addresses, security groups and rules, volumes and tags, and `planton ec2
+  metrics --range 1h|3h|12h|1d|3d|1w` its CPU, network, EBS and, for a
+  burstable type, CPU credits. On the platform-tools arm the tools are
+  `find_ec2_instances`, `get_ec2_instance` (`part`: overview, details or
+  events) and `get_ec2_metrics`. Each look is a line in the organization's
+  Access Log, judged in the component's environment; an agent only looks,
+  never stops, starts or reboots the instance, and its type and AMI change
+  through its component. "AWS refused … ec2:DescribeInstances" means the
+  connection's grant lacks EC2 Operations: update its grant; no Planton role
+  fixes it. A part AWS refused on its own (the alarms, a security group's
+  rules) is named while the rest still reads.
 - **An Azure container app Planton deployed**: the verbs are `az
   containerapp`'s. `planton containerapp show <service> --env <env>` (or `-r
   AzureContainerApp/<slug> --env <env>`, or the whole `-r

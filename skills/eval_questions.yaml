@@ -2079,3 +2079,26 @@ questions:
       - skill: planton
         file: references/infra.kubernetes-clusters.md
         pattern: 'Relay it and use the cluster''s commands, or Let Go if the person wants the stack\. Never work around it\.'
+  - id: ec2-developer-instance-unreachable
+    persona: developer
+    question: >
+      Planton deployed our edi-gateway EC2 instance and its page says it's
+      running, but I can't reach it. How do I find out what's wrong without
+      the AWS console, and can my agent reboot it?
+    answer: >
+      `planton ec2 status <instance> --env <env>` answers in EC2's words:
+      the state, "2/3 checks passed" and which check failed (the instance
+      check is the owner's side, its operating system and network; the
+      system and EBS checks are AWS's), AWS's remedy, scheduled events, the
+      alarms watching it, and Planton's record beside the live state. An
+      agent only looks: it never stops, starts or reboots the instance.
+    checks:
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '`planton ec2 status <instance> --env <env>`'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)the\s+instance\s+check\s+is\s+the\s+owner''s'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)an\s+agent\s+only\s+looks,\s+never\s+stops,\s+starts\s+or\s+reboots'
