@@ -28,12 +28,12 @@ spec:
             - rabbitmq.com/rabbitmqclusters:update
             - rabbitmq.com/rabbitmqclusters:watch
           import:
-            recipe_digest: 94bce6024a898330a2e1206b73e40ef52c95202ecc71e487786e08ab70487ec6
+            recipe_digest: b6180cd2e7b6a21b34ff55cc82dfb4f33a238365ba84ad963a15b97b7f58984c
             result: round_tripped
           module_digest: a253a165459bec2501aa2b5975900a10481cbf6d8b2050c506324253026aea8f
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-durability
             - minimal
             - tuned-full
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 563c968e5c; last live run 2026-12-24'
+          source: e2e-prove run on 2026-12-26T11:35:21Z
