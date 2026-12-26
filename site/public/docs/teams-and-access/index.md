@@ -36,6 +36,8 @@ The invitation follows a simple lifecycle:
 
 If the invitee already has a Planton account, they join the organization immediately upon accepting. If they are new to the platform, they create an account first and are then added to the organization with the roles specified in the invitation.
 
+If you open an invitation while signed in with a different address, Planton sends a code to the invited address to confirm it's you.
+
 When you work at your organization's [custom domain](/docs/teams-and-access/custom-domain), inviting members opens at planton.ai, where invitations work exactly as described here.
 
 <!-- SCREENSHOT: Invite member modal
