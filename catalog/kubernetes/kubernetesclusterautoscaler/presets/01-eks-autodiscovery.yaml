@@ -16,8 +16,10 @@ spec:
       clusterName: '<eks-cluster-name>'
     # IRSA: the keyless posture — the role's trust policy must allow the
     # cluster's OIDC provider and the autoscaler's service account.
-    # Replace the account id and role name.
-    irsaRoleArn: arn:aws:iam::123456789012:role/cluster-autoscaler
+    # Replace the account id and role name, or reference an AwsIamRole's
+    # status.outputs.role_arn with valueFrom.
+    irsaRoleArn:
+      value: arn:aws:iam::123456789012:role/cluster-autoscaler
   scaling:
     expander: least-waste # the common production choice (upstream default is random)
     # One-ASG-per-zone is the multi-AZ norm on AWS — treat those groups

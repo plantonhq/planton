@@ -19,7 +19,8 @@ spec:
       tags:
         - k8s.io/cluster-autoscaler/enabled
         - k8s.io/cluster-autoscaler/hack-eks-cluster
-    irsaRoleArn: arn:aws:iam::123456789012:role/hack-cluster-autoscaler
+    irsaRoleArn:
+      value: arn:aws:iam::123456789012:role/hack-cluster-autoscaler
   scaling:
     expander: priority,least-waste
     balanceSimilarNodeGroups: true

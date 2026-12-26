@@ -25,7 +25,9 @@ as pre-defined Auto Scaling groups.
   `k8s.io/cluster-autoscaler/<cluster-name>` is managed, so new node
   groups enroll by tagging alone (no manifest change)
 - **IRSA (`aws.irsaRoleArn`)** — the autoscaler calls the Auto Scaling
-  APIs without stored keys; preferred over static access keys
+  APIs without stored keys; preferred over static access keys. In an
+  Infra Chart, swap the literal `value` for a `valueFrom` reference to an
+  AwsIamRole's `status.outputs.role_arn`, so the role deploys first
 - **`expander: least-waste`** — the common production choice for picking
   among node groups (upstream's default is `random`)
 - **`balanceSimilarNodeGroups: true`** — treats node groups with

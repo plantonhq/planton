@@ -68,11 +68,11 @@ func buildHelmValues(locals *Locals) (map[string]interface{}, error) {
 			// --nodes=<min>:<max>:<name> flag.
 			values["autoscalingGroups"] = nodeGroupsSlice(aws.GetNodeGroups())
 		}
-		if aws.GetIrsaRoleArn() != "" {
+		if aws.GetIrsaRoleArn().GetValue() != "" {
 			// The chart forwards service-account annotations verbatim
 			// (templates/serviceaccount.yaml) — the EKS webhook picks the
 			// role up from this well-known key.
-			serviceAccountAnnotations["eks.amazonaws.com/role-arn"] = aws.GetIrsaRoleArn()
+			serviceAccountAnnotations["eks.amazonaws.com/role-arn"] = aws.GetIrsaRoleArn().GetValue()
 		}
 		if ak := aws.GetAccessKeys(); ak != nil {
 			// The chart materializes its own Secret from these two values

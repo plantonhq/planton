@@ -86,7 +86,28 @@ var _ = ginkgo.Describe("KubernetesClusterAutoscaler Validation Tests", func() {
 						ClusterName: "prod-eks",
 						Tags:        []string{"k8s.io/cluster-autoscaler/enabled"},
 					},
-					IrsaRoleArn: "arn:aws:iam::123456789012:role/cluster-autoscaler",
+					IrsaRoleArn: &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "arn:aws:iam::123456789012:role/cluster-autoscaler"}},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("aws IRSA role referenced from an AwsIamRole should be valid", func() {
+			input.Spec.Cloud = &KubernetesClusterAutoscalerSpec_Aws{
+				Aws: &KubernetesClusterAutoscalerAws{
+					Region: "us-west-2",
+					AutoDiscovery: &KubernetesClusterAutoscalerAwsAutoDiscovery{
+						ClusterName: "prod-eks",
+					},
+					IrsaRoleArn: &foreignkeyv1.StringValueOrRef{
+						LiteralOrRef: &foreignkeyv1.StringValueOrRef_ValueFrom{
+							ValueFrom: &foreignkeyv1.ValueFromRef{
+								Kind:      catalogkind.CatalogKind_AwsIamRole,
+								Name:      "cluster-autoscaler",
+								FieldPath: "status.outputs.role_arn",
+							},
+						},
+					},
 				},
 			}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
@@ -290,7 +311,7 @@ var _ = ginkgo.Describe("KubernetesClusterAutoscaler Validation Tests", func() {
 					AutoDiscovery: &KubernetesClusterAutoscalerAwsAutoDiscovery{
 						ClusterName: "prod-eks",
 					},
-					IrsaRoleArn: "arn:aws:iam::123456789012:role/cluster-autoscaler",
+					IrsaRoleArn: &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "arn:aws:iam::123456789012:role/cluster-autoscaler"}},
 					AccessKeys: &KubernetesClusterAutoscalerAwsAccessKeys{
 						AccessKeyId:     "AKIAIOSFODNN7EXAMPLE",
 						SecretAccessKey: "secret",
@@ -301,7 +322,7 @@ var _ = ginkgo.Describe("KubernetesClusterAutoscaler Validation Tests", func() {
 		})
 
 		ginkgo.It("malformed IRSA role ARN should fail", func() {
-			input.Spec.Cloud.(*KubernetesClusterAutoscalerSpec_Aws).Aws.IrsaRoleArn = "role/cluster-autoscaler"
+			input.Spec.Cloud.(*KubernetesClusterAutoscalerSpec_Aws).Aws.IrsaRoleArn = &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "role/cluster-autoscaler"}}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
 		})
 

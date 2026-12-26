@@ -22,7 +22,8 @@ spec:
     region: ${E2E_ENV:PLANTON_E2E_AWS_REGION}
     auto_discovery:
       cluster_name: ${E2E_ENV:PLANTON_E2E_EKS_CLUSTER_NAME}
-    irsa_role_arn: ${E2E_ENV:PLANTON_E2E_CA_IRSA_ROLE_ARN}
+    irsa_role_arn:
+      value: ${E2E_ENV:PLANTON_E2E_CA_IRSA_ROLE_ARN}
   scaling:
     expander: least-waste
     scale_down:

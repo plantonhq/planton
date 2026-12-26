@@ -46,7 +46,8 @@ spec:
     region: us-west-2
     autoDiscovery:
       clusterName: my-eks-cluster
-    irsaRoleArn: arn:aws:iam::111111111111:role/cluster-autoscaler
+    irsaRoleArn:
+      value: arn:aws:iam::111111111111:role/cluster-autoscaler
 ```
 
 ```shell
@@ -57,7 +58,7 @@ This installs the autoscaler into `kube-system` with tag-based ASG auto-discover
 
 ### InfraChart
 
-When deploying as part of a multi-resource environment, reference the namespace instead of hardcoding it:
+When deploying as part of a multi-resource environment, reference the namespace and the IRSA role instead of hardcoding them:
 
 ```yaml
 spec:
@@ -70,10 +71,14 @@ spec:
     region: us-west-2
     autoDiscovery:
       clusterName: my-eks-cluster
-    irsaRoleArn: arn:aws:iam::111111111111:role/cluster-autoscaler
+    irsaRoleArn:
+      valueFrom:
+        kind: AwsIamRole
+        name: cluster-autoscaler-role
+        fieldPath: status.outputs.role_arn
 ```
 
-The InfraPipeline creates the namespace first, then installs the autoscaler into it in dependency order.
+The InfraPipeline creates the namespace and the IAM role first, then installs the autoscaler into the namespace with the role's ARN on its service account, in dependency order.
 
 ## Key Configuration
 
@@ -98,6 +103,7 @@ These are the most important decisions when configuring the autoscaler. Explore 
 | Dependency | Field | Reference Path |
 |------------|-------|-------------------|
 | **Kubernetes Namespace** | `namespace` | `spec.name` |
+| **AWS IAM Role** | `aws.irsaRoleArn` | `status.outputs.role_arn` |
 
 ### What This Kind Provides
 

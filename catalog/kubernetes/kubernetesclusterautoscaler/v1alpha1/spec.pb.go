@@ -356,7 +356,12 @@ type KubernetesClusterAutoscalerAws struct {
 	// it calls the Auto Scaling APIs without stored keys (the role's trust
 	// policy must allow the cluster's OIDC provider and the autoscaler's
 	// service account). The keyless posture — preferred over access_keys.
-	IrsaRoleArn string `protobuf:"bytes,4,opt,name=irsa_role_arn,json=irsaRoleArn,proto3" json:"irsa_role_arn,omitempty"`
+	// Reference an AwsIamRole's role_arn output -- the reference is also the
+	// deploy-ordering edge, so the role exists before the autoscaler starts --
+	// or pass a literal ARN as `value` (arn:aws:iam::<account>:role/<name>).
+	// Unset with no access_keys means the pod uses the node's ambient AWS
+	// credentials.
+	IrsaRoleArn *v1.StringValueOrRef `protobuf:"bytes,4,opt,name=irsa_role_arn,json=irsaRoleArn,proto3" json:"irsa_role_arn,omitempty"`
 	// *
 	// Static AWS access keys — only for clusters without IRSA (self-managed
 	// on EC2). The secret key is stored as a managed secret and materialized
@@ -417,11 +422,11 @@ func (x *KubernetesClusterAutoscalerAws) GetNodeGroups() []*KubernetesClusterAut
 	return nil
 }
 
-func (x *KubernetesClusterAutoscalerAws) GetIrsaRoleArn() string {
+func (x *KubernetesClusterAutoscalerAws) GetIrsaRoleArn() *v1.StringValueOrRef {
 	if x != nil {
 		return x.IrsaRoleArn
 	}
-	return ""
+	return nil
 }
 
 func (x *KubernetesClusterAutoscalerAws) GetAccessKeys() *KubernetesClusterAutoscalerAwsAccessKeys {
@@ -1564,18 +1569,18 @@ const file_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto_ra
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0e\n" +
 	"\x05cloud\x12\x05\xbaH\x02\b\x01B\x10\n" +
-	"\x0e_chart_version\"\xaf\b\n" +
+	"\x0e_chart_version\"\x8e\t\n" +
 	"\x1eKubernetesClusterAutoscalerAws\x12\x1e\n" +
 	"\x06region\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x06region\x12\x8f\x01\n" +
 	"\x0eauto_discovery\x18\x02 \x01(\v2h.dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAwsAutoDiscoveryR\rautoDiscovery\x12\x82\x01\n" +
 	"\vnode_groups\x18\x03 \x03(\v2a.dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerNodeGroupR\n" +
-	"nodeGroups\x12\xe2\x01\n" +
-	"\rirsa_role_arn\x18\x04 \x01(\tB\xbd\x01\xbaH\xb9\x01\xba\x01\xb5\x01\n" +
-	"\x1dspec.aws.irsa_role_arn_format\x12Jirsa_role_arn must be an IAM role ARN (arn:aws:iam::<account>:role/<name>)\x1aHthis == '' || this.matches('^arn:aws[a-zA-Z-]*:iam::[0-9]{12}:role/.+$')R\virsaRoleArn\x12\x86\x01\n" +
+	"nodeGroups\x12\xc2\x02\n" +
+	"\rirsa_role_arn\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xe9\x01\xbaH\xc5\x01\xba\x01\xc1\x01\n" +
+	"\x1dspec.aws.irsa_role_arn_format\x12Jirsa_role_arn must be an IAM role ARN (arn:aws:iam::<account>:role/<name>)\x1aT!has(this.value) || this.value.matches('^arn:aws[a-zA-Z-]*:iam::[0-9]{12}:role/.+$')\x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\virsaRoleArn\x12\x86\x01\n" +
 	"\vaccess_keys\x18\x05 \x01(\v2e.dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAwsAccessKeysR\n" +
-	"accessKeys:\xe7\x02\xbaH\xe3\x02\x1a\xb8\x01\n" +
-	"\x1dspec.aws.discovery_xor_groups\x12]configure exactly one of auto_discovery (tag-based, recommended) or node_groups (static list)\x1a8has(this.auto_discovery) != (size(this.node_groups) > 0)\x1a\xa5\x01\n" +
-	"\x16spec.aws.irsa_xor_keys\x12Uirsa_role_arn and access_keys are alternative credential postures — set at most one\x1a4!(this.irsa_role_arn != '' && has(this.access_keys))\"l\n" +
+	"accessKeys:\xe6\x02\xbaH\xe2\x02\x1a\xb8\x01\n" +
+	"\x1dspec.aws.discovery_xor_groups\x12]configure exactly one of auto_discovery (tag-based, recommended) or node_groups (static list)\x1a8has(this.auto_discovery) != (size(this.node_groups) > 0)\x1a\xa4\x01\n" +
+	"\x16spec.aws.irsa_xor_keys\x12Uirsa_role_arn and access_keys are alternative credential postures — set at most one\x1a3!(has(this.irsa_role_arn) && has(this.access_keys))\"l\n" +
 	"+KubernetesClusterAutoscalerAwsAutoDiscovery\x12)\n" +
 	"\fcluster_name\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vclusterName\x12\x12\n" +
 	"\x04tags\x18\x02 \x03(\tR\x04tags\"\x8e\x01\n" +
@@ -1726,20 +1731,21 @@ var file_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto_depI
 	15, // 10: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerSpec.prometheus:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerPrometheus
 	2,  // 11: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAws.auto_discovery:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAwsAutoDiscovery
 	11, // 12: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAws.node_groups:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerNodeGroup
-	3,  // 13: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAws.access_keys:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAwsAccessKeys
-	11, // 14: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzure.node_groups:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerNodeGroup
-	5,  // 15: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzure.identity:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzureIdentity
-	6,  // 16: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzureIdentity.service_principal:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzureServicePrincipal
-	11, // 17: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerGce.instance_group_prefixes:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerNodeGroup
-	13, // 18: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerScaling.scale_down:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerScaleDown
-	19, // 19: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
-	17, // 20: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.node_selector:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.NodeSelectorEntry
-	20, // 21: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	18, // 13: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAws.irsa_role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	3,  // 14: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAws.access_keys:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAwsAccessKeys
+	11, // 15: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzure.node_groups:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerNodeGroup
+	5,  // 16: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzure.identity:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzureIdentity
+	6,  // 17: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzureIdentity.service_principal:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerAzureServicePrincipal
+	11, // 18: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerGce.instance_group_prefixes:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerNodeGroup
+	13, // 19: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerScaling.scale_down:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerScaleDown
+	19, // 20: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.resources:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiResourceRequirements
+	17, // 21: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.node_selector:type_name -> dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.NodeSelectorEntry
+	20, // 22: dev.planton.kubernetes.kubernetesclusterautoscaler.v1alpha1.KubernetesClusterAutoscalerDeployment.tolerations:type_name -> dev.planton.kubernetes.KubernetesCoreV1ApiToleration
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_catalog_kubernetes_kubernetesclusterautoscaler_v1alpha1_spec_proto_init() }

@@ -114,7 +114,7 @@ Each provider arm carries its own credential posture:
 
 | Environment | Arm | Identity surface | Mechanism |
 |---|---|---|---|
-| EKS / AWS | `aws` | `irsa_role_arn` (preferred) or `access_keys` (self-managed without IRSA; the secret key is stored as a managed secret) | IRSA rides the `eks.amazonaws.com/role-arn` service-account annotation; access keys land in the chart's credential Secret and reach the pod via secretKeyRef |
+| EKS / AWS | `aws` | `irsa_role_arn` (preferred; a literal ARN or a reference to an AwsIamRole's `role_arn` output) or `access_keys` (self-managed without IRSA; the secret key is stored as a managed secret) | IRSA rides the `eks.amazonaws.com/role-arn` service-account annotation; access keys land in the chart's credential Secret and reach the pod via secretKeyRef |
 | AKS / Azure VMSS | `azure` | `identity`: exactly one of `use_workload_identity`, `use_managed_identity` (+ optional `user_assigned_identity_id`), or `service_principal` | Workload identity sets the chart's ARM workload-identity extension; managed identity uses the node's (or a named user-assigned) identity; the service principal is the declared-credential fallback |
 | GCE (self-managed) | `gce` | `workload_identity_service_account_email` (empty = node default credentials) | the `iam.gke.io/gcp-service-account` service-account annotation; the GSA needs compute.instanceGroups permissions and a WI binding to the autoscaler's KSA |
 | Cluster API | `cluster_api` | `kubeconfig_secret` (the NAME of an in-cluster Secret) for the kubeconfig-* modes | the chart mounts the Secret and derives the kubeconfig paths from `mode`; in-cluster modes need no credential at all |
@@ -162,7 +162,8 @@ spec:
     region: us-west-2
     autoDiscovery:
       clusterName: my-eks-cluster
-    irsaRoleArn: arn:aws:iam::111111111111:role/cluster-autoscaler
+    irsaRoleArn:
+      value: arn:aws:iam::111111111111:role/cluster-autoscaler
   scaling:
     expander: least-waste
     balanceSimilarNodeGroups: true

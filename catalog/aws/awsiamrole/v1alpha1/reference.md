@@ -494,6 +494,7 @@ Fields on other kinds that can point at this resource:
 | AwsSsmMaintenanceWindow | `spec.tasks[].invocation.runCommand.serviceRoleArn` | `status.outputs.role_arn` |
 | AwsStepFunction | `spec.roleArn` | `status.outputs.role_arn` |
 | KubernetesCertManager | `spec.workloadIdentity.eks.roleArn` | `status.outputs.role_arn` |
+| KubernetesClusterAutoscaler | `spec.aws.irsaRoleArn` | `status.outputs.role_arn` |
 | KubernetesClusterSecretStore | `spec.config.aws.role` | `status.outputs.role_arn` |
 | KubernetesExternalDns | `spec.awsRoute53.assumeRole` | `status.outputs.role_arn` |
 | KubernetesExternalDns | `spec.workloadIdentity.eks.roleArn` | `status.outputs.role_arn` |

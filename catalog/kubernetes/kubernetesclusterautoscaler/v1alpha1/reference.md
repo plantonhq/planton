@@ -60,7 +60,8 @@ spec:
       tags:
         - k8s.io/cluster-autoscaler/enabled
         - k8s.io/cluster-autoscaler/hack-eks-cluster
-    irsaRoleArn: arn:aws:iam::123456789012:role/hack-cluster-autoscaler
+    irsaRoleArn:
+      value: arn:aws:iam::123456789012:role/hack-cluster-autoscaler
   scaling:
     expander: priority,least-waste
     balanceSimilarNodeGroups: true
@@ -118,7 +119,7 @@ spec:
 | `spec.aws.nodeGroups[].name` | `string` | yes |  |  |
 | `spec.aws.nodeGroups[].minSize` | `int32` |  |  |  |
 | `spec.aws.nodeGroups[].maxSize` | `int32` |  |  |  |
-| `spec.aws.irsaRoleArn` | `string` |  |  |  |
+| `spec.aws.irsaRoleArn` | `string \| valueFrom` |  |  | AwsIamRole (`status.outputs.role_arn`) |
 | `spec.aws.accessKeys` | `KubernetesClusterAutoscalerAwsAccessKeys` |  |  |  |
 | `spec.aws.accessKeys.accessKeyId` | `string` | yes |  |  |
 | `spec.aws.accessKeys.secretAccessKey` | `string` (sensitive) | yes |  |  |
@@ -305,14 +306,21 @@ Maximum size the autoscaler may grow the group to.
 
 ### spec.aws.irsaRoleArn
 
-`string`
+`string | valueFrom`
 
 IAM role ARN for IRSA: annotates the autoscaler's service account so
 it calls the Auto Scaling APIs without stored keys (the role's trust
 policy must allow the cluster's OIDC provider and the autoscaler's
 service account). The keyless posture — preferred over access_keys.
+Reference an AwsIamRole's role_arn output -- the reference is also the
+deploy-ordering edge, so the role exists before the autoscaler starts --
+or pass a literal ARN as `value` (arn:aws:iam::<account>:role/<name>).
+Unset with no access_keys means the pod uses the node's ambient AWS
+credentials.
 
+- references: AwsIamRole (`status.outputs.role_arn`)
 - rule: irsa_role_arn must be an IAM role ARN (arn:aws:iam::<account>:role/<name>)
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
 
 ### spec.aws.accessKeys
 
@@ -871,6 +879,7 @@ Fields that can point at another resource's outputs:
 | Field | Kind | Output |
 |---|---|---|
 | `spec.namespace` | KubernetesNamespace | `spec.name` |
+| `spec.aws.irsaRoleArn` | AwsIamRole | `status.outputs.role_arn` |
 
 ## See Also
 
