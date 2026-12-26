@@ -834,7 +834,10 @@ type CloudflareWorkerDeployment struct {
 	// in `wrangler deployments list`.
 	Annotations *CloudflareWorkerDeploymentAnnotations `protobuf:"bytes,3,opt,name=annotations,proto3" json:"annotations,omitempty"`
 	// When the Durable Objects this Worker implements pick up the deployed
-	// code. Omit to keep Cloudflare's default strategy.
+	// code. Omit to keep Cloudflare's default strategy. It is set when a
+	// deployment is created and Cloudflare never reports it back, so changing it
+	// alone deploys nothing: it takes effect with the next deployment (new code,
+	// or a changed split).
 	CodeUpdateStrategy *CloudflareWorkerCodeUpdateStrategy `protobuf:"bytes,4,opt,name=code_update_strategy,json=codeUpdateStrategy,proto3" json:"code_update_strategy,omitempty"`
 	// Create the deployment even when Cloudflare would block it, as when
 	// rolling back to a version older than a secret change. It applies to the

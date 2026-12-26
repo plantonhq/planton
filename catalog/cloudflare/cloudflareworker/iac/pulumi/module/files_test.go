@@ -412,7 +412,7 @@ func TestResources_Deployment_CanaryAndRollback(t *testing.T) {
 			if v, ok := mocks.deploymentInput["force"]; !ok || !v.BoolValue() {
 				t.Errorf("deployment force = %v, want true", v)
 			}
-			if rpc := mocks.deploymentOptions.RegisterRPC; rpc == nil || !containsString(rpc.GetIgnoreChanges(), "force") {
+			if rpc := mocks.deploymentOptions.RegisterRPC; rpc == nil || !containsString(rpc.GetIgnoreChanges(), "force") || !containsString(rpc.GetIgnoreChanges(), "codeUpdateStrategy") {
 				t.Errorf("the deployment must ignore changes to force, got %v", rpc)
 			}
 			if _, ok := mocks.versionInput["codeUpdateStrategy"]; ok {

@@ -116,10 +116,11 @@ resource "cloudflare_workers_deployment" "main" {
   force                = try(var.spec.deployment.force, null)
 
   lifecycle {
-    # force lets a deployment through Cloudflare's checks and is never read
-    # back. It applies to the deployment an apply creates; on its own it must
-    # not replace the serving deployment (nor plan one after an import).
-    ignore_changes = [force]
+    # force and code_update_strategy are sent when a deployment is created and
+    # never read back. They apply to the deployment an apply creates; on their
+    # own they must not replace the serving deployment (nor plan one after an
+    # import). A changed strategy takes effect with the next deployment.
+    ignore_changes = [force, code_update_strategy]
   }
 }
 

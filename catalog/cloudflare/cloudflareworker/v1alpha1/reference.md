@@ -2779,7 +2779,10 @@ A human-readable note on the deployment, for example why traffic moved.
 `CloudflareWorkerCodeUpdateStrategy`
 
 When the Durable Objects this Worker implements pick up the deployed
-code. Omit to keep Cloudflare's default strategy.
+code. Omit to keep Cloudflare's default strategy. It is set when a
+deployment is created and Cloudflare never reports it back, so changing it
+alone deploys nothing: it takes effect with the next deployment (new code,
+or a changed split).
 
 ### spec.deployment.codeUpdateStrategy.mode
 

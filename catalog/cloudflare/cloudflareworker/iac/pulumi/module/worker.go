@@ -67,7 +67,7 @@ func worker(
 	// import). Mirrors the tofu module's ignore_changes.
 	createdDeployment, err := workersdeployment.NewWorkersDeployment(ctx, "workers-deployment",
 		deploymentArgs(spec, createdWorker.Name, createdVersion.ID().ToStringOutput()),
-		pulumi.Provider(cloudflareProvider), pulumi.IgnoreChanges([]string{"force"}))
+		pulumi.Provider(cloudflareProvider), pulumi.IgnoreChanges([]string{"force", "codeUpdateStrategy"}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create workers deployment")
 	}
