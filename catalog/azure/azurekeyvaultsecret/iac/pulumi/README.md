@@ -14,7 +14,7 @@ Stores a secret in an Azure Key Vault -- a versioned data-plane object the vault
 - `versionless_id` -- the versionless data-plane ID (the reference consumers should use; value updates propagate automatically)
 - `secret_name` -- the secret's name within the vault
 - `version` -- the current version identifier
-- `resource_id` / `resource_versionless_id` -- the versioned/versionless ARM resource IDs (control-plane identity)
+- `planton_dev_id` / `resource_versionless_id` -- the versioned/versionless ARM resource IDs (control-plane identity)
 
 ## Behavior Notes
 

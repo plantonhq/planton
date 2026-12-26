@@ -24,14 +24,14 @@ locals {
   namespace         = "agent-sandbox-system"
   upstream_registry = "registry.k8s.io"
   kind_name         = "KubernetesAgentSandboxController"
-  owner_label       = "planton.ai/kind"
+  owner_label       = "planton.dev/kind"
 
   controller_deployment_name = "agent-sandbox-controller"
   controller_container_name  = "agent-sandbox-controller"
   controller_service_name    = "agent-sandbox-controller"
   config_map_name            = "agent-sandbox-config"
   config_map_key             = "allowed-label-domains"
-  config_checksum_annotation = "planton.ai/config-sha256"
+  config_checksum_annotation = "planton.dev/config-hash"
   metrics_tls_mount_path     = "/etc/agent-sandbox/metrics-tls"
 
   # ---- who owns the namespace (settings.go) -------------------------------------
@@ -45,13 +45,12 @@ locals {
   # also the ownership mark the namespace check reads.
   identity_labels = merge(
     {
-      "planton.ai/resource" = "true"
-      "planton.ai/name"     = var.metadata.name
-      (local.owner_label)   = local.kind_name
+      "planton.dev/name"  = var.metadata.name
+      (local.owner_label) = local.kind_name
     },
-    try(var.metadata.id, "") != "" ? { "planton.ai/id" = var.metadata.id } : {},
-    try(var.metadata.org, "") != "" ? { "planton.ai/organization" = var.metadata.org } : {},
-    try(var.metadata.env, "") != "" ? { "planton.ai/environment" = var.metadata.env } : {},
+    try(var.metadata.id, "") != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    try(var.metadata.org, "") != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    try(var.metadata.env, "") != "" ? { "planton.dev/env" = var.metadata.env } : {},
   )
 
   router_deployment_name = "sandbox-router"

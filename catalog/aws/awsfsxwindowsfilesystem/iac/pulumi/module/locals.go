@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsfsxwindowsfilesystemv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsfsxwindowsfilesystem/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -24,7 +22,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsfsxwindowsfilesystemv1al
 	// two engines' physical identity converged.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsFsxWindowsFileSystem.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsFsxWindowsFileSystem.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsFsxWindowsFileSystem.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsFsxWindowsFileSystem.String(),

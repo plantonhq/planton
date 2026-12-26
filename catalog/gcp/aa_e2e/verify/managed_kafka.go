@@ -51,8 +51,8 @@ func (v *managedKafkaClusterVerifier) VerifyExists(ctx context.Context, svc *Ser
 		return errors.Errorf("managed kafka cluster %s is %q after deploy, want ACTIVE", name, state)
 	}
 	labels, _ := cluster["labels"].(map[string]interface{})
-	if labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("managed kafka cluster %s missing the planton-ai_resource attribution label after deploy", name)
+	if labels["planton_dev_kind"] == "" {
+		return errors.Errorf("managed kafka cluster %s missing the planton_dev_kind attribution label after deploy", name)
 	}
 	if got := outputs["cluster_id"]; got != lastPathSegment(name) {
 		return errors.Errorf("managed kafka cluster %s cluster_id output %q does not match its name", name, got)
@@ -131,8 +131,8 @@ func (v *managedKafkaConnectClusterVerifier) VerifyExists(ctx context.Context, s
 		return errors.Errorf("managed kafka connect cluster %s is %q after deploy, want ACTIVE", name, state)
 	}
 	labels, _ := connectCluster["labels"].(map[string]interface{})
-	if labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("managed kafka connect cluster %s missing the planton-ai_resource attribution label after deploy", name)
+	if labels["planton_dev_kind"] == "" {
+		return errors.Errorf("managed kafka connect cluster %s missing the planton_dev_kind attribution label after deploy", name)
 	}
 	return nil
 }

@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsbatchjobqueuev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsbatchjobqueue/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -22,7 +20,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsbatchjobqueuev1alpha1.Aw
 	// Resource-identity tags follow the catalog convention.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsBatchJobQueue.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsBatchJobQueue.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsBatchJobQueue.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsBatchJobQueue.String(),

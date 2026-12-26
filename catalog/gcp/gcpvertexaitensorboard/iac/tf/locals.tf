@@ -15,27 +15,26 @@ locals {
   kms_key_name    = var.spec.kms_key_name != "" ? var.spec.kms_key_name : null
   deletion_policy = var.spec.deletion_policy != "" ? var.spec.deletion_policy : null
 
-  # The same planton-ai_* label set the Pulumi module applies, on the
+  # The same planton_dev_* label set the Pulumi module applies, on the
   # TensorBoard and on every declared experiment and run. User labels merge
   # in first so the platform attribution labels can never be clobbered by a
   # spec label with the same key.
   base_labels = {
-    "planton-ai_resource" = "true"
-    "planton-ai_name"     = var.metadata.name
-    "planton-ai_kind"     = "gcpvertexaitensorboard"
+    "planton_dev_name" = var.metadata.name
+    "planton_dev_kind" = "gcpvertexaitensorboard"
   }
 
   org_label = (
     var.metadata.org != null && var.metadata.org != ""
-  ) ? { "planton-ai_organization" = var.metadata.org } : {}
+  ) ? { "planton_dev_org" = var.metadata.org } : {}
 
   env_label = (
     var.metadata.env != null && var.metadata.env != ""
-  ) ? { "planton-ai_environment" = var.metadata.env } : {}
+  ) ? { "planton_dev_env" = var.metadata.env } : {}
 
   id_label = (
     var.metadata.id != null && var.metadata.id != ""
-  ) ? { "planton-ai_id" = var.metadata.id } : {}
+  ) ? { "planton_dev_id" = var.metadata.id } : {}
 
   final_labels = merge(var.spec.labels, local.base_labels, local.org_label, local.env_label, local.id_label)
 

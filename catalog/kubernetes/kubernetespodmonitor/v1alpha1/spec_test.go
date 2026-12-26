@@ -126,7 +126,7 @@ var _ = ginkgo.Describe("KubernetesPodMonitor Validation Tests", func() {
 		ginkgo.It("accepts every top-level setting at its upstream shape", func() {
 			s := input.Spec
 			s.Labels = map[string]string{"release": "management-hub-metrics"}
-			s.Annotations = map[string]string{"planton.ai/owner": "platform"}
+			s.Annotations = map[string]string{"planton.dev/owner": "platform"}
 			s.JobLabel = "cnpg.io/cluster"
 			s.PodTargetLabels = []string{"cnpg.io/instanceRole"}
 			s.SelectorMechanism = ptr("RelabelConfig")

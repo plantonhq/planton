@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsopensearchdomainv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsopensearchdomain/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -29,7 +27,6 @@ func initializeLocals(ctx *pulumi.Context, in *awsopensearchdomainv1alpha1.AwsOp
 	// Resource-identity tags match the Terraform module key-for-key.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.Target.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.Target.Metadata.Org,
 		awstagkeys.Environment:  locals.Target.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsOpenSearchDomain.String(),

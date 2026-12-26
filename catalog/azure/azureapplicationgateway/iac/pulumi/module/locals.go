@@ -102,7 +102,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureapplicationgatewayv1al
 	locals.GatewayIpConfigName = target.Spec.Name + "-gateway-ip"
 
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureApplicationGateway.String()),
 	}

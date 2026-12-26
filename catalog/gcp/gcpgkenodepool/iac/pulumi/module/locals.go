@@ -52,7 +52,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpgkenodepoolv1alpha1.GcpGke
 			locals.GcpLabels[key] = value
 		}
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.AttributionName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpGkeNodePool.String())
 

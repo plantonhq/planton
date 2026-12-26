@@ -41,7 +41,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpserviceconnectionpolicyv1a
 	for key, value := range locals.GcpServiceConnectionPolicy.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.PolicyName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpServiceConnectionPolicy.String())
 

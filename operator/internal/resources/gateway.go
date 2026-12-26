@@ -260,7 +260,7 @@ func GatewayDeployment(cfg GatewayConfig) *appsv1.Deployment {
 				ObjectMeta: metav1.ObjectMeta{
 					Labels: labels,
 					Annotations: map[string]string{
-						"planton.ai/gateway-config-hash": cfg.ConfigHash,
+						"planton.dev/gateway-config-hash": cfg.ConfigHash,
 					},
 				},
 				Spec: corev1.PodSpec{

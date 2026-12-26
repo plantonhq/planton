@@ -11,6 +11,7 @@ go_library(
     importpath = "github.com/plantonhq/planton/pkg/kubernetes/manifestprojection",
     visibility = ["//visibility:public"],
     deps = [
+        "//pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys",
         "//pkg/iac/specprojection",
         "//pkg/refannotations",
         "//shared",

@@ -420,7 +420,7 @@ func (v *CnpgClusterVerifier) proveArchivingIntoOwnSeries(ctx context.Context, k
 	}
 
 	startSeries, err := kubectlGetJSONPath(ctx, kubeconfig, "backups.postgresql.cnpg.io", v.ClusterName+"-series-start", v.Namespace,
-		"{.metadata.annotations.planton\\.ai/backup-series}")
+		"{.metadata.annotations.planton\\.dev/backup-series}")
 	if err != nil {
 		return errors.Wrap(err, "reading the Backup the series starts from")
 	}

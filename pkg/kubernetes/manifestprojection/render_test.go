@@ -33,8 +33,8 @@ func ruleManifest() *kubernetesprometheusrulev1alpha1.KubernetesPrometheusRule {
 				LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "monitoring"},
 			},
 			Labels: map[string]string{
-				"release":                  "hub",
-				"planton.ai/resource-name": "spoofed",
+				"release":          "hub",
+				"planton.dev/name": "spoofed",
 			},
 			Annotations: map[string]string{"owner": "platform"},
 			Groups: []*kubernetesprometheusrulev1alpha1.KubernetesPrometheusRuleGroup{{
@@ -84,7 +84,6 @@ func TestRender_RoutesTheEnvelopeAndKeepsUpstreamKeys(t *testing.T) {
 
 	wantLabels := map[string]string{
 		"release":         "hub",
-		LabelResource:     "true",
 		LabelResourceName: "api-slo",
 		LabelResourceKind: "KubernetesPrometheusRule",
 		LabelResourceID:   "k8sprule-123",
@@ -111,7 +110,7 @@ func TestRender_OmitsUnsetIdentityAndAnnotations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render: %v", err)
 	}
-	want := map[string]string{LabelResource: "true", LabelResourceName: "bare", LabelResourceKind: "KubernetesPrometheusRule"}
+	want := map[string]string{LabelResourceName: "bare", LabelResourceKind: "KubernetesPrometheusRule"}
 	if !reflect.DeepEqual(obj.Labels, want) {
 		t.Errorf("labels = %v, want %v", obj.Labels, want)
 	}

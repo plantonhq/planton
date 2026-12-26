@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsgluecatalogdatabase "github.com/plantonhq/planton/catalog/aws/awsgluecatalogdatabase/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -27,7 +25,6 @@ func initializeLocals(ctx *pulumi.Context, in *awsgluecatalogdatabase.AwsGlueCat
 	// key-for-key (Name + the planton.ai identity keys).
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.Target.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.Target.Metadata.Org,
 		awstagkeys.Environment:  locals.Target.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsGlueCatalogDatabase.String(),

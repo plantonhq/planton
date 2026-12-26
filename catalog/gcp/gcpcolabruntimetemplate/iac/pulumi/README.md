@@ -7,7 +7,7 @@ This directory contains the Pulumi implementation for a Colab Enterprise runtime
 | File | Purpose |
 |------|---------|
 | `main.go` | Module entry point; invokes `Resources()` which wires locals, provider, and `runtimeTemplate` |
-| `module/locals.go` | The `planton-ai_*` attribution labels |
+| `module/locals.go` | The `planton_dev_*` attribution labels |
 | `module/runtime_template.go` | Enables the API; maps the machine, disk, network, lifted wrappers, and software config; exports the outputs |
 | `module/outputs.go` | Output key constants (`name`, `runtime_template_id`, `location`) |
 

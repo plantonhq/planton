@@ -54,8 +54,8 @@ updates, scaling with replica movement, and backup repositories — plus
   removing the operator never cascade-deletes SolrCloud resources; a
   reinstall re-adopts them; a `chart_version` below what the cluster's
   CRDs carry is refused before anything is touched, with the remedy.
-  Every CRD carries `planton.ai/crd-source-chart` and
-  `planton.ai/crd-source-version` annotations, so `kubectl` shows where
+  Every CRD carries `planton.dev/crd-source-chart` and
+  `planton.dev/crd-source-version` annotations, so `kubectl` shows where
   it came from. When the bundled subchart is not installed, its CRD is
   not derived either: the set follows the chart's own behaviour.
 - **Every CRD failure explains itself.** A chart version that is not

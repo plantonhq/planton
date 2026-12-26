@@ -24,7 +24,7 @@ const (
 	// IdentityThemeHashAnnotation rolls the Keycloak pod when the theme
 	// content changes (same pattern as the realm-import hash): Keycloak
 	// caches themes, so a restart is what makes a new version take effect.
-	IdentityThemeHashAnnotation = "planton.ai/identity-theme-hash"
+	IdentityThemeHashAnnotation = "planton.dev/identity-theme-hash"
 )
 
 // IdentityThemeConfigMapName returns "{crName}-identity-theme".

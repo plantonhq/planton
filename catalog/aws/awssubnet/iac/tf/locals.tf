@@ -1,6 +1,6 @@
 locals {
   # The settled tag convention, matching the Pulumi module key-for-key:
-  # user labels merge in FIRST so the Name + planton.ai/* identity keys can
+  # user labels merge in FIRST so the Name + planton.dev/* identity keys can
   # never be overridden by a label. Labels reaching AWS as tags is what lets
   # a composition stamp cloud-side discovery tags on a subnet (e.g.
   # Karpenter's karpenter.sh/discovery tag, which its EC2NodeClass subnet
@@ -8,12 +8,11 @@ locals {
   aws_tags = merge(
     try(var.metadata.labels, {}),
     {
-      "Name"                     = var.metadata.name
-      "planton.ai/resource"      = "true"
-      "planton.ai/organization"  = var.metadata.org
-      "planton.ai/environment"   = var.metadata.env
-      "planton.ai/resource-kind" = "AwsSubnet"
-      "planton.ai/resource-id"   = var.metadata.id
+      "Name"             = var.metadata.name
+      "planton.dev/org"  = var.metadata.org
+      "planton.dev/env"  = var.metadata.env
+      "planton.dev/kind" = "AwsSubnet"
+      "planton.dev/id"   = var.metadata.id
     }
   )
 

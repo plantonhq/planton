@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	kubernetessolroperatorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetessolroperator/v1alpha1"
@@ -50,7 +49,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetessolroperatorv1alpha
 	spec := target.Spec
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesSolrOperator.String(),
 	}

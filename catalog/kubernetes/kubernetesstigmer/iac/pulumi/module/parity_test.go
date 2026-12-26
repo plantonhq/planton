@@ -107,9 +107,8 @@ func stigmerMetadata(locals *Locals) map[string]interface{} {
 var parityMetadata = &shared.CatalogObjectMetadata{Name: "parity"}
 
 var parityLabels = map[string]string{
-	"planton.ai/resource": "true",
-	"planton.ai/name":     "parity",
-	"planton.ai/kind":     kindName,
+	"planton.dev/name":     "parity",
+	"planton.dev/kind":     kindName,
 }
 
 type plannedModule struct {

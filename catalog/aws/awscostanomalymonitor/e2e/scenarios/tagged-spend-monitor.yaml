@@ -36,7 +36,7 @@ spec:
   # replace the monitor.
   monitorSpecification:
     Tags:
-      Key: planton.ai/environment
+      Key: planton.dev/env
       Values:
         - e2e
   subscriptions:

@@ -46,7 +46,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcertmanagertrustconfigv1al
 	for key, value := range target.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.TrustConfigName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCertManagerTrustConfig.String())
 	if target.Metadata.Id != "" {

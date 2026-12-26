@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awseventbridgebusv1alpha1 "github.com/plantonhq/planton/catalog/aws/awseventbridgebus/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -23,7 +21,6 @@ func initializeLocals(ctx *pulumi.Context, in *awseventbridgebusv1alpha1.AwsEven
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.Target.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.Target.Metadata.Org,
 		awstagkeys.Environment:  locals.Target.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsEventBridgeBus.String(),

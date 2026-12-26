@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsrestapidomainv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsrestapidomain/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -37,7 +35,6 @@ func initializeLocals(_ *pulumi.Context, in *awsrestapidomainv1alpha1.AwsRestApi
 	// Resource-identity tags match the Terraform module key-for-key.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsRestApiDomain.String(),

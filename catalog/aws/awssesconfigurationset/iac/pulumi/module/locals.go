@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awssesconfigurationsetv1alpha1 "github.com/plantonhq/planton/catalog/aws/awssesconfigurationset/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -26,7 +24,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *awssesconfigurationsetv1alpha
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsSesConfigurationSet.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsSesConfigurationSet.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsSesConfigurationSet.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsSesConfigurationSet.String(),

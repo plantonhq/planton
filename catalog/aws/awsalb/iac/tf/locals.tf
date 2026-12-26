@@ -9,11 +9,10 @@ locals {
 
   # Resource-identity tags, matching the Pulumi module key-for-key.
   aws_tags = {
-    "Name"                     = local.alb_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsAlb"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = local.alb_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsAlb"
+    "planton.dev/id"   = var.metadata.id
   }
 }

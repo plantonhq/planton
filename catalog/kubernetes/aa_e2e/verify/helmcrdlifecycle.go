@@ -14,8 +14,8 @@ import (
 // pkg/kubernetes/helmcrds, spelled out here so the verifiers read exactly
 // what a user would read with kubectl.
 const (
-	crdSourceVersionAnnotation = "planton.ai/crd-source-version"
-	crdSourceLabel             = "planton.ai/crd-source"
+	crdSourceVersionAnnotation = "planton.dev/crd-source-version"
+	crdSourceLabel             = "planton.dev/crd-source"
 )
 
 // The failure classes the CRD-lifecycle lanes pin. Each names one of the
@@ -56,7 +56,7 @@ type helmCRDLifecycle struct {
 	// ChartVersion is the version the manifest pins (or the kind's default),
 	// the value every derived CRD must carry in its source-version stamp.
 	ChartVersion string
-	// SourceLabel is the value of the planton.ai/crd-source label the module
+	// SourceLabel is the value of the planton.dev/crd-source label the module
 	// stamps: the source's own name (the chart name, or a bundle's upstream
 	// project name).
 	SourceLabel string

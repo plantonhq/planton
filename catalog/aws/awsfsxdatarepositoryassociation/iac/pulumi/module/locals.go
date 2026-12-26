@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsfsxdrav1 "github.com/plantonhq/planton/catalog/aws/awsfsxdatarepositoryassociation/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -26,7 +24,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsfsxdrav1.AwsFsxDataRepos
 	// identity converged.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsFsxDataRepositoryAssociation.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsFsxDataRepositoryAssociation.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsFsxDataRepositoryAssociation.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsFsxDataRepositoryAssociation.String(),

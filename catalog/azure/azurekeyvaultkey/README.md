@@ -61,7 +61,7 @@ revoking or rotating it revokes access to everything downstream.
 | `versionless_id` | Versionless data-plane ID -- the reference CMK consumers should use |
 | `key_name` | The key's name within the vault |
 | `version` | The current version identifier |
-| `resource_id` / `resource_versionless_id` | ARM (control-plane) IDs |
+| `planton_dev_id` / `resource_versionless_id` | ARM (control-plane) IDs |
 | `public_key_pem` / `public_key_openssh` | The public half, for consumers that verify or encrypt outside the vault |
 
 ## Quick Example

@@ -39,8 +39,8 @@ itself:
 - `keptcrds.Apply` (the catalog's shared Pulumi package for charts that
   carry CRDs) derives the CRD set by rendering the pinned chart
   in-process with the release's own values plus `crds.create: true`,
-  stamps each CRD with `planton.ai/crd-source-chart` and
-  `planton.ai/crd-source-version`, refuses a `chart_version` below what
+  stamps each CRD with `planton.dev/crd-source-chart` and
+  `planton.dev/crd-source-version`, refuses a `chart_version` below what
   the cluster's stamped CRDs carry (reading them before anything
   registers), and applies each CRD with `retainOnDelete`: on
   `pulumi destroy` the CRDs are dropped from state WITHOUT being

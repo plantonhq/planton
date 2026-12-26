@@ -187,7 +187,7 @@ func manifestVariablesTF(apiVersion, crdKind string) string {
 func manifestLocalsTF(kindName string, envelope manifestprojection.Envelope) string {
 	var b strings.Builder
 	b.WriteString("locals {\n")
-	b.WriteString("  # Planton identity labels — the planton.ai/* family defined once in\n")
+	b.WriteString("  # Planton identity labels — the planton.dev/* family defined once in\n")
 	b.WriteString("  # pkg/kubernetes/manifestprojection, which the Pulumi projection helper\n")
 	b.WriteString("  # stamps too. Conditional entries use the null-prune idiom: heterogeneous\n")
 	b.WriteString("  # conditional merges fail HCL type unification when sibling entries infer\n")
@@ -257,7 +257,6 @@ func manifestLocalsTF(kindName string, envelope manifestprojection.Envelope) str
 // Pulumi helper stamps from too.
 func writeIdentityLabelEntries(b *strings.Builder, kindName, indent string) {
 	entries := [][2]string{
-		{manifestprojection.LabelResource, `"true"`},
 		{manifestprojection.LabelResourceName, "var.metadata.name"},
 		{manifestprojection.LabelResourceKind, fmt.Sprintf("%q", kindName)},
 		{manifestprojection.LabelResourceID, `(var.metadata.id != null && var.metadata.id != "") ? var.metadata.id : null`},

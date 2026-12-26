@@ -59,4 +59,4 @@ spec:
     delete_webhook_configurations_on_uninstall: true
   helm_values: |
     podLabels:
-      e2e.planton.ai/lane: full-surface
+      e2e.planton.dev/lane: full-surface

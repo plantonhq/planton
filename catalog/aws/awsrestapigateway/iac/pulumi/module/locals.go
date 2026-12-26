@@ -4,7 +4,6 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"sort"
-	"strconv"
 	"strings"
 
 	awsrestapigatewayv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsrestapigateway/v1alpha1"
@@ -61,7 +60,6 @@ func initializeLocals(_ *pulumi.Context, in *awsrestapigatewayv1alpha1.AwsRestAp
 	// Resource-identity tags match the Terraform module key-for-key.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsRestApiGateway.String(),

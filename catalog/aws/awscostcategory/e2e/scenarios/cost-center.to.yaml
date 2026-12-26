@@ -30,13 +30,13 @@ spec:
           values:
           - AmazonS3
       - tag:
-          key: planton.ai/resource-kind
+          key: planton.dev/kind
           values:
           - AwsS3Bucket
   - type: INHERITED_VALUE
     inheritedValue:
       dimensionName: TAG
-      dimensionKey: planton.ai/organization
+      dimensionKey: planton.dev/org
   splitChargeRules:
   - source: shared
     targets:

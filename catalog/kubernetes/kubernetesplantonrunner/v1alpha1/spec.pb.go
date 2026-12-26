@@ -384,7 +384,7 @@ type KubernetesPlantonRunnerBuildScheduling struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// *
 	// Every listed label must match the node (e.g.
-	// `planton.ai/workload: build`).
+	// `planton.dev/workload: build`).
 	NodeSelector map[string]string `protobuf:"bytes,1,rep,name=node_selector,json=nodeSelector,proto3" json:"node_selector,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// *
 	// Tolerations that let build pods onto tainted nodes. A toleration only

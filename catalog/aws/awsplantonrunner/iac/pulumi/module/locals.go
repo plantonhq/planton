@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awsplantonrunnerv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsplantonrunner/v1alpha1"
@@ -53,7 +51,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsplantonrunnerv1alpha1.Aw
 	// resources with one value (the same recorded convention as AwsEcrRepo
 	// and AwsGlobalAccelerator).
 	locals.AwsTags = map[string]string{
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsPlantonRunner.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsPlantonRunner.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsPlantonRunner.String(),

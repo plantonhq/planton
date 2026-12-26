@@ -30,8 +30,8 @@ func (v *pubSubTopicVerifier) VerifyExists(ctx context.Context, svc *Services, o
 
 	// The platform attribution labels are the cross-engine parity canary:
 	// a missing set means one engine stamped labels and the other did not.
-	if topic.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("pub/sub topic %s missing the planton-ai_resource attribution label after deploy", topicID)
+	if topic.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("pub/sub topic %s missing the planton_dev_kind attribution label after deploy", topicID)
 	}
 	return nil
 }

@@ -21,7 +21,7 @@ Everything that can refuse runs before anything registers:
 
 1. **A namespace other than upstream's** — a `namespace` reference that resolved to another name (the schema refuses another literal).
 2. **Upstream changed shape** — composition fails when the release no longer carries the objects the module patches, naming the pin as what needs a catalog fix.
-3. **A controller or router someone else created** — `workloadowner` reads each Deployment by its fixed name; one without the `planton.ai/kind=KubernetesAgentSandboxController` label belongs to another installation (the GKE add-on, a `kubectl apply` of upstream's release) and stops the preview with what was observed, what it means and the next step.
+3. **A controller or router someone else created** — `workloadowner` reads each Deployment by its fixed name; one without the `planton.dev/kind=KubernetesAgentSandboxController` label belongs to another installation (the GKE add-on, a `kubectl apply` of upstream's release) and stops the preview with what was observed, what it means and the next step.
 4. **The namespace's owner** — `workloadowner` then reads `agent-sandbox-system`: missing while `create_namespace` is false; created by someone else while it is true; or created by this resource while it is now false, which would delete it.
 5. **A definition someone else owns, or a newer one** — `keptcrds` derives the definitions from the same release asset (its bundle source, named `agent-sandbox`, pinned to v1.0.15) and refuses foreign owners and downgrades.
 

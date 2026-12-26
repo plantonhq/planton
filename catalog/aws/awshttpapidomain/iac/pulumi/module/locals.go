@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awshttpapidomainv1alpha1 "github.com/plantonhq/planton/catalog/aws/awshttpapidomain/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -22,7 +20,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awshttpapidomainv1alpha1.Aw
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsHttpApiDomain.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsHttpApiDomain.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsHttpApiDomain.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsHttpApiDomain.String(),

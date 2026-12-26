@@ -74,8 +74,8 @@ func (v *gkeFleetFeatureVerifier) VerifyExists(ctx context.Context, svc *Service
 	if err != nil {
 		return errors.Wrapf(err, "fleet feature %s not found after deploy", name)
 	}
-	if feature.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("fleet feature %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, feature.Labels)
+	if feature.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("fleet feature %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, feature.Labels)
 	}
 	return nil
 }
@@ -120,8 +120,8 @@ func (v *gkeFleetScopeVerifier) VerifyExists(ctx context.Context, svc *Services,
 	if err != nil {
 		return errors.Wrapf(err, "fleet scope %s not found after deploy", name)
 	}
-	if scope.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("fleet scope %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, scope.Labels)
+	if scope.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("fleet scope %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, scope.Labels)
 	}
 	if id := outputs["scope_id"]; id != "" && !strings.HasSuffix(scope.Name, "/scopes/"+id) {
 		return errors.Errorf("fleet scope %s does not end in the exported scope_id %q", scope.Name, id)
@@ -163,8 +163,8 @@ func (v *gkeFleetMembershipVerifier) VerifyExists(ctx context.Context, svc *Serv
 	if err != nil {
 		return errors.Wrapf(err, "fleet membership %s not found after deploy", name)
 	}
-	if membership.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("fleet membership %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, membership.Labels)
+	if membership.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("fleet membership %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, membership.Labels)
 	}
 	return nil
 }

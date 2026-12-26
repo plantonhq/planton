@@ -26,8 +26,8 @@ func (v *cloudDeployPolicyVerifier) VerifyExists(ctx context.Context, svc *Servi
 	if uid := outputs["uid"]; uid != "" && policy.Uid != uid {
 		return errors.Errorf("deploy policy %s uid output %q does not match live uid %q", name, uid, policy.Uid)
 	}
-	if policy.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("deploy policy %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, policy.Labels)
+	if policy.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("deploy policy %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, policy.Labels)
 	}
 	return nil
 }
@@ -68,8 +68,8 @@ func (v *cloudDeployCustomTargetTypeVerifier) VerifyExists(ctx context.Context, 
 	if uid := outputs["uid"]; uid != "" && targetType.Uid != uid {
 		return errors.Errorf("custom target type %s uid output %q does not match live uid %q", name, uid, targetType.Uid)
 	}
-	if targetType.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("custom target type %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, targetType.Labels)
+	if targetType.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("custom target type %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, targetType.Labels)
 	}
 	return nil
 }

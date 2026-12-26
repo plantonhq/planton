@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awswafwebaclv1alpha1 "github.com/plantonhq/planton/catalog/aws/awswafwebacl/v1alpha1"
@@ -26,7 +24,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awswafwebaclv1alpha1.AwsWaf
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.WebAcl.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.WebAcl.Metadata.Org,
 		awstagkeys.Environment:  locals.WebAcl.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsWafWebAcl.String(),

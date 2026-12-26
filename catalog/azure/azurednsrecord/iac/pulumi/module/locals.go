@@ -34,7 +34,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurednsrecordv1alpha1.Azur
 	// (cost center, owner) can override the derived values where they
 	// collide. Record-set tags land in ARM's record-set metadata.
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureDnsRecord.String()),
 	}

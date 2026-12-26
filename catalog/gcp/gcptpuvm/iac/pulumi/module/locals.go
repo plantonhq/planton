@@ -27,7 +27,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcptpuvmv1alpha1.GcpTpuVmIacI
 	for key, value := range locals.GcpTpuVm.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = metadata.Name
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpTpuVm.String())
 

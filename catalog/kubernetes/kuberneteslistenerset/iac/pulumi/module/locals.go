@@ -5,7 +5,6 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
-	"strconv"
 )
 
 // Locals holds the resolved inputs the module operates on: the full target
@@ -32,7 +31,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kuberneteslistenersetv1alpha1
 	gatewayName := spec.GetParentRef().GetName().GetValue()
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesListenerSet.String(),
 	}

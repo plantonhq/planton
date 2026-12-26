@@ -430,8 +430,8 @@ func TestRender_EveryServerPodNamesItsOrganizationAndEnvironment(t *testing.T) {
 	// The two keys both engines spell alike: what an operator filters a
 	// log line or a metric by.
 	for k, want := range map[string]string{
-		"planton.ai/organization": "acme",
-		"planton.ai/environment":  "dev",
+		"planton.dev/org": "acme",
+		"planton.dev/env":  "dev",
 	} {
 		if labels[k] != want {
 			t.Errorf("server pod label %s = %v, want %q", k, labels[k], want)

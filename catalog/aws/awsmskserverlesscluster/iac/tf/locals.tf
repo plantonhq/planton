@@ -7,11 +7,10 @@ locals {
   # ONLY mutable surface on a serverless MSK cluster -- everything else is
   # create-time (ForceNew).
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsMskServerlessCluster"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsMskServerlessCluster"
+    "planton.dev/id"   = var.metadata.id
   }
 }

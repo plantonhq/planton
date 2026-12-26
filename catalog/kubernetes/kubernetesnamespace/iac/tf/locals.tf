@@ -1,19 +1,24 @@
 # Local values and computed configuration
 
 locals {
-  # Build combined labels
-  standard_labels = {
-    "managed-by"    = "planton"
-    "resource"      = var.metadata.name
-    "resource-kind" = "KubernetesNamespace"
-  }
-
   # Pod security standard label
   pss_label = var.spec.pod_security_standard != null && var.spec.pod_security_standard != "pod_security_standard_unspecified" ? {
     "pod-security.kubernetes.io/enforce" = var.spec.pod_security_standard
   } : {}
 
-  labels = merge(local.standard_labels, var.spec.labels, local.pss_label)
+  # Planton's identity labels laid over the spec's own labels: a key in both
+  # keeps the identity value, the same merge the Pulumi module makes.
+  labels = merge(
+    var.spec.labels,
+    {
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesNamespace"
+    },
+    var.metadata.id != null && var.metadata.id != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    var.metadata.org != null && var.metadata.org != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    var.metadata.env != null && var.metadata.env != "" ? { "planton.dev/env" = var.metadata.env } : {},
+    local.pss_label,
+  )
 
   # Build annotations with service mesh injection.
   # try() is used for safe nested access because HCL does not short-circuit &&.
@@ -21,12 +26,12 @@ locals {
     try(var.spec.service_mesh_config.mesh_type, "") == "istio" ? (
       try(var.spec.service_mesh_config.revision_tag, null) != null ? {
         "istio.io/rev" = var.spec.service_mesh_config.revision_tag
-      } : {
+        } : {
         "istio-injection" = "enabled"
       }
-    ) : try(var.spec.service_mesh_config.mesh_type, "") == "linkerd" ? {
+      ) : try(var.spec.service_mesh_config.mesh_type, "") == "linkerd" ? {
       "linkerd.io/inject" = "enabled"
-    } : try(var.spec.service_mesh_config.mesh_type, "") == "consul" ? {
+      } : try(var.spec.service_mesh_config.mesh_type, "") == "consul" ? {
       "consul.hashicorp.com/connect-inject" = "true"
     } : {}
   ) : {}

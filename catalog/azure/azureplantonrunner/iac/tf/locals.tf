@@ -37,12 +37,11 @@ locals {
   # Resource-identity tags, matching the Pulumi module key-for-key.
   azure_tags = merge(
     {
-      "resource"      = "true"
-      "resource_name" = var.metadata.name
-      "resource_kind" = "azureplantonrunner"
+      "planton_dev_name" = var.metadata.name
+      "planton_dev_kind" = "azureplantonrunner"
     },
-    try(var.metadata.id, "") != "" ? { "resource_id" = var.metadata.id } : {},
-    try(var.metadata.org, "") != "" ? { "organization" = var.metadata.org } : {},
-    try(var.metadata.env, "") != "" ? { "environment" = var.metadata.env } : {}
+    try(var.metadata.id, "") != "" ? { "planton_dev_id" = var.metadata.id } : {},
+    try(var.metadata.org, "") != "" ? { "planton_dev_org" = var.metadata.org } : {},
+    try(var.metadata.env, "") != "" ? { "planton_dev_env" = var.metadata.env } : {}
   )
 }

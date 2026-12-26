@@ -59,7 +59,7 @@ const (
 
 	// OpenBAOTokenSecretAnnotation carries the plain-language note on the
 	// control plane's token Secret (OpenBAOTokenSecretNote).
-	OpenBAOTokenSecretAnnotation = "planton.ai/openbao-token"
+	OpenBAOTokenSecretAnnotation = "planton.dev/openbao-token"
 )
 
 // OpenBAOOperatorRoleName names both the operator's Kubernetes auth role and

@@ -48,7 +48,7 @@ spec:
         stigmer-temporal-api-key, stigmer-temporal-tls, stigmer-smtp-login,
         stigmer-license, stigmer-server-extra-env or
         stigmer-runner-extra-env -- whichever the spec gives values for.
-        `kubectl -n <namespace> get secret -l planton.ai/kind=KubernetesStigmer`.
+        `kubectl -n <namespace> get secret -l planton.dev/kind=KubernetesStigmer`.
     - name: secret_namespace
       derivations:
         - from_output: namespace

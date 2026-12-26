@@ -1,7 +1,7 @@
 # The untaught state: the vocabulary the partition engine applies before a
 # human has confirmed a rule for the account. It recognizes the common
 # real-world environment tags and name tokens, plus the tag Planton itself
-# writes on every deploy (planton.ai/environment) -- one vocabulary serving
+# writes on every deploy (planton.dev/env) -- one vocabulary serving
 # both directions: a Planton-deployed resource self-identifies on re-scan,
 # and a user can force any resource into an environment by stamping that
 # same tag in their cloud console.
@@ -20,7 +20,7 @@ metadata:
   name: default
 spec:
   authoritative_tag_keys:
-    - planton.ai/environment
+    - planton.dev/env
     - env
     - environment
     - stage

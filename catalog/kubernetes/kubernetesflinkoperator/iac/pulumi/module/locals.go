@@ -2,7 +2,6 @@ package module
 
 import (
 	"sort"
-	"strconv"
 	"strings"
 
 	kubernetesflinkoperatorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesflinkoperator/v1alpha1"
@@ -90,7 +89,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetesflinkoperatorv1alph
 	spec := target.Spec
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesFlinkOperator.String(),
 	}

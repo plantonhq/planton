@@ -6,7 +6,7 @@ This Pulumi (Go) module provisions a Pub/Sub topic (`pubsub.Topic`) — the name
 
 The module covers the full released topic surface: CMEK encryption, topic-level message retention, regional storage policy with in-transit enforcement, schema validation (via a `GcpPubSubSchema` reference), all five ingestion data sources (Kinesis, MSK, Azure Event Hubs, Cloud Storage, Confluent Cloud) with platform logging, and the ordered JavaScript UDF transform pipeline.
 
-The module enables the Pub/Sub API with `disable_on_destroy=false` so a fresh project works first try and teardown never disables the API project-wide. An empty `projectId` falls back to the provider's default project, identically to the Terraform module. User labels merge beneath the platform attribution labels (`planton-ai_*`), which win on key conflicts — identical label sets on both engines.
+The module enables the Pub/Sub API with `disable_on_destroy=false` so a fresh project works first try and teardown never disables the API project-wide. An empty `projectId` falls back to the provider's default project, identically to the Terraform module. User labels merge beneath the platform attribution labels (`planton_dev_*`), which win on key conflicts — identical label sets on both engines.
 
 ## Usage with Planton CLI
 

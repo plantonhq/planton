@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpeventarctriggerv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpeventarctrigger/v1alpha1"
@@ -49,7 +48,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpeventarctriggerv1alpha1.Gc
 	for key, value := range target.Spec.Labels {
 		gcpLabels[key] = value
 	}
-	gcpLabels[gcplabelkeys.Resource] = strconv.FormatBool(true)
 	gcpLabels[gcplabelkeys.ResourceName] = target.Metadata.Name
 	gcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpEventarcTrigger.String())
 	if target.Metadata.Org != "" {

@@ -52,7 +52,7 @@ spec:
   # 255 characters (`422 combined tags cannot exceed 255 characters` -- an
   # honest validation refusal that creates nothing and poisons nothing, so
   # database scenario names use the kind's id prefix, e.g.
-  # `planton-oss-e2e-dodb-min`, because the six Planton label tags carry
+  # `planton-oss-e2e-dodb-min`, because the five Planton label tags carry
   # metadata.name twice); and a `POST /v2/databases` that fails PART-WAY
   # poisons the account for a few minutes -- every create then answers
   # `422 cluster name is not available` whatever the name -- and can leave

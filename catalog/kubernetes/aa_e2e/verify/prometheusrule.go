@@ -95,7 +95,6 @@ func (v *PrometheusRuleVerifier) proveDeclaredObject(ctx context.Context, kubeco
 		return err
 	}
 	wantLabels := map[string]string{
-		manifestprojection.LabelResource:     "true",
 		manifestprojection.LabelResourceName: v.Name,
 		manifestprojection.LabelResourceKind: "KubernetesPrometheusRule",
 	}

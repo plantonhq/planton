@@ -37,7 +37,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpvertexaipersistentresource
 	for key, value := range locals.GcpVertexAiPersistentResource.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.PersistentResourceId
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpVertexAiPersistentResource.String())
 

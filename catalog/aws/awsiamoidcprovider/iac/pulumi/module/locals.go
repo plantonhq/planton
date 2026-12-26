@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awsiamoidcproviderv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsiamoidcprovider/v1alpha1"
@@ -23,7 +21,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsiamoidcproviderv1alpha1.
 	// (Name plus the planton.ai identity keys).
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsIamOidcProvider.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsIamOidcProvider.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsIamOidcProvider.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsIamOidcProvider.String(),

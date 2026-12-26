@@ -26,7 +26,7 @@ outputs.tf     -- Outputs matching GcpBigQueryDatasetOutputs
   proto→tfvars converter as plain resolved strings.
 - An empty `project_id` falls back to the provider's default project
   (`GOOGLE_PROJECT` / `GOOGLE_CLOUD_PROJECT` / ADC chain).
-- User labels from `spec.labels` merge beneath Planton's `planton-ai_*`
+- User labels from `spec.labels` merge beneath Planton's `planton_dev_*`
   platform labels — identical order to the Pulumi module.
 - Zero/empty optional scalars map to `null` so the API applies its own
   server-side defaults (168h time travel, LOGICAL billing).

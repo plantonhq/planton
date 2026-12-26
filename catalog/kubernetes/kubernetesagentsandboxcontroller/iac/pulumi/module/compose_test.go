@@ -109,11 +109,10 @@ func TestCreatedNamespaceIsUpstreamsWithTheIdentityLabels(t *testing.T) {
 		t.Fatalf("namespace document: %s", documentID(c.namespace))
 	}
 	want := map[string]string{
-		"planton.ai/resource":     "true",
-		"planton.ai/name":         "agent-sandbox",
-		"planton.ai/kind":         kindName,
-		"planton.ai/organization": "acme",
-		"planton.ai/environment":  "dev",
+		"planton.dev/name":         "agent-sandbox",
+		"planton.dev/kind":         kindName,
+		"planton.dev/org": "acme",
+		"planton.dev/env":  "dev",
 	}
 	for key, value := range want {
 		if lookup(c.namespace, "metadata", "labels", key) != value {
@@ -170,7 +169,7 @@ func TestEmptySpecInstallsUpstreamAsPublished(t *testing.T) {
 		t.Fatalf("the controller must carry probes on its own health endpoints: %s", asJSON(container))
 	}
 	deployment := got["apps/v1//Deployment//agent-sandbox-controller//agent-sandbox-system"]
-	if lookup(deployment, "metadata", "labels", "planton.ai/kind") != "KubernetesAgentSandboxController" {
+	if lookup(deployment, "metadata", "labels", "planton.dev/kind") != "KubernetesAgentSandboxController" {
 		t.Fatal("the controller Deployment must carry the ownership label the ownership check reads")
 	}
 	if _, ok := container["env"]; ok {
@@ -442,7 +441,7 @@ func TestEveryRouterSettingReachesItsArgumentPortMountAndRule(t *testing.T) {
 	if asJSON(lookup(deployment, "spec", "template", "spec", "imagePullSecrets")) != asJSON([]interface{}{document{"name": "mirror-pull"}, document{"name": "router-pull"}}) {
 		t.Errorf("router pull secrets: %s", asJSON(lookup(deployment, "spec", "template", "spec", "imagePullSecrets")))
 	}
-	if lookup(deployment, "spec", "replicas") != int64(3) || lookup(deployment, "metadata", "labels", "planton.ai/kind") != "KubernetesAgentSandboxController" {
+	if lookup(deployment, "spec", "replicas") != int64(3) || lookup(deployment, "metadata", "labels", "planton.dev/kind") != "KubernetesAgentSandboxController" {
 		t.Error("router replicas and ownership label")
 	}
 	if got, want := asJSON(container["resources"]), asJSON(document{"limits": document{"memory": "2Gi"}}); got != want {

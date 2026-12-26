@@ -18,7 +18,7 @@ import (
 // discovering the refusal on the resource afterwards. Installers that find
 // the annotation absent (an operator older than this) fall back to the
 // VersionSupported condition, which stays the authority.
-const Annotation = "planton.ai/minimum-platform-version"
+const Annotation = "planton.dev/minimum-platform-version"
 
 // PlatformDefinitionName is the PlantonPlatform CustomResourceDefinition's
 // metadata.name, the object the floor is advertised on.

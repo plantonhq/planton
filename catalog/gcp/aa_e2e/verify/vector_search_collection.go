@@ -66,8 +66,8 @@ func (v *vectorSearchCollectionVerifier) VerifyExists(ctx context.Context, svc *
 	if err != nil {
 		return errors.Wrapf(err, "vector search collection %s not found after deploy", name)
 	}
-	if collection.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("vector search collection %s missing the planton-ai_resource attribution label after deploy", name)
+	if collection.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("vector search collection %s missing the planton_dev_kind attribution label after deploy", name)
 	}
 	if got := outputs["collection_id"]; got != "" && lastPathSegment(collection.Name) != got {
 		return errors.Errorf("vector search collection %s collection_id output %q does not match live name %q", name, got, lastPathSegment(collection.Name))
@@ -84,8 +84,8 @@ func (v *vectorSearchCollectionVerifier) VerifyExists(ctx context.Context, svc *
 		if err != nil {
 			return errors.Wrapf(err, "vector search index %s not found after deploy", indexName)
 		}
-		if index.Labels["planton-ai_resource"] != "true" {
-			return errors.Errorf("vector search index %s missing the planton-ai_resource attribution label after deploy", indexName)
+		if index.Labels["planton_dev_kind"] == "" {
+			return errors.Errorf("vector search index %s missing the planton_dev_kind attribution label after deploy", indexName)
 		}
 	}
 	return nil

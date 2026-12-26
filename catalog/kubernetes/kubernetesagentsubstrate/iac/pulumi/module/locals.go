@@ -31,7 +31,6 @@ func initializeLocals(iacInput *kubernetesagentsubstratev1alpha1.KubernetesAgent
 // in locals.tf.
 func identityLabels(metadata *shared.CatalogObjectMetadata) map[string]string {
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     "true",
 		kuberneteslabelkeys.ResourceName: metadata.GetName(),
 		failure.WorkloadOwnerLabel:       kindName,
 	}

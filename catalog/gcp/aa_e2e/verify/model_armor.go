@@ -53,8 +53,8 @@ func (v *modelArmorTemplateVerifier) VerifyExists(ctx context.Context, svc *Serv
 		return errors.Wrapf(err, "model armor template %s not found after deploy", name)
 	}
 	labels, _ := template["labels"].(map[string]interface{})
-	if labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("model armor template %s missing the planton-ai_resource attribution label after deploy", name)
+	if labels["planton_dev_kind"] == "" {
+		return errors.Errorf("model armor template %s missing the planton_dev_kind attribution label after deploy", name)
 	}
 	if _, ok := template["filterConfig"].(map[string]interface{}); !ok {
 		return errors.Errorf("model armor template %s has no filter configuration after deploy", name)

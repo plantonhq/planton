@@ -4,7 +4,7 @@ This Terraform/OpenTofu module provisions an Artifact Registry repository (`goog
 
 ## Overview
 
-The module enables the Artifact Registry API (`disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton-ai_*`), identically to the Pulumi module. The repository ID falls back to `metadata.name`; all three serving modes (standard, remote, virtual) are driven from the spec, with the mode↔config coherence enforced pre-deploy by the spec's CEL rules.
+The module enables the Artifact Registry API (`disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton_dev_*`), identically to the Pulumi module. The repository ID falls back to `metadata.name`; all three serving modes (standard, remote, virtual) are driven from the spec, with the mode↔config coherence enforced pre-deploy by the spec's CEL rules.
 
 **Immutability is the sharp edge**: `format`, `mode`, `location`, `project`, and `kms_key_name` are ForceNew — changing any of them replaces the repository and every artifact in it. Remote-repository upstream credentials rotate in place; the upstream itself does not.
 

@@ -43,7 +43,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcertmanagercertv1alpha1.Gc
 	for key, value := range target.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.CertName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCertManagerCert.String())
 

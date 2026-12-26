@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awsalbv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsalb/v1alpha1"
@@ -26,7 +24,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsalbv1alpha1.AwsAlbIacInp
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsAlb.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsAlb.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsAlb.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsAlb.String(),

@@ -12,7 +12,7 @@ locals {
   # object carries them, so every object this module builds beside it reads
   # the same set from there -- the Service and PDB selectors above all, which
   # must select exactly the pods the workload runs.
-  selector_labels = { for key in ["app", "planton.ai/name"] : key => var.workload_object.metadata.labels[key] }
+  selector_labels = { for key in ["app", "planton.dev/name"] : key => var.workload_object.metadata.labels[key] }
   final_labels    = var.workload_object.metadata.labels
 
   namespace = var.spec.namespace

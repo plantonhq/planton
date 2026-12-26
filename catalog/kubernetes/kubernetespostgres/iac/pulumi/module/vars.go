@@ -19,5 +19,5 @@ var vars = struct {
 }{
 	BarmanCloudPluginName:             "barman-cloud.cloudnative-pg.io",
 	RecoverySourceExternalClusterName: "origin",
-	BackupSeriesAnnotationKey:         "planton.ai/backup-series",
+	BackupSeriesAnnotationKey:         "planton.dev/backup-series",
 }

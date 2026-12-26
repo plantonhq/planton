@@ -1,16 +1,19 @@
 package manifestprojection
 
-// Planton's identity labels on a projection kind's object: the planton.ai/*
-// family both engines stamp, in the order the generated Terraform module lists
-// them. Values come from the manifest's metadata; the last three are stamped
-// only when set.
+import (
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
+)
+
+// Planton's identity labels on a projection kind's object: the planton.dev/*
+// family every Kubernetes module stamps (one home: kuberneteslabelkeys), in
+// the order the generated Terraform module lists them. Values come from the
+// manifest's metadata; the last three are stamped only when set.
 const (
-	LabelResource     = "planton.ai/resource"
-	LabelResourceName = "planton.ai/resource-name"
-	LabelResourceKind = "planton.ai/resource-kind"
-	LabelResourceID   = "planton.ai/resource-id"
-	LabelOrganization = "planton.ai/organization"
-	LabelEnvironment  = "planton.ai/environment"
+	LabelResourceName = kuberneteslabelkeys.ResourceName
+	LabelResourceKind = kuberneteslabelkeys.ResourceKind
+	LabelResourceID   = kuberneteslabelkeys.ResourceId
+	LabelOrganization = kuberneteslabelkeys.Organization
+	LabelEnvironment  = kuberneteslabelkeys.Environment
 )
 
 // Identity is the manifest metadata the identity labels are read from.
@@ -25,7 +28,6 @@ type Identity struct {
 // IdentityLabels returns the identity labels for one object.
 func IdentityLabels(id Identity) map[string]string {
 	labels := map[string]string{
-		LabelResource:     "true",
 		LabelResourceName: id.Name,
 		LabelResourceKind: id.Kind,
 	}

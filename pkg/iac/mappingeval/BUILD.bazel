@@ -23,6 +23,7 @@ go_library(
         "//internal/manifest",
         "//pkg/catalogkindreflect",
         "//pkg/iac/importmap",
+        "//pkg/iac/pulumi/pulumimodule/labels/labelkeys",
         "//pkg/protobufyaml",
         "//pkg/refannotations",
         "//qa/mappingevalsuite/v1:mappingevalsuite",

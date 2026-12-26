@@ -6,11 +6,10 @@ locals {
   # name in every console tag view. Kinds whose AWS resource carries its own
   # name omit the Name tag (the Global Accelerator / SageMaker convention).
   aws_tags = {
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsEcrRepo"
-    "planton.ai/resource-id"   = var.metadata.id
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsEcrRepo"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Tag mutability — the spec default is MUTABLE (the AWS default). The

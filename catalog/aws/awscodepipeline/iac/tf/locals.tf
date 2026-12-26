@@ -9,11 +9,10 @@ locals {
   # tagging is the only tagging surface this module manages; user-defined
   # custom tags are a platform-wide concern, not per-kind spec surface.
   tags = {
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsCodePipeline"
-    "planton.ai/resource-id"   = var.metadata.id
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsCodePipeline"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # AWS models the artifact store two ways: exactly one store without a

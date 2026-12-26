@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsfsxontapvolumev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsfsxontapvolume/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -24,7 +22,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsfsxontapvolumev1alpha1.A
 	// basis, keeping the two engines' physical identity converged.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsFsxOntapVolume.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsFsxOntapVolume.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsFsxOntapVolume.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsFsxOntapVolume.String(),

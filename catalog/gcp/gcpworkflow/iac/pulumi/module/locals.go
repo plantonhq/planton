@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpworkflowv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpworkflow/v1alpha1"
@@ -36,7 +35,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpworkflowv1alpha1.GcpWorkfl
 	for key, value := range target.Spec.Labels {
 		gcpLabels[key] = value
 	}
-	gcpLabels[gcplabelkeys.Resource] = strconv.FormatBool(true)
 	gcpLabels[gcplabelkeys.ResourceName] = target.Metadata.Name
 	gcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpWorkflow.String())
 	if target.Metadata.Org != "" {

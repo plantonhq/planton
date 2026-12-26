@@ -38,9 +38,9 @@ const (
 	agentSubstrateVolumeClaim        = "data-postgres-0"
 	agentSubstrateDefaultSandbox     = "gvisor-default"
 	agentSubstratePolicyConfigMap    = "k8s-credential-provider-namespace-policy"
-	agentSubstrateVersionAnnotation  = "planton.ai/agent-substrate-version"
-	agentSubstrateMinorLabel         = "planton.ai/agent-substrate-minor"
-	agentSubstrateConfigHash         = "planton.ai/config-hash"
+	agentSubstrateVersionAnnotation  = "planton.dev/agent-substrate-version"
+	agentSubstrateMinorLabel         = "planton.dev/agent-substrate-minor"
+	agentSubstrateConfigHash         = "planton.dev/config-hash"
 
 	// The probe the verifier creates to call the API and the router as a
 	// product would: a namespace carrying the API-access label with two
@@ -455,7 +455,7 @@ func (v *AgentSubstrateVerifier) verifyTrustBundles(ctx context.Context, kubecon
 // release on the API server, and the minor on the bundled database's volume.
 func (v *AgentSubstrateVerifier) verifyStamps(ctx context.Context, kubeconfig string) error {
 	stamp, err := kubectlGetJSONPath(ctx, kubeconfig, "deployment", agentSubstrateAPIServer, agentSubstrateNamespace,
-		"{.metadata.annotations.planton\\.ai/agent-substrate-version}")
+		"{.metadata.annotations.planton\\.dev/agent-substrate-version}")
 	if err != nil {
 		return errors.Wrap(err, "reading the API server's release stamp")
 	}
@@ -464,7 +464,7 @@ func (v *AgentSubstrateVerifier) verifyStamps(ctx context.Context, kubeconfig st
 	}
 	if v.BundledDatabase {
 		minor, err := kubectlGetJSONPath(ctx, kubeconfig, "pvc", agentSubstrateVolumeClaim, agentSubstrateNamespace,
-			"{.metadata.labels.planton\\.ai/agent-substrate-minor}")
+			"{.metadata.labels.planton\\.dev/agent-substrate-minor}")
 		if err != nil {
 			return errors.Wrap(err, "reading the database volume's minor stamp")
 		}
@@ -478,13 +478,13 @@ func (v *AgentSubstrateVerifier) verifyStamps(ctx context.Context, kubeconfig st
 
 func (v *AgentSubstrateVerifier) verifyNamespaceOwner(ctx context.Context, kubeconfig string) error {
 	owner, err := kubectlGetJSONPath(ctx, kubeconfig, "namespace", agentSubstrateNamespace, "",
-		"{.metadata.labels.planton\\.ai/kind}")
+		"{.metadata.labels.planton\\.dev/kind}")
 	if err != nil {
 		return errors.Wrapf(err, "reading namespace %s", agentSubstrateNamespace)
 	}
 	owner = strings.TrimSpace(owner)
 	if v.CreateNamespace && owner != agentSubstrateKind {
-		return errors.Errorf("namespace %s carries planton.ai/kind=%q, but this resource created it", agentSubstrateNamespace, owner)
+		return errors.Errorf("namespace %s carries planton.dev/kind=%q, but this resource created it", agentSubstrateNamespace, owner)
 	}
 	if !v.CreateNamespace && owner == agentSubstrateKind {
 		return errors.Errorf("namespace %s carries this kind's mark, but another resource owns it", agentSubstrateNamespace)
@@ -535,7 +535,7 @@ func (v *AgentSubstrateVerifier) verifyGrants(ctx context.Context, kubeconfig st
 		return errors.Errorf("the credential provider's policy grants %+v; the manifest declares %+v", live.Policies, want)
 	}
 	declared, err := kubectlGetJSONPath(ctx, kubeconfig, "deployment", agentSubstrateCredentialProvider, agentSubstrateNamespace,
-		"{.spec.template.metadata.annotations.planton\\.ai/config-hash}")
+		"{.spec.template.metadata.annotations.planton\\.dev/config-hash}")
 	if err != nil {
 		return errors.Wrap(err, "reading the credential provider's configuration digest")
 	}
@@ -548,7 +548,7 @@ func (v *AgentSubstrateVerifier) verifyGrants(ctx context.Context, kubeconfig st
 	deadline := time.Now().Add(2 * time.Minute)
 	for {
 		running, err := kubectlGetJSONPathList(ctx, kubeconfig, "pod", agentSubstrateNamespace, "app="+agentSubstrateCredentialProvider,
-			`{range .items[*]}{.metadata.annotations.planton\.ai/config-hash}{"\n"}{end}`)
+			`{range .items[*]}{.metadata.annotations.planton\.dev/config-hash}{"\n"}{end}`)
 		if err != nil {
 			return errors.Wrap(err, "reading the running credential provider's configuration digest")
 		}
@@ -780,7 +780,7 @@ func (v *AgentSubstrateVerifier) VerifyExpectedDeployFailure(ctx context.Context
 	switch expectation {
 	case failureWorkloadOwnedElsewhere:
 		owner, err := kubectlGetJSONPath(ctx, kubeconfig, "deployment", agentSubstrateAPIServer, agentSubstrateNamespace,
-			"{.metadata.labels.planton\\.ai/kind}")
+			"{.metadata.labels.planton\\.dev/kind}")
 		if err != nil {
 			return errors.Wrap(err, "reading the other installation's API server after the refusal")
 		}
@@ -792,7 +792,7 @@ func (v *AgentSubstrateVerifier) VerifyExpectedDeployFailure(ctx context.Context
 			break
 		}
 		stamp, err := kubectlGetJSONPath(ctx, kubeconfig, "deployment", agentSubstrateAPIServer, agentSubstrateNamespace,
-			"{.metadata.annotations.planton\\.ai/agent-substrate-version}")
+			"{.metadata.annotations.planton\\.dev/agent-substrate-version}")
 		if err != nil {
 			return errors.Wrap(err, "reading the earlier installation's API server after the refusal")
 		}

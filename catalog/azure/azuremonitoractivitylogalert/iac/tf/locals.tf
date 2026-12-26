@@ -1,25 +1,24 @@
 locals {
   # Identity tags -- the same keys and values the Pulumi module writes.
-  # resource_kind is the CatalogKind enum name lowercased, spelled as
-  # that exact literal; resource_id is added (id_tag below) only when the
+  # planton_dev_kind is the CatalogKind enum name lowercased, spelled as
+  # that exact literal; planton_dev_id is added (id_tag below) only when the
   # resource has an id, never with the name as a stand-in.
   base_tags = {
-    "resource"      = "true"
-    "resource_kind" = "azuremonitoractivitylogalert"
-    "resource_name" = var.metadata.name
+    "planton_dev_kind" = "azuremonitoractivitylogalert"
+    "planton_dev_name" = var.metadata.name
   }
 
   org_tag = (
     var.metadata.org != null && var.metadata.org != ""
-  ) ? { "organization" = var.metadata.org } : {}
+  ) ? { "planton_dev_org" = var.metadata.org } : {}
 
   env_tag = (
     var.metadata.env != null && var.metadata.env != ""
-  ) ? { "environment" = var.metadata.env } : {}
+  ) ? { "planton_dev_env" = var.metadata.env } : {}
 
   id_tag = (
     var.metadata.id != null && var.metadata.id != ""
-  ) ? { "resource_id" = var.metadata.id } : {}
+  ) ? { "planton_dev_id" = var.metadata.id } : {}
 
   final_tags = merge(local.base_tags, local.org_tag, local.env_tag, local.id_tag, var.spec.tags)
 

@@ -57,7 +57,7 @@ func fakeRegistry(t *testing.T) *httptest.Server {
 		if !requireToken(w, r) {
 			return
 		}
-		_, _ = w.Write([]byte(`{"architecture":"amd64","os":"linux","config":{"Labels":{"planton.ai/minimum-operator-version":"v0.16.0","org.opencontainers.image.version":"v0.0.70"}}}`))
+		_, _ = w.Write([]byte(`{"architecture":"amd64","os":"linux","config":{"Labels":{"planton.dev/minimum-operator-version":"v0.16.0","org.opencontainers.image.version":"v0.0.70"}}}`))
 	})
 	mux.HandleFunc("/v2/plantonhq/planton/control-plane/manifests/v0.0.1", func(w http.ResponseWriter, r *http.Request) {
 		if !requireToken(w, r) {
@@ -87,7 +87,7 @@ func TestImageLabels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if labels["planton.ai/minimum-operator-version"] != "v0.16.0" {
+	if labels["planton.dev/minimum-operator-version"] != "v0.16.0" {
 		t.Errorf("labels = %v", labels)
 	}
 

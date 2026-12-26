@@ -114,9 +114,9 @@ var _ = ginkgo.Describe("KubernetesPlantonPlatformSpec Validation Tests", func()
 			input := minimalValidPlatform()
 			input.Spec.Build = &KubernetesPlantonPlatformBuild{
 				Scheduling: &KubernetesPlantonPlatformBuildScheduling{
-					NodeSelector: map[string]string{"planton.ai/workload": "build"},
+					NodeSelector: map[string]string{"planton.dev/workload": "build"},
 					Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{
-						Key: "planton.ai/workload", Operator: proto.String("Equal"), Value: "build", Effect: proto.String("NoSchedule"),
+						Key: "planton.dev/workload", Operator: proto.String("Equal"), Value: "build", Effect: proto.String("NoSchedule"),
 					}},
 				},
 			}
@@ -700,7 +700,7 @@ var _ = ginkgo.Describe("KubernetesPlantonPlatformSpec Validation Tests", func()
 			input.Spec.Build = &KubernetesPlantonPlatformBuild{
 				Enabled: proto.Bool(false),
 				Scheduling: &KubernetesPlantonPlatformBuildScheduling{
-					NodeSelector: map[string]string{"planton.ai/workload": "build"},
+					NodeSelector: map[string]string{"planton.dev/workload": "build"},
 				},
 			}
 			err := protovalidate.Validate(input)

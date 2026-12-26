@@ -21,8 +21,8 @@ containerapp.EnvironmentCertificate (one BYO certificate on the environment)
 - **Only tags update in place**; every other change replaces the
   certificate, briefly rebinding the custom domains that reference it.
 - **Identity tags match the Terraform module** key for key and value
-  for value: `resource_kind` is the lowercased CatalogKind enum
-  name, and `resource_id` is written only when `metadata.id` is set.
+  for value: `planton_dev_kind` is the lowercased CatalogKind enum
+  name, and `planton_dev_id` is written only when `metadata.id` is set.
 
 ## Provider
 

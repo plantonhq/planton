@@ -2,8 +2,6 @@ package module
 
 import (
 	"fmt"
-	"strconv"
-
 	kuberneteskafkamirrormaker2v1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskafkamirrormaker2/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -65,7 +63,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kuberneteskafkamirrormaker2v1
 	spec := target.Spec
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesKafkaMirrorMaker2.String(),
 	}

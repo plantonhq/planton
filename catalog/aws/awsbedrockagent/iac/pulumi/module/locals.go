@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsbedrockagentv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsbedrockagent/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -33,7 +31,6 @@ func initializeLocals(_ *pulumi.Context, in *awsbedrockagentv1alpha1.AwsBedrockA
 	// Resource-identity tags match the Terraform module key-for-key.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsBedrockAgent.String(),

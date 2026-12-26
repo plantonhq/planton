@@ -12,13 +12,12 @@ locals {
 
   labels = merge(
     {
-      "planton.ai/resource" = "true"
-      "planton.ai/name"     = var.metadata.name
-      "planton.ai/kind"     = "KubernetesFlagd"
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesFlagd"
     },
-    try(var.metadata.id, "") != "" ? { "planton.ai/id" = var.metadata.id } : {},
-    try(var.metadata.org, "") != "" ? { "planton.ai/organization" = var.metadata.org } : {},
-    try(var.metadata.env, "") != "" ? { "planton.ai/environment" = var.metadata.env } : {}
+    try(var.metadata.id, "") != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    try(var.metadata.org, "") != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    try(var.metadata.env, "") != "" ? { "planton.dev/env" = var.metadata.env } : {}
   )
   selector_labels = {
     "app.kubernetes.io/name"     = "flagd"

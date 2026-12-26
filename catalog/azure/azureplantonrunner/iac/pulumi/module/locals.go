@@ -60,7 +60,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *azureplantonrunnerv1alpha1.Az
 	}
 
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzurePlantonRunner.String()),
 	}

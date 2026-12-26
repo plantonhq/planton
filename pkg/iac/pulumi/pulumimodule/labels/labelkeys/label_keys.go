@@ -1,62 +1,23 @@
+// Package labelkeys holds the one domain every key Planton stamps lives
+// under, and the two spellings the clouds accept.
+//
+// Kubernetes labels and AWS tags take the domain as a prefix
+// ("planton.dev/id"). Google Cloud labels, Azure tags and DigitalOcean tags
+// refuse "/" (Google and DigitalOcean also refuse "."; Azure DNS refuses any
+// special character in a tag name), so there the key is the normalized form
+// "planton_dev_id": letters, digits and underscores only, the one spelling
+// every one of those clouds accepts, and the exact form Prometheus gives
+// "planton.dev/id". Each provider's key package
+// (provider/<cloud>/<cloud>{tag,label}keys) builds its keys from these two
+// constants; the OpenTofu modules spell the same keys as literals, held equal
+// by hack/guards/ensure_cross_engine_tag_keys.sh.
 package labelkeys
 
-import (
-	"fmt"
-	"strings"
-)
-
 const (
-	PlantonAiDomain           = "planton.ai"
-	PlantonAiDomainNormalized = "planton-ai"
+	// Domain is the prefix of every key Planton stamps where the cloud takes
+	// a "/" in a key: Kubernetes labels and annotations, AWS tags.
+	Domain = "planton.dev"
+	// NormalizedPrefix is the prefix where the cloud refuses "/": Google
+	// Cloud labels, Azure tags, DigitalOcean tags.
+	NormalizedPrefix = "planton_dev_"
 )
-
-func WithDomainPrefix(label string) string {
-	return fmt.Sprintf("%s/%s", PlantonAiDomain, label)
-}
-
-// WithNormalizedDomainPrefix uses prefix that does not contain dots or slashes which
-// are not accepted for label keys on gcp projects.
-// underscore is used in place of slash.
-func WithNormalizedDomainPrefix(labelKey string) string {
-	return fmt.Sprintf("%s_%s", PlantonAiDomainNormalized, labelKey)
-}
-
-// WithoutPrefix returns the label without the prefix.
-// prometheus label rules explained in https://stackoverflow.com/a/71507356 are also processed while removing the prefix.
-func WithoutPrefix(label string) string {
-	l := strings.TrimPrefix(label, PlantonAiDomain)
-	//prometheus replaces dots with underscores
-	l = strings.TrimPrefix(label, strings.ReplaceAll(PlantonAiDomain, ".", "_"))
-	l = strings.TrimPrefix(label, "/")
-	//prometheus replaces slashes with underscores
-	l = strings.TrimPrefix(label, "_")
-	return l
-}
-
-// WithPrometheusFormat returns the label with prometheus transformation applied.
-// prometheus label transformation rules explained in https://stackoverflow.com/a/71507356.
-// ex: planton.ai/company label gets transformed to planton_company
-// rules: replace dots, slashes and hyphens with underscores.
-func WithPrometheusFormat(label string) string {
-	//replace all dots with underscores
-	l := strings.ReplaceAll(label, ".", "_")
-	//replace all slashes with underscores
-	l = strings.ReplaceAll(l, "/", "_")
-	//replace all hyphens with underscores
-	l = strings.ReplaceAll(l, "-", "_")
-	return l
-}
-
-//WARNING: logic is incorrect here. fix it before using it.
-//// FromPrometheusFormat returns the label by undoing the prometheus transformation rules.
-//// prometheus label transformation rules explained in https://stackoverflow.com/a/71507356.
-//// ex: planton_company will be converted to planton.ai/company
-//// rules: replace "planton_" with "planton.ai/"
-//func FromPrometheusFormat(label string) string {
-//	prometheusFormattedPrefix := strings.ReplaceAll(PlantonAiDomain, ".", "_")
-//	//replace prometheus formatted prefix with normal prefix
-//	l := strings.ReplaceAll(label, prometheusFormattedPrefix, PlantonAiDomain)
-//	//replace all other underscores with slashes
-//	l = strings.ReplaceAll(l, "_", "/")
-//	return l
-//}

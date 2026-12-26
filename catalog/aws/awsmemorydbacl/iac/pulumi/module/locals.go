@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsmemorydbaclv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsmemorydbacl/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -30,7 +28,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *awsmemorydbaclv1alpha1.AwsMem
 	// Resource-identity tags match the Terraform module key-for-key.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsMemorydbAcl.String(),

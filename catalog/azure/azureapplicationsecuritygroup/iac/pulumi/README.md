@@ -19,7 +19,7 @@ network.ApplicationSecurityGroup (one empty, named NIC grouping)
   replaces the group and breaks every referrer, so the module keeps the
   update surface honest rather than papering over it.
 - **User tags merge over metadata tags** (user wins), with the family's
-  documented PARITY-EXCEPTION on `resource_kind` / `resource_id` tag
+  documented PARITY-EXCEPTION on `planton_dev_kind` / `planton_dev_id` tag
   shape versus the Terraform module -- output-neutral.
 
 ## Provider

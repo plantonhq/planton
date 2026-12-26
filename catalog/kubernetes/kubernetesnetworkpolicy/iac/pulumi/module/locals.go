@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	kubernetesnetworkpolicyv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesnetworkpolicy/v1alpha1"
@@ -36,7 +35,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetesnetworkpolicyv1al
 	// the Terraform module stamps for the same manifest. User labels merge in
 	// afterwards and cannot override the identity keys.
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesNetworkPolicy.String(),
 	}

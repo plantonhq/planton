@@ -22,7 +22,7 @@ const (
 	agentSandboxControllerName    = "agent-sandbox-controller"
 	agentSandboxRouterName        = "sandbox-router"
 	agentSandboxRouterServiceName = "sandbox-router-svc"
-	agentSandboxOwnerLabel        = "planton.ai/kind"
+	agentSandboxOwnerLabel        = "planton.dev/kind"
 
 	// The probe the verifier creates to prove the controller serves: a
 	// namespace of its own, one Sandbox, and with extensions a template, a
@@ -199,7 +199,7 @@ func (v *AgentSandboxControllerVerifier) VerifyExists(ctx context.Context, kubec
 
 func (v *AgentSandboxControllerVerifier) verifyNamespaceOwner(ctx context.Context, kubeconfig string) error {
 	owner, err := kubectlGetJSONPath(ctx, kubeconfig, "namespace", agentSandboxNamespace, "",
-		"{.metadata.labels.planton\\.ai/kind}")
+		"{.metadata.labels.planton\\.dev/kind}")
 	if err != nil {
 		return errors.Wrapf(err, "reading namespace %s", agentSandboxNamespace)
 	}
@@ -469,7 +469,7 @@ func (v *AgentSandboxControllerVerifier) VerifyExpectedDeployFailure(ctx context
 	// lacks this kind's mark.
 	if expectation == failureWorkloadOwnedElsewhere {
 		owner, err := kubectlGetJSONPath(ctx, kubeconfig, "deployment", agentSandboxControllerName, agentSandboxNamespace,
-			"{.metadata.labels.planton\\.ai/kind}")
+			"{.metadata.labels.planton\\.dev/kind}")
 		if err != nil {
 			return errors.Wrap(err, "reading the other installation's controller after the refusal")
 		}

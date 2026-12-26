@@ -50,7 +50,7 @@ upgrades, and OpenSearch Dashboards.
   cascade-deletes clusters; a reinstall re-adopts them; a
   `chart_version` below what the cluster's CRDs carry is refused before
   anything is touched, with the remedy. Every CRD carries
-  `planton.ai/crd-source-chart` and `planton.ai/crd-source-version`
+  `planton.dev/crd-source-chart` and `planton.dev/crd-source-version`
   annotations, so `kubectl` shows where it came from.
 - **Every CRD failure explains itself.** A chart version that is not
   published, a repository that cannot be reached, a render that

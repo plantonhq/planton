@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpcertificatemapv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpcertificatemap/v1alpha1"
@@ -38,7 +37,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcertificatemapv1alpha1.Gcp
 	for key, value := range target.Spec.Labels {
 		gcpLabels[key] = value
 	}
-	gcpLabels[gcplabelkeys.Resource] = strconv.FormatBool(true)
 	gcpLabels[gcplabelkeys.ResourceName] = target.Metadata.Name
 	gcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCertificateMap.String())
 	if target.Metadata.Org != "" {

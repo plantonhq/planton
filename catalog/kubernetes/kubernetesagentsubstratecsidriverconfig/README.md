@@ -5,7 +5,7 @@ Declares an Agent Substrate `CSIDriverConfig`: how Substrate reaches one CSI dri
 ## What Gets Created
 
 - **One CSIDriverConfig** named after the driver, carrying the spec exactly as written.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 Nothing runs for the config itself. The driver must already run on the cluster; this config registers it with Substrate.
 

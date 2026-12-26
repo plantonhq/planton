@@ -2,12 +2,11 @@ locals {
   # Resource-identity tags follow the catalog convention. The Name tag is
   # what the Route 53 console displays as the health check's name.
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsRoute53HealthCheck"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsRoute53HealthCheck"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # The check type gates which argument families apply (CEL-enforced in the

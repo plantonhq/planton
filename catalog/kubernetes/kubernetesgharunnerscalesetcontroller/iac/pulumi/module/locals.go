@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	kubernetesgharunnerscalesetcontrollerv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesgharunnerscalesetcontroller/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -50,7 +48,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetesgharunnerscalesetco
 	spec := target.Spec
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesGhaRunnerScaleSetController.String(),
 	}

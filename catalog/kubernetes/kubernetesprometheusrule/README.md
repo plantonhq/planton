@@ -5,7 +5,7 @@ Declares a prometheus-operator `PrometheusRule`: a namespaced set of Prometheus 
 ## What Gets Created
 
 - **One PrometheusRule** in the target namespace, carrying the rule groups exactly as written.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 The prometheus-operator renders the groups into the rule files of every Prometheus (and Thanos Ruler) whose rule selector matches the object, and that Prometheus reloads and starts evaluating them. Nothing else is created.
 

@@ -43,7 +43,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcertmanagerdnsauthorizatio
 	for key, value := range iacInput.Target.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.AuthorizationName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCertManagerDnsAuthorization.String())
 

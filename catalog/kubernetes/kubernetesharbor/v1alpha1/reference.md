@@ -153,7 +153,7 @@ spec:
   helmValues: |
     core:
       podAnnotations:
-        example.planton.ai/full-surface: "true"
+        example.planton.dev/full-surface: "true"
 ```
 
 ## Spec Fields

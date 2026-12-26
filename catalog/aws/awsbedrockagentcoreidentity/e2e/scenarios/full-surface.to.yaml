@@ -23,8 +23,8 @@ spec:
   workloadIdentities:
   - name: planton-e2e-workload-full
     allowedResourceOauth2ReturnUrls:
-    - https://e2e.planton.ai/oauth/callback
-    - https://e2e.planton.ai/oauth/second
+    - https://e2e.planton.dev/oauth/callback
+    - https://e2e.planton.dev/oauth/second
   apiKeyCredentialProviders:
   - name: planton-e2e-api-key
     apiKey: planton-e2e-throwaway-key-rotated

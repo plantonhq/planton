@@ -2,8 +2,6 @@ package module
 
 import (
 	"fmt"
-	"strconv"
-
 	kubernetesjenkinsv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesjenkins/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -39,7 +37,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetesjenkinsv1alpha1.K
 	target := iacInput.Target
 
 	locals.Labels = map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesJenkins.String(),
 	}

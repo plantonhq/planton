@@ -142,9 +142,9 @@ On any cluster bigger than one node, put builds on a pool of their own. A burst 
 build:
   scheduling:
     nodeSelector:
-      planton.ai/workload: build
+      planton.dev/workload: build
     tolerations:
-      - key: planton.ai/workload
+      - key: planton.dev/workload
         operator: Equal
         value: build
         effect: NoSchedule

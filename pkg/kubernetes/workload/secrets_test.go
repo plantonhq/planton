@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	kubernetesv1 "github.com/plantonhq/planton/catalog/kubernetes"
-	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 )
 
 func externalPod() *kubernetesv1.WorkloadPod {
@@ -41,7 +40,7 @@ func TestNames(t *testing.T) {
 		{EnvSecretName("checkout", &kubernetesv1.WorkloadPod{}), "checkout-env-secrets"},
 		{EnvSecretName("checkout", externalPod()), "checkout-env-external"},
 		{ImagePullSecretName("checkout"), "checkout-image-pull"},
-		{FormatSelector(SelectorLabels("checkout")), "app=checkout,planton.ai/name=checkout"},
+		{FormatSelector(SelectorLabels("checkout")), "app=checkout,planton.dev/name=checkout"},
 	} {
 		if c.got != c.want {
 			t.Errorf("got %q, want %q", c.got, c.want)
@@ -49,21 +48,6 @@ func TestNames(t *testing.T) {
 	}
 }
 
-// The label keys are the ones the Kubernetes modules have always stamped.
-func TestLabelKeysMatchTheModules(t *testing.T) {
-	for _, c := range []struct{ here, modules string }{
-		{LabelResource, kuberneteslabelkeys.Resource},
-		{LabelResourceName, kuberneteslabelkeys.ResourceName},
-		{LabelResourceKind, kuberneteslabelkeys.ResourceKind},
-		{LabelResourceID, kuberneteslabelkeys.ResourceId},
-		{LabelOrganization, kuberneteslabelkeys.Organization},
-		{LabelEnvironment, kuberneteslabelkeys.Environment},
-	} {
-		if c.here != c.modules {
-			t.Errorf("label key %q, modules stamp %q", c.here, c.modules)
-		}
-	}
-}
 
 func TestCollectLiteralEnvSecrets_OneMapAcrossContainers(t *testing.T) {
 	got := CollectLiteralEnvSecrets(

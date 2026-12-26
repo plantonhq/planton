@@ -5,7 +5,7 @@ Declares an Agent Substrate `WorkerPool`: the worker pods actors run in, many ac
 ## What Gets Created
 
 - **One WorkerPool** in the target namespace, carrying the spec exactly as written.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 Substrate's controller then renders a **NetworkPolicy** that admits only Substrate's router to the workers and, once the pool's sandbox class resolves to a SandboxConfig, a **Deployment of the same name** (one pod per worker). Each worker registers with the node agent on its node and then with the API server, which places actors on workers with room for them.
 

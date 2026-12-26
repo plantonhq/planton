@@ -7,12 +7,11 @@ locals {
   labels = merge(
     var.spec.labels,
     {
-      "planton-ai_resource" = "true"
-      "planton-ai_name"     = var.spec.cluster_name
-      "planton-ai_kind"     = "gcpalloydbcluster"
+      "planton_dev_name" = var.spec.cluster_name
+      "planton_dev_kind" = "gcpalloydbcluster"
     },
-    var.metadata.org != "" ? { "planton-ai_organization" = var.metadata.org } : {},
-    var.metadata.env != "" ? { "planton-ai_environment" = var.metadata.env } : {},
-    var.metadata.id != "" ? { "planton-ai_id" = var.metadata.id } : {},
+    var.metadata.org != "" ? { "planton_dev_org" = var.metadata.org } : {},
+    var.metadata.env != "" ? { "planton_dev_env" = var.metadata.env } : {},
+    var.metadata.id != "" ? { "planton_dev_id" = var.metadata.id } : {},
   )
 }

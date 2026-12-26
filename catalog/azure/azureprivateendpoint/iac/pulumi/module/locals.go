@@ -26,7 +26,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureprivateendpointv1alpha
 	// Metadata-derived tags first; the user's spec tags merge over them in
 	// main.go so an org's governance conventions win on key collision.
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzurePrivateEndpoint.String()),
 	}

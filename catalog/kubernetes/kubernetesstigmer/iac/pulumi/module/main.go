@@ -38,7 +38,7 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesstigmerv1alpha1.Kubernet
 	}
 
 	// The operator's namespace, when this resource owns it. Its labels carry
-	// planton.ai/kind, the ownership mark the preflight reads.
+	// planton.dev/kind, the ownership mark the preflight reads.
 	var operatorNamespace []pulumi.Resource
 	if locals.Spec.GetOperator().GetCreateNamespace() {
 		ns, err := kubernetescorev1.NewNamespace(ctx, locals.OperatorNamespace, &kubernetescorev1.NamespaceArgs{

@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsbatchjobdefinitionv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsbatchjobdefinition/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -23,7 +21,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsbatchjobdefinitionv1alph
 	// spec.propagate_tags they also reach the ECS tasks jobs run as.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsBatchJobDefinition.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsBatchJobDefinition.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsBatchJobDefinition.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsBatchJobDefinition.String(),

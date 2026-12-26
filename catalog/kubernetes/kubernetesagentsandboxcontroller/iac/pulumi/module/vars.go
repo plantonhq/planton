@@ -82,7 +82,7 @@ var vars = struct {
 	RouterScopedTokenV1Mount:    "/etc/sandbox-router/scoped-token-v1",
 	RouterScopedTokenV2Mount:    "/etc/sandbox-router/scoped-token-v2",
 	RouterTerminationGraceExtra: 15,
-	ConfigChecksumAnnotation:    "planton.ai/config-sha256",
+	ConfigChecksumAnnotation:    "planton.dev/config-hash",
 
 	RouterMetricsSchemeAnnotation: "prometheus.io/scheme",
 }

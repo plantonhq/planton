@@ -24,22 +24,15 @@ locals {
   default_image = "ghcr.io/aiven-open/karapace:6.2.1"
   image         = try(coalesce(var.spec.image), "") != "" ? var.spec.image : local.default_image
 
-  # ---- identity labels (kubernetesdeployment conventions) -------------------
-  resource_id = (
-    var.metadata.id != null && var.metadata.id != ""
-    ? var.metadata.id
-    : var.metadata.name
-  )
-
+  # ---- identity labels: the planton.dev/* set the Pulumi module stamps -----
   base_labels = merge(
     {
-      "resource"      = "true"
-      "resource_id"   = local.resource_id
-      "resource_kind" = "KubernetesKarapace"
-      "resource_name" = var.metadata.name
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesKarapace"
     },
-    var.metadata.org != null && var.metadata.org != "" ? { "organization" = var.metadata.org } : {},
-    var.metadata.env != null && var.metadata.env != "" ? { "environment" = var.metadata.env } : {}
+    var.metadata.id != null && var.metadata.id != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    var.metadata.org != null && var.metadata.org != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    var.metadata.env != null && var.metadata.env != "" ? { "planton.dev/env" = var.metadata.env } : {}
   )
 
   # Immutable pod-selection identity per role. Both Deployments run the
@@ -47,12 +40,12 @@ locals {
   # what keeps each Service from selecting the other role's pods
   # (selectors AND all their labels).
   registry_selector_labels = {
-    "app"           = local.registry_name
-    "resource_name" = var.metadata.name
+    "app"              = local.registry_name
+    "planton.dev/name" = var.metadata.name
   }
   rest_selector_labels = {
-    "app"           = local.rest_name
-    "resource_name" = var.metadata.name
+    "app"              = local.rest_name
+    "planton.dev/name" = var.metadata.name
   }
 
   registry_labels = merge(local.base_labels, local.registry_selector_labels)

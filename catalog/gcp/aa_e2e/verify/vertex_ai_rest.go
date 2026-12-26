@@ -31,8 +31,8 @@ func vertexAiExistsWithLabel(ctx context.Context, svc *Services, what, name stri
 		return nil, errors.Wrapf(err, "%s %s not found after deploy", what, name)
 	}
 	labels, _ := obj["labels"].(map[string]interface{})
-	if labels["planton-ai_resource"] != "true" {
-		return nil, errors.Errorf("%s %s missing the planton-ai_resource attribution label after deploy", what, name)
+	if labels["planton_dev_kind"] == "" {
+		return nil, errors.Errorf("%s %s missing the planton_dev_kind attribution label after deploy", what, name)
 	}
 	return obj, nil
 }

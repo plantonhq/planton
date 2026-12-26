@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awsecrrepov1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecrrepo/v1alpha1"
@@ -31,7 +29,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsecrrepov1alpha1.AwsEcrRe
 	// whose AWS resource carries its own name omit the Name tag (the Global
 	// Accelerator / SageMaker convention; the Terraform module matches).
 	locals.AwsTags = map[string]string{
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsEcrRepo.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsEcrRepo.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsEcrRepo.String(),

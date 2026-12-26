@@ -21,8 +21,8 @@ appinsights.StandardWebTest (one synthetic availability test)
 - **Validation rules are built only when the spec carries them**,
   including the nested content-match block.
 - **Identity tags match the Terraform module** key for key and value
-  for value: `resource_kind` is the lowercased CatalogKind enum
-  name, and `resource_id` is written only when `metadata.id` is set.
+  for value: `planton_dev_kind` is the lowercased CatalogKind enum
+  name, and `planton_dev_id` is written only when `metadata.id` is set.
 
 ## Provider
 

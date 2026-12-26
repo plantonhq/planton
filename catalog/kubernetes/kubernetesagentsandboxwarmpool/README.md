@@ -5,7 +5,7 @@ Declares a Kubernetes SIG Apps agent-sandbox `SandboxWarmPool`: a number of sand
 ## What Gets Created
 
 - **One SandboxWarmPool** in the target namespace, carrying the spec exactly as written.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 The agent-sandbox controller (extensions on) then keeps the pool's members: Sandboxes named `<pool>-<random>`, each running the template's pod. A claim takes a ready member (which then belongs to the claim), and the controller starts a replacement. Deleting the pool deletes its unclaimed members; claimed sandboxes stay with their claims.
 

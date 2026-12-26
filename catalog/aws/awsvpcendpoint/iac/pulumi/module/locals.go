@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsvpcendpointv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsvpcendpoint/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -24,7 +22,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *awsvpcendpointv1alpha1.AwsVpc
 	metadata := iacInput.Target.Metadata
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsVpcEndpoint.String(),

@@ -99,7 +99,7 @@ spec:
     serviceMonitorSelectorRelease: kube-prometheus-stack
   helmValues: |
     podAnnotations:
-      hack.planton.ai/full-surface: "true"
+      hack.planton.dev/full-surface: "true"
 ```
 
 ## Spec Fields

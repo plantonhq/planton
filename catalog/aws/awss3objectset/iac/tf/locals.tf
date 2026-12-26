@@ -9,12 +9,11 @@ locals {
   # object in the set carries them (S3 object tags), attributing each object
   # back to the owning set for auditing and orphan cleanup.
   base_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsS3ObjectSet"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsS3ObjectSet"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Set-level spec tags layer on top of the identity tags; per-object tags are

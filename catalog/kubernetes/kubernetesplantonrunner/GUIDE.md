@@ -65,9 +65,9 @@ build:
   enabled: true
   scheduling:
     nodeSelector:
-      planton.ai/workload: build
+      planton.dev/workload: build
     tolerations:
-      - key: planton.ai/workload
+      - key: planton.dev/workload
         operator: Equal
         value: build
         effect: NoSchedule

@@ -2,6 +2,7 @@ package module
 
 import (
 	kuberneteshttproutev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteshttproute/v1alpha1"
+	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -34,12 +35,15 @@ func initializeLocals(_ *pulumi.Context, iacInput *kuberneteshttproutev1alpha1.K
 		firstHost = hostnames[0]
 	}
 
-	labels := map[string]string{
-		"app.kubernetes.io/name":       "httproute",
-		"app.kubernetes.io/instance":   metadata.Name,
-		"app.kubernetes.io/managed-by": "planton",
-		"app.kubernetes.io/component":  "httproute",
-	}
+	// Planton's identity labels, the same set the OpenTofu module stamps
+	// (one definition: pkg/kubernetes/manifestprojection).
+	labels := manifestprojection.IdentityLabels(manifestprojection.Identity{
+		Kind:         "KubernetesHttpRoute",
+		Name:         metadata.Name,
+		ID:           metadata.Id,
+		Organization: metadata.Org,
+		Environment:  metadata.Env,
+	})
 
 	return &Locals{
 		KubernetesHttpRoute: target,

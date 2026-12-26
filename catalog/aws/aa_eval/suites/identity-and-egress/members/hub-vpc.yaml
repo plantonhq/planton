@@ -3,7 +3,7 @@
 # coverage of the NAT/IAM tier, not network disambiguation -- the
 # look-alike game lives in the messy-account suite. The managed-by label
 # marks the fixture for orphan sweeps; the eval pipeline redacts it (and
-# every planton.ai/* identity tag) from the proposer's view.
+# every planton.dev/* identity tag) from the proposer's view.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsVpc
 metadata:

@@ -46,13 +46,12 @@ locals {
   # environment.
   labels = merge(
     {
-      "planton.ai/resource"      = "true"
-      "planton.ai/resource-name" = var.metadata.name
-      "planton.ai/resource-kind" = "KubernetesPostgres"
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesPostgres"
     },
-    var.metadata.id != null && var.metadata.id != "" ? { "planton.ai/resource-id" = var.metadata.id } : {},
-    var.metadata.org != null && var.metadata.org != "" ? { "planton.ai/organization" = var.metadata.org } : {},
-    var.metadata.env != null && var.metadata.env != "" ? { "planton.ai/environment" = var.metadata.env } : {}
+    var.metadata.id != null && var.metadata.id != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    var.metadata.org != null && var.metadata.org != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    var.metadata.env != null && var.metadata.env != "" ? { "planton.dev/env" = var.metadata.env } : {}
   )
 
   # Traffic service names (operator-created; exported as outputs).
@@ -655,7 +654,7 @@ locals {
       name        = local.series_start_backup_name
       namespace   = local.namespace
       labels      = local.labels
-      annotations = { "planton.ai/backup-series" = local.backup_server_name }
+      annotations = { "planton.dev/backup-series" = local.backup_server_name }
     }
     spec = {
       cluster = { name = local.cluster_name }

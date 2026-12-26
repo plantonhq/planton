@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awss3objectsetv1alpha1 "github.com/plantonhq/planton/catalog/aws/awss3objectset/v1alpha1"
@@ -29,7 +27,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awss3objectsetv1alpha1.AwsS
 	// cleanup.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         target.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: target.Metadata.Org,
 		awstagkeys.Environment:  target.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsS3ObjectSet.String(),

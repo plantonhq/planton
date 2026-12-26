@@ -54,7 +54,7 @@ KUBERNETES MANIFEST PROJECTION KINDS -- ONE PROJECTION, NO HAND MAPPING
   projection the generated Terraform module applies -- so the spec reaches the
   custom resource under its upstream keys, the namespace reference becomes
   metadata.namespace, fields marked `kubernetes_object_metadata` become the
-  object's own labels and annotations, and the planton.ai/* identity labels sit
+  object's own labels and annotations, and the planton.dev/* identity labels sit
   on top. The module is a provider, one Apply, and the exports; it maps no field
   by hand and needs no crd2pulumi SDK, so a field the spec gains reaches the
   object on both engines with no module change. The projection also writes

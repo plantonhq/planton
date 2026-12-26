@@ -1,12 +1,11 @@
 locals {
   # Resource-identity tags, matching the Pulumi module key-for-key.
   aws_tags = {
-    "Name"                     = var.spec.user_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsIamUser"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.spec.user_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsIamUser"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # inline_policies is free-form JSON (map<string, google.protobuf.Struct>), typed `any` in

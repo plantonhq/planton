@@ -7,7 +7,7 @@ This directory contains the Pulumi implementation for a Vertex AI managed datase
 | File | Purpose |
 |------|---------|
 | `main.go` | Module entry point; invokes `Resources()` which wires locals, provider, and `dataset` |
-| `module/locals.go` | The display name defaulted from `metadata.name`; the `planton-ai_*` attribution labels |
+| `module/locals.go` | The display name defaulted from `metadata.name`; the `planton_dev_*` attribution labels |
 | `module/dataset.go` | Enables the API; maps the dataset; exports the outputs |
 | `module/outputs.go` | Output key constants (`name`, `dataset_id`, `location`) |
 

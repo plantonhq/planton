@@ -28,8 +28,8 @@ func (v *cloudDeployDeliveryPipelineVerifier) VerifyExists(ctx context.Context, 
 	if uid := outputs["uid"]; uid != "" && pipeline.Uid != uid {
 		return errors.Errorf("delivery pipeline %s uid output %q does not match live uid %q", name, uid, pipeline.Uid)
 	}
-	if pipeline.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("delivery pipeline %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, pipeline.Labels)
+	if pipeline.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("delivery pipeline %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, pipeline.Labels)
 	}
 	return nil
 }

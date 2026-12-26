@@ -79,8 +79,8 @@ func (v *filestoreInstanceVerifier) VerifyExists(ctx context.Context, svc *Servi
 
 	// The platform attribution labels are the cross-engine parity canary:
 	// a missing set means one engine stamped labels and the other did not.
-	if instance.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("filestore instance %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, instance.Labels)
+	if instance.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("filestore instance %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, instance.Labels)
 	}
 
 	// The share name output must match the live share (the NFS mount path

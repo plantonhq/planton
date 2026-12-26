@@ -4,12 +4,11 @@ locals {
   # configuration/alert-manager/query-logging/resource-policy
   # satellites are untaggable at AWS).
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsManagedPrometheus"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsManagedPrometheus"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # AWS requires log-group ARNs ending in ":*" on AMP's logging fields,

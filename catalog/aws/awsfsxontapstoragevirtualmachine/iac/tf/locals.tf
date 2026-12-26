@@ -8,12 +8,11 @@ locals {
   # Resource-identity tags match the Pulumi module key-for-key (the canonical
   # six-key identity map -- user labels never merge into cloud tags).
   aws_tags = {
-    "Name"                     = local.resource_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsFsxOntapStorageVirtualMachine"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = local.resource_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsFsxOntapStorageVirtualMachine"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Empty string means "no vsadmin access" — omit the argument entirely so

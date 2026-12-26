@@ -6,11 +6,10 @@ locals {
   # propagate_at_launch=true, so every launched instance carries them --
   # fleet members never escape cost-allocation and orphan-cleanup queries.
   aws_tags = {
-    "Name"                     = local.group_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsAutoScalingGroup"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = local.group_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsAutoScalingGroup"
+    "planton.dev/id"   = var.metadata.id
   }
 }

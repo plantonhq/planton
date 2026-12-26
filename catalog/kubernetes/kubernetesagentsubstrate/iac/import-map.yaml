@@ -64,7 +64,7 @@ spec:
         - from_address_key: true
       where_to_find: >-
         Each definition's metadata.name (the for_each key) -- `kubectl get
-        crd -l planton.ai/crd-source=agent-substrate` (NAME column):
+        crd -l planton.dev/crd-source=agent-substrate` (NAME column):
         workerpools.ate.dev, sandboxconfigs.ate.dev and, before
         v1.1, csidriverconfigs.ate.dev.
     - name: namespace

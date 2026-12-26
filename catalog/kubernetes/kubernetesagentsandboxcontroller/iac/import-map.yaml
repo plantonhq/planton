@@ -61,7 +61,7 @@ spec:
         - from_address_key: true
       where_to_find: >-
         Each definition's metadata.name (the for_each key) -- `kubectl get
-        crd -l planton.ai/crd-source=agent-sandbox` (NAME column):
+        crd -l planton.dev/crd-source=agent-sandbox` (NAME column):
         sandboxes.agents.x-k8s.io, plus sandboxtemplates,
         sandboxwarmpools and sandboxclaims on
         extensions.agents.x-k8s.io when extensions are on.

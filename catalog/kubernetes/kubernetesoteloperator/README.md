@@ -51,8 +51,8 @@ declares.
   the operator never deletes the fleet's declarations; a reinstall
   re-adopts them; lowering `chart_version` below what the cluster's
   CRDs carry is refused before anything is touched, with the remedy.
-  Every CRD carries `planton.ai/crd-source-chart` and
-  `planton.ai/crd-source-version` annotations, so `kubectl` shows where
+  Every CRD carries `planton.dev/crd-source-chart` and
+  `planton.dev/crd-source-version` annotations, so `kubectl` shows where
   it came from.
 - **Failures explain themselves.** A chart version that is not
   published, a repository unreachable at plan time, a render that

@@ -67,7 +67,7 @@ After the script (or in parallel with a manual tree rename), run a disciplined
 | Enum / kind string | `GcpVpcNetwork` | `kind:` in manifests, `default_kind` in protos |
 | Folder / E2E slug | `gcpvpcnetwork` | kind paths, E2E harness, prerequisite filenames |
 | id_prefix | `gcpvpc` (kept) | metadata ID generation (`catalog_kind.proto`) |
-| TF `planton-ai_kind` label | `gcpvpcnetwork` | GCP legacy: slug, **not** id_prefix (`iac/tf/locals.tf`) |
+| TF `planton_dev_kind` label | `gcpvpcnetwork` | GCP legacy: slug, **not** id_prefix (`iac/tf/locals.tf`) |
 
 E2E dependency slug = `strings.ToLower(enum.String())` → folder slug, **not** id_prefix.
 
@@ -87,7 +87,7 @@ whose only hard requirement is registry uniqueness (cf. `gcpsnw`, `gcprnat`,
    - Catalog links: `/docs/catalog/gcp/gcpvpc` → `/docs/catalog/gcp/gcpvpcnetwork`
    - E2E: `kind:` and `e2e-catalog-kind:` labels; verifier map keys; harness slugs
    - Prerequisite files: `gcpvpc.yaml` → `gcpvpcnetwork.yaml` (consumer paths)
-   - TF tag: `planton-ai_kind = "gcpvpc"` → `"gcpvpcnetwork"`
+   - TF tag: `planton_dev_kind = "gcpvpc"` → `"gcpvpcnetwork"`
 3. **Post-script id_prefix fix** — the script's lowercase pass rewrites
    README/metadata ID examples to the slug (`gcpvpcnetwork-…`); restore them to
    the actual id_prefix (`gcpvpc-…`) afterward.

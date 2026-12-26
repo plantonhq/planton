@@ -2,8 +2,6 @@ package module
 
 import (
 	"encoding/json"
-	"strconv"
-
 	awseventbridgerulev1alpha1 "github.com/plantonhq/planton/catalog/aws/awseventbridgerule/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -25,7 +23,6 @@ func initializeLocals(ctx *pulumi.Context, in *awseventbridgerulev1alpha1.AwsEve
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.Target.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.Target.Metadata.Org,
 		awstagkeys.Environment:  locals.Target.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsEventBridgeRule.String(),

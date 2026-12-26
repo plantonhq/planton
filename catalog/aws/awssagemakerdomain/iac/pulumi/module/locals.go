@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awssagemakerdomainv1alpha1 "github.com/plantonhq/planton/catalog/aws/awssagemakerdomain/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -33,7 +31,6 @@ func initializeLocals(ctx *pulumi.Context, in *awssagemakerdomainv1alpha1.AwsSag
 	// spec.tag_propagation = "ENABLED", AWS copies these onto the apps,
 	// spaces, and user profiles created inside the domain.
 	locals.AwsTags = map[string]string{
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.Target.Metadata.Org,
 		awstagkeys.Environment:  locals.Target.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsSagemakerDomain.String(),

@@ -14,7 +14,7 @@ import (
 // tags -- the tag names joined by commas -- measured 2026-09-17 against
 // `POST /v2/databases`: 255 characters pass, 256 fail with
 // `422 combined tags cannot exceed 255 characters`; colons count as one
-// character and the tag count matters only through the separators. The six
+// character and the tag count matters only through the separators. The five
 // Planton label tags carry metadata.name and metadata.id, so a long
 // resource name spends the budget before any spec.tags entry does. Checked
 // before anything renders, with the same number and the same message as

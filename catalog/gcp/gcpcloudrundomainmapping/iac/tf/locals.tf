@@ -11,22 +11,21 @@ locals {
   # 253-char budget don't fit the Knative/K8s 63-char label-value
   # contract.
   base_labels = {
-    "planton-ai_resource" = "true"
-    "planton-ai_name"     = var.metadata.name
-    "planton-ai_kind"     = "gcpcloudrundomainmapping"
+    "planton_dev_name" = var.metadata.name
+    "planton_dev_kind" = "gcpcloudrundomainmapping"
   }
 
   id_label = (
     var.metadata.id != null && var.metadata.id != ""
-  ) ? { "planton-ai_id" = var.metadata.id } : {}
+  ) ? { "planton_dev_id" = var.metadata.id } : {}
 
   org_label = (
     var.metadata.org != null && var.metadata.org != ""
-  ) ? { "planton-ai_organization" = var.metadata.org } : {}
+  ) ? { "planton_dev_org" = var.metadata.org } : {}
 
   env_label = (
     var.metadata.env != null && var.metadata.env != ""
-  ) ? { "planton-ai_environment" = var.metadata.env } : {}
+  ) ? { "planton_dev_env" = var.metadata.env } : {}
 
   platform_labels = merge(local.base_labels, local.id_label, local.org_label, local.env_label)
   final_labels    = merge(var.spec.labels, local.platform_labels)

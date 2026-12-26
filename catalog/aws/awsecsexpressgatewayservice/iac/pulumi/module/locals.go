@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsecsexpressgatewayservicev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecsexpressgatewayservice/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -40,7 +38,6 @@ func initializeLocals(iacInput *awsecsexpressgatewayservicev1alpha1.AwsEcsExpres
 		// Resource-identity tags, matching the OpenTofu module key-for-key.
 		AwsTags: map[string]string{
 			awstagkeys.Name:         target.Metadata.Name,
-			awstagkeys.Resource:     strconv.FormatBool(true),
 			awstagkeys.Organization: target.Metadata.Org,
 			awstagkeys.Environment:  target.Metadata.Env,
 			awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsEcsExpressGatewayService.String(),

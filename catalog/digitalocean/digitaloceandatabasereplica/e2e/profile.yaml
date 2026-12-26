@@ -13,7 +13,7 @@ spec:
   # omitted-value drift/replacement class); `sized` proves a larger slug
   # (`db-s-1vcpu-2gb`), custom storage (30720 MiB as the bare-MiB string,
   # accepted on a 10 GiB primary and read back as sent), and the tag set
-  # (two user tags plus the six Planton labels, identical across engines).
+  # (two user tags plus the five Planton labels, identical across engines).
   # All eleven outputs populate on both engines; the verifier asserts
   # `online`, host/port, and that `replica_id` is the API UUID (never the
   # provider's legacy composite state id).

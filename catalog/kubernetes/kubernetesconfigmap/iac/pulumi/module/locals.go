@@ -2,6 +2,7 @@ package module
 
 import (
 	kubernetesconfigmapv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesconfigmap/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -79,18 +80,27 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetesconfigmapv1alpha1
 	return locals
 }
 
-// buildLabels combines spec labels with standard labels
+// buildLabels lays Planton's identity labels over the spec's own labels: a
+// key in both keeps the identity value, so the object can never be
+// relabelled as another resource. The OpenTofu module merges the same way.
 func buildLabels(locals *Locals) map[string]string {
 	labels := make(map[string]string)
 
-	// Add standard labels
-	labels["managed-by"] = "planton"
-	labels["resource"] = locals.Target.Metadata.Name
-	labels["resource-kind"] = "KubernetesConfigMap"
-
-	// Add spec labels
 	for k, v := range locals.Spec.Labels {
 		labels[k] = v
+	}
+
+	metadata := locals.Target.Metadata
+	labels[kuberneteslabelkeys.ResourceName] = metadata.Name
+	labels[kuberneteslabelkeys.ResourceKind] = "KubernetesConfigMap"
+	if metadata.Id != "" {
+		labels[kuberneteslabelkeys.ResourceId] = metadata.Id
+	}
+	if metadata.Org != "" {
+		labels[kuberneteslabelkeys.Organization] = metadata.Org
+	}
+	if metadata.Env != "" {
+		labels[kuberneteslabelkeys.Environment] = metadata.Env
 	}
 
 	return labels

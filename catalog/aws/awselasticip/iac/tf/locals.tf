@@ -3,12 +3,11 @@ locals {
 
   # Resource-identity tags match the Pulumi module key-for-key.
   aws_tags = {
-    "Name"                     = local.resource_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsElasticIp"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = local.resource_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsElasticIp"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Allocation-shaping settings — null when not configured.

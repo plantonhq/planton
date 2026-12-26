@@ -2,6 +2,7 @@ package module
 
 import (
 	kubernetestlsroutev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetestlsroute/v1alpha1"
+	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -27,12 +28,15 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetestlsroutev1alpha1.Ku
 	// runs, so GetValue() returns the resolved value.
 	namespace := spec.GetNamespace().GetValue()
 
-	labels := map[string]string{
-		"app.kubernetes.io/name":       "tlsroute",
-		"app.kubernetes.io/instance":   metadata.Name,
-		"app.kubernetes.io/managed-by": "planton",
-		"app.kubernetes.io/component":  "tlsroute",
-	}
+	// Planton's identity labels, the same set the OpenTofu module stamps
+	// (one definition: pkg/kubernetes/manifestprojection).
+	labels := manifestprojection.IdentityLabels(manifestprojection.Identity{
+		Kind:         "KubernetesTlsRoute",
+		Name:         metadata.Name,
+		ID:           metadata.Id,
+		Organization: metadata.Org,
+		Environment:  metadata.Env,
+	})
 
 	return &Locals{
 		KubernetesTlsRoute: target,

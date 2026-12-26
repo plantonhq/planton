@@ -264,7 +264,7 @@ func OpenBAOInitSecretName(crName string) string {
 // key material inside is the most security-sensitive object the operator
 // touches. A person who finds it must not have to guess what it is, why it
 // exists, what deleting it would cost, or whether the operator will.
-const OpenBAOInitSecretAnnotation = "planton.ai/openbao-init"
+const OpenBAOInitSecretAnnotation = "planton.dev/openbao-init"
 
 // OpenBAOInitSecretNote renders the annotation's plain-language explanation
 // for the seal the vault runs under and for who owns the Secret: what each

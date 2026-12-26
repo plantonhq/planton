@@ -531,7 +531,7 @@ func TestCheckOwnership(t *testing.T) {
 		[]string{"helm"})
 	err := CheckOwnership([]ExistingCRD{helmOwned}, src)
 	assertFailure(t, err, "owned by Helm release demo-by-hand in namespace ops", "two owners would write one schema", "spec.crds.install to false")
-	for _, want := range []string{"uninstall Helm release demo-by-hand", "kubectl label crd a.example planton.ai/crd-source=demo", "planton.ai/crd-source-version=1.2.0"} {
+	for _, want := range []string{"uninstall Helm release demo-by-hand", "kubectl label crd a.example planton.dev/crd-source=demo", "planton.dev/crd-source-version=1.2.0"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("remedy lacks %q: %s", want, err)
 		}
@@ -560,7 +560,7 @@ func TestCheckOwnership(t *testing.T) {
 	err = CheckOwnership([]ExistingCRD{byHand}, bundle)
 	assertFailure(t, err, "was not applied by this module", "newer or older than agent-sandbox release v1.0.7",
 		"set spec.crds.install to false only when another tool manages these definitions and no other installation of agent-sandbox runs on this cluster")
-	for _, want := range []string{"hand them to this module once you know they match agent-sandbox release v1.0.7", "planton.ai/crd-source=agent-sandbox"} {
+	for _, want := range []string{"hand them to this module once you know they match agent-sandbox release v1.0.7", "planton.dev/crd-source=agent-sandbox"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("remedy lacks %q: %s", want, err)
 		}

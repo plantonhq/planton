@@ -22,7 +22,7 @@ The spec maps one-to-one onto DigitalOcean's managed database cluster:
 | `evictionPolicy` | Redis/Valkey only: key eviction under memory pressure |
 | `sqlMode` | MySQL only: comma-separated SQL modes |
 | `projectId` | Optional DigitalOcean project placement (UUID); create-only |
-| `tags` | Your tags, applied alongside the six standard Planton labels; DigitalOcean caps the comma-joined total at 255 characters and both provisioners fail fast with the arithmetic when a long `metadata.name` or `metadata.id` spends it |
+| `tags` | Your tags, applied alongside the five standard Planton labels; DigitalOcean caps the comma-joined total at 255 characters and both provisioners fail fast with the arithmetic when a long `metadata.name` or `metadata.id` spends it |
 
 Engine pairing is validated at manifest time: `sqlMode` with anything but MySQL, or `evictionPolicy` with anything but Redis/Valkey, is rejected before any provisioner runs — the same rules DigitalOcean enforces server-side.
 

@@ -242,7 +242,7 @@ pods; `helm_values` still places the runner itself.
 `map<string, string>`
 
 Every listed label must match the node (e.g.
-`planton.ai/workload: build`).
+`planton.dev/workload: build`).
 
 ### spec.build.scheduling.tolerations
 

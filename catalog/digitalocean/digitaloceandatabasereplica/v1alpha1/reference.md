@@ -179,11 +179,11 @@ BUDGET -- DigitalOcean caps a replica's COMBINED tags (the tag names
 joined by commas) at 255 characters, the same rule as the primary's
 create (measured 2026-09-17 on `POST /v2/databases/{id}/replicas`:
 255 pass, 256 fail with `422 combined tags cannot exceed 255
-characters`). The six Planton label tags (`planton-ai_resource`,
-`planton-ai_organization`, `planton-ai_environment`,
-`planton-ai_kind`, `planton-ai_name`, `planton-ai_id`) carry
-metadata.name and metadata.id, so they alone cost about 133
-characters plus the name and id lengths; what remains is the budget
+characters`). The five Planton label tags (`planton_dev_org`,
+`planton_dev_env`, `planton_dev_kind`, `planton_dev_name`,
+`planton_dev_id`) carry metadata.name, metadata.id, the organization
+and the environment, so they alone cost about 111 characters plus
+those four lengths; what remains is the budget
 for this list. Both provisioners check the final set before anything
 renders and fail with the exact arithmetic -- shorten metadata.name or
 metadata.id, or trim this list, and the replica is never replaced over

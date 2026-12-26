@@ -117,27 +117,26 @@ locals {
     }
   ]
 
-  # The same planton-ai_* label set the Pulumi module applies, so a resource
+  # The same planton_dev_* label set the Pulumi module applies, so a resource
   # is attributable to its Planton object regardless of the engine that
   # created it. Conditional labels appear under the same conditions on both
   # sides.
   base_labels = {
-    "planton-ai_resource" = "true"
-    "planton-ai_name"     = var.spec.instance_name
-    "planton-ai_kind"     = "gcpcloudsql"
+    "planton_dev_name" = var.spec.instance_name
+    "planton_dev_kind" = "gcpcloudsql"
   }
 
   org_label = (
     var.metadata.org != null && var.metadata.org != ""
-  ) ? { "planton-ai_organization" = var.metadata.org } : {}
+  ) ? { "planton_dev_org" = var.metadata.org } : {}
 
   env_label = (
     var.metadata.env != null && var.metadata.env != ""
-  ) ? { "planton-ai_environment" = var.metadata.env } : {}
+  ) ? { "planton_dev_env" = var.metadata.env } : {}
 
   id_label = (
     var.metadata.id != null && var.metadata.id != ""
-  ) ? { "planton-ai_id" = var.metadata.id } : {}
+  ) ? { "planton_dev_id" = var.metadata.id } : {}
 
   final_labels = merge(local.base_labels, local.org_label, local.env_label, local.id_label)
 }

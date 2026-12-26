@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	awssnstopicv1alpha1 "github.com/plantonhq/planton/catalog/aws/awssnstopic/v1alpha1"
@@ -32,7 +31,6 @@ func initializeLocals(ctx *pulumi.Context, in *awssnstopicv1alpha1.AwsSnsTopicIa
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.Target.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.Target.Metadata.Org,
 		awstagkeys.Environment:  locals.Target.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsSnsTopic.String(),

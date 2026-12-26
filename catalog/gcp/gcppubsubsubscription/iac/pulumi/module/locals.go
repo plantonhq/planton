@@ -26,7 +26,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcppubsubsubscriptionv1alpha1
 	for key, value := range locals.GcpPubSubSubscription.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.GcpPubSubSubscription.Spec.SubscriptionName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpPubSubSubscription.String())
 

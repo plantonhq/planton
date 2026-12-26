@@ -4,7 +4,7 @@ This Pulumi (Go) module provisions a Vertex AI Vector Search index (`vertex.AiIn
 
 ## Overview
 
-The module enables the Vertex AI API (`aiplatform.googleapis.com`, `disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton-ai_*`), identically to the Terraform module.
+The module enables the Vertex AI API (`aiplatform.googleapis.com`, `disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton_dev_*`), identically to the Terraform module.
 
 The spec's flattened `contents_delta_uri` / `is_complete_overwrite` / `config` fields are reassembled into the provider's nested `metadata` block. `config` always exists (required by the spec — the API rejects an index without it); the algorithm arm is sent only when the spec picks one, letting GCP default to tree-AH otherwise.
 

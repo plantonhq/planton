@@ -108,7 +108,7 @@ After provisioning, `status.outputs` contains the identifiers consumers referenc
 |--------|-------------|----------------------|
 | `versionless_id` | The versionless data-plane ID (`https://{vault}.vault.azure.net/secrets/{name}`) | The default consumer reference — app-setting Key Vault references, CSI drivers; value updates propagate automatically |
 | `secret_id` | The versioned data-plane ID (one frozen version) | Compliance-pinned consumers that must not follow rotation |
-| `resource_id` | The versioned ARM resource ID | ARM-level integrations and RBAC scopes |
+| `planton_dev_id` | The versioned ARM resource ID | ARM-level integrations and RBAC scopes |
 
 `secret_name` and `version` are also exported; the name echoes the manifest's `name`, and the version is the trailing segment of `secret_id`.
 

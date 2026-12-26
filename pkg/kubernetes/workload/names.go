@@ -6,21 +6,20 @@ import (
 	"strings"
 
 	kubernetesv1 "github.com/plantonhq/planton/catalog/kubernetes"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared"
 )
 
 // Planton's labels on a workload and on every object its module creates
-// beside it. The keys are the planton.ai/* family the Kubernetes modules
-// stamp (pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys
-// holds the same keys; a test keeps them equal).
+// beside it: "app" and the planton.dev/* identity family every Kubernetes
+// module stamps, whose one home is kuberneteslabelkeys.
 const (
 	LabelApp          = "app"
-	LabelResource     = "planton.ai/resource"
-	LabelResourceName = "planton.ai/name"
-	LabelResourceKind = "planton.ai/kind"
-	LabelResourceID   = "planton.ai/id"
-	LabelOrganization = "planton.ai/organization"
-	LabelEnvironment  = "planton.ai/environment"
+	LabelResourceName = kuberneteslabelkeys.ResourceName
+	LabelResourceKind = kuberneteslabelkeys.ResourceKind
+	LabelResourceID   = kuberneteslabelkeys.ResourceId
+	LabelOrganization = kuberneteslabelkeys.Organization
+	LabelEnvironment  = kuberneteslabelkeys.Environment
 	// LabelVersion carries a KubernetesDeployment's track (spec.version): a
 	// plain label, never a selector key, because a selector is immutable and
 	// the track changes on every pipeline run.
@@ -53,7 +52,6 @@ func Labels(kind string, metadata *shared.CatalogObjectMetadata) map[string]stri
 
 func identityLabels(kind string, metadata *shared.CatalogObjectMetadata) map[string]string {
 	labels := map[string]string{
-		LabelResource:     "true",
 		LabelResourceName: metadata.GetName(),
 		LabelResourceKind: kind,
 	}

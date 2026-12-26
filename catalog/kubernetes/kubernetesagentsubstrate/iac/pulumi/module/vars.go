@@ -91,10 +91,10 @@ var vars = struct {
 	APIAccessLabelKey:        "ate.dev/api-access",
 	APIAccessLabelValue:      "true",
 	RouterClientSigner:       "podidentity.podcert.ate.dev/identity",
-	VersionAnnotation:        "planton.ai/agent-substrate-version",
-	MinorLabel:               "planton.ai/agent-substrate-minor",
+	VersionAnnotation:        "planton.dev/agent-substrate-version",
+	MinorLabel:               "planton.dev/agent-substrate-minor",
 	EnvHashAnnotation:        "ate.dev/env-hash",
-	ConfigHashAnnotation:     "planton.ai/config-hash",
+	ConfigHashAnnotation:     "planton.dev/config-hash",
 	PostgresSetupConfigMap:   "postgres-setup",
 	PostgresSetupMountPath:   "/etc/postgres-setup",
 }

@@ -86,9 +86,9 @@ func KubernetesFieldNotInDefinition(kind, field, raw string) *Failure {
 // WorkloadOwnerLabel is the label a kind stamps on the workloads it installs
 // under fixed, upstream-chosen names, and the mark the workload-ownership
 // check reads: a Deployment carrying it with the kind's own name was created
-// by that kind (planton.ai/kind, the identity label the Pulumi modules
+// by that kind (planton.dev/kind, the identity label the Pulumi modules
 // stamp).
-const WorkloadOwnerLabel = "planton.ai/kind"
+const WorkloadOwnerLabel = "planton.dev/kind"
 
 // KubernetesWorkloadOwnedElsewhere: a kind that installs an upstream's own
 // workloads under fixed names (one install per cluster is the upstream

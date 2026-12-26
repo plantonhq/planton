@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	kuberneteskeycloakoperatorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskeycloakoperator/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -36,7 +34,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kuberneteskeycloakoperatorv1a
 	target := iacInput.Target
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesKeycloakOperator.String(),
 	}

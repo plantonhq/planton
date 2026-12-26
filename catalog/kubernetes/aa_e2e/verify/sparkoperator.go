@@ -21,7 +21,7 @@ var sparkOperatorCrds = []string{
 
 // sparkProofLabel marks every CR this verifier creates so leftovers are
 // findable (and assertable-absent) across all namespaces after destroy.
-const sparkProofLabel = "planton.ai/e2e-proof"
+const sparkProofLabel = "planton.dev/e2e-proof"
 
 // SparkOperatorVerifier checks an Apache Spark Kubernetes Operator
 // install to the kind's actual definition of working: not "the pods are

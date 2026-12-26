@@ -5,10 +5,10 @@ set -euo pipefail
 # SAME identity tags -- the same keys AND the same values.
 #
 # The defect class this retires: the same AzureResourceGroup manifest was
-# tagged `resource_kind = azure_resource_group` by OpenTofu and
-# `resource_kind = azureresourcegroup` by Pulumi, and OpenTofu wrote
-# `resource_id = <metadata.name>` when the resource had no id while Pulumi
-# wrote no `resource_id` at all -- fleet-wide, one hand-spelled literal per
+# tagged `planton_dev_kind = azure_resource_group` by OpenTofu and
+# `planton_dev_kind = azureresourcegroup` by Pulumi, and OpenTofu wrote
+# `planton_dev_id = <metadata.name>` when the resource had no id while Pulumi
+# wrote no `planton_dev_id` at all -- fleet-wide, one hand-spelled literal per
 # kind. Anything that finds Planton's resources by tag (a cost report, an
 # Azure Policy, a cleanup script, a portal query) found a different set
 # depending on which engine ran, and switching engines re-tagged the resource.
@@ -17,15 +17,15 @@ set -euo pipefail
 # For each kind directory `catalog/azure/<kind>/` with an `iac/` tree:
 #   1. The identity keys declared in `iac/tf/locals.tf` (the quoted keys of
 #      the tag maps) and in `iac/pulumi/module/locals.go` (the azuretagkeys
-#      constants) are the same six-key set -- or neither engine declares any
+#      constants) are the same five-key set -- or neither engine declares any
 #      (a kind whose resources take no tags).
 #   2. The Pulumi module names those keys through the shared azuretagkeys
 #      constants, never as string literals.
-#   3. The `resource_kind` value is the kind's CatalogKind enum name,
+#   3. The `planton_dev_kind` value is the kind's CatalogKind enum name,
 #      lowercased: OpenTofu writes it as that exact literal, Pulumi derives it
 #      from that exact enum value. The enum is the source of truth, so a
 #      hand-spelled literal (snake_case, a sibling's kind) cannot slip in.
-#   4. `resource_id` is written only when metadata.id is set, never with the
+#   4. `planton_dev_id` is written only when metadata.id is set, never with the
 #      name as a stand-in: OpenTofu as a conditional map over var.metadata.id,
 #      Pulumi inside an `if ....Metadata.Id != ""` block.
 #
@@ -39,26 +39,24 @@ cd "$repo_root_dir"
 provider_root="catalog/azure"
 kind_enum_proto="shared/catalogkind/catalog_kind.proto"
 
-canonical_keys="environment
-organization
-resource
-resource_id
-resource_kind
-resource_name"
+canonical_keys="planton_dev_env
+planton_dev_id
+planton_dev_kind
+planton_dev_name
+planton_dev_org"
 
-identity_key_pattern='resource|resource_name|resource_kind|resource_id|organization|environment'
-constant_pattern='Resource|ResourceName|ResourceKind|ResourceId|Organization|Environment'
+identity_key_pattern='planton_dev_name|planton_dev_kind|planton_dev_id|planton_dev_org|planton_dev_env'
+constant_pattern='ResourceName|ResourceKind|ResourceId|Organization|Environment'
 
 # Maps azuretagkeys constant names to the tag keys they render as
 # (pkg/iac/pulumi/pulumimodule/provider/azure/azuretagkeys).
 constant_to_key() {
   case "$1" in
-    Resource) echo "resource" ;;
-    ResourceName) echo "resource_name" ;;
-    ResourceKind) echo "resource_kind" ;;
-    ResourceId) echo "resource_id" ;;
-    Organization) echo "organization" ;;
-    Environment) echo "environment" ;;
+    ResourceName) echo "planton_dev_name" ;;
+    ResourceKind) echo "planton_dev_kind" ;;
+    ResourceId) echo "planton_dev_id" ;;
+    Organization) echo "planton_dev_org" ;;
+    Environment) echo "planton_dev_env" ;;
   esac
 }
 
@@ -72,11 +70,11 @@ enum_name_for_kind() {
 }
 
 # OpenTofu identity keys: the quoted identity keys assigned in locals.tf,
-# counted only when the file declares a resource_kind tag at all.
+# counted only when the file declares a planton_dev_kind tag at all.
 extract_tf_keys() {
   local f="$1"
   [[ -f "$f" ]] || return 0
-  grep -qE '"resource_kind"[[:space:]]*=' "$f" || return 0
+  grep -qE '"planton_dev_kind"[[:space:]]*=' "$f" || return 0
   { grep -hoE "\"(${identity_key_pattern})\"[[:space:]]*=" "$f" || true; } \
     | sed -E 's/^"//; s/"[[:space:]]*=$//' | sort -u
 }
@@ -129,50 +127,50 @@ while IFS= read -r kinddir; do
     set_violations+=("${kind} -> identity tags declared by ONE engine only (tf: $(one_line "$tf_keys"); pulumi: $(one_line "$pulumi_keys"))")
   else
     [[ "$tf_keys" == "$canonical_keys" ]] \
-      || set_violations+=("${kind} -> tf identity keys [$(one_line "$tf_keys")] are not the six-key set [$(one_line "$canonical_keys")]")
+      || set_violations+=("${kind} -> tf identity keys [$(one_line "$tf_keys")] are not the five-key set [$(one_line "$canonical_keys")]")
     [[ "$pulumi_keys" == "$canonical_keys" ]] \
-      || set_violations+=("${kind} -> pulumi identity keys [$(one_line "$pulumi_keys")] are not the six-key set [$(one_line "$canonical_keys")]")
+      || set_violations+=("${kind} -> pulumi identity keys [$(one_line "$pulumi_keys")] are not the five-key set [$(one_line "$canonical_keys")]")
   fi
 
-  # 3. resource_kind is the enum name lowercased, on both engines.
+  # 3. planton_dev_kind is the enum name lowercased, on both engines.
   enum_name="$(enum_name_for_kind "$kind")"
   if [[ -z "$enum_name" ]]; then
     kind_violations+=("${kind} -> no Azure CatalogKind enum value lowercases to the directory name")
   else
     expected_kind="$(echo "$enum_name" | tr '[:upper:]' '[:lower:]')"
     if [[ -n "$tf_keys" ]]; then
-      tf_kind_values="$(grep -hE '"resource_kind"[[:space:]]*=' "$tf_locals" \
-        | sed -E 's/^.*"resource_kind"[[:space:]]*=[[:space:]]*//; s/[[:space:]]*$//' | sort -u)"
+      tf_kind_values="$(grep -hE '"planton_dev_kind"[[:space:]]*=' "$tf_locals" \
+        | sed -E 's/^.*"planton_dev_kind"[[:space:]]*=[[:space:]]*//; s/[[:space:]]*$//' | sort -u)"
       if [[ "$tf_kind_values" != "\"${expected_kind}\"" ]]; then
-        kind_violations+=("${kind} -> tf resource_kind is $(one_line "$tf_kind_values"), expected the literal \"${expected_kind}\" (the enum name ${enum_name}, lowercased)")
+        kind_violations+=("${kind} -> tf planton_dev_kind is $(one_line "$tf_kind_values"), expected the literal \"${expected_kind}\" (the enum name ${enum_name}, lowercased)")
       fi
     fi
     if [[ -n "$pulumi_keys" ]]; then
-      pulumi_kind_values="$({ grep -hE "(azuretagkeys\.ResourceKind|\"resource_kind\")[[:space:]]*(:|\])" "$pulumi_locals" || true; } \
-        | sed -E 's/^.*(azuretagkeys\.ResourceKind|"resource_kind")[[:space:]]*(:|\][[:space:]]*=)[[:space:]]*//; s/,?[[:space:]]*$//' | sort -u)"
+      pulumi_kind_values="$({ grep -hE "(azuretagkeys\.ResourceKind|\"planton_dev_kind\")[[:space:]]*(:|\])" "$pulumi_locals" || true; } \
+        | sed -E 's/^.*(azuretagkeys\.ResourceKind|"planton_dev_kind")[[:space:]]*(:|\][[:space:]]*=)[[:space:]]*//; s/,?[[:space:]]*$//' | sort -u)"
       if [[ "$pulumi_kind_values" != "strings.ToLower(catalogkind.CatalogKind_${enum_name}.String())" ]]; then
-        kind_violations+=("${kind} -> pulumi resource_kind is $(one_line "$pulumi_kind_values"), expected strings.ToLower(catalogkind.CatalogKind_${enum_name}.String())")
+        kind_violations+=("${kind} -> pulumi planton_dev_kind is $(one_line "$pulumi_kind_values"), expected strings.ToLower(catalogkind.CatalogKind_${enum_name}.String())")
       fi
     fi
   fi
 
-  # 4. resource_id only when metadata.id is set -- no name fallback.
+  # 4. planton_dev_id only when metadata.id is set -- no name fallback.
   if [[ -n "$tf_keys" ]]; then
-    # A `resource_id = ...` local is the name-fallback shape; every
-    # "resource_id" entry must be the conditional map over var.metadata.id.
-    if grep -qE '^[[:space:]]*resource_id[[:space:]]*=' "$tf_locals" \
-        || grep -E '"resource_id"[[:space:]]*=' "$tf_locals" \
-          | grep -vqE '\?[[:space:]]*\{[[:space:]]*"resource_id"[[:space:]]*=[[:space:]]*var\.metadata\.id[[:space:]]*\}[[:space:]]*:[[:space:]]*\{\}'; then
-      id_violations+=("${kind} -> tf resource_id is not the conditional map ? { \"resource_id\" = var.metadata.id } : {} (a resource_id local falls back to the name)")
+    # A `planton_dev_id = ...` local is the name-fallback shape; every
+    # "planton_dev_id" entry must be the conditional map over var.metadata.id.
+    if grep -qE '^[[:space:]]*planton_dev_id[[:space:]]*=' "$tf_locals" \
+        || grep -E '"planton_dev_id"[[:space:]]*=' "$tf_locals" \
+          | grep -vqE '\?[[:space:]]*\{[[:space:]]*"planton_dev_id"[[:space:]]*=[[:space:]]*var\.metadata\.id[[:space:]]*\}[[:space:]]*:[[:space:]]*\{\}'; then
+      id_violations+=("${kind} -> tf planton_dev_id is not the conditional map ? { \"planton_dev_id\" = var.metadata.id } : {} (a planton_dev_id local falls back to the name)")
     fi
   fi
   if [[ -n "$pulumi_keys" ]]; then
-    if grep -qE '(azuretagkeys\.ResourceId|"resource_id")[[:space:]]*:' "$pulumi_locals"; then
-      id_violations+=("${kind} -> pulumi puts resource_id in the map literal; set it only when Metadata.Id is non-empty")
+    if grep -qE '(azuretagkeys\.ResourceId|"planton_dev_id")[[:space:]]*:' "$pulumi_locals"; then
+      id_violations+=("${kind} -> pulumi puts planton_dev_id in the map literal; set it only when Metadata.Id is non-empty")
     fi
     unguarded="$(awk '
       /^[[:space:]]*$/ { next }
-      /(azuretagkeys\.ResourceId|"resource_id")[[:space:]]*\][[:space:]]*=/ {
+      /(azuretagkeys\.ResourceId|"planton_dev_id")[[:space:]]*\][[:space:]]*=/ {
         guarded = (prev ~ /^[[:space:]]*if [A-Za-z0-9_.]+\.Metadata\.Id != "" \{[[:space:]]*$/) &&
                   ($0 ~ /=[[:space:]]*[A-Za-z0-9_.]+\.Metadata\.Id[[:space:]]*$/)
         if (!guarded) print NR
@@ -180,7 +178,7 @@ while IFS= read -r kinddir; do
       { prev = $0 }
     ' "$pulumi_locals")"
     if [[ -n "$unguarded" ]]; then
-      id_violations+=("${kind} -> pulumi sets resource_id outside an if ...Metadata.Id != \"\" guard, or to something other than Metadata.Id (locals.go:$(one_line "$unguarded"))")
+      id_violations+=("${kind} -> pulumi sets planton_dev_id outside an if ...Metadata.Id != \"\" guard, or to something other than Metadata.Id (locals.go:$(one_line "$unguarded"))")
     fi
   fi
 
@@ -198,8 +196,8 @@ report() {
 
 report "finding(s): the engines declare different identity tag keys:" ${set_violations[@]+"${set_violations[@]}"}
 report "finding(s): the Pulumi module spells identity tag keys as literals:" ${shape_violations[@]+"${shape_violations[@]}"}
-report "finding(s): the resource_kind tag is not the lowercased enum name:" ${kind_violations[@]+"${kind_violations[@]}"}
-report "finding(s): resource_id is written without an id, or with the name as a stand-in:" ${id_violations[@]+"${id_violations[@]}"}
+report "finding(s): the planton_dev_kind tag is not the lowercased enum name:" ${kind_violations[@]+"${kind_violations[@]}"}
+report "finding(s): planton_dev_id is written without an id, or with the name as a stand-in:" ${id_violations[@]+"${id_violations[@]}"}
 
 if [[ ${#failing_kinds[@]} -gt 0 ]]; then
   echo "Cross-engine Azure tag guard FAILED: ${#failing_kinds[@]} kind(s) tag the same resource differently per engine." >&2

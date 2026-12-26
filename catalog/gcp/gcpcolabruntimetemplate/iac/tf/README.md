@@ -13,7 +13,7 @@ This directory contains the Terraform implementation for a Colab Enterprise runt
 |------|---------|
 | `provider.tf` | Terraform block and Google provider configuration |
 | `variables.tf` | `metadata` and `spec` variable definitions (generated from the spec; the tfvars converter flattens refs to plain strings) |
-| `locals.tf` | Ambient project fallback, the template id and display name defaulted from `metadata.name`, the subnetwork trimmed to its relative path, the `planton-ai_*` labels |
+| `locals.tf` | Ambient project fallback, the template id and display name defaulted from `metadata.name`, the subnetwork trimmed to its relative path, the `planton_dev_*` labels |
 | `main.tf` | `google_project_service`, `terraform_data.location` (the location replace trigger), `google_colab_runtime_template` |
 | `outputs.tf` | `name`, `runtime_template_id`, `location` |
 

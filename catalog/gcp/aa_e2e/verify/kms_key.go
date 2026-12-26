@@ -13,7 +13,7 @@ import (
 // passes to its kms_key_name-style field, so verifying with it doubles as
 // proof the composition handle is honest. Posture assertions include the
 // platform attribution label (both engines must stamp the identical
-// planton-ai_* set — a permanently guarded live regression for the
+// planton_dev_* set — a permanently guarded live regression for the
 // label-parity defect class) and, for keys that mint an initial version,
 // an ENABLED primary.
 type kmsKeyVerifier struct{}
@@ -31,8 +31,8 @@ func (v *kmsKeyVerifier) VerifyExists(ctx context.Context, svc *Services, output
 		return errors.Wrapf(err, "kms crypto key %s not found after deploy", keyID)
 	}
 
-	if key.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("kms crypto key %s missing the planton-ai_resource attribution label after deploy (labels: %v)", keyID, key.Labels)
+	if key.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("kms crypto key %s missing the planton_dev_kind attribution label after deploy (labels: %v)", keyID, key.Labels)
 	}
 
 	// The primary outputs are populated only for ENCRYPT_DECRYPT keys with

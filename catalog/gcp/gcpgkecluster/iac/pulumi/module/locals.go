@@ -53,7 +53,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpgkeclusterv1alpha1.GcpGkeC
 	for key, value := range locals.GcpGkeCluster.Spec.ResourceLabels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.ClusterName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpGkeCluster.String())
 

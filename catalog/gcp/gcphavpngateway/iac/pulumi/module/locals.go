@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcphavpngatewayv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcphavpngateway/v1alpha1"
@@ -47,7 +46,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcphavpngatewayv1alpha1.GcpHa
 	for key, value := range target.Spec.Labels {
 		labels[key] = value
 	}
-	labels[gcplabelkeys.Resource] = strconv.FormatBool(true)
 	labels[gcplabelkeys.ResourceName] = gatewayName
 	labels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpHaVpnGateway.String())
 	if target.Metadata.Org != "" {

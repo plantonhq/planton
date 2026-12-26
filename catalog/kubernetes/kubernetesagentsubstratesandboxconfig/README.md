@@ -5,7 +5,7 @@ Declares an Agent Substrate `SandboxConfig`: the exact sandbox runtime an actor 
 ## What Gets Created
 
 - **One SandboxConfig** named `name`, carrying the spec exactly as written. Each architecture's asset files are written as the bare map upstream defines.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 The cluster's admission policy (installed by the control plane) checks every version carries the assets its class needs; the spec checks the same rules before the apply. Nothing runs until a worker pool resolves the config: the pool's actors boot with its default version, and the pool keeps it from deletion. Every node downloads its default version ahead of time.
 

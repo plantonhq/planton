@@ -104,12 +104,11 @@ func TestEnvelope_EveryTranslation(t *testing.T) {
 	  "labels": {
 	    "app": "checkout",
 	    "azure.workload.identity/use": "true",
-	    "planton.ai/resource": "true",
-	    "planton.ai/name": "checkout",
-	    "planton.ai/kind": "KubernetesDeployment",
-	    "planton.ai/id": "k8sdpl-1",
-	    "planton.ai/organization": "acme",
-	    "planton.ai/environment": "prod"
+	    "planton.dev/name": "checkout",
+	    "planton.dev/kind": "KubernetesDeployment",
+	    "planton.dev/id": "k8sdpl-1",
+	    "planton.dev/org": "acme",
+	    "planton.dev/env": "prod"
 	  },
 	  "annotations": {"prometheus.io/scrape": "true"}
 	}`)

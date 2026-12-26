@@ -58,7 +58,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpplantonrunnerv1alpha1.GcpP
 	}
 
 	locals.GcpLabels = map[string]string{
-		gcplabelkeys.Resource:     "true",
 		gcplabelkeys.ResourceName: target.Metadata.Name,
 		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpPlantonRunner.String()),
 	}

@@ -17,13 +17,12 @@ locals {
   # own resources; Helm owns those).
   labels = merge(
     {
-      "planton.ai/resource"      = "true"
-      "planton.ai/resource-name" = var.metadata.name
-      "planton.ai/resource-kind" = "KubernetesJupyterHub"
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesJupyterHub"
     },
-    try(var.metadata.id, "") != "" ? { "planton.ai/resource-id" = var.metadata.id } : {},
-    try(var.metadata.org, "") != "" ? { "planton.ai/organization" = var.metadata.org } : {},
-    try(var.metadata.env, "") != "" ? { "planton.ai/environment" = var.metadata.env } : {}
+    try(var.metadata.id, "") != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    try(var.metadata.org, "") != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    try(var.metadata.env, "") != "" ? { "planton.dev/env" = var.metadata.env } : {}
   )
 
   # ------------------------------ database ------------------------------

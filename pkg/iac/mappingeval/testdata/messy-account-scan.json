@@ -12,9 +12,8 @@
         "InstanceTenancy": "default",
         "Tags": [
           {"Key": "Name", "Value": "orders-prod-vpc"},
-          {"Key": "planton.ai/resource", "Value": "true"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsVpc"},
-          {"Key": "planton.ai/environment", "Value": "prod"},
+          {"Key": "planton.dev/kind", "Value": "AwsVpc"},
+          {"Key": "planton.dev/env", "Value": "prod"},
           {"Key": "managed-by", "Value": "planton-e2e"}
         ]
       }
@@ -30,9 +29,8 @@
         "InstanceTenancy": "default",
         "Tags": [
           {"Key": "Name", "Value": "orders-stg-vpc"},
-          {"Key": "planton.ai/resource", "Value": "true"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsVpc"},
-          {"Key": "planton.ai/environment", "Value": "staging"},
+          {"Key": "planton.dev/kind", "Value": "AwsVpc"},
+          {"Key": "planton.dev/env", "Value": "staging"},
           {"Key": "managed-by", "Value": "planton-e2e"}
         ]
       }
@@ -56,8 +54,8 @@
         "InternetGatewayId": "igw-0ccc333prodfix001",
         "Tags": [
           {"Key": "Name", "Value": "orders-prod-igw"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsInternetGateway"},
-          {"Key": "planton.ai/environment", "Value": "prod"}
+          {"Key": "planton.dev/kind", "Value": "AwsInternetGateway"},
+          {"Key": "planton.dev/env", "Value": "prod"}
         ],
         "Attachments": [
           {"VpcId": "vpc-0aaa111prodfix0001"}
@@ -75,8 +73,8 @@
         "MapPublicIpOnLaunch": false,
         "Tags": [
           {"Key": "Name", "Value": "orders-prod-app-subnet"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsSubnet"},
-          {"Key": "planton.ai/environment", "Value": "prod"}
+          {"Key": "planton.dev/kind", "Value": "AwsSubnet"},
+          {"Key": "planton.dev/env", "Value": "prod"}
         ]
       }
     },
@@ -91,8 +89,8 @@
         "MapPublicIpOnLaunch": false,
         "Tags": [
           {"Key": "Name", "Value": "orders-stg-app-subnet"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsSubnet"},
-          {"Key": "planton.ai/environment", "Value": "staging"}
+          {"Key": "planton.dev/kind", "Value": "AwsSubnet"},
+          {"Key": "planton.dev/env", "Value": "staging"}
         ]
       }
     },
@@ -220,8 +218,8 @@
         ],
         "Tags": [
           {"Key": "Name", "Value": "orders-prod-app-sg"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsSecurityGroup"},
-          {"Key": "planton.ai/environment", "Value": "prod"}
+          {"Key": "planton.dev/kind", "Value": "AwsSecurityGroup"},
+          {"Key": "planton.dev/env", "Value": "prod"}
         ]
       }
     },
@@ -260,8 +258,8 @@
         "KeyUsage": "ENCRYPT_DECRYPT",
         "Tags": [
           {"Key": "Name", "Value": "orders-prod-data-key"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsKmsKey"},
-          {"Key": "planton.ai/environment", "Value": "prod"}
+          {"Key": "planton.dev/kind", "Value": "AwsKmsKey"},
+          {"Key": "planton.dev/env", "Value": "prod"}
         ]
       }
     },
@@ -329,8 +327,8 @@
         },
         "Tags": [
           {"Key": "Name", "Value": "orders-prod-table"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsDynamodb"},
-          {"Key": "planton.ai/environment", "Value": "prod"}
+          {"Key": "planton.dev/kind", "Value": "AwsDynamodb"},
+          {"Key": "planton.dev/env", "Value": "prod"}
         ]
       }
     },
@@ -349,8 +347,8 @@
         "KmsMasterKeyId": "arn:aws:kms:us-west-2:123456789012:key/1a2b3c4d-f1x7-4e5f-8a9b-000000000001",
         "Tags": [
           {"Key": "Name", "Value": "orders-prod-events"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsSqsQueue"},
-          {"Key": "planton.ai/environment", "Value": "prod"}
+          {"Key": "planton.dev/kind", "Value": "AwsSqsQueue"},
+          {"Key": "planton.dev/env", "Value": "prod"}
         ]
       }
     },
@@ -369,8 +367,8 @@
         },
         "Tags": [
           {"Key": "Name", "Value": "orders-api"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsEcrRepo"},
-          {"Key": "planton.ai/environment", "Value": "prod"}
+          {"Key": "planton.dev/kind", "Value": "AwsEcrRepo"},
+          {"Key": "planton.dev/env", "Value": "prod"}
         ]
       }
     },
@@ -382,8 +380,8 @@
         "Region": "us-west-2",
         "Tags": [
           {"Key": "Name", "Value": "orders-archive-planton-eval"},
-          {"Key": "planton.ai/resource-kind", "Value": "AwsS3Bucket"},
-          {"Key": "planton.ai/environment", "Value": "prod"}
+          {"Key": "planton.dev/kind", "Value": "AwsS3Bucket"},
+          {"Key": "planton.dev/env", "Value": "prod"}
         ]
       }
     }

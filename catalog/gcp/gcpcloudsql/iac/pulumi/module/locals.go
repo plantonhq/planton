@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/gcp/gcplabelkeys"
@@ -32,7 +31,6 @@ func initializeLocals(iacInput *gcpcloudsqlv1alpha1.GcpCloudSqlIacInput) *Locals
 	// the label matches what is visible in the GCP console — the Terraform
 	// module applies the identical set.
 	locals.GcpLabels = map[string]string{
-		gcplabelkeys.Resource:     strconv.FormatBool(true),
 		gcplabelkeys.ResourceName: target.Spec.InstanceName,
 		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpCloudSql.String()),
 	}

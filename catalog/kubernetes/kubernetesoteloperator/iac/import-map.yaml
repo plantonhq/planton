@@ -46,7 +46,7 @@ spec:
         - from_address_key: true
       where_to_find: >-
         Each CRD's metadata.name (the for_each key) —
-        `kubectl get crd -l planton.ai/crd-source=opentelemetry-operator`
+        `kubectl get crd -l planton.dev/crd-source=opentelemetry-operator`
         (NAME column; at the default pin these are opentelemetrycollectors,
         instrumentations, opampbridges and targetallocators, and the set
         follows whatever the pinned chart templates).

@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awsgav1 "github.com/plantonhq/planton/catalog/aws/awsglobalaccelerator/v1alpha1"
@@ -24,7 +22,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsgav1.AwsGlobalAccelerato
 	locals.GlobalAccelerator = iacInput.Target
 
 	locals.AwsTags = map[string]string{
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.GlobalAccelerator.Metadata.Org,
 		awstagkeys.Environment:  locals.GlobalAccelerator.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsGlobalAccelerator.String(),

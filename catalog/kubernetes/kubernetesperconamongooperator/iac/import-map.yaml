@@ -46,7 +46,7 @@ spec:
         - from_address_key: true
       where_to_find: >-
         Each CRD's metadata.name (the for_each key) —
-        `kubectl get crd -l planton.ai/crd-source=psmdb-operator`
+        `kubectl get crd -l planton.dev/crd-source=psmdb-operator`
         (NAME column: perconaservermongodbs, perconaservermongodbbackups,
         perconaservermongodbrestores and
         perconaservermongodbclustersyncs, all in psmdb.percona.com).

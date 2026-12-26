@@ -36,7 +36,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcomputediskv1alpha1.GcpCom
 	for key, value := range iacInput.Target.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.DiskName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpComputeDisk.String())
 

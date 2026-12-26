@@ -79,7 +79,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpdatastreamstreamv1alpha1.G
 	for key, value := range spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = metadata.Name
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpDatastreamStream.String())
 

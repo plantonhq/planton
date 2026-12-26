@@ -34,8 +34,8 @@ func (v *pubSubSubscriptionVerifier) VerifyExists(ctx context.Context, svc *Serv
 		return errors.Errorf("pub/sub subscription %s has no live topic attachment after deploy (got %q)",
 			subscriptionID, sub.Topic)
 	}
-	if sub.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("pub/sub subscription %s missing the planton-ai_resource attribution label after deploy", subscriptionID)
+	if sub.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("pub/sub subscription %s missing the planton_dev_kind attribution label after deploy", subscriptionID)
 	}
 	return nil
 }

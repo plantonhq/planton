@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awselasticipv1alpha1 "github.com/plantonhq/planton/catalog/aws/awselasticip/v1alpha1"
@@ -22,7 +20,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awselasticipv1alpha1.AwsEla
 	// Resource-identity tags match the Terraform module key-for-key.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsElasticIp.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsElasticIp.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsElasticIp.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsElasticIp.String(),

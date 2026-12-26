@@ -27,7 +27,7 @@ taught override > authoritative tag > name token > containment > unassigned
    vocabulary when it matches a declared token (`prd` → prod), accepted
    literally otherwise (`env: ops` names an "ops" environment). Explicit
    keys are trusted wholesale; the inference tiers never run for a tagged
-   resource. The default vocabulary includes `planton.ai/environment` — the
+   resource. The default vocabulary includes `planton.dev/env` — the
    tag Planton itself writes on every deploy — so a Planton-deployed
    resource self-identifies on re-scan, and a user can deterministically
    force any resource into an environment by stamping that tag in their

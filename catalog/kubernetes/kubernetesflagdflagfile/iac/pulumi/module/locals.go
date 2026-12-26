@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	kubernetesflagdflagfilev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesflagdflagfile/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -25,7 +23,6 @@ type Locals struct {
 func initializeLocals(iacInput *kubernetesflagdflagfilev1alpha1.KubernetesFlagdFlagFileIacInput) *Locals {
 	target := iacInput.Target
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesFlagdFlagFile.String(),
 	}

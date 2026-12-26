@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsroute53healthcheckv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsroute53healthcheck/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -23,7 +21,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsroute53healthcheckv1alph
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsRoute53HealthCheck.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsRoute53HealthCheck.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsRoute53HealthCheck.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsRoute53HealthCheck.String(),

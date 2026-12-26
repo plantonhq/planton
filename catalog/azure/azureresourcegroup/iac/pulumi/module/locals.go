@@ -22,7 +22,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureresourcegroupv1alpha1.
 
 	// Create Azure tags for resource tagging
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureResourceGroup.String()),
 	}

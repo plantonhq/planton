@@ -108,16 +108,16 @@ func TestRunnerConfig_BuildSchedulingFollowsSpec(t *testing.T) {
 
 	scheduled := ingressPlatform(false)
 	scheduled.Spec.Build = &v1.BuildSpec{Scheduling: &v1.BuildSchedulingSpec{
-		NodeSelector: map[string]string{"planton.ai/workload": "build"},
+		NodeSelector: map[string]string{"planton.dev/workload": "build"},
 		Tolerations: []corev1.Toleration{{
-			Key: "planton.ai/workload", Operator: corev1.TolerationOpEqual, Value: "build", Effect: corev1.TaintEffectNoSchedule,
+			Key: "planton.dev/workload", Operator: corev1.TolerationOpEqual, Value: "build", Effect: corev1.TaintEffectNoSchedule,
 		}},
 	}}
 	cfg := runnerConfig(scheduled, nil)
-	if cfg.BuildNodeSelector["planton.ai/workload"] != "build" {
+	if cfg.BuildNodeSelector["planton.dev/workload"] != "build" {
 		t.Errorf("BuildNodeSelector = %v, want the spec's selector", cfg.BuildNodeSelector)
 	}
-	if len(cfg.BuildTolerations) != 1 || cfg.BuildTolerations[0].Key != "planton.ai/workload" {
+	if len(cfg.BuildTolerations) != 1 || cfg.BuildTolerations[0].Key != "planton.dev/workload" {
 		t.Errorf("BuildTolerations = %v, want the spec's toleration", cfg.BuildTolerations)
 	}
 }

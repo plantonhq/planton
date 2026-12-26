@@ -12,12 +12,11 @@ locals {
   # the Glue resource itself; the spec's `parameters` map is catalog
   # metadata inside the database, a different surface.)
   tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsGlueCatalogDatabase"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsGlueCatalogDatabase"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Shape switches: a database is exactly one of regular / resource link /

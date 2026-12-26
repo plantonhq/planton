@@ -1,14 +1,8 @@
-load("@rules_go//go:def.bzl", "go_library", "go_test")
+load("@rules_go//go:def.bzl", "go_library")
 
 go_library(
     name = "labelkeys",
     srcs = ["label_keys.go"],
     importpath = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/labels/labelkeys",
     visibility = ["//visibility:public"],
-)
-
-go_test(
-    name = "labelkeys_test",
-    srcs = ["label_keys_test.go"],
-    embed = [":labelkeys"],
 )

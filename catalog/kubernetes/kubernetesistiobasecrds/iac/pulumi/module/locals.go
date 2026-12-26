@@ -2,6 +2,7 @@ package module
 
 import (
 	kubernetesistiobasecrdsv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesistiobasecrds/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -26,24 +27,23 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetesistiobasecrdsv1alph
 
 	resourceName := metadata.Name + "-istio-base-crds"
 
-	// Planton identity labels — the planton.ai/* convention, identical to the
+	// Planton identity labels — the planton.dev/* convention, identical to the
 	// Terraform module's label set (twin discipline). Note: neither engine
 	// stamps these onto the CRD documents themselves (the bundle applies
 	// verbatim); they identify only module-owned satellites, of which this
 	// module currently has none.
 	labels := map[string]string{
-		"planton.ai/resource":      "true",
-		"planton.ai/resource-name": metadata.Name,
-		"planton.ai/resource-kind": "KubernetesIstioBaseCrds",
+		kuberneteslabelkeys.ResourceName: metadata.Name,
+		kuberneteslabelkeys.ResourceKind: "KubernetesIstioBaseCrds",
 	}
 	if metadata.Id != "" {
-		labels["planton.ai/resource-id"] = metadata.Id
+		labels[kuberneteslabelkeys.ResourceId] = metadata.Id
 	}
 	if metadata.Org != "" {
-		labels["planton.ai/organization"] = metadata.Org
+		labels[kuberneteslabelkeys.Organization] = metadata.Org
 	}
 	if metadata.Env != "" {
-		labels["planton.ai/environment"] = metadata.Env
+		labels[kuberneteslabelkeys.Environment] = metadata.Env
 	}
 
 	return &Locals{

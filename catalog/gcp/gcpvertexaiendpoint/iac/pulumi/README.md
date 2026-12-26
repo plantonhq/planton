@@ -4,7 +4,7 @@ This Pulumi (Go) module provisions a Vertex AI Endpoint (`vertex.AiEndpoint`). I
 
 ## Overview
 
-The module enables the Vertex AI API (`aiplatform.googleapis.com`, `disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton-ai_*`), identically to the Terraform module.
+The module enables the Vertex AI API (`aiplatform.googleapis.com`, `disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton_dev_*`), identically to the Terraform module.
 
 **The numeric endpoint name is always sent explicitly.** Vertex AI requires a numeric-only endpoint ID (max 10 digits, no leading zero) and never generates one; engine auto-naming would produce a non-numeric name the API rejects. When `spec.endpoint_name` is empty, the module derives a stable ID from the resource identity — the identical derivation as the Terraform module, so the same manifest yields the same endpoint ID on either engine.
 

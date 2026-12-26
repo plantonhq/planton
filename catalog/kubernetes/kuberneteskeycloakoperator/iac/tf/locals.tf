@@ -65,13 +65,12 @@ locals {
   # apply).
   labels = merge(
     {
-      "planton.ai/resource"      = "true"
-      "planton.ai/resource-name" = var.metadata.name
-      "planton.ai/resource-kind" = "KubernetesKeycloakOperator"
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesKeycloakOperator"
     },
-    var.metadata.id != null && var.metadata.id != "" ? { "planton.ai/resource-id" = var.metadata.id } : {},
-    var.metadata.org != null && var.metadata.org != "" ? { "planton.ai/organization" = var.metadata.org } : {},
-    var.metadata.env != null && var.metadata.env != "" ? { "planton.ai/environment" = var.metadata.env } : {}
+    var.metadata.id != null && var.metadata.id != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    var.metadata.org != null && var.metadata.org != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    var.metadata.env != null && var.metadata.env != "" ? { "planton.dev/env" = var.metadata.env } : {}
   )
 
   # ---- manifest documents ------------------------------------------------------
@@ -264,9 +263,7 @@ locals {
   # The Namespace document is MODULE-AUTHORED (the bundle ships none):
   # rendered only when create_namespace is set, carrying the standard
   # Planton governance labels — the same document the Pulumi module's
-  # namespaceDocumentYaml builds, up to each engine's fleet-conventional
-  # label KEYS (TF planton.ai/resource-* vs Pulumi planton.ai/name|kind|
-  # id; the program-wide divergence, not this module's). When
+  # namespaceDocumentYaml builds. When
   # create_namespace is false the namespace must already exist and the
   # module never touches it.
   namespace_documents = try(var.spec.create_namespace, false) ? {

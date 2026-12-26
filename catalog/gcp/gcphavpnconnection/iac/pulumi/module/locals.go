@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcphavpnconnectionv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcphavpnconnection/v1alpha1"
@@ -113,7 +112,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcphavpnconnectionv1alpha1.Gc
 	}
 
 	locals.PlatformLabels = map[string]string{
-		gcplabelkeys.Resource:     strconv.FormatBool(true),
 		gcplabelkeys.ResourceName: target.Metadata.Name,
 		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpHaVpnConnection.String()),
 	}

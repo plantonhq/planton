@@ -168,8 +168,7 @@ All file systems carry the catalog's resource-identity tag set (defined in `loca
 | Tag                        | Value                     |
 |----------------------------|---------------------------|
 | `Name`                     | From `metadata.name`      |
-| `planton.ai/resource`      | `true`                    |
-| `planton.ai/organization`  | From `metadata.org`       |
-| `planton.ai/environment`   | From `metadata.env`       |
-| `planton.ai/resource-kind` | `AwsFsxWindowsFileSystem` |
-| `planton.ai/resource-id`   | From `metadata.id`        |
+| `planton.dev/org`  | From `metadata.org`       |
+| `planton.dev/env`   | From `metadata.env`       |
+| `planton.dev/kind` | `AwsFsxWindowsFileSystem` |
+| `planton.dev/id`   | From `metadata.id`        |

@@ -39,8 +39,8 @@ func (v *computeImageVerifier) VerifyExists(ctx context.Context, svc *Services, 
 	if err != nil {
 		return errors.Wrapf(err, "compute image %s not found after deploy", name)
 	}
-	if image.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("compute image %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, image.Labels)
+	if image.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("compute image %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, image.Labels)
 	}
 	if image.Family != outputs["family"] {
 		return errors.Errorf("compute image %s family output %q does not match live family %q", name, outputs["family"], image.Family)

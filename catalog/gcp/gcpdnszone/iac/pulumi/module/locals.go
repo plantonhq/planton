@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpdnszonev1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpdnszone/v1alpha1"
@@ -23,7 +22,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpdnszonev1alpha1.GcpDnsZone
 	spec := target.Spec
 
 	locals.GcpLabels = map[string]string{
-		gcplabelkeys.Resource:     strconv.FormatBool(true),
 		gcplabelkeys.ResourceName: target.Metadata.Name,
 		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpDnsZone.String()),
 	}

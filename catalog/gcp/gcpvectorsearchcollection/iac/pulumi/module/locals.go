@@ -37,7 +37,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpvectorsearchcollectionv1al
 	for key, value := range locals.GcpVectorSearchCollection.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.CollectionId
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpVectorSearchCollection.String())
 

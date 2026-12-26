@@ -1,12 +1,11 @@
 locals {
   # Resource-identity tags, matching the Pulumi module key-for-key.
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsIamPolicy"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsIamPolicy"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # policy_document is a free-form JSON object (google.protobuf.Struct);

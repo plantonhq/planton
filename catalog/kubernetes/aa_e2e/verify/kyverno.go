@@ -130,7 +130,7 @@ metadata:
 	}
 
 	// A validation policy scoped to the TARGET namespace only: Pods must
-	// carry the e2e.planton.ai/policy label. Enforce + Fail — the posture
+	// carry the e2e.planton.dev/policy label. Enforce + Fail — the posture
 	// whose rejection we are here to witness.
 	policyManifest := fmt.Sprintf(`apiVersion: kyverno.io/v1
 kind: ClusterPolicy
@@ -149,11 +149,11 @@ spec:
               namespaces:
                 - %s
       validate:
-        message: "e2e enforcement proof: the e2e.planton.ai/policy label is required"
+        message: "e2e enforcement proof: the e2e.planton.dev/policy label is required"
         pattern:
           metadata:
             labels:
-              e2e.planton.ai/policy: "?*"
+              e2e.planton.dev/policy: "?*"
 `, policyName, targetNamespace)
 	if err := kubectlApplyStdin(ctx, kubeconfig, policyManifest); err != nil {
 		return errors.Wrap(err, "applying the enforcement ClusterPolicy")
@@ -183,7 +183,7 @@ metadata:
   name: e2e-compliant
   namespace: %s
   labels:
-    e2e.planton.ai/policy: "true"
+    e2e.planton.dev/policy: "true"
 spec:
   containers:
     - name: pause
@@ -252,7 +252,7 @@ spec:
         patchStrategicMerge:
           metadata:
             labels:
-              e2e.planton.ai/mutated: "true"
+              e2e.planton.dev/mutated: "true"
 `, mutatePolicyName, targetNamespace)
 	if err := kubectlApplyStdin(ctx, kubeconfig, mutatePolicy); err != nil {
 		return errors.Wrap(err, "applying the mutation ClusterPolicy")
@@ -267,7 +267,7 @@ metadata:
   name: e2e-mutation-target
   namespace: %s
   labels:
-    e2e.planton.ai/policy: "true"
+    e2e.planton.dev/policy: "true"
 spec:
   containers:
     - name: pause
@@ -282,7 +282,7 @@ spec:
 		_ = kubectlDeleteResource(ctx, kubeconfig, "pod", "e2e-mutation-target", targetNamespace)
 		if err := kubectlApplyStdin(ctx, kubeconfig, mutationTarget); err == nil {
 			label, _ := kubectlGetJSONPath(ctx, kubeconfig, "pod", "e2e-mutation-target", targetNamespace,
-				`{.metadata.labels.e2e\.planton\.ai/mutated}`)
+				`{.metadata.labels.e2e\.planton\.dev/mutated}`)
 			lastLabel = label
 			if label == "true" {
 				fmt.Printf("  [verify] MUTATION PROVEN: pod created wearing the policy-stamped label\n")

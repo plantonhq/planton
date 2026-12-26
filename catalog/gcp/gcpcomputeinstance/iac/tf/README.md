@@ -4,7 +4,7 @@ This Terraform/OpenTofu module provisions a Compute Engine virtual machine (`goo
 
 ## Overview
 
-The module enables the Compute Engine API (`disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. The instance name falls back to `metadata.name`, user labels are merged beneath the platform attribution labels (`planton-ai_*`), and SSH keys fold into the metadata `ssh-keys` key (newline-joined) — all identically to the Pulumi module.
+The module enables the Compute Engine API (`disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. The instance name falls back to `metadata.name`, user labels are merged beneath the platform attribution labels (`planton_dev_*`), and SSH keys fold into the metadata `ssh-keys` key (newline-joined) — all identically to the Pulumi module.
 
 **Spot is the sharp edge**: `provisioning_model = "SPOT"` requires the API's legacy preemptible flag and forbids automatic restart — both derived in locals so the spec's single switch stays honest. The boot disk honors the exactly-one-source contract (an existing disk attaches via `source`; image/snapshot create a fresh disk through `initialize_params`), attached disks are pre-existing `GcpComputeDisk` resources attached by reference, and `desired_status` starts/suspends/stops the VM in place. Updates that need a stop/restart (machine type, service account, ...) are performed only when `allow_stopping_for_update` is true.
 

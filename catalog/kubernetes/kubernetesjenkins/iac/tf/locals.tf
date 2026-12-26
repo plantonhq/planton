@@ -10,26 +10,17 @@ locals {
     : var.metadata.name
   )
 
-  base_labels = {
-    "resource"      = "true"
-    "resource_id"   = local.resource_id
-    "resource_kind" = "jenkins_kubernetes"
-  }
-
-  # Organization label only if org is non-empty
-  org_label = (
-    var.metadata.org != null && var.metadata.org != ""
-    ) ? {
-    "organization" = var.metadata.org
-  } : {}
-
-  # Environment label only if env and env.id are provided
-  env_label = (
-    var.metadata.env != null && var.metadata.env != ""
-    ) ? {
-    "organization" = var.metadata.env
-  } : {}
-  final_labels = merge(local.base_labels, local.org_label, local.env_label)
+  # Planton identity labels, the same set the Pulumi module stamps
+  # (kuberneteslabelkeys); id, org and env only when set.
+  final_labels = merge(
+    {
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesJenkins"
+    },
+    var.metadata.id != null && var.metadata.id != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    var.metadata.org != null && var.metadata.org != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    var.metadata.env != null && var.metadata.env != "" ? { "planton.dev/env" = var.metadata.env } : {},
+  )
 
   # Kubernetes' own ResourceRequirements, spelled as Kubernetes spells it;
   # unset keys drop out.

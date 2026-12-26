@@ -607,18 +607,18 @@ func TestPlatformSpecBody_BuildScheduling(t *testing.T) {
 	spec = specBody(t, localsFor(&kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformSpec{
 		Build: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuild{
 			Scheduling: &kubernetesplantonplatformv1alpha1.KubernetesPlantonPlatformBuildScheduling{
-				NodeSelector: map[string]string{"planton.ai/workload": "build"},
+				NodeSelector: map[string]string{"planton.dev/workload": "build"},
 				Tolerations: []*kubernetes.KubernetesCoreV1ApiToleration{{
-					Key: "planton.ai/workload", Operator: proto.String("Equal"), Value: "build", Effect: proto.String("NoSchedule"),
+					Key: "planton.dev/workload", Operator: proto.String("Equal"), Value: "build", Effect: proto.String("NoSchedule"),
 				}},
 			},
 		},
 	}))
 	want := map[string]interface{}{
 		"scheduling": map[string]interface{}{
-			"nodeSelector": map[string]interface{}{"planton.ai/workload": "build"},
+			"nodeSelector": map[string]interface{}{"planton.dev/workload": "build"},
 			"tolerations": []interface{}{
-				map[string]interface{}{"key": "planton.ai/workload", "operator": "Equal", "value": "build", "effect": "NoSchedule"},
+				map[string]interface{}{"key": "planton.dev/workload", "operator": "Equal", "value": "build", "effect": "NoSchedule"},
 			},
 		},
 	}

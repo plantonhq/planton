@@ -217,7 +217,28 @@ phrases:
     anchors: ['to no destroy']
     use: --yes consents to every Destroy and Replace
 
+  # Every key Planton stamps or reads lives under planton.dev: Kubernetes
+  # labels and annotations and AWS tags as planton.dev/<key>, Google Cloud
+  # labels, Azure tags and DigitalOcean tags as planton_dev_<key>
+  # (pkg/iac/pulumi/pulumimodule/labels/labelkeys). These are the retired
+  # keys, matched by exact shape so planton.ai addresses, URLs and apiVersion
+  # groups never match.
+  - pattern: '((^|[^\w./-]|[^/:]/)planton|planton\\+)\.ai/(id|kind|name|org|env|organization|environment|resource(-id|-kind|-name)?|workload|person|agent|entry|purpose|owner|e2e-proof|e2e-edit|config-hash|config-sha256|crd-source(-chart|-version)?|agent-substrate-(version|minor)|backup-series|asks-consent|platform-uid|vault-token-accessor|derived-hostname|secrets-key|openbao-(init|seal|token)|realm-import-hash|(ldap|email)-ca-hash|identity-theme-hash|gateway-config-hash|one-time-password|minimum-(platform|operator)-version|managed|credential-hash|pipeline-build-stage-workflow-id|service-pipeline-id)([^\w./-]|$)'
+    anchors: ['planton.ai/', 'planton\.ai/']
+    use: planton.dev/<key> (planton.dev/id, /kind, /name, /org, /env, ...)
+  - pattern: 'planton-ai_[a-z]'
+    anchors: ['planton-ai_']
+    use: planton_dev_<key> (planton_dev_id, _kind, _name, _org, _env)
+  - pattern: '(service-hub|infra-hub|build-cluster|cliflag|audit|e2e|hack|example)\\*\.planton\\*\.ai/([a-uw-z]|v[^0-9])'
+    anchors: ['.planton.ai/', '.planton\.ai/']
+    use: planton.dev/<area>.<field> (planton.dev/service.id, planton.dev/infra-pipeline.id), or <area>.planton.dev in test fixtures
+
 allow:
+  # Dated changelog entries keep the keys of their day; history is never
+  # rewritten.
+  - pattern: '((^|[^\w./-]|[^/:]/)planton|planton\\+)\.ai/(id|kind|name|org|env|organization|environment|resource(-id|-kind|-name)?|workload|person|agent|entry|purpose|owner|e2e-proof|e2e-edit|config-hash|config-sha256|crd-source(-chart|-version)?|agent-substrate-(version|minor)|backup-series|asks-consent|platform-uid|vault-token-accessor|derived-hostname|secrets-key|openbao-(init|seal|token)|realm-import-hash|(ldap|email)-ca-hash|identity-theme-hash|gateway-config-hash|one-time-password|minimum-(platform|operator)-version|managed|credential-hash|pipeline-build-stage-workflow-id|service-pipeline-id)([^\w./-]|$)|planton-ai_[a-z]|(service-hub|infra-hub|build-cluster|cliflag|audit|e2e|hack|example)\\*\.planton\\*\.ai/([a-uw-z]|v[^0-9])'
+    paths: ['_changelog/**']
+    reason: dated changelog entries written before every key moved to planton.dev
   # Dated changelog entries keep the words of their day; history is never
   # rewritten. Every newer entry speaks "platform module".
   - pattern: '(?i)official[ _-]?(iac[ _-]?)?modules?'

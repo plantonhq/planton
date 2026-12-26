@@ -33,7 +33,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcloudcomposerenvironmentv1
 	for key, value := range locals.GcpCloudComposerEnvironment.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = resourceName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCloudComposerEnvironment.String())
 

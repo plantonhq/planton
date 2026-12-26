@@ -4,7 +4,7 @@ This Pulumi (Go) module provisions a Vertex AI Vector Search index endpoint (`ve
 
 ## Overview
 
-The module enables the Vertex AI API (`aiplatform.googleapis.com`, `disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton-ai_*`), identically to the Terraform module.
+The module enables the Vertex AI API (`aiplatform.googleapis.com`, `disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton_dev_*`), identically to the Terraform module.
 
 The peered `network` value is normalized from a compute self-link URL (the `GcpVpcNetwork` reference's canonical output) to the relative `projects/{project}/global/networks/{name}` form the Vertex AI API requires — identical normalization to the Terraform module.
 

@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	kubernetesingressv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesingress/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -32,7 +30,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *kubernetesingressv1alpha1.K
 	// the Terraform module stamps for the same manifest. User labels merge in
 	// afterwards and cannot override the identity keys.
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesIngress.String(),
 	}

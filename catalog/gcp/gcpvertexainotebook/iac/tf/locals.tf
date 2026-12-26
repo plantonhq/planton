@@ -9,22 +9,21 @@ locals {
   location      = var.spec.location
 
   base_labels = {
-    "planton-ai_resource" = "true"
-    "planton-ai_name"     = local.instance_name
-    "planton-ai_kind"     = "gcpvertexainotebook"
+    "planton_dev_name" = local.instance_name
+    "planton_dev_kind" = "gcpvertexainotebook"
   }
 
   org_label = (
     var.metadata.org != null && var.metadata.org != ""
-  ) ? { "planton-ai_organization" = var.metadata.org } : {}
+  ) ? { "planton_dev_org" = var.metadata.org } : {}
 
   env_label = (
     var.metadata.env != null && var.metadata.env != ""
-  ) ? { "planton-ai_environment" = var.metadata.env } : {}
+  ) ? { "planton_dev_env" = var.metadata.env } : {}
 
   id_label = (
     var.metadata.id != null && var.metadata.id != ""
-  ) ? { "planton-ai_id" = var.metadata.id } : {}
+  ) ? { "planton_dev_id" = var.metadata.id } : {}
 
   # User labels first so platform attribution labels win on key conflicts —
   # identical merge order to the Pulumi module.

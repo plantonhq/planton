@@ -232,7 +232,7 @@ type VaultBinding struct {
 // carrying the vault token's accessor (VaultBinding.TokenAccessor) -- the
 // same grain as the gateway's config-hash annotation: the value that must
 // roll the pod when it changes, on the template that decides a roll.
-const ControlPlaneVaultTokenAccessorAnnotation = "planton.ai/vault-token-accessor"
+const ControlPlaneVaultTokenAccessorAnnotation = "planton.dev/vault-token-accessor"
 
 // LicenseBinding carries the resolved license-key delivery: Key for an
 // inline spec value, SecretName+SecretKey for a Secret-backed one (exactly
@@ -528,7 +528,7 @@ func ControlPlaneTokenReviewerClusterRoleBinding(cfg ControlPlaneConfig) *rbacv1
 // belongs to. A namespaced owner cannot garbage-collect a cluster-scoped
 // dependent, so the platform's UID rides as a label instead and the janitor
 // reads it: a satellite whose UID names no live platform is removed.
-const PlatformUIDLabel = "planton.ai/platform-uid"
+const PlatformUIDLabel = "planton.dev/platform-uid"
 
 // platformSatelliteLabels are the control plane's component labels plus the
 // owning platform's UID -- the label set every cluster-scoped object the

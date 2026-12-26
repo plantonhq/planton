@@ -18,7 +18,7 @@ spec:
   # rejects a firewall naming a tag no resource carries ("422 tag <name>
   # does not exist"); Droplets and volumes create tags implicitly when they
   # declare them. The `full` scenario therefore targets the fixture
-  # Droplet's own Planton identity tag (planton-ai_name:<fixture name>), the
+  # Droplet's own Planton identity tag (planton_dev_name:<fixture name>), the
   # one tag guaranteed to exist once the fixture is up -- the kind's spec
   # comments and GUIDE teach the tag-first ordering, and the dispositions
   # ledger's digitalocean_tag reason records the constraint.

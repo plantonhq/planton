@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpprovider "github.com/plantonhq/planton/catalog/gcp"
@@ -27,7 +26,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpvpcnetworkv1alpha1.GcpVpcN
 
 	// Standard Planton‑wide labels for GCP resources
 	locals.GcpLabels = map[string]string{
-		gcplabelkeys.Resource:     strconv.FormatBool(true),
 		gcplabelkeys.ResourceName: locals.GcpVpcNetwork.Spec.NetworkName,
 		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpVpcNetwork.String()),
 	}

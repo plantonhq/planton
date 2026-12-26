@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awstgwattachv1 "github.com/plantonhq/planton/catalog/aws/awstransitgatewayvpcattachment/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -27,7 +25,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awstgwattachv1.AwsTransitGa
 	// attribute of their own.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.VpcAttachment.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.VpcAttachment.Metadata.Org,
 		awstagkeys.Environment:  locals.VpcAttachment.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsTransitGatewayVpcAttachment.String(),

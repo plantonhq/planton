@@ -5,12 +5,11 @@ locals {
 
   # Resource-identity tags, matching the Pulumi module key-for-key.
   aws_tags = {
-    "Name"                     = local.service_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsEcsExpressGatewayService"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = local.service_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsEcsExpressGatewayService"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Foreign-key fields are already flattened to primitive strings by the tofu

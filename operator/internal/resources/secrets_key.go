@@ -22,7 +22,7 @@ const (
 	// SecretsKeyAnnotation marks the secrets key's Secret as self-describing:
 	// whoever finds it must not have to guess what it seals or what losing it
 	// costs.
-	SecretsKeyAnnotation = "planton.ai/secrets-key"
+	SecretsKeyAnnotation = "planton.dev/secrets-key"
 
 	// secretsKeyBytes is AES-256: the control plane refuses any other length.
 	secretsKeyBytes = 32

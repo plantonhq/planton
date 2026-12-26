@@ -29,7 +29,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureappinsightswebtestv1.A
 	locals.ApplicationInsightsId = spec.ApplicationInsightsId.GetValue()
 
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureApplicationInsightsStandardWebTest.String()),
 	}

@@ -2,6 +2,7 @@ package module
 
 import (
 	kubernetestelemetryv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetestelemetry/v1alpha1"
+	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -27,12 +28,15 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetestelemetryv1alpha1.K
 	// GetValue() returns the resolved value.
 	namespace := spec.GetNamespace().GetValue()
 
-	labels := map[string]string{
-		"app.kubernetes.io/name":       "telemetry",
-		"app.kubernetes.io/instance":   metadata.Name,
-		"app.kubernetes.io/managed-by": "planton",
-		"app.kubernetes.io/component":  "telemetry",
-	}
+	// Planton's identity labels, the same set the OpenTofu module stamps
+	// (one definition: pkg/kubernetes/manifestprojection).
+	labels := manifestprojection.IdentityLabels(manifestprojection.Identity{
+		Kind:         "KubernetesTelemetry",
+		Name:         metadata.Name,
+		ID:           metadata.Id,
+		Organization: metadata.Org,
+		Environment:  metadata.Env,
+	})
 
 	return &Locals{
 		KubernetesTelemetry: target,

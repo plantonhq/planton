@@ -13,11 +13,10 @@ locals {
   # name -- a shared Name tag would mislabel ten distinct resources with one
   # value (the same recorded convention as AwsEcrRepo/AwsGlobalAccelerator).
   aws_tags = {
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsPlantonRunner"
-    "planton.ai/resource-id"   = var.metadata.id
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsPlantonRunner"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # The group name is decided here (not read back from the resource) so the

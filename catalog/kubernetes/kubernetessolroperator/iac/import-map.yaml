@@ -45,7 +45,7 @@ spec:
         - from_address_key: true
       where_to_find: >-
         Each CRD's metadata.name (the for_each key) —
-        `kubectl get crd -l planton.ai/crd-source=solr-operator` (NAME
+        `kubectl get crd -l planton.dev/crd-source=solr-operator` (NAME
         column; at the default pin these are solrclouds, solrbackups and
         solrprometheusexporters on solr.apache.org plus
         zookeeperclusters.zookeeper.pravega.io when the bundled

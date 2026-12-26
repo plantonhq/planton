@@ -13,7 +13,7 @@ This directory contains the Terraform implementation for a Vertex AI Feature Sto
 |------|---------|
 | `provider.tf` | Terraform block and Google provider configuration |
 | `variables.tf` | `metadata` and `spec` variable definitions (generated from the spec; the tfvars converter flattens refs to plain strings) |
-| `locals.tf` | Ambient project fallback, null-for-empty optionals, the `bq://`-prefixed source URI, the `planton-ai_*` labels, the feature map |
+| `locals.tf` | Ambient project fallback, null-for-empty optionals, the `bq://`-prefixed source URI, the `planton_dev_*` labels, the feature map |
 | `main.tf` | `google_project_service`, `google_vertex_ai_feature_group`, `google_vertex_ai_feature_group_feature` |
 | `outputs.tf` | `name`, `feature_group_id`, `location`, `feature_names` |
 

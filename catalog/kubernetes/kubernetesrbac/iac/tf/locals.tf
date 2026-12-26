@@ -3,14 +3,18 @@
 # decision logic of its own. Mirrors module/locals.go in the Pulumi module.
 
 locals {
-  # Standard Planton labels merged with user labels; applied to every created object.
-  standard_labels = {
-    "managed-by"    = "planton"
-    "resource"      = var.metadata.name
-    "resource-kind" = "KubernetesRbac"
-  }
-
-  labels      = merge(local.standard_labels, var.spec.labels)
+  # Planton's identity labels laid over the spec's own labels: a key in both
+  # keeps the identity value, the same merge the Pulumi module makes.
+  labels = merge(
+    var.spec.labels,
+    {
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesRbac"
+    },
+    var.metadata.id != null && var.metadata.id != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    var.metadata.org != null && var.metadata.org != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    var.metadata.env != null && var.metadata.env != "" ? { "planton.dev/env" = var.metadata.env } : {},
+  )
   annotations = var.spec.annotations
 
   # Scope: namespace_scope produces Role/RoleBinding, cluster_scope produces
@@ -62,7 +66,7 @@ locals {
       name      = try(s.service_account.name, "")
       namespace = try(coalesce(s.service_account.namespace, local.namespace), local.namespace)
       api_group = null
-    } : {
+      } : {
       kind      = s.user != null ? "User" : "Group"
       name      = s.user != null ? s.user : s.group
       namespace = null

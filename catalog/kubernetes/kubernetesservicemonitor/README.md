@@ -5,7 +5,7 @@ Declares a prometheus-operator `ServiceMonitor`: a namespaced object telling eve
 ## What Gets Created
 
 - **One ServiceMonitor** in the target namespace, carrying the selector and endpoints exactly as written.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 The prometheus-operator renders the monitor into the scrape configuration of every Prometheus whose ServiceMonitor selector matches it: each Service matching `selector` contributes one target per ready endpoint address, scraped on each entry of `endpoints`. Nothing else is created.
 

@@ -1,16 +1,15 @@
 locals {
-  # Planton identity labels — the planton.ai/* convention, identical to the
+  # Planton identity labels — the planton.dev/* convention, identical to the
   # Pulumi module's label set (twin discipline). Conditional entries use the
   # null-prune idiom: heterogeneous conditional merges fail HCL type
   # unification when sibling entries infer as different object types.
   labels = {
     for k, v in {
-      "planton.ai/resource"      = "true"
-      "planton.ai/resource-name" = var.metadata.name
-      "planton.ai/resource-kind" = "KubernetesListenerSet"
-      "planton.ai/resource-id"   = (var.metadata.id != null && var.metadata.id != "") ? var.metadata.id : null
-      "planton.ai/organization"  = (var.metadata.org != null && var.metadata.org != "") ? var.metadata.org : null
-      "planton.ai/environment"   = (var.metadata.env != null && var.metadata.env != "") ? var.metadata.env : null
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesListenerSet"
+      "planton.dev/id"   = (var.metadata.id != null && var.metadata.id != "") ? var.metadata.id : null
+      "planton.dev/org"  = (var.metadata.org != null && var.metadata.org != "") ? var.metadata.org : null
+      "planton.dev/env"  = (var.metadata.env != null && var.metadata.env != "") ? var.metadata.env : null
     } : k => v if v != null
   }
 

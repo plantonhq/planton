@@ -49,8 +49,8 @@ func (v *bigQueryReservationVerifier) VerifyExists(ctx context.Context, svc *Ser
 		return errors.Wrapf(err, "bigquery reservation %s not found after deploy", name)
 	}
 	labels, _ := reservation["labels"].(map[string]interface{})
-	if labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("bigquery reservation %s missing the planton-ai_resource attribution label after deploy", name)
+	if labels["planton_dev_kind"] == "" {
+		return errors.Errorf("bigquery reservation %s missing the planton_dev_kind attribution label after deploy", name)
 	}
 
 	expected := listOutput(outputs, "assignment_names")

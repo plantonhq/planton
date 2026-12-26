@@ -2,12 +2,11 @@ locals {
   # Resource-identity tags match the Pulumi module key-for-key (the
   # scraper is taggable; its logging-configuration satellite is not).
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsManagedPrometheusScraper"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsManagedPrometheusScraper"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Unset scrape configuration resolves to AWS's published default (EKS

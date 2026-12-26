@@ -42,7 +42,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpmanagedkafkaconnectcluster
 	for key, value := range spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = metadata.Name
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpManagedKafkaConnectCluster.String())
 

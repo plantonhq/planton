@@ -6,11 +6,10 @@
 #
 # The metadata name uses the owning kind's id prefix (`dodbu`), the
 # catalog's shape for long kind names: DigitalOcean caps a database
-# cluster's combined tags (joined by commas) at 255 characters, and the six
-# Planton label tags carry this name twice (`planton-ai_name:` and
-# `planton-ai_id:`) -- the full kind name here joined to 271 and the
-# cluster module's own guard refused it before any API call. This name
-# joins to 233.
+# cluster's combined tags (joined by commas) at 255 characters, and the five
+# Planton label tags carry this name twice (`planton_dev_name:` and
+# `planton_dev_id:`) -- the full kind name here would join to 234, close to
+# the cap. This name joins to 196.
 #
 # The cluster name carries the run id: cluster names are unique per account
 # (the API answers 422 "cluster name is not available"), and a delete

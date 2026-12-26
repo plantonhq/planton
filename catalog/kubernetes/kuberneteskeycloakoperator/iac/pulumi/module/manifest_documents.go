@@ -124,9 +124,7 @@ func fetchManifestPartitions(clusterWide bool) (*manifestPartitions, error) {
 // namespaceDocumentYaml renders the module-authored Namespace document
 // (the bundle ships none) carrying the standard Planton governance
 // labels — the same document the Terraform twin's namespace_documents
-// local builds, up to each engine's fleet-conventional label KEYS
-// (Pulumi planton.ai/name|kind|id vs TF planton.ai/resource-*; the
-// program-wide divergence, not this module's).
+// local builds.
 func namespaceDocumentYaml(locals *Locals) (string, error) {
 	labels := map[string]interface{}{}
 	for key, value := range locals.Labels {

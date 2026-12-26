@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsmskclusterv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsmskcluster/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -26,7 +24,6 @@ func initializeLocals(ctx *pulumi.Context, in *awsmskclusterv1alpha1.AwsMskClust
 	// Resource-identity tags match the Terraform module key-for-key.
 	locals.Labels = map[string]string{
 		awstagkeys.Name:         locals.AwsMskCluster.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsMskCluster.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsMskCluster.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsMskCluster.String(),

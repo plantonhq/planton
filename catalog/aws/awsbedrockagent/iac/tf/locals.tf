@@ -6,12 +6,11 @@ locals {
 
   # Resource-identity tags match the Pulumi module key-for-key.
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsBedrockAgent"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsBedrockAgent"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Optional single-entry list attributes render only when declared. Memory

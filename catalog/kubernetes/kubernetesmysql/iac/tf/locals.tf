@@ -36,13 +36,12 @@ locals {
 
   labels = merge(
     {
-      "planton.ai/resource"      = "true"
-      "planton.ai/resource-name" = var.metadata.name
-      "planton.ai/resource-kind" = "KubernetesMysql"
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesMysql"
     },
-    var.metadata.id != null && var.metadata.id != "" ? { "planton.ai/resource-id" = var.metadata.id } : {},
-    var.metadata.org != null && var.metadata.org != "" ? { "planton.ai/organization" = var.metadata.org } : {},
-    var.metadata.env != null && var.metadata.env != "" ? { "planton.ai/environment" = var.metadata.env } : {}
+    var.metadata.id != null && var.metadata.id != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    var.metadata.org != null && var.metadata.org != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    var.metadata.env != null && var.metadata.env != "" ? { "planton.dev/env" = var.metadata.env } : {}
   )
 
   cr_version               = "1.20.0"

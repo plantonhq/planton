@@ -26,7 +26,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpbigquerytablev1alpha1.GcpB
 	for key, value := range locals.GcpBigQueryTable.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.GcpBigQueryTable.Spec.TableId
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpBigQueryTable.String())
 

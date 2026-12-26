@@ -112,7 +112,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `key_id` | Versioned data-plane ID of the current version | Compliance regimes that pin a frozen version (MSSQL TDE, managed Redis) |
 | `key_name` | The key's name in the vault | Operator tooling |
 | `version` | The current version identifier | Audit trails |
-| `resource_id` | Versioned ARM resource ID | ARM-level references |
+| `planton_dev_id` | Versioned ARM resource ID | ARM-level references |
 | `resource_versionless_id` | Versionless ARM resource ID | ARM-level references that follow rotation |
 | `public_key_pem` | The public key, PEM-encoded | Signature verification outside Azure |
 | `public_key_openssh` | The public key, OpenSSH-encoded | SSH-style tooling |

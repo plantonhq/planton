@@ -28,8 +28,8 @@ func (v *gcsBucketVerifier) VerifyExists(ctx context.Context, svc *Services, out
 
 	// The platform attribution labels are the cross-engine parity canary:
 	// a missing set means one engine stamped labels and the other did not.
-	if bucket.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("gcs bucket %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, bucket.Labels)
+	if bucket.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("gcs bucket %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, bucket.Labels)
 	}
 
 	// GCS reports location upper-cased; the location output must be the

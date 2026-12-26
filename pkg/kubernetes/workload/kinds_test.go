@@ -127,7 +127,7 @@ func TestDeployment_Spec(t *testing.T) {
 	}
 	obj, err := Render(d)
 	assertJSON(t, "spec", specWithoutTemplate(t, obj, err), `{
-	  "selector": {"matchLabels": {"app": "checkout", "planton.ai/name": "checkout"}},
+	  "selector": {"matchLabels": {"app": "checkout", "planton.dev/name": "checkout"}},
 	  "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": "25%"}},
 	  "minReadySeconds": 10, "revisionHistoryLimit": 5, "progressDeadlineSeconds": 600, "paused": true
 	}`)
@@ -165,12 +165,12 @@ func TestStatefulSet_Spec(t *testing.T) {
 	}}
 	obj, err := Render(s)
 	assertJSON(t, "spec", specWithoutTemplate(t, obj, err), `{
-	  "selector": {"matchLabels": {"app": "db", "planton.ai/name": "db"}},
+	  "selector": {"matchLabels": {"app": "db", "planton.dev/name": "db"}},
 	  "serviceName": "db",
 	  "updateStrategy": {"type": "RollingUpdate", "rollingUpdate": {"partition": 2, "maxUnavailable": 1}},
 	  "volumeClaimTemplates": [{
 	    "metadata": {"name": "data", "annotations": {"snapshot": "hourly"}, "labels": {
-	      "backup": "daily", "app": "db", "planton.ai/resource": "true", "planton.ai/name": "db", "planton.ai/kind": "KubernetesStatefulSet"}},
+	      "backup": "daily", "app": "db", "planton.dev/name": "db", "planton.dev/kind": "KubernetesStatefulSet"}},
 	    "spec": {"accessModes": ["ReadWriteOnce"], "storageClassName": "fast-ssd", "resources": {"requests": {"storage": "20Gi"}}}
 	  }],
 	  "podManagementPolicy": "Parallel",
@@ -191,7 +191,7 @@ func TestDaemonSet_Spec(t *testing.T) {
 	}}
 	obj, err := Render(d)
 	assertJSON(t, "spec", specWithoutTemplate(t, obj, err), `{
-	  "selector": {"matchLabels": {"app": "agent", "planton.ai/name": "agent"}},
+	  "selector": {"matchLabels": {"app": "agent", "planton.dev/name": "agent"}},
 	  "updateStrategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": "10%"}},
 	  "minReadySeconds": 3, "revisionHistoryLimit": 4
 	}`)
@@ -266,7 +266,7 @@ func TestCronJob_Spec(t *testing.T) {
 	}`)
 	jobTemplate := obj.Spec["jobTemplate"].(map[string]any)
 	assertJSON(t, "job labels", at(t, jobTemplate, "metadata", "labels"), `{
-	  "app": "backup", "planton.ai/resource": "true", "planton.ai/name": "backup", "planton.ai/kind": "KubernetesCronJob"}`)
+	  "app": "backup", "planton.dev/name": "backup", "planton.dev/kind": "KubernetesCronJob"}`)
 	jobSpec := jobTemplate["spec"].(map[string]any)
 	assertJSON(t, "job fields", map[string]any{"backoffLimit": jobSpec["backoffLimit"], "managedBy": jobSpec["managedBy"]},
 		`{"backoffLimit": 0, "managedBy": "acme.io/controller"}`)
@@ -299,8 +299,7 @@ func TestCronJob_JobTemplateMetadataAndSuspend(t *testing.T) {
 		t.Error("the job template's suspend is the Job's, never the CronJob's")
 	}
 	assertJSON(t, "job metadata", at(t, obj.Spec, "jobTemplate", "metadata"), `{
-	  "labels": {"app": "backup", "kueue.x-k8s.io/queue-name": "batch", "planton.ai/resource": "true",
-	    "planton.ai/name": "backup", "planton.ai/kind": "KubernetesCronJob"},
+	  "labels": {"app": "backup", "kueue.x-k8s.io/queue-name": "batch", "planton.dev/name": "backup", "planton.dev/kind": "KubernetesCronJob"},
 	  "annotations": {"acme.io/owner": "ops"}
 	}`)
 	jobSpec := at(t, obj.Spec, "jobTemplate", "spec").(map[string]any)
@@ -371,7 +370,7 @@ func TestFlagd_Deployment(t *testing.T) {
 	podMeta := at(t, obj.Spec, "template", "metadata").(map[string]any)
 	assertJSON(t, "pod labels", podMeta["labels"], `{
 	  "team": "platform", "app.kubernetes.io/name": "flagd", "app.kubernetes.io/instance": "flags",
-	  "planton.ai/resource": "true", "planton.ai/name": "flags", "planton.ai/kind": "KubernetesFlagd", "planton.ai/organization": "acme"}`)
+	  "planton.dev/name": "flags", "planton.dev/kind": "KubernetesFlagd", "planton.dev/org": "acme"}`)
 	if a := podMeta["annotations"].(map[string]any); a["sidecar.istio.io/inject"] != "false" || len(a["checksum/sources"].(string)) != 64 {
 		t.Errorf("pod annotations: %v", a)
 	}

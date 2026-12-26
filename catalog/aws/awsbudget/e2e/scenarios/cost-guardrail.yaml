@@ -33,7 +33,7 @@ spec:
   filterExpression:
     and:
       - tag:
-          key: planton.ai/environment
+          key: planton.dev/env
           values:
             - e2e
       - not:

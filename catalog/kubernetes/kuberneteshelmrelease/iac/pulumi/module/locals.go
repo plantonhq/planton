@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	kuberneteshelmreleasev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteshelmrelease/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -45,7 +43,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kuberneteshelmreleasev1alpha1
 	// what the Terraform module stamps for the same manifest. User-supplied
 	// values never override the identity keys.
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesHelmRelease.String(),
 	}

@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	kubernetescertmanagerv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetescertmanager/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -57,7 +55,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetescertmanagerv1alpha1
 	// Resource-identity labels: the kuberneteslabelkeys set, identical to
 	// what the Terraform module stamps for the same manifest.
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesCertManager.String(),
 	}

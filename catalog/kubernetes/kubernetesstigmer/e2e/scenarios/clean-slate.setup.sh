@@ -16,7 +16,7 @@
 #     annotations) whose release has no Deployment left
 #     (app.kubernetes.io/instance=<release> in <release-namespace>);
 #   - an agent-sandbox definition the catalog's controller kind wrote
-#     (planton.ai/crd-source) with no agent-sandbox-controller Deployment on
+#     (planton.dev/crd-source) with no agent-sandbox-controller Deployment on
 #     the cluster, the name upstream's release always installs it under.
 # A definition Stigmer's own operator installed
 # (app.kubernetes.io/managed-by=stigmer-operator) is the operator's to
@@ -33,7 +33,7 @@ kubectl get crd -o json | jq -r --arg groups "^(${groups})$" '
   | [.metadata.name,
      (.metadata.annotations["meta.helm.sh/release-name"] // ""),
      (.metadata.annotations["meta.helm.sh/release-namespace"] // ""),
-     (.metadata.labels["planton.ai/crd-source"] // "")]
+     (.metadata.labels["planton.dev/crd-source"] // "")]
   | @tsv' |
 while IFS=$'\t' read -r name release release_namespace crd_source; do
   if [[ -n "${release}" && -n "${release_namespace}" ]]; then

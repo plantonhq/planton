@@ -23,7 +23,7 @@ spec:
       namespace: ate-system
       labels:
         app: postgres
-        planton.ai/agent-substrate-minor: "0.6"
+        planton.dev/agent-substrate-minor: "0.6"
     spec:
       accessModes:
         - ReadWriteOnce

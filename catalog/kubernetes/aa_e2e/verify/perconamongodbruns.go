@@ -33,7 +33,7 @@ type PsmdbRestoreVerifier struct {
 
 func (v *PsmdbRestoreVerifier) VerifyExists(ctx context.Context, kubeconfig string) error {
 	cluster, err := kubectlJSONPath(ctx, kubeconfig, v.Namespace, "psmdb-restore",
-		"-l", "planton.ai/resource-name="+v.ResourceName, "{.items[0].spec.clusterName}")
+		"-l", "planton.dev/name="+v.ResourceName, "{.items[0].spec.clusterName}")
 	if err != nil || cluster == "" {
 		return errors.Errorf("no PerconaServerMongoDBRestore labeled for %q in %q: %v", v.ResourceName, v.Namespace, err)
 	}
@@ -58,7 +58,7 @@ func (v *PsmdbRestoreVerifier) clusterVerifier(ctx context.Context, kubeconfig, 
 
 func (v *PsmdbRestoreVerifier) VerifyAbsent(ctx context.Context, kubeconfig string) error {
 	name, _ := kubectlJSONPath(ctx, kubeconfig, v.Namespace, "psmdb-restore",
-		"-l", "planton.ai/resource-name="+v.ResourceName, "{.items[*].metadata.name}")
+		"-l", "planton.dev/name="+v.ResourceName, "{.items[*].metadata.name}")
 	if strings.TrimSpace(name) != "" {
 		return errors.Errorf("restore %q still exists in %q", name, v.Namespace)
 	}

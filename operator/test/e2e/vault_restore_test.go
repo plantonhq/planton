@@ -71,8 +71,8 @@ const (
 	operatorTokenPeriodInSecond = float64(resources.OpenBAOControlPlaneTokenPeriod / time.Second)
 
 	// The jsonpaths of the init Secret's self-description.
-	sealAnnotationPath = "{.metadata.annotations.planton\\.ai/openbao-seal}"
-	noteAnnotationPath = "{.metadata.annotations.planton\\.ai/openbao-init}"
+	sealAnnotationPath = "{.metadata.annotations.planton\\.dev/openbao-seal}"
+	noteAnnotationPath = "{.metadata.annotations.planton\\.dev/openbao-init}"
 	managedByLabelPath = "{.metadata.labels.app\\.kubernetes\\.io/managed-by}"
 )
 
@@ -194,7 +194,7 @@ var _ = Describe("The bundled vault comes back from the archive", Ordered, Label
 			By("the vault's ServiceAccount holds the cluster's token-review role through the platform's satellite")
 			binding := resources.OpenBAOAuthDelegatorClusterRoleBindingName(ns, platformName)
 			out, err := kubectl("get", "clusterrolebinding", binding, "-o", "jsonpath={.roleRef.name} {.subjects[0].kind} "+
-				"{.subjects[0].name} {.subjects[0].namespace} {.metadata.labels.planton\\.ai/platform-uid}")
+				"{.subjects[0].name} {.subjects[0].namespace} {.metadata.labels.planton\\.dev/platform-uid}")
 			Expect(err).NotTo(HaveOccurred(), "the auth-delegator binding %s must exist", binding)
 			Expect(strings.Fields(out)).To(Equal([]string{"system:auth-delegator", "ServiceAccount",
 				resources.OpenBAOServiceAccountName(platformName), ns, platformUID}))

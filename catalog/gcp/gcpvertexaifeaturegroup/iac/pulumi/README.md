@@ -7,7 +7,7 @@ This directory contains the Pulumi implementation for a Vertex AI Feature Store 
 | File | Purpose |
 |------|---------|
 | `main.go` | Module entry point; invokes `Resources()` which wires locals, provider, and `featureGroup` |
-| `module/locals.go` | The `planton-ai_*` attribution labels |
+| `module/locals.go` | The `planton_dev_*` attribution labels |
 | `module/feature_group.go` | Enables the API; maps the group, its BigQuery source, and every feature; exports the outputs |
 | `module/outputs.go` | Output key constants (`name`, `feature_group_id`, `location`, `feature_names`) |
 

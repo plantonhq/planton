@@ -10,11 +10,10 @@ locals {
   # fleet instances would otherwise escape cost-allocation and orphan-cleanup
   # queries.
   aws_tags = {
-    "Name"                     = local.launch_template_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsLaunchTemplate"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = local.launch_template_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsLaunchTemplate"
+    "planton.dev/id"   = var.metadata.id
   }
 }

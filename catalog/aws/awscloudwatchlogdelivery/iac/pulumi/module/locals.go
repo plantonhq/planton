@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awscloudwatchlogdeliveryv1alpha1 "github.com/plantonhq/planton/catalog/aws/awscloudwatchlogdelivery/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -31,7 +29,6 @@ func initializeLocals(_ *pulumi.Context, in *awscloudwatchlogdeliveryv1alpha1.Aw
 	// vended family - the provider tracks them via the tagging API.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsCloudwatchLogDelivery.String(),

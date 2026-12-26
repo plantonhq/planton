@@ -40,7 +40,7 @@ const DevRelease = "0.0.0-dev"
 // control-plane image: the oldest operator release that serves it, as
 // vX.Y.Z (the operator's release form; the chart version is the same
 // number without the v).
-const MinimumOperatorLabel = "planton.ai/minimum-operator-version"
+const MinimumOperatorLabel = "planton.dev/minimum-operator-version"
 
 // ReasonRequiresNewerOperator: the declared platform release needs an
 // operator newer than this one.

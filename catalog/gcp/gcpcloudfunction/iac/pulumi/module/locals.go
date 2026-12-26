@@ -34,7 +34,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcloudfunctionv1alpha1.GcpC
 	for key, value := range locals.GcpCloudFunction.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.FunctionName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCloudFunction.String())
 

@@ -7,7 +7,7 @@ This directory contains the Pulumi implementation for a Model Armor template fro
 | File | Purpose |
 |------|---------|
 | `main.go` | Module entry point; invokes `Resources()` which wires locals, provider, and `template` |
-| `module/locals.go` | The `planton-ai_*` attribution labels |
+| `module/locals.go` | The `planton_dev_*` attribution labels |
 | `module/template.go` | Enables the API; maps the filter configuration and metadata; exports the outputs |
 | `module/outputs.go` | Output key constants (`name`, `template_id`, `location`) |
 

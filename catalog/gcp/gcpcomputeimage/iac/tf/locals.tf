@@ -26,22 +26,21 @@ locals {
   storage_locations = length(var.spec.storage_locations) > 0 ? var.spec.storage_locations : null
 
   base_labels = {
-    "planton-ai_resource" = "true"
-    "planton-ai_name"     = local.image_name
-    "planton-ai_kind"     = "gcpcomputeimage"
+    "planton_dev_name" = local.image_name
+    "planton_dev_kind" = "gcpcomputeimage"
   }
 
   org_label = (
     var.metadata.org != null && var.metadata.org != ""
-  ) ? { "planton-ai_organization" = var.metadata.org } : {}
+  ) ? { "planton_dev_org" = var.metadata.org } : {}
 
   env_label = (
     var.metadata.env != null && var.metadata.env != ""
-  ) ? { "planton-ai_environment" = var.metadata.env } : {}
+  ) ? { "planton_dev_env" = var.metadata.env } : {}
 
   id_label = (
     var.metadata.id != null && var.metadata.id != ""
-  ) ? { "planton-ai_id" = var.metadata.id } : {}
+  ) ? { "planton_dev_id" = var.metadata.id } : {}
 
   # User labels merge in first so the platform attribution labels can never
   # be clobbered by a spec label with the same key.

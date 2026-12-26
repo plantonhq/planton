@@ -14,7 +14,7 @@
 # depends on.
 
 # The operator's namespace, when this resource owns it. Its labels carry
-# planton.ai/kind, the ownership mark the preflight reads.
+# planton.dev/kind, the ownership mark the preflight reads.
 resource "kubernetes_namespace_v1" "operator" {
   count = local.create_namespace ? 1 : 0
 

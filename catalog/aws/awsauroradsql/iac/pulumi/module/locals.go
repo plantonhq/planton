@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsauroradsqlv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsauroradsql/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -29,7 +27,6 @@ func initializeLocals(_ *pulumi.Context, in *awsauroradsqlv1alpha1.AwsAuroraDsql
 	// how humans find this cluster in the console.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsAuroraDsql.String(),

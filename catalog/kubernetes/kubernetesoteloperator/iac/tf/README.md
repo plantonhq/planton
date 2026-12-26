@@ -20,7 +20,7 @@ semantic twin of the Pulumi module's `buildHelmValues` + `mergeMaps`.
   block for charts that carry CRDs): `data "helm_template"` renders the
   chart with the release's own values plus `crds.create: true`, the
   CustomResourceDefinition documents are kept, stamped with
-  `planton.ai/crd-source-chart` and `planton.ai/crd-source-version`,
+  `planton.dev/crd-source-chart` and `planton.dev/crd-source-version`,
   and applied one `kubectl_manifest` per CRD keyed by the CRD's own
   `metadata.name`. The release installs with `skip_crds = true` and
   `crds.create: false` pinned. `crds.install: false` is the

@@ -258,7 +258,7 @@ Each line says who acted (and whether an agent acted for them), where, when it b
 By default, everything Planton does in a cluster runs as the connection's own identity, and Planton alone decides what each person may do. With Team Access, the cluster checks every act too:
 
 - Planton acts as one identity per act: `planton:look`, `planton:logs`, `planton:change`, `planton:delete`, `planton:shell` and `planton:reveal`, each holding only that act's rights.
-- The cluster's own audit log names the person (`planton.ai/person`), the agent (`planton.ai/agent`) and the access log's line (`planton.ai/entry`) beside each request, so one act is found by the same number in both records.
+- The cluster's own audit log names the person (`planton.dev/person`), the agent (`planton.dev/agent`) and the access log's line (`planton.dev/entry`) beside each request, so one act is found by the same number in both records.
 
 Team Access is one file of plain Kubernetes RBAC that Planton writes for your cluster. It holds no secret. Read it, apply it, then turn Team Access on:
 

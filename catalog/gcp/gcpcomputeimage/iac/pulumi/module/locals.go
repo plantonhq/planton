@@ -14,7 +14,7 @@ type Locals struct {
 	GcpProviderConfig *gcpprovider.GcpProviderConfig
 	GcpComputeImage   *gcpcomputeimagev1alpha1.GcpComputeImage
 
-	// AttributionLabels is the planton-ai_* set; GcpLabels is the spec's
+	// AttributionLabels is the planton_dev_* set; GcpLabels is the spec's
 	// labels with the attribution set merged on top.
 	AttributionLabels map[string]string
 	GcpLabels         map[string]string
@@ -35,7 +35,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcomputeimagev1alpha1.GcpCo
 	}
 
 	locals.AttributionLabels = map[string]string{
-		gcplabelkeys.Resource:     "true",
 		gcplabelkeys.ResourceName: locals.ImageName,
 		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpComputeImage.String()),
 	}

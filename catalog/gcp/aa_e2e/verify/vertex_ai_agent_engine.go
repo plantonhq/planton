@@ -49,8 +49,8 @@ func (v *vertexAiAgentEngineVerifier) VerifyExists(ctx context.Context, svc *Ser
 	if err != nil {
 		return errors.Wrapf(err, "agent engine %s not found after deploy", name)
 	}
-	if engine.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("agent engine %s missing the planton-ai_resource attribution label after deploy", name)
+	if engine.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("agent engine %s missing the planton_dev_kind attribution label after deploy", name)
 	}
 	if got := outputs["reasoning_engine_id"]; got != "" && got != lastPathSegment(engine.Name) {
 		return errors.Errorf("agent engine %s reasoning_engine_id output %q does not match live name %q", name, got, lastPathSegment(engine.Name))

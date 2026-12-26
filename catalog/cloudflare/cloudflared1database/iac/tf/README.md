@@ -184,20 +184,9 @@ spec = {
 }
 ```
 
-## Labels
+## Tags
 
-The module automatically constructs labels for the D1 database resource:
-
-### Base Labels (Always Applied)
-- `resource` = `"true"`
-- `resource_id` = metadata.id (or metadata.name if id is empty)
-- `resource_kind` = `"cloudflare_d1_database"`
-
-### Conditional Labels (Applied if Specified)
-- `organization` = metadata.org (if non-empty)
-- `environment` = metadata.env (if non-empty)
-
-These labels are merged and applied via `locals.final_labels`.
+The module writes no Planton identity tags on the database.
 
 ## State Management
 

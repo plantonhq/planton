@@ -36,7 +36,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpfilestoreinstancev1alpha1.
 	for key, value := range iacInput.Target.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.InstanceName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpFilestoreInstance.String())
 

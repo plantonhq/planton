@@ -11,11 +11,10 @@ locals {
   # With spec.tag_propagation = "ENABLED", AWS copies these tags onto the
   # apps, spaces, and user profiles created inside the domain.
   tags = {
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsSagemakerDomain"
-    "planton.ai/resource-id"   = var.metadata.id
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsSagemakerDomain"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Block-presence switches. The spec enables each optional feature by the

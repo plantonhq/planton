@@ -14,7 +14,7 @@ type Locals struct {
 	GcpProviderConfig *gcpprovider.GcpProviderConfig
 	GcpDeployTarget   *gcpdeploytargetv1alpha1.GcpDeployTarget
 
-	// GcpLabels is the spec's labels with the planton-ai_* attribution set
+	// GcpLabels is the spec's labels with the planton_dev_* attribution set
 	// merged on top.
 	GcpLabels map[string]string
 }
@@ -25,7 +25,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpdeploytargetv1alpha1.GcpDe
 	metadata := locals.GcpDeployTarget.Metadata
 
 	attribution := map[string]string{
-		gcplabelkeys.Resource:     "true",
 		gcplabelkeys.ResourceName: metadata.Name,
 		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpDeployTarget.String()),
 	}

@@ -1972,7 +1972,7 @@ message KubernetesPlantonPlatformBuild {
 message KubernetesPlantonPlatformBuildScheduling {
   /**
    * Every listed label must match the node (e.g.
-   * `planton.ai/workload: build`).
+   * `planton.dev/workload: build`).
    */
   map<string, string> node_selector = 1;
 

@@ -1,14 +1,18 @@
 package mappingeval
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/labels/labelkeys"
+)
 
 // The platform's seeding fingerprints: the tags Planton's own IaC modules
 // write onto every resource they deploy. On a SEEDED exam account these
-// tags ARE the answer key (planton.ai/resource-kind literally names the
-// kind; planton.ai/environment names the environment), so a
+// tags ARE the answer key (planton.dev/kind literally names the
+// kind; planton.dev/env names the environment), so a
 // proposer that reads them is not being graded on mapping judgment at all.
 const (
-	seedTagPrefix = "planton.ai/"
+	seedTagPrefix = labelkeys.Domain + "/"
 	// The e2e fixture-marker labels ride manifests as metadata.labels and
 	// become cloud tags. managed-by is stripped ONLY when it carries the
 	// e2e marker value -- managed-by itself is a realistic tag key real

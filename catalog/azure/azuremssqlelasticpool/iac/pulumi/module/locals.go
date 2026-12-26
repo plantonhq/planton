@@ -76,7 +76,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azuremssqlelasticpoolv1alph
 	}
 
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureMssqlElasticPool.String()),
 	}

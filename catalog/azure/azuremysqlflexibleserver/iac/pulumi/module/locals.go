@@ -50,7 +50,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azuremysqlflexibleserverv1a
 	locals.ResourceGroupName = target.Spec.ResourceGroup.GetValue()
 
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureMysqlFlexibleServer.String()),
 	}

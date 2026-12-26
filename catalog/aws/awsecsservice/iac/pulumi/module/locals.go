@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awsecsservicev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecsservice/v1alpha1"
@@ -27,7 +25,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsecsservicev1alpha1.AwsEc
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsEcsService.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsEcsService.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsEcsService.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsEcsService.String(),

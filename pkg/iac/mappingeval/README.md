@@ -98,7 +98,7 @@ enrichment.
 ### Seeding-fingerprint redaction
 
 Planton's own modules tag everything they deploy
-(`planton.ai/resource-kind`, `planton.ai/environment`, ...) — on a seeded
+(`planton.dev/kind`, `planton.dev/env`, ...) — on a seeded
 exam account those tags ARE the answer key. Both eval lanes (offline and
 live) apply `RedactSeedFingerprints` between scan and proposer, so the
 account presents exactly as a stranger's: `Name` tags and realistic user

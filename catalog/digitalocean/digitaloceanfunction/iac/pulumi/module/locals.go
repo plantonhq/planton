@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	digitaloceanprovider "github.com/plantonhq/planton/catalog/digitalocean"
 	digitaloceanfunctionv1alpha1 "github.com/plantonhq/planton/catalog/digitalocean/digitaloceanfunction/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/digitalocean/digitaloceanlabelkeys"
@@ -21,7 +19,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *digitaloceanfunctionv1alpha1.
 	locals.DigitalOceanFunction = iacInput.Target
 
 	locals.DigitalOceanLabels = map[string]string{
-		digitaloceanlabelkeys.Resource:     strconv.FormatBool(true),
 		digitaloceanlabelkeys.ResourceName: locals.DigitalOceanFunction.Metadata.Name,
 		digitaloceanlabelkeys.ResourceKind: catalogkind.CatalogKind_DigitalOceanFunction.String(),
 	}

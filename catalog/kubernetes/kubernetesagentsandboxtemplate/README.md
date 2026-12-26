@@ -5,7 +5,7 @@ Declares a Kubernetes SIG Apps agent-sandbox `SandboxTemplate`: the hardened blu
 ## What Gets Created
 
 - **One SandboxTemplate** in the target namespace, carrying the spec exactly as written.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 A template runs nothing. The agent-sandbox controller (extensions on) acts on it:
 

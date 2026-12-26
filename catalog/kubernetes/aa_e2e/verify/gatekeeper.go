@@ -113,7 +113,7 @@ metadata:
 
 	// A Kubernetes-CEL template (no Rego required — K8sNativeValidation
 	// is on by default at the pin): Pods must carry the
-	// e2e.planton.ai/policy label.
+	// e2e.planton.dev/policy label.
 	template := fmt.Sprintf(`apiVersion: templates.gatekeeper.sh/v1
 kind: ConstraintTemplate
 metadata:
@@ -129,8 +129,8 @@ spec:
         - engine: K8sNativeValidation
           source:
             validations:
-              - expression: 'has(object.metadata.labels) && "e2e.planton.ai/policy" in object.metadata.labels'
-                message: "e2e enforcement proof: the e2e.planton.ai/policy label is required"
+              - expression: 'has(object.metadata.labels) && "e2e.planton.dev/policy" in object.metadata.labels'
+                message: "e2e enforcement proof: the e2e.planton.dev/policy label is required"
 `, templateKind)
 	if err := kubectlApplyStdin(ctx, kubeconfig, template); err != nil {
 		return errors.Wrap(err, "applying the ConstraintTemplate")
@@ -192,7 +192,7 @@ metadata:
   name: e2e-compliant
   namespace: %s
   labels:
-    e2e.planton.ai/policy: "true"
+    e2e.planton.dev/policy: "true"
 spec:
   containers:
     - name: pause
@@ -226,7 +226,7 @@ func (v *GatekeeperVerifier) proveRejection(ctx context.Context, kubeconfig, pod
 	for time.Now().Before(deadline) {
 		out, err := kubectlApplyStdinOutput(ctx, kubeconfig, podManifest)
 		lastOutput = out
-		if err != nil && (strings.Contains(out, "e2e-require-label") || strings.Contains(out, "e2e.planton.ai/policy")) {
+		if err != nil && (strings.Contains(out, "e2e-require-label") || strings.Contains(out, "e2e.planton.dev/policy")) {
 			return nil
 		}
 		if err == nil {

@@ -43,27 +43,26 @@ locals {
   # omitted logging block keeps GKE's default, which ships logs.
   logging_enabled = try(var.spec.logging.enabled, null) != false
 
-  # The same planton-ai_* label set the Pulumi module applies, so a cluster
+  # The same planton_dev_* label set the Pulumi module applies, so a cluster
   # is attributable to its Planton object regardless of the engine that
   # created it. The cluster name (not metadata.name) keys the name label so
   # the label matches what is visible in the GCP console.
   base_labels = {
-    "planton-ai_resource" = "true"
-    "planton-ai_name"     = local.cluster_name
-    "planton-ai_kind"     = "gcpgkecluster"
+    "planton_dev_name" = local.cluster_name
+    "planton_dev_kind" = "gcpgkecluster"
   }
 
   org_label = (
     var.metadata.org != null && var.metadata.org != ""
-  ) ? { "planton-ai_organization" = var.metadata.org } : {}
+  ) ? { "planton_dev_org" = var.metadata.org } : {}
 
   env_label = (
     var.metadata.env != null && var.metadata.env != ""
-  ) ? { "planton-ai_environment" = var.metadata.env } : {}
+  ) ? { "planton_dev_env" = var.metadata.env } : {}
 
   id_label = (
     var.metadata.id != null && var.metadata.id != ""
-  ) ? { "planton-ai_id" = var.metadata.id } : {}
+  ) ? { "planton_dev_id" = var.metadata.id } : {}
 
   # User labels merge in first so the platform attribution labels can never
   # be clobbered by a spec label with the same key.

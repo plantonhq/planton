@@ -9,7 +9,7 @@ enablement) and one `gcp.vertex.AiReasoningEngine`.
 | File | Purpose |
 |------|---------|
 | `main.go` | Module entry point; invokes `Resources()` which wires locals, provider, and `agent_engine` |
-| `module/locals.go` | The display name defaulted from `metadata.name`; the `planton-ai_*` attribution labels |
+| `module/locals.go` | The display name defaulted from `metadata.name`; the `planton_dev_*` attribution labels |
 | `module/agent_engine.go` | Enables the API; maps the top level, the agent `spec` (source, container, package, build, deployment); exports the outputs |
 | `module/env_secrets.go` | Stores each `secret_env` entry that carries a `value` in its own Secret Manager secret and grants the runtime identity access |
 | `module/memory_bank.go` | Maps `context_spec.memory_bank_config`: generation, lookup, TTLs, structured schemas, per-scope customization with worked examples in Gemini's `Content.Part` shape |

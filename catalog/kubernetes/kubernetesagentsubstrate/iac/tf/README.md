@@ -19,7 +19,7 @@ Installs the Agent Substrate control plane of the release `spec.version` names (
 Every refusal fires at plan time, before anything is written. The preconditions sit on `terraform_data.preflight` (`preflight.tf`), whose values are all known at plan, and conditions are not evaluated on destroy. No data source depends on a resource, which would defer its read to apply.
 
 - **A namespace other than upstream's** — a `namespace` reference that resolved to another name.
-- **A workload someone else created** — `data "kubernetes_resources" "owned_workload"` reads each Deployment, DaemonSet and StatefulSet by its fixed name; one without the `planton.ai/kind=KubernetesAgentSubstrate` label belongs to another installation.
+- **A workload someone else created** — `data "kubernetes_resources" "owned_workload"` reads each Deployment, DaemonSet and StatefulSet by its fixed name; one without the `planton.dev/kind=KubernetesAgentSubstrate` label belongs to another installation.
 - **A namespace's owner** — `ate-system` (its owner is a choice) and `podcertificate-controller-system` (always this resource's).
 - **A minor-release move** — the installed-version stamp on the API server, and the minor stamp on the bundled database's volume, against upstream's upgrade policy.
 - **A definition someone else owns** — `helm_crds.tf`.

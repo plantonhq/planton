@@ -26,7 +26,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpalloydbclusterv1alpha1.Gcp
 	for key, value := range locals.GcpAlloydbCluster.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.GcpAlloydbCluster.Spec.ClusterName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpAlloydbCluster.String())
 

@@ -6,7 +6,7 @@ This Pulumi (Go) module provisions a Pub/Sub subscription (`pubsub.Subscription`
 
 The module covers all four delivery modes — pull (default), push with OIDC/no-wrapper, BigQuery (table resolved from a `GcpBigQueryTable` reference), and Cloud Storage with Avro — plus dead-lettering, retry backoff, expiration policy, exactly-once delivery, ordering, filtering, and the ordered JavaScript UDF transform pipeline.
 
-The module enables the Pub/Sub API with `disable_on_destroy=false` so a fresh project works first try and teardown never disables the API project-wide. An empty `projectId` falls back to the provider's default project, identically to the Terraform module. User labels merge beneath the platform attribution labels (`planton-ai_*`), which win on key conflicts — identical label sets on both engines.
+The module enables the Pub/Sub API with `disable_on_destroy=false` so a fresh project works first try and teardown never disables the API project-wide. An empty `projectId` falls back to the provider's default project, identically to the Terraform module. User labels merge beneath the platform attribution labels (`planton_dev_*`), which win on key conflicts — identical label sets on both engines.
 
 ## Usage with Planton CLI
 

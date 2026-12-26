@@ -31,8 +31,8 @@ func (v *certManagerTrustConfigVerifier) VerifyExists(ctx context.Context, svc *
 
 	// Live label-parity guard: both engines must have applied the platform
 	// attribution labels identically.
-	if trustConfig.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("trust config %s is missing the planton-ai_resource attribution label after deploy (labels: %v)",
+	if trustConfig.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("trust config %s is missing the planton_dev_kind attribution label after deploy (labels: %v)",
 			trustConfigID, trustConfig.Labels)
 	}
 

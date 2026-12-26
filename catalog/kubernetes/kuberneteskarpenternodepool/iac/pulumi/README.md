@@ -19,7 +19,7 @@ structure errors at compile time. The NodePool is named after
 ## Rendering Notes
 
 - **Cluster-scoped**: the CR carries only `metadata.name` (equal to the
-  Planton `metadata.name`) and the `planton.ai/*` identity labels.
+  Planton `metadata.name`) and the `planton.dev/*` identity labels.
 - **`nodeClassRef.group` and `kind` always render**: the CRD requires all
   three keys with non-empty values, so the module applies the
   proto-declared AWS defaults (`karpenter.k8s.aws` / `EC2NodeClass`) when
@@ -84,7 +84,7 @@ pulumi/
 ├── README.md            # This file
 └── module/
     ├── main.go          # Resource creation (typed NewNodePool); limits/weight/replicas mapped inline
-    ├── locals.go        # Computed values (name, planton.ai/* labels)
+    ├── locals.go        # Computed values (name, planton.dev/* labels)
     ├── outputs.go       # Output constant names
     ├── template.go      # NodeClaim template: nodeClassRef, requirements, taints, lifetime
     └── disruption.go    # Consolidation policy and disruption budgets

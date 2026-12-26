@@ -2,6 +2,7 @@ package module
 
 import (
 	kubernetesreferencegrantv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesreferencegrant/v1alpha1"
+	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -28,12 +29,15 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetesreferencegrantv1alp
 	// the grant lives alongside the resources it authorizes inbound references to.
 	namespace := spec.GetNamespace().GetValue()
 
-	labels := map[string]string{
-		"app.kubernetes.io/name":       "referencegrant",
-		"app.kubernetes.io/instance":   metadata.Name,
-		"app.kubernetes.io/managed-by": "planton",
-		"app.kubernetes.io/component":  "referencegrant",
-	}
+	// Planton's identity labels, the same set the OpenTofu module stamps
+	// (one definition: pkg/kubernetes/manifestprojection).
+	labels := manifestprojection.IdentityLabels(manifestprojection.Identity{
+		Kind:         "KubernetesReferenceGrant",
+		Name:         metadata.Name,
+		ID:           metadata.Id,
+		Organization: metadata.Org,
+		Environment:  metadata.Env,
+	})
 
 	return &Locals{
 		KubernetesReferenceGrant: target,

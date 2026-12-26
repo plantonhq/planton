@@ -29,7 +29,7 @@ the catalog's shared package for charts that carry CRDs, `keptcrds`: the
 pinned chart is rendered in-process (Helm SDK, client-only) with the
 release's own values plus the subchart's CRD switch turned on, the
 CustomResourceDefinition documents are kept, stamped with
-`planton.ai/crd-source-chart` and `planton.ai/crd-source-version`, and
+`planton.dev/crd-source-chart` and `planton.dev/crd-source-version`, and
 applied one `yaml.ConfigGroup` per CRD keyed by the CRD's own
 `metadata.name`:
 

@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpmonitoringnotificationchannelv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpmonitoringnotificationchannel/v1alpha1"
@@ -39,7 +38,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpmonitoringnotificationchan
 	for key, value := range target.Spec.Labels {
 		gcpLabels[key] = value
 	}
-	gcpLabels[gcplabelkeys.Resource] = strconv.FormatBool(true)
 	gcpLabels[gcplabelkeys.ResourceName] = target.Metadata.Name
 	gcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpMonitoringNotificationChannel.String())
 

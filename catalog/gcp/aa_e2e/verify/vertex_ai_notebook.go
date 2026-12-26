@@ -43,8 +43,8 @@ func (v *vertexAiNotebookVerifier) VerifyExists(ctx context.Context, svc *Servic
 		return errors.Wrapf(err, "workbench instance %s not found after deploy", instanceID)
 	}
 
-	if instance.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("workbench instance %s missing the planton-ai_resource attribution label after deploy", instanceID)
+	if instance.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("workbench instance %s missing the planton_dev_kind attribution label after deploy", instanceID)
 	}
 
 	// A freshly created notebook should be running or still initializing;

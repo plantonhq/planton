@@ -109,7 +109,7 @@ var _ = ginkgo.Describe("KubernetesPrometheusRule Validation Tests", func() {
 
 		ginkgo.It("accepts the object labels a fenced Prometheus selects by", func() {
 			input.Spec.Labels = map[string]string{"release": "management-hub-metrics", "app.kubernetes.io/part-of": "observability"}
-			input.Spec.Annotations = map[string]string{"planton.ai/owner": "platform"}
+			input.Spec.Annotations = map[string]string{"planton.dev/owner": "platform"}
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 

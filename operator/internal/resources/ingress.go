@@ -120,7 +120,7 @@ func autoHostnameLabel(crName, namespace string) string {
 // it lives on the Ingress (owner-referenced) so an uninstall clears it and
 // a fresh install derives fresh. Setting spec.ingress.hostname always wins
 // over it.
-const DerivedHostnameAnnotation = "planton.ai/derived-hostname"
+const DerivedHostnameAnnotation = "planton.dev/derived-hostname"
 
 // PublicURL renders the browser-facing URL for a hostname.
 func PublicURL(hostname string, tls bool) string {

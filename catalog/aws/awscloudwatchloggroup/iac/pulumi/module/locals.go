@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awscloudwatchloggroupv1alpha1 "github.com/plantonhq/planton/catalog/aws/awscloudwatchloggroup/v1alpha1"
@@ -21,7 +19,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awscloudwatchloggroupv1alph
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsCloudwatchLogGroup.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsCloudwatchLogGroup.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsCloudwatchLogGroup.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsCloudwatchLogGroup.String(),

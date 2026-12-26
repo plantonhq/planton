@@ -143,7 +143,7 @@ const (
 	// this mark (plus the three enumerated Planton clients, which are owned
 	// by clientId) -- an admin-created object is invisible to it by
 	// construction rather than by carefulness.
-	IdentityManagedAttribute = "planton.ai/managed"
+	IdentityManagedAttribute = "planton.dev/managed"
 
 	// IdentityRealmManagementClientID is Keycloak's built-in realm-management
 	// client, the source of the admin roles granted to the users client's
@@ -210,7 +210,7 @@ const (
 	// IdentityRealmImportHashAnnotation rolls the Keycloak pod when the
 	// generated realm import changes (e.g. the public URL moved), since a
 	// Secret content change alone does not restart consumers.
-	IdentityRealmImportHashAnnotation = "planton.ai/realm-import-hash"
+	IdentityRealmImportHashAnnotation = "planton.dev/realm-import-hash"
 
 	// IdentityGroupsClaim is the ONE canonical token claim carrying a user's
 	// directory group memberships, regardless of federation arm. The control
@@ -293,7 +293,7 @@ const (
 	// config values on read (**********), so the credential itself cannot be
 	// diffed -- the hash is what makes credential rotation converge
 	// deterministically instead of either writing every pass or never.
-	IdentityCredentialHashConfigKey = "planton.ai/credential-hash"
+	IdentityCredentialHashConfigKey = "planton.dev/credential-hash"
 
 	// IdentityCATruststorePath is where the LDAP CA bundle (when a manifest
 	// declares one) is mounted in the Keycloak pod; KC_TRUSTSTORE_PATHS
@@ -305,7 +305,7 @@ const (
 
 	// IdentityCABundleHashAnnotation rolls the Keycloak pod when the mounted
 	// LDAP CA bundle changes -- truststores are read at server start.
-	IdentityCABundleHashAnnotation = "planton.ai/ldap-ca-hash"
+	IdentityCABundleHashAnnotation = "planton.dev/ldap-ca-hash"
 
 	// IdentityEmailCATruststorePath is where the mail relay's CA bundle (when
 	// spec.email.smtp.caBundleSecretRef declares one) is mounted; it joins
@@ -320,7 +320,7 @@ const (
 	// IdentityEmailCAHashAnnotation rolls the Keycloak pod when the mounted
 	// relay CA bundle changes -- the one restart email delivery ever costs
 	// the identity server; a rotated relay password never rolls it.
-	IdentityEmailCAHashAnnotation = "planton.ai/email-ca-hash"
+	IdentityEmailCAHashAnnotation = "planton.dev/email-ca-hash"
 )
 
 // IdentityUsersServiceAccountRoles are the realm-management roles the users
@@ -628,7 +628,7 @@ func IdentityRealmImportSecretName(crName string) string {
 // the point of reading says so. Without this note, a person reading the
 // Secret after the admin's first sign-in gets a stale password and a bare
 // "invalid username or password" at the sign-in form.
-const IdentityOneTimePasswordAnnotation = "planton.ai/one-time-password"
+const IdentityOneTimePasswordAnnotation = "planton.dev/one-time-password"
 
 // IdentityOneTimePasswordNote renders the annotation's plain-language
 // explanation: the one-time semantics and the exact recovery path.

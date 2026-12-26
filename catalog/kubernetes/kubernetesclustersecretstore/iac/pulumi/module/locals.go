@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	kubernetesclustersecretstorev1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesclustersecretstore/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -35,7 +33,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetesclustersecretstorev
 	target := iacInput.Target
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesClusterSecretStore.String(),
 	}

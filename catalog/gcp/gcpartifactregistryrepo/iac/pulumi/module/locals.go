@@ -34,7 +34,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpartifactregistryrepov1alph
 	for key, value := range locals.GcpArtifactRegistryRepo.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.RepositoryId
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpArtifactRegistryRepo.String())
 

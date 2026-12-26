@@ -35,8 +35,8 @@ func (v *certManagerCertVerifier) VerifyExists(ctx context.Context, svc *Service
 
 	// Live label-parity guard: both engines must have applied the platform
 	// attribution labels identically.
-	if certificate.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("certificate %s is missing the planton-ai_resource attribution label after deploy (labels: %v)",
+	if certificate.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("certificate %s is missing the planton_dev_kind attribution label after deploy (labels: %v)",
 			certificateID, certificate.Labels)
 	}
 

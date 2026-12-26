@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/gcp/gcplabelkeys"
@@ -96,7 +95,6 @@ func initializeLocals(iacInput *gcpcomputemigv1alpha1.GcpComputeMigIacInput) *Lo
 			locals.GcpLabels[key] = value
 		}
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = strconv.FormatBool(true)
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.MigName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpComputeMig.String())
 

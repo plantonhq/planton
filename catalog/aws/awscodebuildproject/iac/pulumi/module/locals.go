@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awscodebuildprojectv1alpha1 "github.com/plantonhq/planton/catalog/aws/awscodebuildproject/v1alpha1"
@@ -34,7 +32,6 @@ func initializeLocals(ctx *pulumi.Context, in *awscodebuildprojectv1alpha1.AwsCo
 	locals.ProjectName = locals.AwsCodeBuildProject.Metadata.Name
 
 	locals.AwsTags = map[string]string{
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsCodeBuildProject.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsCodeBuildProject.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsCodeBuildProject.String(),

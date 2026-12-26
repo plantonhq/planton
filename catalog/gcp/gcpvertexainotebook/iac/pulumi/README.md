@@ -4,7 +4,7 @@ This Pulumi (Go) module provisions a Vertex AI Workbench instance (`workbench.In
 
 ## Overview
 
-The module enables the Notebooks API (`notebooks.googleapis.com`) and the Compute API (`compute.googleapis.com`, the Workbench VM is a Compute Engine instance) with `disable_on_destroy=false`, so a fresh project works first try and teardown never disables the APIs project-wide. User labels are merged beneath the platform attribution labels (`planton-ai_*`), identically to the Terraform module.
+The module enables the Notebooks API (`notebooks.googleapis.com`) and the Compute API (`compute.googleapis.com`, the Workbench VM is a Compute Engine instance) with `disable_on_destroy=false`, so a fresh project works first try and teardown never disables the APIs project-wide. User labels are merged beneath the platform attribution labels (`planton_dev_*`), identically to the Terraform module.
 
 **The instance name is always sent explicitly** (`spec.instance_name`, falling back to `metadata.name`): the create call derives the cloud-side instance ID from `name`, and engine auto-naming would otherwise append a random suffix that breaks the spec's naming contract.
 

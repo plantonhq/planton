@@ -31,8 +31,8 @@ func (v *projectVerifier) VerifyExists(ctx context.Context, svc *Services, outpu
 
 	// Live label-parity guard: both engines must have applied the platform
 	// attribution labels identically.
-	if project.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("project %s is missing the planton-ai_resource attribution label after deploy (labels: %v)",
+	if project.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("project %s is missing the planton_dev_kind attribution label after deploy (labels: %v)",
 			projectID, project.Labels)
 	}
 	return nil

@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/plantonhq/planton/shared/catalogkind"
 
 	awscertv1 "github.com/plantonhq/planton/catalog/aws/awscertmanagercert/v1alpha1"
@@ -28,7 +26,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *awscertv1.AwsCertManagerCertI
 	// consumers address the certificate through its ARN.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsCertManagerCert.String(),

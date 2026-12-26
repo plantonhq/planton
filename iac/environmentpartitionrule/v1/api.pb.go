@@ -42,7 +42,7 @@ const (
 //	  name: default
 //	spec:
 //	  authoritative_tag_keys:
-//	    - planton.ai/environment
+//	    - planton.dev/env
 //	    - env
 //	    - environment
 //	    - stage

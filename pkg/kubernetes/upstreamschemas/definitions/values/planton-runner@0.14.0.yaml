@@ -123,7 +123,7 @@ build:
   # cluster's other workloads. These place BUILD pods; the top-level
   # nodeSelector and tolerations place the runner itself.
   scheduling:
-    # -- Every label must match the node (e.g. {"planton.ai/workload": "build"}).
+    # -- Every label must match the node (e.g. {"planton.dev/workload": "build"}).
     nodeSelector: {}
     # -- Kubernetes tolerations, in Kubernetes' own shape (key, operator,
     # value, effect, tolerationSeconds), letting build pods onto tainted nodes.

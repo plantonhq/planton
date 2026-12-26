@@ -2,7 +2,6 @@ package module
 
 import (
 	"fmt"
-	"strconv"
 	"strings"
 
 	kubernetesairflowv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesairflow/v1alpha1"
@@ -133,7 +132,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetesairflowv1alpha1.Kub
 	spec := target.Spec
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesAirflow.String(),
 	}

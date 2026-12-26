@@ -5,7 +5,7 @@ Declares a Kubernetes SIG Apps agent-sandbox `SandboxClaim`: a request for one s
 ## What Gets Created
 
 - **One SandboxClaim** in the target namespace, carrying the spec exactly as written.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 The agent-sandbox controller (extensions on) then binds the claim:
 

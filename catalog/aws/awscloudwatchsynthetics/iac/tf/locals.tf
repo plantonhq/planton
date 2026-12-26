@@ -3,12 +3,11 @@ locals {
   # to the canary and every owned group; the association join is
   # untaggable at AWS).
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsCloudwatchSynthetics"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsCloudwatchSynthetics"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # The provider wants one "s3://bucket/prefix" artifact location string;

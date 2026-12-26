@@ -30,7 +30,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcloudrundomainmappingv1alp
 	for key, value := range target.Spec.Labels {
 		gcpLabels[key] = value
 	}
-	gcpLabels[gcplabelkeys.Resource] = "true"
 	gcpLabels[gcplabelkeys.ResourceName] = target.Metadata.Name
 	gcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCloudRunDomainMapping.String())
 

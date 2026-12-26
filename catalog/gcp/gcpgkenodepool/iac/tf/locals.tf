@@ -34,27 +34,26 @@ locals {
   logging_variant   = try(local.nc.logging_variant, "") != "" ? local.nc.logging_variant : null
   max_run_duration  = try(local.nc.max_run_duration, "") != "" ? local.nc.max_run_duration : null
 
-  # The same planton-ai_* label set the Pulumi module applies, so a pool is
+  # The same planton_dev_* label set the Pulumi module applies, so a pool is
   # attributable to its Planton object regardless of the engine that created
   # it. The pool name (not metadata.name) keys the name label so the label
   # matches what is visible in the GCP console.
   base_labels = {
-    "planton-ai_resource" = "true"
-    "planton-ai_name"     = local.attribution_name
-    "planton-ai_kind"     = "gcpgkenodepool"
+    "planton_dev_name" = local.attribution_name
+    "planton_dev_kind" = "gcpgkenodepool"
   }
 
   org_label = (
     var.metadata.org != null && var.metadata.org != ""
-  ) ? { "planton-ai_organization" = var.metadata.org } : {}
+  ) ? { "planton_dev_org" = var.metadata.org } : {}
 
   env_label = (
     var.metadata.env != null && var.metadata.env != ""
-  ) ? { "planton-ai_environment" = var.metadata.env } : {}
+  ) ? { "planton_dev_env" = var.metadata.env } : {}
 
   id_label = (
     var.metadata.id != null && var.metadata.id != ""
-  ) ? { "planton-ai_id" = var.metadata.id } : {}
+  ) ? { "planton_dev_id" = var.metadata.id } : {}
 
   # User resource labels merge in first so the platform attribution labels
   # can never be clobbered by a spec label with the same key. These are GCE

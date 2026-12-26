@@ -4,17 +4,16 @@ locals {
   # patches, org surface, and members are not, and the publishing
   # destination is deliberately untagged (ForceNew tags - see main.tf).
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsGuardDuty"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsGuardDuty"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Stable entry-name keys - the for_each keys both engines share and
   # the output map keys.
-  features          = { for f in var.spec.features : f.name => f }
+  features = { for f in var.spec.features : f.name => f }
 
   # AWS materializes a feature's FULL sub-toggle family server-side:
   # RUNTIME_MONITORING's trio reads back with every undeclared member

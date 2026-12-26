@@ -2,6 +2,7 @@ package module
 
 import (
 	kubernetesgatewayclassv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kubernetesgatewayclass/v1alpha1"
+	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
@@ -23,12 +24,15 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetesgatewayclassv1alpha
 	// the Planton resource name (no namespace qualifier).
 	gatewayClassName := metadata.Name
 
-	labels := map[string]string{
-		"app.kubernetes.io/name":       "gateway-class",
-		"app.kubernetes.io/instance":   metadata.Name,
-		"app.kubernetes.io/managed-by": "planton",
-		"app.kubernetes.io/component":  "gateway-class",
-	}
+	// Planton's identity labels, the same set the OpenTofu module stamps
+	// (one definition: pkg/kubernetes/manifestprojection).
+	labels := manifestprojection.IdentityLabels(manifestprojection.Identity{
+		Kind:         "KubernetesGatewayClass",
+		Name:         metadata.Name,
+		ID:           metadata.Id,
+		Organization: metadata.Org,
+		Environment:  metadata.Env,
+	})
 
 	return &Locals{
 		KubernetesGatewayClass: target,

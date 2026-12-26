@@ -38,8 +38,8 @@ redis.Cache (the cache)
   -- both primary AND secondary faces, so clients can rotate with zero
   downtime; keyless (Entra-only) caches leave them empty.
 - **Identity tags match the Terraform module** key for key and value
-  for value: `resource_kind` is the lowercased CatalogKind enum
-  name, and `resource_id` is written only when `metadata.id` is set.
+  for value: `planton_dev_kind` is the lowercased CatalogKind enum
+  name, and `planton_dev_id` is written only when `metadata.id` is set.
 
 ## Provider
 

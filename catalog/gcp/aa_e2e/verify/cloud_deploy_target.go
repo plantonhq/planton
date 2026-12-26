@@ -30,8 +30,8 @@ func (v *cloudDeployTargetVerifier) VerifyExists(ctx context.Context, svc *Servi
 	if id := outputs["target_id"]; id != "" && target.TargetId != id {
 		return errors.Errorf("deploy target %s target_id output %q does not match live target ID %q", name, id, target.TargetId)
 	}
-	if target.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("deploy target %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, target.Labels)
+	if target.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("deploy target %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, target.Labels)
 	}
 	return nil
 }

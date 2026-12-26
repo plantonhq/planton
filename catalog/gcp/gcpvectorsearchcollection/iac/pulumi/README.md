@@ -10,7 +10,7 @@ and one `gcp.vectorsearch.Index` per `spec.indexes[]` entry.
 | File | Purpose |
 |------|---------|
 | `main.go` | Module entry point; invokes `Resources()` which wires locals, provider, and `collection` |
-| `module/locals.go` | The collection id defaulted from `metadata.name`; the `planton-ai_*` attribution labels |
+| `module/locals.go` | The collection id defaulted from `metadata.name`; the `planton_dev_*` attribution labels |
 | `module/collection.go` | Enables the API; maps the collection, its vector fields, and every index; exports the outputs |
 | `module/outputs.go` | Output key constants (`name`, `collection_id`, `location`, `index_names`, `index_count`) |
 

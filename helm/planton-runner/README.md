@@ -190,8 +190,8 @@ helm install my-runner oci://ghcr.io/plantonhq/charts/planton-runner \
 
 ```bash
 helm upgrade my-runner oci://ghcr.io/plantonhq/charts/planton-runner --reuse-values \
-  --set-json 'build.scheduling.nodeSelector={"planton.ai/workload":"build"}' \
-  --set-json 'build.scheduling.tolerations=[{"key":"planton.ai/workload","operator":"Equal","value":"build","effect":"NoSchedule"}]'
+  --set-json 'build.scheduling.nodeSelector={"planton.dev/workload":"build"}' \
+  --set-json 'build.scheduling.tolerations=[{"key":"planton.dev/workload","operator":"Equal","value":"build","effect":"NoSchedule"}]'
 ```
 
 Every build step that builds an image also declares what it uses, so a pool that scales from zero adds nodes as builds arrive and queues the builds beyond its ceiling.

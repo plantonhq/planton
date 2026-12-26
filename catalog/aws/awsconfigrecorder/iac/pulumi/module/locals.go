@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsconfigrecorderv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsconfigrecorder/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -30,7 +28,6 @@ func initializeLocals(_ *pulumi.Context, in *awsconfigrecorderv1alpha1.AwsConfig
 	// the map exists for convention and future taggable satellites.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: metadata.Org,
 		awstagkeys.Environment:  metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsConfigRecorder.String(),

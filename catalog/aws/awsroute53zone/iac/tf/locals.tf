@@ -5,12 +5,11 @@ locals {
 
   # Resource-identity tags follow the catalog convention.
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsRoute53Zone"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsRoute53Zone"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Private-zone VPC set — vpc_region defaults to the zone's region so

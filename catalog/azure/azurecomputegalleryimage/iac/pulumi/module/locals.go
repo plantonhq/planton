@@ -34,7 +34,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurecomputegalleryimagev1a
 	// (cost center, owner) can override the derived values where they
 	// collide.
 	locals.MetadataTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureComputeGalleryImage.String()),
 	}

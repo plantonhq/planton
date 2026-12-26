@@ -38,7 +38,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurevirtualmachinescaleset
 	locals.ComputerNamePrefix = spec.OsProfile.ComputerNamePrefix
 
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureVirtualMachineScaleSet.String()),
 	}

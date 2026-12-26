@@ -456,15 +456,15 @@ func TestRunnerDeployment_BuildScheduling(t *testing.T) {
 	}
 
 	cfg := testRunnerConfig()
-	cfg.BuildNodeSelector = map[string]string{"planton.ai/workload": "build"}
+	cfg.BuildNodeSelector = map[string]string{"planton.dev/workload": "build"}
 	cfg.BuildTolerations = []corev1.Toleration{{
-		Key: "planton.ai/workload", Operator: corev1.TolerationOpEqual, Value: "build", Effect: corev1.TaintEffectNoSchedule,
+		Key: "planton.dev/workload", Operator: corev1.TolerationOpEqual, Value: "build", Effect: corev1.TaintEffectNoSchedule,
 	}}
 	envMap = envVarMap(RunnerDeployment(cfg).Spec.Template.Spec.Containers[0].Env)
-	if got, want := envMap["BUILD_NODE_SELECTOR"], `{"planton.ai/workload":"build"}`; got != want {
+	if got, want := envMap["BUILD_NODE_SELECTOR"], `{"planton.dev/workload":"build"}`; got != want {
 		t.Errorf("BUILD_NODE_SELECTOR = %q, want %q", got, want)
 	}
-	if got, want := envMap["BUILD_TOLERATIONS"], `[{"key":"planton.ai/workload","operator":"Equal","value":"build","effect":"NoSchedule"}]`; got != want {
+	if got, want := envMap["BUILD_TOLERATIONS"], `[{"key":"planton.dev/workload","operator":"Equal","value":"build","effect":"NoSchedule"}]`; got != want {
 		t.Errorf("BUILD_TOLERATIONS = %q, want %q", got, want)
 	}
 

@@ -514,7 +514,7 @@ test("the store step composes the Worker through the team's overlay, and stores 
   const store = bash("store", {
     ...kubectl, REAL_KUBECTL: realKubectl, SOURCE_PATH: r.dir, PROJECT_ROOT: ".", KUSTOMIZE_BASE_DIRECTORY: "_kustomize",
     WRANGLER_ENVIRONMENTS: "prod dev", CONFIG_MAP_NAME: "site-manifests", CONFIG_MAP_NAMESPACE: "run-ns",
-    OWNER_LABEL_KEY: "planton.ai/owner", OWNER_LABEL_VALUE: "site",
+    OWNER_LABEL_KEY: "planton.dev/owner", OWNER_LABEL_VALUE: "site",
   });
   succeeded(store);
   const args = JSON.parse(fs.readFileSync(kubectl.STUB_APPLIED, "utf8"));

@@ -31,8 +31,8 @@ func (v *artifactRegistryRepoVerifier) VerifyExists(ctx context.Context, svc *Se
 
 	// The platform attribution labels are the cross-engine parity canary:
 	// a missing set means one engine stamped labels and the other did not.
-	if repo.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("artifact registry repository %s missing the planton-ai_resource attribution label after deploy (labels: %v)", repositoryPath, repo.Labels)
+	if repo.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("artifact registry repository %s missing the planton_dev_kind attribution label after deploy (labels: %v)", repositoryPath, repo.Labels)
 	}
 
 	// The name output must be the live short name (the repository ID tail

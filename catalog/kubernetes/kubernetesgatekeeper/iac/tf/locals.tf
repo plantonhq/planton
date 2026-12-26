@@ -35,13 +35,12 @@ locals {
   # injected into the chart's own resources; Helm owns those).
   labels = merge(
     {
-      "planton.ai/resource"      = "true"
-      "planton.ai/resource-name" = var.metadata.name
-      "planton.ai/resource-kind" = "KubernetesGatekeeper"
+      "planton.dev/name" = var.metadata.name
+      "planton.dev/kind" = "KubernetesGatekeeper"
     },
-    try(var.metadata.id, "") != "" ? { "planton.ai/resource-id" = var.metadata.id } : {},
-    try(var.metadata.org, "") != "" ? { "planton.ai/organization" = var.metadata.org } : {},
-    try(var.metadata.env, "") != "" ? { "planton.ai/environment" = var.metadata.env } : {}
+    try(var.metadata.id, "") != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    try(var.metadata.org, "") != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    try(var.metadata.env, "") != "" ? { "planton.dev/env" = var.metadata.env } : {}
   )
 
   # The self-management exemption label on the module-created namespace

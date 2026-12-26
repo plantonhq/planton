@@ -169,7 +169,7 @@ func TestTheEnvironmentCarriesTheScriptsWholeContract(t *testing.T) {
 		}
 	}
 	labels, _ := json.Marshal(locals.Labels)
-	if got := provided["SECRET_LABELS"]; got != string(labels) || !strings.HasPrefix(got, `{"planton.ai/environment":"prod",`) {
+	if got := provided["SECRET_LABELS"]; got != string(labels) || !strings.HasPrefix(got, `{"planton.dev/env":"prod",`) {
 		t.Errorf("SECRET_LABELS = %s, want the resource's labels %s as key-sorted JSON (OpenTofu's jsonencode)", got, labels)
 	}
 	if provided["GRAFANA_URL"] != "http://hub.observability.svc.cluster.local" {

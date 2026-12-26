@@ -31,8 +31,8 @@ func (v *certManagerIssuanceConfigVerifier) VerifyExists(ctx context.Context, sv
 
 	// Live label-parity guard: both engines must have applied the platform
 	// attribution labels identically.
-	if issuanceConfig.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("certificate issuance config %s is missing the planton-ai_resource attribution label after deploy (labels: %v)",
+	if issuanceConfig.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("certificate issuance config %s is missing the planton_dev_kind attribution label after deploy (labels: %v)",
 			issuanceConfigID, issuanceConfig.Labels)
 	}
 

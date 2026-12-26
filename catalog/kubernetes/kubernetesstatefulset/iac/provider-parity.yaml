@@ -215,7 +215,7 @@ resources:
         arg: persistentVolumeClaimRetentionPolicy
     moduleOwned:
       - arg: selector
-        reason: "the workload's selector labels (app and planton.ai/name, from metadata.name), which the renderer writes on every object; Kubernetes never lets a selector change, so it is fixed by the resource's identity"
+        reason: "the workload's selector labels (app and planton.dev/name, from metadata.name), which the renderer writes on every object; Kubernetes never lets a selector change, so it is fixed by the resource's identity"
       - arg: serviceName
         reason: "the governing headless Service the module creates under metadata.name, the source of each replica's stable DNS name; the renderer writes it on every object"
       - arg: volumeClaimTemplates.apiVersion

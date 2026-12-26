@@ -83,7 +83,7 @@ func TestDeploymentAnotherInstallationCreatedIsRefused(t *testing.T) {
 	for part, want := range map[string]string{
 		f.Observed: "Deployment agent-sandbox-system/agent-sandbox-controller already runs on the cluster and was not created by this KubernetesAgentSandboxController (last written by field manager(s) kubectl-client-side-apply)",
 		f.Meaning:  "another installation of the same software runs here",
-		f.NextStep: "kubectl -n agent-sandbox-system label deployment agent-sandbox-controller planton.ai/kind=KubernetesAgentSandboxController",
+		f.NextStep: "kubectl -n agent-sandbox-system label deployment agent-sandbox-controller planton.dev/kind=KubernetesAgentSandboxController",
 	} {
 		if !strings.Contains(part, want) {
 			t.Errorf("refusal lacks %q:\n%s", want, err)
@@ -119,7 +119,7 @@ func TestNamespaceAnotherComponentOwnsMustExist(t *testing.T) {
 			t.Errorf("refusal lacks %q:\n%s", want, err)
 		}
 	}
-	present := namespaceObject(map[string]string{"planton.ai/kind": "KubernetesNamespace"})
+	present := namespaceObject(map[string]string{"planton.dev/kind": "KubernetesNamespace"})
 	if err := refuse(cluster(present), kind, ownedByAnother, []Workload{controller}); err != nil {
 		t.Fatalf("a namespace another component created is exactly what create_namespace false expects: %v", err)
 	}
@@ -191,7 +191,7 @@ func TestForeignDaemonSetIsRefusedInItsOwnWords(t *testing.T) {
 	}
 	for part, want := range map[string]string{
 		f.Observed: "DaemonSet ate-system/atelet already runs on the cluster and was not created by this KubernetesAgentSandboxController (last written by field manager(s) kubectl-client-side-apply)",
-		f.NextStep: "kubectl -n ate-system label daemonset atelet planton.ai/kind=KubernetesAgentSandboxController",
+		f.NextStep: "kubectl -n ate-system label daemonset atelet planton.dev/kind=KubernetesAgentSandboxController",
 	} {
 		if !strings.Contains(part, want) {
 			t.Errorf("refusal lacks %q:\n%s", want, err)

@@ -1,20 +1,24 @@
-// Package azuretagkeys names the identity tags every Azure module writes on
-// the resources it creates.
-//
-// Unlike AWS (planton.ai/* keys) and GCP (planton-ai_* labels), Azure tags
-// use plain snake_case keys. The OpenTofu modules spell these same keys as
-// literals in iac/tf/locals.tf, and
-// hack/guards/ensure_cross_engine_azure_tag_values.sh holds both engines to
-// the same keys and values: resource_kind is the kind's CatalogKind
-// enum name lowercased, and resource_id is written only when the resource
-// has an id.
+// Package azuretagkeys names the identity tags every Azure module writes on the
+// resources it creates. Azure refuses "/" in a key, so each key is the
+// normalized form planton_dev_<field> (labelkeys.NormalizedPrefix), each
+// mirroring the manifest field it carries. The OpenTofu modules spell the
+// same keys as literals in iac/tf/locals.tf; hack/guards hold both engines to
+// one set.
 package azuretagkeys
 
+import (
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/labels/labelkeys"
+)
+
 const (
-	Resource     = "resource"
-	ResourceName = "resource_name"
-	ResourceKind = "resource_kind"
-	ResourceId   = "resource_id"
-	Organization = "organization"
-	Environment  = "environment"
+	// Organization carries metadata.org.
+	Organization = labelkeys.NormalizedPrefix + "org"
+	// Environment carries metadata.env.
+	Environment = labelkeys.NormalizedPrefix + "env"
+	// ResourceKind carries the catalog kind.
+	ResourceKind = labelkeys.NormalizedPrefix + "kind"
+	// ResourceId carries metadata.id, the infra component's id.
+	ResourceId = labelkeys.NormalizedPrefix + "id"
+	// ResourceName carries metadata.name.
+	ResourceName = labelkeys.NormalizedPrefix + "name"
 )

@@ -4,7 +4,7 @@
 # only by their Name tags and by what each contains. metadata.env carries
 # the environment for the future partition-scoring axis. The managed-by
 # label marks the fixture for orphan sweeps; the eval pipeline redacts it
-# (and every planton.ai/* identity tag) from the proposer's view.
+# (and every planton.dev/* identity tag) from the proposer's view.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsVpc
 metadata:

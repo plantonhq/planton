@@ -200,7 +200,7 @@ resources:
         arg: updateStrategy.rollingUpdate
     moduleOwned:
       - arg: selector
-        reason: "the workload's selector labels (app and planton.ai/name, from metadata.name), which the renderer writes on every object; Kubernetes never lets a selector change, so it is fixed by the resource's identity"
+        reason: "the workload's selector labels (app and planton.dev/name, from metadata.name), which the renderer writes on every object; Kubernetes never lets a selector change, so it is fixed by the resource's identity"
       - arg: template.metadata.name
         reason: the controller names each pod it creates; a template carries no name of its own
       - arg: template.metadata.generateName

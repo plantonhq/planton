@@ -47,7 +47,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureapplicationinsightsv1a
 	// Identity tags derived from metadata; user tags merge OVER these (the
 	// governance surface belongs to the user).
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureApplicationInsights.String()),
 	}

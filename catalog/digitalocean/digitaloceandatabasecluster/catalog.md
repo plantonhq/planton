@@ -12,7 +12,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Maintenance Window** — configured only when `maintenanceWindow` is provided; pins automatic updates to a weekly slot
 - **Engine Tuning** — `sqlMode` on MySQL clusters and `evictionPolicy` on Redis/Valkey clusters
 - **Backup Restore** — consumed only when `backupRestore` is provided; provisions the new cluster from a backup of an existing cluster (creation-time only, never read back)
-- **DigitalOcean Tags** — your `tags` plus six resource metadata tags (resource marker, name, kind, organization, environment, id) applied automatically for tracking; DigitalOcean caps the comma-joined total at 255 characters, and both provisioners check the budget before creating anything
+- **DigitalOcean Tags** — your `tags` plus five resource metadata tags (name, kind, organization, environment, id) applied automatically for tracking; DigitalOcean caps the comma-joined total at 255 characters, and both provisioners check the budget before creating anything
 
 ## Before You Deploy
 

@@ -26,7 +26,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpgcsbucketv1alpha1.GcpGcsBu
 	for key, value := range locals.GcpGcsBucket.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.GcpGcsBucket.Spec.BucketName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpGcsBucket.String())
 

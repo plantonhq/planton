@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	"github.com/pkg/errors"
 	kuberneteskafkaconnectorv1alpha1 "github.com/plantonhq/planton/catalog/kubernetes/kuberneteskafkaconnector/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/kubernetes/kuberneteslabelkeys"
@@ -42,7 +40,6 @@ func Resources(ctx *pulumi.Context, iacInput *kuberneteskafkaconnectorv1alpha1.K
 	}
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesKafkaConnector.String(),
 	}

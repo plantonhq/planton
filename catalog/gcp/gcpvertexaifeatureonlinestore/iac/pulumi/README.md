@@ -7,7 +7,7 @@ This directory contains the Pulumi implementation for a Vertex AI Feature Store 
 | File | Purpose |
 |------|---------|
 | `main.go` | Module entry point; invokes `Resources()` which wires locals, provider, and `featureOnlineStore` |
-| `module/locals.go` | The `planton-ai_*` attribution labels |
+| `module/locals.go` | The `planton_dev_*` attribution labels |
 | `module/feature_online_store.go` | Enables the API; maps the store, its storage, endpoint, and key; exports the outputs |
 | `module/feature_views.go` | Maps every feature view with its source and sync config |
 | `module/outputs.go` | Output key constants |

@@ -9,12 +9,11 @@ locals {
   # tagging is the only tagging surface this module manages; user-defined
   # custom tags are a platform-wide concern, not per-kind spec surface.
   aws_tags = {
-    "Name"                     = local.resource_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsStepFunction"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = local.resource_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsStepFunction"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # State machine type -- STANDARD when unset. Changing the type replaces the

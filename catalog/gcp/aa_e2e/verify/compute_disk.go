@@ -35,8 +35,8 @@ func (v *computeDiskVerifier) VerifyExists(ctx context.Context, svc *Services, o
 
 	// The platform attribution labels are the cross-engine parity canary:
 	// a missing set means one engine stamped labels and the other did not.
-	if disk.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("compute disk %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, disk.Labels)
+	if disk.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("compute disk %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, disk.Labels)
 	}
 
 	// type is exported normalized to the plain name on both engines; the

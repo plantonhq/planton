@@ -769,7 +769,7 @@ the core install carries. Every lane that installs more turns keep off,
 which leaves the remaining names free for the owned-elsewhere lane to
 plant. Such kinds add three failure classes, asserted in three parts by
 their own verifier: `workload-owned-elsewhere` (a Deployment under a fixed
-name exists without the kind's `planton.ai/kind` label; the verifier
+name exists without the kind's `planton.dev/kind` label; the verifier
 checks it gained none), `namespace-missing` (`create_namespace` is off and
 the namespace's owner has not created it), and `namespace-owned-elsewhere`
 (`create_namespace` is on and someone else created the namespace). Their
@@ -3179,7 +3179,7 @@ attempted after noticing the deploy line typically answers NotFound
 (live hit 2026-08-12: a target group's whole lifecycle ran in ~70s and
 the first probe missed the window). Start a background poller BEFORE
 launching the lane — poll the resource's fixed cloud-side name (or its
-`planton.ai/resource-id` tag) every few seconds, capture the evidence
+`planton.dev/id` tag) every few seconds, capture the evidence
 calls the moment it exists, and let it idle through both engines' windows
 so each lane's instance is sampled independently. The poller doubles as
 per-engine attribution: two capture blocks with different resource IDs
@@ -3840,7 +3840,7 @@ where the truth lives.
 resource carries fails `422 tag <name> does not exist` — Droplets (and
 volumes) create tags implicitly when they declare them, firewalls do not.
 The firewall `full` scenario targets the fixture Droplet's own Planton
-identity tag (`planton-ai_name:<fixture name>`), the one tag guaranteed to
+identity tag (`planton_dev_name:<fixture name>`), the one tag guaranteed to
 exist once the fixture is up; a scenario that wants a tag of its own must
 put it on a Droplet first.
 
@@ -3891,7 +3891,7 @@ Nine resources round-tripped blind on the first run.
 
 **Tags outlive the resources that created them, and unset-region Droplets
 seed default VPCs.** Two residue classes the sweep must know: (1) every
-implicitly created tag (`planton-ai_*` labels, `planton-e2e`, `env:e2e`)
+implicitly created tag (`planton_dev_*` labels, `planton-e2e`, `env:e2e`)
 stays on the account after its resources are gone — free, but not ours to
 leave; the session-end sweep lists `GET /v2/tags` and deletes the ones the
 lanes created. (2) A Droplet created with no region lands wherever
@@ -3977,8 +3977,8 @@ exceed 255 characters`), and eight probes pinned the rule exactly: the tag
 names joined by commas may be at most 255 characters (six tags summing to
 250 pass and 251 fail; three tags summing to 253 pass and 254 fail; colons
 count as one character; the tag count matters only through the commas).
-The six Planton label tags carry `metadata.name` twice (`planton-ai_name:`
-and `planton-ai_id:`), so the `planton-oss-e2e-<kind>-<scenario>` names
+The six Planton label tags carry `metadata.name` twice (`planton_dev_name:`
+and `planton_dev_id:`), so the `planton-oss-e2e-<kind>-<scenario>` names
 of a long kind blow the budget by themselves (the database cluster's
 `minimal` joined to 257) — database scenarios use the kind's id prefix
 instead (`planton-oss-e2e-dodb-min`, the shape the AWS catalog already

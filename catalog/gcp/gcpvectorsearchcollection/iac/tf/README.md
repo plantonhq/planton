@@ -22,7 +22,7 @@ re-apply creates the next (the Pulumi module chains them).
 |------|---------|
 | `provider.tf` | Terraform block and Google provider configuration |
 | `variables.tf` | `metadata` and `spec` variable definitions (generated from the spec; the tfvars converter flattens refs to plain strings) |
-| `locals.tf` | Ambient project fallback, the collection id defaulted from `metadata.name`, null-for-empty optionals, the `planton-ai_*` labels, the index map |
+| `locals.tf` | Ambient project fallback, the collection id defaulted from `metadata.name`, null-for-empty optionals, the `planton_dev_*` labels, the index map |
 | `main.tf` | `google_project_service`, `google_vector_search_collection`, `google_vector_search_index` |
 | `outputs.tf` | `name`, `collection_id`, `location`, `index_names`, `index_count` |
 

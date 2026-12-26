@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awsfsxopenzfsfilesystemv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsfsxopenzfsfilesystem/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -24,7 +22,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsfsxopenzfsfilesystemv1al
 	// two engines' physical identity converged.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsFsxOpenzfsFileSystem.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsFsxOpenzfsFileSystem.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsFsxOpenzfsFileSystem.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsFsxOpenzfsFileSystem.String(),

@@ -5,7 +5,7 @@ Declares a prometheus-operator `PodMonitor`: a namespaced object telling every P
 ## What Gets Created
 
 - **One PodMonitor** in the target namespace, carrying the selector and endpoints exactly as written.
-- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.ai/resource`, `resource-name`, `resource-kind`, `resource-id`, `organization`, `environment`) stamped on top.
+- **Labels on the object**: the spec's `labels`, with Planton's identity labels (`planton.dev/name`, `planton.dev/kind`, `planton.dev/id`, `planton.dev/org`, `planton.dev/env`) stamped on top.
 
 The prometheus-operator renders the monitor into the scrape configuration of every Prometheus whose PodMonitor selector matches it: each running pod matching `selector` contributes one target per declared container port each entry of `pod_metrics_endpoints` selects. Nothing else is created.
 

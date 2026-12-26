@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awswafregexpatternsetv1alpha1 "github.com/plantonhq/planton/catalog/aws/awswafregexpatternset/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -22,7 +20,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awswafregexpatternsetv1alph
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsWafRegexPatternSet.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsWafRegexPatternSet.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsWafRegexPatternSet.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsWafRegexPatternSet.String(),

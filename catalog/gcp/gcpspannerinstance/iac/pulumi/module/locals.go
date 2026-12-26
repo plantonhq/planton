@@ -32,7 +32,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpspannerinstancev1alpha1.Gc
 	for key, value := range locals.GcpSpannerInstance.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.InstanceName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpSpannerInstance.String())
 

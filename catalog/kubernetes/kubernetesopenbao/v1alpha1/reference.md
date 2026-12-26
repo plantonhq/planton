@@ -147,7 +147,7 @@ spec:
   helmValues: |
     server:
       annotations:
-        example.planton.ai/full-surface: "true"
+        example.planton.dev/full-surface: "true"
 ```
 
 ## Spec Fields

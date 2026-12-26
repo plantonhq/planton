@@ -591,8 +591,8 @@ var (
 	// pods in order, delete the volumes, delete the backup chunks). A kind
 	// without an object_name field names its object after metadata.name.
 	//
-	// Planton's identity labels (planton.ai/resource, resource-name,
-	// resource-kind, resource-id, organization, environment) are stamped on top
+	// Planton's identity labels (planton.dev/name, planton.dev/kind,
+	// planton.dev/id, planton.dev/org, planton.dev/env) are stamped on top
 	// and always win, so a manifest can never relabel an object as another
 	// resource. The routing is implemented once, in
 	// pkg/kubernetes/manifestprojection, which both the generated Terraform

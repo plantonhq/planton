@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	awsroute53zonev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsroute53zone/v1alpha1"
@@ -35,7 +34,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awsroute53zonev1alpha1.AwsR
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.ZoneName,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsRoute53Zone.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsRoute53Zone.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsRoute53Zone.String(),

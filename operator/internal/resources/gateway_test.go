@@ -153,7 +153,7 @@ func TestGatewayDeployment_ConfigHashRollsThePod(t *testing.T) {
 	cfg := GatewayConfig{Resources: Effective(SizingGateway, nil), CRName: "planton", Namespace: "default", ConfigHash: "abc123"}
 	deploy := GatewayDeployment(cfg)
 
-	if got := deploy.Spec.Template.Annotations["planton.ai/gateway-config-hash"]; got != "abc123" {
+	if got := deploy.Spec.Template.Annotations["planton.dev/gateway-config-hash"]; got != "abc123" {
 		t.Errorf("config hash annotation = %q, want abc123 (nginx only reads config at startup)", got)
 	}
 }

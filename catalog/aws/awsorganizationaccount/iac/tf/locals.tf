@@ -3,12 +3,11 @@ locals {
   # account resource is the kind's one taggable surface (the contact
   # and region satellites are untaggable).
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsOrganizationAccount"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsOrganizationAccount"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # Alternate contacts key by the same type token the provider imports

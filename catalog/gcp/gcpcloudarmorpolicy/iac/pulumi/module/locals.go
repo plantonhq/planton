@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpprovider "github.com/plantonhq/planton/catalog/gcp"
@@ -52,7 +51,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcloudarmorpolicyv1alpha1.G
 	for key, value := range locals.GcpCloudArmorPolicy.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = strconv.FormatBool(true)
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.PolicyName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCloudArmorPolicy.String())
 

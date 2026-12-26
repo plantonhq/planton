@@ -39,7 +39,7 @@ The module receives an `AzureKeyVaultKeyIacInput` containing:
 | `key_id` | Versioned data-plane ID (pins consumers) |
 | `versionless_id` | Versionless data-plane ID -- the CMK reference that follows rotation |
 | `key_name` / `version` | Name and current version |
-| `resource_id` / `resource_versionless_id` | ARM (control-plane) IDs |
+| `planton_dev_id` / `resource_versionless_id` | ARM (control-plane) IDs |
 | `public_key_pem` / `public_key_openssh` | The public half |
 
 ## Operational Notes

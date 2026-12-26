@@ -24,9 +24,8 @@ func TestRedactSeedFingerprints(t *testing.T) {
 					"VpcId": "vpc-1",
 					"Tags": []any{
 						// Fingerprints -- must be stripped.
-						tag("planton.ai/resource", "true"),
-						tag("planton.ai/resource-kind", "AwsVpc"),
-						tag("planton.ai/environment", "prod"),
+						tag("planton.dev/kind", "AwsVpc"),
+						tag("planton.dev/env", "prod"),
 						tag("e2e-catalog-kind", "awsvpc"),
 						tag("managed-by", "planton-e2e"),
 						// Realistic signals -- must stay.

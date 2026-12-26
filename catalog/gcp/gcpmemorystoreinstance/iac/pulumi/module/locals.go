@@ -26,7 +26,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpmemorystoreinstancev1alpha
 	for key, value := range locals.GcpMemorystoreInstance.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.GcpMemorystoreInstance.Spec.InstanceName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpMemorystoreInstance.String())
 

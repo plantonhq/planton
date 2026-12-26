@@ -24,9 +24,9 @@ spec:
       namespace: ate-system
       labels:
         app: ate-api-server
-        planton.ai/kind: KubernetesAgentSubstrate
+        planton.dev/kind: KubernetesAgentSubstrate
       annotations:
-        planton.ai/agent-substrate-version: v0.6.0
+        planton.dev/agent-substrate-version: v0.6.0
     spec:
       replicas: 1
       selector:

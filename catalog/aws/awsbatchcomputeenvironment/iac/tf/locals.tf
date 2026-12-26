@@ -3,12 +3,11 @@ locals {
   # compute environment itself; tags for the EC2 instances Batch launches
   # are a separate concern carried by spec.compute_resources.resource_tags.
   aws_tags = {
-    "Name"                     = var.metadata.name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsBatchComputeEnvironment"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = var.metadata.name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsBatchComputeEnvironment"
+    "planton.dev/id"   = var.metadata.id
   }
 
   cr = var.spec.compute_resources

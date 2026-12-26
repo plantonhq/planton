@@ -23,13 +23,12 @@ locals {
   # provisioners tag identically. Tags land on every member droplet.
   planton_tags = concat(
     [
-      "planton-ai_resource:true",
-      "planton-ai_name:${var.metadata.name}",
-      "planton-ai_kind:DigitalOceanDropletAutoscalePool",
+      "planton_dev_name:${var.metadata.name}",
+      "planton_dev_kind:DigitalOceanDropletAutoscalePool",
     ],
-    try(var.metadata.org, "") != "" && var.metadata.org != null ? ["planton-ai_organization:${var.metadata.org}"] : [],
-    try(var.metadata.env, "") != "" && var.metadata.env != null ? ["planton-ai_environment:${var.metadata.env}"] : [],
-    try(var.metadata.id, "") != "" && var.metadata.id != null ? ["planton-ai_id:${var.metadata.id}"] : [],
+    try(var.metadata.org, "") != "" && var.metadata.org != null ? ["planton_dev_org:${var.metadata.org}"] : [],
+    try(var.metadata.env, "") != "" && var.metadata.env != null ? ["planton_dev_env:${var.metadata.env}"] : [],
+    try(var.metadata.id, "") != "" && var.metadata.id != null ? ["planton_dev_id:${var.metadata.id}"] : [],
   )
 
   tags = distinct(concat(coalesce(var.spec.droplet_template.tags, []), local.planton_tags))

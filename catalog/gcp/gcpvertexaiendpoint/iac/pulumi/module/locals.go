@@ -45,7 +45,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpvertexaiendpointv1alpha1.G
 	for key, value := range locals.GcpVertexAiEndpoint.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = strings.ToLower(locals.GcpVertexAiEndpoint.Metadata.Name)
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpVertexAiEndpoint.String())
 

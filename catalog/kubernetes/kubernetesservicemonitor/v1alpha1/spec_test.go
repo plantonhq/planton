@@ -146,7 +146,7 @@ var _ = ginkgo.Describe("KubernetesServiceMonitor Validation Tests", func() {
 		ginkgo.It("accepts every top-level setting at its upstream shape", func() {
 			s := input.Spec
 			s.Labels = map[string]string{"release": "management-hub-metrics"}
-			s.Annotations = map[string]string{"planton.ai/owner": "platform"}
+			s.Annotations = map[string]string{"planton.dev/owner": "platform"}
 			s.JobLabel = "app.kubernetes.io/name"
 			s.TargetLabels = []string{"team"}
 			s.PodTargetLabels = []string{"app.kubernetes.io/version"}

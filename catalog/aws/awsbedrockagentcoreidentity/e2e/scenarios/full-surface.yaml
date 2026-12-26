@@ -28,7 +28,7 @@ spec:
       # reserved/documentation TLDs (".test" fails with "Invalid redirect
       # url"); a real-TLD https URL or http://localhost is required.
       allowedResourceOauth2ReturnUrls:
-        - https://e2e.planton.ai/oauth/callback
+        - https://e2e.planton.dev/oauth/callback
   apiKeyCredentialProviders:
     - name: planton-e2e-api-key
       apiKey: planton-e2e-throwaway-key-value

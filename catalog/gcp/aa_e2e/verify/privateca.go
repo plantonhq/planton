@@ -35,8 +35,8 @@ func privatecaReadBack(ctx context.Context, svc *Services, what string, outputs 
 		return nil, errors.Wrapf(err, "%s %s not found after deploy", what, name)
 	}
 	labels, _ := resource["labels"].(map[string]interface{})
-	if labels["planton-ai_resource"] != "true" {
-		return nil, errors.Errorf("%s %s missing the planton-ai_resource attribution label after deploy", what, name)
+	if labels["planton_dev_kind"] == "" {
+		return nil, errors.Errorf("%s %s missing the planton_dev_kind attribution label after deploy", what, name)
 	}
 	if got := outputs[idKey]; got != lastPathSegment(name) {
 		return nil, errors.Errorf("%s %s %s output %q does not match its name", what, name, idKey, got)

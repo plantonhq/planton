@@ -35,8 +35,8 @@ shared package for charts that carry CRDs, `keptcrds`:
 - The pinned chart is rendered in-process (Helm SDK, client-only, against
   the cluster's own Kubernetes version) with the release's own values
   plus `installCRDs: true`; the CustomResourceDefinition documents are
-  kept, stamped with `planton.ai/crd-source-chart` and
-  `planton.ai/crd-source-version`, and applied one `yaml.ConfigGroup`
+  kept, stamped with `planton.dev/crd-source-chart` and
+  `planton.dev/crd-source-version`, and applied one `yaml.ConfigGroup`
   per CRD keyed by the CRD's own `metadata.name`, ahead of the release.
 - `installCRDs: false` is re-pinned AFTER the escape-hatch merge and the
   release installs with `SkipCrds`, so Helm never touches the CRDs

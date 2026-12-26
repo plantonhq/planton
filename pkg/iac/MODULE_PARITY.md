@@ -94,8 +94,8 @@ matching `pulumi/module/*.go`), confirm both sides agree on:
   empty-value contract in the Terraform module with `try(..., "")` so both engines
   export identical values for the absent case.
 - **Labels.** Same keys and values. The resource-identity labels are the
-  `kuberneteslabelkeys` set (`planton.ai/resource`, `planton.ai/name`, `planton.ai/kind`,
-  `planton.ai/id`, `planton.ai/organization`, `planton.ai/environment`); the kind value
+  `kuberneteslabelkeys` set (`planton.dev/name`, `planton.dev/kind`,
+  `planton.dev/id`, `planton.dev/org`, `planton.dev/env`); the kind value
   is the `CatalogKind` enum string (e.g. `KubernetesPostgres`), and the id label is
   present only when `metadata.id` is set.
 - **Pod / service selectors.** Selectors must match the labels the operator/helm chart

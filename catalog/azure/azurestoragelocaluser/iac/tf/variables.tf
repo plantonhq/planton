@@ -42,7 +42,7 @@ variable "spec" {
     home_directory = optional(string)
 
     # Per-resource grants: service is the spec enum's name string (BLOB,
-    # FILE); resource_name references are resolved to a literal
+    # FILE); planton_dev_name references are resolved to a literal
     # container/share name by the platform before the module runs; the
     # five booleans pick the granted operations.
     permission_scopes = optional(list(object({

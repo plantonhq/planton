@@ -45,7 +45,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureuserassignedidentityv1
 	// (cost center, owner) can override the derived values where they
 	// collide.
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureUserAssignedIdentity.String()),
 	}

@@ -68,8 +68,8 @@ func (v *vertexAiIndexVerifier) VerifyExists(ctx context.Context, svc *Services,
 		return errors.Wrapf(err, "vertex ai index %s not found after deploy", indexID)
 	}
 
-	if index.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("vertex ai index %s missing the planton-ai_resource attribution label after deploy", indexID)
+	if index.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("vertex ai index %s missing the planton_dev_kind attribution label after deploy", indexID)
 	}
 
 	// The numeric index_name output must match the live resource ID —

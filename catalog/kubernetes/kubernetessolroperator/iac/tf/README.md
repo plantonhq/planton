@@ -20,7 +20,7 @@ the catalog's shared block for charts that carry CRDs, the generated
 `helm_crds.tf`: `data "helm_template"` renders the pinned chart at plan
 time with the release's own values plus the subchart's CRD switch turned
 on, the CustomResourceDefinition documents are kept, stamped with
-`planton.ai/crd-source-chart` and `planton.ai/crd-source-version`, and
+`planton.dev/crd-source-chart` and `planton.dev/crd-source-version`, and
 applied one `kubectl_manifest` per CRD keyed by the CRD's own
 `metadata.name`:
 

@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpprovider "github.com/plantonhq/planton/catalog/gcp"
@@ -26,7 +25,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpglobaladdressv1alpha1.GcpG
 	for key, value := range locals.GcpGlobalAddress.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = strconv.FormatBool(true)
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.GcpGlobalAddress.Spec.AddressName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpGlobalAddress.String())
 

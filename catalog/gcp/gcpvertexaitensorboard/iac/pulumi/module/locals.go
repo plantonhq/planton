@@ -38,7 +38,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpvertexaitensorboardv1alpha
 	for key, value := range locals.GcpVertexAiTensorboard.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = metadata.Name
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpVertexAiTensorboard.String())
 

@@ -5,12 +5,11 @@ locals {
 
   # Resource-identity tags, matching the Pulumi module key-for-key.
   aws_tags = {
-    "Name"                     = local.node_group_name
-    "planton.ai/resource"      = "true"
-    "planton.ai/organization"  = var.metadata.org
-    "planton.ai/environment"   = var.metadata.env
-    "planton.ai/resource-kind" = "AwsEksNodeGroup"
-    "planton.ai/resource-id"   = var.metadata.id
+    "Name"             = local.node_group_name
+    "planton.dev/org"  = var.metadata.org
+    "planton.dev/env"  = var.metadata.env
+    "planton.dev/kind" = "AwsEksNodeGroup"
+    "planton.dev/id"   = var.metadata.id
   }
 
   # The proto enum arrives as its lowercase value name (pruned entirely for

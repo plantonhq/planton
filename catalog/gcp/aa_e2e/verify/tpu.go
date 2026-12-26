@@ -40,8 +40,8 @@ func (v *tpuVmVerifier) VerifyExists(ctx context.Context, svc *Services, outputs
 		return errors.Errorf("tpu vm %s is %q after deploy, expected READY", name, state)
 	}
 	labels, _ := node["labels"].(map[string]interface{})
-	if labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("tpu vm %s missing the planton-ai_resource attribution label after deploy", name)
+	if labels["planton_dev_kind"] == "" {
+		return errors.Errorf("tpu vm %s missing the planton_dev_kind attribution label after deploy", name)
 	}
 	if endpoints, _ := node["networkEndpoints"].([]interface{}); len(endpoints) == 0 {
 		return errors.Errorf("tpu vm %s has no network endpoints after deploy", name)

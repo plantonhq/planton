@@ -16,15 +16,15 @@ import (
 const (
 	// AnnotationSourceChart records "<repository>/<chart>" the CRD was derived
 	// from (or the bundle URL template for bundle-branch kinds).
-	AnnotationSourceChart = "planton.ai/crd-source-chart"
+	AnnotationSourceChart = "planton.dev/crd-source-chart"
 	// AnnotationSourceVersion records the version the CRD was derived at (the
 	// chart version, or the upstream release for a bundle). The
 	// never-downgrade check compares against it.
-	AnnotationSourceVersion = "planton.ai/crd-source-version"
+	AnnotationSourceVersion = "planton.dev/crd-source-version"
 	// LabelSource carries the source's name (Source.Name) so a module can
 	// select the CRDs it owns with one label selector (label values cannot
 	// carry "/" or ":", which is why the full source lives in the annotation).
-	LabelSource = "planton.ai/crd-source"
+	LabelSource = "planton.dev/crd-source"
 )
 
 // HelmKeepAnnotation is Helm's own instruction to leave a resource behind on

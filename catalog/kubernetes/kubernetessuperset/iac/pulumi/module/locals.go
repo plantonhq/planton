@@ -102,7 +102,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *kubernetessupersetv1alpha1.Ku
 	spec := target.Spec
 
 	labels := map[string]string{
-		kuberneteslabelkeys.Resource:     strconv.FormatBool(true),
 		kuberneteslabelkeys.ResourceName: target.Metadata.Name,
 		kuberneteslabelkeys.ResourceKind: catalogkind.CatalogKind_KubernetesSuperset.String(),
 	}

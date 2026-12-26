@@ -27,13 +27,12 @@ locals {
   # provisioners tag identically.
   planton_tags = concat(
     [
-      "planton-ai_resource:true",
-      "planton-ai_name:${var.metadata.name}",
-      "planton-ai_kind:DigitalOceanDatabaseCluster",
+      "planton_dev_name:${var.metadata.name}",
+      "planton_dev_kind:DigitalOceanDatabaseCluster",
     ],
-    try(var.metadata.org, "") != "" && var.metadata.org != null ? ["planton-ai_organization:${var.metadata.org}"] : [],
-    try(var.metadata.env, "") != "" && var.metadata.env != null ? ["planton-ai_environment:${var.metadata.env}"] : [],
-    try(var.metadata.id, "") != "" && var.metadata.id != null ? ["planton-ai_id:${var.metadata.id}"] : [],
+    try(var.metadata.org, "") != "" && var.metadata.org != null ? ["planton_dev_org:${var.metadata.org}"] : [],
+    try(var.metadata.env, "") != "" && var.metadata.env != null ? ["planton_dev_env:${var.metadata.env}"] : [],
+    try(var.metadata.id, "") != "" && var.metadata.id != null ? ["planton_dev_id:${var.metadata.id}"] : [],
   )
 
   tags = distinct(concat(coalesce(var.spec.tags, []), local.planton_tags))
@@ -42,7 +41,7 @@ locals {
   # joined by commas -- at 255 characters (measured 2026-09-17 against
   # `POST /v2/databases`: 255 pass, 256 fail with `422 combined tags cannot
   # exceed 255 characters`; colons count as one character and the tag count
-  # matters only through the separators). The six Planton label tags carry
+  # matters only through the separators). The five Planton label tags carry
   # metadata.name and metadata.id, so a long resource name spends the budget
   # before any spec.tags entry does. The resource's precondition checks
   # this before anything renders, with the same number and the same message

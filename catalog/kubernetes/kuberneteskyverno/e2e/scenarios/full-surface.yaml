@@ -59,4 +59,4 @@ spec:
   helm_values: |
     admissionController:
       podLabels:
-        e2e.planton.ai/lane: full-surface
+        e2e.planton.dev/lane: full-surface

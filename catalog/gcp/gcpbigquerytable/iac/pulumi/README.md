@@ -46,7 +46,7 @@ make destroy    # Destroy resources
 - An empty `project_id` falls back to the provider's default project (the
   ambient-project contract); outputs read the created resource's resolved
   project.
-- User labels from `spec.labels` merge beneath Planton's `planton-ai_*`
+- User labels from `spec.labels` merge beneath Planton's `planton_dev_*`
   platform labels — identical order to the Terraform module.
 - `deletion_protection` is sent explicitly with a default of TRUE (the
   destroy-parity contract with the Terraform module): a destroy fails until

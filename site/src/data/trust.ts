@@ -147,7 +147,7 @@ export const TRUST_PAGES: readonly TrustPage[] = [
         { label: 'configuration', value: 'embedded at creation; never changes' },
         { label: 'verified cost', value: '~$312/mo est. \u00b7 catalog 2026.09.2' },
         { label: 'phases', value: 'init \u00b7 refresh \u00b7 preview \u00b7 apply \u00b7 capture' },
-        { label: 'snapshot', value: '7 resources \u00b7 tagged planton.ai/environment=prod' },
+        { label: 'snapshot', value: '7 resources \u00b7 tagged planton.dev/env=prod' },
       ],
       footer: illustratedFooter({ figures: true, note: 'Every deploy leaves one of these.' }),
     },

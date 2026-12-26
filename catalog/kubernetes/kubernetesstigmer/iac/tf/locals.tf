@@ -45,20 +45,19 @@ locals {
 
   # ---- identity (locals.go) -------------------------------------------------
   kind_name          = "KubernetesStigmer"
-  owner_label        = "planton.ai/kind"
+  owner_label        = "planton.dev/kind"
   namespace          = var.spec.namespace
   operator_namespace = var.spec.operator.namespace
   create_namespace   = try(var.spec.operator.create_namespace, false) == true
 
-  # Labels on every object the module writes itself. Their planton.ai/kind is
+  # Labels on every object the module writes itself. Their planton.dev/kind is
   # also the ownership mark the preflight reads.
   labels = { for k, v in {
-    "planton.ai/resource"     = "true"
-    "planton.ai/name"         = var.metadata.name
-    "planton.ai/kind"         = local.kind_name
-    "planton.ai/id"           = try(var.metadata.id, "")
-    "planton.ai/organization" = try(var.metadata.org, "")
-    "planton.ai/environment"  = try(var.metadata.env, "")
+    "planton.dev/name" = var.metadata.name
+    "planton.dev/kind" = local.kind_name
+    "planton.dev/id"   = try(var.metadata.id, "")
+    "planton.dev/org"  = try(var.metadata.org, "")
+    "planton.dev/env"  = try(var.metadata.env, "")
   } : k => v if v != "" }
 }
 

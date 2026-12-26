@@ -37,8 +37,8 @@ func (v *computeInstanceVerifier) VerifyExists(ctx context.Context, svc *Service
 
 	// The platform attribution labels are the cross-engine parity canary:
 	// a missing set means one engine stamped labels and the other did not.
-	if instance.Labels["planton-ai_resource"] != "true" {
-		return errors.Errorf("compute instance %s missing the planton-ai_resource attribution label after deploy (labels: %v)", name, instance.Labels)
+	if instance.Labels["planton_dev_kind"] == "" {
+		return errors.Errorf("compute instance %s missing the planton_dev_kind attribution label after deploy (labels: %v)", name, instance.Labels)
 	}
 
 	// machine_type is exported as the plain type name; the live attribute

@@ -26,7 +26,7 @@ locals {
   namespace                  = "ate-system"
   pod_certificates_namespace = "podcertificate-controller-system"
   kind_name                  = "KubernetesAgentSubstrate"
-  owner_label                = "planton.ai/kind"
+  owner_label                = "planton.dev/kind"
 
   api_server_name          = "ate-api-server"
   controller_name          = "ate-controller"
@@ -46,10 +46,10 @@ locals {
   api_access_label_key   = "ate.dev/api-access"
   api_access_label_value = "true"
 
-  version_annotation        = "planton.ai/agent-substrate-version"
-  minor_label               = "planton.ai/agent-substrate-minor"
+  version_annotation        = "planton.dev/agent-substrate-version"
+  minor_label               = "planton.dev/agent-substrate-minor"
   env_hash_annotation       = "ate.dev/env-hash"
-  config_hash_annotation    = "planton.ai/config-hash"
+  config_hash_annotation    = "planton.dev/config-hash"
   postgres_setup_config_map = "postgres-setup"
   postgres_setup_mount_path = "/etc/postgres-setup"
 
@@ -126,13 +126,12 @@ locals {
   # kind label is also the ownership mark the namespace check reads.
   identity_labels = merge(
     {
-      "planton.ai/resource" = "true"
-      "planton.ai/name"     = var.metadata.name
-      (local.owner_label)   = local.kind_name
+      "planton.dev/name"  = var.metadata.name
+      (local.owner_label) = local.kind_name
     },
-    try(var.metadata.id, "") != "" ? { "planton.ai/id" = var.metadata.id } : {},
-    try(var.metadata.org, "") != "" ? { "planton.ai/organization" = var.metadata.org } : {},
-    try(var.metadata.env, "") != "" ? { "planton.ai/environment" = var.metadata.env } : {},
+    try(var.metadata.id, "") != "" ? { "planton.dev/id" = var.metadata.id } : {},
+    try(var.metadata.org, "") != "" ? { "planton.dev/org" = var.metadata.org } : {},
+    try(var.metadata.env, "") != "" ? { "planton.dev/env" = var.metadata.env } : {},
   )
 
   # ---- settings (settings.go) ---------------------------------------------------

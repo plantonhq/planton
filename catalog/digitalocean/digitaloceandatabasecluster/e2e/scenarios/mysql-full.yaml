@@ -17,9 +17,9 @@
 # before the cluster is gone, so a re-run must never reuse the previous name.
 # The metadata name uses the kind's id prefix (`dodb`), the catalog's shape
 # for long kind names: DigitalOcean caps a database cluster's combined tags
-# (joined by commas) at 255 characters, and the six Planton label tags carry
-# this name twice -- the full kind name plus the user tag below would have
-# joined to 273.
+# (joined by commas) at 255 characters, and the five Planton label tags carry
+# this name twice -- the full kind name plus the user tag below would join
+# to 236, close to the cap.
 apiVersion: digital-ocean.planton.dev/v1alpha1
 kind: DigitalOceanDatabaseCluster
 metadata:

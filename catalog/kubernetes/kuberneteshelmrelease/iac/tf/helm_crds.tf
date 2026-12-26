@@ -99,7 +99,7 @@
 # check can only order versions this module stamped, so such a takeover could
 # lower a newer schema without a word. Every CRD about to be written is
 # therefore read by its own name first, and one read answers two questions:
-# is it ours (the planton.ai/crd-source label), and is it newer than what we
+# is it ours (the planton.dev/crd-source label), and is it newer than what we
 # would write (the source-version annotation). A CRD someone else owns is
 # refused with that owner named (Helm's release annotations, another
 # module's stamp, the field managers, or the honest absence of any mark) and
@@ -313,19 +313,19 @@ locals {
       helm_release = try(o.metadata.annotations["meta.helm.sh/release-name"], "")
       owner = (
         try(o.metadata.annotations["meta.helm.sh/release-name"], "") != "" ? "owned by Helm release ${try(o.metadata.annotations["meta.helm.sh/release-name"], "")} in namespace ${try(o.metadata.annotations["meta.helm.sh/release-namespace"], "")}" :
-        try(o.metadata.labels["planton.ai/crd-source"], "") != "" ? "derived from ${try(o.metadata.labels["planton.ai/crd-source"], "")} by another Planton module" :
+        try(o.metadata.labels["planton.dev/crd-source"], "") != "" ? "derived from ${try(o.metadata.labels["planton.dev/crd-source"], "")} by another Planton module" :
         length(try(o.metadata.managedFields, [])) > 0 ? "last written by field manager(s) ${join(", ", [for m in try(o.metadata.managedFields, []) : m.manager])}" :
         "it carries no ownership marks"
       )
     }
-    if try(o.metadata.labels["planton.ai/crd-source"], "") != local.helm_crds_source_label
+    if try(o.metadata.labels["planton.dev/crd-source"], "") != local.helm_crds_source_label
   }
 
   # CRD name -> the version stamped on it, for the CRDs this source owns. The never-downgrade refusal is the second precondition on that
   # CRD's own apply, so it names the CRD and the two versions.
   helm_crds_existing_versions = {
-    for name, o in local.helm_crds_existing : name => try(o.metadata.annotations["planton.ai/crd-source-version"], "")
-    if try(o.metadata.labels["planton.ai/crd-source"], "") == local.helm_crds_source_label
+    for name, o in local.helm_crds_existing : name => try(o.metadata.annotations["planton.dev/crd-source-version"], "")
+    if try(o.metadata.labels["planton.dev/crd-source"], "") == local.helm_crds_source_label
   }
   helm_crds_downgraded = {
     for name, version in local.helm_crds_existing_versions : name => version
@@ -380,13 +380,13 @@ locals {
         annotations = merge(
           try(object.metadata.annotations, null) == null ? {} : object.metadata.annotations,
           {
-            "planton.ai/crd-source-chart"   = local.helm_crds_source_description
-            "planton.ai/crd-source-version" = local.helm_crds_version
+            "planton.dev/crd-source-chart"   = local.helm_crds_source_description
+            "planton.dev/crd-source-version" = local.helm_crds_version
           }
         )
         labels = merge(
           try(object.metadata.labels, null) == null ? {} : object.metadata.labels,
-          { "planton.ai/crd-source" = local.helm_crds_source_label }
+          { "planton.dev/crd-source" = local.helm_crds_source_label }
         )
       })
     }))
@@ -413,7 +413,7 @@ resource "kubectl_manifest" "helm_crds" {
   lifecycle {
     precondition {
       condition     = !contains(keys(local.helm_crds_foreign), each.key)
-      error_message = "observed: CRD ${each.key} already exists on the cluster and was not applied by this module (${try(local.helm_crds_foreign[each.key].owner, "it carries no ownership marks")})\nmeaning: two owners would write one schema, and the module cannot tell whether the existing definition is newer or older than ${local.helm_crds_version_noun} ${local.helm_crds_version}, so it stops before changing it\nnext step: ${local.helm_crds_is_bundle ? "set spec.crds.install to false only when another tool manages these definitions and no other installation of ${local.helm_crds_source_label} runs on this cluster (this kind still installs ${local.helm_crds_source_label} itself)" : "set spec.crds.install to false to leave the definitions with their current owner (the release still installs and uses them)"}; ${try(local.helm_crds_foreign[each.key].helm_release, "") != "" ? "or, to move ownership here, first uninstall Helm release ${try(local.helm_crds_foreign[each.key].helm_release, "")} (or mark the CRD helm.sh/resource-policy: keep in that release) so Helm will not delete it later, then " : "or "}hand them to this module once you know they match ${local.helm_crds_version_noun} ${local.helm_crds_version}: kubectl label crd ${each.key} planton.ai/crd-source=${local.helm_crds_source_label} and kubectl annotate crd ${each.key} planton.ai/crd-source-chart=${local.helm_crds_source_description} planton.ai/crd-source-version=${local.helm_crds_version}, then re-run"
+      error_message = "observed: CRD ${each.key} already exists on the cluster and was not applied by this module (${try(local.helm_crds_foreign[each.key].owner, "it carries no ownership marks")})\nmeaning: two owners would write one schema, and the module cannot tell whether the existing definition is newer or older than ${local.helm_crds_version_noun} ${local.helm_crds_version}, so it stops before changing it\nnext step: ${local.helm_crds_is_bundle ? "set spec.crds.install to false only when another tool manages these definitions and no other installation of ${local.helm_crds_source_label} runs on this cluster (this kind still installs ${local.helm_crds_source_label} itself)" : "set spec.crds.install to false to leave the definitions with their current owner (the release still installs and uses them)"}; ${try(local.helm_crds_foreign[each.key].helm_release, "") != "" ? "or, to move ownership here, first uninstall Helm release ${try(local.helm_crds_foreign[each.key].helm_release, "")} (or mark the CRD helm.sh/resource-policy: keep in that release) so Helm will not delete it later, then " : "or "}hand them to this module once you know they match ${local.helm_crds_version_noun} ${local.helm_crds_version}: kubectl label crd ${each.key} planton.dev/crd-source=${local.helm_crds_source_label} and kubectl annotate crd ${each.key} planton.dev/crd-source-chart=${local.helm_crds_source_description} planton.dev/crd-source-version=${local.helm_crds_version}, then re-run"
     }
     precondition {
       condition     = !contains(keys(local.helm_crds_dropped_versions), each.key)

@@ -115,8 +115,8 @@ Built for 100% parity with every setting upstream's controller and router offer 
 ### What the module adds
 
 - Liveness and readiness probes on the controller, on its own health endpoints (the router's deployment file has them already).
-- The `planton.ai/kind` label on the workloads, which is how a later deploy knows the installation is this kind's.
-- The `planton.ai/config-sha256` pod annotation on the controller, so a change to the allowed label domains restarts it.
+- The `planton.dev/kind` label on the workloads, which is how a later deploy knows the installation is this kind's.
+- The `planton.dev/config-hash` pod annotation on the controller, so a change to the allowed label domains restarts it.
 
 ### Not modeled, and why
 

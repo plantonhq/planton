@@ -1,7 +1,6 @@
 package module
 
 import (
-	"strconv"
 	"strings"
 
 	gcpprovider "github.com/plantonhq/planton/catalog/gcp"
@@ -27,7 +26,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpfirewallrulev1alpha1.GcpFi
 	locals.GcpFirewallRule = iacInput.Target
 
 	locals.GcpLabels = map[string]string{
-		gcplabelkeys.Resource:     strconv.FormatBool(true),
 		gcplabelkeys.ResourceName: locals.GcpFirewallRule.Spec.RuleName,
 		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpFirewallRule.String()),
 	}

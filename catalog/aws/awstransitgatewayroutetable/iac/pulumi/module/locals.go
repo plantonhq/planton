@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awstgwrtv1 "github.com/plantonhq/planton/catalog/aws/awstransitgatewayroutetable/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -27,7 +25,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *awstgwrtv1.AwsTransitGatewa
 	// attribute of their own.
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.RouteTable.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.RouteTable.Metadata.Org,
 		awstagkeys.Environment:  locals.RouteTable.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsTransitGatewayRouteTable.String(),

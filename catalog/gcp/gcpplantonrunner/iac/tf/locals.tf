@@ -30,13 +30,12 @@ locals {
   # be lowercase).
   gcp_labels = merge(
     {
-      "planton-ai_resource" = "true"
-      "planton-ai_name"     = var.metadata.name
-      "planton-ai_kind"     = lower("GcpPlantonRunner")
+      "planton_dev_name" = var.metadata.name
+      "planton_dev_kind" = lower("GcpPlantonRunner")
     },
-    try(var.metadata.org, "") != "" ? { "planton-ai_organization" = var.metadata.org } : {},
-    try(var.metadata.env, "") != "" ? { "planton-ai_environment" = var.metadata.env } : {},
-    try(var.metadata.id, "") != "" ? { "planton-ai_id" = var.metadata.id } : {}
+    try(var.metadata.org, "") != "" ? { "planton_dev_org" = var.metadata.org } : {},
+    try(var.metadata.env, "") != "" ? { "planton_dev_env" = var.metadata.env } : {},
+    try(var.metadata.id, "") != "" ? { "planton_dev_id" = var.metadata.id } : {}
   )
 
   # The runtime identity the runner holds while executing work: the

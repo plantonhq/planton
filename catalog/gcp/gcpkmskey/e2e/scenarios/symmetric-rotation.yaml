@@ -1,7 +1,7 @@
 # GcpKmsKey scenario: the CMEK workhorse with the version-template arm
 # folded in — a symmetric key with automatic rotation and an HSM-protected
 # version template, composed onto the ring prerequisite by reference (the
-# designed composition path). The verifier asserts the planton-ai_resource
+# designed composition path). The verifier asserts the planton_dev_kind
 # label (label parity live) and an ENABLED primary version.
 #
 # Deliberately the kind's ONLY live scenario: the ring prerequisite

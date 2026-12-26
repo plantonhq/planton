@@ -1,8 +1,6 @@
 package module
 
 import (
-	"strconv"
-
 	awssesemailidentityv1alpha1 "github.com/plantonhq/planton/catalog/aws/awssesemailidentity/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/aws/awstagkeys"
 	"github.com/plantonhq/planton/shared/catalogkind"
@@ -27,7 +25,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *awssesemailidentityv1alpha1.A
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.AwsSesEmailIdentity.Metadata.Name,
-		awstagkeys.Resource:     strconv.FormatBool(true),
 		awstagkeys.Organization: locals.AwsSesEmailIdentity.Metadata.Org,
 		awstagkeys.Environment:  locals.AwsSesEmailIdentity.Metadata.Env,
 		awstagkeys.ResourceKind: catalogkind.CatalogKind_AwsSesEmailIdentity.String(),

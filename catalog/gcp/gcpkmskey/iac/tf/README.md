@@ -4,7 +4,7 @@ This Terraform/OpenTofu module provisions a Cloud KMS crypto key (`google_kms_cr
 
 ## Overview
 
-The module enables the Cloud KMS API (project extracted from the ring path, `disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton-ai_*`), identically to the Pulumi module.
+The module enables the Cloud KMS API (project extracted from the ring path, `disable_on_destroy=false`) so a fresh project works first try and teardown never disables the API project-wide. User labels are merged beneath the platform attribution labels (`planton_dev_*`), identically to the Pulumi module.
 
 **Destroy destroys versions, not the key**: crypto keys have no delete API. `destroy` schedules every key version for destruction (data encrypted under them becomes unrecoverable once the recovery window elapses), disables automatic rotation, and removes the key from state — the key object remains permanently in the ring and its name can never be reused there.
 
@@ -40,7 +40,7 @@ Credentials are provided via IaC input (by the CLI), not in the manifest `spec`.
 | `spec.skip_initial_version_creation` | Create the key empty. Create-time only |
 | `spec.import_only` | BYOK container. ForceNew |
 | `spec.crypto_key_backend` | EKM connection for `EXTERNAL_VPC` keys. ForceNew |
-| `spec.labels` | User labels, merged beneath `planton-ai_*` attribution labels |
+| `spec.labels` | User labels, merged beneath `planton_dev_*` attribution labels |
 
 ## Outputs
 

@@ -34,7 +34,7 @@ spec:
   # misreported `422 cluster name is not available`, which the API no longer
   # emits for this case. Both modules check the budget before creating
   # anything and fail with the exact arithmetic, and the scenarios' metadata
-  # names use the kind's id prefix (`dodb`) because the six Planton label
+  # names use the kind's id prefix (`dodb`) because the five Planton label
   # tags carry metadata.name and metadata.id. An honest validation 422
   # creates nothing and does not poison later creates (an untagged control
   # created immediately afterwards). Every cluster that reaches `online`

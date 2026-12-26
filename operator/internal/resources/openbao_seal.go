@@ -51,7 +51,7 @@ const (
 // initialized under a different seal, so the operator compares the
 // declaration with this record before rendering and refuses a change in
 // words instead of letting the pod crash-loop.
-const OpenBAOSealAnnotation = "planton.ai/openbao-seal"
+const OpenBAOSealAnnotation = "planton.dev/openbao-seal"
 
 // OpenBAOSealOptions describes the declared seal: exactly one arm, or nil
 // for the built-in key shares. The component builds it from the definition

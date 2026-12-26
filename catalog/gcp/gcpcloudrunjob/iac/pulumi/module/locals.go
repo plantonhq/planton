@@ -30,7 +30,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpcloudrunjobv1alpha1.GcpClo
 	for key, value := range locals.GcpCloudRunJob.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = locals.JobName
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpCloudRunJob.String())
 

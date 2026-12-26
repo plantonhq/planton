@@ -14,7 +14,7 @@ func testRule(t *testing.T, mutate func(spec *rulev1.EnvironmentPartitionRuleSpe
 		ApiVersion: "iac.planton.dev/v1",
 		Kind:       "EnvironmentPartitionRule",
 		Spec: &rulev1.EnvironmentPartitionRuleSpec{
-			AuthoritativeTagKeys: []string{"planton.ai/environment", "env", "environment", "stage"},
+			AuthoritativeTagKeys: []string{"planton.dev/env", "env", "environment", "stage"},
 			Environments: []*rulev1.EnvironmentDefinition{
 				{Name: "prod", Tokens: []string{"prod", "prd", "production"}},
 				{Name: "staging", Tokens: []string{"staging", "stage", "stg"}},

@@ -158,7 +158,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurestorageaccountv1alpha1
 	locals.ResourceGroupName = target.Spec.ResourceGroup.GetValue()
 
 	locals.AzureTags = map[string]string{
-		azuretagkeys.Resource:     "true",
 		azuretagkeys.ResourceName: target.Metadata.Name,
 		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureStorageAccount.String()),
 	}

@@ -27,7 +27,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpmodelarmortemplatev1alpha1
 	for key, value := range locals.GcpModelArmorTemplate.Spec.Labels {
 		locals.GcpLabels[key] = value
 	}
-	locals.GcpLabels[gcplabelkeys.Resource] = "true"
 	locals.GcpLabels[gcplabelkeys.ResourceName] = metadata.Name
 	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpModelArmorTemplate.String())
 

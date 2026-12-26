@@ -43,7 +43,7 @@ spec:
         - from_address_key: true
       where_to_find: >-
         Each CRD's metadata.name (the for_each key) —
-        `kubectl get crd -l planton.ai/crd-source=<spec.chart>` (NAME
+        `kubectl get crd -l planton.dev/crd-source=<spec.chart>` (NAME
         column; the set is whatever the pinned chart's crds/ directory
         carries).
     - name: namespace
