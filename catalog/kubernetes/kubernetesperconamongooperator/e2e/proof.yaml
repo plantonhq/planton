@@ -96,12 +96,12 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: 60f06c1456e9f33f93120cf24cb7b42d8704c920c6cc3de25495beda104b6414
+            recipe_digest: dd3c07b30c598dc39075f8617e9fbc3c0c17f8b4cc51bcdc019743994958bedf
             result: round_tripped
           module_digest: 65e4b361c9baceb496b22c431dc6abc612132262b5de7afd926db633cd3626aa
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - tuned-full
             - upgrade
-          source: e2e-prove run on 2026-12-25T13:53:53Z
+          source: e2e-prove run on 2026-12-26T06:52:49Z

@@ -68,12 +68,12 @@ spec:
             - postgresql.cnpg.io/scheduledbackups:update
             - postgresql.cnpg.io/scheduledbackups:watch
           import:
-            recipe_digest: 9ad5a68f585419b57543dcc9ff0ba84f08a4eb506db56b9d60b91bb7f092b56c
+            recipe_digest: c4f4fd1fe123a00b944e465156b61fecbd35549050aa1e3065fb75010be8cc47
             result: round_tripped
           module_digest: 85fa1650695a9118e62200af3f3d7e3b00844922f86c16f1f0ec4796a1a429a2
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-failover
             - minimal
             - with-backup
-          source: e2e-prove run on 2026-12-25T12:58:27Z
+          source: e2e-prove run on 2026-12-26T08:39:03Z

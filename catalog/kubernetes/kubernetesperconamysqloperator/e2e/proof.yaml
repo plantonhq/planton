@@ -113,11 +113,11 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: 873bb3bb46423fe8fd6699113ffd4e21cf969ea0a17cbdf207ab780c36509ba1
+            recipe_digest: 27ba6cfc58cbd1115b8d46ceaa5e526d54c79b4fdb8283fac85277cdce1c3ff7
             result: round_tripped
           module_digest: 9535536f94d6e61442523f3c88cb590418aed28ae1827f549de51673864c5986
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - tuned-full
-          source: e2e-prove run on 2026-12-25T12:58:27Z
+          source: e2e-prove run on 2026-12-26T08:21:43Z
