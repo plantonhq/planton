@@ -9,7 +9,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Compute Engine Firewall Rule** — a `compute.Firewall` in the specified project and VPC network, configured with the direction (INGRESS or EGRESS), action (ALLOW or DENY), protocol/port rules, and traffic source or destination filters
 - **Traffic Matching Rules** — one or more protocol/port blocks mapped to either allow or deny entries based on the `action` field
 - **Logging Configuration** — created only when `logConfig` is present; enables firewall logging with configurable metadata inclusion (INCLUDE_ALL_METADATA or EXCLUDE_ALL_METADATA)
-- **Resource Manager tag bindings** — created only when `resourceManagerTags` is set; bound at create time only; a later edit does nothing (bind tags to an existing rule with a GcpTagBinding)
+- **Resource Manager tag bindings** — created only when `resourceManagerTags` is set; bound at create time only; a later edit does nothing (bind tags to an existing rule with a `GcpTagBinding`)
 
 ## Before You Deploy
 

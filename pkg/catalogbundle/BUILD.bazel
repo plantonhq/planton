@@ -61,6 +61,7 @@ go_test(
     deps = [
         "//catalog/_test/testcatalogkindgeneric/v1alpha1",
         "//finops/catalogkindcostestimate/v1:catalogkindcostestimate",
+        "//finops/catalogkindcostprofile/v1:catalogkindcostprofile",
         "//iac/assignableroles/v1:assignableroles",
         "//iac/catalogkindpermissions/v1:catalogkindpermissions",
         "//pkg/catalogkindreflect",
