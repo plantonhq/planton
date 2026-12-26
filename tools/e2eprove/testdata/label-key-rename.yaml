@@ -1,0 +1,54 @@
+# The label-key rename of 2026-12-26 (planton.ai to planton.dev), as data:
+# what --reattest-label-rename may forgive when it re-attests a proof. Any
+# other difference between a proven module and today's sends the kind to a
+# live run. Keys are exact (matched only where the next character can't
+# continue a key); prefixes apply after every key; dropped keys are forgiven
+# only where they were set to "true".
+keys:
+  - {from: planton.ai/resource-id, to: planton.dev/id}
+  - {from: planton.ai/id, to: planton.dev/id}
+  - {from: planton.ai/resource-kind, to: planton.dev/kind}
+  - {from: planton.ai/kind, to: planton.dev/kind}
+  - {from: planton.ai/resource-name, to: planton.dev/name}
+  - {from: planton.ai/name, to: planton.dev/name}
+  - {from: planton.ai/organization, to: planton.dev/org}
+  - {from: planton.ai/environment, to: planton.dev/env}
+  - {from: planton.ai/config-hash, to: planton.dev/config-hash}
+  - {from: planton.ai/config-sha256, to: planton.dev/config-hash}
+  - {from: 'planton\.ai/resource-id', to: 'planton\.dev/id'}
+  - {from: 'planton\.ai/resource-kind', to: 'planton\.dev/kind'}
+  - {from: 'planton\.ai/resource-name', to: 'planton\.dev/name'}
+  - {from: 'planton\.ai/organization', to: 'planton\.dev/org'}
+  - {from: 'planton\.ai/environment', to: 'planton\.dev/env'}
+  - {from: 'planton\\.ai/resource-id', to: 'planton\\.dev/id'}
+  - {from: 'planton\\.ai/resource-kind', to: 'planton\\.dev/kind'}
+  - {from: 'planton\\.ai/resource-name', to: 'planton\\.dev/name'}
+  - {from: 'planton\\.ai/organization', to: 'planton\\.dev/org'}
+  - {from: 'planton\\.ai/environment', to: 'planton\\.dev/env'}
+  - {from: planton-ai_id, to: planton_dev_id}
+  - {from: planton-ai_kind, to: planton_dev_kind}
+  - {from: planton-ai_name, to: planton_dev_name}
+  - {from: planton-ai_organization, to: planton_dev_org}
+  - {from: planton-ai_environment, to: planton_dev_env}
+  - {from: '"resource_id"', to: '"planton_dev_id"', only: azure, map_key: true}
+  - {from: '"resource_kind"', to: '"planton_dev_kind"', only: azure, map_key: true}
+  - {from: '"resource_name"', to: '"planton_dev_name"', only: azure, map_key: true}
+  - {from: '"organization"', to: '"planton_dev_org"', only: azure, map_key: true}
+  - {from: '"environment"', to: '"planton_dev_env"', only: azure, map_key: true}
+prefixes:
+  - {from: e2e.planton.ai/, to: e2e.planton.dev/}
+  - {from: hack.planton.ai/, to: hack.planton.dev/}
+  - {from: example.planton.ai/, to: example.planton.dev/}
+  - {from: planton.ai/, to: planton.dev/}
+  - {from: 'planton\.ai/', to: 'planton\.dev/'}
+  - {from: 'planton\\.ai/', to: 'planton\\.dev/'}
+  - {from: planton-ai_, to: planton_dev_}
+protect:
+  - planton.ai/v1
+  - 'planton\.ai/v1'
+dropped:
+  - {key: planton.ai/resource}
+  - {key: planton-ai_resource}
+  - {key: resource, only: azure}
+dropped_lines:
+  - '"planton-ai_resource:true",'

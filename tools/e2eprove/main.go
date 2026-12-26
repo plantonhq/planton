@@ -37,6 +37,8 @@ func main() {
 	tofuDir := flag.String("tofu", "", "a directory holding the tofu binary the lanes run, put first on their PATH (the release customers' runners pin)")
 	restamp := flag.Bool("restamp-import-digests", false, "rewrite every committed proof's import recipe digest from the files in the commit that wrote it, then exit")
 	recordFromDir := flag.String("record-from", "", "record a finished run again from its folder (build/e2e-prove/<run>), with this recorder and every usual check, then exit")
+	reattestRename := flag.String("reattest-label-rename", "", "a label-key rename map (keys, prefixes, dropped): re-record against today's modules every proof whose module changed only by that rename, list the rest, then exit")
+	dryRun := flag.Bool("dry-run", false, "with --reattest-label-rename, print what would change and write nothing")
 	flag.Parse()
 	// The tool is prove mode: the profile rule it applies to pick kinds is
 	// the one the lanes apply under it.
@@ -50,6 +52,12 @@ func main() {
 	}
 	if *restamp {
 		if err := restampImportDigests(root, *provider); err != nil {
+			fail(err)
+		}
+		return
+	}
+	if *reattestRename != "" {
+		if err := reattestLabelRename(root, *provider, *reattestRename, *dryRun); err != nil {
 			fail(err)
 		}
 		return

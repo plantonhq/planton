@@ -37,11 +37,13 @@ go_binary(
 go_test(
     name = "e2eprove_test",
     srcs = [
+        "reattest_test.go",
         "record_test.go",
         "rerecord_test.go",
         "scenarios_test.go",
         "slot_test.go",
     ],
+    data = glob(["testdata/**"]),
     embed = [":e2eprove_lib"],
     deps = [
         "//e2e/framework/runner",
