@@ -1,6 +1,6 @@
 ---
 title: Shipping a Cloudflare Worker from Its Own Wrangler Config
-description: A Cloudflare Worker as a Service Hub service, built and deployed from the repository's own wrangler.toml / wrangler.jsonc. Covers build.wrangler and deploy.wrangler, which Wrangler section each environment deploys, where bundles are stored, Worker secrets, taking over a Worker that already runs, what the deploy keeps on the Worker, and every refusal with its fix. Read when someone wants to ship a Worker through Planton, registers a repository with a Wrangler config, asks why a Worker run is Blocked or refused, or asks what happens to a Worker they already deploy with wrangler deploy.
+description: A Cloudflare Worker as a Service Hub service, built and deployed from the repository's own wrangler.toml / wrangler.jsonc, and read live afterwards. Covers build.wrangler and deploy.wrangler, which Wrangler section each environment deploys, where bundles are stored, Worker secrets, taking over a Worker that already runs, what the deploy keeps on the Worker, versions and gradual deployments on the CloudflareWorker kind, looking at a Worker with planton workers and the MCP tools, and every refusal with its fix. Read when someone wants to ship a Worker through Planton, registers a repository with a Wrangler config, asks why a Worker run is Blocked or refused, or asks what happens to a Worker they already deploy with wrangler deploy.
 ---
 
 # Shipping a Cloudflare Worker from Its Own Wrangler Config
@@ -56,7 +56,7 @@ The build installs from the lockfile (npm, pnpm, yarn or bun), runs the optional
 `secrets.required` in the config names what each environment's Worker needs (it is per environment; the top level's list is not inherited). For each name, an environment's secret is one of:
 
 - **Set in Planton**: mapped under `deploy.wrangler.secrets`; resolved on the runner at deploy, never logged.
-- **Kept on the Worker**: a Worker that already runs holds it; the deploy keeps every secret Planton doesn't set.
+- **Kept on the Worker**: a Worker that already runs holds it; the deploy keeps every secret Planton doesn't set (Cloudflare's versioned upload keeps only what it names, so each deploy names the Worker's live secrets as inherited bindings). With `keep_vars = true` in the config, variables set in Cloudflare's dashboard are kept the same way.
 - **Set nowhere**: the environment is held back. At a protected gate the run reads **Blocked** and the approval is refused until it is set; without a gate the environment is refused before anything runs. The fix is setting it: create the Planton secret and map it, or `wrangler secret put` on the Worker.
 
 `vars` are plain text: a secret reference in `vars` is refused at build.
@@ -66,6 +66,38 @@ The build installs from the lockfile (npm, pnpm, yarn or bun), runs the optional
 When a Worker already runs under a name an environment deploys, Planton's first deploy replaces its code and the settings the config declares. Secrets Planton doesn't set, and routes and custom domains the config doesn't declare, stay as they are. Say exactly that before the person agrees, and name what deploys it today when Planton reports it (Wrangler, the dashboard, or Cloudflare's Git integration, which must then be disconnected, or the two writers overwrite each other).
 
 The agreement is recorded as `deploy.wrangler.takeOver`. Without it the deploy refuses that environment before anything runs, naming the Worker. At a protected gate the approval must acknowledge the take-over: the console asks in Approve's confirmation, and the CLI asks before approving (`--yes` acknowledges). Approve only on the person's own word, never on their behalf.
+
+## Versions, and what serves
+
+Every deploy uploads a new Worker version named for the commit and run that built it (`<sha7> <subject> · Run #N`, tagged `run-N`), so Cloudflare's own dashboard and `wrangler deployments list` say which Planton change each version is. The deploy then makes that version serve 100%. The deploy check passes only when what Cloudflare serves is what the run deployed.
+
+A gradual deployment (a canary) is declared on the `CloudflareWorker` component itself, in Cloudflare's own words, and applied like any change to it:
+
+```yaml
+spec:
+  deployment:
+    versions:
+      - versionId: 0e0d00f1-9ead-4883-926f-b303366c5dd0   # the version serving now
+        percentage: 90
+      - current: true                                      # the version this apply uploads
+        percentage: 10
+```
+
+`[{versionId: <older id>, percentage: 100}]` is Cloudflare's own rollback: no re-upload. A deployment made outside Planton (wrangler, the dashboard) survives an apply that changes nothing, and the drift check reports it: the deployment's versions changed outside Planton. The next deploy that uploads new code ends it, so say so before a push when a split is live.
+
+## Looking at a Worker
+
+Read a Worker Planton deployed without a Cloudflare login: which version serves and the run behind it, the deployment history with changes made outside Planton marked, the versions, settings, bindings, domains and routes, and Cloudflare's analytics (invocations, errors, CPU time, subrequests).
+
+```bash
+planton workers status -r staging/CloudflareWorker/acme-site-staging
+planton workers deployments -r CloudflareWorker/acme-site-staging
+planton workers versions -r CloudflareWorker/acme-site-staging
+planton workers describe -r CloudflareWorker/acme-site-staging
+planton workers metrics -r CloudflareWorker/acme-site-staging --range 7d
+```
+
+MCP: `find_cloudflare_workers` lists the organization's Workers by their components; `get_cloudflare_worker` reads one (its env and slug) with its last day of health. Both only read. Each read is judged in the component's environment (Workers Viewer, a Developer seat there, or a role that reads everything there) and is a line in the organization's Access Log; an agent may look wherever its person may. When Cloudflare refuses a part, the answer names the token permission group to add (Workers Scripts Read, Workers Routes Read, Account Analytics Read): the connection's token lacks it; add it in Cloudflare and run Verify on the connection. No Planton role changes that.
 
 ## Refusals and their fixes
 
@@ -84,4 +116,4 @@ The agreement is recorded as `deploy.wrangler.takeOver`. Without it the deploy r
 
 ## What it does not do
 
-Preview deployments per pull request (previews deploy from a kustomize tree), gradual deployments, a bundle built in the team's own CI, private npm packages at install, service-worker-syntax and Python Workers, and Durable Object migrations after a Worker's first deploy. Planton's local-dev environment doesn't serve a Worker: `wrangler dev` is the tool.
+Preview deployments per pull request (previews deploy from a kustomize tree), a gradual deployment started from the service (declare it on the Worker's component), a bundle built in the team's own CI, private npm packages at install, service-worker-syntax and Python Workers, and Durable Object migrations after a Worker's first deploy. Planton's local-dev environment doesn't serve a Worker: `wrangler dev` is the tool.

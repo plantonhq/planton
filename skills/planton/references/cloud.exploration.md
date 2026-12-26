@@ -59,6 +59,7 @@ login needs to exist where you run:
   cluster, and the refusal says so. "The cloud refused … eks:ListAddons"
   means the cluster's cloud connection lacks the Managed Clusters use:
   update that connection's grant.
+- **A Cloudflare Worker Planton deployed**: `planton workers status|deployments|versions|describe|metrics -r <env>/CloudflareWorker/<slug>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
