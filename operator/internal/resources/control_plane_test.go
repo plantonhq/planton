@@ -626,6 +626,17 @@ func TestControlPlaneDeployment_RunnerBinding(t *testing.T) {
 	if envMap["RUNNER_DIRECT_AUTH_TOKEN"] != fromSecretRef {
 		t.Error("the direct-dial token must come from its Secret, never a literal in the pod spec")
 	}
+	// The runner the dial reaches is named by the SAME org and slug the boot
+	// seed registers it under, so the control plane admits exactly this runner
+	// for live calls and refuses every other one.
+	if envMap["RUNNER_DIRECT_RUNNER_ORG"] != envMap["PLANTON_BOOTSTRAP_ORGANIZATION_SLUG"] {
+		t.Errorf("RUNNER_DIRECT_RUNNER_ORG = %q, want the bootstrap organization %q",
+			envMap["RUNNER_DIRECT_RUNNER_ORG"], envMap["PLANTON_BOOTSTRAP_ORGANIZATION_SLUG"])
+	}
+	if envMap["RUNNER_DIRECT_RUNNER_SLUG"] != RunnerSlug(cfg.CRName) {
+		t.Errorf("RUNNER_DIRECT_RUNNER_SLUG = %q, want the seeded runner's slug %s",
+			envMap["RUNNER_DIRECT_RUNNER_SLUG"], RunnerSlug(cfg.CRName))
+	}
 	assertSecretEnv(t, deploy.Spec.Template.Spec.Containers[0].Env, "RUNNER_DIRECT_AUTH_TOKEN",
 		"planton-runner-cloudops", RunnerCloudOpsSecretKeyToken)
 	if envMap["TUNNEL_ENABLED"] != "false" {
@@ -777,6 +788,8 @@ func TestControlPlaneDeployment_NoRunnerBinding(t *testing.T) {
 		"CONNECT_RUNNER_TEMPORAL_NAMESPACE",
 		"RUNNER_DIRECT_HOST",
 		"RUNNER_DIRECT_AUTH_TOKEN",
+		"RUNNER_DIRECT_RUNNER_ORG",
+		"RUNNER_DIRECT_RUNNER_SLUG",
 	} {
 		if _, ok := envMap[name]; ok {
 			t.Errorf("%s must be absent when the runner is disabled", name)

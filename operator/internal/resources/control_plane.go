@@ -1069,6 +1069,14 @@ func controlPlaneEnvVars(cfg ControlPlaneConfig) []corev1.EnvVar {
 			corev1.EnvVar{Name: "RUNNER_DIRECT_ENABLED", Value: "true"},
 			corev1.EnvVar{Name: "RUNNER_DIRECT_HOST", Value: cfg.Runner.DirectDialHost},
 			secretEnv("RUNNER_DIRECT_AUTH_TOKEN", cfg.Runner.CloudOpsSecretName, RunnerCloudOpsSecretKeyToken),
+			// The runner that address reaches, by its registration's org and
+			// slug: the bootstrap organization and the slug the boot seed
+			// registers above. The dial reaches this one runner whatever runner
+			// a call names, so the control plane refuses a live call for any
+			// other runner (a second one in another network) instead of letting
+			// this one answer for it; left unset, it refuses every live call.
+			corev1.EnvVar{Name: "RUNNER_DIRECT_RUNNER_ORG", Value: cfg.Identity.Bootstrap.OrgSlug},
+			corev1.EnvVar{Name: "RUNNER_DIRECT_RUNNER_SLUG", Value: RunnerSlug(cfg.CRName)},
 		)
 		// Build-routing boot seed: create-once records making this cluster
 		// the installation's one organization's build destination (the
