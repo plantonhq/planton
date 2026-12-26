@@ -92,12 +92,12 @@ spec:
             - monitoring.coreos.com/servicemonitors:update
             - monitoring.coreos.com/servicemonitors:watch
           import:
-            recipe_digest: 3f85dded1eab70527ae6684994019b67bef21134157b20a4620254b36451f5d0
+            recipe_digest: f1aa0b77972a4725d2eb04ca1cc41fe3a3c0b60718b84623bcda569a18e802c3
             result: round_tripped
           module_digest: 2da2f5976a69f482b52b3ab58fc93efff3b95e12afb2bef38c8fd1d0c437659a
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-state
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since db08d19464; last live run 2026-12-22'
+          source: e2e-prove run on 2026-12-26T18:25:10Z
