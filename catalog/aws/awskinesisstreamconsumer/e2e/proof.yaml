@@ -27,10 +27,10 @@ spec:
           import:
             attributes_supplied:
                 - consumer_arn
-            recipe_digest: b13b3f43f8d1f2dc92bb839031e8e486792aedbf4ab85287c0fbdb748a319e08
+            recipe_digest: db66ac87565d85014d2adf4c03db82d68b47508fe7e7e1435b856aa35b4a4d68
             result: round_tripped
           module_digest: 765b941bfc4a2cc5e991d6ae0a7bbf813331ff1f0edeacd7f278de8d90c1236c
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - enhanced-fan-out-chain
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since aa2c4ce009; last live run 2026-12-22'
+          source: e2e-prove run on 2026-12-26T12:12:39Z

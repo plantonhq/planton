@@ -30,16 +30,11 @@ spec:
                 - http_method
                 - status_code
                 - stage_name
-                - rest_api_id
-                - resource_id
-                - http_method
-                - status_code
-                - stage_name
-            recipe_digest: 889c1269114b5e869626d18c337ad389107d95c75b7a656c69a93be8ec9d90f0
+            recipe_digest: 44c46fcd0e47e4cba99e6e4b3990f5055beafc63269d14af17b20ff38b1bbc14
             result: round_tripped
           module_digest: 173a2d2edeef0fd11f14dedeb651d5a8d7abf0cf0651c12bbc3ede570d19aac8
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since df05529b00; last live run 2026-12-23'
+          source: e2e-prove run on 2026-12-26T12:12:39Z
