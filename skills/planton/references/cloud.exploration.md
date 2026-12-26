@@ -140,15 +140,29 @@ login needs to exist where you run:
   role AWS gives it now; roles move on a failover, so never read the writer
   from an instance's name. `planton rds metrics` (`--range 1h|3h|12h|1d|5d`)
   reads CloudWatch's metrics grouped as the RDS console's Monitoring tab;
-  database load appears only while Performance Insights is on. There is no
+  database load appears only while Performance Insights is on. To answer
+  "what is slow", `planton rds insights` (`--range 15m|1h|3h|12h`, and on a
+  cluster `--instance`, the writer now by default) reads Database Insights:
+  load against the instance's vCPUs, what it waited on (CPU,
+  `Lock:relation`, `IO:DataFileRead`), and the statements, client hosts and
+  database users behind it. Statements are tokenized (values replaced by
+  `?`), each with its digest id. `planton rds sql-text -r … <digest-id>
+  --instance <id>` reads the statements behind one digest with their values;
+  that is its own permission (read_data on rds_database: RDS Viewer or a
+  Developer seat), and an agent reads values only in an environment that
+  isn't protected. Performance Insights off is said, with the component
+  field that turns it on (`performance_insights_enabled`). There is no
   positional form: a database is named only by its component. On the
-  platform-tools arm the tools are `find_rds_databases` and `get_rds_database`
-  (`kind` AwsRdsInstance or AwsRdsCluster; `part`: overview or metrics, with
-  `range`). Each look is a line in the organization's Access Log, judged in
-  the component's environment; an agent only looks, never changes the
-  database (class, storage, engine version and backups go through its
-  component). A refusal by Planton names who can grant RDS Viewer there.
-  "AWS refused … rds:DescribeDBInstances" means the connection's grant lacks
+  platform-tools arm the tools are `find_rds_databases`, `get_rds_database`
+  (`kind` AwsRdsInstance or AwsRdsCluster; `part`: overview, metrics or
+  insights, with `range`, and `instance` for insights) and
+  `read_rds_sql_text` (`instance`, `digest_id`, `range`). Each look, and
+  each read of SQL text, is a line in the organization's Access Log, judged
+  in the component's environment; an agent never changes the database
+  (class, storage, engine version and backups go through its component). A
+  refusal by Planton names who can grant RDS Viewer there.
+  "AWS refused … rds:DescribeDBInstances" (or a Performance Insights action
+  such as pi:DescribeDimensionKeys) means the connection's grant lacks
   RDS Operations: update its grant; no Planton role fixes it. "AWS is
   throttling reads" means the account's own RDS API limits are spent; ask
   again shortly. A component not deployed yet, torn down, or whose database
