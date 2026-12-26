@@ -1,6 +1,6 @@
 ---
 title: "Platform Tour"
-description: "A walkthrough of the Planton console — sidebar navigation, context selector, Infra Catalog, and what each section contains."
+description: "A walkthrough of the Planton console — sidebar navigation, organization switcher, Infra Catalog, and what each section contains."
 icon: tour
 order: 20
 tags:
@@ -17,9 +17,9 @@ This page walks through the Planton web console section by section, explaining w
 
 The console has three main areas:
 
-- **Header** — context selector (top-left), search (center), and **Catalog**, **Discord**, and **Docs** (top-right)
+- **Header** — organization switcher (top-left), search (center), and **Catalog**, **Discord**, and **Docs** (top-right)
 - **Sidebar** — primary navigation to all platform sections
-- **Main content** — the active page, which changes based on your sidebar selection and context
+- **Main content** — the active page, which changes based on your sidebar selection and organization
 
 <!-- SCREENSHOT: Console layout overview
   Page: /dashboard
@@ -28,23 +28,23 @@ The console has three main areas:
   Alt: Planton console layout with header navigation, left sidebar menu, and main content dashboard
 -->
 
-## Context Selector
+## Organization Switcher
 
-The context selector sits in the top-left of the header, next to the Planton logo. It shows your current position in the resource hierarchy:
+The organization switcher sits in the top-left of the header, next to the Planton logo. It names the organization you are in:
 
 ```
-Acme Corp / production
-    ↑            ↑
-Organization   Environment
+Acme Corp
+    ↑
+Organization
 ```
 
-Clicking the context selector opens a dropdown that lists your organization and its environments. Selecting a different environment changes what resources, services, and connections are visible throughout the console. Organization-level pages (Connections, Settings) remain the same regardless of environment selection.
+The organization switcher in the top-left of the console shows the organization you are in. Click it to choose another. Environments are not part of it: each page that lists things in environments has its own Environment filter, which stays in the page's address, so a link you share opens the same view for your teammates.
 
-<!-- SCREENSHOT: Context selector expanded
+<!-- SCREENSHOT: Organization switcher open
   Page: /dashboard (header area)
-  Action: Click context selector to show expanded dropdown with org and environment tree
-  Focus: The expanded context selector dropdown
-  Alt: Context selector dropdown showing organization name with nested environment list
+  Action: Click the organization switcher to open the list of organizations
+  Focus: The open organization switcher
+  Alt: Organization switcher listing the organizations you belong to
 -->
 
 The CLI equivalent is `planton context set`:
@@ -152,7 +152,7 @@ Organization-wide configuration, in five groups:
 
 ## Header Actions
 
-Beyond the context selector and search, the header offers **Catalog**, plus links to **Discord** and these **Docs**.
+Beyond the organization switcher and search, the header offers **Catalog**, plus links to **Discord** and these **Docs**.
 
 ### Infra Catalog
 
@@ -184,7 +184,7 @@ There are three ways to find what you need:
 
 1. **Sidebar navigation** — click the section name to see all resources of that type
 2. **Infra Catalog** — browse or search the catalog when you want to deploy something new
-3. **Context selector** — switch environments to see resources in a different deployment stage
+3. **Organization switcher**: move between organizations you belong to
 
 ## Related Documentation
 

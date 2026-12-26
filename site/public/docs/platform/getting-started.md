@@ -95,7 +95,7 @@ As a new user without an organization, the console prompts you to create one.
   Alt: Create Organization form with organization name and slug fields
 -->
 
-You are now the organization owner. The context selector in the top-left of the header shows your organization name.
+You are now the organization owner. The organization switcher in the top-left of the header shows your organization name.
 
 ## Step 3: Create Your First Environment
 
@@ -114,11 +114,7 @@ Environments are logical groupings that separate your resources — typically co
   Alt: Create Environment form with name field and validation hint
 -->
 
-The context selector now shows both your organization and the active environment:
-
-```
-Acme Corp / dev
-```
+Environments you create appear on the Environments page, and every list that spans environments offers an Environment filter.
 
 **Using the CLI:**
 

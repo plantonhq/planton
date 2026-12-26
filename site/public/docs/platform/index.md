@@ -117,16 +117,16 @@ Seat-based pricing — automation is never metered for billing.
 
 ### Context-Aware Navigation
 
-The context selector (top-left, next to logo) shows your current position in the resource hierarchy:
+The organization switcher (top-left, next to logo) shows the organization you are in. Environments are named where you are: each page that lists things in environments has its own Environment filter, kept in the page's address, so a shared link opens the same view.
 
 - **Organization Level**: Manage connections, billing, teams
-- **Environment Level**: Deploy resources, view services
+- **Environment Level**: Deploy resources, view services, in the environment the page or form names
 
-<!-- SCREENSHOT: Context selector
+<!-- SCREENSHOT: Organization switcher
   Page: /dashboard
-  Action: Show the context selector dropdown expanded
-  Focus: The dropdown showing organization/environment hierarchy
-  Alt: Context selector dropdown showing organization and environment hierarchy
+  Action: Show the organization switcher open
+  Focus: The list of organizations
+  Alt: Organization switcher listing the organizations you belong to
 -->
 
 ### Unified Deployment Experience

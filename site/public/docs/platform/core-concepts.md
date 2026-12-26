@@ -167,24 +167,19 @@ Teams are groups of users with shared permissions. Create teams at the organizat
 
 ### Context
 
-Context is your current position in the resource hierarchy (Organization / Environment). It determines:
-
-- What resources you see
-- Where new resources are created
-- Which credentials are used
-- Which actions are available
+Context is the organization you are working in, and nothing else. It determines which organization's resources, credentials and actions you see. An environment is never remembered for you: each page that lists things in environments has its own Environment filter, kept in the page's address, a form names the environment it creates in, and a CLI command takes `--env`. So a link or a command means the same thing for everyone who opens it.
 
 ```
-Acme Corp / production
-    ↑          ↑
-Organization  Environment
+Acme Corp
+    ↑
+Organization
 ```
 
-<!-- SCREENSHOT: Context selector in console header
+<!-- SCREENSHOT: Organization switcher in console header
   Page: /dashboard (header area)
-  Action: Show the context selector with organization and environment displayed
-  Focus: The context selector in the top-left of the header
-  Alt: Console header showing the context selector with current organization and environment
+  Action: Show the organization switcher with the current organization
+  Focus: The organization switcher in the top-left of the header
+  Alt: Console header showing the organization switcher with the current organization
 -->
 
 ### Flow Control

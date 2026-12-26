@@ -89,24 +89,24 @@ When you give only a name, Planton derives the slug from it: accents are dropped
 
 ## Context Selection
 
-The context selector in the top-left of the console shows your current position in the hierarchy:
+Your context in the console is the organization alone:
 
 ```
-Acme Corp / production
-    ↑           ↑
-Organization  Environment
+Acme Corp
+    ↑
+Organization
 ```
 
-Clicking the context selector opens a dropdown where you can switch between environments. The console updates to show resources scoped to your selection:
+The organization switcher in the top-left of the console shows the organization you are in. Click it to choose another. Environments are not part of it: each page that lists things in environments has its own Environment filter, which stays in the page's address, so a link you share opens the same view for your teammates.
 
-- **Organization level** — manage connections, billing, settings, team members
-- **Environment level** — deploy and manage Infra Components and Services
+- **Organization level**: manage connections, billing, settings, team members
+- **Environment level**: deploy and manage Infra Components and Services, in the environment the page or the form names
 
-<!-- SCREENSHOT: Context selector
+<!-- SCREENSHOT: Organization switcher
   Page: /{org}/infra/components (header area)
-  Action: Click context selector dropdown to expand org/environment hierarchy
-  Focus: The context selector dropdown in the top-left header
-  Alt: Context selector dropdown showing organization and environment selection
+  Action: Click the organization switcher in the top-left header to open the list of organizations
+  Focus: The organization switcher and its list of organizations
+  Alt: Organization switcher listing the organizations you belong to
 -->
 
 **Using the CLI:**
