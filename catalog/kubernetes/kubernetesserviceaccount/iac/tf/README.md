@@ -65,7 +65,7 @@ module "service_account" {
 
 | Name | Description | Type | Required |
 |------|-------------|------|----------|
-| `metadata` | Resource metadata (name, org, env) | object | yes |
+| `metadata` | Resource metadata (name required; id, org, env, labels, annotations, tags optional) | object | yes |
 | `spec` | ServiceAccount specification | object | yes |
 
 ## Outputs

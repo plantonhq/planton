@@ -3,19 +3,23 @@
 variable "metadata" {
   description = "Metadata for the namespace resource"
   type = object({
-    name = string
-    org  = optional(string)
-    env  = optional(string)
+    name        = string
+    id          = optional(string, "")
+    org         = optional(string, "")
+    env         = optional(string, "")
+    labels      = optional(map(string), {})
+    annotations = optional(map(string), {})
+    tags        = optional(list(string), [])
   })
 }
 
 variable "spec" {
   description = "Specification for the Kubernetes namespace"
   type = object({
-    name = string
-    labels = optional(map(string), {})
+    name        = string
+    labels      = optional(map(string), {})
     annotations = optional(map(string), {})
-    
+
     resource_profile = optional(object({
       preset = optional(string)
       custom = optional(object({
@@ -28,12 +32,12 @@ variable "spec" {
           limits   = string
         }))
         object_counts = optional(object({
-          pods                      = optional(number)
-          services                  = optional(number)
-          configmaps                = optional(number)
-          secrets                   = optional(number)
-          persistent_volume_claims  = optional(number)
-          load_balancers            = optional(number)
+          pods                     = optional(number)
+          services                 = optional(number)
+          configmaps               = optional(number)
+          secrets                  = optional(number)
+          persistent_volume_claims = optional(number)
+          load_balancers           = optional(number)
         }))
         default_limits = optional(object({
           default_cpu_request    = string
@@ -48,11 +52,11 @@ variable "spec" {
     }))
 
     network_config = optional(object({
-      isolate_ingress              = optional(bool, false)
-      restrict_egress              = optional(bool, false)
-      allowed_ingress_namespaces   = optional(list(string), [])
-      allowed_egress_cidrs         = optional(list(string), [])
-      allowed_egress_domains       = optional(list(string), [])
+      isolate_ingress            = optional(bool, false)
+      restrict_egress            = optional(bool, false)
+      allowed_ingress_namespaces = optional(list(string), [])
+      allowed_egress_cidrs       = optional(list(string), [])
+      allowed_egress_domains     = optional(list(string), [])
     }))
 
     service_mesh_config = optional(object({

@@ -39,7 +39,7 @@ resource "kubernetes_limit_range_v1" "limits" {
   spec {
     limit {
       type = "Container"
-      
+
       default_request = local.default_requests
       default         = local.default_limits
     }

@@ -5,9 +5,13 @@
 variable "metadata" {
   description = "Metadata for the RBAC grant resource"
   type = object({
-    name = string
-    org  = optional(string)
-    env  = optional(string)
+    name        = string
+    id          = optional(string, "")
+    org         = optional(string, "")
+    env         = optional(string, "")
+    labels      = optional(map(string), {})
+    annotations = optional(map(string), {})
+    tags        = optional(list(string), [])
   })
 }
 

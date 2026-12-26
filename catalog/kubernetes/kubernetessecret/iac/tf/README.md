@@ -62,7 +62,7 @@ module "secret" {
 
 | Name | Description | Type | Required |
 |------|-------------|------|----------|
-| `metadata` | Resource metadata (name, org, env) | object | yes |
+| `metadata` | Resource metadata (name required; id, org, env, labels, annotations, tags optional) | object | yes |
 | `spec` | Secret specification with one type variant | object | yes |
 
 ## Outputs
