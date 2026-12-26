@@ -601,6 +601,9 @@ func TestKubernetesNeo4j_Pulumi(t *testing.T) {
 func TestKubernetesNeo4j_Terraform(t *testing.T) {
 	runAllScenariosForKind(t, "kubernetesneo4j", "terraform")
 }
+func TestKubernetesJenkins_Terraform(t *testing.T) {
+	runAllScenariosForKind(t, "kubernetesjenkins", "terraform")
+}
 func TestKubernetesJenkins_Pulumi(t *testing.T) {
 	runAllScenariosForKind(t, "kubernetesjenkins", "pulumi")
 }
