@@ -23,8 +23,8 @@ spec:
                 - failover_group_id
             recipe_digest: eec3eb7eea3f29da9d9aed58b4cdbdbbf714dd667c50e9bd9d4addf45cce121d
             result: round_tripped
-          module_digest: 57215a09c1250993c25ed5dd7ce434ca8b9e4ea3dc90796e3029c11b76663cd7
+          module_digest: 4bb6619c948e1ca013946dd84015f6e2ba8dc65d46be0e043902d22a2ff66b56
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T02:48:39Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 3308928727; last live run 2026-12-23'

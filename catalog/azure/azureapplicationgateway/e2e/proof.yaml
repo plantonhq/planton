@@ -30,9 +30,9 @@ spec:
                 - application_gateway_id
             recipe_digest: 67e257e492845410443417f4d4cd8ae521c98c657f3b8d619d5826b399e1aa26
             result: round_tripped
-          module_digest: 6447e5a01f92f4a30ef922f5bd9e96b573658041093465d53a05e19911345133
+          module_digest: ab4ebe7562d8e36fbb89f3a0c5db99f186115bde5b5ff4ee3c32b79e739f70dc
           proven_on: "2026-12-23"
           scenarios:
             - minimal
             - waf-attach
-          source: e2e-prove run on 2026-12-23T18:20:23Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 44af88a253; last live run 2026-12-23'

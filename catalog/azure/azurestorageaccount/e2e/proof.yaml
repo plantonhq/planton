@@ -31,11 +31,11 @@ spec:
                 - storage_account_id
             recipe_digest: b56b7373a3c4c084b85465bbc6da8fb65d18312cd521b3baf010b7c686a55485
             result: round_tripped
-          module_digest: f87c1822d2b69b3474abe8e9d307c3ce030877920d1301a5e51a9a88e95cc49a
+          module_digest: cf68b12a964c1d77ffa2cf2c247f1baa2cf9e33c2bdd71b4397dbb3b0496cbe2
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T11:09:11Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since bb8f3c3dec; last live run 2026-12-22'
         - engine: pulumi
           granted:
             - key: ManageStorageAccount

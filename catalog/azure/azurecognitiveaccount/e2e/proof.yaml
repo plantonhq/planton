@@ -34,8 +34,8 @@ spec:
                 - cognitive_account_id
             recipe_digest: daff6dd8d25ab68f17695f9293518e601db36c1c2785ca6f252d9f6ebcbc431f
             result: round_tripped
-          module_digest: 6f6803efb3e0e899561cdbcecee6472434e3078c02a5417044f0a1f25fed8196
+          module_digest: 1b06172d09724cf2d14650b493d72e57e187e664b36c834871a77c9e488b41dc
           proven_on: "2026-12-25"
           scenarios:
             - without-blocklist
-          source: e2e-prove run on 2026-12-25T18:17:09Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 69e66405c9; last live run 2026-12-25'

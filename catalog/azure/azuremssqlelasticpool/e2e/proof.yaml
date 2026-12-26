@@ -18,8 +18,8 @@ spec:
                 - elastic_pool_id
             recipe_digest: e770456e18854d50410ee6b28038991accd12d21f10227d7b9bf9b8e6c4cb660
             result: round_tripped
-          module_digest: 56060c3da8ec9bf518872a2c102489d07f0ea8d694d93ce516d82ebf296ba825
+          module_digest: 621f5ba591db8bfb9150f20e35d48ddb66be3773cb3b09c5ecd7d5005769b594
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T23:48:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since fceab2e3da; last live run 2026-12-22'

@@ -28,11 +28,11 @@ spec:
                 - cluster_id
             recipe_digest: ea75fa32a8acb739e3f57a5ef65630dc2c82c05f9cc1f01d3184c1e624d2e4f1
             result: round_tripped
-          module_digest: 0c5705e391fe20af03a2f10ecffe1fc3781704b544dcf3e8b517fb31d58888e3
+          module_digest: d1d17b520135f3587a20543ede456c49e3263496c4e3942912f950f5065a0565
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T04:03:46Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 48dbaa5f0a; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: ManageCluster

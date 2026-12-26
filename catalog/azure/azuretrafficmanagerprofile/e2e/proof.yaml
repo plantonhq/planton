@@ -17,8 +17,8 @@ spec:
                 - traffic_manager_profile_id
             recipe_digest: 62d81638d72f20ef52cf71424bddeaa0c2b36303dfded2a934ffa58248fe5262
             result: round_tripped
-          module_digest: a802b0ae6792710d150044a82d3ce72eda4fff538a84362d7a9b948eb231b948
+          module_digest: 426ddd039d37bcb78fa345f858b741465a80c76f9ced468b70e72acf0c0e19e3
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T17:24:04Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 9293abef29; last live run 2026-12-22'

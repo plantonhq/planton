@@ -18,9 +18,9 @@ spec:
                 - firewall_policy_id
             recipe_digest: 364683e966ee083b740c4f51ba91fc653e09afb9d5b6719bad29f7aff58d2faf
             result: round_tripped
-          module_digest: 8f1920ade01e5a7a20ccf64cd9284fb6de546378f93aa2171a0b8eca8c3be2d8
+          module_digest: bd3b3bd89b5eb1783720d8257aac9aa54303ad94cddf14033be0880b3c3e3e28
           proven_on: "2026-12-22"
           scenarios:
             - minimal
             - premium-managed-rules
-          source: e2e-prove run on 2026-12-22T07:26:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 21cce99b86; last live run 2026-12-22'

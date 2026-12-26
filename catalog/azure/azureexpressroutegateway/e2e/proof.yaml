@@ -28,8 +28,8 @@ spec:
                 - express_route_gateway_id
             recipe_digest: 8089532b8bf7e53e5adfdcef6480e63958e9d9bff05b8f3bb9323401ab8d1651
             result: round_tripped
-          module_digest: 9a660eddcc67bfdf14471f404f7f5931fdf5ab48e174f1dc9700f6fb01ec3448
+          module_digest: 3f5b360e7abf9fa5ea58f22931f99e772b9020c582819d5f463bb4e6132c2217
           proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-25T05:01:42Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f1a56ac772; last live run 2026-12-25'

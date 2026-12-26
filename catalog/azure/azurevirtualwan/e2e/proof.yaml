@@ -17,8 +17,8 @@ spec:
                 - virtual_wan_id
             recipe_digest: 581bbb787533b0a013958fd7fd5424ce59100dba9583c6ec1a82a06c8d6f8a57
             result: round_tripped
-          module_digest: 73c0d9d51061aa70d1c5f47c43ee77901992fbf273a3b8b246c50f2c5117261a
+          module_digest: 4842712fdb5ff9113d7106654b0ddfa49dd911b518d5501d0acec3ae08502d68
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T17:24:04Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 9293abef29; last live run 2026-12-22'

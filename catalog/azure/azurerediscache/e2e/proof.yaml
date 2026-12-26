@@ -33,8 +33,8 @@ spec:
                 - redis_cache_id
             recipe_digest: 76bcaeb50d97d2538c6ce90ecd06743ad110f8c223bd17543f4898f9a03ecbdd
             result: round_tripped
-          module_digest: 38a73cbd3b03f56107c34adec47a98426c571eed9801d2cf492b0868470e3237
+          module_digest: b0e94a61f19fb042500890830a8ac6ea91debd55040f1a7850afa12db89e9312
           proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-25T09:13:26Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 135652af2a; last live run 2026-12-25'

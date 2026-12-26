@@ -20,8 +20,8 @@ spec:
                 - backup_vault_id
             recipe_digest: e801b60836d17a6db72d0659918906c2baaf5af12649069ef0bf1c3739ac9b0a
             result: round_tripped
-          module_digest: d0cc33deac70464ba7ebf09eba5af5d75fddcb8bde4b72d6731ed6d047e14456
+          module_digest: c33cb9ec270d83f1489c98d2c39c95839c6601c9755f315b213a3a1431372add
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T10:04:20Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since bb8f3c3dec; last live run 2026-12-22'

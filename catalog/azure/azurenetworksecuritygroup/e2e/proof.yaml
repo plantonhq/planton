@@ -22,8 +22,8 @@ spec:
                 - network_security_group_id
             recipe_digest: 1f2aa4d92195c7eec8afe84cbf0534d79a73214f7f2f88ff3778fbdc5b605944
             result: round_tripped
-          module_digest: d9f55683023c02b69dccc9e52f7f975779114ea4ae3be7be66f0537421a61683
+          module_digest: 061811ad1b823c780ecc7ba9239829aa2e89e8f399b5dd51436e8854742d53c3
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T00:26:22Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 21cce99b86; last live run 2026-12-22'

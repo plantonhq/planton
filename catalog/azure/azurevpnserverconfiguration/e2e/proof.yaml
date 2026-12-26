@@ -22,8 +22,8 @@ spec:
                 - vpn_server_configuration_id
             recipe_digest: ca5ad0e61afe7e5a6cac82294d703a7b31cc091fcbabae9184523e908f0da99a
             result: round_tripped
-          module_digest: 80c677a34a7d35bfc8c561b6880dca8355528c32e310937b66de7df5f96e7ed9
+          module_digest: a2a38b3d411ea0de05d3bcf938bfae0cf7bf4dced5f7b4a1ded0efc49e0a98f5
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T17:24:04Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 9293abef29; last live run 2026-12-22'

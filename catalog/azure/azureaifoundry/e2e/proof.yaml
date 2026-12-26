@@ -29,8 +29,8 @@ spec:
                 - ai_foundry_id
             recipe_digest: aa4f86c056dd8393d778a3c6332d1766cb06af6b617a3a0b306585259d16609b
             result: round_tripped
-          module_digest: ce5e1832b5e02ed41f13b4a9ecc372a36ccaa069cca0d7ee185e920c1ea78e2a
+          module_digest: a048653fd9aef33119863b24cce01c6dc2a39f8440ed3b6e3324e329a72dc3da
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T22:40:15Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c92bae491f; last live run 2026-12-23'

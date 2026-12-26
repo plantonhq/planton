@@ -25,8 +25,8 @@ spec:
                 - dns_forwarding_ruleset_id
             recipe_digest: dab7a345697c6a6e0c02069cb3fda3525439476b9e9912b11df1dd3b8e034357
             result: round_tripped
-          module_digest: 319642d2fe15b77526433a888c708827ab0c11f1437ac677ca68118a1a24727c
+          module_digest: c137522ec6d5c4fd8c36f5a30986c368f887a2d3820da976cd7f23298a68d25b
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T12:17:57Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 0cd8fa7b8f; last live run 2026-12-24'

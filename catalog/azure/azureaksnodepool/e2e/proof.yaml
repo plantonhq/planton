@@ -23,9 +23,9 @@ spec:
                 - node_pool_id
             recipe_digest: ee3f7e9758423acbb1f5c4adc048a795826138dd184ee724471968bd97278426
             result: round_tripped
-          module_digest: c8b8ff677be56fc1786af62bc8ccf87dd48c10933cd3edf19ca07761bf90603b
+          module_digest: f0b79be9b5a80c11a585bc9ce5d45969008c1109b471e05d95c2d385a5b34873
           proven_on: "2026-12-24"
           scenarios:
             - minimal
             - spot-default-eviction
-          source: e2e-prove run on 2026-12-24T22:16:20Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 3ce964737a; last live run 2026-12-24'

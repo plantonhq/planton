@@ -22,8 +22,8 @@ spec:
                 - autoscale_setting_id
             recipe_digest: 8e3fc3c2352fb285182e95c1e90d1448ddfb4163f58956a91c0324fc66ff9430
             result: round_tripped
-          module_digest: 70e21be87d100e63fdf62ef945f261fcf679f720fb7e4f94dbc9b0bf2ae6bbb2
+          module_digest: 6bbd18f9b103a028788254a81f5aa63c3b084248536a7d22127ce095f050e85c
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T14:58:45Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 9293abef29; last live run 2026-12-22'

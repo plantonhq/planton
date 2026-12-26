@@ -27,8 +27,8 @@ spec:
                 - container_app_id
             recipe_digest: 7735552eba34ba734c0fc35fab04c140bf611d074e16ff86462995fd91a6d107
             result: round_tripped
-          module_digest: 8c8a716f3d9a82958d64b1600b4271aea9fe05b893036c2597e6482da6ec9dab
+          module_digest: 0c2c5b2f7418cad831a925ebf803fcc18f2b30bdfcf31ae98d0c64a95e21414d
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T11:02:43Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 44af88a253; last live run 2026-12-23'

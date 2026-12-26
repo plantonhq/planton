@@ -22,11 +22,11 @@ spec:
                 - key_vault_id
             recipe_digest: fae256100d622cc090d06cdb37e941a37a0477a5cad750543a215cbfb1430146
             result: round_tripped
-          module_digest: 67c085c0091620c3aee5e366879cb14aac463bd7324ad6c55ecc2469263a2135
+          module_digest: 8b4cc1e1cc55ed1048b86bd21b21279ad5e9e542be8d56acbac06289ed599d97
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T00:26:22Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 21cce99b86; last live run 2026-12-22'
         - engine: pulumi
           granted:
             - key: ManageVault

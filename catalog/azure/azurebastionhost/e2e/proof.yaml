@@ -26,8 +26,8 @@ spec:
                 - bastion_host_id
             recipe_digest: adcfe96e495e608b7b820d80c7c77a7ffa1fe616e57aaa9b8b7efa04ba24c64f
             result: round_tripped
-          module_digest: 8ce4dd0d1dfd770852a5033ce84cdca88fa2de2e1bb42dd1b122c740fe809ede
+          module_digest: 5317809802e7d67519c56d748e6e8ea435b4c45721134c120f06118a688166d4
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T04:03:46Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 48dbaa5f0a; last live run 2026-12-24'

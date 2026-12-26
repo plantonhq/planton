@@ -35,11 +35,11 @@ spec:
                 - server_id
             recipe_digest: 631f9f94a15737ee6058480fec78a303c782e7d356cec47cb9edb78127689df2
             result: round_tripped
-          module_digest: fae0e385b1c276d4b834fe9ecf4f9eef266691f7b79c4c542c198a02ffda2872
+          module_digest: ad6dfee5f89df8f11648a40e1ef01c0c72bd6264789ae933814bc45f73fae7bb
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T23:48:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since fceab2e3da; last live run 2026-12-22'
         - engine: pulumi
           granted:
             - key: ManageServer

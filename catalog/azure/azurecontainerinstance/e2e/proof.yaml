@@ -25,10 +25,10 @@ spec:
             reason: write-only ForceNew secrets (secure env vars) plan a one-time replace after any import; recipes are proven by the secret-free scenarios
             recipe_digest: e455cd02a436e33c660e6c157eddc93374912796d0f366af7b82caa8b3d04425
             result: round_tripped
-          module_digest: d027ee546507312a38c3f1975ba4ee9f9cb88aad72b322a8aa7c2de564758bdb
+          module_digest: 0a11ac3862a0f5769f51ad6e0913177720e4a65d4cb999a3f07f2a40795a66b0
           proven_on: "2026-12-22"
           scenarios:
             - full-shape
             - minimal
             - private-subnet
-          source: e2e-prove run on 2026-12-22T03:20:34Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 21cce99b86; last live run 2026-12-22'

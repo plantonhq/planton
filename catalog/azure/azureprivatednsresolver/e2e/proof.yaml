@@ -36,8 +36,8 @@ spec:
                 - dns_resolver_id
             recipe_digest: 07dc36223e23ed303a3c406dede35b80eae240eab369236c22a114199a422a77
             result: round_tripped
-          module_digest: f67633c96f0ede737d14d2f4ef148272749d6480bc02c67649c6f6411a4adc19
+          module_digest: df9001913d2bec9cc01efc64515e1cd87814fce0ea3fec097baaaecb4e3ffdce
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T12:17:57Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 0cd8fa7b8f; last live run 2026-12-24'

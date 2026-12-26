@@ -26,8 +26,8 @@ spec:
                 - cosmosdb_account_id
             recipe_digest: a7da635fe924e5cf5e5a93db5807155bf77db9ad87dbfa5d5764d5dc8b8fcc92
             result: round_tripped
-          module_digest: 9605a8a396ef408838bf1c0bb246df7639a26d2aa5ec3e59906d18b0a5a6f772
+          module_digest: db833a1d4a5552acee7a1e2105546f9c0357e875dede7cc3c0f3213e237cfae1
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T07:42:48Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 687e8ea8d4; last live run 2026-12-24'

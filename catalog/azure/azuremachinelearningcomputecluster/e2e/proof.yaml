@@ -24,8 +24,8 @@ spec:
                 - machine_learning_compute_cluster_id
             recipe_digest: ff2ecca45521e2365b3589c691e21df545fe6ad0f6d24effbaae8cece5eba9f1
             result: round_tripped
-          module_digest: 8aeffa5b517b06b8741612f4298937ec60ba7389d334442670819525f1c930f7
+          module_digest: f7b4f309db28c53ad6fe6fe7894938152fed86e93d3dab5f66b94ea96da433c4
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T22:40:15Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c92bae491f; last live run 2026-12-23'

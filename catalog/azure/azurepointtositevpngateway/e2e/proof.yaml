@@ -25,8 +25,8 @@ spec:
                 - point_to_site_vpn_gateway_id
             recipe_digest: ee7f0273cc84e7b62801230f547c93028dfc808bd8622dba52b78b12ed15c1c6
             result: round_tripped
-          module_digest: 8e432ac0163d9593c193cbaff9a5601a3074a34062d594011f4556ae67f9a176
+          module_digest: c8ad24d0d5dfffdf6e68ad2179b006065330c61f21d09066acefe48fdd3ce202
           proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-25T07:07:08Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 67b630211d; last live run 2026-12-25'

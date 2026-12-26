@@ -30,10 +30,10 @@ spec:
                 - network_interface_id
             recipe_digest: dea4019407a6ace590e4cc631c3223da76f90c65d0a0949d90af6389e35d4293
             result: round_tripped
-          module_digest: 4cda0dc44e2626c9331109b7ab74b736d84f0780eb43bc06312b64f00443d341
+          module_digest: 3f93a3dd02597621ed7e3896503a655bed1b22b74971a137623108d889468499
           proven_on: "2026-12-24"
           scenarios:
             - lb-membership
             - minimal
             - two-ip-configurations
-          source: e2e-prove run on 2026-12-24T22:16:20Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 3ce964737a; last live run 2026-12-24'

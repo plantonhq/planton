@@ -29,8 +29,8 @@ spec:
                 - virtual_network_gateway_id
             recipe_digest: ac22f0a406c538ea8740e929255b92c51fdd35fc68ff8259613c6ab9ab702d1d
             result: round_tripped
-          module_digest: 7f7a104b70e23806d8c59855c41ab412fce761fcf5d9bf8fb555749468bd0eca
+          module_digest: 68b3eb06b279f3437099df47f4337d363a7ce34f18765d54595f9fd63e0298be
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T16:43:37Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 0cd8fa7b8f; last live run 2026-12-24'

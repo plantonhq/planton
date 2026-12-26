@@ -41,9 +41,9 @@ spec:
                 - database_id
             recipe_digest: ff0ebd2d3b0d3be7e1e3a459d34e7e4981760249455578260e248e0edd94772a
             result: round_tripped
-          module_digest: 46e3b1ab4d52e51f9af102cb0b74fde643dcdc8569a3b234f113431a242e3c04
+          module_digest: 774ff680881ee18413b95da8a26a1a7804260bc26f0e8aed1a445d199f6f5b53
           proven_on: "2026-12-23"
           scenarios:
             - minimal
             - pool-attach
-          source: e2e-prove run on 2026-12-23T02:48:39Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 3308928727; last live run 2026-12-23'
