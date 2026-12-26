@@ -13,7 +13,7 @@ tags:
 
 # Resource Browser
 
-Beyond Kubernetes, Cloud Ops provides resource listing operations across AWS, GCP, and Azure. List EC2 instances, S3 buckets, Compute Engine VMs, Cloud Storage buckets, Azure VMs, and Blob Storage containers — all from the Planton CLI, all routed through the secure tunnel without distributing cloud console credentials.
+Beyond Kubernetes, Cloud Ops provides resource listing operations across AWS, GCP, and Azure. List EC2 instances, Compute Engine VMs, Cloud Storage buckets, Azure VMs, and Blob Storage containers — all from the Planton CLI, all routed through the secure tunnel without distributing cloud console credentials.
 
 ## Why It Matters
 
@@ -61,20 +61,17 @@ planton aws ec2 ls --connection aws-prod --region us-west-2 \
   --filters "instance-type=t3.medium"
 ```
 
-### List S3 Buckets
+### Amazon S3 Buckets
 
-List all S3 buckets accessible through a connection:
+A bucket Planton deployed opens from its component's page with **Open in Amazon S3**, and from the terminal:
 
 ```bash
-planton aws s3 ls --connection aws-prod
+planton s3 ls s3://acme-logs-dev/invocations/
+planton s3 cp s3://acme-logs-dev/invocations/log.json.gz ./log.json.gz
+planton s3 rm s3://acme-logs-dev/fixtures/sample.json
 ```
 
-| Flag | Required | Default | Description |
-|------|----------|---------|-------------|
-| `--connection` | No | — | AWS connection slug (uses default if empty) |
-| `--env` | No | — | Environment slug for default connection resolution |
-| `--region` | No | — | AWS region for SDK client initialization |
-| `--output` | No | table | Output format: `table`, `json`, `yaml` |
+Looking at a bucket needs S3 Viewer; reading an object needs S3 Reader; uploading and deleting need S3 Editor, in the bucket's environment. Each act is recorded in your organization's Access Log before it runs. An account's other buckets are listed with the account inventory.
 
 ## GCP Operations
 
@@ -182,7 +179,7 @@ This means you can skip the `--connection` flag entirely if you have [default co
 
 ```bash
 # Uses the org-level default AWS connection
-planton aws s3 ls
+planton aws ec2 ls --region us-east-1
 
 # Uses the environment-level default AWS connection for prod
 planton aws ec2 ls --env prod --region us-east-1

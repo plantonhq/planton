@@ -104,7 +104,7 @@ Cloud Ops extends beyond Kubernetes with resource listing operations across thre
 
 | Provider | Operations |
 |----------|-----------|
-| **AWS** | List EC2 instances (with filters), list S3 buckets |
+| **AWS** | List EC2 instances (with filters); browse, read, upload and delete objects in an S3 bucket Planton deployed |
 | **GCP** | List Compute Engine instances, list Cloud Storage buckets |
 | **Azure** | List Virtual Machines, list Blob Storage containers |
 

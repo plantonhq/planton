@@ -168,6 +168,37 @@ login needs to exist where you run:
   again shortly. A component not deployed yet, torn down, or whose database
   was deleted or recreated outside Planton is said so, and nothing in AWS is
   read for it.
+- **An S3 bucket Planton deployed**: the verbs are `aws s3`'s, and the
+  bucket is named by its S3 URI (`s3://<bucket>/<key>`; Planton finds the
+  AwsS3Bucket component that deployed it), or by that component with `-r
+  AwsS3Bucket/<slug> --env <env>`. `planton s3 ls` lists the buckets you can
+  see; `planton s3 ls s3://<bucket>/<prefix>` lists a folder as `aws s3 ls`
+  prints it (`--recursive`, `--human-readable`, `--summarize`); `planton s3
+  head-object s3://<bucket>/<key>` reads an object's overview (size, storage
+  class, encryption, content type, and the names of its metadata and tags,
+  never their values); `planton s3 list-object-versions s3://<bucket>/<prefix>`
+  lists versions and delete markers. To read an object's contents (a log, a
+  fixture, an export), download it into the workspace and read the file:
+  `planton s3 cp s3://<bucket>/<key> ./<file>` (a destination ending in `/`
+  keeps the object's name; `--recursive` takes every object under a prefix
+  into a folder). It lands at mode 0600, never replaces a file already there
+  unless `--force`, prints no link in any output, and `-o json` gives each
+  file's key, size, ETag, CRC64NVME checksum and version. There is no other
+  way to read contents: no tool answers them, and no link is ever handed out.
+  Looking needs S3 Viewer, reading S3 Reader, S3 Editor or a Developer seat,
+  in the component's environment. Uploading (`planton s3 cp ./<file>
+  s3://<bucket>/<key>`) and deleting (`planton s3 rm s3://<bucket>/<key>`) are
+  a person's acts: Planton refuses them to an agent, so never run them and
+  never route around the refusal with the cloud's own CLI; give the person the
+  exact command, which asks them first and says whether S3 keeps what it
+  replaces or deletes. On the platform-tools arm the tools are
+  `find_s3_buckets`, `get_s3_bucket`, `list_s3_objects` and `get_s3_object`,
+  all looks: an object's contents can't be read there, so say so and give
+  the person the `planton s3 cp` command. Each look and each read is a line
+  in the organization's Access Log, judged in the component's environment. A
+  refusal by Planton names who can grant the role there. "AWS refused …
+  s3:GetObject" (or another s3: action) means the connection's grant lacks
+  Amazon S3 Operations: update its grant; no Planton role fixes it.
 - **An EC2 instance Planton deployed**: `planton ec2 status <instance> --env <env>`
   (or `-r AwsEc2Instance/<slug> --env <env>`) answers in EC2's own words
   whether the instance is healthy: its state, "2/3 checks passed" and which

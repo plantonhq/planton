@@ -422,7 +422,7 @@ Read the file whose "Read when" matches the moment; never answer from memory wha
 | `references/cloud.kubernetes-architecture.md` | What runs on the cluster: the Istio/external-dns paved road; the shared-infra vs environment-chart split; why a Planton service's own workload and route sit on the service, never in a chart |
 | `references/cloud.kubernetes-feature-flags.md` | The person wants feature flags, a kill switch, a dark launch or a feature on for one customer in their own services: GO Feature Flag or flagd, the engine and its flag file as two resources (distinct names), wiring a service through OpenFeature, failing closed, keys, proving a flag both ways |
 | `references/cloud.kubernetes-observability.md` | The person wants monitoring, alerting or observability on a cluster: the order (stack per cluster, delivery, outside heartbeat, then the hub), who gets woken, composing typed alert delivery with `$secret/` credentials, and proving it with a fired alert and a stopped Alertmanager |
-| `references/cloud.exploration.md` | Running aws/kubectl/planton commands against real clouds; the read-only and mutation rules |
+| `references/cloud.exploration.md` | Running aws/kubectl/planton commands against real clouds; the read-only and mutation rules; reading what Planton deployed (an ECS service, an RDS database, an S3 bucket) and downloading an S3 object into the workspace (`planton s3 cp`) |
 | `references/cloud.kubernetes-clusters.md` | Working in a cluster through Planton: the Overview, objects, logs and `-o graph`, charts, scale and restart, namespaces and the deploy guard, the cluster access log, Team Access, a GKE or AKS cluster Planton must find |
 
 ### Service delivery (`service.*`)
