@@ -143,6 +143,40 @@ login needs to exist where you run:
   again shortly. A component not deployed yet, torn down, or whose database
   was deleted or recreated outside Planton is said so, and nothing in AWS is
   read for it.
+- **An Azure container app Planton deployed**: the verbs are `az
+  containerapp`'s. `planton containerapp show <service> --env <env>` (or `-r
+  AzureContainerApp/<slug> --env <env>`, or the whole `-r
+  <org>/<env>/AzureContainerApp/<slug>`; there is no three-part form) answers
+  in Container Apps' own words whether the app serves, is scaled to zero (when
+  it last woke and how long its replica took to start, from Azure's own
+  events), or isn't serving and why. A failing revision leads with Azure's
+  cause (a Key Vault secret it can't read, naming the identity, the vault and
+  the missing action; a container that keeps exiting, with its exit code) and
+  what to do, then At Deploy (what Planton's deploy check recorded, never the
+  live state), the Application URL, the revision mode, the active revisions
+  with their traffic and the Planton run behind each, and what Azure runs
+  (each variable by name and source, never a value). Scaled to zero is asleep,
+  not down: Planton never sends a request to wake it, and neither should you
+  unless asked. `planton containerapp revision list` (`--all` for inactive
+  ones), `planton containerapp replica list` (`--revision <suffix>`: each
+  replica's containers and restarts) and `planton containerapp metrics`
+  (`--range 1h|12h|1d|7d`, `--revision`) read the rest. On the
+  platform-tools arm the tools are `find_container_apps` (it returns each
+  app's `env`, `slug` and the service that deploys it) and `get_container_app`
+  (`part`: overview, revisions, events or metrics). A Warning in `reasons` is
+  a revision's cause only while no matching success is newer; Azure's events
+  may be minutes behind. Each look is a line in the organization's Access
+  Log, judged in the component's environment: an agent looks wherever its
+  person may, and only looks, never changes the app (image, scale and traffic
+  go through its Planton service or component). A refusal by Planton names
+  who can grant Container Apps Viewer there; say it in those words and stop,
+  never look for another way in. "Azure refused … Microsoft.App/containerApps/read"
+  (or a `refused` part naming Log Analytics actions or a workspace) means the
+  connection's grant lacks Container Apps Operations: an Infrastructure Admin
+  updates its grant; no Planton role fixes it. "Azure is throttling reads"
+  means the subscription's own read limits are spent; ask again shortly. A
+  component not deployed yet, torn down, or whose app was deleted or made
+  again outside Planton is said so, and nothing in Azure is read for it.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
