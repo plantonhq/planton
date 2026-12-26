@@ -75,6 +75,25 @@ login needs to exist where you run:
   … logging.logEntries.list" means the connection's grant lacks Cloud Run
   Operations: apply its grant again; no Planton role fixes it.
 - **A Cloudflare Worker Planton deployed**: `planton workers status|deployments|versions|describe|metrics -r CloudflareWorker/<slug> --env <env>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
+- **An ECS service Planton deployed**: `planton ecs status <service> --env <env>`
+  (or `-r AwsEcsService/<slug> --env <env>`) answers in ECS's own words
+  whether the latest deployment finished and still holds: running, desired
+  and pending tasks, the rollout's status (a circuit-breaker rollback reads
+  `ROLLBACK_SUCCESSFUL` from ECS's own deployment record, even after the
+  service settles on the release it restored), the newest stopped task's stop
+  code, reason and container exit codes, target health, and what Planton's
+  deploy check recorded at deploy time. `planton ecs tasks` (`--stopped`,
+  `--all`, or one task's id), `planton ecs events` and `planton ecs describe`
+  read the rest; each release names the Planton run that registered it. ECS
+  keeps stopped tasks for about an hour. On the platform-tools arm the tools
+  are `find_ecs_services`, `get_ecs_service` (`part`: overview, deployments or
+  events), `list_ecs_tasks` and `get_ecs_task`. Each look is a line in the
+  organization's Access Log, judged in the component's environment; an agent
+  only looks, never changes the service (the image, size and task count go
+  through its Planton service or component). "AWS refused …
+  ecs:DescribeServices" means the connection's grant lacks ECS Operations:
+  update its grant; no Planton role fixes it. "AWS is throttling reads" means
+  the account's own ECS read limits are spent; ask again shortly.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
