@@ -532,7 +532,7 @@ test("the store step composes the Worker through the team's overlay, and stores 
   // dev: the Worker alone.
   assert.doesNotMatch(keys.dev, /CloudflareDnsRecord|usageModel/);
   assert.match(keys.dev, /workerName: site-dev\n/);
-  assert.match(fs.readFileSync(kubectl.STUB_LABELS, "utf8"), /planton\.ai\/owner=site --overwrite/);
+  assert.match(fs.readFileSync(kubectl.STUB_LABELS, "utf8"), /planton\.dev\/owner=site --overwrite/);
 });
 
 test("the upload stores every file beside the main module under modules/ and records it, and refuses a file that is not the bundle's", () => {
