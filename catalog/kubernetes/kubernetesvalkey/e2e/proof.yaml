@@ -102,13 +102,12 @@ spec:
           import:
             attributes_supplied:
                 - password_value
-                - password_value
-            recipe_digest: c59dde154b2aacae2244b82d197572b5e01baa5544f1d98688c06430144485e6
+            recipe_digest: 69e0c3b20f1e0e502b3bfc2310fc3fac2330c06ec6f8e004482142ea9c70ee83
             result: round_tripped
           module_digest: 8daa644ed7d7af80b7c35aabe74ec862e8e3941b76db21a806084459dc19b471
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-persistence
             - minimal
             - with-replication
-          source: e2e-prove run on 2026-12-22T08:18:10Z
+          source: e2e-prove run on 2026-12-26T04:09:32Z

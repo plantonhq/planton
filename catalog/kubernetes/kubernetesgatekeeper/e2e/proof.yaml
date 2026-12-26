@@ -123,12 +123,12 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: c078c7ee27cf3b230306c3f73a387a0aee41d0819c9f2e448614d4be2ddaf958
+            recipe_digest: 5026c5ac1276d17d714e5b4b248fd405a65262058eb7876358e65dc11148f213
             result: round_tripped
           module_digest: e522ff962cfdfa72aa933db678c648f8f0deb856e167053d68d5075046f685ce
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-audit
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T17:09:10Z
+          source: e2e-prove run on 2026-12-26T04:09:31Z

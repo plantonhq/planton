@@ -54,10 +54,10 @@ spec:
             - external-secrets.io/externalsecrets:update
             - external-secrets.io/externalsecrets:watch
           import:
-            recipe_digest: 3769cd64b4bcf8aed56302f28f51caf11c9bcfa45e5374be388890f9637c4446
+            recipe_digest: 17dd743fd5870d22e1210a6fe11dd2021817833ef4df7f5cef3f146a0494d618
             result: round_tripped
           module_digest: 02899e3e5ec4324494555d2c2a003300d4f122b4323b964a9cdee0b9d499fb27
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - indexed-parallel
             - minimal
@@ -65,4 +65,4 @@ spec:
             - with-external-secret-delivery
             - with-failure-policy
             - with-sidecar-init
-          source: e2e-prove run on 2026-12-25T12:58:27Z
+          source: e2e-prove run on 2026-12-26T04:09:31Z

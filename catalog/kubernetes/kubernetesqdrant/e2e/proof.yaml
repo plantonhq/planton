@@ -84,12 +84,12 @@ spec:
             - monitoring.coreos.com/servicemonitors:patch
             - monitoring.coreos.com/servicemonitors:update
           import:
-            recipe_digest: 816778c10d28aa23f8ae5a17f7b7f01113b6df5c9ac08a2ae6a7950f2c1f9692
+            recipe_digest: 339f61ae78884b44e8264c55c06263f3a2b22f3e9062e6b4641afb0af6f4b540
             result: round_tripped
           module_digest: 995f8474b87fcec7e863db31577017ee6b403c2ab627c9cf9cf952af259842f9
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-persistence
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-23T15:51:15Z
+          source: e2e-prove run on 2026-12-26T04:09:32Z

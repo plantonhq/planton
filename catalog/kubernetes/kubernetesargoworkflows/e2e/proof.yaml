@@ -113,12 +113,12 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: 51c610f204b37629a40a254e5c991eb4273627cc51203aca04e72d0c9510b42b
+            recipe_digest: c77f96b744cd8cb48777fea2f8cc4b85178f2e6a1d11cc9bda1668f4d327dfe3
             result: round_tripped
           module_digest: 7359eed0619da9e61ce2888e069a2141851ce86eb0c5a1d20ceea35f37480c79
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-resilience
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T14:32:18Z
+          source: e2e-prove run on 2026-12-26T04:09:31Z

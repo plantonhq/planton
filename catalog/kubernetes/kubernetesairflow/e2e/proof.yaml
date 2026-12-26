@@ -137,16 +137,12 @@ spec:
             attributes_supplied:
                 - bytes_value
                 - password_value
-                - bytes_value
-                - password_value
-                - bytes_value
-                - password_value
-            recipe_digest: 80f137459e48826be1de6481eed102a136c54732c16730cf41530aace87194cd
+            recipe_digest: b5d07fd3ae255d83a087509c038df9ac2680ed90bd5f7b610ab0a64c40664513
             result: round_tripped
           module_digest: 21371eeae7c51769fd0af437b699581e01e0c6e41ac10224e327e8c8050b4572
-          proven_on: "2026-12-21"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-dag-delivery
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-21T21:33:28Z
+          source: e2e-prove run on 2026-12-26T04:09:31Z

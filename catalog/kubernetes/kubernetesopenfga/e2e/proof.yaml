@@ -95,11 +95,11 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: 49727765c8d274e3ca5e287d60e1ebc55d02401289cdeacfea8430bdf8641019
+            recipe_digest: fbfe82bb154755699d64932a8539a5f1b771b4acdc493a383080c31ef126761a
             result: round_tripped
           module_digest: 03d627a8cb81d089ab20326eec193410ac38f9ad58f57c9c48563b81d9f69e16
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-23T07:48:23Z
+          source: e2e-prove run on 2026-12-26T04:09:32Z

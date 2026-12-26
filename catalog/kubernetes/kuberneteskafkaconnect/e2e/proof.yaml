@@ -41,12 +41,12 @@ spec:
             - kafka.strimzi.io/kafkaconnects:update
             - kafka.strimzi.io/kafkaconnects:watch
           import:
-            recipe_digest: a71700736f20c9017ac9026330af59cf269ab2531263b7e963e0448b4f12d2d1
+            recipe_digest: a668d565fbd0bec72406926ddd0dd5b09f27fa31b39273e7c0c80873a8224579
             result: round_tripped
           module_digest: a75030df1d179a386556a3496877e297010ac82fad58dbdc39effa93ddec3cf5
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - oci-plugins
             - tuned-full
-          source: e2e-prove run on 2026-12-24T14:12:04Z
+          source: e2e-prove run on 2026-12-26T04:09:31Z

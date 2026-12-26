@@ -106,13 +106,13 @@ spec:
             attributes_supplied:
                 - password_value
                 - bytes_value
-            recipe_digest: 7a338fb164fe9c89548d775576fe678aea9717587e70763a11ed17557abfdf9b
+            recipe_digest: 98d09250548ca0f24b959373553e0a75e4c5cbd78d2b1ecf524d2acaf434a574
             result: round_tripped
           module_digest: 7f1c47243dedbe2aa43e5354f2737116d116cda43da1486ad9483f641e543f41
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-state
             - full-surface
             - minimal
             - reinstall
-          source: e2e-prove run on 2026-12-24T21:54:13Z
+          source: e2e-prove run on 2026-12-26T04:09:32Z

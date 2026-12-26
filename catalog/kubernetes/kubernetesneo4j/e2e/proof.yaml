@@ -88,11 +88,11 @@ spec:
           import:
             attributes_supplied:
                 - password_value
-            recipe_digest: 22e0e93f58a7de667f095c3443e7cdb581e68ccb273d4d74c019cdc01f143042
+            recipe_digest: a613afa62f8e05056a937bfde5c7a8372046b19cf0f11dea34d92de9089dccda
             result: round_tripped
           module_digest: 1e8ca986f7725bf0579d17bfdc3a4dbcbec20a3ac8d38101d3abe183ec393e45
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-persistence
             - minimal
-          source: e2e-prove run on 2026-12-23T07:48:23Z
+          source: e2e-prove run on 2026-12-26T04:09:32Z

@@ -95,14 +95,12 @@ spec:
           import:
             attributes_supplied:
                 - password_value
-                - password_value
-                - password_value
-            recipe_digest: d746a55cce712fd4814d234c15ea38503539949fba64bbbdf36c916c8f56674d
+            recipe_digest: 81300359281f4919a260dcc1e4bed8be8b92c8266205d58a8cc04ded88063d9a
             result: round_tripped
           module_digest: 68b6711ca4d06699db40532e31853755b509296c7a59bde8cbb61aedc4e169b5
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-swarm
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-23T01:00:52Z
+          source: e2e-prove run on 2026-12-26T04:09:32Z

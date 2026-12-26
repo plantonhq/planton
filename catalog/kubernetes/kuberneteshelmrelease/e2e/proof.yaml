@@ -38,10 +38,10 @@ spec:
             - /secrets:watch
             - apps/replicasets:list
           import:
-            recipe_digest: 958c02e511234a52029193fac08b4aac683f9bdabccb03a9eb53d15418a043fd
+            recipe_digest: 1cc467bd721790b7d27d025d7aef9c36a0b72dbe732c166fe23ab2a0a8c57d5a
             result: round_tripped
           module_digest: 41233c6a101f017f1be2b686fa22bf0314dec6060c7b8c21d6a4eaa719187df8
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - crds-cleanup
             - crds-minimal
@@ -49,4 +49,4 @@ spec:
             - minimal
             - oci-registry
             - values-override
-          source: e2e-prove run on 2026-12-25T13:53:53Z
+          source: e2e-prove run on 2026-12-26T04:09:31Z

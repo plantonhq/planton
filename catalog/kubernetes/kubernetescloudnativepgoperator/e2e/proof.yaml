@@ -113,12 +113,14 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            attributes_supplied:
-                - release_name
-            recipe_digest: 214901d63bd686d567011a3f4ea4b1056526b1ef4ff6124d59e16f222088a4a5
-            result: round_tripped
+            reason: |-
+                Error: Error upgrading chart
+                with helm_release.cloudnative_pg,
+                on main.tf line 34, in resource "helm_release" "cloudnative_pg":
+            recipe_digest: a4ea152581e4d0fcdf9277364e9dc19f9fbfc9ec0e547eaeb7921ff335fda0b5
+            result: failed
           module_digest: 1f8e419c5c3478425fdfe32f2567c0cc588d58c81c111a78ef5a367f1cf6262d
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T14:32:18Z
+          source: e2e-prove run on 2026-12-26T04:09:31Z

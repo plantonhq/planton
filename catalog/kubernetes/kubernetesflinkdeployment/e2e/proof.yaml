@@ -30,12 +30,12 @@ spec:
             - flink.apache.org/flinkdeployments:update
             - flink.apache.org/flinkdeployments:watch
           import:
-            recipe_digest: fdd74d370c5052e9de2160eb0662a2f4760d27dcb842879c0bb36e881621b6e7
+            recipe_digest: 3dc8807e46699af2a10efa03406df00c7be8e40501c172df99c656f1b0729335
             result: round_tripped
           module_digest: 1975d213f9f6a4c3e830bb4667880abca907a36a4475c1d975e4c53e2ff4fc39
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - application
             - behavioral-recovery
             - minimal
-          source: e2e-prove run on 2026-12-23T15:51:14Z
+          source: e2e-prove run on 2026-12-26T04:09:31Z
