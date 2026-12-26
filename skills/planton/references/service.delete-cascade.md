@@ -23,7 +23,7 @@ At each resource the same decision a stack's teardown makes is taken again, at t
 - **Owned Elsewhere** — a resource another live stack or service now owns, or one an earlier run already let go of (a removal it kept on its provider), is left exactly as it is. A removal a run left in place, or one whose destroy failed, is still the service's and is destroyed here like the rest.
 - **Already gone** — a record that no longer exists counts as done.
 
-The delete API returns as soon as the cascade STARTS. The record shows `spec.is_delete_in_progress: true` while it runs; when the service answers NOT_FOUND, the deletion finished. The `delete_service` agent tool works the same way — `dry_run` answers what the delete does, without `confirm: true` it refuses naming each resource it destroys and keeps, and completion is observed by polling `get_service` until NOT_FOUND. A lost report from a destroy job never leaves a deletion hanging: the platform re-sends any ending the cascade missed.
+The delete API returns as soon as the cascade STARTS. The record shows `spec.is_delete_in_progress: true` while it runs; when the service answers NOT_FOUND, the deletion finished. The `delete_service` agent tool works the same way — `preview_delete_service` answers what the delete does and asks nothing, without `confirm: true` the delete refuses naming each resource it destroys and keeps, and completion is observed by polling `get_service` until NOT_FOUND. A lost report from a destroy job never leaves a deletion hanging: the platform re-sends any ending the cascade missed.
 
 ## The refusals worth explaining well
 
