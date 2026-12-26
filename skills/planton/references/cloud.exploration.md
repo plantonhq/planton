@@ -94,6 +94,33 @@ login needs to exist where you run:
   ecs:DescribeServices" means the connection's grant lacks ECS Operations:
   update its grant; no Planton role fixes it. "AWS is throttling reads" means
   the account's own ECS read limits are spent; ask again shortly.
+- **An RDS database Planton deployed**: `planton rds status -r AwsRdsInstance/<slug> --env <env>`
+  (or `-r AwsRdsCluster/<slug>` for an Aurora or Multi-AZ DB cluster, or the
+  whole `-r <org>/<env>/<Kind>/<slug>`) answers in RDS's own words whether the
+  database is healthy: its status, the one thing near a limit with the figure
+  that proves it (CPU saturated, with active sessions on its vCPUs; an Aurora
+  Serverless v2 instance at its ACU maximum; storage nearly full), engine and
+  version, class with its vCPUs and memory (or "limit unknown" for a class
+  with no EC2 twin), Multi-AZ and zones, storage, the endpoint, the master
+  username and the Secrets Manager secret's ARN (never the password), read
+  replicas, and RDS's newest events. A cluster lists each instance with the
+  role AWS gives it now; roles move on a failover, so never read the writer
+  from an instance's name. `planton rds metrics` (`--range 1h|3h|12h|1d|5d`)
+  reads CloudWatch's metrics grouped as the RDS console's Monitoring tab;
+  database load appears only while Performance Insights is on. There is no
+  positional form: a database is named only by its component. On the
+  platform-tools arm the tools are `find_rds_databases` and `get_rds_database`
+  (`kind` AwsRdsInstance or AwsRdsCluster; `part`: overview or metrics, with
+  `range`). Each look is a line in the organization's Access Log, judged in
+  the component's environment; an agent only looks, never changes the
+  database (class, storage, engine version and backups go through its
+  component). A refusal by Planton names who can grant RDS Viewer there.
+  "AWS refused … rds:DescribeDBInstances" means the connection's grant lacks
+  RDS Operations: update its grant; no Planton role fixes it. "AWS is
+  throttling reads" means the account's own RDS API limits are spent; ask
+  again shortly. A component not deployed yet, torn down, or whose database
+  was deleted or recreated outside Planton is said so, and nothing in AWS is
+  read for it.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
