@@ -175,7 +175,7 @@ The Kubernetes API release is the newest one every stored custom resource that e
 | KubernetesHttpRoute | `standard-install.yaml@v1.6.1` | 103 | 103 | 0 | 0 | 0 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesIngressNginx | `ingress-nginx@4.15.1` | 345 | 1 | 0 | 0 | 0 | 1 | 343 | 55 | ❌ | ✅ pulumi, terraform |
 | KubernetesIstio | `base@1.30.3`, `cni@1.30.3`, `istiod@1.30.3`, `ztunnel@1.30.3` | 261 | 0 | 0 | 0 | 0 | 0 | 261 | 57 | ❌ | ✅ pulumi, terraform |
-| KubernetesJenkins | `jenkins@5.8.8` | 328 | 0 | 0 | 0 | 0 | 0 | 328 | 9 | ❌ | partial: pulumi |
+| KubernetesJenkins | `jenkins@5.8.8` | 328 | 0 | 0 | 0 | 0 | 0 | 328 | 9 | ❌ | partial: pulumi, terraform |
 | KubernetesJob | `apis__batch__v1_openapi.json@v1.37.1` | 907 | 27 | 113 | 29 | 161 | 577 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | KubernetesJupyterHub | `jupyterhub@4.4.0` | 366 | 5 | 0 | 0 | 0 | 1 | 360 | 85 | ❌ | ✅ pulumi, terraform |
 | KubernetesKafkaUi | `kafka-ui@1.6.4` | 73 | 1 | 0 | 0 | 0 | 2 | 70 | 30 | ❌ | ✅ pulumi, terraform |
