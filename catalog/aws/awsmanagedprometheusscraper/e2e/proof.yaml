@@ -46,8 +46,8 @@ spec:
                 - scraper_id
             recipe_digest: c7bd3f70fe8840c4b5ad6ebeba3b1f739ea1679c15cde00e2eee3b55c05764ae
             result: round_tripped
-          module_digest: 3307e15a4d3be95272beef4c0e82089fd0f6831b61cea3b4a165982ab19993d6
+          module_digest: 29a4bc32b5096ecbcbac3727bf413a425a2950ce50d09041edbafbc283e0de6e
           proven_on: "2026-12-25"
           scenarios:
             - vpc-scraper
-          source: e2e-prove run on 2026-12-25T16:37:05Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 081afdf9c5; last live run 2026-12-25'

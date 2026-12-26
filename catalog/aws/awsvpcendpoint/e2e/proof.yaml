@@ -25,9 +25,9 @@ spec:
                 - vpc_endpoint_id
             recipe_digest: 7b39e8a2d58482c3cc2e3383c82f125c829bec9491fe8caec4dfc031674b9d3c
             result: round_tripped
-          module_digest: 064ed8038b3549ffde30c5cdfe7c35406280ac7d7d977bce6650a6c83939f74c
+          module_digest: 809da5f699fdeacd87d9c3a53be5f416799c2e4e33063b6ad8763b01e0b23d49
           proven_on: "2026-12-22"
           scenarios:
             - gateway-s3
             - interface-sts
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

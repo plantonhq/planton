@@ -21,8 +21,8 @@ spec:
                 - egress_only_internet_gateway_id
             recipe_digest: 2e615b5bf346ef0f9c71d03c8d202f4a40afc3aea5384c33a3131f880f036b81
             result: round_tripped
-          module_digest: e3b3e4602bbb0e29a5acc8e48f041e4532e166fc97a88f77d3e4a3ee78d17560
+          module_digest: 62f2318ed7328e99545bc4e725584d91eec8cb71c80bba570dbb7088c2b134d5
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

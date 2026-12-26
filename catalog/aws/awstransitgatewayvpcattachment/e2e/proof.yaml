@@ -34,8 +34,8 @@ spec:
                 - transit_gateway_attachment_id
             recipe_digest: a4b9f2f4ccb158d3c5dd96ea8362489ecab5e75742b86d1ee15ffc8dbdd4a56b
             result: round_tripped
-          module_digest: 411b590e86e78e9ac0b842874a66cbe8ab527350c09180a093a222d9a9ae9d2f
+          module_digest: aacd288d0ef3202a4f13d29f3768eacba9f55985786deba36f80293b0766fde7
           proven_on: "2026-12-23"
           scenarios:
             - two-az-attachment
-          source: e2e-prove run on 2026-12-23T09:38:31Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

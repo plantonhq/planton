@@ -45,8 +45,8 @@ spec:
                 - task_id
             recipe_digest: 42ad06110b06d1f097672538bd92e571774f5010b6bbb044041b90e845c3d8f9
             result: round_tripped
-          module_digest: 6d274c9ae9f85cca897bdde5381e5df9a93d8bd4f55af71c3c35c5577ae6e3fa
+          module_digest: c69ba58b95dca734147d96c713b7052eb61267f1e042a09362f22c3e8f245eb7
           proven_on: "2026-12-23"
           scenarios:
             - disabled-patch-window
-          source: e2e-prove run on 2026-12-23T09:38:31Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

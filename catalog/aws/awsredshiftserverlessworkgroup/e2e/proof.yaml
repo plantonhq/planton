@@ -61,8 +61,8 @@ spec:
                 - usage_limit_id
             recipe_digest: fe8662b0a31a2bd11bacba96da77aa4c5c97ce608e8798c03e70097dd3558b48
             result: round_tripped
-          module_digest: 7de609e3c35ffe13276babfbcb017dffb0270645e42919bc4379781beffd8341
+          module_digest: b6ef98d2b99ede72c606c1b7af6e6535c161a7046444b86d3b91f8fc7f81dd96
           proven_on: "2026-12-25"
           scenarios:
             - base-capacity
-          source: e2e-prove run on 2026-12-25T11:33:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ac8a15a55a; last live run 2026-12-25'

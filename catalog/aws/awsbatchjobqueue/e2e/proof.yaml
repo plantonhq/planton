@@ -23,8 +23,8 @@ spec:
                 - job_queue_arn
             recipe_digest: 29e1a5904ab290e9e27fddeeb3e26a5c6f8cf36d4927c03fe65b20a868736125
             result: round_tripped
-          module_digest: ff01489e09c95ee6efe45a3c3410fa1a07d95535f8dfed58d3991192cb268ed9
+          module_digest: c53bd9026f3f8e2a70bede8596c9ced59c048a0144f2c17e93657d7e8e17def7
           proven_on: "2026-12-23"
           scenarios:
             - single-environment
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

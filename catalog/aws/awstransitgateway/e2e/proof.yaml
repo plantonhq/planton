@@ -23,8 +23,8 @@ spec:
                 - transit_gateway_id
             recipe_digest: 352e79ae2c03f4db6f4bb81d8a0e01206821f71b08d2541d0f80ac942b50e6b8
             result: round_tripped
-          module_digest: 5f5fec3b941ad7d3a8378100c888d2bbd4feb782e7af3352c012e3cc4007432c
+          module_digest: 95e146463ab35efc6fe9fd341d68b80c55e283c980b3c4cd2e71771b1a379a7c
           proven_on: "2026-12-23"
           scenarios:
             - full-dial-hub
-          source: e2e-prove run on 2026-12-23T09:38:31Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

@@ -57,8 +57,8 @@ spec:
                 - table_bucket_arn
             recipe_digest: cd0789206c93313c3e93ce330a85e51988e1abf978b64f6c2b4e208b73564143
             result: round_tripped
-          module_digest: 5cf6edbf701c9655f6acdf55dacc60a2e9d3f115a3ef88aac3e39d6886affb49
+          module_digest: 8b690c15fe813dd079959c69bb5bbbef90591ee6be040399007c44eb05e03cce
           proven_on: "2026-12-22"
           scenarios:
             - iceberg-analytics
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

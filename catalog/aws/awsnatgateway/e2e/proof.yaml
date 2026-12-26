@@ -25,9 +25,9 @@ spec:
                 - nat_gateway_id
             recipe_digest: 4d7f992cdbc0178a5ff38daf240be72ba83fa82b15b71787c62eae96fa0f06dd
             result: round_tripped
-          module_digest: ab0c34014cd1cb97dd1a9cc2bef3e05be512c0b58fdcb3d690c4bd2435f080de
+          module_digest: 4c4402ff7b3a6037507f9173b0da82412e7c1f559ca7ac95f5633a23958a8768
           proven_on: "2026-12-22"
           scenarios:
             - minimal
             - regional
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

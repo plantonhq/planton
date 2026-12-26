@@ -23,8 +23,8 @@ spec:
                 - oidc_provider_arn
             recipe_digest: 09e6568af0ef626ee934e48183c8d73e6176d648b86921415a2d7c1849cf1907
             result: round_tripped
-          module_digest: 9bfd03fe8080eacb41ba21e8cd72dff577d1605e2b86c74de7dbc34221797f39
+          module_digest: 08ad9b84bd6414699bb6de38a0e6ab18340929558de5b1d01fef2b3e7558d100
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T15:49:54Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since aa2c4ce009; last live run 2026-12-22'

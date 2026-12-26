@@ -30,8 +30,8 @@ spec:
                 - dsql_cluster_identifier
             recipe_digest: c498be4f8a1c941503c5caeaf49da7afc68fd67f60a2d5283d587dadd1a5a97e
             result: round_tripped
-          module_digest: 66e8f0b93ef960187836659864c2c46391698fbc2a0580f6ccdb28d4b9dc2e72
+          module_digest: b2aaf33d533dcc0b413ef894e7eb108df3c4ce2908e7eeee02ed9fd32a215bd0
           proven_on: "2026-12-24"
           scenarios:
             - single-region
-          source: e2e-prove run on 2026-12-24T04:49:45Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 1952ec63a0; last live run 2026-12-24'

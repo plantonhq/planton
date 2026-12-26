@@ -29,8 +29,8 @@ spec:
                 - api_mapping_id
             recipe_digest: 1a2f3a43d116183618635ce06982bc28ab4f60b1918cd47636a18c71fc944c82
             result: round_tripped
-          module_digest: b7b0f9150d3172dfe8d7ddc0674e9254913b22bd050c9a615a8f7bfdd0e5bac4
+          module_digest: 1868607e3ef0f4bb79f7d6721cd631df9e2fc301381d16e6cafbaef88eb4937e
           proven_on: "2026-12-23"
           scenarios:
             - mapped-domain
-          source: e2e-prove run on 2026-12-23T16:06:47Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 06ffd592d4; last live run 2026-12-23'

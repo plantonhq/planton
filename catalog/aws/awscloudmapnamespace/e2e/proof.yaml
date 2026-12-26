@@ -67,10 +67,10 @@ spec:
                 - service_id
             recipe_digest: 9b1466e5bc4cca679e6c7d6ebd942959492376edfcb7abf565597eefa9cfe74b
             result: round_tripped
-          module_digest: 91529adb3106be09eb12f0a4abd492ea7e05de0ef44ed67da0c9f04fd2600e10
+          module_digest: 936850ccc62d378434de772406c9a6fb55b019a7e72fc206acdfedeb552c3509
           proven_on: "2026-12-23"
           scenarios:
             - http-min
             - private-dns-full
             - public-dns-health
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

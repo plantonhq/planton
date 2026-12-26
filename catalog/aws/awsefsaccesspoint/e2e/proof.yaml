@@ -20,8 +20,8 @@ spec:
                 - access_point_id
             recipe_digest: 5ceace11ae436e6f78fe68d0d320e13bce8229828addf7c0889f6162867338ab
             result: round_tripped
-          module_digest: 3b61d1363cdcf49a09ca90f190ef8fddf8d73bc5b494b0c51832853b83f51193
+          module_digest: 4a527133bb8ec67fa3d3a78d0e86abe8a39b8b07b9aa04f9753d715f4ce38693
           proven_on: "2026-12-23"
           scenarios:
             - app-data
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

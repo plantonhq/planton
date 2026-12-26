@@ -45,8 +45,8 @@ spec:
                 - volume_id
             recipe_digest: fac65707330961867203a6ab1c660eedd72030f78b8cd138898971d4cb5d1e76
             result: round_tripped
-          module_digest: 7f28e4caaf30de4c3e572f942aaac0a0f2bb41830e482b34203998a6ac7d6118
+          module_digest: b317f57ea9ce0c1c05f1d7c163de5d3b5c3a9f764b2ff5553791cfdffe22998d
           proven_on: "2026-12-23"
           scenarios:
             - attached-data-volume
-          source: e2e-prove run on 2026-12-23T03:42:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since df05529b00; last live run 2026-12-23'

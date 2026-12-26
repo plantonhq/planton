@@ -25,9 +25,9 @@ spec:
                 - job_definition_arn
             recipe_digest: 04ccfc8beb24776d6c4d379c3b2b70d2ce405bd983c826eff624ebf77eb2d9d2
             result: round_tripped
-          module_digest: 68d86e28ab92740789c7f0dd53cf9462506e24278cf2aec2dc3bac5b07c3bdd2
+          module_digest: 3e00f5607f79589dedead44478a890e45239ff84c35be3dc172c69ea427865f2
           proven_on: "2026-12-25"
           scenarios:
             - ec2-container
             - eks-pod
-          source: e2e-prove run on 2026-12-25T05:03:15Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since d46e0503f6; last live run 2026-12-25'

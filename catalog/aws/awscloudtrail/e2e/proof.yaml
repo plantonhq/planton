@@ -38,8 +38,8 @@ spec:
                 - trail_arn
             recipe_digest: 436477b831c654f19fd8cdb5e72c0aaeb66e39c38215c2c2c3fa4a920e37cff4
             result: round_tripped
-          module_digest: 243d41cbbf44b626bc6eee48fedcd2c17d96a0c2d4946887bfcf384071de288c
+          module_digest: a18eef6bf93b874ff4fa12413c2d3fcbd6f84556cfdda485a2ee9547dba24836
           proven_on: "2026-12-25"
           scenarios:
             - full-surface
-          source: e2e-prove run on 2026-12-25T14:08:24Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 31d38af2a7; last live run 2026-12-25'

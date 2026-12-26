@@ -45,12 +45,12 @@ spec:
                 - hosted_zone_id
             recipe_digest: c5c38d0f21072e62e526e56b40d0b1c5b343034cf3d43242ef0f192402ce302b
             result: round_tripped
-          module_digest: b6551b0feb178d6943425f94422a2aa9c4988adea003d9fe83ce4f931709debe
+          module_digest: 800a730c1cb294d7d0b358e8bf0da338c06f5709bae1f05d181612725592c70b
           proven_on: "2026-12-22"
           scenarios:
             - private-vpc
             - public-zone
-          source: e2e-prove run on 2026-12-22T17:47:33Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ea9f9ef715; last live run 2026-12-22'
         - engine: pulumi
           granted:
             - key: ManageHostedZone

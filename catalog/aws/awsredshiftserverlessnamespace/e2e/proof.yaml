@@ -38,8 +38,8 @@ spec:
           import:
             recipe_digest: 21f3eaf8daed2bf78f4345b89205b2e24898a16c6f607df9bad297235e8d299f
             result: round_tripped
-          module_digest: ef92a64afcfe5615d4f0c5ea841f595926159c765c6e3f2046d3e21054bf8713
+          module_digest: 42d4535dba9757496642ffe442607d472a9533a6b98e09e33baeafc2feee0b81
           proven_on: "2026-12-25"
           scenarios:
             - managed-password
-          source: e2e-prove run on 2026-12-25T05:03:16Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since d46e0503f6; last live run 2026-12-25'

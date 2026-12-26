@@ -31,8 +31,8 @@ spec:
                 - vpc_link_id
             recipe_digest: 5028cc6560ad3618ede862fb7acbd324bcb54eb2c215b2087cb191a4b2cfdef0
             result: round_tripped
-          module_digest: b9ab0918043c399abdaf15947b88c98f42b3a0158d95b48f5eae2d477c388556
+          module_digest: f82967e4077556fba374eb103714c0fee8b2aa9a8af45933fc2b8dcd32e8edcb
           proven_on: "2026-12-23"
           scenarios:
             - nlb-link
-          source: e2e-prove run on 2026-12-23T16:06:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 06ffd592d4; last live run 2026-12-23'

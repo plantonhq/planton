@@ -77,12 +77,12 @@ spec:
           import:
             recipe_digest: 0c58fa0af5f28ba90b9158efe97df6a8059e4445058602e6fc70d0f06a7e8e16
             result: round_tripped
-          module_digest: df390758c5ad5e4b580a97758441a80c2c98a4f11160f11f1f870b0624b7e546
+          module_digest: 05cdfc7c205f43e4e3d753403797e2f96e331fd80be9283f84211a11b05e8574
           proven_on: "2026-12-23"
           scenarios:
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: ManageBucket

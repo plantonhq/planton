@@ -66,11 +66,11 @@ spec:
           import:
             recipe_digest: 001418f0c2bf1cb04fd9245f21c4cb7e319f4375fed976b2bfc5a6ba4cf14221
             result: round_tripped
-          module_digest: 8ee3d434110e87e41bce6ae69f1af32b1e6c7e5bbd6909a5bdaffcf78d7621a0
+          module_digest: 8de0e73b8776115209bdf2768e276e5fa8711ef6c03a70fc66323fb2bc81d4df
           proven_on: "2026-12-25"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-25T11:33:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ac8a15a55a; last live run 2026-12-25'
         - engine: pulumi
           granted:
             - key: ManageDbInstance

@@ -39,8 +39,8 @@ spec:
                 - baseline_id
             recipe_digest: e54c332e3a3ebfd5c6e84022ca10b46bbb172b5a123a4e8493f5ddcaeef23c5f
             result: round_tripped
-          module_digest: 0120c1a6dc1a9ee84256b06e5b5dc343245885a8c93f317e843ab160d22ef490
+          module_digest: 3aa555b0b3181986e4eb2c64e0448a5c47f7da0e5985747515b57467b0c577c0
           proven_on: "2026-12-23"
           scenarios:
             - rocky-security-baseline
-          source: e2e-prove run on 2026-12-23T09:38:31Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

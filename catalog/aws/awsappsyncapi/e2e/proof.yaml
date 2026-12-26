@@ -92,9 +92,9 @@ spec:
                 - function_id
             recipe_digest: fb62d9fe48ebf353d1dcccbc43cf2ed55fe317998994f387772cc2e328572382
             result: round_tripped
-          module_digest: 2be43993159bf742dcf0e758804c52ca1fecf721c1fe894449b599d8ee09242c
+          module_digest: e0213d95a0eb2c2b4c201dfe305a711c8865d9647bd53556fb809898d7f0dd36
           proven_on: "2026-12-23"
           scenarios:
             - events-core
             - graphql-core
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

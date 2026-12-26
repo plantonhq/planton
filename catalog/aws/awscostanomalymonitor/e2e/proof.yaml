@@ -32,8 +32,8 @@ spec:
                 - subscription_arn
             recipe_digest: 122a5a397d158dbf6cf35fcea3d8d677464cc7eb676f218aa017f22f38269ed7
             result: round_tripped
-          module_digest: c0c736b3e5cdb7fcc9f29cc3594185f7040c928f4d2a22ea15e1ea5e3d104fe7
+          module_digest: e967a285667e32659025053c2fb11677f938de6180e6adb2fe0ec3479fc852b8
           proven_on: "2026-12-23"
           scenarios:
             - tagged-spend-monitor
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

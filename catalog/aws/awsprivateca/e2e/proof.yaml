@@ -42,8 +42,8 @@ spec:
                 - certificate_authority_arn
             recipe_digest: dba135096fb011085aabbb397852ab08560774a166893e743a70d21b04e3a1e6
             result: round_tripped
-          module_digest: 01ecd1fbdec949781b3f3c3a75b58cad9441a240cfe08c8592828179b5a32286
+          module_digest: 658f3b2d894282b335dc2c9924a2b29603727d69005d388edd26f8b68be5db92
           proven_on: "2026-12-23"
           scenarios:
             - short-lived-root
-          source: e2e-prove run on 2026-12-23T03:42:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since df05529b00; last live run 2026-12-23'

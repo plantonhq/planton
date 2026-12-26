@@ -20,8 +20,8 @@ spec:
                 - region
             recipe_digest: 2363adbfec0de6b79aabedf2f403a7c19bc0a187a2a1ec42b91d009ac979e7c9
             result: round_tripped
-          module_digest: 4a6a9eeec5e81e1a3c6814cc2e7b960d058064630d6af3efbf49c531d65dc363
+          module_digest: 28cb5ff9fb346ceea2c832cdbd9d10a391155cf2cc33aaafacfd78aaf5b602f9
           proven_on: "2026-12-23"
           scenarios:
             - region-opt-ins
-          source: e2e-prove run on 2026-12-23T03:42:29Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since df05529b00; last live run 2026-12-23'

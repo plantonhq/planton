@@ -26,9 +26,9 @@ spec:
                 - delivery_stream_arn
             recipe_digest: adaf4dbcf01c976603123721eba3acac2ba95f9160187fee47ded8ad08e0ac76
             result: round_tripped
-          module_digest: 46e1a44d67d2c57baae35b6ebe8bc293ac135a54afcdde700bc2ce5bd05bf619
+          module_digest: f34255f8f7ac239592a3fefcbc4bd07f9bd873fe621c3c62bee7a339a0768d09
           proven_on: "2026-12-24"
           scenarios:
             - extended-s3-chain
             - splunk-processors
-          source: e2e-prove run on 2026-12-24T04:49:45Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 1952ec63a0; last live run 2026-12-24'

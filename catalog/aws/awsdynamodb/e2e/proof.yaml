@@ -61,12 +61,12 @@ spec:
                 - table_arn
             recipe_digest: 5b508e62a91fe74114b7568d84da0c647191c1ac0afd33d78c5faec5f63087c4
             result: round_tripped
-          module_digest: 12e80d72f23cf444e742acdbb059d568408527cad7f8f887fe8704e3df7684ef
+          module_digest: 45b62aacf063c6eece36c9d0b39a08985580966068232dfcce525eac186f6eb2
           proven_on: "2026-12-24"
           scenarios:
             - on-demand-full-surface
             - provisioned-autoscaled
-          source: e2e-prove run on 2026-12-24T04:49:45Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 1952ec63a0; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: ManageAutoscaling

@@ -31,8 +31,8 @@ spec:
           import:
             recipe_digest: 1da4ac74e55372bf78dd13adb93a095c37f64acb972682037db6195fea04c0de
             result: round_tripped
-          module_digest: c1fe28b29495aee7f91d5ebf953f09c515d9384aaa3c24d7bb30085b1e364ada
+          module_digest: fc1197949c98d83a3a0d05f2eeccc4f10569cd8232db611f3075c00786019d9c
           proven_on: "2026-12-22"
           scenarios:
             - recording-posture
-          source: e2e-prove run on 2026-12-22T21:06:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e38cdafce2; last live run 2026-12-22'

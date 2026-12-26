@@ -23,8 +23,8 @@ spec:
                 - prefix_list_id
             recipe_digest: 9c12e40b108a65442f6e87c253131fd8892dba51641048aaa838e02ac2670286
             result: round_tripped
-          module_digest: 161cdb0fe712173a32b9a5e828a460bc1642b0ad7dde9ee5c0d3912c351c8f4b
+          module_digest: 8e547b881a72a49b34290f74315bc9da6d1a4771f69b8e07d72dd626a87a0338
           proven_on: "2026-12-22"
           scenarios:
             - office-cidrs
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

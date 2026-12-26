@@ -23,8 +23,8 @@ spec:
                 - vpc_link_id
             recipe_digest: 9b7bb9da880b73b4a75fbb5cee6c738c1f7c56ac987aa58e0c80a24bf1d80a21
             result: round_tripped
-          module_digest: e318f08cf9d0fb86412007077c6dcc1ea43130ee92ff3edf8fec4711b5c47d5a
+          module_digest: a3044828d32ba956f3d44c8c91ea87b47bd34236637e9aa5bc8df47a96460fbb
           proven_on: "2026-12-23"
           scenarios:
             - two-az-link
-          source: e2e-prove run on 2026-12-23T16:06:48Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 06ffd592d4; last live run 2026-12-23'

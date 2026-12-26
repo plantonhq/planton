@@ -34,9 +34,9 @@ spec:
           import:
             recipe_digest: 7195a474ac4b06f2e62329143bf843eb2756e8aa5feb61076b8683f772b9e14e
             result: round_tripped
-          module_digest: b72e9ef2bf94e269a84f08d4c32eaf4a96498690d0f071eb72e6692e30197826
+          module_digest: def79a733f1f2e145fd54674d57de538818ef6146c5c96578308c5549f5b1a04
           proven_on: "2026-12-22"
           scenarios:
             - custom-policy-rule
             - managed-rule
-          source: e2e-prove run on 2026-12-22T21:06:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e38cdafce2; last live run 2026-12-22'

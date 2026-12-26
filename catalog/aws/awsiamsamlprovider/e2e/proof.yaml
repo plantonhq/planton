@@ -23,8 +23,8 @@ spec:
                 - provider_arn
             recipe_digest: b07b01161a8851374d63b34610b9e9e155b497b0f752285fcac7fbb5086e75b4
             result: round_tripped
-          module_digest: 6e1dbeb9480500f73fb9f0fb295edf0760cb47f92d30cfa37e9d464d0115a85d
+          module_digest: 998dadd578edcf3c90c7adeb93eaf43ebf71120f48f7321eb07221af77dbfdcf
           proven_on: "2026-12-22"
           scenarios:
             - corporate-idp
-          source: e2e-prove run on 2026-12-22T15:49:54Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since aa2c4ce009; last live run 2026-12-22'

@@ -44,8 +44,8 @@ spec:
                 - target_rds_resource_id
             recipe_digest: 5f72b0c740ac1b48cf7d44c00d43b880bad5c808187d50bef4b20e9d058dfb97
             result: round_tripped
-          module_digest: 2816d5b69377ea889653420e923d3987c98a7d99921b665341da1d5d6f2043af
+          module_digest: a4327ef8970a03b377d882e28b7120a18a61b5d2c8ed447cc3bba7b347c4f198
           proven_on: "2026-12-23"
           scenarios:
             - postgres-instance
-          source: e2e-prove run on 2026-12-23T16:06:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 06ffd592d4; last live run 2026-12-23'

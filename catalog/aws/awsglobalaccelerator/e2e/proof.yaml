@@ -44,9 +44,9 @@ spec:
                 - accelerator_listener_arn
             recipe_digest: 7a8b491bcf25e644db824201b5f86c099bbe94e4c258720d3118d9a94e6ca27a
             result: round_tripped
-          module_digest: 3633e59e8aadf9e51fb635504d64f7c894ecca3ed487d4907a78b04112eb849d
+          module_digest: 4d1c64880a7fc017b42bd085021fb35ba342ad77c69ea71ce54de3047ad9da06
           proven_on: "2026-12-22"
           scenarios:
             - eip-endpoint-composed
             - minimal
-          source: e2e-prove run on 2026-12-22T23:59:01Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

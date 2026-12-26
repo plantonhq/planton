@@ -33,9 +33,9 @@ spec:
                 - lifecycle_config_name
             recipe_digest: 57041efb19cde445090822ca403f8cb31b5ec188aedd094a0ed81da590723e5b
             result: round_tripped
-          module_digest: 7e72bbaa90de26e308b47ba1db58ff8ffc3caeef0217acdb7258f0df1251515e
+          module_digest: 7f634775385a15105400050cba67402567ed11cf9342cd076d592e2c18bf6430
           proven_on: "2026-12-24"
           scenarios:
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-24T14:02:10Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ab976a6eb5; last live run 2026-12-24'

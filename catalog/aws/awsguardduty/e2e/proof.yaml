@@ -80,8 +80,8 @@ spec:
                 - threat_intel_set_id
             recipe_digest: ed39a5bb4be0f9862fd6b6dbf0731e55d8c9c5f5ebd6261d91d23f57f7988bd8
             result: round_tripped
-          module_digest: 563d79ec91e97143dc5ee4850e71754ff001241e4424347ed3038313b09daf60
+          module_digest: 2f6c5db91844403cb322173ba5a08501fd40955bf6a8fcb19188236cf623d413
           proven_on: "2026-12-23"
           scenarios:
             - full-surface
-          source: e2e-prove run on 2026-12-23T16:06:47Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 06ffd592d4; last live run 2026-12-23'

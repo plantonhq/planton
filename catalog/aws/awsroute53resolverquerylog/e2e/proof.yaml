@@ -48,8 +48,8 @@ spec:
                 - query_log_association_id
             recipe_digest: ecd31f10acbd0facdb7220020eec135f7e87ee2462832b8d96003c96c0191e87
             result: round_tripped
-          module_digest: 258556d98cd2f23a06a168d6c19108d1059f9969c0045a565f6f40ee2bc83240
+          module_digest: fa5d0d799484b4d0d0378f54e9b7fde0584e5b8367f7622ee526860fd7c7cb0a
           proven_on: "2026-12-23"
           scenarios:
             - cloudwatch-destination
-          source: e2e-prove run on 2026-12-23T09:38:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'

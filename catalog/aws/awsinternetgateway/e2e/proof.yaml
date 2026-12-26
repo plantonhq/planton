@@ -23,8 +23,8 @@ spec:
                 - internet_gateway_id
             recipe_digest: 0231a176c3dc7c8aefb6cbc38bb599ba955816933e94ba27fa463937bd5ad77d
             result: round_tripped
-          module_digest: 3255ae02624ad41ce2236fccc062b6d3152e636df46782805a0d679dff9fd5f5
+          module_digest: bf815d56c2aa20f50111d3f024890d729448be702feb3fa1ecad0bf0c587588d
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

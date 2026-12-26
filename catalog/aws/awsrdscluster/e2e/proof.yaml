@@ -77,8 +77,8 @@ spec:
                 - db_cluster_instance_identifier
             recipe_digest: 8244f3ff1d096b624d329dc5218f2cb3e5f44cbc11af729eb93e011f5689f3fe
             result: round_tripped
-          module_digest: ae43cde4e1f29b625c71e3be05fcd9d544e19e7286134c46cd5af5cb61bebebd
+          module_digest: 735624eb30c52a00ca66d81a9da541fc8414be7f4490a27af24bd203499b9d1a
           proven_on: "2026-12-25"
           scenarios:
             - serverless-v2
-          source: e2e-prove run on 2026-12-25T05:03:16Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since d46e0503f6; last live run 2026-12-25'

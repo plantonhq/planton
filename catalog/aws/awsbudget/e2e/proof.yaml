@@ -32,8 +32,8 @@ spec:
                 - action_id
             recipe_digest: b6c1ee2079a8cb7619a8872d73fec2c74a8e123e23d26f618a07c2397e203efd
             result: round_tripped
-          module_digest: d380181dea7872ac9db0aa29cc1105da31909df13ad2fdc8aff79d48b5373ddc
+          module_digest: c317624488b47013df5afc4f1a4bd1c13ea6f3b8a0011aa7b09e06e8f652a936
           proven_on: "2026-12-22"
           scenarios:
             - cost-guardrail
-          source: e2e-prove run on 2026-12-22T21:06:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e38cdafce2; last live run 2026-12-22'

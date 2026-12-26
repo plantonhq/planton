@@ -25,8 +25,8 @@ spec:
                 - anomaly_detector_arn
             recipe_digest: c3a427ea85cced6b09a802adae9ad28f05ec85c7d3e87a44ca92ccafc4d37b2f
             result: round_tripped
-          module_digest: 739b5249c83beaafb50fcd03a9deb5aa455a10b44446270b7ce1bd4bfdc2007a
+          module_digest: 7c3c6855d9b09473b09a72c8d0f6c3fa8295bd57c76212bf85ab658fdf1f0720
           proven_on: "2026-12-22"
           scenarios:
             - log-group-detector
-          source: e2e-prove run on 2026-12-22T15:49:53Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since aa2c4ce009; last live run 2026-12-22'

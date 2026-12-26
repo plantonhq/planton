@@ -31,8 +31,8 @@ spec:
                 - policy_id
             recipe_digest: 54bbd4e58a0fb10b9318579a722dde2a6754a2e34aa44f5c9a9350f3e4ce082b
             result: round_tripped
-          module_digest: 22ddff9a6d58b64dc325beece01efb19384f2c6ce2bc45704d489e196dc20fde
+          module_digest: 36eaa157c46349b2c50ff52dc001aa7c4aa3e3dd72eb5973f4607c36212c05af
           proven_on: "2026-12-23"
           scenarios:
             - daily-volume-backups
-          source: e2e-prove run on 2026-12-23T03:42:29Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since df05529b00; last live run 2026-12-23'

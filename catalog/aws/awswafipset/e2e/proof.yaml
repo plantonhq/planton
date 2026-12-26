@@ -21,8 +21,8 @@ spec:
                 - ip_set_id
             recipe_digest: a1968ae9602ce8e23c8085550d9694409dffd8f24084dc2331cc851bb7afaf11
             result: round_tripped
-          module_digest: ba6dd6eadc9b622de7702a03af29d939ea312711f8d7ddc966f9685e3c6aab7d
+          module_digest: 46b6f3f97470b666b6e517b648bf03c72d7dd5a1762a24263e85a982dbbe393d
           proven_on: "2026-12-22"
           scenarios:
             - office-allowlist
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

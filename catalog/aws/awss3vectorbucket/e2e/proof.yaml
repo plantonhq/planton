@@ -34,8 +34,8 @@ spec:
                 - vector_bucket_arn
             recipe_digest: 449a57f2a1d4d2ade50ee1787f7999b3c9c9a7a969a8b4f59b1f7c639841ad36
             result: round_tripped
-          module_digest: f79fe95427057fcbf7e58882f50e622016248446f88799bb4b908927fba9c75b
+          module_digest: c0062f772589f8a2fb12cbad2a82ed4a09288717909f6d0d5741dd38deb859d3
           proven_on: "2026-12-22"
           scenarios:
             - kb-embeddings
-          source: e2e-prove run on 2026-12-22T17:47:33Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ea9f9ef715; last live run 2026-12-22'

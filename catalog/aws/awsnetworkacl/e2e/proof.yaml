@@ -24,8 +24,8 @@ spec:
                 - network_acl_id
             recipe_digest: e1062835519d3d5baf08c85125f945aa664b8352dbf1382f979799453b83c9b6
             result: round_tripped
-          module_digest: 0c9a91ca00c3494e00f0a68fdbb11b3ffb00fcd968819267610d7f915a25678c
+          module_digest: 454e0fcce0d2a919b3b96fd1260e5c3c21341ed385bf373602575e48cda67ba0
           proven_on: "2026-12-22"
           scenarios:
             - subnet-firewall
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

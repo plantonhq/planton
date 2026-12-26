@@ -66,8 +66,8 @@ spec:
                 - canary_arn
             recipe_digest: c53149b3eb6f4fa8fa63a904eb827bd6627eb7b0ab95739513f7cd3a1d2ea175
             result: round_tripped
-          module_digest: 63c3a844f1529f7b3975eff61ef17b492c79d79c4d0188cc21d2f2a198a19881
+          module_digest: 15d648c3611d40d55b8a8d143c3fbc4c7230219cb9437c68164d7cceb6dc8aed
           proven_on: "2026-12-22"
           scenarios:
             - heartbeat-canary
-          source: e2e-prove run on 2026-12-22T21:06:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e38cdafce2; last live run 2026-12-22'

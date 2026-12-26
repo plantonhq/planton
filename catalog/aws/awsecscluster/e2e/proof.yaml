@@ -37,13 +37,13 @@ spec:
                 - capacity_provider_arn
             recipe_digest: 34f589defed337c6e5b5d4bd347def7b9f0059e9502f7e184a69d9fbf2541cf5
             result: round_tripped
-          module_digest: 91f5e40b52035366a26baa8648e439c1fc2a2fdc7fc3150d9358898b9e6a06d4
+          module_digest: 8e01b7cd49171c20d7bd40277fe683ecb246a530c5bbf9f3c7063b2dc5fdea4b
           proven_on: "2026-12-25"
           scenarios:
             - ec2-capacity
             - fargate
             - managed-instances
-          source: e2e-prove run on 2026-12-25T11:33:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ac8a15a55a; last live run 2026-12-25'
         - engine: pulumi
           granted:
             - key: ManageCluster

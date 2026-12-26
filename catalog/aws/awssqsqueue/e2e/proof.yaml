@@ -26,9 +26,9 @@ spec:
                 - queue_url
             recipe_digest: 8aa034fd169ef835551d36cc3f4cf23694a48e9743f3995b2083a7fcce26792e
             result: round_tripped
-          module_digest: a857f9411d4f7507af7ec843bcfd53d6cf7968d15d4e0ebc4b6e12c619d03bfa
+          module_digest: c5cb69d45c25f1605f3eacddc11ab80b401e4d6dbb55f0ae9697bc147b2c33f3
           proven_on: "2026-12-22"
           scenarios:
             - fifo-full-surface
             - standard-opt-out
-          source: e2e-prove run on 2026-12-22T11:55:34Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 55b5867de8; last live run 2026-12-22'

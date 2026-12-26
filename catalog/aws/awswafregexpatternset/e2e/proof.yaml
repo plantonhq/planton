@@ -21,8 +21,8 @@ spec:
                 - regex_pattern_set_id
             recipe_digest: 54b529b381c14b80a5227209b15cccee6191303cd4d1ffafa04ec4ec2bc722c8
             result: round_tripped
-          module_digest: b49909f9f23ac5b23d68ee996d1d0655880d47e54eea3336db66c4d7faaf85c1
+          module_digest: d9fab546b509a8ac2fd16997501d9031276b2983a5990c3cbfb12f07b2d123f8
           proven_on: "2026-12-22"
           scenarios:
             - scanner-probes
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

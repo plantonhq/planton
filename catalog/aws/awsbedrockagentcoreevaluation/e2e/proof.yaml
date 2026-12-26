@@ -71,9 +71,9 @@ spec:
                 - harness_id
             recipe_digest: 82c159dcc12b3fc99ee0bcc8be58e1a8ea39de33cd8e7226f1fbe4071176ebca
             result: round_tripped
-          module_digest: a29339c587e7894c8d862ea087d248815b473c558bb29d1fe140056b1eff7163
+          module_digest: 4418cdc88cbc4d6d3c0be4d1f393666ae67f8a70451caaa58a81c9dda7a1b72b
           proven_on: "2026-12-25"
           scenarios:
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-25T16:37:05Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 081afdf9c5; last live run 2026-12-25'

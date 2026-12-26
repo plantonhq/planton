@@ -47,8 +47,8 @@ spec:
                 - transit_gateway_route_table_id
             recipe_digest: 6675370cc4c9522f70af1b7119f7add7670d224235f87695716b55dc8334883d
             result: round_tripped
-          module_digest: 849f6f03db7a58414a9b31759d2ab56c6b0ecd5d1f4cf7dfa8e4f1909991ea36
+          module_digest: 1dc39bbaa859219adb770d38a20b83d50ce1f73dd911d6148c26539bdb5001b0
           proven_on: "2026-12-22"
           scenarios:
             - isolated-domain
-          source: e2e-prove run on 2026-12-22T23:59:02Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a0cddc6c4a; last live run 2026-12-22'

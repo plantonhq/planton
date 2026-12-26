@@ -24,11 +24,11 @@ spec:
           import:
             recipe_digest: e625183ad532a32230fe0998773af0bc4ff486aff1c430d9e563b8fc67cb6583
             result: round_tripped
-          module_digest: 1028cea9dbfe393a64bc4cab5974eb4b99e266d87365d770cd474bf16cd019fd
+          module_digest: 2f1826bcd500a6c4a51db341de8ea887f213cae985ace653d0d52ac6e41db415
           proven_on: "2026-12-25"
           scenarios:
             - managed-results
             - s3-results-full-surface
             - spark-monitoring
             - spark-to-sql
-          source: e2e-prove run on 2026-12-25T17:32:35Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since d5aed43a8c; last live run 2026-12-25'

@@ -25,8 +25,8 @@ spec:
                 - route_id
             recipe_digest: 4ed6522f30c59d2baef75c883b30d671aaba0846752e4eefb3fd8fef1d3f886d
             result: round_tripped
-          module_digest: 0f41404f67f8ef3b4e968d3406be85821e1ce116a503b936b9b41d866c38dda5
+          module_digest: 694f1b0174df202ff0a966feb9d6faefb649251b40557e29becf11c63a7dc7a6
           proven_on: "2026-12-23"
           scenarios:
             - lambda-and-proxy-routes
-          source: e2e-prove run on 2026-12-23T16:06:48Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 06ffd592d4; last live run 2026-12-23'

@@ -37,8 +37,8 @@ spec:
                 - load_balancer_arn
             recipe_digest: a1069645453e9f2736b6d6b6cec8046293954be29252965241a8927900121770
             result: round_tripped
-          module_digest: 7abc306d9a44f6c7b493d2fbdcc4d8cfd8f1a539316ee156023f47e94a7040f2
+          module_digest: 8bad08a5bc3c000f365f00aa462899c71ca36d6e0fae18a20aec37840da873b4
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T16:06:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 06ffd592d4; last live run 2026-12-23'

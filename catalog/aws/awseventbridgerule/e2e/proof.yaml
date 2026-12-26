@@ -26,8 +26,8 @@ spec:
           import:
             recipe_digest: 99caee6665f19dce9e702693e94e593d538374106989ee40154120e960ab7387
             result: round_tripped
-          module_digest: 1cc33c850dd01dd1d63611e9a8e19c9b233ee6ec39d3ab574ef8942e069f5709
+          module_digest: 182a2ca523faa960e2cc1e282465abd8d6794b00e274ccde86940f957e9ed4f5
           proven_on: "2026-12-22"
           scenarios:
             - pattern-sqs-targets
-          source: e2e-prove run on 2026-12-22T21:06:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e38cdafce2; last live run 2026-12-22'

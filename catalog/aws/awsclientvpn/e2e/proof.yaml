@@ -40,9 +40,9 @@ spec:
                 - client_vpn_association_id
             recipe_digest: 8898a9988c04d3f4c8f6d1c17ec1030c9d19cafbfb320f3a7199a0813606a852
             result: round_tripped
-          module_digest: 87a26524521ea627db3ad8b2f111f94c99c41953704dde171a2bda3646116f4c
+          module_digest: d81316fd6fe97246ab91aa5a861812aeb045d22f905bc03122c485562563441e
           proven_on: "2026-12-25"
           scenarios:
             - composed-association
             - endpoint-only
-          source: e2e-prove run on 2026-12-25T11:33:30Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ac8a15a55a; last live run 2026-12-25'
