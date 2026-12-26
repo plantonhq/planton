@@ -412,7 +412,7 @@ Read the file whose "Read when" matches the moment; never answer from memory wha
 | `references/infra.templating.md` | Writing template expressions, conditionals, loops |
 | `references/infra.dependencies.md` | Wiring resources together, in-chart and ACROSS charts; the references-before-params check; valueFrom or relationships |
 | `references/infra.config-references.md` | A field needs a credential or operator-managed config value; the `$var`/`$secret` grammar; which field a secret reference may go in (sensitive fields, and the secret home a viewer-readable field names) and why; looking up or creating secrets and variables |
-| `references/infra.kubernetes-on-cluster.md` | The chart has Kubernetes-kind resources; wiring workloads to a cluster |
+| `references/infra.kubernetes-on-cluster.md` | The chart has Kubernetes-kind resources; wiring workloads to a cluster; connecting an EKS, GKE or AKS cluster Planton didn't build (Scenario 3) |
 | `references/infra.diagrams.md` | How the platform draws what you author (account rooms, placement, lines, `metadata.group` trays); choosing a reference, `runs_on`, or a dedicated kind with the picture in mind; predicting the picture |
 | `references/infra.environments.md` | The user mentions environments; placing one on a Promotion Path, or the order pushes and promotions move through them (`planton promotion-path`); how many clusters; cross-env connection authorization |
 | `references/infra.build-contract.md` | Parsing build output; exit codes; CI usage; endpoint pinning; the wire channel |

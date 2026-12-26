@@ -1795,3 +1795,35 @@ questions:
       - skill: planton
         file: SKILL.md
         pattern: 'offer what a limit says fits\.'
+  - id: engineer-connects-a-cluster-planton-did-not-build
+    persona: platform engineer
+    question: >
+      Our EKS cluster checkout-prod in us-west-2 was built by hand. Our AWS
+      account is connected as aws-prod. Connect the cluster so Planton can
+      deploy into it.
+    answer: >
+      Read the cluster with `aws eks describe-cluster` (endpoint, CA,
+      authentication mode), write a KubernetesProviderConnection whose
+      awsEks block names aws-prod, and `planton apply -f` it outside any
+      chart. Planton refuses a cloud connection that does not exist, one the
+      writer may not use, or one that signs in on another runner. It stores
+      no credential: the cluster decides who gets in, so run the access-entry
+      commands for aws-prod's role (or the aws-auth mapping on a ConfigMap
+      cluster), which is cluster admin. Then authorize the connection for an
+      environment and make it the default, and check the cluster's dashboard.
+    checks:
+      - skill: planton
+        file: references/infra.kubernetes-on-cluster.md
+        pattern: 'Scenario 3 — connect a cluster Planton didn''t build'
+      - skill: planton
+        file: references/infra.kubernetes-on-cluster.md
+        pattern: 'awsProviderConnection: aws-prod'
+      - skill: planton
+        file: references/infra.kubernetes-on-cluster.md
+        pattern: 'which does not exist in organization'
+      - skill: planton
+        file: references/infra.kubernetes-on-cluster.md
+        pattern: 'aws eks create-access-entry --cluster-name <cluster> --region <region> --principal-arn <role-arn>'
+      - skill: planton
+        file: references/infra.kubernetes-on-cluster.md
+        pattern: 'A connection applied by hand is authorized nowhere'
