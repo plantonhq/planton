@@ -43,13 +43,13 @@ spec:
             recipe_digest: 384aaaf6bdc0dec2bf60d6f2a781d5dbc51cc6315dda39685e015780954f2c17
             result: round_tripped
           module_digest: 0abc2d823e72c71a7c320078f45963a9a40f8d6741326c893a9faea46f41622f
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-26"
           scenarios:
             - features
             - folders
             - minimal
             - notifications
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4865df5d9d; last live run 2026-12-24'
+          source: e2e-prove run on 2026-12-26T12:03:16Z
         - engine: pulumi
           granted:
             - key: EnableStorageApi
