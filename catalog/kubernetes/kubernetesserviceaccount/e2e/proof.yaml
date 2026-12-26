@@ -21,10 +21,10 @@ spec:
           import:
             recipe_digest: 1b9ff90cceb9a5b71959f939dcbe5763301e12ecf5cf732f819147830a516f43
             result: round_tripped
-          module_digest: 5d42994766cca87ce3686231fcaa4ce2993affdb1ba356949cd0170dbc5b6cc4
-          proven_on: "2026-12-25"
+          module_digest: 18f169eb5343020de6bf49b7a4ce9e62166898b01732db455d2652627d82821b
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - pull-secrets-no-automount
             - workload-identity-eks
-          source: e2e-prove run on 2026-12-25T14:53:47Z
+          source: e2e-prove run on 2026-12-26T19:17:15Z

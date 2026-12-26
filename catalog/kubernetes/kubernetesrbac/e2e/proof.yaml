@@ -57,11 +57,11 @@ spec:
                 - role_name
             recipe_digest: f005540ee33cc404e93146fb934072739b48c97bd9015f84ff3880304a390f84
             result: round_tripped
-          module_digest: 963aaaeadab7a3fa58e8402153b6ca78161f139675e67d3efcc467554a109139
-          proven_on: "2026-12-25"
+          module_digest: 06c03b819804c4b282b95ca7d62fd112834754f3778e39b81e724611957b5a89
+          proven_on: "2026-12-26"
           scenarios:
             - aggregated-clusterrole
             - builtin-view-binding
             - cluster-grant
             - namespace-role-grant
-          source: e2e-prove run on 2026-12-25T17:59:21Z
+          source: e2e-prove run on 2026-12-26T19:17:15Z

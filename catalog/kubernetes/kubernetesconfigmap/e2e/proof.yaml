@@ -21,10 +21,10 @@ spec:
           import:
             recipe_digest: 62e1e539cbc3e55bab95ace991ee7fefeb5c3bb8dcfa880863a4a97b8de1802d
             result: round_tripped
-          module_digest: 510d8fc423c85b0529880bdf6bdbd207615d0abf325335b77e4f0db422fbecec
+          module_digest: 0cd72e5c49f6e1e7469594b1c8f1933f47c5323205a9cdafdd9f08d6eec6ccb3
           proven_on: "2026-12-26"
           scenarios:
             - binary-and-immutable
             - minimal
             - with-labels-annotations
-          source: e2e-prove run on 2026-12-26T17:57:05Z
+          source: e2e-prove run on 2026-12-26T19:17:15Z
