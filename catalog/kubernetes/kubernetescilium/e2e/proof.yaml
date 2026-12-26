@@ -111,12 +111,11 @@ spec:
           import:
             attributes_supplied:
                 - release_name
-                - release_name
-            recipe_digest: b91417f9b4791057c6f38ca3c6657644468d821baf718fa0a0bd1802203a869a
+            recipe_digest: ca7d60ddb91e6f91774cc64fe5861fe729630f47f519c70109138a1b84c69ca2
             result: round_tripped
           module_digest: 12179b4543b996e30bcf052dccc05f4a20b6217929727e8c6cb8b97ede0d0084
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - observability-stack
-          source: e2e-prove run on 2026-12-22T14:32:18Z
+          source: e2e-prove run on 2026-12-26T03:38:51Z

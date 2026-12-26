@@ -124,12 +124,12 @@ spec:
           import:
             attributes_supplied:
                 - password_value
-            recipe_digest: d42bb600da05cc0e1e9c51b22d6ce9d9986c6bb9e3ea500892b8b6d0dd82df6a
+            recipe_digest: bb322b225645d1d5eff3af3b06d92db36ab128e1b68724a79411964a87db7d52
             result: round_tripped
           module_digest: 5640834c8e2ff6e27ad746af1a17198e2a9807c43030fa0b0588a25dc3cc00bb
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - full-surface
             - minimal
             - webhook-less
-          source: e2e-prove run on 2026-12-25T10:18:32Z
+          source: e2e-prove run on 2026-12-26T03:38:52Z

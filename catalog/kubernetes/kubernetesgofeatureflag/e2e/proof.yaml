@@ -116,11 +116,11 @@ spec:
             - rbac.authorization.k8s.io/roles:update
             - rbac.authorization.k8s.io/roles:watch
           import:
-            recipe_digest: 69277631ec3ac71006163f96d03ae8cc80871fd8a639ab0c252af30d44c8fca4
+            recipe_digest: 096d47e3d78847c1c137a0bbabc6709c0c8263079852fde364e95d5d6fff14a5
             result: round_tripped
           module_digest: a06979e77fe00873bba2497cabe60717b3db55f1d811e5b3365c317f493a3cbd
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-26"
           scenarios:
             - flagsets-mode
             - minimal
-          source: e2e-prove run on 2026-12-24T14:12:04Z
+          source: e2e-prove run on 2026-12-26T03:38:52Z

@@ -41,12 +41,12 @@ spec:
             - pxc.percona.com/perconaxtradbclusters:update
             - pxc.percona.com/perconaxtradbclusters:watch
           import:
-            recipe_digest: 0cc8c3be71a827661f3e544408318fb957e7e8cce54356e56060eb5c55f6deec
+            recipe_digest: 7da5ad420ec04dd5625478380fe75b461662751ef4c86173bb2c21e6d1c8cdf5
             result: round_tripped
           module_digest: 0e8a55b666b37b0694bb6566aa89f0922559ea6d53231e8f3cdadf0aaa63ea60
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-durability
             - minimal
             - with-backup
-          source: e2e-prove run on 2026-12-25T06:09:26Z
+          source: e2e-prove run on 2026-12-26T03:38:53Z

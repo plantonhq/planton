@@ -76,16 +76,13 @@ spec:
           import:
             attributes_supplied:
                 - password_value
-                - password_value
-                - password_value
-                - password_value
-            recipe_digest: aeee2ea543f5b03e36f5a3f2b01b34d89c62ef9fc1b608a059ad5849a310c0c9
+            recipe_digest: 7c9c725fd49867fa7f540f8523809b1173b45d79ce901cddd3490c66c3dea216
             result: round_tripped
           module_digest: 48c018418e4fd91be09dfaff5fee665bb1162dac7edb8bb5ab1c8814bf35b886
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-durability
             - composed-storage
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-26T03:38:52Z

@@ -125,12 +125,11 @@ spec:
           import:
             attributes_supplied:
                 - release_name
-                - release_name
-            recipe_digest: 2e47dc82117ccba561261c17e0faa68042fab7b115c8850b897c618048149715
+            recipe_digest: 8fe515370993ed836bd8c78dc8a649bad63d6cf5837c4021886a1292adcb4fdc
             result: round_tripped
           module_digest: 8d5fcf771ac01bd033bb89a1d4e3b41e53b18c724d8aefe8f9489721aea2f2b6
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - tuned
-          source: e2e-prove run on 2026-12-23T01:00:51Z
+          source: e2e-prove run on 2026-12-26T03:38:51Z

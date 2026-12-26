@@ -170,12 +170,12 @@ spec:
           import:
             attributes_supplied:
                 - password_value
-            recipe_digest: a4115cc18cd148202ff411f273d5f9f609138a705ebafee8f2ceff77aae984ba
+            recipe_digest: 53ee5e44d530d4888e816ff93e424b618c6501ecbcb0fd12f885fecd14579088
             result: round_tripped
           module_digest: 78a75c7e2901401ade459bf7b86737f62f3d0920eaa2212117d6828a21c34899
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-spawn
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-25T13:53:53Z
+          source: e2e-prove run on 2026-12-26T03:38:53Z

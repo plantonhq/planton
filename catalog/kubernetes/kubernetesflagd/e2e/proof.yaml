@@ -120,10 +120,10 @@ spec:
                 - api_version
                 - kind
                 - name
-            recipe_digest: 7d668992172c2d9d6c32fd231cbe3196419e054987301f448c642b1a4fcb23bf
+            recipe_digest: af0574924500bea5b0369365e202637c2f6a8f7c7d5faf1c45c7e6c48bec2320
             result: round_tripped
           module_digest: 6b937659e3530f5da3bf77d3fa48620797e9fbfcc02668d01dd549bf49bdde6b
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-25T12:58:27Z
+          source: e2e-prove run on 2026-12-26T03:38:52Z

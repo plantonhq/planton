@@ -154,10 +154,10 @@ spec:
           import:
             attributes_supplied:
                 - job_name
-            recipe_digest: 8187bdd00dfbd483d2e44f8a04f2c859ddd5b5629f9833156342cffa6866cfa8
+            recipe_digest: 7a430361816d70072b69636489ce389627f121236bc8bade02572d4ce497b86e
             result: round_tripped
           module_digest: 19414cf32159d5bea1be004cdaeb2ac66864cea435c66d952ba949831079ed45
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-backup-restore
             - behavioral-postgresql
@@ -166,4 +166,4 @@ spec:
             - full-surface
             - minimal
             - with-backup
-          source: e2e-prove run on 2026-12-22T05:52:33Z
+          source: e2e-prove run on 2026-12-26T03:38:54Z

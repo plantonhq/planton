@@ -28,11 +28,11 @@ spec:
             - solr.apache.org/solrclouds:update
             - solr.apache.org/solrclouds:watch
           import:
-            recipe_digest: 7cae8d71631257b8c6a4da3f067d3134ec23915a5e5dd91b4dd731eb31da3703
+            recipe_digest: 217d1d693519c11c0327278cc770d6512d26dbf975d8cac7a419ab73bd40cfda
             result: round_tripped
           module_digest: cf1e18e70717148ccf73c08a050bf630573b1f9285345975cd487ae83afa5e82
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-collection
             - minimal
-          source: e2e-prove run on 2026-12-24T21:54:13Z
+          source: e2e-prove run on 2026-12-26T03:38:54Z

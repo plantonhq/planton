@@ -74,10 +74,10 @@ spec:
             - rbac.authorization.k8s.io/roles:update
             - rbac.authorization.k8s.io/roles:watch
           import:
-            recipe_digest: 117b86a2a577943e8c321bc4a31f6cc9fa390581d48d6e568d4791051ce715df
+            recipe_digest: f757167df66367155d1df188e3033b54ae70a951b781f42a9cea0ee71e47f4d6
             result: round_tripped
           module_digest: 02a901d43f78e30841e5d63afd1209db48bb8d48e81204dcd7372d05a97a84da
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T10:03:32Z
+          source: e2e-prove run on 2026-12-26T03:38:52Z

@@ -156,11 +156,11 @@ spec:
           import:
             attributes_supplied:
                 - release_name
-            recipe_digest: b57b9cc47cb2a8a71bc3885a207df0f6f29d9a3a64befe711247740228f0a18a
+            recipe_digest: ead40a0f0d7259a9f25412da14d85e59f19c743c70dbd3a298517fe3f9ba8c26
             result: round_tripped
           module_digest: 6e87f0c1a6debeca9cb972a33e64439e6175c77109dc72db3e3d3daf20146797
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-backup-restore
             - minimal
-          source: e2e-prove run on 2026-12-24T17:29:24Z
+          source: e2e-prove run on 2026-12-26T03:38:54Z

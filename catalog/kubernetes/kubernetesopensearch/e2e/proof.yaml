@@ -30,12 +30,12 @@ spec:
             - opensearch.opster.io/opensearchclusters:update
             - opensearch.opster.io/opensearchclusters:watch
           import:
-            recipe_digest: 1c36ede589a537168d36741603864f75110cb8b97b247b893a18b19c2f6faa7c
+            recipe_digest: 87439f4e495dfe38984ddbde407494b276ee86e50f61e4f81f8cebb4348d7ec4
             result: round_tripped
           module_digest: f9bc02815481e95e87e26ccde787ee1e185970b6d7203c3bd0b3b6958ae19cad
-          proven_on: "2026-12-24"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-durability
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-24T17:29:24Z
+          source: e2e-prove run on 2026-12-26T03:38:54Z

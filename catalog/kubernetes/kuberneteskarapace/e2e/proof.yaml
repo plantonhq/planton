@@ -60,11 +60,11 @@ spec:
             - apps/replicasets:list
             - apps/replicasets:watch
           import:
-            recipe_digest: b8043b208bdb3454faf2c5f40fb3835d312ea8f55a4044b21147522bb1fb6ba2
+            recipe_digest: a05bb8d44826732992ae4265be8133e4423380c789b00e1f787b4c0db2162cb4
             result: round_tripped
           module_digest: 2142e71f010d604d8d6fe9b8f51ec1d44d92984c0ced1ae11644e2f0d42d8dbb
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - tuned-full
-          source: e2e-prove run on 2026-12-22T02:04:04Z
+          source: e2e-prove run on 2026-12-26T03:38:53Z

@@ -60,10 +60,10 @@ spec:
             - apps/deployments:watch
             - apps/replicasets:list
           import:
-            recipe_digest: ff0e5afea269ecd32472352a50d0d9730b977a85881e1eb7dc6c21180e5b3355
+            recipe_digest: e7e94ce6a7591b40de714df3ec407ac380a1e0eb233192f5f611276f9d98e50c
             result: round_tripped
           module_digest: 71bbde70ab1888d4ec92b8ccb5e69a469d388a430bb0db69a55c65db7bf00034
-          proven_on: "2026-12-25"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-25T10:28:28Z
+          source: e2e-prove run on 2026-12-26T03:38:54Z

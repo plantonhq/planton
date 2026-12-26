@@ -99,13 +99,13 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: eff766762fe156d3f1d1b3070c65191e3afa055a8da9ba487913ce3c190b8f32
+            recipe_digest: d531e60cfd9cb3e05860fd5904896625b4e05d83f07b23e0b7171cf62ffc36ac
             result: round_tripped
           module_digest: 15c63ffc8d8e6b8e0ce8f76920d058c0becadd141f27652d3254696f8805d9bc
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-26"
           scenarios:
             - aws-keyless
             - listener-sets
             - minimal
             - tuned
-          source: e2e-prove run on 2026-12-22T17:09:10Z
+          source: e2e-prove run on 2026-12-26T03:38:52Z

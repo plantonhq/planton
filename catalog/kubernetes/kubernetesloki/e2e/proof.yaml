@@ -124,13 +124,13 @@ spec:
             - rbac.authorization.k8s.io/clusterroles:patch
             - rbac.authorization.k8s.io/clusterroles:update
           import:
-            recipe_digest: 12ae0a6a818138eec7d7f9697a15d823c6579e09709f119dc7b6bccbc49e0405
+            recipe_digest: c658fdeef3ae221981b3b47548bc4ebc3aeeec4de8c64c10c0c14eec6d0f1f32
             result: round_tripped
           module_digest: dd227487c7b3604eb5da3b572aa01e3fc5753395c398e24641ae2e5fdd8a368d
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-durability
             - canary-off
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-23T15:51:14Z
+          source: e2e-prove run on 2026-12-26T03:38:53Z
