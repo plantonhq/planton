@@ -364,7 +364,9 @@ follows until every resource has its verdict. Each verdict is In Sync,
 Drifted (with each change: the setting, the value Planton applied, the
 value in the cloud now, a secret only as "Hidden value changed", a
 resource deleted by hand as "Deleted Outside Planton"), or Couldn't Check
-with its reason. `-o json` and `-o markdown` carry the same. Exit codes:
+with its reason. Only settings count: a value the cloud computes for itself
+(a timestamp, a resource version, a machine's running state) is never
+drift, because no manifest sets it and no deploy could put it back. `-o json` and `-o markdown` carry the same. Exit codes:
 `0` checked, `1` a resource could not be checked, `2` the check could not
 run; `--detailed-exitcode` adds `4` for drift found. A resource Planton
 never deployed is refused: there is nothing to compare with.
