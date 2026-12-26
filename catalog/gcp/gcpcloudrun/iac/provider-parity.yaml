@@ -143,11 +143,9 @@ resources:
 
   google_project_service:
     internal: >-
-      API enablement plumbing -- the module enables run.googleapis.com, and
-      monitoring.googleapis.com and logging.googleapis.com for a reader of the
-      service's metrics and logs, with fixed arguments (disable_on_destroy
-      false so destroying one service never disables an API project-wide);
-      not spec surface.
+      API enablement plumbing -- the module enables run.googleapis.com
+      with fixed arguments (disable_on_destroy false so destroying one
+      service never disables the API project-wide); not spec surface.
 
   # One secret per env[].secret_value: the module creates it, stores the
   # value as a version, and grants the runtime identity read access to that

@@ -19,20 +19,6 @@ spec:
         APIs & Services -> Enabled APIs, or `gcloud services list --project
         <project>`.
     - name: service
-      tofu_resource_name: monitoring_api
-      derivations:
-        - literal: monitoring.googleapis.com
-      where_to_find: >-
-        APIs & Services -> Enabled APIs, or `gcloud services list --project
-        <project>`.
-    - name: service
-      tofu_resource_name: logging_api
-      derivations:
-        - literal: logging.googleapis.com
-      where_to_find: >-
-        APIs & Services -> Enabled APIs, or `gcloud services list --project
-        <project>`.
-    - name: service
       tofu_resource_name: secretmanager_api
       derivations:
         - literal: secretmanager.googleapis.com
