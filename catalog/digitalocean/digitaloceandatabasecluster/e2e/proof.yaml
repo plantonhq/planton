@@ -32,10 +32,10 @@ spec:
                 - cluster_id
             recipe_digest: 7b367025f3e24619ad9e059ac06b3bc2cba925f960916f8f02726c9c548c0cef
             result: round_tripped
-          module_digest: 030513d20e6324c641b56e66f7abd492066ab73e02e84219a78f63affcd74e82
+          module_digest: e3494c957b2a4de95db53eaebdc0f08ec65fbdf14933019cfcea88d4c004ac93
           proven_on: "2026-12-22"
           scenarios:
             - minimal
             - mysql-full
             - valkey
-          source: e2e-prove run on 2026-12-22T19:10:56Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 50fdd2ca78; last live run 2026-12-22'
