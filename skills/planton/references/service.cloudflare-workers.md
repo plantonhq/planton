@@ -90,7 +90,7 @@ spec:
 Read a Worker Planton deployed without a Cloudflare login: which version serves and the run behind it, the deployment history with changes made outside Planton marked, the versions, settings, bindings, domains and routes, and Cloudflare's analytics (invocations, errors, CPU time, subrequests).
 
 ```bash
-planton workers status -r staging/CloudflareWorker/acme-site-staging
+planton workers status -r CloudflareWorker/acme-site-staging --env staging
 planton workers deployments -r CloudflareWorker/acme-site-staging
 planton workers versions -r CloudflareWorker/acme-site-staging
 planton workers describe -r CloudflareWorker/acme-site-staging
