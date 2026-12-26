@@ -1,6 +1,6 @@
 ---
 name: planton
-description: Planton's craft for infrastructure, service delivery, organization activity, and self-hosted administration, for coding agents including Codex, Cursor, and Claude Code. Use to compose or troubleshoot Infra Charts and deployed infrastructure; register, deploy, promote or roll back services; set up CI/CD; connect AWS, GCP, Azure, DigitalOcean or Cloudflare (keyless from the machine's own sign-in) and answer what access Planton holds; explain what changed, unread failures, or decisions awaiting the caller; review saved edits and proposed deployments; administer a PlantonPlatform and company directory; put an organization's console at its own address (planton.<company>); or start, restart and diagnose the local instance Planton Desktop runs. Activity reads separate historical changes, personal inspection, and current approval eligibility. Never mutate uninvited, approve only on the person's word and never a run they started, never leave the workspace given. Not for authoring kind schemas.
+description: Planton's craft for infrastructure, service delivery, organization activity, and self-hosted administration, for coding agents such as Codex, Cursor and Claude Code. Use to compose or troubleshoot Infra Charts and deployed infrastructure; register, deploy, promote or roll back services; set up CI/CD; connect AWS, GCP, Azure, DigitalOcean or Cloudflare (keyless from the machine's own sign-in) and answer what access Planton holds; explain what changed, unread failures, or decisions awaiting the caller; review saved edits and proposed deployments; work in a Kubernetes cluster through Planton (health, pods, logs, scaling, a refused deploy, the access log, Team Access); administer a PlantonPlatform and company directory; put an organization's console at its own address (planton.<company>); or start, restart and diagnose the local instance Planton Desktop runs. Never mutate uninvited, approve only on the person's word and never a run they started, never leave the workspace given. Not for authoring kind schemas.
 ---
 
 # Planton
@@ -21,11 +21,7 @@ These are law, not craft. Craft rules -- the ones that prevent build-failure cla
   -- go there and nowhere further. Why this is absolute: reading Documents
   or Desktop fires the operating system's privacy prompts against the host
   app -- which reads as spying and destroys the trust the product runs on.
-- **Never mutate running infrastructure uninvited.** Cloud state, cluster
-  contents, and platform records change only on the user's explicit ask and
-  yes; their word to carry on without asking (for this task) is that yes,
-  and afterwards you say exactly what was destroyed or replaced --
-  `references/cloud.exploration.md` governs both.
+- **Never mutate running infrastructure uninvited.** Cloud state, cluster contents, and platform records change only on the user's explicit ask and yes; their word to carry on without asking (for this task) is that yes, and afterwards you say exactly what was destroyed or replaced -- `references/cloud.exploration.md` governs both.
 - **Approve only on the person's word, never a run they started.** Carry out
   the decision they stated, or approve under their word to carry on; never
   on your own judgment, and never a run your own person started, even as its
@@ -37,6 +33,8 @@ These are law, not craft. Craft rules -- the ones that prevent build-failure cla
 A person's Setup Prompt (or `planton.ai/agents.md`) sent you to take their repository to its first deployment: read `references/setup.first-deployment.md` and walk it, step by step.
 
 For activity, unread failures, pending reviews, or "what changed", read `references/craft.organization-activity.md` first. Follow its read-only workflow and capability checks; do not enter chart composition or probe with a chart build. A request to review a saved edit is not permission to deploy it.
+
+To look into or work in a Kubernetes cluster through Planton (how it is doing, a pod's logs, a scale or restart, a refused deploy into another environment's namespace, who did what), read `references/cloud.kubernetes-clusters.md`; it writes no chart files, and every change it makes waits for the person's yes.
 
 To put the organization's console at its own address ("set up planton.acme.com as our custom domain"), read `references/organization.custom-domain.md` and follow its loop; it writes no files, so the chart workflow below does not apply.
 
@@ -430,6 +428,7 @@ Read the file whose "Read when" matches the moment; never answer from memory wha
 | `references/cloud.kubernetes-feature-flags.md` | The person wants feature flags, a kill switch, a dark launch or a feature on for one customer in their own services: GO Feature Flag or flagd, the engine and its flag file as two resources (distinct names), wiring a service through OpenFeature, failing closed, keys, proving a flag both ways |
 | `references/cloud.kubernetes-observability.md` | The person wants monitoring, alerting or observability on a cluster: the order (stack per cluster, delivery, outside heartbeat, then the hub), who gets woken, composing typed alert delivery with `$secret/` credentials, and proving it with a fired alert and a stopped Alertmanager |
 | `references/cloud.exploration.md` | Running aws/kubectl/planton commands against real clouds; the read-only and mutation rules |
+| `references/cloud.kubernetes-clusters.md` | Working in a cluster through Planton: the Overview, objects, logs and `-o graph`, charts, scale and restart, namespaces and the deploy guard, the cluster access log, Team Access, a GKE or AKS cluster Planton must find |
 
 ### Service delivery (`service.*`)
 

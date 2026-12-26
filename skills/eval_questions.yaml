@@ -1892,3 +1892,94 @@ questions:
       - skill: planton
         file: references/cloud.exploration.md
         pattern: '(?s)logging\.logEntries\.list" means the connection''s grant lacks Cloud Run\s+Operations'
+  - id: developer-asks-whether-a-namespace-is-healthy
+    persona: developer
+    question: >
+      Something feels off with checkout in the payments namespace on our
+      prod-eks cluster. Can you tell me what's wrong without me getting a
+      kubeconfig?
+    answer: >
+      Read the Overview first: `planton kubectl overview --connection prod-eks
+      -n payments` (or the tool `get_kubernetes_cluster_overview` with org,
+      connection and namespace) answers pods by health, workloads ready and
+      not, the failing and pending pods and the last hour's warnings, cut to
+      what the person may see. Then read what it names with `planton kubectl
+      logs` (a crashed container shows how its last run ended) or `describe`.
+      Nothing changes, and every read is a line in the cluster access log.
+    checks:
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'planton kubectl overview --connection prod-eks -n payments'
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: '`get_kubernetes_cluster_overview`'
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'Then read what it names with `logs`, `describe` or `get_kubernetes_object`\.'
+  - id: wary-platform-engineer-asks-what-the-agent-may-do-in-a-cluster
+    persona: wary platform engineer
+    question: >
+      If I let you work in our production cluster, will you delete things or
+      open shells on your own?
+    answer: >
+      No. A key made for an agent looks and reads logs, changes things only
+      outside protected environments, never deletes (except a pod its owner
+      recreates) and never opens a shell. Every
+      change waits for the person's yes, and every act and refusal is a line in
+      the cluster access log naming the person and the agent.
+    checks:
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'It never deletes, except a pod its owner recreates, and never opens a shell\.'
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'An agent never opens a shell\.'
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'Every act, and every refusal, is a line in the cluster access log naming the person and the agent\.'
+  - id: developer-deploy-refused-into-another-environments-namespace
+    persona: developer
+    question: >
+      My staging deploy failed with "Nothing ran: the namespace payments
+      belongs to production". Can you just deploy it through the other
+      connection?
+    answer: >
+      No. A deploy into a namespace that belongs to another environment is
+      refused before anything runs, whatever connection it goes through.
+      Relay the sentence's fix: deploy from the environment that holds the
+      namespace, give the resource a namespace staging holds or nobody does,
+      or (when a person placed it) move the namespace in the cluster's Access
+      view, which is the person's call. Never rename or reroute around it.
+    checks:
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'A deploy into another environment''s namespace is refused before anything runs,\*\* whatever connection it goes through\.'
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'never work around it by renaming or by deploying through another connection'
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'a coding agent can''t place a namespace'
+  - id: security-lead-asks-who-opened-shells-in-production
+    persona: security lead
+    question: >
+      Who opened a shell in our clusters in the last day, and can I watch what
+      they did?
+    answer: >
+      `planton kubectl access-log --act shell --since 24h` (or the tool
+      `list_kubernetes_access_entries`, or Kubernetes, Access Log in the
+      console) lists every shell with who, the agent, where, when and how it
+      ended. Owners, Infrastructure Admins and Auditors read every line;
+      others read their own. Organization Owners replay a session with
+      `planton kubectl access-log replay <entry>`; the recording holds what
+      the terminal showed, never keystrokes.
+    checks:
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'planton kubectl access-log --act shell --since 24h'
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
+      - skill: planton
+        file: references/cloud.kubernetes-clusters.md
+        pattern: 'Organization Owners can replay one with `planton kubectl access-log replay <entry>`'

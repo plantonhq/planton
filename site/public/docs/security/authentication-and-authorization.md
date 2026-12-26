@@ -58,14 +58,14 @@ An organization on the Team plan can serve its console at its own address, such 
 
 For automation, CI/CD pipelines, and scripts that cannot use a browser-based login, Planton supports API keys.
 
-API keys carry the permissions of the user who created them. If Alice has admin access to the production environment and creates an API key, that key has the same admin access Alice has. If Alice's permissions change, the key's effective permissions change with them.
+API keys carry the permissions of the user who created them. If Alice holds Developer in the production environment and creates an API key, that key can do what Developer lets Alice do there. If Alice's permissions change, the key's effective permissions change with them.
 
 ```bash
 # Create a new API key
-planton iam apikey new --name "ci-pipeline"
+planton api-key new --name "ci-pipeline"
 
 # List existing API keys
-planton iam apikey list
+planton api-key list
 ```
 
 Key properties:
@@ -94,7 +94,7 @@ When you create a service account, Planton:
 
 1. Creates the service account resource in the IAM domain
 2. Auto-provisions a backing machine identity account
-3. Grants the identity `viewer` access on the owning organization — this cascades through the permission hierarchy to secrets and variables, enabling the service account to resolve credentials at runtime
+3. Grants nothing: a new service account holds no access. Every role it holds is granted to it explicitly, the same way as a person's (in the console, or `planton grant` with `--to` set to the service account's id), so each one is visible, revocable and explainable
 
 Deleting a service account cascades completely: all API keys are revoked, all permission grants are removed, and the backing identity account is deleted.
 
@@ -102,12 +102,12 @@ Deleting a service account cascades completely: all API keys are revoked, all pe
 flowchart LR
   Create["Create Service Account"]
   Identity["Machine Identity Account"]
-  OrgViewer["Viewer on Organization"]
+  Grant["Roles granted explicitly"]
   Key["API Key"]
   Auth["Authenticate to Platform"]
 
   Create -- auto-provisions --> Identity
-  Create -- grants --> OrgViewer
+  Grant -. given to .-> Identity
   Identity -- owns --> Key
   Key -- authenticates --> Auth
 ```
@@ -182,15 +182,15 @@ When authenticated with a service account key, `planton auth who` displays the s
 
 Planton uses [OpenFGA](https://openfga.dev/) for all access control decisions. OpenFGA is an open-source fine-grained authorization engine based on Google's Zanzibar paper. Rather than maintaining simple access control lists, it evaluates permissions through **relationships** between users, teams, and resources.
 
-This means Planton does not store a flat list of "Alice can access Resource X." Instead, it stores relationships — "Alice is an admin of Organization Acme" and "Organization Acme owns Environment Production" — and computes that Alice can access resources in Production because admin access flows through the ownership chain.
+This means Planton does not store a flat list of "Alice can access Resource X." Instead, it stores relationships — "Alice holds Developer in Organization Acme" and "Organization Acme owns Environment Production" — and computes that Alice can access resources in Production because admin access flows through the ownership chain.
 
 ### Why This Matters
 
 The practical benefit is that you manage access at the right level of granularity and it propagates automatically:
 
-- Grant someone admin on the **organization** → they are admin on every environment and every resource within it
-- Grant someone viewer on an **environment** → they can view every Infra Component and service in that environment
-- Grant a **team** admin on an environment → every member of that team (including members of nested sub-teams) inherits admin access
+- Grant someone Developer on the **organization** → it holds in every environment and every resource within them (a protected environment excepted for changes, deploys and deletes, and in clusters for shells)
+- Grant someone Cluster Viewer on an **environment** → they see what runs in that environment's namespaces of every cluster and read its logs, and no other environment's
+- Grant a **team** Developer on an environment → every member of that team (including members of nested sub-teams) holds Developer there
 
 You do not need to manually assign permissions to each individual resource. The authorization engine computes effective permissions by traversing the relationship graph.
 
@@ -211,30 +211,36 @@ graph TD
     Env3 --> S3[Services]
 ```
 
-Each level inherits permissions from its parent:
+Each level inherits permissions from its parent. A role granted on the organization holds in every environment; a role granted on one environment holds only there:
 
-| If you are... | Then you automatically have... |
-|---------------|-------------------------------|
-| Organization **admin** | Admin on all environments, all Infra Components, all services in the organization |
-| Organization **viewer** | Viewer on all environments, all Infra Components, all services |
-| Environment **admin** | Admin on all Infra Components and services in that environment |
-| Environment **viewer** | Viewer on all Infra Components and services in that environment |
+| If you hold a role on... | It applies to... |
+|--------------------------|------------------|
+| The organization | Every environment, and everything in them |
+| One environment | That environment's Infra Components and services, and the namespaces, in any cluster, that belong to it |
 
-You can also grant permissions directly on individual resources when you need more granular control.
+A **protected environment** is the exception: an organization-wide grant stops at it for changes, deploys and deletes, and in a cluster for shells too; those need the role granted in that environment. Organization Owners are no exception. A deploy into it also waits for approval.
 
 ### Roles
 
-Planton defines five standard roles that apply across most resource types:
+Each built-in role is named for a job, and says it in one sentence. The organization's roles:
 
-| Role | What It Can Do |
-|------|---------------|
-| **Owner** | Full control including ownership transfer. Automatically granted to the creator of an organization. |
-| **Admin** | Create, update, delete, and restore resources. Manage team assignments. The primary operational role. |
-| **IAM Admin** | View and manage IAM policies — who has what access. Cannot modify the resources themselves. |
-| **Viewer** | Read-only access. Can view resource details, configurations, and status. Cannot make changes. |
-| **Member** | Basic membership. Can view and participate but has limited operational capabilities. Primarily used at the organization level. |
+| Role | What it does |
+|------|--------------|
+| **Organization Owner** | Everything, including billing and deleting the organization |
+| **Infrastructure Admin** | Shapes the platform: environments, connections, state backends, runners, organization settings |
+| **Developer** | Builds and ships: registers, runs and configures services and creates infra stacks in the environments it is granted. In clusters it looks, reads logs, changes workloads and opens shells, but never deletes; granted on the organization, that reaches every environment that isn't protected |
+| **Release Approver** | Approves deployments and promotions into protected environments; cannot deploy what it approves |
+| **Access Admin** | Manages people: invites, teams, role bindings and service accounts, and who holds what in the organization and its environments |
+| **Billing Manager** | The money side only: plan, payment methods, invoices, usage and cost; no infrastructure access |
+| **Auditor** | Reads every record and setting, the organization's access history and the Cluster Access Log; never a secret's value, a connection's credentials, a container's logs or a shell |
+| **Cluster Viewer** | Sees what runs in the clusters and reads its logs; changes nothing, opens no shell, never sees a Secret's value |
+| **Cluster Operator** | Runs what is in the clusters: sees it, reads its logs, changes and deletes it, and opens a shell in it |
+| **Cloud Run Observer** | Sees the Cloud Run services Planton deployed: their revisions, traffic, metrics and logs; changes nothing |
+| **Workers Viewer** | Looks at the Cloudflare Workers Planton deployed; changes nothing |
+| **ECS Viewer** | Looks at the ECS services Planton deployed: tasks, deployments, events and metrics; changes nothing |
+| **RDS Viewer** | Looks at the RDS databases Planton deployed: status, instances, events and metrics; changes nothing |
 
-Roles are scoped to resource types. An "Organization Admin" is a different role from a "Service Admin" — they share the same capabilities (create, update, delete) but apply to different resource types. This prevents a team that manages services from accidentally gaining access to infrastructure credentials.
+Grant a role on the organization or on one environment. Organization Owner and Billing Manager act on the organization itself (its billing, its deletion), so grant them on the organization. `planton role` lists them with what each does, and `planton role get developer` shows one role's rules.
 
 ### Teams
 
@@ -252,7 +258,7 @@ This models real organizational structures without requiring you to duplicate pe
 
 Some resources — particularly credentials and secrets — use a **sharing** model in addition to the standard role hierarchy. A credential created at the organization level can be **shared** with specific environments, which controls where that credential can be used.
 
-This is distinct from viewer/admin access. Sharing controls whether a resource can be referenced during deployments, while roles control who can view or modify the resource itself. See [Connections: Environment Mappings](/docs/connections/environment-mappings) for how this applies to credentials.
+This is distinct from the roles above. Sharing controls whether a resource can be referenced during deployments, while roles control who can view or modify the resource itself. See [Connections: Environment Mappings](/docs/connections/environment-mappings) for how this applies to credentials.
 
 ### Context Switching
 
@@ -280,45 +286,33 @@ The web console provides a visual interface for managing access:
 
 ### CLI
 
-The CLI provides commands for managing IAM policies programmatically:
+Access is managed with plain sentences:
 
 ```bash
-# Grant a role on a resource
-planton iam iam-policy add \
-  --resource-kind organization \
-  --resource-id org-acme \
-  --principal-id ia-usr-alice \
-  --role admin
+# Grant a role on the whole organization (every environment)
+planton grant developer --to priya@acme.com
 
-# View who has access to a resource
-planton iam iam-policy get \
-  --resource-kind environment \
-  --resource-id env-production
+# Grant a role on one environment, to a team
+planton grant release-approver --to team/backend --env prod
 
-# View access grouped by role
-planton iam iam-policy get \
-  --resource-kind environment \
-  --resource-id env-production \
-  --group-by-role
+# Temporary access carries a reason
+planton grant auditor --to priya@acme.com --until 30d --reason "Q3 audit"
 
-# Include inherited permissions (from parent resources)
-planton iam iam-policy get \
-  --resource-kind environment \
-  --resource-id env-production \
-  --show-inherited
+# Take a role back
+planton revoke developer --from priya@acme.com
 
-# Remove a role from a principal
-planton iam iam-policy remove \
-  --resource-kind organization \
-  --resource-id org-acme \
-  --principal-id ia-usr-alice \
-  --role admin
+# Who has access here, or everything one person or team holds
+planton access
+planton access --env prod
+planton access --for priya@acme.com
 
-# List all available roles
-planton iam role list
+# Can I do this, and why (or why not)?
+planton can-i deploy service billing-api --env prod
+planton explain-access deploy service billing-api --env prod
+
+# The roles you can grant
+planton role
 ```
-
-The `get` command supports multiple output formats (`--output-format table`, `json`, or `yaml`) for integration with scripts and automation.
 
 ## CLI Reference
 
@@ -329,13 +323,16 @@ The `get` command supports multiple output formats (`--output-format table`, `js
 | `planton auth who` | Show current authenticated identity |
 | `planton auth list` | List authentication sessions |
 | `planton auth use` | Switch authentication context |
-| `planton iam iam-policy add` | Grant a role on a resource to a principal |
-| `planton iam iam-policy get` | View IAM policies for a resource |
-| `planton iam iam-policy remove` | Remove a role binding |
-| `planton iam role list` | List all available IAM roles |
-| `planton iam apikey new` | Create a new API key |
-| `planton iam apikey list` | List existing API keys |
-| `planton iam invite` | Invite a member to the organization |
+| `planton grant <role> --to <principal>` | Grant a role on the organization, or on one environment with `--env` |
+| `planton access` | See who has access here, or what one principal holds (`--for`) |
+| `planton revoke <role> --from <principal>` | Take a role back |
+| `planton role` | List the roles you can grant |
+| `planton role get <role>` | One role's rules |
+| `planton can-i <verb> <kind> [name]` | Whether you may do something, with `--env` for one environment |
+| `planton explain-access <verb> <kind> [name]` | Why you may or may not, with `--for` to ask about someone else |
+| `planton api-key new` | Create a new API key |
+| `planton api-key list` | List existing API keys |
+| `planton invite <email>` | Invite a member to the organization |
 | `planton sa list` | List service accounts in an organization |
 | `planton sa create` | Create a new service account |
 | `planton sa get` | View service account details |

@@ -102,6 +102,8 @@ spec:
       issuer: {name: letsencrypt, kind: ClusterIssuer}   # cert-manager HTTPS
 ```
 
+If you put your own proxy in front of Planton, let it pass WebSocket upgrades on every path under `/rpc/`: a shell in the console travels over one. The front doors Planton renders (the built-in gateway, the Ingress and the Gateway API route) already do. A proxy that drops the upgrade stops shells from opening while everything else works. A shell sends a message every 15 seconds, so a proxy that closes connections idle for less than that drops open shells, which then reconnect.
+
 With `enabled: true` alone, the operator derives a magic-DNS hostname from your ingress controller's published address — a working URL with zero DNS setup, unique to the platform's name and namespace. The desktop app offers this whole journey as a guided experience: pick a cluster from your kubeconfig, preflight it, choose the front door, and watch the install converge — driving the exact same chart underneath.
 
 ## One GitHub App for the whole install
@@ -181,6 +183,12 @@ helm install laptop-runner oci://ghcr.io/plantonhq/charts/planton-runner \
 ```
 
 The runner enrolls itself and appears in your organization's Runners list the moment it joins. The token only admits runners; each runner gets its own identity, revocable on its own ([how enrollment works](/docs/runner/deployment)).
+
+**A remote runner carries deploys only.** Live cloud operations (a connection's Verify, resource listing, and everything in a Kubernetes cluster: tables, logs, shells and changes) go only through the install's own runner, the one inside its cluster, named after the platform (`planton-runner` for a platform named `planton`; `planton runner list` shows it). A connection that names a remote runner, or an organization whose default is one, has its live operations refused, and nothing is sent to either runner:
+
+> Runner 'laptop-runner' can't carry live cloud operations here: this installation reaches only its own runner, 'planton-runner', and has no secure tunnel to a runner in another network. Nothing was sent to either runner. Runner 'laptop-runner' still carries deploys. For live cloud operations, name 'planton-runner' on the connection, or make it the organization's default with 'planton runner set-default planton-runner'.
+
+Follow the first fix only where the install's own runner can reach the cluster: name it on just the connections that need live operations, in the connection's `runner` (`spec.runner`) ([where your work runs](/docs/runner/planton-hosted-runners#where-your-work-runs)). That connection's deploys then run on the install's runner too. If only the remote runner can reach the cluster, don't name the install's runner on that connection: it would move deploys onto a runner that can't reach the cluster. Making it the organization's default also moves the deploys of every connection that names no runner onto it. Such a cluster is deploy-only through Planton: it is still listed under Kubernetes, and opening it answers with the refusal above.
 
 **When a runner is refused.** With remote runners off, a runner that tries to join from outside is told:
 

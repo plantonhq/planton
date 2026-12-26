@@ -25,11 +25,11 @@ Without a unified operations layer, teams face a fragmented reality:
 - **Security teams worry about credential sprawl.** Every developer with direct cluster access holds credentials that could be misused or leaked. Every operator with console access adds to the blast radius.
 - **Visibility is fragmented** across cloud provider consoles, terminal sessions, and monitoring tools. There is no single place to answer "what's running for this deployment?"
 
-Cloud Ops solves this by routing all operational requests through Planton's secure tunnel infrastructure. Developers and operators interact with Cloud Ops through the web console or CLI. Cloud Ops resolves the correct credentials, routes the request to the appropriate [Planton Runner](/docs/runner) deployed in customer infrastructure, and the runner executes the operation using local credentials. Cloud credentials never leave the customer's environment.
+Cloud Ops solves this by routing all operational requests through Planton's secure tunnel infrastructure. Developers and operators interact with Cloud Ops through the web console or CLI. Cloud Ops resolves the correct credentials, routes the request to the appropriate [Planton Runner](/docs/runner) deployed in customer infrastructure, and the runner executes the operation using local credentials. With runner-delegated or keyless connections, no cloud credential is stored in Planton; a connection with inline credentials is the exception, kept encrypted ([Security: Credential Isolation](/docs/security#credential-isolation)).
 
 ## Two Ways to Access
 
-Every Cloud Ops operation supports two access modes, designed for two different audiences.
+Cloud Ops offers two access modes, designed for two different audiences. Kubernetes supports both; the AWS, GCP and Azure listings support admin mode.
 
 ### Developer Mode
 
@@ -38,24 +38,24 @@ Developers think in terms of their deployments: "show me the pods for my API." T
 When a developer targets an Infra Component, the system:
 
 1. Looks up the Infra Component in Infra Hub to find its cluster, namespace, and connection
-2. Verifies the developer has access to that specific Infra Component
+2. Verifies the developer may do the act there: in a Kubernetes cluster, in the environment the component's namespace belongs to
 3. Routes the operation to the correct runner, scoped to the Infra Component's namespace
 
-The developer never needs to know which cluster their deployment runs on, what namespace it lives in, or which credential connects to it. They also cannot access resources outside their deployment's scope — the namespace and connection are derived server-side and cannot be overridden.
+The developer never needs to know which cluster their deployment runs on, what namespace it lives in, or which credential connects to it.
 
 **In the CLI**, developer mode uses the `--resource` flag:
 
 ```bash
-planton kubectl get pods -r my-org/prod/KubernetesDeployment/payments-api
+planton kubectl get pods -r acme/prod/KubernetesDeployment/payments-api
 ```
 
-**In the web console**, developer mode is the default. Navigate to any Infra Component and open the Kubernetes tab to see its live state.
+**In the web console**, an Infra Component's **More** menu has **Open in Kubernetes**, which opens its own object, live, on its cluster's page.
 
 ### Admin Mode
 
 Infrastructure administrators think in terms of clusters and accounts: "show me everything in the production namespace" or "list all EC2 instances in us-east-1." They specify a provider connection (credential) and supply provider-specific parameters directly.
 
-Connection resolution follows a fallback chain:
+In Kubernetes, name the connection (`--connection`) and the namespace (`-n`). For the [Resource Browser](/docs/operations/resource-browser), connection resolution follows a fallback chain:
 
 1. If a specific connection is provided, use it directly
 2. If only an environment is provided, use the environment-level default connection
@@ -75,11 +75,9 @@ planton kubectl get pods --connection k8s-prod-cluster -n kube-system
 |--------|---------------|------------|
 | **Target audience** | Service developers | Infrastructure administrators |
 | **Mental model** | "Show me pods for my deployment" | "Show me pods in kube-system" |
-| **Scope** | Single deployment's resources | Any resources accessible via the connection |
-| **Namespace/region** | Derived server-side (cannot override) | Supplied by the caller |
-| **Authorization** | On the Infra Component | On the provider connection |
+| **Namespace/region** | Found from the Infra Component | Supplied by the caller |
 
-Both modes use the same operations, the same tunnel infrastructure, and the same security model. The access mode determines how Cloud Ops resolves the target — not what operations are available.
+Both modes use the same operations, the same tunnel infrastructure, and the same security model. The access mode determines how Cloud Ops finds the target, not what you may do there. In a Kubernetes cluster, what you may do in a namespace depends on the environment that namespace belongs to, whichever way you named it; a namespace in no environment is open only to someone who may manage the whole cluster ([who may do what](/docs/operations/kubernetes-operations#who-may-do-what)).
 
 ## Supported Providers
 
@@ -87,15 +85,16 @@ Both modes use the same operations, the same tunnel infrastructure, and the same
 
 Kubernetes has the deepest Cloud Ops integration, covering the full spectrum of day-2 operations:
 
-- **Pod management** — Find pods by their managing resource (Deployment, StatefulSet, DaemonSet), view status, restart count, and container details
-- **Log streaming** — Stream logs in real time with filtering by container, time range, tail lines, and content search
-- **Container exec** — Open an interactive shell in any running container from the browser or CLI
-- **Resource browsing** — List, describe, and view YAML for any Kubernetes resource in a namespace
-- **Resource editing** — Modify Kubernetes resource YAML directly from the browser or CLI
-- **Resource deletion** — Delete resources with confirmation
-- **Namespace graph** — Visualize all resources in a namespace as a directed acyclic graph showing relationships
+- **The Overview** — How a cluster is doing: what needs attention, pods and workloads by health, nodes and their use, warnings, and charts from your own Prometheus
+- **Live objects** — Every kind the cluster serves, custom resources included, in live tables, with each object's overview, events and YAML
+- **Logs** — Every pod of a workload merged by time, with the end of a crashed run and how it ended
+- **Shells** — A real terminal in a container whose image has a shell, from the browser or the CLI, recorded and replayable
+- **Changes** — Edit, scale, restart, resume and delete, each judged in the namespace's environment
+- **Sharing a cluster** — Namespaces placed in environments, so the people of each environment work in its namespaces, and deploys can't reach another environment's
+- **The Cluster Access Log** — Every act and every refusal, by person and agent
+- **The cloud side** — An EKS, GKE or AKS cluster's node pools, add-ons, access and upgrades, in its cloud's words
 
-Both developer mode and admin mode are supported for all Kubernetes operations.
+Both modes work for looking, logs, shells and changes. Placing a namespace, Team Access and the cloud side name a connection; the access log covers every cluster, narrowed by `--connection` when you want one. People get into a cluster by environment, not by team: a team gets in by holding a role in an environment.
 
 See [Kubernetes Operations](/docs/operations/kubernetes-operations) for the full reference.
 
@@ -119,8 +118,8 @@ Every Cloud Ops operation follows the same path, regardless of provider or acces
 
 1. **Request arrives** — The web console or CLI sends the operation request to the Cloud Ops service
 2. **Context resolution** — Cloud Ops determines the access mode and resolves the provider connection and any provider-specific parameters (namespace, region, project)
-3. **Authorization** — Cloud Ops verifies the caller has access (to the Infra Component in developer mode, or to the provider connection in admin mode)
-4. **Tunnel routing** — Cloud Ops routes the request through the secure tunnel to the [Planton Runner](/docs/runner) bound to the resolved connection
+3. **Authorization** — Cloud Ops verifies the caller may do this there: in a Kubernetes cluster, in the environment the namespace belongs to; elsewhere, on the provider connection. Every act in a cluster is written to the cluster access log before it goes on
+4. **Tunnel routing** — Cloud Ops routes the request through the secure tunnel to the [Planton Runner](/docs/runner) bound to the resolved connection (on a self-hosted install, live operations go to the install's own runner)
 5. **Runner execution** — The runner executes the operation against the cloud provider API using local credentials
 6. **Response** — Results flow back through the tunnel to the caller
 
@@ -133,13 +132,13 @@ Every Cloud Ops operation follows the same path, regardless of provider or acces
 
 This architecture means:
 
-- **Credentials stay in customer infrastructure.** The runner handles all cloud API calls locally. Cloud Ops never sees, stores, or caches credentials.
+- **The runner makes the cloud calls.** The runner handles all cloud API calls in its own network. With runner-delegated or keyless connections, Cloud Ops never sees or stores a credential; a connection with inline credentials is the exception, kept encrypted ([Security: Credential Isolation](/docs/security#credential-isolation)).
 - **No firewall rules needed.** The runner establishes an outbound connection to the tunnel server. No inbound ports need to be opened in customer infrastructure.
 - **Low latency.** The tunnel adds approximately 1-5ms per request. For streaming operations (logs, exec), the overhead is negligible.
 
 ## Related Documentation
 
-- [Kubernetes Operations](/docs/operations/kubernetes-operations) — Pod management, log streaming, container exec, resource browsing
+- [Kubernetes Operations](/docs/operations/kubernetes-operations) — The cluster dashboard, logs, shells, changes, sharing a cluster and the access log
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
 - [Runner](/docs/runner) — The secure execution agent that Cloud Ops routes operations through
 - [Connections](/docs/connections) — Credential and integration management, including default connection resolution

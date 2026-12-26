@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes Dashboard"
-description: "View pods, stream logs, exec into containers, and browse resources for your deployed services directly from the web console"
+description: "Open a deployed service's pods live from its page: their health, logs, a shell, and the change behind a crash, without a kubeconfig"
 icon: kubernetes
 order: 70
 tags:
@@ -12,84 +12,42 @@ tags:
 
 # Kubernetes Dashboard
 
-After deploying a service to Kubernetes, the Kubernetes tab on your Infra Component shows the live state of your deployment — pods, their status, logs, and a shell for debugging. No kubectl installation required, no kubeconfig to manage, no cluster credentials to distribute.
+After your service deploys to Kubernetes, you open what it runs from Planton: its pods, their health, their logs and a shell. No kubectl installation, no kubeconfig, no cluster credentials to hand out. You see the namespaces of the environments where your role lets you look, and every act is recorded.
 
-## What You See
+## Open Your Service on Its Cluster
 
-Open any Kubernetes Infra Component in the web console and click the Kubernetes tab. The dashboard is scoped to your deployment's namespace — you see only the resources that belong to your service, not the entire cluster.
+On your service's page, each environment's tile that runs on a cluster has **Open in Kubernetes**. So does every Kubernetes resource on a run. It opens your workload on its cluster's page, with its pods live, one click from their logs and a shell. If your role can't open it, the door stays in place, locked, with its reason.
 
-<!-- SCREENSHOT: Kubernetes dashboard overview
-  Page: /resource/infra-hub/infra-component/kubernetes/{type}/{id}/kubernetes-resources
-  Action: Show the Kubernetes tab with resource graph and pod list visible
-  Focus: Full page showing the resource graph and pod list
-  Alt: Kubernetes dashboard showing the resource dependency graph and pod list for a deployed service
+<!-- SCREENSHOT: A service's workload opened in Kubernetes
+  Page: /{org}/kubernetes/{cluster}?kind=deployments&object={namespace}/{name}
+  Action: Show the Deployment's panel open beside the live table, on its Overview
+  Focus: The panel's tabs: Overview, Logs, Shell, Planton, Events, YAML
+  Alt: A service's Deployment opened on its cluster's page, with its pods and the panel's tabs
 -->
 
-### Pod List
+The panel beside the table has the tabs you need for debugging:
 
-The pod list displays each pod with:
+- **Overview**: the workload's health, its pods, CPU and memory, and charts from your cluster's own Prometheus (no charts means the cluster has no Prometheus Planton can read; ask your platform team).
+- **Logs**: every pod's logs merged by time, following new lines, with the end of a crashed run and how it ended.
+- **Shell**: a real terminal in a container that survives a dropped connection. Opening one is its own permission, so it may show locked, with **Request Access**. In a protected environment it asks why you're opening it. What the terminal shows is recorded, and Organization Owners can replay it. Files you change in a container are gone when the pod is replaced.
+- **Planton**: the run that last changed it, who made it, what it changed, and the way back (**Roll Back in Deployments**, **Edit in Configuration**).
+- **Events** and **YAML**.
 
-- **Name** — The pod identifier (clickable for details)
-- **Ready** — How many containers are ready out of total
-- **Status** — Current phase (Running, Pending, Failed, etc.)
-- **Restarts** — Total restart count across containers
+When a pod is crashing, its Overview puts the last change beside the crash. Planton states what changed; it never claims that the change caused the crash.
 
-Each pod has an actions menu with three operations: stream logs, exec into a container, and delete.
+## Changes Made There Are Temporary
 
-### Resource Graph
+You can scale, restart or edit what runs, where your role allows it: the panel's **More** menu holds Scale and Restart, and the **YAML** tab has **Edit**. A restart only replaces pods, but a scale or an edit lasts only until the next deploy of your service sets it back to what the service declares. For a lasting change, update your service's configuration (the **Planton** tab's **Edit in Configuration**) and deploy it.
 
-The resource graph visualizes all Kubernetes resources created for your deployment as a directed acyclic graph. Nodes represent resources (Deployments, ReplicaSets, Pods, Services, ConfigMaps, Secrets) and edges show relationships between them. Click any node to inspect, edit, or delete the resource.
-
-<!-- SCREENSHOT: Resource graph
-  Page: /resource/infra-hub/infra-component/kubernetes/{type}/{id}/kubernetes-resources
-  Action: Show the DAG canvas with Deployment -> ReplicaSet -> Pod relationships visible
-  Focus: The graph visualization panel
-  Alt: Directed acyclic graph showing Kubernetes resource relationships for a deployed service
--->
-
-## Streaming Logs
-
-Click "Stream Logs" on any pod to open the log viewer. Logs stream in real time and display in a scrollable viewer.
-
-The filter panel lets you narrow logs by:
-
-- **Container** — Select a specific container (if the pod has multiple)
-- **Time range** — How far back to look (e.g., 5m, 30m, 4h)
-- **Tail lines** — Number of previous lines to fetch
-- **Content** — Search for specific text in log lines
-
-Use the play/pause control to freeze the log stream while reading, then resume to catch up. Copy the entire log buffer to your clipboard with one click.
-
-## Getting a Shell
-
-Click "Exec into Container" on any pod to open a browser-based terminal at the bottom of the screen.
-
-1. Select the container (if the pod has multiple)
-2. Type the shell name when prompted (e.g., `bash` or `sh`)
-3. Run commands directly in the container
-
-The terminal supports standard input, scrolling, and can be expanded to full height. Type `exit` or close the drawer to end the session.
-
-This is useful for quick debugging — checking environment variables, verifying file mounts, testing internal connectivity, or inspecting application state — without leaving the browser.
-
-## Inspecting and Editing Resources
-
-Click any resource in the graph or list to view its details:
-
-- **Describe** — Equivalent to `kubectl describe`, showing the resource's current state, events, and conditions
-- **YAML** — The full resource definition in YAML format
-
-Click "Edit" to modify the YAML directly in the browser and apply changes immediately. Click "Delete" to remove a resource (with confirmation).
-
-Keep in mind that manual edits are temporary — the next deployment through Service Hub may overwrite your changes. For permanent configuration changes, update your service configuration and redeploy.
+From a terminal, `planton kubectl logs` reads the same logs; [Logs](/docs/operations/kubernetes-operations#logs) shows how to name your workload.
 
 ## Full Operations Reference
 
-The Kubernetes dashboard in Service Hub uses [Operations](/docs/operations) under the hood. For the complete operations reference — including CLI commands, admin-mode access to any namespace, advanced filtering, and the full command set — see [Operations > Kubernetes Operations](/docs/operations/kubernetes-operations).
+The cluster's whole dashboard (its Overview, every kind, the CLI, sharing a cluster between teams, and the access log) is in [Operations > Kubernetes Operations](/docs/operations/kubernetes-operations).
 
 ## Related Documentation
 
-- [Operations > Kubernetes Operations](/docs/operations/kubernetes-operations) — Full CLI reference and advanced operations
-- [Operations Overview](/docs/operations) — How Cloud Ops works, dual access modes, supported providers
+- [Operations > Kubernetes Operations](/docs/operations/kubernetes-operations) — The cluster dashboard, the CLI and who may do what
+- [Operations Overview](/docs/operations) — How Cloud Ops works and which clouds it reads
 - [What is a Service](/docs/ci-cd/what-is-a-service) — How services bridge Git repositories and deployments
 - [Deployment Targets](/docs/ci-cd/deployment-targets) — Where services can be deployed
