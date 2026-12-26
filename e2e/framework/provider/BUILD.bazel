@@ -10,6 +10,7 @@ go_library(
         "identity.go",
         "lifecycle.go",
         "outofband.go",
+        "outofbandchange.go",
         "provider.go",
         "vaultheld.go",
     ],

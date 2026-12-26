@@ -59,6 +59,13 @@ spec:
   # Paid, Cloudflare refused the binding with "In order to use Dynamic
   # Workers, you must switch to a paid plan".
   status: green
+  # A refresh right after every apply must be clean: Cloudflare's provider
+  # fills in a deployment's created_on, source and
+  # annotations.workers_triggered_by on its next read, which a drift check
+  # once reported as "changed outside Planton" after every deploy. The phase
+  # also turns Logpush the other way through Cloudflare's API and requires the
+  # refresh to report it (aa_e2e/outofbandchange.go).
+  assert_refresh_clean: true
   timeout_minutes: 15
   validated_provisioners:
     - pulumi

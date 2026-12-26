@@ -36,6 +36,21 @@ catch: the Identity Platform config's server-materialized
 only; prerequisite fixtures belong to other kinds' contracts. Arm it per
 provider after the catalog's known no-op re-plan classes are burned down.
 
+**REFRESH-CLEAN phase (per-kind opt-in):** when a kind's E2E profile sets
+`assert_refresh_clean: true`, every lifecycle gains a REFRESH-CLEAN phase
+right after VERIFY-RES. A refresh right after the apply (`tofu plan
+-refresh-only`, `pulumi refresh --preview-only`) must report no setting
+changed, judged by the rule the platform's drift check reads drift by
+(`pkg/iac/driftsettings`): a value only the provider computes is never a
+setting. A module whose provider fills in values after a create would
+otherwise read "Drifted" after every deploy (first catch: a Cloudflare
+Worker's deployment, whose `created_on`, `source` and
+`annotations.workers_triggered_by` the provider writes on its next read).
+When the provider's harness implements `provider.OutOfBandChanger`, the
+phase then changes one declared setting through the provider's API, requires
+the refresh to report it, and applies to put it back. Arm it kind by kind as
+each is proven.
+
 **The gate also catches OUTPUT-ONLY drift — an exported attribute whose
 read-back form differs from its apply-time form.** `terraform plan
 -detailed-exitcode` exits 2 for a plan whose only change is `Changes to

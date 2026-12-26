@@ -1,0 +1,26 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "driftsettings",
+    srcs = [
+        "doc.go",
+        "prune.go",
+        "pulumi.go",
+        "same.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/iac/driftsettings",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/iac/tofu/providerschema",
+        "@com_github_pulumi_pulumi_sdk_v3//go/common/resource",
+        "@com_github_pulumi_pulumi_sdk_v3//go/common/resource/sig",
+    ],
+)
+
+go_test(
+    name = "driftsettings_test",
+    srcs = ["driftsettings_test.go"],
+    data = glob(["testdata/**"]),
+    embed = [":driftsettings"],
+    deps = ["//pkg/iac/tofu/providerschema"],
+)

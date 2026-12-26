@@ -1,0 +1,297 @@
+// The REFRESH-CLEAN phase: right after an apply, the cloud still matches what
+// the engine recorded. A drift check reads exactly this -- a refresh compared
+// with the state -- so a module whose provider fills in values after a create
+// would read "Drifted" after every deploy nobody changed anything in. The
+// phase judges the refresh by the rule the platform's drift check uses
+// (pkg/iac/driftsettings): a value only the provider computes is never a
+// setting. Then, when the harness can change a setting through the provider's
+// own API (provider.OutOfBandChanger), it proves the rule hides nothing real:
+// that change must read as drift, and an apply puts it back.
+//
+// It slots after VERIFY-RES (outputs and the deployed identity are known),
+// armed per kind by the kind profile's assert_refresh_clean.
+
+package runner
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"fmt"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/gruntwork-io/terratest/modules/logger"
+	tt "github.com/gruntwork-io/terratest/modules/terraform"
+	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/e2e/framework/provider"
+	"github.com/plantonhq/planton/pkg/e2e/profile"
+	"github.com/plantonhq/planton/pkg/iac/driftsettings"
+	"github.com/plantonhq/planton/pkg/iac/tofu/providerschema"
+	"github.com/pulumi/pulumi/sdk/v3/go/common/apitype"
+)
+
+// PhaseRefreshClean is the phase's name in lane reports.
+const PhaseRefreshClean Phase = "REFRESH-CLEAN"
+
+// refreshPlanFile is the phase's saved refresh-only plan, kept apart from any
+// plan an apply reads.
+const refreshPlanFile = "refresh-clean.tfplan"
+
+// refreshCleanArmed reports whether the lane runs REFRESH-CLEAN: the entrypoint
+// set it, or the kind's own E2E profile arms it (assert_refresh_clean), which
+// every provider's lanes read here so no entrypoint has to plumb it.
+func refreshCleanArmed(tc *provider.KindTestContext) bool {
+	if tc.AssertRefreshClean {
+		return true
+	}
+	kindProfile, err := profile.LoadKindProfile(tc.RepoRoot, tc.Provider, tc.Kind)
+	if err != nil || kindProfile.GetSpec() == nil {
+		return false
+	}
+	return kindProfile.GetSpec().GetAssertRefreshClean()
+}
+
+// runRefreshClean checks the refresh is clean, then, when the harness offers
+// an out-of-band change, that the change reads as drift and an apply puts it
+// back to a clean refresh.
+func runRefreshClean(ctx context.Context, tc *provider.KindTestContext, harness provider.Harness) error {
+	drifted, err := refreshDrift(tc)
+	if err != nil {
+		return err
+	}
+	if len(drifted) > 0 {
+		return errors.Errorf("a refresh right after the apply reports settings nobody changed (a drift check would read Drifted after every deploy): %s",
+			strings.Join(drifted, "; "))
+	}
+	changer, ok := harness.(provider.OutOfBandChanger)
+	if !ok {
+		return nil
+	}
+	setting, err := changer.ChangeOutOfBand(ctx, tc)
+	if err != nil {
+		return errors.Wrap(err, "changing a setting outside the engine")
+	}
+	if setting == "" {
+		return nil
+	}
+	drifted, err = refreshDrift(tc)
+	if err != nil {
+		return err
+	}
+	if !namesSetting(drifted, setting) {
+		return errors.Errorf("%s was changed through the provider's API but the refresh does not report it (reported: %v): the drift rule would hide a real change",
+			setting, drifted)
+	}
+	if err := runDeploy(tc); err != nil {
+		return errors.Wrapf(err, "applying again to put %s back", setting)
+	}
+	if drifted, err = refreshDrift(tc); err != nil {
+		return err
+	}
+	if len(drifted) > 0 {
+		return errors.Errorf("after putting %s back, the refresh still reports: %s", setting, strings.Join(drifted, "; "))
+	}
+	return nil
+}
+
+// namesSetting reports whether a finding names the setting, at its top or
+// below it ("logpush", "observability.logs.enabled").
+func namesSetting(drifted []string, setting string) bool {
+	for _, finding := range drifted {
+		_, path, _ := strings.Cut(finding, " ")
+		if path == setting || strings.HasPrefix(path, setting+".") || strings.HasPrefix(path, setting+"[") {
+			return true
+		}
+	}
+	return false
+}
+
+// refreshDrift runs the engine's refresh without applying it and returns each
+// changed setting as "<resource> <setting>", sorted.
+func refreshDrift(tc *provider.KindTestContext) ([]string, error) {
+	switch tc.Engine {
+	case "terraform":
+		return tofuRefreshDrift(tc)
+	case "pulumi":
+		return pulumiRefreshDrift(tc)
+	default:
+		return nil, errors.Errorf("unsupported engine: %s", tc.Engine)
+	}
+}
+
+// tofuRefreshDrift plans refresh-only, reads the saved plan's resource_drift
+// and judges each update with the providers' schema.
+func tofuRefreshDrift(tc *provider.KindTestContext) ([]string, error) {
+	opts, ok := tc.TerraformOpts.(*tt.Options)
+	if !ok || opts == nil {
+		return nil, errors.New("terraform options not initialized (runValidate must run first)")
+	}
+	planPath := filepath.Join(opts.TerraformDir, refreshPlanFile)
+	if _, err := tt.RunTerraformCommandE(tc.T, opts, tt.FormatArgs(opts, "plan", "-refresh-only", "-input=false", "-out="+planPath)...); err != nil {
+		return nil, errors.Wrap(err, "refresh-only plan failed")
+	}
+	// The plan and the schema are read, never logged: the schema alone is tens
+	// of megabytes for a module that also loads AWS.
+	quiet := *opts
+	quiet.Logger = logger.Discard
+	planJSON, err := tt.RunTerraformCommandAndGetStdoutE(tc.T, &quiet, "show", "-json", planPath)
+	if err != nil {
+		return nil, errors.Wrap(err, "reading the refresh-only plan failed")
+	}
+	schemaJSON, err := tt.RunTerraformCommandAndGetStdoutE(tc.T, &quiet, "providers", "schema", "-json")
+	if err != nil {
+		return nil, errors.Wrap(err, "reading the providers' schema failed")
+	}
+	schemas, err := providerschema.Decode([]byte(schemaJSON))
+	if err != nil {
+		return nil, err
+	}
+	return judgeTofuRefresh([]byte(planJSON), schemas)
+}
+
+// judgeTofuRefresh names each setting a refresh-only plan's resource_drift
+// changed, after leaving out the values only each provider computes.
+func judgeTofuRefresh(planJSON []byte, schemas *providerschema.Schemas) ([]string, error) {
+	var plan struct {
+		ResourceDrift []struct {
+			Address      string `json:"address"`
+			Mode         string `json:"mode"`
+			Type         string `json:"type"`
+			ProviderName string `json:"provider_name"`
+			Change       struct {
+				Actions []string    `json:"actions"`
+				Before  interface{} `json:"before"`
+				After   interface{} `json:"after"`
+			} `json:"change"`
+		} `json:"resource_drift"`
+	}
+	decoder := json.NewDecoder(strings.NewReader(string(planJSON)))
+	decoder.UseNumber()
+	if err := decoder.Decode(&plan); err != nil {
+		return nil, errors.Wrap(err, "failed to read the refresh-only plan")
+	}
+	var drifted []string
+	for _, resource := range plan.ResourceDrift {
+		if resource.Mode == "data" {
+			continue
+		}
+		if contains(resource.Change.Actions, "delete") {
+			drifted = append(drifted, resource.Address+" (deleted)")
+			continue
+		}
+		var block *providerschema.Block
+		if p := schemas.Provider(resource.ProviderName); p != nil {
+			b, err := p.Resource(resource.Type)
+			if err != nil {
+				return nil, err
+			}
+			block = b
+		}
+		before := driftsettings.PruneComputed(resource.Change.Before, block)
+		after := driftsettings.PruneComputed(resource.Change.After, block)
+		for _, key := range changedKeys(before, after) {
+			drifted = append(drifted, resource.Address+" "+key)
+		}
+	}
+	sort.Strings(drifted)
+	return drifted, nil
+}
+
+// changedKeys are the top-level settings whose values differ.
+func changedKeys(before, after interface{}) []string {
+	b, _ := before.(map[string]interface{})
+	a, _ := after.(map[string]interface{})
+	keys := map[string]bool{}
+	for k := range b {
+		keys[k] = true
+	}
+	for k := range a {
+		keys[k] = true
+	}
+	var changed []string
+	for k := range keys {
+		if !driftsettings.SameSetting(b[k], a[k]) {
+			changed = append(changed, k)
+		}
+	}
+	sort.Strings(changed)
+	return changed
+}
+
+// pulumiRefreshDrift previews a refresh, streaming its engine events, and
+// judges each refreshed resource by the Pulumi half of the rule.
+func pulumiRefreshDrift(tc *provider.KindTestContext) ([]string, error) {
+	laneEnv, err := laneEngineEnv(tc)
+	if err != nil {
+		return nil, err
+	}
+	laneEnv = append(laneEnv, "PULUMI_ENABLE_STREAMING_JSON_PREVIEW=true")
+	args := []string{"refresh", "--stack", tc.StackName, "--preview-only", "--non-interactive", "--json", "--run-program"}
+	result, err := runPulumi(tc.ModuleDir, tc.BackendURL, tc.IacInputFilePath, "", args, laneEnv...)
+	if err != nil {
+		return nil, errors.Wrap(err, "pulumi refresh preview failed")
+	}
+	return judgePulumiRefresh(result.Stdout)
+}
+
+// judgePulumiRefresh names each setting a refresh preview's events show
+// changed on a custom resource (never the stack, a component or a provider).
+func judgePulumiRefresh(events string) ([]string, error) {
+	var drifted []string
+	scanner := bufio.NewScanner(strings.NewReader(events))
+	scanner.Buffer(make([]byte, 0, 1<<20), 64<<20)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if !strings.HasPrefix(line, "{") {
+			continue
+		}
+		var event apitype.EngineEvent
+		if err := json.Unmarshal([]byte(line), &event); err != nil {
+			return nil, errors.Wrap(err, "failed to read a refresh preview event")
+		}
+		outputs := event.ResOutputsEvent
+		if outputs == nil {
+			continue
+		}
+		m := outputs.Metadata
+		if m.Old == nil || !m.Old.Custom || strings.HasPrefix(m.Type, "pulumi:providers:") {
+			continue
+		}
+		switch m.Op {
+		case apitype.OpDelete:
+			drifted = append(drifted, m.URN+" (deleted)")
+		case apitype.OpUpdate:
+			if m.New == nil {
+				continue
+			}
+			recorded := driftsettings.PulumiState{Inputs: m.Old.Inputs, Outputs: m.Old.Outputs}
+			refreshed := driftsettings.PulumiState{Inputs: m.New.Inputs, Outputs: m.New.Outputs}
+			var detailed []string
+			for path := range m.DetailedDiff {
+				detailed = append(detailed, path)
+			}
+			for _, path := range driftsettings.PulumiSettingPaths(driftsettings.PulumiDiffPaths(detailed, m.Diffs), recorded, refreshed) {
+				applied, inCloud := driftsettings.PulumiValues(path, recorded, refreshed)
+				if driftsettings.IsPulumiSecret(applied) || driftsettings.IsPulumiSecret(inCloud) || !driftsettings.SameSetting(applied, inCloud) {
+					drifted = append(drifted, fmt.Sprintf("%s %s", m.URN, path))
+				}
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return nil, errors.Wrap(err, "failed to read the refresh preview's events")
+	}
+	sort.Strings(drifted)
+	return drifted, nil
+}
+
+func contains(values []string, want string) bool {
+	for _, v := range values {
+		if v == want {
+			return true
+		}
+	}
+	return false
+}

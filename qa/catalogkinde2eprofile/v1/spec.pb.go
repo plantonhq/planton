@@ -123,9 +123,17 @@ type CatalogKindE2EProfileSpec struct {
 	// than typical kinds in the same provider.
 	CostClass shared1.CostClass `protobuf:"varint,6,opt,name=cost_class,json=costClass,proto3,enum=dev.planton.qa.shared.CostClass" json:"cost_class,omitempty"`
 	// Known limitations that affect E2E testing (e.g., "requires 4+ GB RAM").
-	Limitations   []string `protobuf:"bytes,7,rep,name=limitations,proto3" json:"limitations,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Limitations []string `protobuf:"bytes,7,rep,name=limitations,proto3" json:"limitations,omitempty"`
+	// Adds a REFRESH-CLEAN phase after VERIFY-RES on every lane of this kind: a
+	// refresh right after the apply must report no setting changed, judged by
+	// the rule a drift check reads drift by (a value only the provider computes
+	// is never a setting). A kind whose provider fills in values after a create
+	// would otherwise read "Drifted" after every deploy. When the provider's
+	// harness can change a setting through the provider's own API, the phase
+	// also proves that change reads as drift, then applies to put it back.
+	AssertRefreshClean bool `protobuf:"varint,8,opt,name=assert_refresh_clean,json=assertRefreshClean,proto3" json:"assert_refresh_clean,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CatalogKindE2EProfileSpec) Reset() {
@@ -207,11 +215,18 @@ func (x *CatalogKindE2EProfileSpec) GetLimitations() []string {
 	return nil
 }
 
+func (x *CatalogKindE2EProfileSpec) GetAssertRefreshClean() bool {
+	if x != nil {
+		return x.AssertRefreshClean
+	}
+	return false
+}
+
 var File_qa_catalogkinde2eprofile_v1_spec_proto protoreflect.FileDescriptor
 
 const file_qa_catalogkinde2eprofile_v1_spec_proto_rawDesc = "" +
 	"\n" +
-	"&qa/catalogkinde2eprofile/v1/spec.proto\x12'dev.planton.qa.catalogkinde2eprofile.v1\x1a\x1aqa/shared/cost_class.proto\x1a\x10shared/iac.proto\"\x96\x04\n" +
+	"&qa/catalogkinde2eprofile/v1/spec.proto\x12'dev.planton.qa.catalogkinde2eprofile.v1\x1a\x1aqa/shared/cost_class.proto\x1a\x10shared/iac.proto\"\xc8\x04\n" +
 	"\x19CatalogKindE2EProfileSpec\x12\x12\n" +
 	"\x04tier\x18\x01 \x01(\x05R\x04tier\x12a\n" +
 	"\x06status\x18\x02 \x01(\x0e2I.dev.planton.qa.catalogkinde2eprofile.v1.CatalogKindE2EProfileSpec.StatusR\x06status\x12'\n" +
@@ -220,7 +235,8 @@ const file_qa_catalogkinde2eprofile_v1_spec_proto_rawDesc = "" +
 	"\x0ftimeout_minutes\x18\x05 \x01(\x05R\x0etimeoutMinutes\x12?\n" +
 	"\n" +
 	"cost_class\x18\x06 \x01(\x0e2 .dev.planton.qa.shared.CostClassR\tcostClass\x12 \n" +
-	"\vlimitations\x18\a \x03(\tR\vlimitations\"r\n" +
+	"\vlimitations\x18\a \x03(\tR\vlimitations\x120\n" +
+	"\x14assert_refresh_clean\x18\b \x01(\bR\x12assertRefreshClean\"r\n" +
 	"\x06Status\x12\x16\n" +
 	"\x12status_unspecified\x10\x00\x12\t\n" +
 	"\x05green\x10\x01\x12\f\n" +

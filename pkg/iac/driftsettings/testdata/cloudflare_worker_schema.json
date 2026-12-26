@@ -1,0 +1,696 @@
+{
+ "format_version": "1.0",
+ "provider_schemas": {
+  "registry.opentofu.org/cloudflare/cloudflare": {
+   "provider": {
+    "block": {}
+   },
+   "resource_schemas": {
+    "cloudflare_worker": {
+     "block": {
+      "attributes": {
+       "account_id": {
+        "required": true,
+        "type": "string"
+       },
+       "created_on": {
+        "computed": true,
+        "type": "string"
+       },
+       "deployed_on": {
+        "computed": true,
+        "type": "string"
+       },
+       "force": {
+        "optional": true,
+        "type": "bool"
+       },
+       "id": {
+        "computed": true,
+        "type": "string"
+       },
+       "logpush": {
+        "computed": true,
+        "optional": true,
+        "type": "bool"
+       },
+       "name": {
+        "required": true,
+        "type": "string"
+       },
+       "observability": {
+        "computed": true,
+        "nested_type": {
+         "attributes": {
+          "agents": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "enabled": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "head_sampling_rate": {
+              "computed": true,
+              "optional": true,
+              "type": "number"
+             },
+             "persist": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          },
+          "enabled": {
+           "computed": true,
+           "optional": true,
+           "type": "bool"
+          },
+          "head_sampling_rate": {
+           "computed": true,
+           "optional": true,
+           "type": "number"
+          },
+          "issues": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "enabled": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          },
+          "logs": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "destinations": {
+              "computed": true,
+              "optional": true,
+              "type": [
+               "list",
+               "string"
+              ]
+             },
+             "enabled": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "head_sampling_rate": {
+              "computed": true,
+              "optional": true,
+              "type": "number"
+             },
+             "invocation_logs": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "persist": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          },
+          "redact_query_string": {
+           "computed": true,
+           "optional": true,
+           "type": "bool"
+          },
+          "traces": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "destinations": {
+              "computed": true,
+              "optional": true,
+              "type": [
+               "list",
+               "string"
+              ]
+             },
+             "enabled": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "head_sampling_rate": {
+              "computed": true,
+              "optional": true,
+              "type": "number"
+             },
+             "persist": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "propagation_policy": {
+              "computed": true,
+              "optional": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          }
+         },
+         "nesting_mode": "single"
+        },
+        "optional": true
+       },
+       "previews_base_config": {
+        "computed": true,
+        "nested_type": {
+         "attributes": {
+          "cache_options": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "cross_version_cache": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "enabled": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          },
+          "env": {
+           "nested_type": {
+            "attributes": {
+             "type": {
+              "required": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "map"
+           },
+           "optional": true
+          },
+          "limits": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "cpu_ms": {
+              "optional": true,
+              "type": "number"
+             },
+             "subrequests": {
+              "optional": true,
+              "type": "number"
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          },
+          "logpush": {
+           "optional": true,
+           "type": "bool"
+          },
+          "observability": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "agents": {
+              "computed": true,
+              "nested_type": {
+               "attributes": {
+                "enabled": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "bool"
+                },
+                "head_sampling_rate": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "number"
+                },
+                "persist": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "bool"
+                }
+               },
+               "nesting_mode": "single"
+              },
+              "optional": true
+             },
+             "enabled": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "head_sampling_rate": {
+              "computed": true,
+              "optional": true,
+              "type": "number"
+             },
+             "issues": {
+              "computed": true,
+              "nested_type": {
+               "attributes": {
+                "enabled": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "bool"
+                }
+               },
+               "nesting_mode": "single"
+              },
+              "optional": true
+             },
+             "logs": {
+              "computed": true,
+              "nested_type": {
+               "attributes": {
+                "destinations": {
+                 "computed": true,
+                 "optional": true,
+                 "type": [
+                  "list",
+                  "string"
+                 ]
+                },
+                "enabled": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "bool"
+                },
+                "head_sampling_rate": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "number"
+                },
+                "invocation_logs": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "bool"
+                },
+                "persist": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "bool"
+                }
+               },
+               "nesting_mode": "single"
+              },
+              "optional": true
+             },
+             "redact_query_string": {
+              "computed": true,
+              "optional": true,
+              "type": "bool"
+             },
+             "traces": {
+              "computed": true,
+              "nested_type": {
+               "attributes": {
+                "destinations": {
+                 "computed": true,
+                 "optional": true,
+                 "type": [
+                  "list",
+                  "string"
+                 ]
+                },
+                "enabled": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "bool"
+                },
+                "head_sampling_rate": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "number"
+                },
+                "persist": {
+                 "computed": true,
+                 "optional": true,
+                 "type": "bool"
+                },
+                "propagation_policy": {
+                 "optional": true,
+                 "type": "string"
+                }
+               },
+               "nesting_mode": "single"
+              },
+              "optional": true
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          },
+          "placement": {
+           "nested_type": {
+            "attributes": {
+             "host": {
+              "optional": true,
+              "type": "string"
+             },
+             "hostname": {
+              "optional": true,
+              "type": "string"
+             },
+             "mode": {
+              "optional": true,
+              "type": "string"
+             },
+             "region": {
+              "optional": true,
+              "type": "string"
+             },
+             "target": {
+              "nested_type": {
+               "attributes": {
+                "host": {
+                 "optional": true,
+                 "type": "string"
+                },
+                "hostname": {
+                 "optional": true,
+                 "type": "string"
+                },
+                "region": {
+                 "optional": true,
+                 "type": "string"
+                }
+               },
+               "nesting_mode": "list"
+              },
+              "optional": true
+             }
+            },
+            "nesting_mode": "single"
+           },
+           "optional": true
+          },
+          "tail_consumers": {
+           "nested_type": {
+            "attributes": {
+             "name": {
+              "required": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "set"
+           },
+           "optional": true
+          }
+         },
+         "nesting_mode": "single"
+        },
+        "optional": true
+       },
+       "references": {
+        "computed": true,
+        "nested_type": {
+         "attributes": {
+          "dispatch_namespace_outbounds": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "namespace_id": {
+              "computed": true,
+              "type": "string"
+             },
+             "namespace_name": {
+              "computed": true,
+              "type": "string"
+             },
+             "worker_id": {
+              "computed": true,
+              "type": "string"
+             },
+             "worker_name": {
+              "computed": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "list"
+           }
+          },
+          "domains": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "certificate_id": {
+              "computed": true,
+              "type": "string"
+             },
+             "hostname": {
+              "computed": true,
+              "type": "string"
+             },
+             "id": {
+              "computed": true,
+              "type": "string"
+             },
+             "zone_id": {
+              "computed": true,
+              "type": "string"
+             },
+             "zone_name": {
+              "computed": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "list"
+           }
+          },
+          "durable_objects": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "namespace_id": {
+              "computed": true,
+              "type": "string"
+             },
+             "namespace_name": {
+              "computed": true,
+              "type": "string"
+             },
+             "worker_id": {
+              "computed": true,
+              "type": "string"
+             },
+             "worker_name": {
+              "computed": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "list"
+           }
+          },
+          "queues": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "queue_consumer_id": {
+              "computed": true,
+              "type": "string"
+             },
+             "queue_id": {
+              "computed": true,
+              "type": "string"
+             },
+             "queue_name": {
+              "computed": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "list"
+           }
+          },
+          "workers": {
+           "computed": true,
+           "nested_type": {
+            "attributes": {
+             "id": {
+              "computed": true,
+              "type": "string"
+             },
+             "name": {
+              "computed": true,
+              "type": "string"
+             }
+            },
+            "nesting_mode": "list"
+           }
+          }
+         },
+         "nesting_mode": "single"
+        }
+       },
+       "subdomain": {
+        "computed": true,
+        "nested_type": {
+         "attributes": {
+          "enabled": {
+           "computed": true,
+           "optional": true,
+           "type": "bool"
+          },
+          "preview_url_suffix": {
+           "computed": true,
+           "type": "string"
+          },
+          "previews_enabled": {
+           "computed": true,
+           "optional": true,
+           "type": "bool"
+          },
+          "url": {
+           "computed": true,
+           "type": "string"
+          }
+         },
+         "nesting_mode": "single"
+        },
+        "optional": true
+       },
+       "tags": {
+        "computed": true,
+        "optional": true,
+        "type": [
+         "set",
+         "string"
+        ]
+       },
+       "tail_consumers": {
+        "computed": true,
+        "nested_type": {
+         "attributes": {
+          "name": {
+           "required": true,
+           "type": "string"
+          }
+         },
+         "nesting_mode": "set"
+        },
+        "optional": true
+       },
+       "updated_on": {
+        "computed": true,
+        "type": "string"
+       }
+      }
+     },
+     "version": 500
+    },
+    "cloudflare_workers_deployment": {
+     "block": {
+      "attributes": {
+       "account_id": {
+        "required": true,
+        "type": "string"
+       },
+       "annotations": {
+        "computed": true,
+        "nested_type": {
+         "attributes": {
+          "workers_message": {
+           "optional": true,
+           "type": "string"
+          },
+          "workers_triggered_by": {
+           "computed": true,
+           "type": "string"
+          }
+         },
+         "nesting_mode": "single"
+        },
+        "optional": true
+       },
+       "author_email": {
+        "computed": true,
+        "type": "string"
+       },
+       "code_update_strategy": {
+        "nested_type": {
+         "attributes": {
+          "max_delay": {
+           "optional": true,
+           "type": "number"
+          },
+          "mode": {
+           "required": true,
+           "type": "string"
+          }
+         },
+         "nesting_mode": "single"
+        },
+        "optional": true
+       },
+       "created_on": {
+        "computed": true,
+        "type": "string"
+       },
+       "force": {
+        "optional": true,
+        "type": "bool"
+       },
+       "id": {
+        "computed": true,
+        "type": "string"
+       },
+       "script_name": {
+        "required": true,
+        "type": "string"
+       },
+       "source": {
+        "computed": true,
+        "type": "string"
+       },
+       "strategy": {
+        "required": true,
+        "type": "string"
+       },
+       "versions": {
+        "nested_type": {
+         "attributes": {
+          "percentage": {
+           "required": true,
+           "type": "number"
+          },
+          "version_id": {
+           "required": true,
+           "type": "string"
+          }
+         },
+         "nesting_mode": "list"
+        },
+        "required": true
+       }
+      }
+     },
+     "version": 500
+    }
+   }
+  }
+ }
+}

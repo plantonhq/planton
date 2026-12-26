@@ -416,7 +416,6 @@ func TestCloudflareGroupsExist(t *testing.T) {
 		t.Fatalf("discovering permissions manifests: %v", err)
 	}
 
-	referenced := map[string]bool{}
 	for provider, kinds := range discovered {
 		for _, kind := range kinds {
 			manifest, err := permissions.Load(root, provider, kind)
@@ -425,7 +424,6 @@ func TestCloudflareGroupsExist(t *testing.T) {
 			}
 			for _, group := range manifest.GetSpec().GetCloudflare().GetGroups() {
 				name, scope := group.GetName(), group.GetScope()
-				referenced[name] = true
 				if inv.HasGroup(name, scope) {
 					continue
 				}
@@ -438,19 +436,11 @@ func TestCloudflareGroupsExist(t *testing.T) {
 		}
 	}
 
-	// The dead-weight rule, keyed by group name: the fetcher scopes the
-	// snapshot to referenced names, so an unreferenced name means the
-	// manifests moved and the snapshot did not.
-	seen := map[string]bool{}
-	for _, group := range inv.Groups {
-		if seen[group.Name] {
-			continue
-		}
-		seen[group.Name] = true
-		if !referenced[group.Name] {
-			t.Errorf("inventory covers permission group %q which no permissions manifest references -- run `make generate-action-inventory`", group.Name)
-		}
-	}
+	// No dead-weight rule: the snapshot is Cloudflare's whole inventory (the
+	// fetcher keeps every group, as the AWS inventory keeps every action of a
+	// service), because the platform's connection uses name groups no kind's
+	// module needs (Account Analytics Read, Workers Tail Read) and its gate
+	// proves them against this same snapshot.
 }
 
 // TestGcpPermissionReach holds every GCP permission group's reach to where

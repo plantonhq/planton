@@ -369,6 +369,14 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 				return runVerifyRuntimeCause(verifyCtx, tc, harness, expectedRuntimeCause)
 			}})
 		}
+		// REFRESH-CLEAN follows VERIFY-RES (outputs and the deployed identity are
+		// known): a refresh right after the apply finds no setting changed, and
+		// a setting changed through the provider's API does read as drift.
+		if refreshCleanArmed(tc) {
+			phases = append(phases, lifecyclePhase{PhaseRefreshClean, func() error {
+				return runRefreshClean(verifyCtx, tc, harness)
+			}})
+		}
 		// The import round-trip slots between VERIFY-RES and DESTROY: it needs the
 		// deployed fixture live (imports read the real cloud) and the destroy that
 		// follows tears down through the re-imported state -- itself part of the
@@ -537,7 +545,7 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 				}
 			}
 			switch p.phase {
-			case PhaseDeploy, PhaseIdempotency, PhaseVerifyOut, PhaseVerifyRes, PhaseVerifyCause, PhaseImportRT, PhaseExpectFail,
+			case PhaseDeploy, PhaseIdempotency, PhaseVerifyOut, PhaseVerifyRes, PhaseVerifyCause, PhaseRefreshClean, PhaseImportRT, PhaseExpectFail,
 				PhaseUpgrade, PhaseVerifyUpgraded, PhaseUpgradeExpectFail, PhaseReinstall, PhaseVerifyReinstalled,
 				PhaseOutOfBandDelete, PhaseDriftPlan, PhaseRecover, PhaseVerifyRecovered:
 				// A failed DEPLOY-EXPECT-FAIL needs the cleanup destroy on BOTH

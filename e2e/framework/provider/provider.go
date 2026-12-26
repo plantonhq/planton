@@ -107,4 +107,14 @@ type KindTestContext struct {
 	// E2E profile's assert_apply_idempotency field; applies only to the
 	// kind under test, never to prerequisite fixtures.
 	AssertApplyIdempotency bool
+
+	// AssertRefreshClean adds a REFRESH-CLEAN phase after VERIFY-RES: a
+	// refresh-only plan (OpenTofu) or refresh preview (Pulumi) right after the
+	// apply must find no setting changed, judged by the drift rule the
+	// platform's drift check uses (pkg/iac/driftsettings). When the harness
+	// implements OutOfBandChanger, a setting it changes through the
+	// provider's API must then read as drift, and an apply puts it back.
+	// The runner also arms it from the kind E2E profile's
+	// assert_refresh_clean field, so an entrypoint sets it only to force it.
+	AssertRefreshClean bool
 }

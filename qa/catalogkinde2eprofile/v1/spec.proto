@@ -54,4 +54,12 @@ message CatalogKindE2EProfileSpec {
   dev.planton.qa.shared.CostClass cost_class = 6;
   // Known limitations that affect E2E testing (e.g., "requires 4+ GB RAM").
   repeated string limitations = 7;
+  // Adds a REFRESH-CLEAN phase after VERIFY-RES on every lane of this kind: a
+  // refresh right after the apply must report no setting changed, judged by
+  // the rule a drift check reads drift by (a value only the provider computes
+  // is never a setting). A kind whose provider fills in values after a create
+  // would otherwise read "Drifted" after every deploy. When the provider's
+  // harness can change a setting through the provider's own API, the phase
+  // also proves that change reads as drift, then applies to put it back.
+  bool assert_refresh_clean = 8;
 }

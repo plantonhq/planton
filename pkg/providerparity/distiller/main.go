@@ -34,7 +34,6 @@
 package main
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -43,6 +42,7 @@ import (
 	"strings"
 
 	"github.com/plantonhq/planton/pkg/iac/tofu/providerlocks"
+	"github.com/plantonhq/planton/pkg/iac/tofu/providerschema"
 	"github.com/plantonhq/planton/pkg/providerparity"
 )
 
@@ -113,13 +113,13 @@ func main() {
 		fatal("tofu providers schema: %v\n%s", err, schemaJSON)
 	}
 
-	var raw rawSchemas
-	if err := json.Unmarshal(schemaJSON, &raw); err != nil {
+	raw, err := providerschema.Decode(schemaJSON)
+	if err != nil {
 		fatal("parsing schema JSON: %v", err)
 	}
 
 	for _, p := range pins {
-		body := raw.forSource(p.source)
+		body := raw.ForSource(p.source)
 		if body == nil {
 			fatal("schema output carries no provider matching source %q", p.source)
 		}
@@ -130,8 +130,12 @@ func main() {
 			ProviderConfig: distillBlock(body.Provider.Block),
 			Resources:      map[string]*providerparity.Block{},
 		}
-		for name, rs := range body.ResourceSchemas {
-			schema.Resources[name] = distillBlock(rs.Block)
+		for _, name := range body.ResourceTypes() {
+			block, err := body.Resource(name)
+			if err != nil {
+				fatal("reading the schema of %s: %v", name, err)
+			}
+			schema.Resources[name] = distillBlock(*block)
 		}
 		path, err := providerparity.WriteSchemaFile(outDir, schema)
 		if err != nil {
@@ -159,65 +163,7 @@ func tofu(dir string, args ...string) ([]byte, error) {
 	return cmd.CombinedOutput()
 }
 
-// rawSchemas mirrors the slice of `providers schema -json` output the
-// distillation reads. Everything else (descriptions, data sources, functions)
-// is deliberately not modeled.
-type rawSchemas struct {
-	ProviderSchemas map[string]*rawProviderBody `json:"provider_schemas"`
-}
-
-func (r rawSchemas) forSource(source string) *rawProviderBody {
-	for key, body := range r.ProviderSchemas {
-		if strings.HasSuffix(key, "/"+source) {
-			return body
-		}
-	}
-	return nil
-}
-
-type rawProviderBody struct {
-	// Provider is the provider's own configuration block -- the arguments a
-	// `provider "<name>" {}` block accepts. Part of the parity surface: the
-	// provider-config accounting reads it exactly like resource blocks.
-	Provider        rawResourceSchema            `json:"provider"`
-	ResourceSchemas map[string]rawResourceSchema `json:"resource_schemas"`
-}
-
-type rawResourceSchema struct {
-	Block rawBlock `json:"block"`
-}
-
-type rawBlock struct {
-	Attributes map[string]rawAttribute `json:"attributes"`
-	BlockTypes map[string]rawBlockType `json:"block_types"`
-	Deprecated bool                    `json:"deprecated"`
-}
-
-type rawAttribute struct {
-	Type json.RawMessage `json:"type"`
-	// NestedType is the plugin framework's nested attribute: an argument
-	// whose value is structured, described by child attributes instead of a
-	// type expression. Dropping it would make every child invisible to depth
-	// accounting.
-	NestedType *rawNestedType `json:"nested_type"`
-	Required   bool           `json:"required"`
-	Optional   bool           `json:"optional"`
-	Computed   bool           `json:"computed"`
-	Sensitive  bool           `json:"sensitive"`
-	Deprecated bool           `json:"deprecated"`
-}
-
-type rawNestedType struct {
-	Attributes  map[string]rawAttribute `json:"attributes"`
-	NestingMode string                  `json:"nesting_mode"`
-}
-
-type rawBlockType struct {
-	NestingMode string   `json:"nesting_mode"`
-	Block       rawBlock `json:"block"`
-}
-
-func distillBlock(rb rawBlock) *providerparity.Block {
+func distillBlock(rb providerschema.Block) *providerparity.Block {
 	b := &providerparity.Block{Deprecated: rb.Deprecated}
 	b.Attributes = distillAttributes(rb.Attributes)
 	if len(rb.BlockTypes) > 0 {
@@ -232,7 +178,7 @@ func distillBlock(rb rawBlock) *providerparity.Block {
 	return b
 }
 
-func distillAttributes(raw map[string]rawAttribute) map[string]*providerparity.Attribute {
+func distillAttributes(raw map[string]*providerschema.Attribute) map[string]*providerparity.Attribute {
 	if len(raw) == 0 {
 		return nil
 	}

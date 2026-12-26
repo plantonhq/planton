@@ -1,0 +1,302 @@
+{
+ "detailedDiff": null,
+ "diffs": [
+  "deployedOn",
+  "observability",
+  "previewsBaseConfig",
+  "references",
+  "subdomain",
+  "tags",
+  "updatedOn"
+ ],
+ "new": {
+  "inputs": {
+   "accountId": "7e7edfb7f559e08c27fcfba02737b328",
+   "logpush": false,
+   "name": "e2e-svc-workers-pulumiprobe",
+   "observability": {
+    "enabled": true,
+    "headSamplingRate": 0.5,
+    "logs": {
+     "enabled": true,
+     "invocationLogs": true
+    }
+   },
+   "subdomain": {
+    "enabled": true,
+    "previewsEnabled": false
+   }
+  },
+  "outputs": {
+   "__meta": "{\"schema_version\":\"500\"}",
+   "__pulumi_raw_state_delta": {
+    "obj": {
+     "ps": {
+      "force": {
+       "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+       "ciphertext": "[secret]"
+      },
+      "observability": {
+       "obj": {
+        "ps": {
+         "agents": {
+          "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+          "ciphertext": "[secret]"
+         },
+         "issues": {
+          "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+          "ciphertext": "[secret]"
+         },
+         "logs": {
+          "obj": {
+           "ps": {
+            "destinations": {
+             "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+             "ciphertext": "[secret]"
+            }
+           }
+          }
+         },
+         "traces": {
+          "obj": {
+           "ps": {
+            "destinations": {
+             "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+             "ciphertext": "[secret]"
+            },
+            "propagationPolicy": {
+             "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+             "ciphertext": "[secret]"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "previewsBaseConfig": {
+       "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+       "ciphertext": "[secret]"
+      },
+      "references": {
+       "obj": {
+        "ps": {
+         "dispatchNamespaceOutbounds": {
+          "arr": {}
+         },
+         "domains": {
+          "arr": {}
+         },
+         "durableObjects": {
+          "arr": {}
+         },
+         "queues": {
+          "arr": {}
+         },
+         "workers": {
+          "arr": {}
+         }
+        }
+       }
+      },
+      "subdomain": {
+       "obj": {}
+      },
+      "tags": {
+       "arr": {}
+      },
+      "tailConsumers": {
+       "arr": {}
+      }
+     }
+    }
+   },
+   "accountId": "7e7edfb7f559e08c27fcfba02737b328",
+   "createdOn": "2026-12-26T14:00:51Z",
+   "deployedOn": "2026-12-26T14:00:54Z",
+   "id": "7456cfdc4c5d42bb944be7356638151e",
+   "logpush": false,
+   "name": "e2e-svc-workers-pulumiprobe",
+   "observability": {
+    "enabled": true,
+    "headSamplingRate": 0.5,
+    "logs": {
+     "enabled": true,
+     "headSamplingRate": 1,
+     "invocationLogs": true,
+     "persist": true
+    },
+    "redactQueryString": false,
+    "traces": {
+     "enabled": false,
+     "headSamplingRate": 1,
+     "persist": true
+    }
+   },
+   "references": {
+    "dispatchNamespaceOutbounds": [],
+    "domains": [],
+    "durableObjects": [],
+    "queues": [],
+    "workers": []
+   },
+   "subdomain": {
+    "enabled": true,
+    "previewUrlSuffix": "-e2e-svc-workers-pulumiprobe.planton-e2e.workers.dev",
+    "previewsEnabled": false,
+    "url": "https://e2e-svc-workers-pulumiprobe.planton-e2e.workers.dev"
+   },
+   "tags": [
+    "handmade"
+   ],
+   "tailConsumers": [],
+   "updatedOn": "2026-12-26T14:02:12Z"
+  }
+ },
+ "old": {
+  "inputs": {
+   "accountId": "7e7edfb7f559e08c27fcfba02737b328",
+   "logpush": false,
+   "name": "e2e-svc-workers-pulumiprobe",
+   "observability": {
+    "enabled": true,
+    "headSamplingRate": 1,
+    "logs": {
+     "enabled": true,
+     "invocationLogs": true
+    }
+   },
+   "subdomain": {
+    "enabled": true,
+    "previewsEnabled": false
+   }
+  },
+  "outputs": {
+   "__meta": "{\"schema_version\":\"500\"}",
+   "__pulumi_raw_state_delta": {
+    "obj": {
+     "ps": {
+      "deployedOn": {
+       "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+       "ciphertext": "[secret]"
+      },
+      "force": {
+       "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+       "ciphertext": "[secret]"
+      },
+      "observability": {
+       "obj": {
+        "ps": {
+         "agents": {
+          "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+          "ciphertext": "[secret]"
+         },
+         "issues": {
+          "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+          "ciphertext": "[secret]"
+         },
+         "logs": {
+          "obj": {
+           "ps": {
+            "destinations": {
+             "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+             "ciphertext": "[secret]"
+            }
+           }
+          }
+         },
+         "traces": {
+          "obj": {
+           "ps": {
+            "destinations": {
+             "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+             "ciphertext": "[secret]"
+            },
+            "propagationPolicy": {
+             "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+             "ciphertext": "[secret]"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "previewsBaseConfig": {
+       "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+       "ciphertext": "[secret]"
+      },
+      "references": {
+       "obj": {
+        "ps": {
+         "dispatchNamespaceOutbounds": {
+          "arr": {}
+         },
+         "domains": {
+          "arr": {}
+         },
+         "durableObjects": {
+          "arr": {}
+         },
+         "queues": {
+          "arr": {}
+         },
+         "workers": {
+          "arr": {}
+         }
+        }
+       }
+      },
+      "subdomain": {
+       "obj": {}
+      },
+      "tags": {
+       "arr": {}
+      },
+      "tailConsumers": {
+       "arr": {}
+      }
+     }
+    }
+   },
+   "accountId": "7e7edfb7f559e08c27fcfba02737b328",
+   "createdOn": "2026-12-26T14:00:51Z",
+   "id": "7456cfdc4c5d42bb944be7356638151e",
+   "logpush": false,
+   "name": "e2e-svc-workers-pulumiprobe",
+   "observability": {
+    "enabled": true,
+    "headSamplingRate": 1,
+    "logs": {
+     "enabled": true,
+     "headSamplingRate": 1,
+     "invocationLogs": true,
+     "persist": true
+    },
+    "redactQueryString": false,
+    "traces": {
+     "enabled": false,
+     "headSamplingRate": 1,
+     "persist": true
+    }
+   },
+   "references": {
+    "dispatchNamespaceOutbounds": [],
+    "domains": [],
+    "durableObjects": [],
+    "queues": [],
+    "workers": []
+   },
+   "subdomain": {
+    "enabled": true,
+    "previewUrlSuffix": "-e2e-svc-workers-pulumiprobe.planton-e2e.workers.dev",
+    "previewsEnabled": false,
+    "url": "https://e2e-svc-workers-pulumiprobe.planton-e2e.workers.dev"
+   },
+   "tags": [],
+   "tailConsumers": [],
+   "updatedOn": "2026-12-26T14:00:51Z"
+  }
+ },
+ "op": "update"
+}

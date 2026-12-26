@@ -1,0 +1,15 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "providerschema",
+    srcs = ["providerschema.go"],
+    importpath = "github.com/plantonhq/planton/pkg/iac/tofu/providerschema",
+    visibility = ["//visibility:public"],
+    deps = ["@com_github_pkg_errors//:errors"],
+)
+
+go_test(
+    name = "providerschema_test",
+    srcs = ["providerschema_test.go"],
+    embed = [":providerschema"],
+)

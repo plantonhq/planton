@@ -47,6 +47,7 @@ spec:
   timeout_minutes: <int>
   cost_class: <enum> # optional override of provider default
   limitations: [...] # known constraints (e.g., "requires 4+ GB RAM")
+  assert_refresh_clean: <bool> # a refresh right after the apply must be clean (REFRESH-CLEAN)
 ```
 
 Field semantics are documented in the proto comments in `spec.proto`. The
