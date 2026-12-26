@@ -435,6 +435,7 @@ Reference an output from another manifest as `valueFrom: {kind: AwsEksCluster, n
 | `status.outputs.cluster_arn` | `string` | cluster_arn is the Amazon Resource Name of the EKS cluster. |
 | `status.outputs.name` | `string` | name is the EKS cluster name. |
 | `status.outputs.platform_version` | `string` | platform_version is the EKS platform version of the control plane (e.g. "eks.12") -- AWS's own revision of the control plane software for the cluster's Kubernetes minor version. |
+| `status.outputs.kubernetes_version` | `string` | kubernetes_version is the Kubernetes minor version the control plane runs (e.g. "1.34"): the version the spec asked for, or EKS's default when the spec left it out. |
 
 ## References
 

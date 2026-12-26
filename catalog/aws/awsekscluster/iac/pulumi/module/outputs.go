@@ -8,4 +8,5 @@ const (
 	OpClusterArn             = "cluster_arn"
 	OpName                   = "name"
 	OpPlatformVersion        = "platform_version"
+	OpKubernetesVersion      = "kubernetes_version"
 )

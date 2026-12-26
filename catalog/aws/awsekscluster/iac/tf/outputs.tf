@@ -32,3 +32,8 @@ output "platform_version" {
   description = "The EKS platform version of the control plane (e.g. \"eks.12\")."
   value       = aws_eks_cluster.this.platform_version
 }
+
+output "kubernetes_version" {
+  description = "The Kubernetes minor version the control plane runs (e.g. \"1.34\")."
+  value       = aws_eks_cluster.this.version
+}

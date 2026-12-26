@@ -220,6 +220,7 @@ func Resources(ctx *pulumi.Context, iacInput *awseksclusterv1alpha1.AwsEksCluste
 	ctx.Export(OpClusterArn, createdCluster.Arn)
 	ctx.Export(OpName, createdCluster.Name)
 	ctx.Export(OpPlatformVersion, createdCluster.PlatformVersion)
+	ctx.Export(OpKubernetesVersion, createdCluster.Version)
 
 	return nil
 }

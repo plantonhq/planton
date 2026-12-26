@@ -136,6 +136,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `cluster_arn` | Cluster Amazon Resource Name | IAM policies, access entries, CloudWatch alarms |
 | `name` | EKS cluster name | What `AwsEksNodeGroup.clusterName` references |
 | `platform_version` | EKS platform revision (e.g. `eks.12`) | Fleet-wide platform-version audits |
+| `kubernetes_version` | The Kubernetes minor version the control plane runs (e.g. `1.34`) | Knowing what a cluster left at EKS's default actually runs; upgrade planning |
 
 ## Common Patterns
 

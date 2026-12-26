@@ -40,8 +40,12 @@ type AwsEksClusterOutputs struct {
 	// (e.g. "eks.12") -- AWS's own revision of the control plane software for
 	// the cluster's Kubernetes minor version.
 	PlatformVersion string `protobuf:"bytes,7,opt,name=platform_version,json=platformVersion,proto3" json:"platform_version,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// kubernetes_version is the Kubernetes minor version the control plane runs
+	// (e.g. "1.34"): the version the spec asked for, or EKS's default when the
+	// spec left it out.
+	KubernetesVersion string `protobuf:"bytes,8,opt,name=kubernetes_version,json=kubernetesVersion,proto3" json:"kubernetes_version,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *AwsEksClusterOutputs) Reset() {
@@ -123,11 +127,18 @@ func (x *AwsEksClusterOutputs) GetPlatformVersion() string {
 	return ""
 }
 
+func (x *AwsEksClusterOutputs) GetKubernetesVersion() string {
+	if x != nil {
+		return x.KubernetesVersion
+	}
+	return ""
+}
+
 var File_catalog_aws_awsekscluster_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awsekscluster_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"0catalog/aws/awsekscluster/v1alpha1/outputs.proto\x12&dev.planton.aws.awsekscluster.v1alpha1\"\xab\x02\n" +
+	"0catalog/aws/awsekscluster/v1alpha1/outputs.proto\x12&dev.planton.aws.awsekscluster.v1alpha1\"\xda\x02\n" +
 	"\x14AwsEksClusterOutputs\x12\x1a\n" +
 	"\bendpoint\x18\x01 \x01(\tR\bendpoint\x124\n" +
 	"\x16cluster_ca_certificate\x18\x02 \x01(\tR\x14clusterCaCertificate\x129\n" +
@@ -136,7 +147,8 @@ const file_catalog_aws_awsekscluster_v1alpha1_outputs_proto_rawDesc = "" +
 	"\vcluster_arn\x18\x05 \x01(\tR\n" +
 	"clusterArn\x12\x12\n" +
 	"\x04name\x18\x06 \x01(\tR\x04name\x12)\n" +
-	"\x10platform_version\x18\a \x01(\tR\x0fplatformVersionB\xce\x02\n" +
+	"\x10platform_version\x18\a \x01(\tR\x0fplatformVersion\x12-\n" +
+	"\x12kubernetes_version\x18\b \x01(\tR\x11kubernetesVersionB\xce\x02\n" +
 	"*com.dev.planton.aws.awsekscluster.v1alpha1B\fOutputsProtoP\x01ZUgithub.com/plantonhq/planton/catalog/aws/awsekscluster/v1alpha1;awseksclusterv1alpha1\xa2\x02\x04DPAA\xaa\x02&Dev.Planton.Aws.Awsekscluster.V1alpha1\xca\x02&Dev\\Planton\\Aws\\Awsekscluster\\V1alpha1\xe2\x022Dev\\Planton\\Aws\\Awsekscluster\\V1alpha1\\GPBMetadata\xea\x02*Dev::Planton::Aws::Awsekscluster::V1alpha1b\x06proto3"
 
 var (
