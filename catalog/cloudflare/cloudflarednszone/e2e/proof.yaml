@@ -25,15 +25,13 @@ spec:
           import:
             attributes_supplied:
                 - zone_id
-                - zone_id
-                - zone_id
                 - dns_record_id
             recipe_digest: 8a0f06c123146ef1d51a4c1b8fb74b73920b27ab3606921f0786bf12f2d6df10
             result: round_tripped
-          module_digest: ae928336ac63be6965061d8405aee0856bae68f53ff472460b68a160a7f3c574
-          proven_on: "2026-12-22"
+          module_digest: d8ddc136a3915931e01d08cd727dca587bdebcf47fc2a40e161ff2c7553110fa
+          proven_on: "2026-12-26"
           scenarios:
             - dns-settings
             - minimal
             - records-portfolio
-          source: e2e-prove run on 2026-12-22T11:27:05Z
+          source: e2e-prove run on 2026-12-26T11:43:02Z

@@ -16,14 +16,12 @@ spec:
           import:
             attributes_supplied:
                 - dns_record_id
-                - dns_record_id
-                - dns_record_id
             recipe_digest: 85fbc9aea1d793bd5af8d8c298e80bc8bf61e214d8c1aff8f586281a4e229ac1
             result: round_tripped
-          module_digest: 0b7d01c243cf4a8e0e363ba05a4c150a64be60af8e016cfa045868f7d6c81242
-          proven_on: "2026-12-22"
+          module_digest: 41b0bb864189cad9c8f8b6c27fe99ae3e346de43cb42b00fe68e60ce27b0cbee
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - ns-absolute-name
             - srv-structured
-          source: e2e-prove run on 2026-12-22T08:28:56Z
+          source: e2e-prove run on 2026-12-26T11:43:01Z

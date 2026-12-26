@@ -16,12 +16,11 @@ spec:
           import:
             attributes_supplied:
                 - database_id
-                - database_id
             recipe_digest: 69366ce719d6a8babf16474842b8fcdd8653670ce710b438db9f132f3b28f352
             result: round_tripped
-          module_digest: 865f9327943777b06db90a6064582492a7ec1dfcd4d83ff6b057e7e8ca595980
-          proven_on: "2026-12-22"
+          module_digest: 9f454238e423568d1fab991593c2f1fedf54f95276ba0e00f158f9e1cacdf520
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - replicated
-          source: e2e-prove run on 2026-12-22T09:41:05Z
+          source: e2e-prove run on 2026-12-26T11:43:01Z
