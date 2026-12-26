@@ -61,7 +61,7 @@ login needs to exist where you run:
   update that connection's grant.
 - **A Cloud Run service Planton deployed**: name its GcpCloudRun component
   (environment and slug). `planton cloudrun services describe -r
-  <env>/GcpCloudRun/<slug>` answers whether it serves, where traffic goes,
+  GcpCloudRun/<slug> --env <env>` answers whether it serves, where traffic goes,
   why the newest revision didn't come up in Cloud Run's own words, and the
   Planton change behind each revision; `planton cloudrun revisions list`,
   `planton cloudrun services metrics` and `planton cloudrun services logs`

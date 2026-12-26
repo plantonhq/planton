@@ -1834,9 +1834,9 @@ questions:
       Can you find out why without me opening the Google Cloud console?
     answer: >
       Name the GcpCloudRun component and read it through Planton: `planton
-      cloudrun services describe -r staging/GcpCloudRun/booking-api-staging`
+      cloudrun services describe -r GcpCloudRun/booking-api-staging --env staging`
       shows the failed revision in Cloud Run's words and where traffic stayed,
-      then `planton cloudrun services logs -r staging/GcpCloudRun/booking-api-staging
+      then `planton cloudrun services logs -r GcpCloudRun/booking-api-staging --env staging
       --revision <that revision>` (or the tool `read_cloud_run_logs`) reads the
       lines that explain it. Each read is a line in the organization's Access
       Log; the agent only looks. If Google refuses logging.logEntries.list, the
@@ -1844,7 +1844,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: '(?s)`planton cloudrun services describe -r\s+<env>/GcpCloudRun/<slug>`'
+        pattern: '(?s)`planton cloudrun services describe -r\s+GcpCloudRun/<slug> --env <env>`'
       - skill: planton
         file: references/cloud.exploration.md
         pattern: '`planton cloudrun services logs`'
