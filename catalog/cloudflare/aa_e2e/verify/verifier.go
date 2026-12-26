@@ -14,6 +14,7 @@ package verify
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -86,6 +87,10 @@ type API interface {
 	ResourcePresent(ctx context.Context, path string, opts EnvelopePresence) (bool, error)
 	// AccountID returns the Cloudflare account the harness is scoped to.
 	AccountID() string
+	// GetResult GETs a path relative to /client/v4/ and returns the v4
+	// envelope's result; any status other than 200 is an error. For
+	// verifiers that read what serves, never for existence probes.
+	GetResult(ctx context.Context, path string) (json.RawMessage, error)
 }
 
 // Verifier checks a single component's Cloudflare resource for
@@ -274,14 +279,15 @@ var verifiers = map[string]Verifier{
 		pathFormat: "zones/%s/dns_records/%s",
 		outputKeys: []string{"zone_id", "record_id"},
 	},
-	// Existence GET is the provider Read path (accounts/.../workers/services/{name}),
-	// not workers/scripts/{name}. Account comes from the harness, never from outputs.
-	"cloudflareworker": &apiPathVerifier{
+	// The Worker is found by its name (accounts/.../workers/services/{name});
+	// after a deploy the verifier also reads what serves (workers.go).
+	// Account comes from the harness, never from outputs.
+	"cloudflareworker": &workerVerifier{apiPathVerifier: apiPathVerifier{
 		kind:          "cloudflareworker",
 		pathFormat:    "accounts/%s/workers/services/%s",
 		outputKeys:    []string{"script_name"},
 		accountScoped: true,
-	},
+	}},
 	"cloudflareloadbalancer": &apiPathVerifier{
 		kind:       "cloudflareloadbalancer",
 		pathFormat: "zones/%s/load_balancers/%s",

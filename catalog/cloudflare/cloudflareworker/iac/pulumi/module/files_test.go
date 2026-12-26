@@ -2,6 +2,7 @@ package module
 
 import (
 	"encoding/base64"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -15,18 +16,22 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// The program's extra multipart parts (spec.files), run against mocks. It pins
-// what the tofu module does for the other engine: an inline part's base64 is
-// passed through as written, an R2 part is read as raw bytes and handed on still
-// base64-encoded (so a Wasm module's bytes are never decoded to text), the R2
-// reader signs with the connection's pair even when the script itself is
-// inline, and an empty R2 part stops the program by name.
+// The program's version modules (the script, spec.files and the assets'
+// _headers and _redirects rules), its Worker settings and its declared
+// deployment, run against mocks. It pins what the tofu module does for the
+// other engine: an inline module's base64 is passed through as written, an R2
+// module is read as raw bytes and handed on still base64-encoded (so a Wasm
+// module's bytes are never decoded to text), the R2 reader signs with the
+// connection's pair even when the script itself is inline, an empty R2 module
+// stops the program by name, empty lists are never sent, and "current" in the
+// deployment is the uploaded version.
 
 // wasmBytes is the smallest valid WebAssembly module: magic and version. Its
 // NUL and high bytes are what a decode-to-text round trip would corrupt.
 var wasmBytes = []byte{0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00}
 
 const (
+	inlineScript    = "import { answer } from './lib.js'; export default { fetch() { return new Response(String(answer)); } };"
 	testFilesBucket = "worker-builds"
 	testWasmKey     = "api/add.wasm"
 	testModuleKey   = "api/lib.js"
@@ -40,7 +45,10 @@ type filesMocks struct {
 	mu                 sync.Mutex
 	reads              []resource.PropertyMap
 	r2ProviderInputs   resource.PropertyMap
-	workerScriptInput  resource.PropertyMap
+	workerInput        resource.PropertyMap
+	versionInput       resource.PropertyMap
+	deploymentInput    resource.PropertyMap
+	deploymentOptions  pulumi.MockResourceArgs
 	customDomainInputs []resource.PropertyMap
 }
 
@@ -50,8 +58,14 @@ func (m *filesMocks) NewResource(args pulumi.MockResourceArgs) (string, resource
 	switch args.TypeToken {
 	case "pulumi:providers:aws":
 		m.r2ProviderInputs = args.Inputs.Copy()
-	case "cloudflare:index/workersScript:WorkersScript":
-		m.workerScriptInput = args.Inputs.Copy()
+	case "cloudflare:index/worker:Worker":
+		m.workerInput = args.Inputs.Copy()
+	case "cloudflare:index/workerVersion:WorkerVersion":
+		m.versionInput = args.Inputs.Copy()
+		return args.Name + "-id", args.Inputs.Copy(), nil
+	case "cloudflare:index/workersDeployment:WorkersDeployment":
+		m.deploymentInput = args.Inputs.Copy()
+		m.deploymentOptions = args
 	case "cloudflare:index/workersCustomDomain:WorkersCustomDomain":
 		m.customDomainInputs = append(m.customDomainInputs, args.Inputs.Copy())
 	}
@@ -86,7 +100,7 @@ func inlineWorkerInput(mutate func(*cloudflareworkerv1alpha1.CloudflareWorkerSpe
 	spec := &cloudflareworkerv1alpha1.CloudflareWorkerSpec{
 		AccountId:  testAccountID,
 		WorkerName: "parts",
-		Source:     &cloudflareworkerv1alpha1.CloudflareWorkerSpec_Content{Content: "import { answer } from './lib.js'; export default { fetch() { return new Response(String(answer)); } };"},
+		Source:     &cloudflareworkerv1alpha1.CloudflareWorkerSpec_Content{Content: inlineScript},
 	}
 	mutate(spec)
 	return &cloudflareworkerv1alpha1.CloudflareWorkerIacInput{
@@ -119,6 +133,20 @@ func objectInput(t *testing.T, props resource.PropertyMap, key resource.Property
 		t.Fatalf("input %q is not an object: %v", key, props)
 	}
 	return v.ObjectValue()
+}
+
+// modulesByName indexes the version's modules by name.
+func modulesByName(t *testing.T, version resource.PropertyMap) map[string]resource.PropertyMap {
+	t.Helper()
+	v, ok := version["modules"]
+	if !ok || !v.IsArray() {
+		t.Fatalf("the version carries no modules: %v", version)
+	}
+	out := map[string]resource.PropertyMap{}
+	for _, m := range v.ArrayValue() {
+		out[stringInput(t, m.ObjectValue(), "name")] = m.ObjectValue()
+	}
+	return out
 }
 
 func TestResources_Files_PassBytesThroughAsBase64FromR2AndInline(t *testing.T) {
@@ -155,17 +183,21 @@ func TestResources_Files_PassBytesThroughAsBase64FromR2AndInline(t *testing.T) {
 		}
 	}
 
-	files := objectInput(t, mocks.workerScriptInput, "files")
+	modules := modulesByName(t, mocks.versionInput)
 	want := map[string]struct{ contentType, contentBase64 string }{
+		"index.js":     {"application/javascript+module", base64.StdEncoding.EncodeToString([]byte(inlineScript))},
 		"add.wasm":     {"application/wasm", base64.StdEncoding.EncodeToString(wasmBytes)},
 		"lib.js":       {"application/javascript+module", base64.StdEncoding.EncodeToString([]byte(testModuleBody))},
 		"greeting.txt": {"text/plain", inlineText},
 	}
-	if len(files) != len(want) {
-		t.Fatalf("files = %v, want the %d parts", files, len(want))
+	if len(modules) != len(want) {
+		t.Fatalf("modules = %v, want the script and the %d extra modules", modules, len(want)-1)
 	}
 	for name, w := range want {
-		part := objectInput(t, files, resource.PropertyKey(name))
+		part, ok := modules[name]
+		if !ok {
+			t.Fatalf("no module named %s in %v", name, modules)
+		}
 		if got := stringInput(t, part, "contentType"); got != w.contentType {
 			t.Errorf("%s content type = %q, want %q", name, got, w.contentType)
 		}
@@ -201,7 +233,7 @@ func TestResources_Files_EmptyR2PartStopsTheProgramByName(t *testing.T) {
 	})
 	err := runWith(t, mocks, input)
 	if err == nil {
-		t.Fatal("an empty R2 part must stop the program, never upload an empty module")
+		t.Fatal("an empty R2 module must stop the program, never upload an empty module")
 	}
 	want := `"add.wasm", r2://` + testFilesBucket + "/" + testWasmKey + ", is empty"
 	if !strings.Contains(err.Error(), want) {
@@ -229,7 +261,10 @@ func TestResources_Observability_PersistFalseIsSentAndUnsetIsLeftOut(t *testing.
 	mocks.mu.Lock()
 	defer mocks.mu.Unlock()
 
-	obs := objectInput(t, mocks.workerScriptInput, "observability")
+	if _, ok := mocks.versionInput["observability"]; ok {
+		t.Error("observability is a setting of the Worker, never of a version")
+	}
+	obs := objectInput(t, mocks.workerInput, "observability")
 	for _, path := range []string{"logs", "agents"} {
 		v, ok := objectInput(t, obs, resource.PropertyKey(path))["persist"]
 		if !ok || !v.IsBool() || v.BoolValue() {
@@ -277,6 +312,248 @@ func TestResources_CustomDomain_TogglesSentOnlyWhenSet(t *testing.T) {
 			if hasEnabled || hasPreviews {
 				t.Errorf("app.example.com: unset toggles must be left out, got enabled=%v previewsEnabled=%v", enabled, previews)
 			}
+		}
+	}
+}
+
+func deploymentVersions(t *testing.T, deployment resource.PropertyMap) [][2]string {
+	t.Helper()
+	v, ok := deployment["versions"]
+	if !ok || !v.IsArray() {
+		t.Fatalf("the deployment carries no versions: %v", deployment)
+	}
+	var out [][2]string
+	for _, e := range v.ArrayValue() {
+		entry := e.ObjectValue()
+		out = append(out, [2]string{stringInput(t, entry, "versionId"), fmt.Sprint(entry["percentage"].NumberValue())})
+	}
+	return out
+}
+
+// Unset, the deployment serves the uploaded version at 100% with Cloudflare's
+// one strategy, and the version is never deployed by its own upload.
+func TestResources_Deployment_UnsetServesTheUploadedVersionAtFull(t *testing.T) {
+	mocks := &filesMocks{}
+	if err := runWith(t, mocks, inlineWorkerInput(func(*cloudflareworkerv1alpha1.CloudflareWorkerSpec) {})); err != nil {
+		t.Fatalf("the program must run to completion: %v", err)
+	}
+	mocks.mu.Lock()
+	defer mocks.mu.Unlock()
+	if _, ok := mocks.versionInput["deploy"]; ok {
+		t.Error("the version must never set deploy: the deployment decides what serves")
+	}
+	got := deploymentVersions(t, mocks.deploymentInput)
+	if len(got) != 1 || got[0][0] != "worker-version-id" || got[0][1] != "100" {
+		t.Errorf("deployment versions = %v, want the uploaded version at 100", got)
+	}
+	if got := stringInput(t, mocks.deploymentInput, "strategy"); got != "percentage" {
+		t.Errorf("strategy = %q, want percentage", got)
+	}
+	if got := stringInput(t, mocks.deploymentInput, "scriptName"); got != "parts" {
+		t.Errorf("the deployment's script = %q, want the Worker's name", got)
+	}
+}
+
+// A canary keeps the serving version and sends a share to the uploaded one; a
+// rollback names an earlier version alone. force, the deployment's message and
+// its code update strategy reach the deployment, and force never replaces it
+// on its own.
+func TestResources_Deployment_CanaryAndRollback(t *testing.T) {
+	const earlier = "91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d"
+	cases := map[string]struct {
+		versions []*cloudflareworkerv1alpha1.CloudflareWorkerDeploymentVersion
+		want     [][2]string
+	}{
+		"canary": {
+			versions: []*cloudflareworkerv1alpha1.CloudflareWorkerDeploymentVersion{
+				{Target: &cloudflareworkerv1alpha1.CloudflareWorkerDeploymentVersion_VersionId{VersionId: earlier}, Percentage: 90},
+				{Target: &cloudflareworkerv1alpha1.CloudflareWorkerDeploymentVersion_Current{Current: true}, Percentage: 10},
+			},
+			want: [][2]string{{earlier, "90"}, {"worker-version-id", "10"}},
+		},
+		"rollback": {
+			versions: []*cloudflareworkerv1alpha1.CloudflareWorkerDeploymentVersion{
+				{Target: &cloudflareworkerv1alpha1.CloudflareWorkerDeploymentVersion_VersionId{VersionId: earlier}, Percentage: 100},
+			},
+			want: [][2]string{{earlier, "100"}},
+		},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			mocks := &filesMocks{}
+			input := inlineWorkerInput(func(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) {
+				spec.Deployment = &cloudflareworkerv1alpha1.CloudflareWorkerDeployment{
+					Versions:           c.versions,
+					Annotations:        &cloudflareworkerv1alpha1.CloudflareWorkerDeploymentAnnotations{WorkersMessage: "canary for the new reader"},
+					CodeUpdateStrategy: &cloudflareworkerv1alpha1.CloudflareWorkerCodeUpdateStrategy{Mode: "deferred", MaxDelay: proto.Float64(60)},
+					Force:              proto.Bool(true),
+				}
+			})
+			if err := runWith(t, mocks, input); err != nil {
+				t.Fatalf("the program must run to completion: %v", err)
+			}
+			mocks.mu.Lock()
+			defer mocks.mu.Unlock()
+			got := deploymentVersions(t, mocks.deploymentInput)
+			if len(got) != len(c.want) {
+				t.Fatalf("deployment versions = %v, want %v", got, c.want)
+			}
+			for i := range got {
+				if got[i] != c.want[i] {
+					t.Errorf("deployment version %d = %v, want %v", i, got[i], c.want[i])
+				}
+			}
+			if got := stringInput(t, objectInput(t, mocks.deploymentInput, "annotations"), "workersMessage"); got != "canary for the new reader" {
+				t.Errorf("deployment message = %q", got)
+			}
+			if got := stringInput(t, objectInput(t, mocks.deploymentInput, "codeUpdateStrategy"), "mode"); got != "deferred" {
+				t.Errorf("code update strategy mode = %q, want deferred", got)
+			}
+			if v, ok := mocks.deploymentInput["force"]; !ok || !v.BoolValue() {
+				t.Errorf("deployment force = %v, want true", v)
+			}
+			if rpc := mocks.deploymentOptions.RegisterRPC; rpc == nil || !containsString(rpc.GetIgnoreChanges(), "force") {
+				t.Errorf("the deployment must ignore changes to force, got %v", rpc)
+			}
+			if _, ok := mocks.versionInput["codeUpdateStrategy"]; ok {
+				t.Error("the code update strategy belongs to the deployment, never the version")
+			}
+		})
+	}
+}
+
+func containsString(list []string, want string) bool {
+	for _, s := range list {
+		if s == want {
+			return true
+		}
+	}
+	return false
+}
+
+// Empty lists never reach the version (an empty compatibility_flags would
+// upload a new version on every run), and set ones do.
+func TestResources_Version_EmptyListsAreLeftOut(t *testing.T) {
+	mocks := &filesMocks{}
+	if err := runWith(t, mocks, inlineWorkerInput(func(*cloudflareworkerv1alpha1.CloudflareWorkerSpec) {})); err != nil {
+		t.Fatalf("the program must run to completion: %v", err)
+	}
+	mocks.mu.Lock()
+	for _, key := range []resource.PropertyKey{"compatibilityFlags", "bindings", "containers", "packageDependencies", "exports"} {
+		if _, ok := mocks.versionInput[key]; ok {
+			t.Errorf("an empty %s must be left out of the version, got %v", key, mocks.versionInput[key])
+		}
+	}
+	mocks.mu.Unlock()
+
+	mocks = &filesMocks{}
+	input := inlineWorkerInput(func(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) {
+		spec.CompatibilityFlags = []string{"nodejs_compat"}
+		spec.Containers = []*cloudflareworkerv1alpha1.CloudflareWorkerContainer{{ClassName: "Sandbox"}}
+	})
+	if err := runWith(t, mocks, input); err != nil {
+		t.Fatalf("the program must run to completion: %v", err)
+	}
+	mocks.mu.Lock()
+	defer mocks.mu.Unlock()
+	if v, ok := mocks.versionInput["compatibilityFlags"]; !ok || len(v.ArrayValue()) != 1 {
+		t.Errorf("compatibilityFlags = %v, want [nodejs_compat]", v)
+	}
+	if v, ok := mocks.versionInput["containers"]; !ok || len(v.ArrayValue()) != 1 {
+		t.Errorf("containers = %v, want one", v)
+	}
+}
+
+// The assets' _headers and _redirects rules are uploaded as text/plain modules
+// of those names; the version's assets config carries the rest.
+func TestResources_Assets_HeadersAndRedirectsAreModules(t *testing.T) {
+	mocks := &filesMocks{}
+	input := inlineWorkerInput(func(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) {
+		spec.Assets = &cloudflareworkerv1alpha1.CloudflareWorkerAssets{
+			Source: &cloudflareworkerv1alpha1.CloudflareWorkerAssets_Directory{Directory: "dist"},
+			Config: &cloudflareworkerv1alpha1.CloudflareWorkerAssetsConfig{
+				Headers:          "/*\n  X-Frame-Options: DENY",
+				Redirects:        "/old /new 301",
+				NotFoundHandling: "single-page-application",
+			},
+		}
+	})
+	if err := runWith(t, mocks, input); err != nil {
+		t.Fatalf("the program must run to completion: %v", err)
+	}
+	mocks.mu.Lock()
+	defer mocks.mu.Unlock()
+	modules := modulesByName(t, mocks.versionInput)
+	for name, text := range map[string]string{"_headers": "/*\n  X-Frame-Options: DENY", "_redirects": "/old /new 301"} {
+		m, ok := modules[name]
+		if !ok {
+			t.Fatalf("no %s module in %v", name, modules)
+		}
+		if got := stringInput(t, m, "contentType"); got != "text/plain" {
+			t.Errorf("%s content type = %q, want text/plain", name, got)
+		}
+		if got := stringInput(t, m, "contentBase64"); got != base64.StdEncoding.EncodeToString([]byte(text)) {
+			t.Errorf("%s content = %q", name, got)
+		}
+	}
+	config := objectInput(t, objectInput(t, mocks.versionInput, "assets"), "config")
+	if _, ok := config["headers"]; ok {
+		t.Error("headers must travel as a module, never in the assets config")
+	}
+	if got := stringInput(t, config, "notFoundHandling"); got != "single-page-application" {
+		t.Errorf("notFoundHandling = %q", got)
+	}
+}
+
+// The Worker carries the Worker-level settings: workers.dev always written,
+// tags, tail consumers by name, force, and the settings new Previews start
+// from. The version carries none of them.
+func TestResources_Worker_CarriesTheWorkerSettings(t *testing.T) {
+	mocks := &filesMocks{}
+	input := inlineWorkerInput(func(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec) {
+		spec.Tags = []string{"team:checkout"}
+		spec.TailConsumers = []*cloudflareworkerv1alpha1.CloudflareWorkerTailConsumer{
+			{Service: &foreignkeyv1.StringValueOrRef{LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "log-sink"}}},
+		}
+		spec.Force = proto.Bool(true)
+		spec.PreviewsBaseConfig = &cloudflareworkerv1alpha1.CloudflareWorkerPreviewsBaseConfig{
+			Logpush: proto.Bool(false),
+			Env:     map[string]*cloudflareworkerv1alpha1.CloudflareWorkerPreviewsBaseConfigEnv{"CACHE": {Type: "kv_namespace"}},
+		}
+	})
+	if err := runWith(t, mocks, input); err != nil {
+		t.Fatalf("the program must run to completion: %v", err)
+	}
+	mocks.mu.Lock()
+	defer mocks.mu.Unlock()
+	w := mocks.workerInput
+	if got := stringInput(t, w, "name"); got != "parts" {
+		t.Errorf("worker name = %q", got)
+	}
+	sub := objectInput(t, w, "subdomain")
+	if v := sub["enabled"]; !v.IsBool() || v.BoolValue() {
+		t.Errorf("workers.dev must be written off when unset, got %v", v)
+	}
+	if v := w["tags"]; len(v.ArrayValue()) != 1 {
+		t.Errorf("tags = %v", v)
+	}
+	tc := w["tailConsumers"].ArrayValue()
+	if len(tc) != 1 || stringInput(t, tc[0].ObjectValue(), "name") != "log-sink" {
+		t.Errorf("tail consumers = %v, want log-sink by name", tc)
+	}
+	if v, ok := w["force"]; !ok || !v.BoolValue() {
+		t.Errorf("worker force = %v, want true", v)
+	}
+	pbc := objectInput(t, w, "previewsBaseConfig")
+	if v, ok := pbc["logpush"]; !ok || v.BoolValue() {
+		t.Errorf("previews logpush = %v, want an explicit false", v)
+	}
+	if got := stringInput(t, objectInput(t, objectInput(t, pbc, "env"), "CACHE"), "type"); got != "kv_namespace" {
+		t.Errorf("previews env CACHE type = %q", got)
+	}
+	for _, key := range []resource.PropertyKey{"tags", "tailConsumers", "force", "subdomain"} {
+		if _, ok := mocks.versionInput[key]; ok {
+			t.Errorf("%s is a setting of the Worker, never of a version", key)
 		}
 	}
 }

@@ -22,6 +22,13 @@
 //
 // All three reuse the engine-specific input binding runValidate performs,
 // so a second manifest reaches the engine exactly the way the first did.
+//
+// A second act may name what the first act made: a ${E2E_FIRST_ACT_OUTPUT:key}
+// token expands, right before the second deploy, to the first act's output
+// of that key (its flattened form, as VERIFY-OUT read it). This is how an
+// upgrade declares a value only the cloud assigns at the first deploy -- a
+// Cloudflare Worker's canary keeps serving the version the first act
+// uploaded, by its id. A key the first act did not output fails the phase.
 
 package runner
 
@@ -29,6 +36,9 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
 	"time"
 
 	tt "github.com/gruntwork-io/terratest/modules/terraform"
@@ -164,7 +174,73 @@ func prepareSecondAct(path, runID, firstActScenario string, clock time.Time, dep
 		return "", errors.Wrap(err, "expanding the second act's tokens")
 	}
 	resolved, err := ResolveManifestRefs(expanded, depOutputs)
-	return resolved, errors.Wrap(err, "resolving the second act's references from the prerequisites' outputs")
+	if err != nil {
+		return "", errors.Wrap(err, "resolving the second act's references from the prerequisites' outputs")
+	}
+	// A first-act output token is expanded in place right before the second
+	// deploy (expandFirstActOutputs), so the act must be a copy of its own,
+	// never the committed file.
+	if resolved == path {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return "", errors.Wrapf(err, "reading the second act %s", path)
+		}
+		if strings.Contains(string(raw), firstActOutputTokenPrefix) {
+			dir, err := os.MkdirTemp("", "planton-e2e-second-act-*")
+			if err != nil {
+				return "", errors.Wrap(err, "creating a folder for the second act")
+			}
+			resolved = filepath.Join(dir, filepath.Base(path))
+			if err := os.WriteFile(resolved, raw, 0o600); err != nil {
+				return "", errors.Wrap(err, "copying the second act")
+			}
+		}
+	}
+	return resolved, nil
+}
+
+// firstActOutputTokenPrefix opens a ${E2E_FIRST_ACT_OUTPUT:key} token.
+const firstActOutputTokenPrefix = "${E2E_FIRST_ACT_OUTPUT:"
+
+// firstActOutputToken matches ${E2E_FIRST_ACT_OUTPUT:key}; a key is a
+// flattened output path (letters, digits, underscores, dots, brackets).
+var firstActOutputToken = regexp.MustCompile(`\$\{E2E_FIRST_ACT_OUTPUT:([A-Za-z0-9_.\[\]-]+)\}`)
+
+// expandFirstActOutputs rewrites a prepared second act in place, replacing
+// each ${E2E_FIRST_ACT_OUTPUT:key} with the first act's output of that key.
+// Every token must resolve: a key the first act did not output names the
+// keys it did.
+func expandFirstActOutputs(path string, outputs map[string]string) error {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return errors.Wrapf(err, "reading the second act %s", path)
+	}
+	if !strings.Contains(string(raw), firstActOutputTokenPrefix) {
+		return nil
+	}
+	var missing []string
+	expanded := firstActOutputToken.ReplaceAllStringFunc(string(raw), func(token string) string {
+		key := firstActOutputToken.FindStringSubmatch(token)[1]
+		value, ok := outputs[key]
+		if !ok || value == "" {
+			missing = append(missing, key)
+			return token
+		}
+		return value
+	})
+	if len(missing) > 0 {
+		known := make([]string, 0, len(outputs))
+		for k := range outputs {
+			known = append(known, k)
+		}
+		sort.Strings(known)
+		return errors.Errorf("the second act names first-act outputs the first act did not output: %s (it output: %s)",
+			strings.Join(missing, ", "), strings.Join(known, ", "))
+	}
+	if idx := strings.Index(expanded, firstActOutputTokenPrefix); idx >= 0 {
+		return errors.Errorf("the second act carries a malformed first-act output token near %q", expanded[idx:min(len(expanded), idx+60)])
+	}
+	return errors.Wrapf(os.WriteFile(path, []byte(expanded), 0o600), "writing the expanded second act %s", path)
 }
 
 // runUpgrade deploys the second manifest against the same stack. An update
@@ -172,6 +248,9 @@ func prepareSecondAct(path, runID, firstActScenario string, clock time.Time, dep
 // changed), so it waits out a grant still propagating as the first deploy
 // does.
 func runUpgrade(tc *provider.KindTestContext, harness provider.Harness, upgradeManifest string) error {
+	if err := expandFirstActOutputs(upgradeManifest, tc.FlatOutputs); err != nil {
+		return err
+	}
 	if err := bindManifest(tc, upgradeManifest); err != nil {
 		return errors.Wrap(err, "binding the upgrade manifest")
 	}
@@ -194,6 +273,9 @@ func runUpgradeExpectFailure(ctx context.Context, tc *provider.KindTestContext, 
 	if !ok {
 		return errors.Errorf("scenario expects an upgrade failure (%s) but the %s harness does not implement provider.DeployFailureVerifier",
 			expectation, tc.Provider)
+	}
+	if expandErr := expandFirstActOutputs(upgradeManifest, tc.FlatOutputs); expandErr != nil {
+		return expandErr
 	}
 	if bindErr := bindManifest(tc, upgradeManifest); bindErr != nil {
 		return errors.Wrap(bindErr, "binding the upgrade manifest")

@@ -1,12 +1,27 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "verify",
     srcs = [
         "verifier.go",
+        "workers.go",
         "zone_settings.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/cloudflare/aa_e2e/verify",
     visibility = ["//visibility:public"],
-    deps = ["@com_github_pkg_errors//:errors"],
+    deps = [
+        "//e2e/framework/provider",
+        "@com_github_pkg_errors//:errors",
+        "@io_k8s_sigs_yaml//:yaml",
+    ],
+)
+
+go_test(
+    name = "verify_test",
+    srcs = ["workers_test.go"],
+    embed = [":verify"],
+    deps = [
+        "//e2e/framework/provider",
+        "@com_github_pkg_errors//:errors",
+    ],
 )

@@ -1,9 +1,10 @@
-# Runtime-settings CloudflareWorker scenario: a deferred Durable Object code
-# update strategy with a maximum delay, a strict bindings_inherit and force.
-# bindings_inherit and force are settings of the
-# upload and of the delete that Cloudflare never stores, so the import
-# round-trip shows them planned once after an adoption; force is exercised
-# by the lane's own destroy.
+# Runtime-settings CloudflareWorker scenario: a deployment with a deferred
+# Durable Object code update strategy (with a maximum delay), a message and
+# force, and the Worker's own force. The Worker's force is a setting of the
+# delete that Cloudflare never stores, so the import round-trip shows it
+# planned once after an adoption, and the lane's own destroy exercises it.
+# The deployment's force is never read back either; both modules ignore later
+# changes to it, so the round trip plans nothing for it.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareWorker
 metadata:
@@ -30,8 +31,11 @@ spec:
   compatibilityDate: "2025-01-15"
   workersDev:
     enabled: true
-  codeUpdateStrategy:
-    mode: deferred
-    maxDelay: 60
-  bindingsInherit: strict
+  deployment:
+    codeUpdateStrategy:
+      mode: deferred
+      maxDelay: 60
+    annotations:
+      workersMessage: "e2e runtime settings"
+    force: true
   force: true

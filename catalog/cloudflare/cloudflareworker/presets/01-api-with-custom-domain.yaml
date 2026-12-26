@@ -38,3 +38,14 @@ spec:
   observability:
     enabled: true
     headSamplingRate: 1
+  # Gradual deployment: the version this apply uploads takes 10% of requests,
+  # the version serving now keeps 90%. Move to 100 (or drop the block) to
+  # finish the rollout; name only the earlier version at 100 to roll back.
+  deployment:
+    versions:
+      - versionId: 91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d # replace with the serving version's id
+        percentage: 90
+      - current: true
+        percentage: 10
+    annotations:
+      workersMessage: canary for the new release

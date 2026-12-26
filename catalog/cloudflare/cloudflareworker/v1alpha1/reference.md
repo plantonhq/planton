@@ -8,12 +8,23 @@
 
 **Guide**: [GUIDE.md](../GUIDE.md) -- authored operational judgment for this kind: conventions, trade-offs, and what pairs well with it.
 
-CloudflareWorkerSpec deploys a Cloudflare Worker script and everything that
-hangs off it: its resource bindings, routing (workers.dev, custom domains,
-routes), scheduled (cron) invocations, and runtime settings. Bindings are
-grouped by type (the wrangler.toml authoring grain) and each cross-resource
-binding accepts a literal value or a reference to the producing resource, so a
-Worker composes as a real node in the resource graph.
+CloudflareWorkerSpec deploys a Cloudflare Worker the way Cloudflare models
+one: the Worker itself (its name, workers.dev exposure, logs, tags and the
+settings new Previews start from), an immutable version of its code and
+bindings, and a deployment that says which versions serve and what share
+of requests each takes. An apply uploads a new version only when the
+version's own settings change (the code, a binding, the compatibility
+settings, assets, limits, placement or annotations), and creates a
+deployment only when the declared deployment or the uploaded version
+changes. An apply that changes nothing makes no call, so a traffic split
+made in the Cloudflare dashboard or with wrangler stays until the next
+change; the next change then serves exactly what the manifest declares.
+
+Bindings are grouped by type (the wrangler.toml authoring grain), and each
+cross-resource binding accepts a literal value or a reference to the
+producing resource, so a Worker composes as a real node in the resource
+graph. Routing (custom domains, routes) and cron triggers are created after
+the deployment, so none points at a Worker with nothing deployed.
 
 ## Example
 
@@ -82,9 +93,8 @@ spec:
           entrypoint: TenantFilter
   # Offline-only bindings, each to something the test account does not hold:
   # an R2 bucket in the US jurisdiction, a Durable Object class another
-  # Worker implements (with a retry policy -- zero attempts turns retries
-  # off), a Messaging namespace, an Artifacts namespace, a K2 stream and a
-  # Flagship app.
+  # Worker implements, a Messaging namespace, an Artifacts namespace, a K2
+  # stream and a Flagship app.
   r2Buckets:
     - name: ARCHIVE
       bucketName:
@@ -95,9 +105,6 @@ spec:
       className: Room
       scriptName:
         value: rooms-service
-      retry:
-        maxAttempts: 0
-        timeoutMs: 2000
   messaging:
     - name: MESSAGES
       namespace: orders
@@ -115,6 +122,40 @@ spec:
   # e2e/scenarios/worker-loader.yaml.
   workerLoaders:
     - name: LOADER
+  # The Worker's own settings beside its version: tags, and the settings new
+  # Previews start from.
+  tags:
+    - team:edge
+  previewsBaseConfig:
+    logpush: false
+    env:
+      CACHE:
+        type: kv_namespace
+    limits:
+      cpuMs: 50
+  # The version's annotations, a secret kept by name from the latest version,
+  # and a per-entrypoint cache override.
+  annotations:
+    workersMessage: "a1b2c3d Ship the health check"
+    workersTag: run-1
+  inheritBindings:
+    - name: API_TOKEN
+  exports:
+    default:
+      type: worker
+      cache:
+        enabled: true
+  # Offline-only: a 90/10 canary between an earlier version (an id only the
+  # test account's history could hold) and the version this apply uploads.
+  # The live canary is e2e/scenarios/canary.yaml.
+  deployment:
+    versions:
+      - versionId: 91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d
+        percentage: 90
+      - current: true
+        percentage: 10
+    annotations:
+      workersMessage: "canary: 10% to the health check"
 ```
 
 ## Spec Fields
@@ -162,9 +203,6 @@ spec:
 | `spec.durableObjects[].environment` | `string` |  |  |  |
 | `spec.durableObjects[].namespaceId` | `string` |  |  |  |
 | `spec.durableObjects[].dispatchNamespace` | `string` |  |  |  |
-| `spec.durableObjects[].retry` | `CloudflareWorkerDurableObjectRetry` |  |  |  |
-| `spec.durableObjects[].retry.maxAttempts` | `int64` |  |  |  |
-| `spec.durableObjects[].retry.timeoutMs` | `int64` |  |  |  |
 | `spec.analyticsEngineDatasets` | `[]CloudflareWorkerAnalyticsEngineBinding` |  |  |  |
 | `spec.analyticsEngineDatasets[].name` | `string` | yes |  |  |
 | `spec.analyticsEngineDatasets[].dataset` | `string` | yes |  |  |
@@ -221,8 +259,6 @@ spec:
 | `spec.logpush` | `bool` |  |  |  |
 | `spec.tailConsumers` | `[]CloudflareWorkerTailConsumer` |  |  |  |
 | `spec.tailConsumers[].service` | `string \| valueFrom` | yes |  | CloudflareWorker (`status.outputs.script_name`) |
-| `spec.tailConsumers[].environment` | `string` |  |  |  |
-| `spec.tailConsumers[].namespace` | `string` |  |  |  |
 | `spec.assets` | `CloudflareWorkerAssets` |  |  |  |
 | `spec.assets.directory` | `string` | yes |  |  |
 | `spec.assets.r2` | `CloudflareWorkerAssetsR2Source` |  |  |  |
@@ -261,9 +297,6 @@ spec:
 | `spec.migrations.steps[].transferredClasses[].from` | `string` |  |  |  |
 | `spec.migrations.steps[].transferredClasses[].fromScript` | `string \| valueFrom` |  |  | CloudflareWorker (`status.outputs.script_name`) |
 | `spec.migrations.steps[].transferredClasses[].to` | `string` |  |  |  |
-| `spec.keepAssets` | `bool` |  |  |  |
-| `spec.keepBindings` | `[]string` |  |  |  |
-| `spec.usageModel` | `string` |  |  |  |
 | `spec.cacheOptions` | `CloudflareWorkerCacheOptions` |  |  |  |
 | `spec.cacheOptions.enabled` | `bool` |  |  |  |
 | `spec.cacheOptions.crossVersionCache` | `bool` |  |  |  |
@@ -271,6 +304,12 @@ spec:
 | `spec.exports.*.type` | `string` | yes |  |  |
 | `spec.exports.*.cache` | `CloudflareWorkerExportCache` |  |  |  |
 | `spec.exports.*.cache.enabled` | `bool` |  |  |  |
+| `spec.exports.*.container` | `string` |  |  |  |
+| `spec.exports.*.renamedTo` | `string` |  |  |  |
+| `spec.exports.*.state` | `string` |  |  |  |
+| `spec.exports.*.storage` | `string` |  |  |  |
+| `spec.exports.*.transferFrom` | `string` |  |  |  |
+| `spec.exports.*.transferredTo` | `string` |  |  |  |
 | `spec.packageDependencies` | `[]CloudflareWorkerPackageDependency` |  |  |  |
 | `spec.packageDependencies[].name` | `string` | yes |  |  |
 | `spec.packageDependencies[].installedVersion` | `string` | yes |  |  |
@@ -278,7 +317,6 @@ spec:
 | `spec.annotations` | `CloudflareWorkerAnnotations` |  |  |  |
 | `spec.annotations.workersMessage` | `string` |  |  |  |
 | `spec.annotations.workersTag` | `string` |  |  |  |
-| `spec.bodyPart` | `string` |  |  |  |
 | `spec.contentType` | `string` |  |  |  |
 | `spec.mtlsCertificates` | `[]CloudflareWorkerMtlsCertificateBinding` |  |  |  |
 | `spec.mtlsCertificates[].name` | `string` | yes |  |  |
@@ -318,6 +356,8 @@ spec:
 | `spec.workflows` | `[]CloudflareWorkerWorkflowBinding` |  |  |  |
 | `spec.workflows[].name` | `string` | yes |  |  |
 | `spec.workflows[].workflowName` | `string` | yes |  |  |
+| `spec.workflows[].className` | `string` |  |  |  |
+| `spec.workflows[].scriptName` | `string \| valueFrom` |  |  | CloudflareWorker (`status.outputs.script_name`) |
 | `spec.pipelines` | `[]CloudflareWorkerPipelineBinding` |  |  |  |
 | `spec.pipelines[].name` | `string` | yes |  |  |
 | `spec.pipelines[].pipeline` | `string` | yes |  |  |
@@ -357,9 +397,7 @@ spec:
 | `spec.vpcNetworks[].name` | `string` | yes |  |  |
 | `spec.vpcNetworks[].networkId` | `string` |  |  |  |
 | `spec.vpcNetworks[].tunnelId` | `string \| valueFrom` |  |  | CloudflareZeroTrustTunnel (`status.outputs.tunnel_id`) |
-| `spec.tailConsumerBindings` | `[]CloudflareWorkerTailConsumerBinding` |  |  |  |
-| `spec.tailConsumerBindings[].name` | `string` | yes |  |  |
-| `spec.tailConsumerBindings[].service` | `string \| valueFrom` | yes |  | CloudflareWorker (`status.outputs.script_name`) |
+| `spec.vpcNetworks[].identity` | `string` |  |  |  |
 | `spec.workerLoaders` | `[]CloudflareWorkerNamedBinding` |  |  |  |
 | `spec.workerLoaders[].name` | `string` | yes |  |  |
 | `spec.messaging` | `[]CloudflareWorkerMessagingBinding` |  |  |  |
@@ -374,10 +412,6 @@ spec:
 | `spec.flagship` | `[]CloudflareWorkerFlagshipBinding` |  |  |  |
 | `spec.flagship[].name` | `string` | yes |  |  |
 | `spec.flagship[].appId` | `string` | yes |  |  |
-| `spec.codeUpdateStrategy` | `CloudflareWorkerCodeUpdateStrategy` |  |  |  |
-| `spec.codeUpdateStrategy.mode` | `string` | yes |  |  |
-| `spec.codeUpdateStrategy.maxDelay` | `double` |  |  |  |
-| `spec.bindingsInherit` | `string` |  |  |  |
 | `spec.force` | `bool` |  |  |  |
 | `spec.files` | `map<string, CloudflareWorkerFile>` |  |  |  |
 | `spec.files.*.contentType` | `string` | yes |  |  |
@@ -385,6 +419,61 @@ spec:
 | `spec.files.*.r2` | `CloudflareWorkerScriptBundle` |  |  |  |
 | `spec.files.*.r2.bucket` | `string \| valueFrom` | yes |  | CloudflareR2Bucket (`status.outputs.bucket_name`) |
 | `spec.files.*.r2.path` | `string` | yes |  |  |
+| `spec.tags` | `[]string` |  |  |  |
+| `spec.previewsBaseConfig` | `CloudflareWorkerPreviewsBaseConfig` |  |  |  |
+| `spec.previewsBaseConfig.cacheOptions` | `CloudflareWorkerCacheOptions` |  |  |  |
+| `spec.previewsBaseConfig.cacheOptions.enabled` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.cacheOptions.crossVersionCache` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.env` | `map<string, CloudflareWorkerPreviewsBaseConfigEnv>` |  |  |  |
+| `spec.previewsBaseConfig.env.*.type` | `string` | yes |  |  |
+| `spec.previewsBaseConfig.limits` | `CloudflareWorkerLimits` |  |  |  |
+| `spec.previewsBaseConfig.limits.cpuMs` | `int64` |  |  |  |
+| `spec.previewsBaseConfig.limits.subrequests` | `int64` |  |  |  |
+| `spec.previewsBaseConfig.logpush` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability` | `CloudflareWorkerObservability` |  |  |  |
+| `spec.previewsBaseConfig.observability.enabled` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.headSamplingRate` | `double` |  |  |  |
+| `spec.previewsBaseConfig.observability.logs` | `CloudflareWorkerObservabilityLogs` |  |  |  |
+| `spec.previewsBaseConfig.observability.logs.enabled` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.logs.invocationLogs` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.logs.destinations` | `[]string` |  |  |  |
+| `spec.previewsBaseConfig.observability.logs.headSamplingRate` | `double` |  |  |  |
+| `spec.previewsBaseConfig.observability.logs.persist` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.traces` | `CloudflareWorkerObservabilityTraces` |  |  |  |
+| `spec.previewsBaseConfig.observability.traces.destinations` | `[]string` |  |  |  |
+| `spec.previewsBaseConfig.observability.traces.enabled` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.traces.headSamplingRate` | `double` |  |  |  |
+| `spec.previewsBaseConfig.observability.traces.persist` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.traces.propagationPolicy` | `string` |  |  |  |
+| `spec.previewsBaseConfig.observability.agents` | `CloudflareWorkerObservabilityAgents` |  |  |  |
+| `spec.previewsBaseConfig.observability.agents.enabled` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.agents.headSamplingRate` | `double` |  |  |  |
+| `spec.previewsBaseConfig.observability.agents.persist` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.redactQueryString` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.observability.issues` | `CloudflareWorkerObservabilityIssues` |  |  |  |
+| `spec.previewsBaseConfig.observability.issues.enabled` | `bool` |  |  |  |
+| `spec.previewsBaseConfig.placement` | `CloudflareWorkerPlacement` |  |  |  |
+| `spec.previewsBaseConfig.placement.mode` | `string` |  |  |  |
+| `spec.previewsBaseConfig.placement.target` | `CloudflareWorkerPlacementTarget` |  |  |  |
+| `spec.previewsBaseConfig.placement.target.region` | `string` |  |  |  |
+| `spec.previewsBaseConfig.placement.target.hostname` | `string` |  |  |  |
+| `spec.previewsBaseConfig.placement.target.host` | `string` |  |  |  |
+| `spec.previewsBaseConfig.tailConsumers` | `[]CloudflareWorkerTailConsumer` |  |  |  |
+| `spec.previewsBaseConfig.tailConsumers[].service` | `string \| valueFrom` | yes |  | CloudflareWorker (`status.outputs.script_name`) |
+| `spec.containers` | `[]CloudflareWorkerContainer` |  |  |  |
+| `spec.containers[].className` | `string` | yes |  |  |
+| `spec.deployment` | `CloudflareWorkerDeployment` |  |  |  |
+| `spec.deployment.versions` | `[]CloudflareWorkerDeploymentVersion` |  |  |  |
+| `spec.deployment.versions[].current` | `bool` |  |  |  |
+| `spec.deployment.versions[].versionId` | `string` |  |  |  |
+| `spec.deployment.versions[].percentage` | `double` |  |  |  |
+| `spec.deployment.strategy` | `string` |  | `percentage` |  |
+| `spec.deployment.annotations` | `CloudflareWorkerDeploymentAnnotations` |  |  |  |
+| `spec.deployment.annotations.workersMessage` | `string` |  |  |  |
+| `spec.deployment.codeUpdateStrategy` | `CloudflareWorkerCodeUpdateStrategy` |  |  |  |
+| `spec.deployment.codeUpdateStrategy.mode` | `string` | yes |  |  |
+| `spec.deployment.codeUpdateStrategy.maxDelay` | `double` |  |  |  |
+| `spec.deployment.force` | `bool` |  |  |  |
 
 ## Field Details
 
@@ -400,8 +489,9 @@ The Cloudflare account ID in which to create the worker.
 
 `string` · required
 
-The Worker script name, visible in the Cloudflare dashboard and used as the
-target of service bindings and routes.
+The Worker's name, visible in the Cloudflare dashboard and used as the
+target of service bindings, routes and custom domains. Changing it
+creates a new Worker and deletes the old one.
 
 - rule: {"required":true,"string":{"minLen":"1","maxLen":"63"}}
 
@@ -409,10 +499,11 @@ target of service bindings and routes.
 
 `string`
 
-Compatibility date (YYYY-MM-DD) pinning the Workers runtime behavior. Both
-engines default it to "2025-01-15" when unset: a fixed date, so an
-unchanged Worker plans no change from one day to the next. Set it to opt
-into newer runtime behavior.
+Compatibility date (YYYY-MM-DD) pinning the Workers runtime behavior of
+the version. Both engines default it to "2025-01-15" when unset: a fixed
+date, so an unchanged Worker plans no change from one day to the next.
+Set it to opt into newer runtime behavior. Changing it uploads a new
+version.
 
 - default: `2025-01-15`
 - rule: {"string":{"pattern":"^([0-9]{4}-[0-9]{2}-[0-9]{2})?$"}}
@@ -421,14 +512,15 @@ into newer runtime behavior.
 
 `string`
 
-Inline ES-module source. Convenient for small or generated scripts.
+Inline script source. Convenient for small or generated scripts.
 
 ### spec.r2Bundle
 
 `CloudflareWorkerScriptBundle`
 
 A pre-built script bundle stored in an R2 bucket (the CI build-artifact
-flow). The module fetches the object and deploys it.
+flow). The module reads the object's bytes and uploads them as the
+main module.
 
 ### spec.r2Bundle.bucket
 
@@ -454,12 +546,10 @@ The object key (path) within the bucket.
 
 `string`
 
-The entrypoint module filename within the bundle (module-format workers).
-Both engines default it to "index.js" when unset (unless body_part marks
-service-worker syntax): an upload without a main module is treated by
-Cloudflare as a legacy service-worker script and ES-module code then
-fails deploy with "Uncaught SyntaxError: Unexpected token 'export'"
-(measured live).
+The name the script is uploaded under, and the module Cloudflare runs
+(the one that exports the fetch handler). Both engines default it to
+"index.js" when a script source is set. An ES-module script imports the
+modules in files by their names relative to it.
 
 - default: `index.js`
 
@@ -468,7 +558,10 @@ fails deploy with "Uncaught SyntaxError: Unexpected token 'export'"
 `[]string`
 
 Runtime compatibility flags (e.g. "nodejs_compat"). See the Cloudflare
-compatibility-flags docs for the set valid on a given compatibility_date.
+compatibility-flags docs for the set valid on a given
+compatibility_date. Changing them uploads a new version.
+
+- rule: {"repeated":{"unique":true}}
 
 ### spec.vars
 
@@ -482,7 +575,9 @@ as env vars. Map key is the JS binding name, value is the literal string.
 `[]CloudflareWorkerSecretBinding`
 
 Secret bindings: sensitive values exposed to the Worker as env vars. Provide
-each as a managed-secret reference; resolved just-in-time at deploy.
+each as a managed-secret reference; resolved just-in-time at deploy. A
+secret set outside the manifest (with `wrangler secret put` or in the
+dashboard) is kept across an upload only when inherit_bindings names it.
 
 ### spec.secrets[].name
 
@@ -730,34 +825,6 @@ when binding an already-created namespace by id.
 
 Dispatch namespace the Durable Object script belongs to (Workers for Platforms).
 
-### spec.durableObjects[].retry
-
-`CloudflareWorkerDurableObjectRetry`
-
-Retry policy for calls the Worker makes to the Durable Object through
-this binding. Omit to keep the runtime defaults. The limits are upper
-bounds: they never make an otherwise ineligible call retry.
-
-### spec.durableObjects[].retry.maxAttempts
-
-`int64` · optional (explicit presence)
-
-Retries after the first request (not the total number of attempts),
-0 to 10. The runtime default is 4; 0 turns retries off.
-
-- rule: {"int64":{"lte":"10","gte":"0"}}
-
-### spec.durableObjects[].retry.timeoutMs
-
-`int64` · optional (explicit presence)
-
-The retry window in milliseconds, 500 to 60000, measured from the start
-of the call: no retry starts after it ends, and a retry still running
-when it ends is cancelled. It does not limit the first request. The
-runtime default is 10000.
-
-- rule: {"int64":{"lte":"60000","gte":"500"}}
-
 ### spec.analyticsEngineDatasets
 
 `[]CloudflareWorkerAnalyticsEngineBinding`
@@ -821,8 +888,8 @@ The JS binding (variable) name the Worker calls AI models through.
 
 `[]CloudflareWorkerVersionMetadataBinding`
 
-Version-metadata bindings: expose the deployed version id/tag to the Worker
-at runtime via the named binding.
+Version-metadata bindings: expose the serving version's id and tag to the
+Worker at runtime via the named binding.
 
 ### spec.versionMetadata[].name
 
@@ -836,19 +903,24 @@ The JS binding (variable) name exposing the version id/tag.
 
 `CloudflareWorkerWorkersDev`
 
-workers.dev subdomain exposure (e.g. <name>.<subdomain>.workers.dev).
+workers.dev exposure (<name>.<account subdomain>.workers.dev) and preview
+URLs. Always written to the Worker: leaving it out turns both off.
 
 ### spec.workersDev.enabled
 
 `bool`
 
-Expose the Worker at <name>.<account-subdomain>.workers.dev.
+Serve the Worker at <name>.<account subdomain>.workers.dev. The account
+must have claimed its workers.dev subdomain (a one-time choice in the
+dashboard under Workers & Pages).
 
 ### spec.workersDev.previewsEnabled
 
 `bool`
 
-Also enable per-version preview URLs (<version>-<name>.<subdomain>.workers.dev).
+Serve preview URLs on workers.dev: each version at
+<version prefix>-<name>.<account subdomain>.workers.dev, and Previews
+at their own prefixes.
 
 ### spec.customDomains
 
@@ -935,7 +1007,8 @@ cron expression (e.g. "0 * * * *").
 
 `CloudflareWorkerObservability`
 
-Observability (Workers Logs) configuration.
+Observability (Workers Logs and traces) of the Worker. A setting of the
+Worker, not of a version: changing it uploads nothing.
 
 ### spec.observability.enabled
 
@@ -1081,8 +1154,9 @@ Cloudflare.
 
 `CloudflareWorkerPlacement`
 
-Smart Placement: let Cloudflare run the Worker closer to backend services it
-calls, instead of closest to the user.
+Where the version runs: near the user (unset), near the backends it calls
+(Smart Placement), or near one named backend. Changing it uploads a new
+version.
 
 - rule: placement mode "targeted" requires a target, and a target requires mode "targeted"
 
@@ -1135,7 +1209,7 @@ A TCP host the Worker connects to, written host:port, such as
 
 `CloudflareWorkerLimits`
 
-Per-invocation resource limits.
+Per-invocation resource limits of the version.
 
 ### spec.limits.cpuMs
 
@@ -1164,31 +1238,20 @@ Enable Logpush for the Worker's logs (push to a configured Logpush job).
 
 `[]CloudflareWorkerTailConsumer`
 
-Tail consumers: other Workers that receive this Worker's tail (trace) events.
+Tail consumers: other Workers that receive this Worker's tail (trace)
+events. Removing the last one leaves the Worker's live list as it is;
+clear it in the dashboard.
 
 ### spec.tailConsumers[].service
 
 `string | valueFrom` · required
 
-The consuming Worker's service (script) name, or a reference to a
-CloudflareWorker. Widened from a plain string so tail consumers compose
-as graph edges.
+The consuming Worker's name, or a reference to a CloudflareWorker, so
+tail consumers compose as graph edges.
 
 - references: CloudflareWorker (`status.outputs.script_name`)
 - rule: {"required":true}
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
-
-### spec.tailConsumers[].environment
-
-`string`
-
-Optional environment of the consuming Worker.
-
-### spec.tailConsumers[].namespace
-
-`string`
-
-Optional dispatch namespace of the consuming Worker.
 
 ### spec.assets
 
@@ -1197,10 +1260,11 @@ Optional dispatch namespace of the consuming Worker.
 Static assets served by this Worker (Cloudflare Workers Static Assets). Point
 it at a built site folder (on the deploy machine, or in R2) to host a static
 site or single-page app at the edge; combine it with a script source above to run a full-stack app whose
-Functions handle dynamic routes while everything else is served as a static
+code handles dynamic routes while everything else is served as a static
 asset. When assets are set without a script source, the Worker is a pure
 static site. This is Cloudflare's converged successor to Pages for the
-"build-and-upload" hosting model.
+"build-and-upload" hosting model. Each version carries its own asset
+manifest; Cloudflare uploads only the files it does not already hold.
 
 - rule: set where the site's files come from: assets.directory (a folder on the deploy machine) or assets.r2 (a folder in an R2 bucket)
 
@@ -1290,14 +1354,16 @@ it. One of "none", "404-page" (serve /404.html), or "single-page-application"
 `string`
 
 The contents of a `_headers` file: rules that attach custom headers to asset
-responses. See Cloudflare's _headers syntax.
+responses. See Cloudflare's _headers syntax. Uploaded as the version's
+`_headers` module (text/plain).
 
 ### spec.assets.config.redirects
 
 `string`
 
 The contents of a `_redirects` file: redirect/rewrite rules applied ahead of
-asset serving. See Cloudflare's _redirects syntax.
+asset serving. See Cloudflare's _redirects syntax. Uploaded as the
+version's `_redirects` module (text/plain).
 
 ### spec.assets.config.runWorkerFirst
 
@@ -1342,10 +1408,11 @@ a script source is also provided.
 
 `CloudflareWorkerMigrations`
 
-Durable Object migrations applied on this upload. Cloudflare rejects a
-second apply of the same tag, so this is a one-shot plan — not something
-the live E2E harness can re-apply. Author it, plan it, prove it later by
-hand if needed.
+Durable Object migrations carried by the uploaded version. Cloudflare
+applies them when the version is deployed, and rejects a second
+migration with the same tag, so this is a one-shot plan. A Worker that
+migrates serves one version at a time (deployment.versions holds one
+entry). Mutually exclusive with exports.
 
 ### spec.migrations.deletedClasses
 
@@ -1451,52 +1518,46 @@ transfer composes as a graph edge.
 
 `string`
 
-### spec.keepAssets
-
-`bool`
-
-Keep previously uploaded assets instead of sending a new bundle. An
-explicit assets upload wins over this flag.
-
-### spec.keepBindings
-
-`[]string`
-
-Binding types to keep from the previous upload (e.g. "secret_text") so a
-redeploy does not have to resend every secret.
-
-### spec.usageModel
-
-`string`
-
-Usage model for invocations: "standard", "bundled", or "unbound". Empty
-lets Cloudflare default to "standard".
-
-- rule: usage_model must be one of "standard", "bundled", "unbound"
-
 ### spec.cacheOptions
 
 `CloudflareWorkerCacheOptions`
 
-Global CacheW settings.
+Global cache settings of the version. When caching is on, Cloudflare
+provisions a cloudflare.app zone for the Worker; an entry in exports can
+override it for one entrypoint.
 
 ### spec.cacheOptions.enabled
 
 `bool`
 
+Turn caching on for the Worker's responses.
+
 ### spec.cacheOptions.crossVersionCache
 
 `bool`
+
+Share cached responses across versions instead of keeping a cache per
+version.
 
 ### spec.exports
 
 `map<string, CloudflareWorkerExport>`
 
-Per-entrypoint export configuration. Map key is the export name.
+Declarative exports of the version: named Worker entrypoints and the
+Durable Object classes the Worker implements, with each class's storage
+and lifecycle. Map key is the export (class or entrypoint) name.
+Mutually exclusive with migrations.
+
+- rule: renamed_to is set exactly when state is "renamed"
+- rule: transferred_to is set exactly when state is "transferred"
+- rule: transfer_from is set exactly when state is "expecting-transfer"
 
 ### spec.exports.*.type
 
 `string` · required
+
+What the export is: "worker" (a named Worker entrypoint) or
+"durable-object" (a Durable Object class).
 
 - rule: {"required":true}
 
@@ -1504,15 +1565,71 @@ Per-entrypoint export configuration. Map key is the export name.
 
 `CloudflareWorkerExportCache`
 
+For a "worker" entrypoint: overrides cache_options.enabled for this
+entrypoint only.
+
 ### spec.exports.*.cache.enabled
 
 `bool`
+
+Cache this entrypoint's responses.
+
+### spec.exports.*.container
+
+`string`
+
+For a live or expecting-transfer Durable Object class: the name of the
+container (one of containers) that backs it, which makes the namespace
+container-enabled.
+
+### spec.exports.*.renamedTo
+
+`string`
+
+For state "renamed": the class this one is renamed to, which must be a
+live ("created") entry of the same map.
+
+### spec.exports.*.state
+
+`string`
+
+The export's lifecycle: "created" (live; the default), "deleted" (deletes
+the class's namespace), "renamed", "transferred" (moves the namespace to
+another Worker), or "expecting-transfer" (the receiving side of a
+transfer). Empty means "created".
+
+- rule: state must be one of "created", "deleted", "renamed", "transferred", "expecting-transfer"
+
+### spec.exports.*.storage
+
+`string`
+
+For a Durable Object class: its storage backend, "sqlite" (the backend
+for every new namespace) or "legacy-kv" (only for a namespace that
+already exists as KV-backed).
+
+- rule: storage must be "sqlite" or "legacy-kv"
+
+### spec.exports.*.transferFrom
+
+`string`
+
+For state "expecting-transfer": the Worker the namespace is received
+from, in the same account.
+
+### spec.exports.*.transferredTo
+
+`string`
+
+For state "transferred": the Worker the namespace moves to, in the same
+account.
 
 ### spec.packageDependencies
 
 `[]CloudflareWorkerPackageDependency`
 
-npm packages recorded against this Worker build.
+npm packages installed and used when this version was built, recorded on
+the version.
 
 ### spec.packageDependencies[].name
 
@@ -1536,30 +1653,36 @@ npm packages recorded against this Worker build.
 
 `CloudflareWorkerAnnotations`
 
-Version annotations written on this upload (message + tag). The
-server-set workers_triggered_by leaf is computed-only and omitted.
+Annotations of the version this apply uploads: a message (for example
+the commit that built it) and a tag (for example the build that made
+it). Cloudflare shows both beside the version in its dashboard and
+wrangler. Changing either uploads a new version.
 
 ### spec.annotations.workersMessage
 
 `string`
 
+A human-readable note on the version, for example the commit that
+built it.
+
 ### spec.annotations.workersTag
 
 `string`
 
-### spec.bodyPart
+A short tag for the version, for example the build that made it, at
+most 100 bytes.
 
-`string`
-
-Uploaded file that contains the service-worker-syntax script (the file
-that adds a fetch listener). Mutually exclusive with main_module.
+- rule: {"string":{"maxBytes":"100"}}
 
 ### spec.contentType
 
 `string`
 
-Content-Type of the Worker. Required when uploading a non-JavaScript
-Worker (e.g. Python). Empty is JavaScript.
+Content type of the main module. Empty is
+"application/javascript+module", an ES-module script. Set
+"application/javascript" (or "text/javascript") for a service-worker
+syntax script, the syntax data_blobs, text_blobs and wasm_modules
+bindings need, and "text/x-python" for a Python Worker.
 
 - rule: content_type must be one of the five Cloudflare Worker MIME types
 
@@ -1785,6 +1908,23 @@ Workflow bindings. workflow_name is a literal — Planton has no Workflows kind 
 
 - rule: {"required":true}
 
+### spec.workflows[].className
+
+`string`
+
+The Workflow's class name. Set it only when this Worker defines the
+Workflow.
+
+### spec.workflows[].scriptName
+
+`string | valueFrom`
+
+The Worker that defines the Workflow, or a reference to a
+CloudflareWorker. Unset means this Worker.
+
+- references: CloudflareWorker (`status.outputs.script_name`)
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
+
 ### spec.pipelines
 
 `[]CloudflareWorkerPipelineBinding`
@@ -1825,11 +1965,18 @@ JSON bindings: structured config exposed to the Worker as a parsed object.
 
 `[]CloudflareWorkerInheritBinding`
 
-Inherit bindings: copy a binding from a previous version (optionally renamed).
+Bindings the uploaded version keeps from an earlier version, by name.
+Cloudflare's versioned upload keeps only the bindings it names, so a
+secret set outside the manifest (with `wrangler secret put` or in the
+dashboard) survives an upload only when it is listed here. Each entry
+may rename the binding (old_name) and name the version to take it from
+(version_id; the most recently uploaded version when unset).
 
 ### spec.inheritBindings[].name
 
 `string` · required
+
+The binding's name on the uploaded version.
 
 - rule: {"required":true}
 
@@ -1837,16 +1984,25 @@ Inherit bindings: copy a binding from a previous version (optionally renamed).
 
 `string`
 
+The binding's name on the earlier version, when it is renamed. Unset
+keeps the name.
+
 ### spec.inheritBindings[].versionId
 
 `string`
+
+The version to take the binding from: a version id (a UUID), or
+"latest", the most recently uploaded version, which may not be the one
+serving. Unset means "latest".
+
+- rule: version_id must be a version id (a UUID) or "latest"
 
 ### spec.dataBlobs
 
 `[]CloudflareWorkerBlobBinding`
 
 data_blob bindings (service-worker syntax): binary data exposed as an
-ArrayBuffer. `part` names the uploaded part in `files` that holds it.
+ArrayBuffer. `part` names the module in `files` that holds it.
 
 ### spec.dataBlobs[].name
 
@@ -1865,7 +2021,7 @@ ArrayBuffer. `part` names the uploaded part in `files` that holds it.
 `[]CloudflareWorkerBlobBinding`
 
 text_blob bindings (service-worker syntax): text exposed as a string.
-`part` names the uploaded part in `files` that holds it.
+`part` names the module in `files` that holds it.
 
 ### spec.textBlobs[].name
 
@@ -1963,7 +2119,7 @@ Media bindings. Each entry is just the JS variable name.
 `[]CloudflareWorkerBlobBinding`
 
 wasm_module bindings (service-worker syntax): a compiled WebAssembly
-module. `part` names the uploaded part in `files` that holds it.
+module. `part` names the module in `files` that holds it.
 
 ### spec.wasmModules[].name
 
@@ -1999,10 +2155,12 @@ VPC service bindings. service_id is a literal — Planton has no VPC-service kin
 
 `[]CloudflareWorkerVpcNetworkBinding`
 
-VPC network bindings. network_id is a literal ("cf1:network"); tunnel_id
-is a CloudflareZeroTrustTunnel FK. The two are mutually exclusive.
+VPC network bindings. network_id is a literal ("cf1:network" or
+"cf1:vnet:<UUID>"); tunnel_id is a CloudflareZeroTrustTunnel FK. The two
+are mutually exclusive.
 
 - rule: set network_id or tunnel_id, not both
+- rule: identity needs network_id "cf1:network" and no tunnel_id
 
 ### spec.vpcNetworks[].name
 
@@ -2014,7 +2172,9 @@ is a CloudflareZeroTrustTunnel FK. The two are mutually exclusive.
 
 `string`
 
-Literal network id. Only "cf1:network" is currently supported by Cloudflare.
+Literal network id: "cf1:network" selects the account's default virtual
+network at runtime, and "cf1:vnet:<UUID>" an explicit virtual network in
+the Worker's account.
 
 ### spec.vpcNetworks[].tunnelId
 
@@ -2025,30 +2185,14 @@ Cloudflare Tunnel to bind, or a reference to a CloudflareZeroTrustTunnel.
 - references: CloudflareZeroTrustTunnel (`status.outputs.tunnel_id`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareZeroTrustTunnel, name: <that resource's name>, fieldPath: status.outputs.tunnel_id}}
 
-### spec.tailConsumerBindings
+### spec.vpcNetworks[].identity
 
-`[]CloudflareWorkerTailConsumerBinding`
+`string`
 
-tail_consumer *bindings* (type=tail_consumer on the script). Distinct from
-the top-level tail_consumers list, which names Workers that consume this
-Worker's logs. This list binds another Worker as a tail consumer resource
-the script can call.
+Turn on Gateway identity for the binding: "runtime-email-alpha".
+Needs network_id "cf1:network" and no tunnel_id.
 
-### spec.tailConsumerBindings[].name
-
-`string` · required
-
-- rule: {"required":true}
-
-### spec.tailConsumerBindings[].service
-
-`string | valueFrom` · required
-
-Worker that is the tail-consumer resource, or a reference to a CloudflareWorker.
-
-- references: CloudflareWorker (`status.outputs.script_name`)
-- rule: {"required":true}
-- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
+- rule: identity must be "runtime-email-alpha"
 
 ### spec.workerLoaders
 
@@ -2159,48 +2303,6 @@ literal: Planton has no Flagship kind yet.
 
 - rule: {"required":true}
 
-### spec.codeUpdateStrategy
-
-`CloudflareWorkerCodeUpdateStrategy`
-
-When the Durable Objects this Worker implements pick up new code.
-Omit to keep Cloudflare's default strategy. Changes in place.
-
-### spec.codeUpdateStrategy.mode
-
-`string` · required
-
-"immediate" applies a Durable Object code update right away.
-"deferred" defers it, for at most max_delay seconds, after which the
-update is forced.
-
-- rule: mode must be "immediate" or "deferred"
-- rule: {"required":true}
-
-### spec.codeUpdateStrategy.maxDelay
-
-`double` · optional (explicit presence)
-
-The longest a deferred update waits before it is forced, in seconds,
-0 to 86400 (fractions allowed). Unset keeps Cloudflare's default
-maximum delay.
-
-- rule: {"double":{"lte":86400,"gte":0}}
-
-### spec.bindingsInherit
-
-`string`
-
-How an upload treats inherit_bindings it cannot resolve. "strict" fails
-the upload (Cloudflare error 10057) when an inherited binding cannot be
-resolved against the latest uploaded version of the Worker, which may
-not be the deployed one. Empty silently drops an unresolvable inherited
-binding. It is a setting of each upload, never stored on the Worker, so
-Cloudflare has no value to read back: after an import, the first apply
-sends it once and changes nothing on the Worker.
-
-- rule: bindings_inherit must be "strict" or left empty
-
 ### spec.force
 
 `bool` · optional (explicit presence)
@@ -2213,34 +2315,35 @@ Worker implements are deleted even when other Workers reference them.
 It takes effect at destroy, with the value of the last apply, so set it
 and apply before destroying. Cloudflare never stores it, so after an
 import the first apply records it without changing the Worker. Omit to
-keep Cloudflare's refusal.
+keep Cloudflare's refusal. (deployment.force is a different setting: it
+lets a deployment through.)
 
 ### spec.files
 
 `map<string, CloudflareWorkerFile>`
 
-Extra parts uploaded with the script: ES modules it imports, Wasm
-modules, text and binary data. The map key is the part name, which a
+Extra modules uploaded with the script: ES modules it imports, Wasm
+modules, text and binary data. The map key is the module name, which a
 module import or a data_blobs, text_blobs or wasm_modules binding's
-`part` refers to; it cannot be "metadata" or the script's own part
-name. Each part's content comes inline (base64) or from an R2 object,
-read with the same R2 key pair as r2_bundle. The bytes are uploaded
-exactly as given, so binary parts such as Wasm survive. Changing a part
-uploads a new version of the Worker in place.
+`part` refers to; it cannot be the main module's name. Each module's
+content comes inline (base64) or from an R2 object, read with the same
+R2 key pair as r2_bundle. The bytes are uploaded exactly as given, so
+binary modules such as Wasm survive. Changing a module uploads a new
+version.
 
 - rule: {"map":{"keys":{"string":{"minLen":"1","pattern":"^[^\\r\\n]+$"}}}}
-- rule: set where the part's bytes come from: content_base64 (inline) or r2 (an object in an R2 bucket)
+- rule: set where the module's bytes come from: content_base64 (inline) or r2 (an object in an R2 bucket)
 
 ### spec.files.*.contentType
 
 `string` · required
 
-The part's Content-Type, which tells Cloudflare what the part is, for
-example "application/javascript+module" (an ES module),
-"application/wasm" (a WebAssembly module), "text/plain" (text) or
-"application/octet-stream" (binary data). Cloudflare echoes it back when
-it reads the Worker, so write it the way Cloudflare does to keep plans
-clean after an import.
+The module's content type, which tells Cloudflare what the module is,
+for example "application/javascript+module" (an ES module),
+"application/wasm" (a WebAssembly module), "text/plain" (text),
+"application/octet-stream" (binary data) or "application/source-map"
+(a source map). Cloudflare echoes it back when it reads the version, so
+write it the way Cloudflare does to keep plans clean after an import.
 
 - rule: {"string":{"minLen":"1"}}
 
@@ -2248,8 +2351,8 @@ clean after an import.
 
 `string`
 
-The part's bytes, base64-encoded (standard alphabet, with padding).
-Fits small parts written into the manifest.
+The module's bytes, base64-encoded (standard alphabet, with padding).
+Fits small modules written into the manifest.
 
 - rule: content_base64 must be standard base64 (A-Z, a-z, 0-9, +, /, with = padding)
 
@@ -2257,7 +2360,7 @@ Fits small parts written into the manifest.
 
 `CloudflareWorkerScriptBundle`
 
-An object in an R2 bucket that holds the part's bytes, typically one a
+An object in an R2 bucket that holds the module's bytes, typically one a
 CI build uploaded beside r2_bundle.
 
 ### spec.files.*.r2.bucket
@@ -2280,16 +2383,446 @@ The object key (path) within the bucket.
 
 - rule: {"required":true}
 
+### spec.tags
+
+`[]string`
+
+Tags on the Worker, for finding and grouping Workers in the dashboard
+and the API.
+
+- rule: {"repeated":{"unique":true}}
+
+### spec.previewsBaseConfig
+
+`CloudflareWorkerPreviewsBaseConfig`
+
+The settings new Previews of this Worker start from: Previews are the
+preview deployments Cloudflare makes for a branch or pull request.
+Changing them changes only Previews created afterwards.
+
+### spec.previewsBaseConfig.cacheOptions
+
+`CloudflareWorkerCacheOptions`
+
+Cache settings new Previews start with.
+
+### spec.previewsBaseConfig.cacheOptions.enabled
+
+`bool`
+
+Turn caching on for the Worker's responses.
+
+### spec.previewsBaseConfig.cacheOptions.crossVersionCache
+
+`bool`
+
+Share cached responses across versions instead of keeping a cache per
+version.
+
+### spec.previewsBaseConfig.env
+
+`map<string, CloudflareWorkerPreviewsBaseConfigEnv>`
+
+Bindings new Previews start with, keyed by the JS binding name. Each
+names the binding's type, for example "kv_namespace" or "secret_text".
+
+### spec.previewsBaseConfig.env.*.type
+
+`string` · required
+
+The binding's type, in Cloudflare's binding vocabulary (for example
+"kv_namespace", "d1", "secret_text" or "plain_text").
+
+- rule: {"required":true}
+
+### spec.previewsBaseConfig.limits
+
+`CloudflareWorkerLimits`
+
+Per-invocation limits new Previews start with.
+
+### spec.previewsBaseConfig.limits.cpuMs
+
+`int64`
+
+CPU time limit in milliseconds per invocation. Leave 0 for the plan default.
+
+- rule: cpu_ms must be 0 (default) or positive
+
+### spec.previewsBaseConfig.limits.subrequests
+
+`int64`
+
+Maximum number of subrequests the Worker may make per invocation. Leave 0
+for the plan default.
+
+- rule: subrequests must be 0 (default) or positive
+
+### spec.previewsBaseConfig.logpush
+
+`bool` · optional (explicit presence)
+
+Whether new Previews push their logs through Logpush. Unset keeps
+Cloudflare's value.
+
+### spec.previewsBaseConfig.observability
+
+`CloudflareWorkerObservability`
+
+Observability settings new Previews start with.
+
+### spec.previewsBaseConfig.observability.enabled
+
+`bool`
+
+Enable Workers Logs (structured logs visible in the dashboard / queryable).
+
+### spec.previewsBaseConfig.observability.headSamplingRate
+
+`double`
+
+Fraction of requests sampled for logging, 0.0–1.0. Leave 0 for the default
+(1.0 = sample all) when enabled.
+
+- rule: head_sampling_rate must be between 0 and 1
+
+### spec.previewsBaseConfig.observability.logs
+
+`CloudflareWorkerObservabilityLogs`
+
+Nested log export / persistence settings. Distinct from the top-level
+enabled + head_sampling_rate pair — Cloudflare lets you turn logs on
+independently of the overall observability switch.
+
+### spec.previewsBaseConfig.observability.logs.enabled
+
+`bool`
+
+### spec.previewsBaseConfig.observability.logs.invocationLogs
+
+`bool`
+
+### spec.previewsBaseConfig.observability.logs.destinations
+
+`[]string`
+
+### spec.previewsBaseConfig.observability.logs.headSamplingRate
+
+`double`
+
+- rule: head_sampling_rate must be between 0 and 1
+
+### spec.previewsBaseConfig.observability.logs.persist
+
+`bool` · optional (explicit presence)
+
+Keep the logs in Cloudflare (Workers Logs). Unset means Cloudflare's
+default, true; set false to stop persisting them, for example when they
+are only exported to destinations.
+
+### spec.previewsBaseConfig.observability.traces
+
+`CloudflareWorkerObservabilityTraces`
+
+Nested trace export / persistence settings.
+
+### spec.previewsBaseConfig.observability.traces.destinations
+
+`[]string`
+
+### spec.previewsBaseConfig.observability.traces.enabled
+
+`bool`
+
+### spec.previewsBaseConfig.observability.traces.headSamplingRate
+
+`double`
+
+- rule: head_sampling_rate must be between 0 and 1
+
+### spec.previewsBaseConfig.observability.traces.persist
+
+`bool` · optional (explicit presence)
+
+Keep the traces in Cloudflare. Unset means Cloudflare's default, true;
+set false to stop persisting them, for example when they are only
+exported to destinations.
+
+### spec.previewsBaseConfig.observability.traces.propagationPolicy
+
+`string`
+
+How inbound traceparent/tracestate headers are handled: "authenticated"
+(default) or "accept".
+Requires the account's trace-propagation feature: without it Cloudflare
+rejects the whole script upload with 403 code 100342 ("propagation_policy
+requires the trace propagation feature to be enabled") -- measured live.
+Leave unset unless the account carries the feature.
+
+- rule: propagation_policy must be "authenticated" or "accept"
+
+### spec.previewsBaseConfig.observability.agents
+
+`CloudflareWorkerObservabilityAgents`
+
+Agents observability: telemetry for the Agents SDK running in this
+Worker.
+
+### spec.previewsBaseConfig.observability.agents.enabled
+
+`bool`
+
+Turn Agents observability on or off.
+
+### spec.previewsBaseConfig.observability.agents.headSamplingRate
+
+`double`
+
+Fraction of Agents activity sampled, 0.0–1.0. Leave 0 to use the
+Worker's head_sampling_rate.
+
+- rule: head_sampling_rate must be between 0 and 1
+
+### spec.previewsBaseConfig.observability.agents.persist
+
+`bool` · optional (explicit presence)
+
+Keep Agents observability data in Cloudflare. Unset means Cloudflare's
+default, true; set false to stop persisting it.
+
+### spec.previewsBaseConfig.observability.redactQueryString
+
+`bool`
+
+Remove query strings from request URLs in logs and traces. Off by
+default; the value is always sent, so a setting changed in the
+dashboard is reset to the manifest's on the next apply.
+
+### spec.previewsBaseConfig.observability.issues
+
+`CloudflareWorkerObservabilityIssues`
+
+Real-time Issues: errors grouped and tracked as they happen.
+
+### spec.previewsBaseConfig.observability.issues.enabled
+
+`bool` · optional (explicit presence)
+
+Turn real-time Issues on (true) or off (false). Unset leaves it to
+Cloudflare.
+
+### spec.previewsBaseConfig.placement
+
+`CloudflareWorkerPlacement`
+
+Placement new Previews start with.
+
+- rule: placement mode "targeted" requires a target, and a target requires mode "targeted"
+
+### spec.previewsBaseConfig.placement.mode
+
+`string`
+
+Placement mode. "smart" lets Cloudflare run the Worker near the backends it
+calls (Smart Placement). "targeted" runs it near the one backend named in
+target. Leave empty to keep the default (run near the user).
+
+- rule: placement mode must be "smart" or "targeted"
+
+### spec.previewsBaseConfig.placement.target
+
+`CloudflareWorkerPlacementTarget`
+
+The backend a targeted Worker runs near. Required when mode is "targeted",
+and refused otherwise.
+
+- rule: set exactly one of region, hostname, or host
+
+### spec.previewsBaseConfig.placement.target.region
+
+`string`
+
+A cloud region written provider:region, such as "aws:us-east-1" or
+"gcp:us-central1": the Worker runs in the Cloudflare location closest to
+that region.
+
+- rule: region must be written provider:region, such as aws:us-east-1
+
+### spec.previewsBaseConfig.placement.target.hostname
+
+`string`
+
+An HTTP hostname the Worker calls, such as "api.example.com": the Worker
+runs near where that hostname is served from.
+
+### spec.previewsBaseConfig.placement.target.host
+
+`string`
+
+A TCP host the Worker connects to, written host:port, such as
+"db.example.com:5432".
+
+- rule: host must be written host:port, such as db.example.com:5432
+
+### spec.previewsBaseConfig.tailConsumers
+
+`[]CloudflareWorkerTailConsumer`
+
+Workers that consume the tail events of new Previews.
+
+### spec.previewsBaseConfig.tailConsumers[].service
+
+`string | valueFrom` · required
+
+The consuming Worker's name, or a reference to a CloudflareWorker, so
+tail consumers compose as graph edges.
+
+- references: CloudflareWorker (`status.outputs.script_name`)
+- rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: CloudflareWorker, name: <that resource's name>, fieldPath: status.outputs.script_name}}
+
+### spec.containers
+
+`[]CloudflareWorkerContainer`
+
+Containers attached to Durable Object classes this Worker implements.
+Each names the class whose instances get a container; the container
+image and its settings are managed with wrangler.
+
+### spec.containers[].className
+
+`string` · required
+
+The Durable Object class, implemented by this Worker, whose instances
+get the container.
+
+- rule: {"required":true}
+
+### spec.deployment
+
+`CloudflareWorkerDeployment`
+
+Which versions serve and what share of requests each takes. Unset
+means the version this apply uploads serves all requests
+([{current: true, percentage: 100}]). A canary sends a share to the
+new version: [{version_id: "<serving version>", percentage: 90},
+{current: true, percentage: 10}]. A rollback serves an earlier version
+again, with no upload: [{version_id: "<earlier version>", percentage:
+100}]. Cloudflare keeps the 100 newest versions, older ones for 30
+days, and every version a deployment serves.
+
+- rule: the percentages of deployment.versions must add up to 100
+- rule: at most one entry of deployment.versions can be current: there is one version this apply uploads
+- rule: the two entries of deployment.versions must name different versions
+
+### spec.deployment.versions
+
+`[]CloudflareWorkerDeploymentVersion`
+
+The versions that serve, one or two (a gradual deployment splits
+requests between two). Empty means the uploaded version at 100.
+
+- rule: {"repeated":{"maxItems":"2"}}
+
+### spec.deployment.versions[].current
+
+`bool`
+
+The version this apply uploads (the manifest's own code and
+bindings). Set it to true; leave it out to name a version_id.
+
+- rule: {"bool":{"const":true}}
+
+### spec.deployment.versions[].versionId
+
+`string`
+
+An earlier version of this Worker, by its Cloudflare version id (a
+UUID): the status.outputs.version_id of an earlier apply, or a row of
+`wrangler versions list`.
+
+- rule: {"string":{"uuid":true}}
+
+### spec.deployment.versions[].percentage
+
+`double`
+
+The share of requests the version serves, 0 to 100.
+
+- rule: {"double":{"lte":100,"gte":0}}
+
+### spec.deployment.strategy
+
+`string` · optional (explicit presence)
+
+How requests are split between the versions. "percentage", Cloudflare's
+only strategy, sends each version its share of requests.
+
+- default: `percentage`
+- rule: strategy must be "percentage", Cloudflare's only deployment strategy
+
+### spec.deployment.annotations
+
+`CloudflareWorkerDeploymentAnnotations`
+
+The deployment's own annotation, shown beside it in the dashboard and
+in `wrangler deployments list`.
+
+### spec.deployment.annotations.workersMessage
+
+`string`
+
+A human-readable note on the deployment, for example why traffic moved.
+
+### spec.deployment.codeUpdateStrategy
+
+`CloudflareWorkerCodeUpdateStrategy`
+
+When the Durable Objects this Worker implements pick up the deployed
+code. Omit to keep Cloudflare's default strategy.
+
+### spec.deployment.codeUpdateStrategy.mode
+
+`string` · required
+
+"immediate" applies a Durable Object code update right away.
+"deferred" defers it, for at most max_delay seconds, after which the
+update is forced.
+
+- rule: mode must be "immediate" or "deferred"
+- rule: {"required":true}
+
+### spec.deployment.codeUpdateStrategy.maxDelay
+
+`double` · optional (explicit presence)
+
+The longest a deferred update waits before it is forced, in seconds,
+0 to 86400 (fractions allowed). Unset keeps Cloudflare's default
+maximum delay.
+
+- rule: {"double":{"lte":86400,"gte":0}}
+
+### spec.deployment.force
+
+`bool` · optional (explicit presence)
+
+Create the deployment even when Cloudflare would block it, as when
+rolling back to a version older than a secret change. It applies to the
+deployment an apply creates (the next change of versions or code);
+changing only force creates nothing. (spec.force is a different
+setting: it lets the Worker be deleted.)
+
 ## Validation Rules
 
 - `spec.code_or_assets_required`: provide a script source (content or r2_bundle) and/or static assets (assets)
-- `spec.body_part_xor_main_module`: set body_part (service-worker syntax) or main_module (ES-module syntax), not both
-- `spec.files_metadata_reserved`: files cannot hold a part named "metadata": that part name carries the Worker's settings in the upload
-- `spec.files_main_module_reserved`: files cannot hold a part with the main module's name (main_module, or index.js when it is unset): the script itself is uploaded under that name
-- `spec.files_script_reserved`: files cannot hold a part named "script" (or the body_part name) when the Worker uses service-worker syntax or has no script: the script is uploaded as the part "script"
-- `spec.data_blobs_part_uploaded`: every data_blobs[].part must name a part in files, which uploads it with the Worker
-- `spec.text_blobs_part_uploaded`: every text_blobs[].part must name a part in files, which uploads it with the Worker
-- `spec.wasm_modules_part_uploaded`: every wasm_modules[].part must name a part in files, which uploads it with the Worker
+- `spec.files_main_module_reserved`: files cannot hold a module with the main module's name (main_module, or index.js when it is unset): the script itself is uploaded under that name
+- `spec.files_headers_reserved`: files cannot hold a module named _headers while assets.config.headers is set: the headers rules are uploaded as that module
+- `spec.files_redirects_reserved`: files cannot hold a module named _redirects while assets.config.redirects is set: the redirect rules are uploaded as that module
+- `spec.data_blobs_part_uploaded`: every data_blobs[].part must name a module in files, which uploads it with the version
+- `spec.text_blobs_part_uploaded`: every text_blobs[].part must name a module in files, which uploads it with the version
+- `spec.wasm_modules_part_uploaded`: every wasm_modules[].part must name a module in files, which uploads it with the version
+- `spec.exports_xor_migrations`: set exports or migrations, not both: Cloudflare takes one way of declaring Durable Object classes per upload
+- `spec.deployment_split_with_migrations`: a Worker with Durable Object migrations deploys one version at a time: Cloudflare runs one version of each Durable Object, so give deployment.versions a single entry at 100
 
 ## Outputs
 
@@ -2297,14 +2830,22 @@ Reference an output from another manifest as `valueFrom: {kind: CloudflareWorker
 
 | Output | Type | Description |
 |---|---|---|
-| `status.outputs.script_id` | `string` | The Cloudflare-assigned identifier of the deployed Worker script (equals the script name in v5). |
-| `status.outputs.script_name` | `string` | The Worker script name — the target a service binding references. |
+| `status.outputs.script_name` | `string` | The Worker's name: the target a service binding, route or custom domain references. |
 | `status.outputs.custom_domain_hostnames` | `[]string` | The custom-domain hostnames attached to this Worker. |
 | `status.outputs.route_patterns` | `[]string` | The route patterns mapped to this Worker. |
 | `status.outputs.custom_domain_ids` | `map<string, string>` | Cloudflare-assigned custom-domain ids, keyed by hostname (the for_each key). Needed so import can address cloudflare_workers_custom_domain as {account_id}/{domain_id}. |
 | `status.outputs.route_ids` | `map<string, string>` | Cloudflare-assigned route ids, keyed by the same index key the module uses for for_each (the list index as a string). Needed so import can address cloudflare_workers_route as {zone_id}/{route_id}. |
 | `status.outputs.route_zone_ids` | `map<string, string>` | Zone id of each route, keyed the same way as route_ids. Import needs both halves of {zone_id}/{route_id}. |
 | `status.outputs.workers_dev_url` | `string` | The Worker's public address on Cloudflare's workers.dev domain, https://<script_name>.<account subdomain>.workers.dev (for example "https://api.acme.workers.dev"), as Cloudflare reports it for this Worker. Set only when spec.workers_dev.enabled is true, and empty otherwise; also empty when the account has not yet claimed its workers.dev subdomain (a one-time choice in the Cloudflare dashboard under Workers & Pages). Use it to reach or smoke-test a Worker that has no custom domain or route. |
+| `status.outputs.account_id` | `string` | The Cloudflare account the Worker lives in, for reading the Worker's versions, deployments and analytics through Cloudflare's API. |
+| `status.outputs.worker_id` | `string` | The Worker's immutable Cloudflare id. Unlike its name, it changes when a Worker is deleted and created again under the same name, so it tells the Worker this apply made from a look-alike. |
+| `status.outputs.version_id` | `string` | The id of the version this apply uploaded (a UUID): the version a later deployment names to serve it again, as in a canary or a rollback. |
+| `status.outputs.version_number` | `int64` | The uploaded version's number, counting up from 1 per Worker, as the dashboard and wrangler show it. |
+| `status.outputs.deployment_id` | `string` | The id of the deployment this apply made: the latest deployment Planton declared. |
+| `status.outputs.deployment_versions` | `[]CloudflareWorkerDeployedVersion` | The versions that deployment serves and their shares, with "current" resolved to the uploaded version's id. |
+| `status.outputs.deployment_versions[].version_id` | `string` | The version's id (a UUID). |
+| `status.outputs.deployment_versions[].percentage` | `double` | The share of requests it serves, 0 to 100. |
+| `status.outputs.script_id` | `string` | The Worker script's id, which in Cloudflare's v5 API equals its name (the same value as script_name). |
 
 ## References
 
@@ -2327,9 +2868,10 @@ Fields that can point at another resource's outputs:
 | `spec.migrations.transferredClasses[].fromScript` | CloudflareWorker | `status.outputs.script_name` |
 | `spec.migrations.steps[].transferredClasses[].fromScript` | CloudflareWorker | `status.outputs.script_name` |
 | `spec.dispatchNamespaces[].outbound.worker.service` | CloudflareWorker | `status.outputs.script_name` |
+| `spec.workflows[].scriptName` | CloudflareWorker | `status.outputs.script_name` |
 | `spec.vpcNetworks[].tunnelId` | CloudflareZeroTrustTunnel | `status.outputs.tunnel_id` |
-| `spec.tailConsumerBindings[].service` | CloudflareWorker | `status.outputs.script_name` |
 | `spec.files.*.r2.bucket` | CloudflareR2Bucket | `status.outputs.bucket_name` |
+| `spec.previewsBaseConfig.tailConsumers[].service` | CloudflareWorker | `status.outputs.script_name` |
 
 ## Referenced By
 
@@ -2348,7 +2890,8 @@ Fields on other kinds that can point at this resource:
 | CloudflareWorker | `spec.migrations.transferredClasses[].fromScript` | `status.outputs.script_name` |
 | CloudflareWorker | `spec.migrations.steps[].transferredClasses[].fromScript` | `status.outputs.script_name` |
 | CloudflareWorker | `spec.dispatchNamespaces[].outbound.worker.service` | `status.outputs.script_name` |
-| CloudflareWorker | `spec.tailConsumerBindings[].service` | `status.outputs.script_name` |
+| CloudflareWorker | `spec.workflows[].scriptName` | `status.outputs.script_name` |
+| CloudflareWorker | `spec.previewsBaseConfig.tailConsumers[].service` | `status.outputs.script_name` |
 | CloudflareWorkflow | `spec.scriptName` | `status.outputs.script_name` |
 
 ## See Also

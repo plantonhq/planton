@@ -38,18 +38,17 @@ const cloudflarePermissionGroupsURL = "https://api.cloudflare.com/client/v4/acco
 
 // refreshCloudflare rewrites the committed Cloudflare snapshot
 // (pkg/iac/actioninventory/cloudflare.yaml) from Cloudflare's own
-// permission-group inventory, scoped to exactly the group names the
-// committed permissions manifests reference. Deterministic-or-dead: a
-// referenced group name the provider does not define is a hard error (a
+// permission-group inventory, whole: every group Cloudflare defines, at
+// every scope, as the AWS inventory holds every action of a service. The
+// gate then proves any group a permissions manifest or a connection use
+// names, including groups no catalog kind's module needs (Account Analytics
+// Read, the log groups). Deterministic-or-dead: a group a permissions
+// manifest references that the provider does not define is a hard error (a
 // genuinely wrong name, not a refresh problem).
 func refreshCloudflare(repoRoot string) error {
 	referenced, err := referencedCloudflareGroups(repoRoot)
 	if err != nil {
 		return err
-	}
-	if len(referenced) == 0 {
-		fmt.Println("no Cloudflare permission groups in any permissions manifest -- cloudflare snapshot not written")
-		return nil
 	}
 
 	token := strings.TrimSpace(os.Getenv(cloudflareTokenEnvVar))
@@ -68,15 +67,9 @@ func refreshCloudflare(repoRoot string) error {
 		return err
 	}
 
-	byName := map[string][]actioninventory.PermissionGroup{}
+	defined := map[string]bool{}
 	for _, group := range groups {
-		byName[group.Name] = append(byName[group.Name], group)
-	}
-
-	inv := &actioninventory.GroupInventory{
-		Provider:    "cloudflare",
-		SourceURL:   cloudflarePermissionGroupsURL,
-		RetrievedOn: time.Now().UTC().Format("2006-01-02"),
+		defined[group.Name] = true
 	}
 	names := make([]string, 0, len(referenced))
 	for name := range referenced {
@@ -84,11 +77,16 @@ func refreshCloudflare(repoRoot string) error {
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		rows := byName[name]
-		if len(rows) == 0 {
+		if !defined[name] {
 			return fmt.Errorf("permission group %q (used by a permissions manifest) does not exist in Cloudflare's inventory -- the name is invented, misspelled, or renamed by the provider", name)
 		}
-		inv.Groups = append(inv.Groups, rows...)
+	}
+
+	inv := &actioninventory.GroupInventory{
+		Provider:    "cloudflare",
+		SourceURL:   cloudflarePermissionGroupsURL,
+		RetrievedOn: time.Now().UTC().Format("2006-01-02"),
+		Groups:      groups,
 	}
 	sort.Slice(inv.Groups, func(i, j int) bool {
 		if inv.Groups[i].Name != inv.Groups[j].Name {
@@ -106,7 +104,8 @@ func refreshCloudflare(repoRoot string) error {
 }
 
 // referencedCloudflareGroups collects the distinct Cloudflare
-// permission-group names named by every committed permissions manifest.
+// permission-group names named by every committed permissions manifest, so a
+// refresh refuses to commit an inventory missing one of them.
 func referencedCloudflareGroups(repoRoot string) (map[string]bool, error) {
 	discovered, err := permissions.Discover(repoRoot)
 	if err != nil {

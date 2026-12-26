@@ -18,6 +18,10 @@ uploads the output directory.
   for unmatched routes (drop this for a multi-page static site, or use `404-page`
   to serve `/404.html`).
 - No script source is set — this Worker is assets-only.
+- Each deploy with changed files uploads a new version of the site. A
+  `deployment` can split requests between two versions (a canary) or serve an
+  earlier one again (a rollback); every version in a split must use the same
+  `assets.config.basePath`.
 
 ## Placeholders
 

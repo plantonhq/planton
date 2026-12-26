@@ -4,6 +4,39 @@ Deploy a Cloudflare Worker — JavaScript/TypeScript (or Wasm/Python) that runs 
 Cloudflare's edge in V8 isolates — along with everything it needs to be useful:
 resource bindings, routing, scheduled invocations, and runtime settings.
 
+The kind declares the Worker the way Cloudflare models it: the Worker itself, an
+immutable version of its code and bindings, and a deployment that says which
+versions serve. An apply uploads a new version only when the code or a version
+setting changes, and changes what serves only when `deployment` or the version
+does, so a canary, a rollback and an untouched split are all one manifest.
+
+## Versions and deployments
+
+- No `deployment`: the version this apply uploads serves every request.
+- A canary: the new version takes a share, the serving one keeps the rest.
+- A rollback: an earlier version at 100, with no upload.
+
+```yaml
+spec:
+  deployment:
+    versions:
+      - versionId: 91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d   # serving now
+        percentage: 90
+      - current: true                                    # this apply's version
+        percentage: 10
+```
+
+A deployment holds one or two versions whose shares add up to 100. A Worker
+with Durable Object `migrations` serves one version at a time. `annotations`
+names the uploaded version (`workersMessage`, `workersTag`, shown in
+Cloudflare's dashboard and wrangler); `deployment.annotations.workersMessage`
+names the deployment. `deployment.force` lets a deployment through when
+Cloudflare would block it, as when rolling back past a secret change.
+
+Secrets set outside the manifest (`wrangler secret put`, the dashboard) survive
+an upload only when `inheritBindings` names them: a versioned upload keeps only
+the bindings it names.
+
 ## Script source
 
 A Worker carries executable code, static assets, or both. Provide at most one
@@ -24,16 +57,22 @@ spec:
     export default { async fetch(req, env) { return new Response("ok"); } }
 ```
 
-### Extra parts (`files`)
+The script is uploaded as the version's main module, `mainModule` (`index.js`
+when unset). `contentType` is its type: empty is an ES module,
+`application/javascript` a service-worker script, `text/x-python` a Python
+Worker.
+
+### Extra modules (`files`)
 
 A script that imports other modules, WebAssembly or data uploads them as
-extra parts of the same upload. `files` is a map keyed by part name — the name
-a module import or a `dataBlobs` / `textBlobs` / `wasmModules` binding's
-`part` uses. Each part has a `contentType` and its bytes, either inline as
+extra modules of the same version. `files` is a map keyed by module name — the
+name a module import or a `dataBlobs` / `textBlobs` / `wasmModules` binding's
+`part` uses. Each module has a `contentType` and its bytes, either inline as
 `contentBase64` or from an R2 object (`r2: {bucket, path}`, read with the same
 R2 key pair as `r2Bundle`). The bytes are uploaded exactly as given, so a Wasm
-module survives. A part may not be named `metadata` or take the script's own
-part name (the main module, `index.js` when unset).
+module survives. A module may not take the main module's name, nor
+`_headers` / `_redirects` while `assets.config` sets those rules (they are
+uploaded as modules of those names).
 
 ```yaml
 spec:
@@ -136,7 +175,7 @@ literal id or a `valueFrom` reference to the producing resource:
 | `hyperdriveConfigs` | Hyperdrive configs | CloudflareHyperdriveConfig |
 | `services` | other Workers (service bindings) | CloudflareWorker |
 | `queues` | Queue producers (by name) | — |
-| `durableObjects` | Durable Object namespaces (optional `scriptName` FK to another Worker, optional `retry` limits) | CloudflareWorker |
+| `durableObjects` | Durable Object namespaces (optional `scriptName` FK to another Worker) | CloudflareWorker |
 | `analyticsEngineDatasets` | Analytics Engine datasets | — |
 | `vectorizeIndexes` | Vectorize indexes | — |
 | `ai` | Workers AI gateway | — |
@@ -147,13 +186,13 @@ literal id or a `valueFrom` reference to the producing resource:
 | `sendEmail` | Email Routing send_email | — |
 | `secretsStoreSecrets` | Secrets Store (literal store + name) | — |
 | `secretKeys` | SubtleCrypto keys (material is sensitive) | — |
-| `workflows` / `pipelines` | Workflows / Pipelines (literal names) | — |
-| `jsonBindings` / `inheritBindings` | JSON config / inherit-from-previous-version | — |
+| `workflows` / `pipelines` | Workflows (literal name, optional `className`, `scriptName` FK) / Pipelines (literal name) | CloudflareWorker |
+| `jsonBindings` | JSON config | — |
+| `inheritBindings` | bindings kept from an earlier version by name (a secret set outside the manifest) | — |
 | `dataBlobs` / `textBlobs` / `wasmModules` | service-worker-syntax parts; each `part` must be a key of `files` | — |
 | `browsers` / `images` / `media` | named-only bindings | — |
 | `aiSearch` / `aiSearchNamespaces` | AI Search (literal instance / namespace) | — |
-| `vpcServices` / `vpcNetworks` | VPC service id, or network id XOR a Zero Trust tunnel | CloudflareZeroTrustTunnel |
-| `tailConsumerBindings` | tail_consumer *binding* (distinct from `tailConsumers`) | CloudflareWorker |
+| `vpcServices` / `vpcNetworks` | VPC service id, or network id XOR a Zero Trust tunnel (optional Gateway `identity`) | CloudflareZeroTrustTunnel |
 | `workerLoaders` | Worker Loader (run other Worker code at runtime; named-only) | — |
 | `messaging` | Messaging namespace (literal) | — |
 | `artifacts` | Artifacts namespace (literal; need not exist yet) | — |
@@ -176,13 +215,16 @@ literal id or a `valueFrom` reference to the producing resource:
 
 ## Routing
 
-- `workersDev` — expose on `<name>.<account-subdomain>.workers.dev`. The address
-  is reported as the `workers_dev_url` output.
+- `workersDev` — expose on `<name>.<account-subdomain>.workers.dev`, and serve
+  preview URLs with `previewsEnabled`. Written on every apply: leaving it out
+  turns workers.dev off. The address is reported as the `workers_dev_url` output.
 - `customDomains` — managed hostnames with automatic TLS (Cloudflare infers the
   zone). `enabled` (default true) routes the hostname; `previewsEnabled`
   (default false) serves preview URLs as its subdomains. They cannot both be
   false, and changing either replaces the custom domain.
 - `routes` — pattern-based routes within a zone (`{zoneId, pattern}`).
+
+Custom domains, routes and cron triggers are created after the deployment.
 
 ## Scheduling and runtime settings
 
@@ -190,14 +232,14 @@ literal id or a `valueFrom` reference to the producing resource:
 - `observability` — Workers Logs and traces (`enabled`, `headSamplingRate`, plus nested `logs` / `traces`), Agents observability (`agents`), real-time `issues`, and `redactQueryString`. Each `persist` keeps Cloudflare's default (on) when unset; set it to `false` to stop persisting that data.
 - `placement` — where the Worker runs: `mode: smart` (Smart Placement), or `mode: targeted` with one `target` naming the backend it runs near (a cloud `region` such as `aws:us-east-1`, a `hostname`, or a `host:port`).
 - `limits` — `cpuMs` and `subrequests` per invocation.
-- `logpush`, `tailConsumers` (other Workers that consume this Worker's logs).
-- `migrations` — Durable Object class create/rename/transfer/delete. Cloudflare treats the tag as a one-shot: a second apply of the same `newTag` is rejected, so this does not belong in an idempotent live scenario.
-- `keepAssets` / `keepBindings` — keep previous-upload assets or binding types instead of resending them.
-- `codeUpdateStrategy` — when the Durable Objects this Worker implements take new code: `mode: immediate`, or `deferred` with an optional `maxDelay` in seconds.
-- `bindingsInherit: strict` — fail the upload when an `inheritBindings` entry cannot be resolved, instead of dropping it.
+- `logpush`, `tailConsumers` (other Workers that consume this Worker's logs), `tags`.
+- `previewsBaseConfig` — the settings new Previews start from: cache, bindings by type, limits, Logpush, observability, placement and tail consumers.
+- `migrations` — Durable Object class create/rename/transfer/delete, applied when the version is deployed. Cloudflare treats the tag as a one-shot: a second migration with the same `newTag` is rejected, so this does not belong in an idempotent live scenario.
+- `exports` — the declarative alternative to `migrations`: each Worker entrypoint (with a cache override) and Durable Object class (its `storage`, lifecycle `state` and `container`). Mutually exclusive with `migrations`.
+- `containers` — containers attached to Durable Object classes this Worker implements.
+- `deployment.codeUpdateStrategy` — when the Durable Objects this Worker implements take the deployed code: `mode: immediate`, or `deferred` with an optional `maxDelay` in seconds.
 - `force` — let a destroy delete the Worker even while other Workers still reference it (their bindings may break). It takes effect with the value of the last apply.
-- `usageModel`, `contentType`, `bodyPart` (service-worker syntax; mutually exclusive with `mainModule`).
-- `cacheOptions`, `exports`, `packageDependencies` — the global CacheW settings, per-entrypoint export configuration, and the npm packages recorded against the build.
+- `cacheOptions`, `packageDependencies` — the global CacheW settings and the npm packages recorded against the build.
 
 `r2Bundle.bucket` is a CloudflareR2Bucket reference (or a literal name).
 
@@ -205,8 +247,13 @@ literal id or a `valueFrom` reference to the producing resource:
 
 | Output | Description |
 |---|---|
-| `script_id` | The deployed Worker script ID |
-| `script_name` | The Worker script name (the target of a service binding) |
+| `script_name` | The Worker's name (the target of a service binding) |
+| `account_id` | The account the Worker lives in |
+| `worker_id` | The Worker's immutable Cloudflare id (it changes when a Worker is deleted and created again under the same name) |
+| `version_id` | The id of the version this apply uploaded (name it in a later `deployment` to keep it serving, or to roll back to it) |
+| `version_number` | That version's number, counting up from 1 |
+| `deployment_id` | The id of the deployment this apply made |
+| `deployment_versions` | That deployment's versions and shares, `current` resolved to `version_id` |
 | `custom_domain_hostnames` | Custom-domain hostnames attached to the Worker |
 | `route_patterns` | Route patterns mapped to the Worker |
 | `custom_domain_ids` | Hostname → Cloudflare domain id (import) |
@@ -217,7 +264,9 @@ literal id or a `valueFrom` reference to the producing resource:
 ## Secrets
 
 `secrets[].value` is secret-by-default: provide a managed-secret reference,
-resolved just-in-time at deploy. Plain configuration belongs in `vars`.
+resolved just-in-time at deploy. Plain configuration belongs in `vars`. A
+secret set outside the manifest is kept across an upload only when
+`inheritBindings` names it.
 
 ## Related kinds
 

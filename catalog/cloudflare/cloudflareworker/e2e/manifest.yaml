@@ -62,9 +62,8 @@ spec:
           entrypoint: TenantFilter
   # Offline-only bindings, each to something the test account does not hold:
   # an R2 bucket in the US jurisdiction, a Durable Object class another
-  # Worker implements (with a retry policy -- zero attempts turns retries
-  # off), a Messaging namespace, an Artifacts namespace, a K2 stream and a
-  # Flagship app.
+  # Worker implements, a Messaging namespace, an Artifacts namespace, a K2
+  # stream and a Flagship app.
   r2Buckets:
     - name: ARCHIVE
       bucketName:
@@ -75,9 +74,6 @@ spec:
       className: Room
       scriptName:
         value: rooms-service
-      retry:
-        maxAttempts: 0
-        timeoutMs: 2000
   messaging:
     - name: MESSAGES
       namespace: orders
@@ -95,3 +91,37 @@ spec:
   # e2e/scenarios/worker-loader.yaml.
   workerLoaders:
     - name: LOADER
+  # The Worker's own settings beside its version: tags, and the settings new
+  # Previews start from.
+  tags:
+    - team:edge
+  previewsBaseConfig:
+    logpush: false
+    env:
+      CACHE:
+        type: kv_namespace
+    limits:
+      cpuMs: 50
+  # The version's annotations, a secret kept by name from the latest version,
+  # and a per-entrypoint cache override.
+  annotations:
+    workersMessage: "a1b2c3d Ship the health check"
+    workersTag: run-1
+  inheritBindings:
+    - name: API_TOKEN
+  exports:
+    default:
+      type: worker
+      cache:
+        enabled: true
+  # Offline-only: a 90/10 canary between an earlier version (an id only the
+  # test account's history could hold) and the version this apply uploads.
+  # The live canary is e2e/scenarios/canary.yaml.
+  deployment:
+    versions:
+      - versionId: 91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d
+        percentage: 90
+      - current: true
+        percentage: 10
+    annotations:
+      workersMessage: "canary: 10% to the health check"

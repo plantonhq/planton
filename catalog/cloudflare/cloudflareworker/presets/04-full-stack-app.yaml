@@ -17,6 +17,11 @@ spec:
         return env.ASSETS.fetch(request);
       },
     };
+  # Name each version by the build that made it: Cloudflare shows both beside
+  # the version in its dashboard and wrangler.
+  annotations:
+    workersMessage: "9c8d7e6 Fix the enquiry reference"
+    workersTag: build-3
   assets:
     directory: dist
     bindingName: ASSETS

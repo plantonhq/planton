@@ -2,34 +2,35 @@ syntax = "proto3";
 
 package dev.planton.cloudflare.cloudflareworker.v1alpha1;
 
-// CloudflareWorkerOutputs captures the outputs after deploying a Cloudflare Worker.
+// CloudflareWorkerOutputs captures what the last apply of a Cloudflare Worker
+// made: the Worker, the version it uploaded, the deployment it declared, and
+// the addresses it serves on. Which versions serve right now is read live
+// from Cloudflare, never from these outputs: a deployment made in the
+// dashboard or with wrangler after the apply is not reflected here.
 message CloudflareWorkerOutputs {
-  // The Cloudflare-assigned identifier of the deployed Worker script (equals the
-  // script name in v5).
-  string script_id = 1;
-
-  // The Worker script name — the target a service binding references.
-  string script_name = 2;
+  // The Worker's name: the target a service binding, route or custom domain
+  // references.
+  string script_name = 1;
 
   // The custom-domain hostnames attached to this Worker.
-  repeated string custom_domain_hostnames = 3;
+  repeated string custom_domain_hostnames = 2;
 
   // The route patterns mapped to this Worker.
-  repeated string route_patterns = 4;
+  repeated string route_patterns = 3;
 
   // Cloudflare-assigned custom-domain ids, keyed by hostname (the for_each
   // key). Needed so import can address cloudflare_workers_custom_domain as
   // {account_id}/{domain_id}.
-  map<string, string> custom_domain_ids = 5;
+  map<string, string> custom_domain_ids = 4;
 
   // Cloudflare-assigned route ids, keyed by the same index key the module
   // uses for for_each (the list index as a string). Needed so import can
   // address cloudflare_workers_route as {zone_id}/{route_id}.
-  map<string, string> route_ids = 6;
+  map<string, string> route_ids = 5;
 
   // Zone id of each route, keyed the same way as route_ids. Import needs
   // both halves of {zone_id}/{route_id}.
-  map<string, string> route_zone_ids = 7;
+  map<string, string> route_zone_ids = 6;
 
   // The Worker's public address on Cloudflare's workers.dev domain,
   // https://<script_name>.<account subdomain>.workers.dev (for example
@@ -38,5 +39,43 @@ message CloudflareWorkerOutputs {
   // empty when the account has not yet claimed its workers.dev subdomain (a
   // one-time choice in the Cloudflare dashboard under Workers & Pages). Use it
   // to reach or smoke-test a Worker that has no custom domain or route.
-  string workers_dev_url = 8;
+  string workers_dev_url = 7;
+
+  // The Cloudflare account the Worker lives in, for reading the Worker's
+  // versions, deployments and analytics through Cloudflare's API.
+  string account_id = 8;
+
+  // The Worker's immutable Cloudflare id. Unlike its name, it changes when a
+  // Worker is deleted and created again under the same name, so it tells the
+  // Worker this apply made from a look-alike.
+  string worker_id = 9;
+
+  // The id of the version this apply uploaded (a UUID): the version a later
+  // deployment names to serve it again, as in a canary or a rollback.
+  string version_id = 10;
+
+  // The uploaded version's number, counting up from 1 per Worker, as the
+  // dashboard and wrangler show it.
+  int64 version_number = 11;
+
+  // The id of the deployment this apply made: the latest deployment Planton
+  // declared.
+  string deployment_id = 12;
+
+  // The versions that deployment serves and their shares, with "current"
+  // resolved to the uploaded version's id.
+  repeated CloudflareWorkerDeployedVersion deployment_versions = 13;
+
+  // The Worker script's id, which in Cloudflare's v5 API equals its name (the
+  // same value as script_name).
+  string script_id = 14;
+}
+
+// CloudflareWorkerDeployedVersion is one version of a deployment and its share.
+message CloudflareWorkerDeployedVersion {
+  // The version's id (a UUID).
+  string version_id = 1;
+
+  // The share of requests it serves, 0 to 100.
+  double percentage = 2;
 }

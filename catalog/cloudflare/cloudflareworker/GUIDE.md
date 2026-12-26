@@ -2,10 +2,63 @@
 
 A Worker is a script that runs on Cloudflare's edge, plus everything that hangs off it: bindings, routes, schedules, logs, and Durable Object migrations.
 
+## The Worker, its versions, and what serves
+
+The kind is three Cloudflare objects, the way Cloudflare models a Worker:
+
+- **The Worker** holds what belongs to it rather than to one release: its name, workers.dev, logs, tags, tail consumers and the settings new Previews start from. Changing these uploads nothing.
+- **A version** is an immutable snapshot of the code, bindings, compatibility settings, assets, limits, placement and annotations. An apply that changes any of them uploads a new version; one that changes none uploads nothing. A version is never deleted by Planton, so an earlier one can serve again. Cloudflare keeps the 100 newest versions, older ones for 30 days, and every version a deployment serves.
+- **A deployment** says which versions serve and what share of requests each takes. `deployment` declares it. Left out, the version this apply uploads serves every request.
+
+An apply creates a new deployment only when `deployment` changes or a new version is uploaded. So an apply that changes nothing makes no call at all, and a split someone made in the dashboard or with `wrangler versions deploy` keeps serving until the next change. The next change then serves exactly what the manifest declares.
+
+`status.outputs.version_id` is the id of the version the apply uploaded, and `deployment_versions` the versions and shares it declared, with `current` resolved to that id. Which versions serve right now is never an output: read it from Cloudflare.
+
+## A canary, then the rollout
+
+Send the new code a share of requests first. `current` is the version this apply uploads; the other entry is the version serving now, by its id (the `version_id` output of the apply that made it, or a row of `wrangler versions list`):
+
+```yaml
+deployment:
+  versions:
+    - versionId: 91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d   # serving now
+      percentage: 90
+    - current: true
+      percentage: 10
+```
+
+Watch errors on the new version, then finish by removing the block (or setting `current` to 100). A deployment holds one or two versions, and the shares add up to 100. Every version in a split must use the same `assets.config.basePath`.
+
+A Worker with `migrations` serves one version at a time: Cloudflare runs one version of each Durable Object, so a split is refused before deploy. Deploy a migrating version at 100.
+
+## Rolling back
+
+A rollback is a deployment of an earlier version, with no upload:
+
+```yaml
+deployment:
+  versions:
+    - versionId: 91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d
+      percentage: 100
+```
+
+Keep the manifest's code as it is while you roll back: a code change would upload a new version (which serves nothing while no entry is `current`). Cloudflare refuses some rollbacks, as to a version older than a change to a secret; `deployment.force: true` lets the deployment through. `deployment.force` applies to the deployment an apply creates: changing it alone creates nothing.
+
+## Secrets set outside the manifest
+
+A versioned upload keeps only the bindings it names. A secret put with `wrangler secret put` or in the dashboard survives the next upload only when `inheritBindings` names it:
+
+```yaml
+inheritBindings:
+  - name: STRIPE_KEY
+```
+
+Each entry keeps the binding from the latest uploaded version (`versionId` names another one, `oldName` renames it). Planton's Service Hub fills `inheritBindings` with every secret the live Worker holds that the manifest does not set, so a team's `wrangler secret put` keeps working. A hand-written manifest names its own.
+
 ## Pick a source
 
 - **Inline `content`** for a small ES module. The minimal and observability E2E scenarios use this. It needs nothing but the Cloudflare API token.
-- **`r2Bundle`** for a CI-built artifact. `bucket` is a CloudflareR2Bucket reference (or a literal name); the module fetches the object and deploys it.
+- **`r2Bundle`** for a CI-built artifact. `bucket` is a CloudflareR2Bucket reference (or a literal name); the module fetches the object and uploads it as the version's main module.
 - **`assets`** alone for a static site. Combine it with a script for a full-stack app. Its files come from `directory` (a folder on the deploy machine) or `r2` (a folder in an R2 bucket); exactly one is set.
 
 ## Assets from R2 are staged before the engine runs
@@ -22,33 +75,33 @@ Both engines read the bundle through R2's S3-compatible API, and that API is sig
 
 The bundle's declared Content-Type does not matter: the modules read the object's raw bytes, so a file uploaded as `application/javascript` deploys exactly as one uploaded as `text/javascript`. An empty object stops the deploy with an error naming it, instead of shipping a Worker with no code.
 
-## Extra parts travel with the script
+## Extra modules travel with the script
 
-`files` uploads further parts beside the script: ES modules it imports, Wasm modules, text and binary data. The map key is the part name, which is what an `import "./lib.js"` resolves to and what a `dataBlobs`, `textBlobs` or `wasmModules` binding names in `part` (a binding whose part is not in `files` is refused before deploy). A part cannot be called `metadata`, and it cannot take the script's own name: the main module (`index.js` when `mainModule` is unset), or `script` for a service-worker script, which Cloudflare's provider always uploads under that name.
+A version is a set of modules. The script is the main module, named `mainModule` (`index.js` when unset). `contentType` is its type: empty is an ES module, `application/javascript` a service-worker script (the syntax `dataBlobs`, `textBlobs` and `wasmModules` bindings need), `text/x-python` a Python Worker.
 
-Each part's bytes come inline (`contentBase64`) or from an R2 object (`r2`), read with the same R2 key pair and the same raw-bytes rule as `r2Bundle`, and an empty object stops the deploy naming the part. The bytes reach Cloudflare still base64-encoded, never decoded to text, so a Wasm module arrives intact. `contentType` tells Cloudflare what the part is (`application/javascript+module`, `application/wasm`, `text/plain`, `application/octet-stream`). Cloudflare reads each part back with the Worker, so an imported Worker keeps its parts; write `contentType` the way Cloudflare reports it to keep the first plan after an import clean.
+`files` uploads further modules beside it: ES modules it imports, Wasm modules, text and binary data. The map key is the module name, which is what an `import "./lib.js"` resolves to and what a `dataBlobs`, `textBlobs` or `wasmModules` binding names in `part` (a binding whose module is not in `files` is refused before deploy). A module cannot take the main module's name, and while `assets.config` sets `headers` or `redirects` it cannot be called `_headers` or `_redirects`: those rules are uploaded as text modules of those names.
 
-`bodyPart` marks service-worker syntax. `mainModule` marks ES-module syntax. Do not set both.
-
-Leave `mainModule` unset and both engines default it to `index.js`. That default is load-bearing: an upload with no main module is treated by Cloudflare as a legacy service-worker script, and ES-module code then fails deploy with `Uncaught SyntaxError: Unexpected token 'export'` (measured live).
+Each module's bytes come inline (`contentBase64`) or from an R2 object (`r2`), read with the same R2 key pair and the same raw-bytes rule as `r2Bundle`, and an empty object stops the deploy naming the module. The bytes reach Cloudflare still base64-encoded, never decoded to text, so a Wasm module arrives intact. `contentType` tells Cloudflare what the module is (`application/javascript+module`, `application/wasm`, `text/plain`, `application/octet-stream`). Cloudflare reads each module back with the version; write `contentType` the way Cloudflare reports it to keep the first plan after an import clean.
 
 ## Bindings are grouped by type
 
 The provider wants one discriminated `bindings` array. The spec uses the wrangler.toml grain — a typed list per kind — and both engines flatten. Cross-resource bindings take a literal or a `valueFrom` reference.
 
-When Planton has no kind yet (Vectorize, Analytics Engine, Workflows, Pipelines, Secrets Store, mTLS, AI Search, Images, Media, VPC network id, Messaging, Artifacts, K2, Flagship), the id is a literal. When a kind exists, the field is a foreign key: Durable Object `scriptName`, tail consumers, R2 bundle bucket, dispatch outbound worker, VPC `tunnelId`.
+When Planton has no kind yet (Vectorize, Analytics Engine, Workflows, Pipelines, Secrets Store, mTLS, AI Search, Images, Media, VPC network id, Messaging, Artifacts, K2, Flagship), the id is a literal. When a kind exists, the field is a foreign key: Durable Object and Workflow `scriptName`, tail consumers, R2 bundle bucket, dispatch outbound worker, VPC `tunnelId`.
 
-A Durable Object binding's `retry` bounds how calls through it are retried: `maxAttempts` (retries after the first request, 0 to 10, 0 turns retries off) and `timeoutMs` (the retry window, 500 to 60000). Each limit left unset keeps the runtime default (4 retries, 10 seconds), which is why both are optional rather than zero-defaulted.
+`tailConsumers` names Workers that consume *this* Worker's logs. Removing the last one leaves the Worker's live list as it is (Cloudflare keeps a list the apply leaves out); clear it in the dashboard.
 
-`tailConsumers` names Workers that consume *this* Worker's logs. `tailConsumerBindings` is a different thing — a `type=tail_consumer` binding the script can call.
+Any binding, or the code, changing uploads a new version. Every empty list is sent as nothing, never as an empty list: Cloudflare's provider would otherwise see a change on every plan and upload a new version on every apply.
 
 ## Migrations are one-shot
 
-`migrations` creates, renames, transfers, or deletes Durable Object classes on this upload. Cloudflare rejects a second apply of the same `newTag`. Do not put a migration in an idempotent live scenario. Author it, plan it (`e2e/migrations-plan.yaml`), prove it later by hand if needed.
+`migrations` creates, renames, transfers, or deletes Durable Object classes when the version carrying it is deployed. Cloudflare rejects a second migration with the same `newTag`. Do not put a migration in an idempotent live scenario. Author it, plan it (`e2e/migrations-plan.yaml`), prove it later by hand if needed.
+
+`exports` is the declarative alternative: each Durable Object class and Worker entrypoint the version exports, with a class's `storage` and lifecycle `state` (`renamed` with `renamedTo`, `transferred` with `transferredTo`, `expecting-transfer` with `transferFrom`, `deleted`). Cloudflare takes one or the other on an upload, never both. `containers` attaches a container to a Durable Object class this Worker implements; an export's `container` names it.
 
 ## The workers.dev address
 
-With `workersDev.enabled`, the `workers_dev_url` output carries `https://<name>.<account-subdomain>.workers.dev`. Both modules read it from the Worker's own record after the Worker and its workers.dev exposure exist, so a first deploy reports it at apply, never at plan. It stays empty when workers.dev is off, and when the account has never claimed a workers.dev subdomain (a one-time choice in the Cloudflare dashboard).
+`workersDev` is written to the Worker on every apply: leaving it out turns workers.dev off, and a value set in the dashboard is reset to the manifest's. With `workersDev.enabled`, the `workers_dev_url` output carries `https://<name>.<account-subdomain>.workers.dev`, read from the Worker's own record, so a first deploy reports it at apply, never at plan. It stays empty when workers.dev is off, and when the account has never claimed a workers.dev subdomain (a one-time choice in the Cloudflare dashboard). Custom domains, routes and cron triggers are created after the deployment, so none points at a Worker with nothing deployed.
 
 ## Observability
 
@@ -64,17 +117,15 @@ A custom domain's `enabled` (route the hostname, default true) and `previewsEnab
 
 ## Durable Object code updates
 
-`codeUpdateStrategy.mode` chooses when the Durable Objects this Worker implements pick up new code: `immediate`, or `deferred` for at most `maxDelay` seconds (0 to 86400, fractions allowed) before the update is forced. Leave the block out to keep Cloudflare's default strategy.
+`deployment.codeUpdateStrategy.mode` chooses when the Durable Objects this Worker implements pick up the deployed code: `immediate`, or `deferred` for at most `maxDelay` seconds (0 to 86400, fractions allowed) before the update is forced. Leave the block out to keep Cloudflare's default strategy.
 
-## Settings of the upload and the delete
+## Deleting a Worker others reference
 
-`bindingsInherit: strict` makes an upload fail (Cloudflare error 10057) when an `inheritBindings` entry cannot be resolved against the latest uploaded version, instead of silently dropping that binding. `force: true` lets a destroy delete the Worker while other Workers still reference it: their service and Durable Object bindings may break, and the Durable Object namespaces this Worker implements are deleted with it. Without it Cloudflare refuses that delete. `force` is read at destroy from the last apply, so set it and apply before destroying.
-
-Cloudflare stores neither, so neither is read back: an imported Worker plans them once on its first apply, which changes nothing on the Worker itself.
+`force: true` lets a destroy delete the Worker while other Workers still reference it: their service and Durable Object bindings may break, and the Durable Object namespaces this Worker implements are deleted with it. Without it Cloudflare refuses that delete. `force` is read at destroy from the last apply, so set it and apply before destroying. Cloudflare never stores it, so an imported Worker plans it once on its first apply, which changes nothing on the Worker itself. (`deployment.force` is a different setting: it lets a deployment through.)
 
 ## Importing an existing Worker
 
-The provider's import restores only the Worker's identity and content — `mainModule`, bindings, compatibility flags, and tail consumers do not survive it. That is expected, not a broken import: run one apply after importing and those attributes converge in place from your configuration without touching the deployed code.
+The Worker imports by its immutable id (`<account_id>/<worker_id>`), its version by `<account_id>/<worker_id>/<version_id>`, and its deployment by `<account_id>/<name>/<deployment_id>` (the newest deployment is the one serving). Cloudflare never returns a secret's value or a version's assets, so importing a version that carries either plans one new version with the same code on the first apply: it deletes nothing, and the earlier version stays at Cloudflare.
 
 ## Trace propagation is an account feature
 

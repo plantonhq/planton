@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // A second act must name the same object the first act created, so its
@@ -138,4 +139,41 @@ func TestReadLifecycleAnnotations_ReinstallSecondAct(t *testing.T) {
 			t.Fatalf("err %v, want the missing second-act mark named", err)
 		}
 	})
+}
+
+func TestPrepareSecondAct_CopiesAnActThatNamesFirstActOutputs(t *testing.T) {
+	dir := t.TempDir()
+	act := filepath.Join(dir, "canary.to.yaml")
+	body := "spec:\n  deployment:\n    versions:\n      - versionId: ${E2E_FIRST_ACT_OUTPUT:version_id}\n        percentage: 90\n"
+	if err := os.WriteFile(act, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	prepared, err := prepareSecondAct(act, "run-1", "canary", time.Now(), nil)
+	if err != nil {
+		t.Fatalf("prepareSecondAct: %v", err)
+	}
+	if prepared == act {
+		t.Fatal("an act naming first-act outputs must be prepared as a copy: its expansion rewrites the file")
+	}
+	if err := expandFirstActOutputs(prepared, map[string]string{"version_id": "91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d"}); err != nil {
+		t.Fatalf("expandFirstActOutputs: %v", err)
+	}
+	got, _ := os.ReadFile(prepared)
+	if !strings.Contains(string(got), "versionId: 91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d") {
+		t.Errorf("the token was not expanded:\n%s", got)
+	}
+	if committed, _ := os.ReadFile(act); string(committed) != body {
+		t.Error("the committed act was rewritten")
+	}
+}
+
+func TestExpandFirstActOutputs_RefusesAKeyTheFirstActDidNotOutput(t *testing.T) {
+	act := filepath.Join(t.TempDir(), "canary.to.yaml")
+	if err := os.WriteFile(act, []byte("v: ${E2E_FIRST_ACT_OUTPUT:version_id}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	err := expandFirstActOutputs(act, map[string]string{"script_name": "w"})
+	if err == nil || !strings.Contains(err.Error(), "version_id") || !strings.Contains(err.Error(), "script_name") {
+		t.Fatalf("want a refusal naming the missing key and the outputs, got %v", err)
+	}
 }

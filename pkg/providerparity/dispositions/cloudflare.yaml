@@ -4,8 +4,8 @@
 # census proves consumption) and iam-covered (the *_iam_member/binding/policy
 # pattern); schema-flagged deprecations are computed too, and the checker
 # fails a ledger entry that shadows any computed class. All seven of this
-# provider's deprecated resources carry the schema flag, so this ledger has
-# no excluded-deprecated entries.
+# provider's schema-deprecated resources carry the flag; the excluded-deprecated
+# entries below are resources the provider's docs supersede without flagging.
 #
 # Entries record judgment, one disposition per resource, reason mandatory:
 #   composed            -- covered by fields of an existing kind (name it)
@@ -140,15 +140,14 @@ resources:
   # and CloudflareWaitingRoomEvent. cloudflare_waiting_room_settings is
   # consumed by CloudflareZoneSettings. All four are absent here.
   # ---- Workers platform --------------------------------------------------------
-  - resource: cloudflare_worker
-    disposition: model-planned
-    reason: "folds into the existing CloudflareWorker kind's planned depth expansion (the modern script-settings surface of the worker the kind already owns)"
-  - resource: cloudflare_worker_version
-    disposition: model-planned
-    reason: "folds into the existing CloudflareWorker kind's planned depth expansion (versions are deployment artifacts of the worker, not independent objects)"
-  - resource: cloudflare_workers_deployment
-    disposition: model-planned
-    reason: "folds into the existing CloudflareWorker kind's planned depth expansion (gradual-deployment configuration of the worker)"
+  # cloudflare_worker, cloudflare_worker_version and cloudflare_workers_deployment
+  # are census-consumed by CloudflareWorker, so absent here.
+  - resource: cloudflare_workers_script
+    disposition: excluded-deprecated
+    reason: "superseded by cloudflare_worker, cloudflare_worker_version and cloudflare_workers_deployment, which the provider's docs recommend and CloudflareWorker models: the single-script upload deploys every change to 100% and reports no version id, so it cannot declare a gradual deployment or a rollback"
+  - resource: cloudflare_workers_script_subdomain
+    disposition: excluded-deprecated
+    reason: "superseded by cloudflare_worker's subdomain block, which CloudflareWorker models as spec.workers_dev; managing workers.dev from both would give one setting two owners"
   - resource: cloudflare_workers_for_platforms_dispatch_namespace
     disposition: model-planned
     reason: "judged as a planned CloudflareWorkersDispatchNamespace kind (Workers for Platforms dispatch namespace referenced by dispatch workers)"

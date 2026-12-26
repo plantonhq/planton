@@ -1,4 +1,5 @@
-# Fetch the pre-built worker bundle from R2 when spec.r2_bundle is set.
+# Fetch the pre-built worker bundle from R2 when spec.r2_bundle is set. Its bytes
+# reach the version's main module still base64-encoded.
 #
 # download_body returns the object's bytes as body_base64 whatever its Content-Type.
 # The plain body attribute is filled only for a short list of "readable" types, which
@@ -21,7 +22,7 @@ data "aws_s3_object" "bundle" {
   }
 }
 
-# Fetch each extra multipart part that spec.files reads from R2, as raw bytes
+# Fetch each extra module that spec.files reads from R2, as raw bytes
 # (body_base64) whatever its Content-Type, exactly as the bundle is read. The
 # postcondition refuses an empty object, naming it and its part.
 data "aws_s3_object" "files" {
@@ -34,21 +35,47 @@ data "aws_s3_object" "files" {
   lifecycle {
     postcondition {
       condition     = try(self.body_base64, "") != ""
-      error_message = "The Worker file part \"${each.key}\", r2://${each.value.bucket}/${each.value.path}, is empty. Upload its content to that key, or point spec.files[\"${each.key}\"].r2.path at the object that holds it."
+      error_message = "The Worker module \"${each.key}\", r2://${each.value.bucket}/${each.value.path}, is empty. Upload its content to that key, or point spec.files[\"${each.key}\"].r2.path at the object that holds it."
     }
   }
 }
 
-# The Worker script and all of its bindings.
-resource "cloudflare_workers_script" "main" {
-  account_id  = var.spec.account_id
-  script_name = local.script_name
+# The Worker: the settings that belong to the Worker rather than to one version
+# of its code (its name, workers.dev exposure, logs, tags, tail consumers and
+# the settings new Previews start from). Changing them uploads nothing.
+resource "cloudflare_worker" "main" {
+  account_id = var.spec.account_id
+  name       = local.script_name
 
-  content      = local.script_content
-  main_module  = local.main_module
-  body_part    = local.body_part
-  content_type = try(var.spec.content_type, "") != "" ? var.spec.content_type : null
-  files        = length(local.files) > 0 ? local.files : null
+  logpush       = var.spec.logpush
+  observability = local.observability
+  # workers.dev has one home: the Worker's subdomain block, written on every
+  # apply so a value set in the dashboard is reset to the manifest's.
+  subdomain = {
+    enabled          = local.workers_dev_enabled
+    previews_enabled = try(var.spec.workers_dev.previews_enabled, false)
+  }
+  tags                 = length(try(var.spec.tags, [])) > 0 ? var.spec.tags : null
+  tail_consumers       = length(local.tail_consumers) > 0 ? local.tail_consumers : null
+  previews_base_config = local.previews_base_config
+
+  # A setting of the delete, never stored on the Worker: sent only when the
+  # manifest sets it.
+  force = var.spec.force
+}
+
+# The version: an immutable snapshot of the code, bindings and runtime
+# settings. Any change to them replaces this resource, which uploads a new
+# version; the provider never deletes a version, so the old one stays at
+# Cloudflare for a rollback. deploy is never set: it would deploy every upload
+# at 100%, and the deployment below decides what serves. Every empty list is
+# sent as null, never [], so an unchanged Worker plans no new version.
+resource "cloudflare_worker_version" "main" {
+  account_id = var.spec.account_id
+  worker_id  = cloudflare_worker.main.id
+
+  main_module = local.main_module
+  modules     = length(local.modules) > 0 ? local.modules : null
 
   compatibility_date  = local.compatibility_date
   compatibility_flags = length(var.spec.compatibility_flags) > 0 ? var.spec.compatibility_flags : null
@@ -58,56 +85,46 @@ resource "cloudflare_workers_script" "main" {
   # Workers Static Assets (built site directory served from the edge).
   assets = local.assets
 
-  keep_assets   = try(var.spec.keep_assets, false) ? true : null
-  keep_bindings = length(try(var.spec.keep_bindings, [])) > 0 ? var.spec.keep_bindings : null
-  usage_model   = try(var.spec.usage_model, "") != "" ? var.spec.usage_model : null
-
-  migrations     = local.migrations
-  observability  = local.observability
-  placement      = local.placement
-  limits         = local.limits
-  logpush        = var.spec.logpush
-  tail_consumers = length(local.tail_consumers) > 0 ? local.tail_consumers : null
-
+  migrations           = local.migrations
+  placement            = local.placement
+  limits               = local.limits
   cache_options        = local.cache_options
   exports              = local.exports
   package_dependencies = local.package_dependencies
   annotations          = local.annotations
+  containers           = length(try(var.spec.containers, [])) > 0 ? [for c in var.spec.containers : { class_name = c.class_name }] : null
+}
+
+# The deployment: which versions serve and their shares. Every argument
+# replaces it, so a new deployment is created exactly when the declared
+# deployment or the uploaded version changes; an apply that changes neither
+# makes no call, and a split made in the dashboard or with wrangler stays.
+# The provider never deletes a deployment (they are history at Cloudflare).
+resource "cloudflare_workers_deployment" "main" {
+  account_id  = var.spec.account_id
+  script_name = cloudflare_worker.main.name
+  strategy    = local.deployment_strategy
+
+  # "current" is the version this apply uploaded.
+  versions = [for v in local.deployment_versions : {
+    version_id = v.current ? cloudflare_worker_version.main.id : v.version_id
+    percentage = v.percentage
+  }]
+
+  annotations          = local.deployment_annotations
   code_update_strategy = local.code_update_strategy
+  force                = try(var.spec.deployment.force, null)
 
-  # Settings of the upload (bindings_inherit) and of the delete (force), never
-  # stored on the Worker: each is sent only when the manifest sets it.
-  bindings_inherit = try(var.spec.bindings_inherit, "") != "" ? var.spec.bindings_inherit : null
-  force            = var.spec.force
+  lifecycle {
+    # force lets a deployment through Cloudflare's checks and is never read
+    # back. It applies to the deployment an apply creates; on its own it must
+    # not replace the serving deployment (nor plan one after an import).
+    ignore_changes = [force]
+  }
 }
 
-# workers.dev subdomain exposure.
-resource "cloudflare_workers_script_subdomain" "main" {
-  count = local.workers_dev_enabled ? 1 : 0
-
-  account_id       = var.spec.account_id
-  script_name      = cloudflare_workers_script.main.script_name
-  enabled          = true
-  previews_enabled = try(var.spec.workers_dev.previews_enabled, false)
-}
-
-# The Worker's own record, read only for its workers.dev address
-# (subdomain.url): https://<script_name>.<account subdomain>.workers.dev, as
-# Cloudflare reports it. The provider offers no lookup of the account's
-# workers.dev subdomain by itself, and the Worker's record carries the composed
-# address, so the module never assembles it. depends_on holds the read until the
-# script and its workers.dev exposure exist: on a first deploy the read waits for
-# apply instead of failing at plan on a Worker that does not exist yet.
-data "cloudflare_worker" "workers_dev" {
-  count = local.workers_dev_enabled ? 1 : 0
-
-  account_id = var.spec.account_id
-  worker_id  = cloudflare_workers_script.main.script_name
-
-  depends_on = [cloudflare_workers_script_subdomain.main]
-}
-
-# Managed custom domains routed directly to the Worker.
+# Managed custom domains routed directly to the Worker. Each waits for the
+# deployment, so it never points at a Worker with nothing deployed.
 # environment is deprecated on workers_custom_domain and is omitted — Cloudflare
 # defaults the hostname to the production environment.
 resource "cloudflare_workers_custom_domain" "main" {
@@ -115,29 +132,37 @@ resource "cloudflare_workers_custom_domain" "main" {
 
   account_id = var.spec.account_id
   hostname   = each.value.hostname
-  service    = cloudflare_workers_script.main.script_name
+  service    = cloudflare_worker.main.name
   # Zone is optional — Cloudflare infers it from the hostname when omitted.
   zone_id = each.value.zone_id != "" ? each.value.zone_id : null
   # Unset toggles keep Cloudflare's defaults (hostname routed, previews off);
   # a set one is sent as written, and a change replaces the domain.
   enabled          = each.value.enabled
   previews_enabled = each.value.previews_enabled
+
+  depends_on = [cloudflare_workers_deployment.main]
 }
 
-# Pattern-based routes mapping zone requests to the Worker.
+# Pattern-based routes mapping zone requests to the Worker, created after the
+# deployment.
 resource "cloudflare_workers_route" "main" {
   for_each = local.routes_map
 
   zone_id = each.value.zone_id
   pattern = each.value.pattern
-  script  = cloudflare_workers_script.main.script_name
+  script  = cloudflare_worker.main.name
+
+  depends_on = [cloudflare_workers_deployment.main]
 }
 
-# Cron-triggered invocations of the Worker's scheduled handler.
+# Cron-triggered invocations of the Worker's scheduled handler, created after
+# the deployment.
 resource "cloudflare_workers_cron_trigger" "main" {
   count = length(var.spec.schedules) > 0 ? 1 : 0
 
   account_id  = var.spec.account_id
-  script_name = cloudflare_workers_script.main.script_name
+  script_name = cloudflare_worker.main.name
   schedules   = [for s in var.spec.schedules : { cron = s }]
+
+  depends_on = [cloudflare_workers_deployment.main]
 }

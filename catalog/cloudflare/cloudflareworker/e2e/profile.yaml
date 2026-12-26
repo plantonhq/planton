@@ -3,21 +3,25 @@ kind: CatalogKindE2EProfile
 metadata:
   name: cloudflareworker
 spec:
-  # A Worker under live E2E: the harness deploys the script (inline content,
-  # no prerequisites), then GETs accounts/{account}/workers/services/{name}
-  # to prove it exists, then destroy, then prove it is gone. Live scenarios:
-  # minimal (inline hello-world on workers.dev), observability-json (nested
-  # logs + traces), observability-redaction, files, runtime-settings,
-  # worker-loader (a Worker Loader binding; needs Workers Paid on the
-  # account), and custom-domain (which needs the e2e zone and skips without
-  # it). Another,
-  # r2-bundle, builds the script from an R2 bundle as the harness's
-  # connection-with-r2 identity; it needs an owner-arranged bucket and R2 key
-  # pair (see its header) and skips without them. Durable Object migrations
-  # are a one-shot Cloudflare tag — a second apply of the same new_tag is
-  # rejected — so they live in e2e/migrations-plan.yaml for offline plan
-  # only, never in e2e/scenarios/ (the provider profile asserts apply
-  # idempotency). Workers create in seconds on the free tier.
+  # A Worker under live E2E: the harness deploys the Worker, its version and
+  # its deployment (inline content, no prerequisites), then GETs
+  # accounts/{account}/workers/services/{name} to prove it exists and reads
+  # its deployments to prove the declared deployment is the one serving, then
+  # destroy, then prove it is gone. Live scenarios: minimal (inline
+  # hello-world on workers.dev), observability-json (nested logs + traces),
+  # observability-redaction, files, runtime-settings, worker-loader (a Worker
+  # Loader binding; needs Workers Paid on the account), canary (a second act
+  # uploading new code at 10% beside the first act's version at 90%),
+  # inherit-secret (a second act that keeps a secret by name across an
+  # upload, the verifier reading it on the new version), and custom-domain
+  # (which needs the e2e zone and skips without it). Another, r2-bundle,
+  # builds the script from an R2 bundle as the harness's connection-with-r2
+  # identity; it needs an owner-arranged bucket and R2 key pair (see its
+  # header) and skips without them. Durable Object migrations are a one-shot
+  # Cloudflare tag -- a second migration with the same new_tag is rejected --
+  # so they live in e2e/migrations-plan.yaml for offline plan only, never in
+  # e2e/scenarios/ (the provider profile asserts apply idempotency). Workers
+  # create in seconds on the free tier.
   tier: 1
   # Proven live 2026-08-26 on the real account: both scenarios through the
   # full lifecycle on both engines (idempotency gate green) plus the blind
@@ -42,6 +46,9 @@ spec:
   # Messaging, Artifacts, K2 and Flagship bindings, Agents observability (an
   # account feature the test account lacks, measured live 2026-12-09), and a
   # dispatch outbound entrypoint.
+  # (Those proofs ran the single-script module; the Worker, version and
+  # deployment module, with canary and inherit-secret, awaits its lanes on
+  # both engines and `make e2e-prove`.)
   # Proven live 2026-12-10 with Workers Paid on the test account:
   # worker-loader ran the full lifecycle on both engines with the
   # apply-idempotency re-plan green (the worker_loader binding read back in

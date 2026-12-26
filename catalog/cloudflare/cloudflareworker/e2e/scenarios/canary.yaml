@@ -1,0 +1,37 @@
+# Canary CloudflareWorker scenario, the first act: an inline Worker on
+# workers.dev at 100%, as every apply with no declared deployment serves it.
+# Its second act (canary.to.yaml) uploads new code and declares a 90/10
+# canary between this act's version, named by its id, and the new one. The
+# verifier holds each act to what serves: the newest deployment at
+# Cloudflare must be the one the apply declared. A Worker gradually deployed
+# serves two versions at once, so this needs nothing beyond the API token.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-canary
+  id: planton-oss-e2e-cloudflareworker-canary
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: canary.to.yaml # the canary: new code at 10%
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-can-${E2E_RUN_ID}
+  content: |
+    export default {
+      async fetch() {
+        return new Response("v1");
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true
+  annotations:
+    workersMessage: "e2e canary, first version"
+    workersTag: run-1

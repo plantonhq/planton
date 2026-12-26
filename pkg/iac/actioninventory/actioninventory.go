@@ -857,10 +857,10 @@ func (inv *GroupInventory) GroupScopes(name string) []string {
 // disagree on it.
 const groupsHeader = `# GENERATED -- DO NOT EDIT. Refresh with ` + "`make generate-action-inventory`" + `.
 # Committed snapshot of the provider's own permission-group inventory,
-# scoped to exactly the group names the committed runner permissions
-# manifests (catalog/*/*/iac/permissions.yaml) reference. The conformance
-# gate in this package proves every manifest (name, scope) pair exists
-# here -- a permission group the provider never defined cannot ship. The
+# whole: every group the provider defines, at every scope. The conformance
+# gate in this package proves every (name, scope) pair a runner permissions
+# manifest (catalog/*/*/iac/permissions.yaml) names exists here -- a
+# permission group the provider never defined cannot ship. The
 # endpoint serves latest-only content; provenance is the URL plus the
 # retrieval date.
 `

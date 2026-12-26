@@ -63,10 +63,6 @@ variable "spec" {
       environment        = optional(string, "")
       namespace_id       = optional(string, "")
       dispatch_namespace = optional(string, "")
-      retry = optional(object({
-        max_attempts = optional(number)
-        timeout_ms   = optional(number)
-      }))
     })), [])
     analytics_engine_datasets = optional(list(object({
       name    = string
@@ -138,9 +134,7 @@ variable "spec" {
     }))
     logpush = optional(bool, false)
     tail_consumers = optional(list(object({
-      service     = string
-      environment = optional(string, "")
-      namespace   = optional(string, "")
+      service = string
     })), [])
     assets = optional(object({
       directory = optional(string)
@@ -189,9 +183,6 @@ variable "spec" {
         })), [])
       })), [])
     }))
-    keep_assets   = optional(bool, false)
-    keep_bindings = optional(list(string), [])
-    usage_model   = optional(string, "")
     cache_options = optional(object({
       enabled             = optional(bool, false)
       cross_version_cache = optional(bool, false)
@@ -201,6 +192,12 @@ variable "spec" {
       cache = optional(object({
         enabled = optional(bool, false)
       }))
+      container      = optional(string, "")
+      renamed_to     = optional(string, "")
+      state          = optional(string, "")
+      storage        = optional(string, "")
+      transfer_from  = optional(string, "")
+      transferred_to = optional(string, "")
     })), {})
     package_dependencies = optional(list(object({
       name                 = string
@@ -211,7 +208,6 @@ variable "spec" {
       workers_message = optional(string, "")
       workers_tag     = optional(string, "")
     }))
-    body_part    = optional(string, "")
     content_type = optional(string, "")
     mtls_certificates = optional(list(object({
       name           = string
@@ -260,6 +256,8 @@ variable "spec" {
     workflows = optional(list(object({
       name          = string
       workflow_name = string
+      class_name    = optional(string, "")
+      script_name   = optional(string, "")
     })), [])
     pipelines = optional(list(object({
       name     = string
@@ -312,10 +310,7 @@ variable "spec" {
       name       = string
       network_id = optional(string, "")
       tunnel_id  = optional(string, "")
-    })), [])
-    tail_consumer_bindings = optional(list(object({
-      name    = string
-      service = string
+      identity   = optional(string, "")
     })), [])
     worker_loaders = optional(list(object({
       name = string
@@ -336,12 +331,7 @@ variable "spec" {
       name   = string
       app_id = string
     })), [])
-    code_update_strategy = optional(object({
-      mode      = string
-      max_delay = optional(number)
-    }))
-    bindings_inherit = optional(string, "")
-    force            = optional(bool)
+    force = optional(bool)
     files = optional(map(object({
       content_type   = string
       content_base64 = optional(string)
@@ -350,5 +340,77 @@ variable "spec" {
         path   = string
       }))
     })), {})
+    tags = optional(list(string), [])
+    previews_base_config = optional(object({
+      cache_options = optional(object({
+        enabled             = optional(bool, false)
+        cross_version_cache = optional(bool, false)
+      }))
+      env = optional(map(object({
+        type = string
+      })), {})
+      limits = optional(object({
+        cpu_ms      = optional(number, 0)
+        subrequests = optional(number, 0)
+      }))
+      logpush = optional(bool)
+      observability = optional(object({
+        enabled            = optional(bool, false)
+        head_sampling_rate = optional(number, 0)
+        logs = optional(object({
+          enabled            = optional(bool, false)
+          invocation_logs    = optional(bool, false)
+          destinations       = optional(list(string), [])
+          head_sampling_rate = optional(number, 0)
+          persist            = optional(bool)
+        }))
+        traces = optional(object({
+          destinations       = optional(list(string), [])
+          enabled            = optional(bool, false)
+          head_sampling_rate = optional(number, 0)
+          persist            = optional(bool)
+          propagation_policy = optional(string, "")
+        }))
+        agents = optional(object({
+          enabled            = optional(bool, false)
+          head_sampling_rate = optional(number, 0)
+          persist            = optional(bool)
+        }))
+        redact_query_string = optional(bool, false)
+        issues = optional(object({
+          enabled = optional(bool)
+        }))
+      }))
+      placement = optional(object({
+        mode = optional(string, "")
+        target = optional(object({
+          region   = optional(string, "")
+          hostname = optional(string, "")
+          host     = optional(string, "")
+        }))
+      }))
+      tail_consumers = optional(list(object({
+        service = string
+      })), [])
+    }))
+    containers = optional(list(object({
+      class_name = string
+    })), [])
+    deployment = optional(object({
+      versions = optional(list(object({
+        current    = optional(bool)
+        version_id = optional(string)
+        percentage = optional(number, 0)
+      })), [])
+      strategy = optional(string)
+      annotations = optional(object({
+        workers_message = optional(string, "")
+      }))
+      code_update_strategy = optional(object({
+        mode      = string
+        max_delay = optional(number)
+      }))
+      force = optional(bool)
+    }))
   })
 }

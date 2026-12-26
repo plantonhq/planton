@@ -1,6 +1,7 @@
 package tofumodule
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -40,7 +41,7 @@ import (
 //   - r2 bundle: the connection carries an R2 key pair and an endpoint override pointing at a
 //     local fake S3 server that serves the bundle as application/javascript (a type the storage
 //     provider's plain `body` attribute leaves empty). The plan must sign with exactly the
-//     connection's key, and the bundle's bytes must land in the planned script content.
+//     connection's key, and the bundle's bytes must land in the version's planned main module.
 //
 // The providers are downloaded from the registry on a cold plugin cache (pass TF_PLUGIN_CACHE_DIR
 // to reuse one), so this runs only when asked: PLANTON_TF_PLAN_GUARDS=1 with `tofu` on PATH.
@@ -101,7 +102,7 @@ func TestCloudflareWorkerPlansWithOnlyItsConnection_R2Bundle(t *testing.T) {
 				t.Errorf("the bundle was never read with the connection's R2 access key; requests seen: %v", s3.seen())
 			}
 			if got := plannedScriptContent(t, binary, workDir); got != isolatedPlanBundle {
-				t.Errorf("planned script content = %q, want the bundle's bytes %q", got, isolatedPlanBundle)
+				t.Errorf("planned main module = %q, want the bundle's bytes %q", got, isolatedPlanBundle)
 			}
 		})
 	}
@@ -203,7 +204,8 @@ func isolatedPlan(t *testing.T, binary, workDir string, manifestObject proto.Mes
 	return combined.String(), nil
 }
 
-// plannedScriptContent reads the planned content of the Worker script from the saved plan.
+// plannedScriptContent reads the planned main module of the Worker's version from the saved
+// plan: the bytes of the module named index.js, decoded from the base64 the version carries.
 func plannedScriptContent(t *testing.T, binary, workDir string) string {
 	t.Helper()
 	cmd := exec.Command(binary, "show", "-json", "tfplan")
@@ -225,12 +227,25 @@ func plannedScriptContent(t *testing.T, binary, workDir string) string {
 		t.Fatalf("parse plan json: %v", err)
 	}
 	for _, rc := range plan.ResourceChanges {
-		if rc.Address == "cloudflare_workers_script.main" {
-			content, _ := rc.Change.After["content"].(string)
-			return content
+		if rc.Address != "cloudflare_worker_version.main" {
+			continue
 		}
+		modules, _ := rc.Change.After["modules"].([]any)
+		for _, m := range modules {
+			module, _ := m.(map[string]any)
+			if module["name"] != "index.js" {
+				continue
+			}
+			encoded, _ := module["content_base64"].(string)
+			decoded, err := base64.StdEncoding.DecodeString(encoded)
+			if err != nil {
+				t.Fatalf("the main module's content is not base64: %v", err)
+			}
+			return string(decoded)
+		}
+		t.Fatalf("the planned version carries no index.js module: %v", modules)
 	}
-	t.Fatal("the plan carries no cloudflare_workers_script.main")
+	t.Fatal("the plan carries no cloudflare_worker_version.main")
 	return ""
 }
 

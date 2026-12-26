@@ -48,39 +48,36 @@ spec:
       pulumi_type: cloudflare:index/dnsRecord:DnsRecord
       id_format: "{zone_id}/{dns_record_id}"
     # --- Workers --------------------------------------------------------------
-    - terraform_type: cloudflare_workers_script
-      pulumi_type: cloudflare:index/workersScript:WorkersScript
-      id_format: "{account_id}/{script_name}"
-      # The v5.23.0 ImportState fetches only the script-content GET and
-      # unmarshals the raw body as JSON -- it restores nothing beyond the
-      # identity (account_id/script_name), and the settings Read that follows
-      # does not return main_module and reads collections back in normalized
-      # (empty-vs-null) form. A plan after a faithful import therefore shows
-      # in-place updates on exactly these attributes (measured live
-      # 2026-08-26); content, compatibility_date, and the identity stay under
-      # the round-trip oracle.
-      write_normalized_attributes:
-        - main_module
-        - bindings
-        - code_update_strategy
-        - compatibility_flags
-        - tail_consumers
-        - etag
-        - handlers
-        - has_assets
-        - has_modules
-        - last_deployed_from
-        - modified_on
-      # force (sent only on Delete) and bindings_inherit (sent only on
-      # upload) are query parameters the provider never reads back
-      # (workers_script/model.go at v5.30.0), so a blind import holds null
-      # for both.
+    # A Worker is three resources. The Worker imports by its immutable id
+    # (the script's tag, not its name); a version by the Worker and its own
+    # id; a deployment by the Worker's NAME and the deployment id (the
+    # newest entry of GET /accounts/{account_id}/workers/scripts/{name}/deployments
+    # is the one serving).
+    - terraform_type: cloudflare_worker
+      pulumi_type: cloudflare:index/worker:Worker
+      id_format: "{account_id}/{worker_id}"
+      # force is sent only on Delete, as a query parameter the provider never
+      # reads back, so a blind import holds null for it.
       config_only_attributes:
         - force
-        - bindings_inherit
-    - terraform_type: cloudflare_workers_script_subdomain
-      pulumi_type: cloudflare:index/workersScriptSubdomain:WorkersScriptSubdomain
-      id_format: "{account_id}/{script_name}"
+    - terraform_type: cloudflare_worker_version
+      pulumi_type: cloudflare:index/workerVersion:WorkerVersion
+      id_format: "{account_id}/{worker_id}/{version_id}"
+      notes: >-
+        Read restores a secret_text binding's value and the assets block only
+        from prior state (worker_version/resource.go at v5.30.0): Cloudflare
+        never returns either. A blind import of a version carrying secrets or
+        static assets therefore plans a replacement, which uploads the same
+        code as a new version and deletes nothing (the provider never deletes
+        a version). Scenarios carrying them skip the round trip with the
+        reason; the rest prove it.
+    - terraform_type: cloudflare_workers_deployment
+      pulumi_type: cloudflare:index/workersDeployment:WorkersDeployment
+      id_format: "{account_id}/{script_name}/{deployment_id}"
+      notes: >-
+        Every argument replaces a deployment and its force is never read
+        back; both modules ignore later changes to force, so an import needs
+        no tolerance for it.
     - terraform_type: cloudflare_workers_custom_domain
       pulumi_type: cloudflare:index/workersCustomDomain:WorkersCustomDomain
       id_format: "{account_id}/{domain_id}"

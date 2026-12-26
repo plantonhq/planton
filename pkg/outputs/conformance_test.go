@@ -7001,21 +7001,35 @@ func TestOutputsConformance(t *testing.T) {
 			mustPopulate: []string{"monitor_id", "monitor_type"},
 		},
 		{
-			// CloudflareWorker: both engines emit the script id and name (scalars),
-			// the custom-domain hostnames / route patterns (repeated strings), and
-			// the keyed maps import needs for custom domains and routes.
+			// CloudflareWorker: both engines emit the Worker's name, account and
+			// immutable id, the uploaded version's id and number (a number from
+			// both engines), the deployment's id and its versions with shares (a
+			// list of objects), the custom-domain hostnames / route patterns
+			// (repeated strings), and the keyed maps import needs for custom
+			// domains and routes.
 			name: "CloudflareWorker",
 			kind: catalogkind.CatalogKind_CloudflareWorker,
 			rawOutputs: map[string]interface{}{
-				"script_id":               "my-worker",
-				"script_name":             "my-worker",
+				"script_name":    "my-worker",
+				"account_id":     "0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d",
+				"worker_id":      "e3c4d5f6a7b84c9d8e7f6a5b4c3d2e1f",
+				"version_id":     "0e0d00f1-9ead-4883-926f-b303366c5dd0",
+				"version_number": float64(2),
+				"deployment_id":  "bb3cd008-749d-4071-ad73-ac8375e5fb5d",
+				"deployment_versions": []interface{}{
+					map[string]interface{}{"version_id": "91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d", "percentage": float64(90)},
+					map[string]interface{}{"version_id": "0e0d00f1-9ead-4883-926f-b303366c5dd0", "percentage": float64(10)},
+				},
 				"custom_domain_hostnames": []interface{}{"api.example.com"},
 				"route_patterns":          []interface{}{"api.example.com/*"},
 				"custom_domain_ids":       map[string]interface{}{"api.example.com": "dom-1"},
 				"route_ids":               map[string]interface{}{"0": "route-1"},
 				"route_zone_ids":          map[string]interface{}{"0": "023e105f4ecef8ad9ca31a8372d0c353"},
 			},
-			mustPopulate: []string{"script_id", "script_name", "custom_domain_hostnames", "route_patterns", "custom_domain_ids", "route_ids", "route_zone_ids"},
+			mustPopulate: []string{
+				"script_name", "account_id", "worker_id", "version_id", "version_number", "deployment_id",
+				"deployment_versions", "custom_domain_hostnames", "route_patterns", "custom_domain_ids", "route_ids", "route_zone_ids",
+			},
 		},
 		{
 			// CloudflareZeroTrustAccessApplication: both engines emit the

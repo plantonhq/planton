@@ -126,6 +126,25 @@ func (c *Client) ResourceExists(ctx context.Context, path string) (bool, error) 
 	}
 }
 
+// GetResult GETs a path relative to /client/v4/ and returns the v4
+// envelope's result. Anything but a 200 is an error naming the path.
+func (c *Client) GetResult(ctx context.Context, path string) (json.RawMessage, error) {
+	resp, body, err := c.get(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, errors.Errorf("GET %s returned %d: %s", path, resp.StatusCode, body)
+	}
+	var envelope struct {
+		Result json.RawMessage `json:"result"`
+	}
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return nil, errors.Errorf("GET %s returned 200 with an unparseable body: %s", path, body)
+	}
+	return envelope.Result, nil
+}
+
 // ResourcePresent reports whether a GET finds a resource that is still
 // present after applying opts. 404 and Cloudflare's 400 unknown-object
 // answers (see unknownObjectError) are always absent. A 200 (or a 202 --

@@ -21,29 +21,31 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// CloudflareWorkerOutputs captures the outputs after deploying a Cloudflare Worker.
+// CloudflareWorkerOutputs captures what the last apply of a Cloudflare Worker
+// made: the Worker, the version it uploaded, the deployment it declared, and
+// the addresses it serves on. Which versions serve right now is read live
+// from Cloudflare, never from these outputs: a deployment made in the
+// dashboard or with wrangler after the apply is not reflected here.
 type CloudflareWorkerOutputs struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The Cloudflare-assigned identifier of the deployed Worker script (equals the
-	// script name in v5).
-	ScriptId string `protobuf:"bytes,1,opt,name=script_id,json=scriptId,proto3" json:"script_id,omitempty"`
-	// The Worker script name — the target a service binding references.
-	ScriptName string `protobuf:"bytes,2,opt,name=script_name,json=scriptName,proto3" json:"script_name,omitempty"`
+	// The Worker's name: the target a service binding, route or custom domain
+	// references.
+	ScriptName string `protobuf:"bytes,1,opt,name=script_name,json=scriptName,proto3" json:"script_name,omitempty"`
 	// The custom-domain hostnames attached to this Worker.
-	CustomDomainHostnames []string `protobuf:"bytes,3,rep,name=custom_domain_hostnames,json=customDomainHostnames,proto3" json:"custom_domain_hostnames,omitempty"`
+	CustomDomainHostnames []string `protobuf:"bytes,2,rep,name=custom_domain_hostnames,json=customDomainHostnames,proto3" json:"custom_domain_hostnames,omitempty"`
 	// The route patterns mapped to this Worker.
-	RoutePatterns []string `protobuf:"bytes,4,rep,name=route_patterns,json=routePatterns,proto3" json:"route_patterns,omitempty"`
+	RoutePatterns []string `protobuf:"bytes,3,rep,name=route_patterns,json=routePatterns,proto3" json:"route_patterns,omitempty"`
 	// Cloudflare-assigned custom-domain ids, keyed by hostname (the for_each
 	// key). Needed so import can address cloudflare_workers_custom_domain as
 	// {account_id}/{domain_id}.
-	CustomDomainIds map[string]string `protobuf:"bytes,5,rep,name=custom_domain_ids,json=customDomainIds,proto3" json:"custom_domain_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	CustomDomainIds map[string]string `protobuf:"bytes,4,rep,name=custom_domain_ids,json=customDomainIds,proto3" json:"custom_domain_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Cloudflare-assigned route ids, keyed by the same index key the module
 	// uses for for_each (the list index as a string). Needed so import can
 	// address cloudflare_workers_route as {zone_id}/{route_id}.
-	RouteIds map[string]string `protobuf:"bytes,6,rep,name=route_ids,json=routeIds,proto3" json:"route_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	RouteIds map[string]string `protobuf:"bytes,5,rep,name=route_ids,json=routeIds,proto3" json:"route_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Zone id of each route, keyed the same way as route_ids. Import needs
 	// both halves of {zone_id}/{route_id}.
-	RouteZoneIds map[string]string `protobuf:"bytes,7,rep,name=route_zone_ids,json=routeZoneIds,proto3" json:"route_zone_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	RouteZoneIds map[string]string `protobuf:"bytes,6,rep,name=route_zone_ids,json=routeZoneIds,proto3" json:"route_zone_ids,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The Worker's public address on Cloudflare's workers.dev domain,
 	// https://<script_name>.<account subdomain>.workers.dev (for example
 	// "https://api.acme.workers.dev"), as Cloudflare reports it for this Worker.
@@ -51,7 +53,29 @@ type CloudflareWorkerOutputs struct {
 	// empty when the account has not yet claimed its workers.dev subdomain (a
 	// one-time choice in the Cloudflare dashboard under Workers & Pages). Use it
 	// to reach or smoke-test a Worker that has no custom domain or route.
-	WorkersDevUrl string `protobuf:"bytes,8,opt,name=workers_dev_url,json=workersDevUrl,proto3" json:"workers_dev_url,omitempty"`
+	WorkersDevUrl string `protobuf:"bytes,7,opt,name=workers_dev_url,json=workersDevUrl,proto3" json:"workers_dev_url,omitempty"`
+	// The Cloudflare account the Worker lives in, for reading the Worker's
+	// versions, deployments and analytics through Cloudflare's API.
+	AccountId string `protobuf:"bytes,8,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// The Worker's immutable Cloudflare id. Unlike its name, it changes when a
+	// Worker is deleted and created again under the same name, so it tells the
+	// Worker this apply made from a look-alike.
+	WorkerId string `protobuf:"bytes,9,opt,name=worker_id,json=workerId,proto3" json:"worker_id,omitempty"`
+	// The id of the version this apply uploaded (a UUID): the version a later
+	// deployment names to serve it again, as in a canary or a rollback.
+	VersionId string `protobuf:"bytes,10,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
+	// The uploaded version's number, counting up from 1 per Worker, as the
+	// dashboard and wrangler show it.
+	VersionNumber int64 `protobuf:"varint,11,opt,name=version_number,json=versionNumber,proto3" json:"version_number,omitempty"`
+	// The id of the deployment this apply made: the latest deployment Planton
+	// declared.
+	DeploymentId string `protobuf:"bytes,12,opt,name=deployment_id,json=deploymentId,proto3" json:"deployment_id,omitempty"`
+	// The versions that deployment serves and their shares, with "current"
+	// resolved to the uploaded version's id.
+	DeploymentVersions []*CloudflareWorkerDeployedVersion `protobuf:"bytes,13,rep,name=deployment_versions,json=deploymentVersions,proto3" json:"deployment_versions,omitempty"`
+	// The Worker script's id, which in Cloudflare's v5 API equals its name (the
+	// same value as script_name).
+	ScriptId      string `protobuf:"bytes,14,opt,name=script_id,json=scriptId,proto3" json:"script_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -84,13 +108,6 @@ func (x *CloudflareWorkerOutputs) ProtoReflect() protoreflect.Message {
 // Deprecated: Use CloudflareWorkerOutputs.ProtoReflect.Descriptor instead.
 func (*CloudflareWorkerOutputs) Descriptor() ([]byte, []int) {
 	return file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *CloudflareWorkerOutputs) GetScriptId() string {
-	if x != nil {
-		return x.ScriptId
-	}
-	return ""
 }
 
 func (x *CloudflareWorkerOutputs) GetScriptName() string {
@@ -142,21 +159,134 @@ func (x *CloudflareWorkerOutputs) GetWorkersDevUrl() string {
 	return ""
 }
 
+func (x *CloudflareWorkerOutputs) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *CloudflareWorkerOutputs) GetWorkerId() string {
+	if x != nil {
+		return x.WorkerId
+	}
+	return ""
+}
+
+func (x *CloudflareWorkerOutputs) GetVersionId() string {
+	if x != nil {
+		return x.VersionId
+	}
+	return ""
+}
+
+func (x *CloudflareWorkerOutputs) GetVersionNumber() int64 {
+	if x != nil {
+		return x.VersionNumber
+	}
+	return 0
+}
+
+func (x *CloudflareWorkerOutputs) GetDeploymentId() string {
+	if x != nil {
+		return x.DeploymentId
+	}
+	return ""
+}
+
+func (x *CloudflareWorkerOutputs) GetDeploymentVersions() []*CloudflareWorkerDeployedVersion {
+	if x != nil {
+		return x.DeploymentVersions
+	}
+	return nil
+}
+
+func (x *CloudflareWorkerOutputs) GetScriptId() string {
+	if x != nil {
+		return x.ScriptId
+	}
+	return ""
+}
+
+// CloudflareWorkerDeployedVersion is one version of a deployment and its share.
+type CloudflareWorkerDeployedVersion struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The version's id (a UUID).
+	VersionId string `protobuf:"bytes,1,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
+	// The share of requests it serves, 0 to 100.
+	Percentage    float64 `protobuf:"fixed64,2,opt,name=percentage,proto3" json:"percentage,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloudflareWorkerDeployedVersion) Reset() {
+	*x = CloudflareWorkerDeployedVersion{}
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloudflareWorkerDeployedVersion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloudflareWorkerDeployedVersion) ProtoMessage() {}
+
+func (x *CloudflareWorkerDeployedVersion) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloudflareWorkerDeployedVersion.ProtoReflect.Descriptor instead.
+func (*CloudflareWorkerDeployedVersion) Descriptor() ([]byte, []int) {
+	return file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CloudflareWorkerDeployedVersion) GetVersionId() string {
+	if x != nil {
+		return x.VersionId
+	}
+	return ""
+}
+
+func (x *CloudflareWorkerDeployedVersion) GetPercentage() float64 {
+	if x != nil {
+		return x.Percentage
+	}
+	return 0
+}
+
 var File_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	":catalog/cloudflare/cloudflareworker/v1alpha1/outputs.proto\x120dev.planton.cloudflare.cloudflareworker.v1alpha1\"\xa7\x06\n" +
-	"\x17CloudflareWorkerOutputs\x12\x1b\n" +
-	"\tscript_id\x18\x01 \x01(\tR\bscriptId\x12\x1f\n" +
-	"\vscript_name\x18\x02 \x01(\tR\n" +
+	":catalog/cloudflare/cloudflareworker/v1alpha1/outputs.proto\x120dev.planton.cloudflare.cloudflareworker.v1alpha1\"\xd3\b\n" +
+	"\x17CloudflareWorkerOutputs\x12\x1f\n" +
+	"\vscript_name\x18\x01 \x01(\tR\n" +
 	"scriptName\x126\n" +
-	"\x17custom_domain_hostnames\x18\x03 \x03(\tR\x15customDomainHostnames\x12%\n" +
-	"\x0eroute_patterns\x18\x04 \x03(\tR\rroutePatterns\x12\x8a\x01\n" +
-	"\x11custom_domain_ids\x18\x05 \x03(\v2^.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.CustomDomainIdsEntryR\x0fcustomDomainIds\x12t\n" +
-	"\troute_ids\x18\x06 \x03(\v2W.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteIdsEntryR\brouteIds\x12\x81\x01\n" +
-	"\x0eroute_zone_ids\x18\a \x03(\v2[.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteZoneIdsEntryR\frouteZoneIds\x12&\n" +
-	"\x0fworkers_dev_url\x18\b \x01(\tR\rworkersDevUrl\x1aB\n" +
+	"\x17custom_domain_hostnames\x18\x02 \x03(\tR\x15customDomainHostnames\x12%\n" +
+	"\x0eroute_patterns\x18\x03 \x03(\tR\rroutePatterns\x12\x8a\x01\n" +
+	"\x11custom_domain_ids\x18\x04 \x03(\v2^.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.CustomDomainIdsEntryR\x0fcustomDomainIds\x12t\n" +
+	"\troute_ids\x18\x05 \x03(\v2W.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteIdsEntryR\brouteIds\x12\x81\x01\n" +
+	"\x0eroute_zone_ids\x18\x06 \x03(\v2[.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteZoneIdsEntryR\frouteZoneIds\x12&\n" +
+	"\x0fworkers_dev_url\x18\a \x01(\tR\rworkersDevUrl\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\b \x01(\tR\taccountId\x12\x1b\n" +
+	"\tworker_id\x18\t \x01(\tR\bworkerId\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\n" +
+	" \x01(\tR\tversionId\x12%\n" +
+	"\x0eversion_number\x18\v \x01(\x03R\rversionNumber\x12#\n" +
+	"\rdeployment_id\x18\f \x01(\tR\fdeploymentId\x12\x82\x01\n" +
+	"\x13deployment_versions\x18\r \x03(\v2Q.dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDeployedVersionR\x12deploymentVersions\x12\x1b\n" +
+	"\tscript_id\x18\x0e \x01(\tR\bscriptId\x1aB\n" +
 	"\x14CustomDomainIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +
@@ -165,7 +295,13 @@ const file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDesc = 
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a?\n" +
 	"\x11RouteZoneIdsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x8d\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"`\n" +
+	"\x1fCloudflareWorkerDeployedVersion\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\x01 \x01(\tR\tversionId\x12\x1e\n" +
+	"\n" +
+	"percentage\x18\x02 \x01(\x01R\n" +
+	"percentageB\x8d\x03\n" +
 	"4com.dev.planton.cloudflare.cloudflareworker.v1alpha1B\fOutputsProtoP\x01Zbgithub.com/plantonhq/planton/catalog/cloudflare/cloudflareworker/v1alpha1;cloudflareworkerv1alpha1\xa2\x02\x04DPCC\xaa\x020Dev.Planton.Cloudflare.Cloudflareworker.V1alpha1\xca\x020Dev\\Planton\\Cloudflare\\Cloudflareworker\\V1alpha1\xe2\x02<Dev\\Planton\\Cloudflare\\Cloudflareworker\\V1alpha1\\GPBMetadata\xea\x024Dev::Planton::Cloudflare::Cloudflareworker::V1alpha1b\x06proto3"
 
 var (
@@ -180,22 +316,24 @@ func file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDescGZIP
 	return file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDescData
 }
 
-var file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_goTypes = []any{
-	(*CloudflareWorkerOutputs)(nil), // 0: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs
-	nil,                             // 1: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.CustomDomainIdsEntry
-	nil,                             // 2: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteIdsEntry
-	nil,                             // 3: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteZoneIdsEntry
+	(*CloudflareWorkerOutputs)(nil),         // 0: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs
+	(*CloudflareWorkerDeployedVersion)(nil), // 1: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDeployedVersion
+	nil,                                     // 2: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.CustomDomainIdsEntry
+	nil,                                     // 3: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteIdsEntry
+	nil,                                     // 4: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteZoneIdsEntry
 }
 var file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_depIdxs = []int32{
-	1, // 0: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.custom_domain_ids:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.CustomDomainIdsEntry
-	2, // 1: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.route_ids:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteIdsEntry
-	3, // 2: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.route_zone_ids:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteZoneIdsEntry
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 0: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.custom_domain_ids:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.CustomDomainIdsEntry
+	3, // 1: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.route_ids:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteIdsEntry
+	4, // 2: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.route_zone_ids:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.RouteZoneIdsEntry
+	1, // 3: dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerOutputs.deployment_versions:type_name -> dev.planton.cloudflare.cloudflareworker.v1alpha1.CloudflareWorkerDeployedVersion
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_init() }
@@ -209,7 +347,7 @@ func file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDesc), len(file_catalog_cloudflare_cloudflareworker_v1alpha1_outputs_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -16,10 +16,6 @@ spec:
       sku_meter: Workers requests and CPU time
       pricing_unit: CPU milliseconds
       impact: Caps CPU time per invocation -- a hard brake on the CPU-milliseconds meter that turns a runaway invocation into an error instead of a bill. Zero rides the plan default (30 seconds, raisable to 5 minutes).
-    - field_path: usage_model
-      sku_meter: Workers requests and CPU time
-      pricing_unit: ""
-      impact: Selects BETWEEN metering models rather than scaling one -- standard is the current model; bundled and unbound are legacy models Cloudflare advises moving off. Changing it only affects billable usage, never behavior.
     - field_path: cache_options
       sku_meter: Workers requests and CPU time
       pricing_unit: requests
@@ -57,5 +53,5 @@ spec:
     - request volume is traffic-driven -- whatever exposure surface receives it (workers.dev, custom domains, pattern routes, service bindings from other Workers, cron schedules), no manifest can know it
     - CPU milliseconds per invocation are code-driven, and duration is explicitly not billed on the Standard model
     - usage the script generates through its bindings (KV operations, D1 rows, R2 operations, queued messages, Durable Objects, AI inference, and the rest) bills on the bound services' own meters, not here
-    - the monthly Workers Paid subscription is account-level plan spend chosen at the account -- no field in this spec pins or creates it (usage_model selects a metering model within a plan, not the plan itself)
+    - the monthly Workers Paid subscription is account-level plan spend chosen at the account -- no field in this spec pins or creates it
   notes: "A deployed Worker with no traffic costs nothing -- the dominant meter is requests plus CPU time on the account's Workers plan, from Cloudflare's pricing page for the Standard usage model: requests include 10 million per month, then bill per additional million; CPU time includes 30 million CPU milliseconds per month, then bills per additional million CPU milliseconds; and \"No charge or limit for duration\" (https://developers.cloudflare.com/workers/platform/pricing/, retrieved 2026-08-22). These are list-price overage rates past the plan's included allotments, never netted. The same page states the Workers Paid plan carries a monthly minimum charge for an account and that \"There are no additional charges for data transfer (egress) or throughput (bandwidth)\". A pure static-asset Worker (assets without a script) serves free at any traffic level. The one flat-fee surface in this spec is observability and logging, and even those meters are event-driven with zero traffic."

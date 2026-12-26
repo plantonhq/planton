@@ -1,14 +1,15 @@
 # Cloudflare Worker
 
-Deploys a Cloudflare Worker — a script that runs on Cloudflare's edge — with its bindings, routing, schedules, and runtime settings. Bindings are grouped by type (the wrangler.toml grain) and each cross-resource binding accepts a literal or a reference to the producing resource, so a Worker composes as a real node in the resource graph.
+Deploys a Cloudflare Worker — a script that runs on Cloudflare's edge — with its bindings, routing, schedules, and runtime settings, and declares which of its versions serve: all requests on the new version, a canary split, or a rollback to an earlier one. Bindings are grouped by type (the wrangler.toml grain) and each cross-resource binding accepts a literal or a reference to the producing resource, so a Worker composes as a real node in the resource graph.
 
 ## What Gets Created
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Workers Script** — the serverless function, from inline `content` or an R2 `r2Bundle`, with any extra module, Wasm or data parts (`files`) and optional static `assets` (from a folder on the deploy machine or a folder in R2)
-- **Bindings** — typed lists (vars, secrets, KV, R2, D1, Hyperdrive, services, queues, Durable Objects, and the rest of the provider's binding types) flattened into the script's bindings array
-- **workers.dev subdomain** — created only when `workersDev.enabled` is true
+- **Worker** — the Worker itself: its name, workers.dev exposure, logs, tags, tail consumers and the settings new Previews start from
+- **Worker version** — an immutable version of the code, from inline `content` or an R2 `r2Bundle`, with any extra module, Wasm or data modules (`files`), optional static `assets` (from a folder on the deploy machine or a folder in R2) and every binding. A new version is uploaded only when one of these changes; earlier versions stay at Cloudflare for a rollback
+- **Deployment** — which versions serve and their shares, from `deployment` (the uploaded version at 100% when unset); created only when it or the version changes, so an unchanged apply leaves what serves alone
+- **Bindings** — typed lists (vars, secrets, KV, R2, D1, Hyperdrive, services, queues, Durable Objects, and the rest of the provider's binding types) flattened into the version's bindings array
 - **Custom domains** — one managed hostname (automatic TLS) per `customDomains` entry, routing the hostname, its preview subdomains, or both
 - **Routes** — one pattern-based route per `routes` entry
 - **Cron trigger** — created only when `schedules` is set
@@ -82,17 +83,19 @@ These are the most important decisions when configuring a Worker. Explore the fu
 
 **Static assets source** — `assets.directory` for a folder on the machine that runs the deploy, `assets.r2` (`bucket` + `prefix`) for a site a CI job built and uploaded to R2. Planton places the R2 folder's files on the deploy machine before the engine runs, so an unchanged build plans no change. A prefix with no objects stops the deploy with an error naming it.
 
-**Extra parts** — `files` uploads modules the script imports, Wasm modules, and text or binary data beside it, keyed by part name, each inline (`contentBase64`) or from an R2 object. The bytes are uploaded exactly as given. `dataBlobs`, `textBlobs` and `wasmModules` bindings name a part of `files`.
+**Versions and deployment** — no `deployment` serves the uploaded version to every request. A canary keeps the serving version at 90 by its id and sends `current: true` 10; a rollback names an earlier version at 100 and uploads nothing. A deployment holds one or two versions whose shares add up to 100; a Worker with Durable Object `migrations` serves one version at a time. `annotations` names each version (a message and a tag Cloudflare shows beside it).
 
-**Bindings** — grouped by type. Cross-resource fields take a literal or `valueFrom`. Secrets and secret-key material are sensitive. Worker Loader, Messaging, Artifacts, K2 and Flagship bindings take literals. A Durable Object binding can bound its call retries (`retry`).
+**Extra modules** — `files` uploads modules the script imports, Wasm modules, and text or binary data beside it, keyed by module name, each inline (`contentBase64`) or from an R2 object. The bytes are uploaded exactly as given. `dataBlobs`, `textBlobs` and `wasmModules` bindings name a module of `files`.
 
-**Routing** — `workersDev` for `*.workers.dev`, `customDomains` for managed hostnames, `routes` for zone patterns. A custom domain's `enabled` (default true) and `previewsEnabled` (default false) cannot both be false; changing either replaces the domain.
+**Bindings** — grouped by type. Cross-resource fields take a literal or `valueFrom`. Secrets and secret-key material are sensitive. Worker Loader, Messaging, Artifacts, K2 and Flagship bindings take literals. A secret set outside the manifest (`wrangler secret put`, the dashboard) survives an upload only when `inheritBindings` names it.
+
+**Routing** — `workersDev` for `*.workers.dev` (written on every apply), `customDomains` for managed hostnames, `routes` for zone patterns, each created after the deployment. A custom domain's `enabled` (default true) and `previewsEnabled` (default false) cannot both be false; changing either replaces the domain.
 
 **Observability** — logs, traces and Agents observability each keep their data unless `persist: false`; `issues` turns on real-time Issues and `redactQueryString` strips query strings from logged URLs.
 
-**Durable Object updates and deletes** — `codeUpdateStrategy` applies new Durable Object code immediately or defers it up to `maxDelay` seconds. `force` lets a destroy delete a Worker other Workers still reference. `bindingsInherit: strict` fails an upload whose inherited bindings cannot be resolved.
+**Durable Object updates and deletes** — `deployment.codeUpdateStrategy` applies the deployed Durable Object code immediately or defers it up to `maxDelay` seconds. `force` lets a destroy delete a Worker other Workers still reference; `deployment.force` lets a deployment through when Cloudflare would block it.
 
-**Migrations** — Durable Object class create/rename/transfer/delete. Cloudflare treats the tag as a one-shot; a second apply of the same `newTag` is rejected.
+**Migrations and exports** — `migrations` creates, renames, transfers or deletes Durable Object classes when the version is deployed; Cloudflare treats the tag as a one-shot. `exports` declares the classes and entrypoints instead (the two are exclusive), and `containers` attaches containers to classes.
 
 ## Outputs and Dependencies
 
@@ -105,7 +108,7 @@ These are the most important decisions when configuring a Worker. Explore the fu
 | **Cloudflare R2 Bucket** (optional) | `r2Buckets[].bucketName`, `r2Bundle.bucket`, `files.*.r2.bucket`, `assets.r2.bucket` | `status.outputs.bucket_name` |
 | **Cloudflare Hyperdrive Config** (optional) | `hyperdriveConfigs[].configId` | `status.outputs.hyperdrive_id` |
 | **Cloudflare Queue** (optional) | `queues[].queueName` | `status.outputs.queue_name` |
-| **Cloudflare Worker** (optional) | `services[].service`, `durableObjects[].scriptName`, `tailConsumers[].service`, `dispatchNamespaces[].outbound.worker.service` | `status.outputs.script_name` |
+| **Cloudflare Worker** (optional) | `services[].service`, `durableObjects[].scriptName`, `workflows[].scriptName`, `tailConsumers[].service`, `previewsBaseConfig.tailConsumers[].service`, `dispatchNamespaces[].outbound.worker.service` | `status.outputs.script_name` |
 | **Cloudflare DNS Zone** (optional) | `customDomains[].zoneId`, `routes[].zoneId` | `status.outputs.zone_id` |
 | **Cloudflare Zero Trust Tunnel** (optional) | `vpcNetworks[].tunnelId` | `status.outputs.tunnel_id` |
 
@@ -118,11 +121,13 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `script_name` | The script name | Service bindings, tail consumers, and Durable Object bindings on other Workers; a Cloudflare Queue's worker consumer; a Pages project's service binding |
 | `workers_dev_url` | `https://<name>.<account-subdomain>.workers.dev` when `workersDev.enabled`, empty otherwise | Smoke-testing or linking to a Worker that has no custom domain |
 
-`status.outputs` also carries `script_id`, the attached `custom_domain_hostnames` and `route_patterns`, and the ID maps (`custom_domain_ids`, `route_ids`, `route_zone_ids`) that make the routes and domains importable.
+| `version_id` | The version this apply uploaded | A later `deployment` that keeps it serving (a canary) or returns to it (a rollback) |
+
+`status.outputs` also carries `account_id`, the Worker's immutable `worker_id`, `version_number`, the `deployment_id` and its `deployment_versions` with their shares, the attached `custom_domain_hostnames` and `route_patterns`, and the ID maps (`custom_domain_ids`, `route_ids`, `route_zone_ids`) that make the routes and domains importable. Which versions serve right now is read from Cloudflare, never from the outputs.
 
 ## Common Patterns
 
-**API with custom domain** — CI-built bundle in R2, KV + D1 by reference, managed custom domain. Start from the **Edge API with Custom Domain** preset.
+**API with custom domain and a canary** — CI-built bundle in R2, KV + D1 by reference, managed custom domain, the new version at 10%. Start from the **Edge API with Custom Domain** preset.
 
 **Minimal worker** — inline content, workers.dev only. Start from the **Minimal Worker** preset.
 

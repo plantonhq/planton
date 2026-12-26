@@ -1,6 +1,7 @@
 package cloudflareworkerv1alpha1
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -163,7 +164,7 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			in.Spec.SendEmail = []*CloudflareWorkerSendEmailBinding{{Name: "EMAIL", DestinationAddress: "ops@example.com"}}
 			in.Spec.SecretsStoreSecrets = []*CloudflareWorkerSecretsStoreBinding{{Name: "STORE", StoreId: "store-1", SecretName: "api-key"}}
 			in.Spec.SecretKeys = []*CloudflareWorkerSecretKeyBinding{{Name: "KEY", Algorithm: `{"name":"HMAC","hash":"SHA-256"}`, Format: "raw", Usages: []string{"sign"}, KeyBase64: "YQ=="}}
-			in.Spec.Workflows = []*CloudflareWorkerWorkflowBinding{{Name: "WF", WorkflowName: "orders"}}
+			in.Spec.Workflows = []*CloudflareWorkerWorkflowBinding{{Name: "WF", WorkflowName: "orders", ClassName: "OrdersWorkflow", ScriptName: ref("orders-worker")}}
 			in.Spec.Pipelines = []*CloudflareWorkerPipelineBinding{{Name: "PIPE", Pipeline: "events"}}
 			in.Spec.JsonBindings = []*CloudflareWorkerJsonBinding{{Name: "CFG", Json: `{"a":1}`}}
 			in.Spec.InheritBindings = []*CloudflareWorkerInheritBinding{{Name: "OLD", VersionId: "latest"}}
@@ -171,8 +172,7 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			in.Spec.Files = map[string]*CloudflareWorkerFile{"data.bin": inlineFile("application/octet-stream", "AAEC")}
 			in.Spec.Browsers = []*CloudflareWorkerNamedBinding{{Name: "BROWSER"}}
 			in.Spec.AiSearch = []*CloudflareWorkerAiSearchBinding{{Name: "SEARCH", InstanceName: "docs"}}
-			in.Spec.VpcNetworks = []*CloudflareWorkerVpcNetworkBinding{{Name: "NET", NetworkId: "cf1:network"}}
-			in.Spec.TailConsumerBindings = []*CloudflareWorkerTailConsumerBinding{{Name: "TAIL", Service: ref("tail-worker")}}
+			in.Spec.VpcNetworks = []*CloudflareWorkerVpcNetworkBinding{{Name: "NET", NetworkId: "cf1:network", Identity: "runtime-email-alpha"}}
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
 
@@ -213,19 +213,10 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
 
-		ginkgo.It("accepts a Durable Object retry policy, zero attempts included", func() {
-			in := validWorker()
-			in.Spec.DurableObjects = []*CloudflareWorkerDurableObjectBinding{
-				{Name: "ROOMS", ClassName: "Room", Retry: &CloudflareWorkerDurableObjectRetry{MaxAttempts: proto.Int64(0)}},
-				{Name: "CARTS", ClassName: "Cart", Retry: &CloudflareWorkerDurableObjectRetry{MaxAttempts: proto.Int64(10), TimeoutMs: proto.Int64(500)}},
-			}
-			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
-		})
-
 		ginkgo.It("accepts both code update strategies", func() {
 			for _, mode := range []string{"immediate", "deferred"} {
 				in := validWorker()
-				in.Spec.CodeUpdateStrategy = &CloudflareWorkerCodeUpdateStrategy{Mode: mode, MaxDelay: proto.Float64(0.5)}
+				in.Spec.Deployment = &CloudflareWorkerDeployment{CodeUpdateStrategy: &CloudflareWorkerCodeUpdateStrategy{Mode: mode, MaxDelay: proto.Float64(0.5)}}
 				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil(), mode)
 			}
 		})
@@ -253,9 +244,8 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
 		})
 
-		ginkgo.It("accepts a strict bindings_inherit, force, and an assets base_path", func() {
+		ginkgo.It("accepts force and an assets base_path", func() {
 			in := validWorker()
-			in.Spec.BindingsInherit = "strict"
 			in.Spec.Force = proto.Bool(true)
 			in.Spec.Assets = &CloudflareWorkerAssets{
 				Source: &CloudflareWorkerAssets_Directory{Directory: "dist"},
@@ -297,19 +287,6 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			}
 		})
 
-		ginkgo.It("rejects Durable Object retry limits out of range", func() {
-			for _, retry := range []*CloudflareWorkerDurableObjectRetry{
-				{MaxAttempts: proto.Int64(11)},
-				{MaxAttempts: proto.Int64(-1)},
-				{TimeoutMs: proto.Int64(499)},
-				{TimeoutMs: proto.Int64(60001)},
-			} {
-				in := validWorker()
-				in.Spec.DurableObjects = []*CloudflareWorkerDurableObjectBinding{{Name: "ROOMS", ClassName: "Room", Retry: retry}}
-				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
-			}
-		})
-
 		ginkgo.It("rejects a code update strategy with no mode, an unknown mode, or a delay out of range", func() {
 			for _, strategy := range []*CloudflareWorkerCodeUpdateStrategy{
 				{},
@@ -318,7 +295,7 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 				{Mode: "deferred", MaxDelay: proto.Float64(-1)},
 			} {
 				in := validWorker()
-				in.Spec.CodeUpdateStrategy = strategy
+				in.Spec.Deployment = &CloudflareWorkerDeployment{CodeUpdateStrategy: strategy}
 				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 			}
 		})
@@ -346,11 +323,8 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			}
 		})
 
-		ginkgo.It("rejects an unknown bindings_inherit and a base_path without a leading slash", func() {
+		ginkgo.It("rejects a base_path without a leading slash", func() {
 			in := validWorker()
-			in.Spec.BindingsInherit = "loose"
-			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
-			in = validWorker()
 			in.Spec.Assets = &CloudflareWorkerAssets{
 				Source: &CloudflareWorkerAssets_Directory{Directory: "dist"},
 				Config: &CloudflareWorkerAssetsConfig{BasePath: "docs/"},
@@ -364,12 +338,6 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects a part named metadata", func() {
-			in := validWorker()
-			in.Spec.Files = map[string]*CloudflareWorkerFile{"metadata": inlineFile("application/json", "e30=")}
-			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
-		})
-
 		ginkgo.It("rejects a part named after the main module, set or defaulted", func() {
 			in := validWorker()
 			in.Spec.Files = map[string]*CloudflareWorkerFile{"index.js": inlineFile("application/javascript+module", "")}
@@ -378,15 +346,6 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			in.Spec.MainModule = "worker.js"
 			in.Spec.Files = map[string]*CloudflareWorkerFile{"worker.js": inlineFile("application/javascript+module", "")}
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
-		})
-
-		ginkgo.It("rejects a part named script, or after body_part, on a service-worker script", func() {
-			for _, part := range []string{"script", "worker.js"} {
-				in := validWorker()
-				in.Spec.BodyPart = "worker.js"
-				in.Spec.Files = map[string]*CloudflareWorkerFile{part: inlineFile("text/plain", "aGk=")}
-				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil(), part)
-			}
 		})
 
 		ginkgo.It("rejects a part with no source, no content type, malformed base64, or an empty name", func() {
@@ -544,22 +503,9 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 
-		ginkgo.It("rejects body_part set together with main_module", func() {
-			in := validWorker()
-			in.Spec.BodyPart = "worker.js"
-			in.Spec.MainModule = "index.js"
-			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
-		})
-
 		ginkgo.It("rejects an invalid content_type", func() {
 			in := validWorker()
 			in.Spec.ContentType = "text/plain"
-			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
-		})
-
-		ginkgo.It("rejects an invalid usage_model", func() {
-			in := validWorker()
-			in.Spec.UsageModel = "enterprise"
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 
@@ -575,8 +521,233 @@ var _ = ginkgo.Describe("CloudflareWorkerSpec Custom Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
 		})
 	})
+
+	ginkgo.Describe("The declared deployment", func() {
+		const earlier = "91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d"
+		const other = "0e0d00f1-9ead-4883-926f-b303366c5dd0"
+		current := func(p float64) *CloudflareWorkerDeploymentVersion {
+			return &CloudflareWorkerDeploymentVersion{Target: &CloudflareWorkerDeploymentVersion_Current{Current: true}, Percentage: p}
+		}
+		byID := func(id string, p float64) *CloudflareWorkerDeploymentVersion {
+			return &CloudflareWorkerDeploymentVersion{Target: &CloudflareWorkerDeploymentVersion_VersionId{VersionId: id}, Percentage: p}
+		}
+		withDeployment := func(d *CloudflareWorkerDeployment) *CloudflareWorker {
+			in := validWorker()
+			in.Spec.Deployment = d
+			return in
+		}
+
+		ginkgo.It("accepts the uploaded version alone, a 90/10 canary, a rollback, and an empty versions list", func() {
+			for name, d := range map[string]*CloudflareWorkerDeployment{
+				"current":  {Versions: []*CloudflareWorkerDeploymentVersion{current(100)}},
+				"canary":   {Versions: []*CloudflareWorkerDeploymentVersion{byID(earlier, 90), current(10)}},
+				"fraction": {Versions: []*CloudflareWorkerDeploymentVersion{byID(earlier, 99.5), current(0.5)}},
+				"rollback": {Versions: []*CloudflareWorkerDeploymentVersion{byID(earlier, 100)}},
+				"two old":  {Versions: []*CloudflareWorkerDeploymentVersion{byID(earlier, 50), byID(other, 50)}},
+				"settings only": {
+					Strategy:    proto.String("percentage"),
+					Annotations: &CloudflareWorkerDeploymentAnnotations{WorkersMessage: "canary for the new reader"},
+					Force:       proto.Bool(true),
+				},
+			} {
+				gomega.Expect(protovalidate.Validate(withDeployment(d))).To(gomega.BeNil(), name)
+			}
+		})
+
+		ginkgo.It("rejects shares that do not add up to 100", func() {
+			for _, versions := range [][]*CloudflareWorkerDeploymentVersion{
+				{current(90)},
+				{byID(earlier, 90), current(20)},
+				{byID(earlier, 50), current(49)},
+			} {
+				expectRule(withDeployment(&CloudflareWorkerDeployment{Versions: versions}), "deployment.percentages_total_100")
+			}
+		})
+
+		ginkgo.It("rejects more than two versions", func() {
+			in := withDeployment(&CloudflareWorkerDeployment{Versions: []*CloudflareWorkerDeploymentVersion{byID(earlier, 40), byID(other, 40), current(20)}})
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects two current entries and the same version twice", func() {
+			expectRule(withDeployment(&CloudflareWorkerDeployment{Versions: []*CloudflareWorkerDeploymentVersion{current(50), current(50)}}), "deployment.one_current")
+			expectRule(withDeployment(&CloudflareWorkerDeployment{Versions: []*CloudflareWorkerDeploymentVersion{byID(earlier, 50), byID(earlier, 50)}}), "deployment.distinct_versions")
+		})
+
+		ginkgo.It("rejects an entry naming no version, current false, a malformed id, or a share out of range", func() {
+			for name, v := range map[string]*CloudflareWorkerDeploymentVersion{
+				"no target":     {Percentage: 100},
+				"current false": {Target: &CloudflareWorkerDeploymentVersion_Current{Current: false}, Percentage: 100},
+				"not a uuid":    byID("v41", 100),
+				"over 100":      byID(earlier, 100.5),
+				"negative":      byID(earlier, -1),
+			} {
+				in := withDeployment(&CloudflareWorkerDeployment{Versions: []*CloudflareWorkerDeploymentVersion{v}})
+				gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil(), name)
+			}
+		})
+
+		ginkgo.It("rejects a strategy other than percentage", func() {
+			expectRule(withDeployment(&CloudflareWorkerDeployment{Strategy: proto.String("weighted")}), "deployment.strategy_valid")
+		})
+
+		ginkgo.It("rejects a two-version split on a Worker with Durable Object migrations, and allows one version", func() {
+			in := withDeployment(&CloudflareWorkerDeployment{Versions: []*CloudflareWorkerDeploymentVersion{byID(earlier, 90), current(10)}})
+			in.Spec.Migrations = &CloudflareWorkerMigrations{NewSqliteClasses: []string{"Counter"}, NewTag: "v1"}
+			expectRule(in, "spec.deployment_split_with_migrations")
+			in.Spec.Deployment.Versions = []*CloudflareWorkerDeploymentVersion{current(100)}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+	})
+
+	ginkgo.Describe("The version's modules and exports", func() {
+		ginkgo.It("rejects a module named _headers or _redirects while the assets config sets those rules", func() {
+			for _, c := range []struct {
+				name   string
+				config *CloudflareWorkerAssetsConfig
+				rule   string
+			}{
+				{"_headers", &CloudflareWorkerAssetsConfig{Headers: "/*\n  X-Frame-Options: DENY"}, "spec.files_headers_reserved"},
+				{"_redirects", &CloudflareWorkerAssetsConfig{Redirects: "/a /b 301"}, "spec.files_redirects_reserved"},
+			} {
+				in := validWorker()
+				in.Spec.Assets = &CloudflareWorkerAssets{Source: &CloudflareWorkerAssets_Directory{Directory: "dist"}, Config: c.config}
+				in.Spec.Files = map[string]*CloudflareWorkerFile{c.name: inlineFile("text/plain", "aGk=")}
+				expectRule(in, c.rule)
+				in.Spec.Assets.Config = nil
+				gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil(), c.name)
+			}
+		})
+
+		ginkgo.It("accepts a module named metadata, which a versioned upload does not reserve", func() {
+			in := validWorker()
+			in.Spec.Files = map[string]*CloudflareWorkerFile{"metadata": inlineFile("application/json", "e30=")}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts live, renamed, transferred and container-backed exports", func() {
+			in := validWorker()
+			in.Spec.Containers = []*CloudflareWorkerContainer{{ClassName: "Sandbox"}}
+			in.Spec.Exports = map[string]*CloudflareWorkerExport{
+				"default":    {Type: "worker", Cache: &CloudflareWorkerExportCache{Enabled: true}},
+				"Counter":    {Type: "durable-object", Storage: "sqlite", State: "created"},
+				"OldCounter": {Type: "durable-object", State: "renamed", RenamedTo: "Counter"},
+				"Gone":       {Type: "durable-object", State: "transferred", TransferredTo: "other-worker"},
+				"Incoming":   {Type: "durable-object", State: "expecting-transfer", TransferFrom: "old-worker", Storage: "sqlite"},
+				"Sandbox":    {Type: "durable-object", Storage: "sqlite", Container: "sandbox"},
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects an export state or storage Cloudflare does not take, and a tombstone without its target", func() {
+			for rule, e := range map[string]*CloudflareWorkerExport{
+				"export.state_valid":                           {Type: "durable-object", State: "archived"},
+				"export.storage_valid":                         {Type: "durable-object", Storage: "postgres"},
+				"export.renamed_to_with_renamed":               {Type: "durable-object", State: "renamed"},
+				"export.transferred_to_with_transferred":       {Type: "durable-object", TransferredTo: "other-worker"},
+				"export.transfer_from_with_expecting_transfer": {Type: "durable-object", State: "expecting-transfer"},
+			} {
+				in := validWorker()
+				in.Spec.Exports = map[string]*CloudflareWorkerExport{"Counter": e}
+				expectRule(in, rule)
+			}
+		})
+
+		ginkgo.It("rejects exports and migrations together", func() {
+			in := validWorker()
+			in.Spec.Exports = map[string]*CloudflareWorkerExport{"Counter": {Type: "durable-object", Storage: "sqlite"}}
+			in.Spec.Migrations = &CloudflareWorkerMigrations{NewSqliteClasses: []string{"Counter"}, NewTag: "v1"}
+			expectRule(in, "spec.exports_xor_migrations")
+		})
+
+		ginkgo.It("rejects a container with no class and a duplicate tag or compatibility flag", func() {
+			in := validWorker()
+			in.Spec.Containers = []*CloudflareWorkerContainer{{}}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			in = validWorker()
+			in.Spec.Tags = []string{"team:a", "team:a"}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			in = validWorker()
+			in.Spec.CompatibilityFlags = []string{"nodejs_compat", "nodejs_compat"}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects a version tag longer than 100 bytes", func() {
+			in := validWorker()
+			in.Spec.Annotations = &CloudflareWorkerAnnotations{WorkersTag: strings.Repeat("r", 101)}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			in.Spec.Annotations.WorkersTag = "run-3"
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+	})
+
+	ginkgo.Describe("Bindings the version keeps and the bindings it gained", func() {
+		ginkgo.It("accepts an inherited binding from the latest version, a named version, or renamed", func() {
+			in := validWorker()
+			in.Spec.InheritBindings = []*CloudflareWorkerInheritBinding{
+				{Name: "API_TOKEN"},
+				{Name: "DB_URL", VersionId: "latest"},
+				{Name: "NEW_NAME", OldName: "OLD_NAME", VersionId: "91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d"},
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects an inherited binding with no name or a version that is neither an id nor latest", func() {
+			in := validWorker()
+			in.Spec.InheritBindings = []*CloudflareWorkerInheritBinding{{}}
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+			in = validWorker()
+			in.Spec.InheritBindings = []*CloudflareWorkerInheritBinding{{Name: "API_TOKEN", VersionId: "v41"}}
+			expectRule(in, "inherit_binding.version_id_valid")
+		})
+
+		ginkgo.It("rejects a Gateway identity on anything but the default network", func() {
+			for _, net := range []*CloudflareWorkerVpcNetworkBinding{
+				{Name: "NET", NetworkId: "cf1:vnet:0e0d00f1-9ead-4883-926f-b303366c5dd0", Identity: "runtime-email-alpha"},
+				{Name: "NET", TunnelId: ref("tun-1"), Identity: "runtime-email-alpha"},
+			} {
+				in := validWorker()
+				in.Spec.VpcNetworks = []*CloudflareWorkerVpcNetworkBinding{net}
+				expectRule(in, "vpc_network.identity_needs_default_network")
+			}
+			in := validWorker()
+			in.Spec.VpcNetworks = []*CloudflareWorkerVpcNetworkBinding{{Name: "NET", NetworkId: "cf1:network", Identity: "badge"}}
+			expectRule(in, "vpc_network.identity_valid")
+		})
+
+		ginkgo.It("accepts the settings new Previews start from", func() {
+			in := validWorker()
+			in.Spec.PreviewsBaseConfig = &CloudflareWorkerPreviewsBaseConfig{
+				CacheOptions:  &CloudflareWorkerCacheOptions{Enabled: true},
+				Env:           map[string]*CloudflareWorkerPreviewsBaseConfigEnv{"CACHE": {Type: "kv_namespace"}},
+				Limits:        &CloudflareWorkerLimits{CpuMs: 50},
+				Logpush:       proto.Bool(false),
+				Observability: &CloudflareWorkerObservability{Enabled: true, HeadSamplingRate: 0.5},
+				Placement:     &CloudflareWorkerPlacement{Mode: "smart"},
+				TailConsumers: []*CloudflareWorkerTailConsumer{{Service: ref("log-sink")}},
+			}
+			gomega.Expect(protovalidate.Validate(in)).To(gomega.BeNil())
+			in.Spec.PreviewsBaseConfig.Env["CACHE"].Type = ""
+			gomega.Expect(protovalidate.Validate(in)).ToNot(gomega.BeNil())
+		})
+	})
+
 })
 
 func inlineFile(contentType, contentBase64 string) *CloudflareWorkerFile {
 	return &CloudflareWorkerFile{ContentType: contentType, Source: &CloudflareWorkerFile_ContentBase64{ContentBase64: contentBase64}}
+}
+
+// expectRule asserts the worker is refused by the named validation rule.
+func expectRule(in *CloudflareWorker, ruleID string) {
+	ginkgo.GinkgoHelper()
+	err := protovalidate.Validate(in)
+	gomega.Expect(err).ToNot(gomega.BeNil(), ruleID)
+	var verr *protovalidate.ValidationError
+	gomega.Expect(errors.As(err, &verr)).To(gomega.BeTrue(), err.Error())
+	var ids []string
+	for _, v := range verr.Violations {
+		ids = append(ids, v.Proto.GetRuleId())
+	}
+	gomega.Expect(ids).To(gomega.ContainElement(ruleID), err.Error())
 }

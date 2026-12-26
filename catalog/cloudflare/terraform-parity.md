@@ -30,8 +30,8 @@ how far that has progressed.
 | Provider schema (parity baseline) | `cloudflare@5.30.0` |
 | Supporting schema (pinned by this catalog's modules) | `aws@6.69.1` |
 | Kinds in the catalog | 66 |
-| Distinct provider resources consumed | 113 |
-| Spec fields authored across all kinds | 2265 |
+| Distinct provider resources consumed | 114 |
+| Spec fields authored across all kinds | 2299 |
 | Module pins on `aws` | `~> 6.58` × 1 |
 | Module pins on `cloudflare` | `~> 5.30` × 66 |
 | Module pins on `tls` | `~> 4.0` × 1 |
@@ -113,7 +113,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | CloudflareWaitingRoom | 30 | 25 | 3 | 2 | 0 | ✅ | — |
 | CloudflareWaitingRoomEvent | 17 | 17 | 0 | 0 | 0 | ✅ | — |
 | CloudflareWebAnalyticsSite | 12 | 6 | 5 | 1 | 0 | ✅ | ✅ pulumi, terraform |
-| CloudflareWorker | 152 | 75 | 60 | 17 | 0 | ✅ | ✅ pulumi, terraform |
+| CloudflareWorker | 187 | 103 | 63 | 21 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareWorkersKvPair | 7 | 7 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareWorkflow | 10 | 10 | 0 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | CloudflareZeroTrustAccessApplication | 246 | 121 | 5 | 120 | 0 | ✅ | ✅ pulumi, terraform |
@@ -144,13 +144,13 @@ All resources of `cloudflare@5.30.0` land in exactly one class:
 
 | Disposition | Resources | Meaning |
 |---|---|---|
-| Modeled | 111 | consumed by a kind's Terraform module today |
+| Modeled | 112 | consumed by a kind's Terraform module today |
 | IAM-covered | 0 | authoritative per-resource IAM forms (binding, policy) of a resource a kind already grants on additively; deliberately not modeled |
 | IAM not offered per resource | 0 | per-resource IAM triplets for resources no kind grants on yet; access goes through a grant at a broader scope (the project or account) |
 | Composed | 0 | capability covered through an existing kind's surface rather than a kind of its own |
-| Planned | 114 | judged to be covered by a planned kind or planned composition, not built yet |
+| Planned | 111 | judged to be covered by a planned kind or planned composition, not built yet |
 | Deferred | 44 | deliberately not offered, each with the recorded reason |
-| Excluded as deprecated | 7 | deprecated or superseded provider surface |
+| Excluded as deprecated | 9 | deprecated or superseded provider surface |
 | UNDISPOSITIONED | 16 | awaiting recorded judgment -- carried loudly in the CI baseline |
 | **Total** | **292** | |
 
@@ -159,7 +159,7 @@ All resources of `cloudflare@5.30.0` land in exactly one class:
 The full per-resource record, so the accounting above is verifiable
 rather than trusted.
 
-### Modeled (111)
+### Modeled (112)
 
 | Resource | Consuming kinds |
 |---|---|
@@ -231,13 +231,14 @@ rather than trusted.
 | `cloudflare_waiting_room_settings` | consumed by CloudflareZoneSettings |
 | `cloudflare_web_analytics_rule` | consumed by CloudflareWebAnalyticsSite |
 | `cloudflare_web_analytics_site` | consumed by CloudflareWebAnalyticsSite |
+| `cloudflare_worker` | consumed by CloudflareWorker |
+| `cloudflare_worker_version` | consumed by CloudflareWorker |
 | `cloudflare_workers_cron_trigger` | consumed by CloudflareWorker |
 | `cloudflare_workers_custom_domain` | consumed by CloudflareWorker |
+| `cloudflare_workers_deployment` | consumed by CloudflareWorker |
 | `cloudflare_workers_kv` | consumed by CloudflareWorkersKvPair |
 | `cloudflare_workers_kv_namespace` | consumed by CloudflareKvNamespace |
 | `cloudflare_workers_route` | consumed by CloudflareWorker |
-| `cloudflare_workers_script` | consumed by CloudflareWorker |
-| `cloudflare_workers_script_subdomain` | consumed by CloudflareWorker |
 | `cloudflare_workflow` | consumed by CloudflareWorkflow |
 | `cloudflare_zero_trust_access_ai_controls_mcp_portal` | consumed by CloudflareZeroTrustMcpPortal |
 | `cloudflare_zero_trust_access_ai_controls_mcp_server` | consumed by CloudflareZeroTrustMcpServer |
@@ -275,7 +276,7 @@ rather than trusted.
 | `cloudflare_zone_setting` | consumed by CloudflareZoneSettings |
 | `cloudflare_zone_subscription` | consumed by CloudflareDnsZone |
 
-### Planned (114)
+### Planned (111)
 
 | Resource | Recorded reason |
 |---|---|
@@ -340,9 +341,6 @@ rather than trusted.
 | `cloudflare_user_group` | judged as a planned CloudflareUserGroup kind (permission groups referenced by policies) |
 | `cloudflare_user_group_members` | folds into the planned CloudflareUserGroup kind (membership rows of the group) |
 | `cloudflare_waf_payload_logging_key` | judged as a planned CloudflareWafPayloadLoggingKey kind (the account or zone public key WAF encrypts matched payloads with) |
-| `cloudflare_worker` | folds into the existing CloudflareWorker kind's planned depth expansion (the modern script-settings surface of the worker the kind already owns) |
-| `cloudflare_worker_version` | folds into the existing CloudflareWorker kind's planned depth expansion (versions are deployment artifacts of the worker, not independent objects) |
-| `cloudflare_workers_deployment` | folds into the existing CloudflareWorker kind's planned depth expansion (gradual-deployment configuration of the worker) |
 | `cloudflare_workers_for_platforms_dispatch_namespace` | judged as a planned CloudflareWorkersDispatchNamespace kind (Workers for Platforms dispatch namespace referenced by dispatch workers) |
 | `cloudflare_zero_trust_access_custom_page` | judged as a planned CloudflareZeroTrustAccessCustomPage kind (branded block and login pages referenced by applications) |
 | `cloudflare_zero_trust_access_mtls_certificate` | judged as a planned CloudflareZeroTrustAccessMtlsCertificate kind (client CA certificate with associated hostnames and independent lifecycle) |
@@ -443,7 +441,7 @@ rather than trusted.
 | `cloudflare_vulnerability_scanner_target_environment` | nascent scanning surface; revisit on demand |
 | `cloudflare_web3_hostname` | Cloudflare has de-emphasized its Web3 gateways; revisit on demand |
 
-### Excluded as deprecated (7)
+### Excluded as deprecated (9)
 
 | Resource | Recorded reason |
 |---|---|
@@ -454,3 +452,5 @@ rather than trusted.
 | `cloudflare_firewall_rule` | deprecated in the provider schema |
 | `cloudflare_rate_limit` | deprecated in the provider schema |
 | `cloudflare_snippets` | deprecated in the provider schema |
+| `cloudflare_workers_script` | superseded by cloudflare_worker, cloudflare_worker_version and cloudflare_workers_deployment, which the provider's docs recommend and CloudflareWorker models: the single-script upload deploys every change to 100% and reports no version id, so it cannot declare a gradual deployment or a rollback |
+| `cloudflare_workers_script_subdomain` | superseded by cloudflare_worker's subdomain block, which CloudflareWorker models as spec.workers_dev; managing workers.dev from both would give one setting two owners |

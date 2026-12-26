@@ -14,6 +14,20 @@ subdomain. No external bindings or custom domains.
   `r2_bundle` source instead (see the full-featured preset).
 - `workersDev.enabled`: exposes the Worker at
   `<name>.<account-subdomain>.workers.dev`.
+- No `deployment`: each apply that changes the code uploads a new version and
+  serves it to every request. An apply that changes nothing makes no call.
+
+## Rolling back
+
+Every upload is a version Cloudflare keeps (the 100 newest, older ones for 30
+days). To serve an earlier one again without uploading anything, add:
+
+```yaml
+  deployment:
+    versions:
+      - versionId: <earlier version id>   # status.outputs.version_id of that apply
+        percentage: 100
+```
 
 ## Placeholders
 

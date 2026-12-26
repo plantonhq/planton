@@ -22,6 +22,10 @@ Cloudflare Workers Static Assets with Worker Functions.
   Use `runWorkerFirst: true` instead to run the script on every request.
 - `kvNamespaces` (and other binding groups): wire the app to its backing
   resources via `valueFrom` references.
+- `annotations`: the message and tag of the version this apply uploads, so a
+  version in Cloudflare's dashboard names the commit and build behind it. Add a
+  `deployment` to send a new version a share of requests first, as in the API
+  preset.
 
 ## Placeholders
 

@@ -23,6 +23,12 @@ D1 by reference, exposed on a managed custom domain, with observability on.
   just-in-time at deploy.
 - `customDomains`: Cloudflare provisions and manages TLS and infers the zone from
   the hostname.
+- `deployment`: a canary. The apply uploads the new bundle as a new version and
+  sends it 10% of requests, while the version serving now keeps 90%. Its id is
+  the `status.outputs.version_id` of the apply that made it, or a row of
+  `wrangler versions list`. To finish, set the new version to 100 (or remove
+  the block). To roll back, name only the earlier version at 100; nothing is
+  uploaded again.
 
 ## Placeholders
 
@@ -35,3 +41,4 @@ D1 by reference, exposed on a managed custom domain, with observability on.
 | `<kv-namespace-name>` | CloudflareKvNamespace to bind as CONFIG |
 | `<d1-database-name>` | CloudflareD1Database to bind as DB |
 | `<api.example.com>` | Custom hostname to route to the Worker |
+| `91ebe1bd-09dd-4d1d-a855-b2db81a0eb3d` | Id of the version serving now, which keeps 90% |

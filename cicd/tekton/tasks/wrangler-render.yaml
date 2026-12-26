@@ -27,8 +27,16 @@
 #
 # What a manifest leaves blank: the script bundle (r2_bundle) and the
 # assets source, which the platform fills per run from the upload's record;
-# assets carry only their settings. keep_bindings holds secret_text, so a
-# secret already on the Worker is kept unless Planton sets it.
+# assets carry only their settings. Cloudflare's versioned upload keeps
+# only the bindings it names, so the platform names, as inherit_bindings,
+# every secret the live Worker holds that the manifest does not set: a
+# secret put with wrangler or in the dashboard survives the deploy. A
+# secret put in the moments between the platform reading the Worker and the
+# upload is the one it can miss. keep_vars = true is stamped on the manifest
+# as the annotation planton.dev/wrangler.keep-vars: "true", and the platform
+# then names the live Worker's plain-text and JSON variables the manifest
+# does not set too, so the dashboard's variables survive as wrangler keeps
+# them.
 #
 # Composition with kustomize: when the project has the kustomize tree and
 # an overlays/<planton-env> for the environment, the environment's Worker
@@ -123,6 +131,9 @@ spec:
           (Array.isArray(v) && v.length === 0) || (isObject(v) && Object.values(v).every(isEmpty));
         const valueOrRef = (value) => ({ value: String(value) });
         const API_VERSION = "cloudflare.planton.dev/v1alpha1";
+        // wrangler's keep_vars, for the platform: a versioned upload keeps only
+        // the bindings it names, so the platform names the live variables.
+        const KEEP_VARS = "planton.dev/wrangler.keep-vars";
 
         // Read by wrangler while bundling (already in the bundle), read only
         // by local development, or wrangler's own bookkeeping.
@@ -156,9 +167,9 @@ spec:
 
           const spec = {};
           const bindings = {};
-          const keep = new Set(["secret_text"]);
           let assets;
           let requiredSecrets = [];
+          let keepVars = false;
           let routeEntries = [];
           let customDomains = [];
 
@@ -180,7 +191,7 @@ spec:
               }
             },
             secrets: (v, key) => { requiredSecrets = fields(v, key, ["required"]).required || []; },
-            keep_vars: (v) => { if (v === true) { keep.add("plain_text"); keep.add("json"); } },
+            keep_vars: (v) => { keepVars = v === true; },
             kv_namespaces: (v, key) => { bindings.kvNamespaces = list(v, key, (b, k) => {
               fields(b, k, ["binding", "id"], ["preview_id", "remote"]);
               return { name: b.binding, namespaceId: valueOrRef(required(b.id, `${k}.id`, "wrangler would create the namespace on deploy; Planton binds an existing one, so set its id")) };
@@ -226,8 +237,9 @@ spec:
               });
               if (v.code_update_strategy) {
                 const c = fields(v.code_update_strategy, `${key}.code_update_strategy`, ["mode", "max_delay"]);
-                spec.codeUpdateStrategy = { mode: required(c.mode, `${key}.code_update_strategy.mode`, "set it to immediate or deferred") };
-                if (c.max_delay !== undefined) spec.codeUpdateStrategy.maxDelay = c.max_delay;
+                const strategy = { mode: required(c.mode, `${key}.code_update_strategy.mode`, "set it to immediate or deferred") };
+                if (c.max_delay !== undefined) strategy.maxDelay = c.max_delay;
+                spec.deployment = { codeUpdateStrategy: strategy };
               }
             },
             migrations: (v, key) => {
@@ -333,10 +345,9 @@ spec:
               return b.tunnel_id ? { name: b.binding, tunnelId: valueOrRef(b.tunnel_id) } : { name: b.binding, networkId: b.network_id };
             }); },
             tail_consumers: (v, key) => { spec.tailConsumers = list(v, key, (t, k) => {
-              fields(t, k, ["service", "environment"]);
-              const out = { service: valueOrRef(t.service) };
-              if (t.environment) out.environment = t.environment;
-              return out;
+              // A Worker's tail consumer is named by the consuming Worker alone.
+              fields(t, k, ["service"]);
+              return { service: valueOrRef(t.service) };
             }); },
             routes: (v, key) => { routeEntries = routeEntries.concat(list(v, key, (r, k) => [r, k])); },
             route: (v, key) => { routeEntries.push([v, key]); },
@@ -462,7 +473,6 @@ spec:
           if (mainModule) spec.mainModule = mainModule;
           if (!mainModule && !assets) refuse(`${where}: the Worker has neither a script (main) nor static assets (assets.directory).`);
           if (assets) spec.assets = assets.block;
-          spec.keepBindings = [...keep];
 
           const ordered = {
             accountId: spec.accountId, workerName: spec.workerName, compatibilityDate: spec.compatibilityDate,
@@ -477,7 +487,11 @@ spec:
             if (k !== "workersDev" && empty) delete ordered[k];
           }
           return {
-            manifest: { apiVersion: API_VERSION, kind: "CloudflareWorker", metadata: { name: spec.workerName, env }, spec: ordered },
+            manifest: {
+              apiVersion: API_VERSION, kind: "CloudflareWorker",
+              metadata: keepVars ? { name: spec.workerName, env, annotations: { [KEEP_VARS]: "true" } } : { name: spec.workerName, env },
+              spec: ordered,
+            },
             resolved: {
               worker_name: spec.workerName,
               main_module: mainModule || null,

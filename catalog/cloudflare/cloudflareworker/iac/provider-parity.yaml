@@ -6,28 +6,75 @@
 # match its spec field by exact name. Every exclusion carries its reason:
 # omission is a decision, never an accident.
 #
-# The provider's bindings is one list of type-tagged binding objects; the
-# spec splits it into one typed list per binding class (wrangler.toml
-# grain), plus the vars map and the assets binding name. Each binding child
-# argument therefore realizes the matching field of every class that
-# carries it, recorded as fan-in mappings below. Every other nested setting
-# (migrations, observability, placement, limits, cache_options, exports,
-# package_dependencies, annotations, tail_consumers, code_update_strategy,
-# and the assets config) matches the spec by exact name.
+# A Worker is three provider resources: cloudflare_worker (the Worker's own
+# settings), cloudflare_worker_version (an immutable version of its code and
+# bindings) and cloudflare_workers_deployment (which versions serve, under
+# spec.deployment). The version's bindings is one list of type-tagged binding
+# objects; the spec splits it into one typed list per binding class
+# (wrangler.toml grain), plus the vars map and the assets binding name. Each
+# binding child argument therefore realizes the matching field of every class
+# that carries it, recorded as fan-in mappings below. The version's modules
+# carry the script, the extra modules in spec.files and the assets' _headers
+# and _redirects rules. Every other nested setting (migrations, placement,
+# limits, cache_options, exports, containers, package_dependencies,
+# annotations, the assets config, and the Worker's observability and
+# previews_base_config) matches the spec by exact name.
 
 resources:
-  cloudflare_workers_script:
+  cloudflare_worker:
     mappings:
       - spec: spec.worker_name
-        arg: script_name
-      # The script reaches the provider as content: inline as written, or the
-      # pre-built bundle the module reads from R2.
+        arg: name
+      # workers.dev has one home: the Worker's subdomain block.
+      - spec: spec.workers_dev.enabled
+        arg: subdomain.enabled
+      - spec: spec.workers_dev.previews_enabled
+        arg: subdomain.previews_enabled
+      # A tail consumer is named by the consuming Worker's name, which the spec
+      # takes as a reference to a CloudflareWorker.
+      - spec: spec.tail_consumers.service
+        arg: tail_consumers.name
+      - spec: spec.previews_base_config.tail_consumers.service
+        arg: previews_base_config.tail_consumers.name
+    exclusions:
+      - arg: previews_base_config.placement.host
+        reason: not supported by the provider (setting it fails validation); targeted placement takes the host in placement.target, which the spec models
+      - arg: previews_base_config.placement.hostname
+        reason: not supported by the provider (setting it fails validation); targeted placement takes the hostname in placement.target, which the spec models
+      - arg: previews_base_config.placement.region
+        reason: not supported by the provider (setting it fails validation); targeted placement takes the region in placement.target, which the spec models
+  cloudflare_worker_version:
+    mappings:
+      # The script reaches the provider as the main module, named main_module:
+      # inline as written (base64-encoded by the module), or the pre-built
+      # bundle the module reads from R2. content_type is the main module's.
+      - spec: spec.main_module
+        arg: modules.name
       - spec: spec.content
-        arg: content
+        arg: modules.content_base64
       - spec: spec.r2_bundle.bucket
-        arg: content
+        arg: modules.content_base64
       - spec: spec.r2_bundle.path
-        arg: content
+        arg: modules.content_base64
+      - spec: spec.content_type
+        arg: modules.content_type
+      # Each extra module reaches modules under its map key: inline as
+      # written, or read from R2 by the module (as r2_bundle is) and passed on
+      # still base64-encoded.
+      - spec: spec.files.content_type
+        arg: modules.content_type
+      - spec: spec.files.content_base64
+        arg: modules.content_base64
+      - spec: spec.files.r2.bucket
+        arg: modules.content_base64
+      - spec: spec.files.r2.path
+        arg: modules.content_base64
+      # Cloudflare takes the assets' _headers and _redirects rules as
+      # text/plain modules of those names.
+      - spec: spec.assets.config.headers
+        arg: modules.content_base64
+      - spec: spec.assets.config.redirects
+        arg: modules.content_base64
       # Every binding's name: the vars map key, each class's name, and the
       # assets binding name.
       - spec: spec.vars
@@ -96,8 +143,6 @@ resources:
         arg: bindings.name
       - spec: spec.vpc_networks.name
         arg: bindings.name
-      - spec: spec.tail_consumer_bindings.name
-        arg: bindings.name
       - spec: spec.worker_loaders.name
         arg: bindings.name
       - spec: spec.messaging.name
@@ -121,6 +166,8 @@ resources:
         arg: bindings.namespace_id
       - spec: spec.durable_objects.namespace_id
         arg: bindings.namespace_id
+      - spec: spec.rate_limits.namespace
+        arg: bindings.namespace_id
       - spec: spec.r2_buckets.bucket_name
         arg: bindings.bucket_name
       - spec: spec.r2_buckets.jurisdiction
@@ -130,8 +177,6 @@ resources:
       - spec: spec.hyperdrive_configs.config_id
         arg: bindings.id
       - spec: spec.services.service
-        arg: bindings.service
-      - spec: spec.tail_consumer_bindings.service
         arg: bindings.service
       - spec: spec.services.environment
         arg: bindings.environment
@@ -143,12 +188,14 @@ resources:
         arg: bindings.queue_name
       - spec: spec.durable_objects.class_name
         arg: bindings.class_name
+      - spec: spec.workflows.class_name
+        arg: bindings.class_name
       - spec: spec.durable_objects.script_name
+        arg: bindings.script_name
+      - spec: spec.workflows.script_name
         arg: bindings.script_name
       - spec: spec.durable_objects.dispatch_namespace
         arg: bindings.dispatch_namespace
-      - spec: spec.durable_objects.retry
-        arg: bindings.retry
       - spec: spec.analytics_engine_datasets.dataset
         arg: bindings.dataset
       - spec: spec.vectorize_indexes.index_name
@@ -156,8 +203,6 @@ resources:
       - spec: spec.mtls_certificates.certificate_id
         arg: bindings.certificate_id
       - spec: spec.dispatch_namespaces.namespace
-        arg: bindings.namespace
-      - spec: spec.rate_limits.namespace
         arg: bindings.namespace
       - spec: spec.ai_search.namespace
         arg: bindings.namespace
@@ -217,6 +262,8 @@ resources:
         arg: bindings.network_id
       - spec: spec.vpc_networks.tunnel_id
         arg: bindings.tunnel_id
+      - spec: spec.vpc_networks.identity
+        arg: bindings.identity
       - spec: spec.k2.stream
         arg: bindings.stream
       - spec: spec.flagship.app_id
@@ -236,22 +283,15 @@ resources:
         arg: assets.config.run_worker_first
       - spec: spec.assets.config.run_worker_first_rules
         arg: assets.config.run_worker_first
-      # Each part reaches files.<name>.content_base64: inline as written, or
-      # read from R2 by the module (as r2_bundle is) and passed on still
-      # base64-encoded.
-      - spec: spec.files.content_base64
-        arg: files.content_base64
-      - spec: spec.files.r2.bucket
-        arg: files.content_base64
-      - spec: spec.files.r2.path
-        arg: files.content_base64
     exclusions:
-      - arg: content_file
-        reason: composed via content (inline) or r2_bundle (fetched into content) -- a second source path would fork the oneof
-      - arg: content_sha256
-        reason: companion of content_file; the module hashes inline/R2 content itself when the provider needs a change trigger
-      - arg: files.content_file
-        reason: a path on the deploy machine; each part arrives inline in content_base64 or from R2, which the module reads into content_base64 -- a local path would fork the part's source
+      - arg: worker_id
+        reason: wired by the module to the Worker this kind just created
+      - arg: deploy
+        reason: never set -- it deploys every upload to 100% of requests, and spec.deployment decides what serves through cloudflare_workers_deployment
+      - arg: include
+        reason: a query parameter of the provider's own read, choosing which properties a GET returns; it configures nothing on the version
+      - arg: modules.content_file
+        reason: a path on the deploy machine; every module arrives inline in content_base64 or from R2, which the module reads into content_base64 -- a local path would fork the module's source
       - arg: assets.jwt
         reason: the completion token of an assets upload session run outside the provider; the module uploads the site through assets.directory, which registers the manifest and uploads the files itself
       - arg: bindings.type
@@ -264,18 +304,20 @@ resources:
         reason: not supported by the provider (setting it fails validation); targeted placement takes the hostname in placement.target, which the spec models
       - arg: placement.region
         reason: not supported by the provider (setting it fails validation); targeted placement takes the region in placement.target, which the spec models
-  cloudflare_workers_script_subdomain:
-    specRoot: spec.workers_dev
+  cloudflare_workers_deployment:
+    specRoot: spec.deployment
     mappings:
-      - spec: spec.workers_dev.enabled
-        arg: enabled
-      - spec: spec.workers_dev.previews_enabled
-        arg: previews_enabled
+      # Each entry names its version by id, or as the version this apply
+      # uploads (current), which the module resolves to that version's id.
+      - spec: spec.deployment.versions.version_id
+        arg: versions.version_id
+      - spec: spec.deployment.versions.current
+        arg: versions.version_id
     exclusions:
       - arg: account_id
-        reason: shared account scope -- wired by the module from the same credential-resolved account the script uses
+        reason: shared account scope -- wired by the module from the same account the Worker uses
       - arg: script_name
-        reason: wired by the module to the script this kind just created
+        reason: wired by the module to the Worker this kind just created
   cloudflare_workers_custom_domain:
     specRoot: spec.custom_domains
     mappings:
@@ -285,9 +327,9 @@ resources:
         arg: zone_id
     exclusions:
       - arg: account_id
-        reason: shared account scope -- wired by the module from the same credential-resolved account the script uses
+        reason: shared account scope -- wired by the module from the same account the Worker uses
       - arg: service
-        reason: wired by the module to the script this kind just created
+        reason: wired by the module to the Worker this kind just created
       - arg: zone_name
         reason: alternative addressing of the zone the spec already identifies by zone_id (or that Cloudflare infers from the hostname)
   cloudflare_workers_route:
@@ -299,7 +341,7 @@ resources:
         arg: pattern
     exclusions:
       - arg: script
-        reason: wired by the module to the script this kind just created
+        reason: wired by the module to the Worker this kind just created
   cloudflare_workers_cron_trigger:
     mappings:
       # The spec's schedules is a list of cron expressions; the provider wraps
@@ -308,6 +350,6 @@ resources:
         arg: schedules.cron
     exclusions:
       - arg: account_id
-        reason: shared account scope -- wired by the module from the same credential-resolved account the script uses
+        reason: shared account scope -- wired by the module from the same account the Worker uses
       - arg: script_name
-        reason: wired by the module to the script this kind just created
+        reason: wired by the module to the Worker this kind just created

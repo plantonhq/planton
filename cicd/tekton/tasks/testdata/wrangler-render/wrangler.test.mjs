@@ -200,7 +200,6 @@ test("a staging section and the top level each render their own Worker", () => {
       bindingName: "ASSETS",
       config: { notFoundHandling: "single-page-application", headers: "/*\n  X-Frame-Options: DENY\n" },
     },
-    keepBindings: ["secret_text"],
   });
 
   const production = r.manifest("production");
@@ -391,7 +390,8 @@ test("the Worker settings beside the bindings map field for field, every false c
     artifacts: [{ name: "BUILDS", namespace: "build-artifacts" }],
     flagship: [{ name: "FLAGS", appId: "app-checkout" }],
     workerLoaders: [{ name: "LOADER" }],
-    codeUpdateStrategy: { mode: "deferred", maxDelay: 30 },
+    // The Durable Objects' code update strategy is a setting of the deployment.
+    deployment: { codeUpdateStrategy: { mode: "deferred", maxDelay: 30 } },
     observability: {
       enabled: true,
       redactQueryString: false,
@@ -406,7 +406,6 @@ test("the Worker settings beside the bindings map field for field, every false c
     ],
     workersDev: { enabled: false },
     assets: { config: { basePath: "/docs/" } },
-    keepBindings: ["secret_text"],
   });
 });
 
@@ -442,6 +441,36 @@ test("a Flagship binding with no app id, and a code update strategy with no mode
   });
   succeeded(strategy.bundle);
   refused(strategy.render, "durable_objects.code_update_strategy.mode is missing");
+});
+
+test("keep_vars is stamped for the platform, which names the live variables a versioned upload keeps", () => {
+  const keepVars = bundleAndRender("worker-settings", {
+    environments: "prod",
+    resolve: (config) => { config.keep_vars = true; },
+  });
+  succeeded(keepVars.bundle);
+  succeeded(keepVars.render);
+  const prod = keepVars.manifest("prod");
+  assert.deepEqual(prod.metadata.annotations, { "planton.dev/wrangler.keep-vars": "true" });
+  assert.equal(prod.spec.inheritBindings, undefined, "the render reads no live Worker: the platform names what it keeps at deploy");
+
+  for (const off of [false, undefined]) {
+    const r = bundleAndRender("worker-settings", {
+      environments: "prod",
+      resolve: (config) => { if (off === undefined) delete config.keep_vars; else config.keep_vars = off; },
+    });
+    succeeded(r.render);
+    assert.equal(r.manifest("prod").metadata.annotations, undefined, `keep_vars ${off}: nothing to stamp`);
+  }
+});
+
+test("a tail consumer's environment is refused: a Worker's tail consumer is named by the consuming Worker alone", () => {
+  const tail = bundleAndRender("worker-settings", {
+    environments: "prod",
+    resolve: (config) => { config.tail_consumers = [{ service: "log-sink", environment: "production" }]; },
+  });
+  succeeded(tail.bundle);
+  refused(tail.render, "tail_consumers[0].environment");
 });
 
 test("a Cloudflare Stream video binding is still refused: a Worker has no such binding", () => {

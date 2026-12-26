@@ -208,11 +208,6 @@
     ],
     "workersDev": {
       "enabled": false
-    },
-    "keepBindings": [
-      "secret_text",
-      "plain_text",
-      "json"
-    ]
+    }
   }
 }

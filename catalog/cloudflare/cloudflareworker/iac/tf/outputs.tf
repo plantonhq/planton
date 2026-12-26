@@ -1,11 +1,46 @@
 output "script_id" {
-  description = "The Cloudflare-assigned ID of the deployed Worker script"
-  value       = cloudflare_workers_script.main.id
+  description = "The Worker script's id, which in Cloudflare's v5 API equals its name (the same value as script_name)"
+  value       = cloudflare_worker.main.name
 }
 
 output "script_name" {
-  description = "The Worker script name (the target a service binding references)"
-  value       = cloudflare_workers_script.main.script_name
+  description = "The Worker's name (the target a service binding, route or custom domain references)"
+  value       = cloudflare_worker.main.name
+}
+
+output "account_id" {
+  description = "The Cloudflare account the Worker lives in"
+  value       = cloudflare_worker.main.account_id
+}
+
+output "worker_id" {
+  description = "The Worker's immutable Cloudflare id"
+  value       = cloudflare_worker.main.id
+}
+
+output "version_id" {
+  description = "The id of the version this apply uploaded"
+  value       = cloudflare_worker_version.main.id
+}
+
+output "version_number" {
+  description = "The uploaded version's number, counting up from 1 per Worker"
+  value       = cloudflare_worker_version.main.number
+}
+
+output "deployment_id" {
+  description = "The id of the deployment this apply made"
+  value       = cloudflare_workers_deployment.main.id
+}
+
+# "current" is already resolved to the uploaded version's id in the
+# deployment's own versions.
+output "deployment_versions" {
+  description = "The versions the deployment serves and their shares"
+  value = [for v in cloudflare_workers_deployment.main.versions : {
+    version_id = v.version_id
+    percentage = v.percentage
+  }]
 }
 
 output "custom_domain_hostnames" {

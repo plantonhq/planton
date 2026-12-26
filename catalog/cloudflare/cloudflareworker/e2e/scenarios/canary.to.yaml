@@ -1,0 +1,43 @@
+# The second act of canary.yaml: new code uploaded as a new version, and a
+# declared gradual deployment that keeps 90% of requests on the first act's
+# version (named by its id, the first act's version_id output) and sends 10%
+# to the new one. Not a scenario of its own: the second-act annotation keeps
+# discovery from running it as a lane.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-canary
+  id: planton-oss-e2e-cloudflareworker-canary
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: canary.yaml
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-can-${E2E_RUN_ID}
+  content: |
+    export default {
+      async fetch() {
+        return new Response("v2");
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true
+  annotations:
+    workersMessage: "e2e canary, second version"
+    workersTag: run-2
+  deployment:
+    versions:
+      - versionId: ${E2E_FIRST_ACT_OUTPUT:version_id}
+        percentage: 90
+      - current: true
+        percentage: 10
+    annotations:
+      workersMessage: "e2e canary: 10% to the second version"

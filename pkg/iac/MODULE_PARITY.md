@@ -196,15 +196,22 @@ when public access is enabled) — see the conformance guard's `CloudflareR2Buck
 
 The Workers family (`CloudflareWorker`, `CloudflareKvNamespace`, `CloudflareWorkersKvPair`,
 `CloudflareD1Database`, `CloudflareHyperdriveConfig`) pins the Cloudflare provider to v5 on both
-engines. `CloudflareWorker` models bindings as grouped, type-specific lists (the wrangler.toml grain);
-both engines flatten them into the provider's single discriminated `bindings` array (tofu builds
-uniform objects via `merge(null_attrs, ...)`, Pulumi appends `WorkersScriptBindingArgs`), each cross-
-resource binding resolving a `StringValueOrRef` to a plain id. The script source is a oneof — inline
-`content` or an R2 `r2_bundle` fetched through the S3-compatible provider (the AWS provider is only
-configured on the bundle path). Routing folds onto the worker as `cloudflare_workers_script_subdomain`
-(workers.dev), `cloudflare_workers_custom_domain` (one per hostname; `environment` is deprecated and omitted),
-and `cloudflare_workers_route` (one per pattern); cron schedules fold onto
-`cloudflare_workers_cron_trigger`. Outputs are `script_id`, `script_name`,
+engines. `CloudflareWorker` is three provider resources on both engines: `cloudflare_worker` (the
+Worker's own settings, including workers.dev as its `subdomain` block), `cloudflare_worker_version`
+(an immutable version of its code and bindings, never deployed by its own upload) and
+`cloudflare_workers_deployment` (which versions serve and their shares, from `spec.deployment`,
+`current` resolved to the uploaded version; both engines ignore later changes to its `force`). It
+models bindings as grouped, type-specific lists (the wrangler.toml grain); both engines flatten them
+into the version's single discriminated `bindings` array (tofu builds uniform objects via
+`merge(null_attrs, ...)`, Pulumi appends `WorkerVersionBindingArgs`), each cross-resource binding
+resolving a `StringValueOrRef` to a plain id, and both send every empty list as null. The script
+source is a oneof — inline `content` or an R2 `r2_bundle` fetched through the S3-compatible provider
+(the AWS provider is only configured on the bundle path) — uploaded as the version's main module
+beside `files` and the assets' `_headers`/`_redirects` modules. Custom domains
+(`cloudflare_workers_custom_domain`, one per hostname; `environment` is deprecated and omitted),
+routes (`cloudflare_workers_route`, one per pattern) and cron schedules
+(`cloudflare_workers_cron_trigger`) are created after the deployment. Outputs are `script_name`,
+`account_id`, `worker_id`, `version_id`, `version_number`, `deployment_id`, `deployment_versions`,
 `custom_domain_hostnames`, `route_patterns`, plus keyed maps `custom_domain_ids` (by hostname),
 `route_ids` and `route_zone_ids` (by list index) so import can reassemble `{account_id}/{domain_id}`
 and `{zone_id}/{route_id}`. Bindings cover the provider's full type list (wrangler.toml grain);
@@ -213,16 +220,16 @@ and `{zone_id}/{route_id}`. Bindings cover the provider's full type list (wrangl
 `migrations` (Durable Object class create/rename/transfer/delete) and nested `observability.logs` /
 `observability.traces` (including `propagation_policy`), `cache_options`, `exports`,
 `package_dependencies`, and rate-limit `mitigation_timeout` are honored by both engines. **Workers Static Assets** (`spec.assets`)
-fold onto the same `cloudflare_workers_script` as the `assets` block: both engines set
-`directory` and the `config` sub-fields (`html_handling`, `not_found_handling`, `headers`,
-`redirects`) identically, and model `run_worker_first` as the provider's dynamic field — a
+fold onto the version's `assets` block: both engines set
+`directory` and the `config` sub-fields (`html_handling`, `not_found_handling`, `base_path`)
+identically, upload `headers` and `redirects` as text/plain `_headers` and `_redirects` modules, and
+model `run_worker_first` as the provider's dynamic field — a
 `[]string` of path rules when `run_worker_first_rules` is set, else a bool from
-`run_worker_first` (`WorkersScriptAssetsConfig.RunWorkerFirst` is `interface{}` in the Pulumi SDK;
+`run_worker_first` (`WorkerVersionAssetsConfig.RunWorkerFirst` is `interface{}` in the Pulumi SDK;
 mutually-exclusive by CEL). When `assets` is set without a script source the
-Worker is assets-only: both engines omit `content`/`main_module`. `assets.binding_name` appends
+Worker is assets-only: both engines omit the main module. `assets.binding_name` appends
 an `assets`-type entry to the shared bindings list so a full-stack worker can read assets via
-`env.<NAME>`. No new outputs (the workers.dev URL is not derivable — the provider exposes
-no account-subdomain lookup). tofu↔Pulumi are at **full parity** across the family: D1
+`env.<NAME>`. The workers.dev URL is read from the Worker's own `subdomain.url`. tofu↔Pulumi are at **full parity** across the family: D1
 `jurisdiction`, the worker service-binding `entrypoint`, worker `limits.subrequests`, the worker
 custom-domain `zone_id`, and the DNS-record `private_routing` are modeled in the proto and honored by
 both engines. The standing principle: the proto stays complete, and a lagging engine is upgraded or
