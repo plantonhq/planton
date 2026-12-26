@@ -55,13 +55,13 @@ spec:
                 - secret_version
             recipe_digest: 90b8676066a935bbcd78643616b0e1a58b962a302a9304b23655f213107648b0
             result: round_tripped
-          module_digest: db6cd9c4169ab697e22ad08af775ad7ccb64720086d1891abc6877387aeda3fe
+          module_digest: 703e02d643460a9a2fbf714e1adf0cf69a1adfd934fb209a045c3b4573a645cf
           proven_on: "2026-12-24"
           scenarios:
             - minimal
             - own-identity
             - with-secret-env
-          source: e2e-prove run on 2026-12-24T19:42:04Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 1354cc01d0; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableRunApi
