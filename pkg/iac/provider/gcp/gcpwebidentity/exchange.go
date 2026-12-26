@@ -32,8 +32,15 @@ import (
 const (
 	jwtSubjectTokenType    = "urn:ietf:params:oauth:token-type:jwt"
 	cloudPlatformScope     = "https://www.googleapis.com/auth/cloud-platform"
+	userinfoEmailScope     = "https://www.googleapis.com/auth/userinfo.email"
 	impersonationURLFormat = "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken"
 )
+
+// tokenScopes are the scopes of the access token a job receives. Cloud Platform reaches every
+// Google Cloud API. The email scope makes a GKE cluster name the service account by its email: a
+// job that deploys into GKE hands this token to the cluster's API server, and without the scope
+// GKE sees the account's numeric id, so a role binding written with the email never matches.
+var tokenScopes = []string{cloudPlatformScope, userinfoEmailScope}
 
 // TokenResolver exchanges a web-identity config for a Google Cloud access token. It is an
 // injectable seam so callers can unit-test their credential dispatch (the security-critical part)
@@ -61,7 +68,7 @@ func exchange(ctx context.Context, webIdentity *gcpprovider.GcpWebIdentityProvid
 		Audience:                       webIdentity.GetAudience(),
 		SubjectTokenType:               jwtSubjectTokenType,
 		TokenURL:                       ep.tokenURL,
-		Scopes:                         []string{cloudPlatformScope},
+		Scopes:                         tokenScopes,
 		SubjectTokenSupplier:           staticSubjectToken(webIdentity.GetWebIdentityToken()),
 		ServiceAccountImpersonationURL: fmt.Sprintf(ep.impersonationURLFormat, webIdentity.GetServiceAccountEmail()),
 	})

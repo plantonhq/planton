@@ -11,9 +11,15 @@ import (
 	"golang.org/x/oauth2/google"
 )
 
-// cloudPlatformScope is the OAuth2 scope GKE API servers accept for IAM-authenticated
-// requests (the same scope gcloud requests for cluster access).
-const cloudPlatformScope = "https://www.googleapis.com/auth/cloud-platform"
+// gkeScopes are the OAuth2 scopes of every token minted here, the two gcloud's own tokens carry
+// for cluster access. Cloud Platform is what a GKE API server admits an IAM identity on. The email
+// scope makes the cluster name a service account by its email: without it GKE asks Google whose
+// token it is, hears the account's numeric id, and a role binding written with the email (`kubectl
+// create clusterrolebinding --user=<email>`) never matches.
+var gkeScopes = []string{
+	"https://www.googleapis.com/auth/cloud-platform",
+	"https://www.googleapis.com/auth/userinfo.email",
+}
 
 // GoogleOAuthAccessTokenEnvVar carries a pre-minted Google access token into the
 // process. It is the same variable the Terraform/OpenTofu google providers read. Two
@@ -50,7 +56,7 @@ func MintGkeToken(ctx context.Context, opts GkeTokenOptions) (Token, error) {
 		return mintGkeAmbientToken(ctx)
 	}
 
-	cfg, err := google.JWTConfigFromJSON([]byte(opts.ServiceAccountKeyJSON), cloudPlatformScope)
+	cfg, err := google.JWTConfigFromJSON([]byte(opts.ServiceAccountKeyJSON), gkeScopes...)
 	if err != nil {
 		return Token{}, errors.Wrap(err, "parsing Google service-account key")
 	}
@@ -73,7 +79,9 @@ func mintGkeAmbientToken(ctx context.Context) (Token, error) {
 		return Token{Value: envToken, ExpiresAt: time.Now().Add(suppliedTokenTTL)}, nil
 	}
 
-	creds, err := google.FindDefaultCredentials(ctx, cloudPlatformScope)
+	// On Compute Engine the metadata server caps a token at the VM's access scopes, so a VM whose
+	// scopes leave out userinfo-email still signs in as the account's numeric id.
+	creds, err := google.FindDefaultCredentials(ctx, gkeScopes...)
 	if err != nil {
 		return Token{}, errors.Wrap(err, "resolving the ambient Google credential chain "+
 			"(no service-account key on the connection, no GOOGLE_OAUTH_ACCESS_TOKEN in the "+

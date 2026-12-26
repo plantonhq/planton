@@ -35,6 +35,8 @@ type fakeGoogle struct {
 	stsForm       url.Values
 	impersonated  string
 	impersonation string
+	// scopes are the scopes generateAccessToken was asked for: the scopes of the job's token.
+	scopes []string
 }
 
 func (g *fakeGoogle) serve(t *testing.T) *httptest.Server {
@@ -54,6 +56,11 @@ func (g *fakeGoogle) serve(t *testing.T) *httptest.Server {
 		case strings.HasSuffix(r.URL.Path, ":generateAccessToken"):
 			g.impersonated = strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v1/projects/-/serviceAccounts/"), ":generateAccessToken")
 			g.impersonation = r.Header.Get("Authorization")
+			var asked struct {
+				Scope []string `json:"scope"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&asked)
+			g.scopes = asked.Scope
 			_ = json.NewEncoder(w).Encode(map[string]string{
 				"accessToken": "ya29.impersonated",
 				"expireTime":  time.Now().Add(time.Hour).UTC().Format(time.RFC3339),
@@ -88,6 +95,9 @@ func TestExchange_FederatesThenImpersonates(t *testing.T) {
 	assert.Equal(t, testAccount, google.impersonated)
 	assert.Equal(t, "Bearer federated", google.impersonation)
 	assert.Equal(t, "ya29.impersonated", token)
+	// The token carries the email scope, so a GKE cluster it reaches names the account by its email.
+	assert.Equal(t, []string{"https://www.googleapis.com/auth/cloud-platform",
+		"https://www.googleapis.com/auth/userinfo.email"}, google.scopes)
 }
 
 func TestExchange_RefusedByGoogle_NamesAccountAndPoolProvider(t *testing.T) {

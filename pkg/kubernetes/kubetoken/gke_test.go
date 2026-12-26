@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -88,6 +90,61 @@ func TestMintGkeToken_ExchangesKeyForAccessToken(t *testing.T) {
 	assert.Equal(t, "test-access-token", token.Value)
 	assert.WithinDuration(t, before.Add(time.Hour), token.ExpiresAt, 30*time.Second,
 		"expiry must come from the token response, never be assumed")
+}
+
+// scopeRecordingTokenEndpoint serves the OAuth2 token exchange offline and records the scope
+// claim of each JWT assertion it receives: the scopes the minted token carries.
+func scopeRecordingTokenEndpoint(t *testing.T, scopes *[]string) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		require.NoError(t, r.ParseForm())
+		parts := strings.Split(r.Form.Get("assertion"), ".")
+		require.Len(t, parts, 3, "the assertion is a signed JWT")
+		payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+		require.NoError(t, err)
+		var claims struct {
+			Scope string `json:"scope"`
+		}
+		require.NoError(t, json.Unmarshal(payload, &claims))
+		*scopes = strings.Fields(claims.Scope)
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"access_token":"test-access-token","token_type":"Bearer","expires_in":3600}`)
+	}))
+	t.Cleanup(server.Close)
+	return server
+}
+
+// TestMintGkeToken_CarriesTheEmailScope: a token minted from a key, or from Application Default
+// Credentials, carries the email scope beside Cloud Platform, so a GKE cluster names the service
+// account by its email and a role binding written with the email matches. Without it GKE sees the
+// account's numeric id.
+func TestMintGkeToken_CarriesTheEmailScope(t *testing.T) {
+	want := []string{
+		"https://www.googleapis.com/auth/cloud-platform",
+		"https://www.googleapis.com/auth/userinfo.email",
+	}
+
+	t.Run("from a key", func(t *testing.T) {
+		var scopes []string
+		_, err := MintGkeToken(context.Background(), GkeTokenOptions{
+			ServiceAccountKeyJSON: fakeServiceAccountKeyJSON(t, ""),
+			TokenURL:              scopeRecordingTokenEndpoint(t, &scopes).URL,
+		})
+		require.NoError(t, err)
+		assert.Equal(t, want, scopes)
+	})
+
+	t.Run("from Application Default Credentials", func(t *testing.T) {
+		shieldAmbientEnv(t)
+		var scopes []string
+		keyPath := filepath.Join(t.TempDir(), "adc-key.json")
+		require.NoError(t, os.WriteFile(keyPath,
+			[]byte(fakeServiceAccountKeyJSON(t, scopeRecordingTokenEndpoint(t, &scopes).URL)), 0600))
+		t.Setenv("GOOGLE_APPLICATION_CREDENTIALS", keyPath)
+		_, err := MintGkeToken(context.Background(), GkeTokenOptions{})
+		require.NoError(t, err)
+		assert.Equal(t, want, scopes)
+	})
 }
 
 func TestMintGkeToken_RejectsMalformedKey(t *testing.T) {
