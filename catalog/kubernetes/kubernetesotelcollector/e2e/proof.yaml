@@ -30,12 +30,12 @@ spec:
             - opentelemetry.io/opentelemetrycollectors:update
             - opentelemetry.io/opentelemetrycollectors:watch
           import:
-            recipe_digest: e6657ffacae80fef42a4ffd7963b57b8e6d9af28982749bba0cfcc1add5bc7c0
+            recipe_digest: efc02d67bded6f885142492b6f0284e639818fbd52d884e0a88227a0486b8875
             result: round_tripped
           module_digest: c4a4ddb1c55ae271894397389782ebcbfd965d80951d81630375ec220261b743
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - behavioral-pipeline
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e9a9a2f374; last live run 2026-12-23'
+          source: e2e-prove run on 2026-12-26T17:19:12Z

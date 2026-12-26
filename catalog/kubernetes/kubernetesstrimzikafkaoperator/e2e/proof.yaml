@@ -79,11 +79,11 @@ spec:
             - rbac.authorization.k8s.io/rolebindings:patch
             - rbac.authorization.k8s.io/rolebindings:update
           import:
-            recipe_digest: 2eca1fad9bcf318cd531cf4d2ca1bd155eea9d4315d128a554f23a91dccb9120
+            recipe_digest: fbd42f3e57b8b69ebefcbffdb1f907fb3df33c3efdd1ad126c66a086d3f47fad
             result: round_tripped
           module_digest: 2eeb7294ac25e551e2956f604618185a7be0ba8add71f879d2ac22832518d5f7
-          proven_on: "2026-12-23"
+          proven_on: "2026-12-26"
           scenarios:
             - minimal
             - tuned-full
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e6e3961e90; last live run 2026-12-23'
+          source: e2e-prove run on 2026-12-26T17:19:12Z
