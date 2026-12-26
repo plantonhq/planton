@@ -96,7 +96,14 @@ login needs to exist where you run:
   certificate, listener and rule, target groups, security groups, log group,
   rollback alarm, scaling target). `planton ecs tasks` (`--stopped`, `--all`,
   or one task's id), `planton ecs events` and `planton ecs describe` read the
-  rest; each release names the Planton run that made it. AWS keeps stopped
+  rest; each release names the Planton run that made it. `planton ecs logs`
+  (`--task` (an id or its start), `--container`, `--since`, `--since-time`,
+  `--until`, `--tail`, `--grep`, `-f`; `-o json` for one object per line)
+  prints what the containers wrote to CloudWatch Logs, each line with its
+  task, and where a task stopped its exit code and ECS's reason; only lines
+  the service's own tasks wrote are shown, even from a log group other
+  services share. `planton ecs status` adds the stopped task's last line
+  beside its exit code when you may read logs. AWS keeps stopped
   tasks for about an hour and a service's newest 100 events; Planton watches
   every ECS service it deployed once a minute and keeps both for 7 days, so
   tasks and events include what it kept, marked Kept By Planton (`kept`: true
@@ -107,13 +114,17 @@ login needs to exist where you run:
   service's `kind`), `get_ecs_service` (`kind` AwsEcsService or
   AwsEcsExpressGatewayService; `part`: overview, deployments, events, or
   resources for an Express service), `list_ecs_tasks` (a failed live read
-  answers an error that still carries the kept tasks under `kept`) and
+  answers an error that still carries the kept tasks under `kept`),
   `get_ecs_task` (a stopped task AWS no longer holds answers from Planton's
-  kept copy). Each look is a line in the organization's Access Log, judged in
-  the component's environment; an agent only looks, never changes the service
+  kept copy) and the bounded `read_ecs_logs` (`task_id`, `container`,
+  `since`, `until`, `grep`, `max_lines`; history only, never live). Each look
+  and each read of logs is a line in the organization's Access Log, judged in
+  the component's environment (reading logs needs ECS Viewer or a Developer
+  seat there); an agent only looks and reads logs, never changes the service
   (the image, size, scaling and task count go through its Planton service or
-  component). "AWS refused … ecs:DescribeServices" means the connection's
-  grant lacks ECS Operations: update its grant; no Planton role fixes it.
+  component). "AWS refused … ecs:DescribeServices" (or a logs action such as
+  logs:FilterLogEvents) means the connection's grant lacks ECS Operations:
+  update its grant; no Planton role fixes it.
   "AWS is throttling reads" means the account's own ECS read limits are
   spent; ask again shortly.
 - **An RDS database Planton deployed**: `planton rds status -r AwsRdsInstance/<slug> --env <env>`
