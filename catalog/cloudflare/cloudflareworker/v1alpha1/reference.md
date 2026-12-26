@@ -490,8 +490,11 @@ The Cloudflare account ID in which to create the worker.
 `string` · required
 
 The Worker's name, visible in the Cloudflare dashboard and used as the
-target of service bindings, routes and custom domains. Changing it
-creates a new Worker and deletes the old one.
+target of service bindings, routes and custom domains. A Worker already
+named this in the account (deployed with wrangler, in the dashboard or by
+another tool) is adopted by the first apply, which then writes this
+manifest onto it. Changing the name creates a new Worker and deletes the
+old one.
 
 - rule: {"required":true,"string":{"minLen":"1","maxLen":"63"}}
 
@@ -2312,11 +2315,13 @@ it, Cloudflare refuses to delete a Worker that another Worker's service
 binding or Durable Object binding still points at. With it, those
 bindings may be left broken, and the Durable Object namespaces this
 Worker implements are deleted even when other Workers reference them.
-It takes effect at destroy, with the value of the last apply, so set it
-and apply before destroying. Cloudflare never stores it, so after an
-import the first apply records it without changing the Worker. Omit to
-keep Cloudflare's refusal. (deployment.force is a different setting: it
-lets a deployment through.)
+It is fixed when the apply creates the Worker and takes effect at
+destroy: a later edit does nothing, because Cloudflare never stores it and
+its provider cannot apply a change to it alone. A Worker the apply adopted
+(one that already existed under this name) keeps it unset. To delete a
+Worker that others still reference without it, remove their bindings
+first. Omit to keep Cloudflare's refusal. (deployment.force is a
+different setting: it lets a deployment through.)
 
 ### spec.files
 

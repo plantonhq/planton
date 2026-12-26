@@ -13,7 +13,9 @@ spec:
   # Loader binding; needs Workers Paid on the account), canary (a second act
   # uploading new code at 10% beside the first act's version at 90%),
   # inherit-secret (a second act that keeps a secret by name across an
-  # upload, the verifier reading it on the new version), and custom-domain
+  # upload, the verifier reading it on the new version), takeover (a Worker its
+  # setup uploads outside Planton first, which the apply adopts by name, a
+  # secret kept by inherit_bindings), and custom-domain
   # (which needs the e2e zone and skips without it). Another, r2-bundle,
   # builds the script from an R2 bundle as the harness's connection-with-r2
   # identity; it needs an owner-arranged bucket and R2 key pair (see its

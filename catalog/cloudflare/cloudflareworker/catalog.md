@@ -6,7 +6,7 @@ Deploys a Cloudflare Worker — a script that runs on Cloudflare's edge — with
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Worker** — the Worker itself: its name, workers.dev exposure, logs, tags, tail consumers and the settings new Previews start from
+- **Worker** — the Worker itself: its name, workers.dev exposure, logs, tags, tail consumers and the settings new Previews start from. A Worker already running under this name in the account (deployed with wrangler, in the dashboard, or by another tool) is adopted on the first apply, never duplicated: the apply imports it and writes the manifest onto it
 - **Worker version** — an immutable version of the code, from inline `content` or an R2 `r2Bundle`, with any extra module, Wasm or data modules (`files`), optional static `assets` (from a folder on the deploy machine or a folder in R2) and every binding. A new version is uploaded only when one of these changes; earlier versions stay at Cloudflare for a rollback
 - **Deployment** — which versions serve and their shares, from `deployment` (the uploaded version at 100% when unset); created only when it or the version changes, so an unchanged apply leaves what serves alone
 - **Bindings** — typed lists (vars, secrets, KV, R2, D1, Hyperdrive, services, queues, Durable Objects, and the rest of the provider's binding types) flattened into the version's bindings array
@@ -93,7 +93,7 @@ These are the most important decisions when configuring a Worker. Explore the fu
 
 **Observability** — logs, traces and Agents observability each keep their data unless `persist: false`; `issues` turns on real-time Issues and `redactQueryString` strips query strings from logged URLs.
 
-**Durable Object updates and deletes** — `deployment.codeUpdateStrategy` applies the deployed Durable Object code immediately or defers it up to `maxDelay` seconds. `force` lets a destroy delete a Worker other Workers still reference; `deployment.force` lets a deployment through when Cloudflare would block it.
+**Durable Object updates and deletes** — `deployment.codeUpdateStrategy` applies the deployed Durable Object code immediately or defers it up to `maxDelay` seconds. `force` lets a destroy delete a Worker other Workers still reference (fixed when the Worker is created); `deployment.force` lets a deployment through when Cloudflare would block it.
 
 **Migrations and exports** — `migrations` creates, renames, transfers or deletes Durable Object classes when the version is deployed; Cloudflare treats the tag as a one-shot. `exports` declares the classes and entrypoints instead (the two are exclusive), and `containers` attaches containers to classes.
 

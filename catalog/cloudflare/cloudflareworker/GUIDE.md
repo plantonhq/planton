@@ -2,6 +2,12 @@
 
 A Worker is a script that runs on Cloudflare's edge, plus everything that hangs off it: bindings, routes, schedules, logs, and Durable Object migrations.
 
+## An apply adopts a Worker of the same name
+
+A Worker's name is unique in its account. When the account already holds a Worker named `workerName` (deployed with `wrangler deploy`, in the dashboard, or by another tool), the first apply adopts it on purpose: it imports that Worker, writes the manifest's settings onto it, uploads the manifest's code as a new version and serves it as `deployment` declares. Nothing is deleted. The Worker's earlier versions stay at Cloudflare, and a secret it already holds survives when `inheritBindings` names it. From then on the Worker is Planton's, and the next apply plans no change to it. Each plan reads the account's list of Workers (up to 1000) to find it, with the Workers Scripts Read the connection already needs.
+
+So choose `workerName` deliberately: naming a Worker someone else runs hands it to this manifest.
+
 ## The Worker, its versions, and what serves
 
 The kind is three Cloudflare objects, the way Cloudflare models a Worker:
@@ -121,11 +127,11 @@ A custom domain's `enabled` (route the hostname, default true) and `previewsEnab
 
 ## Deleting a Worker others reference
 
-`force: true` lets a destroy delete the Worker while other Workers still reference it: their service and Durable Object bindings may break, and the Durable Object namespaces this Worker implements are deleted with it. Without it Cloudflare refuses that delete. `force` is read at destroy from the last apply, so set it and apply before destroying. Cloudflare never stores it, so an imported Worker plans it once on its first apply, which changes nothing on the Worker itself. (`deployment.force` is a different setting: it lets a deployment through.)
+`force: true` lets a destroy delete the Worker while other Workers still reference it: their service and Durable Object bindings may break, and the Durable Object namespaces this Worker implements are deleted with it. Without it Cloudflare refuses that delete. `force` is fixed when the apply creates the Worker: Cloudflare never stores it, and its provider cannot apply a change to it on its own, so a later edit does nothing. An adopted or imported Worker keeps it unset. To delete a Worker others still reference without it, remove their bindings first. (`deployment.force` is a different setting: it lets a deployment through.)
 
 ## Importing an existing Worker
 
-The Worker imports by its immutable id (`<account_id>/<worker_id>`), its version by `<account_id>/<worker_id>/<version_id>`, and its deployment by `<account_id>/<name>/<deployment_id>` (the newest deployment is the one serving). Cloudflare never returns a secret's value or a version's assets, so importing a version that carries either plans one new version with the same code on the first apply: it deletes nothing, and the earlier version stays at Cloudflare.
+An apply adopts a Worker of its name by itself (above). Importing by hand, the Worker imports by its immutable id (`<account_id>/<worker_id>`), its version by `<account_id>/<worker_id>/<version_id>`, and its deployment by `<account_id>/<name>/<deployment_id>` (the newest deployment is the one serving). Cloudflare never returns a secret's value or a version's assets, so importing a version that carries either plans one new version with the same code on the first apply: it deletes nothing, and the earlier version stays at Cloudflare.
 
 ## Trace propagation is an account feature
 

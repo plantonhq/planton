@@ -42,7 +42,16 @@ func worker(
 ) error {
 	spec := locals.CloudflareWorker.Spec
 
-	createdWorker, err := cfworker.NewWorker(ctx, "worker", workerArgs(spec), pulumi.Provider(cloudflareProvider))
+	adoption, err := adoptExistingWorker(ctx, spec, cloudflareProvider)
+	if err != nil {
+		return err
+	}
+	// force is fixed when the Worker is created: Cloudflare never stores it,
+	// and the provider cannot apply a change to it alone (a force-only update
+	// fails on updated_on, cloudflare 5.30.0). Mirrors the tofu module's
+	// ignore_changes.
+	createdWorker, err := cfworker.NewWorker(ctx, "worker", workerArgs(spec), pulumi.Provider(cloudflareProvider),
+		pulumi.Import(adoption), pulumi.IgnoreChanges([]string{"force"}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create worker")
 	}
@@ -174,6 +183,46 @@ func worker(
 	ctx.Export(OpWorkersDevUrl, workersDevUrl)
 
 	return nil
+}
+
+// adoptExistingWorker finds a Worker already named spec.worker_name in the
+// account (uploaded with wrangler, in the dashboard, or by another tool) and
+// returns the import id the Worker resource adopts it by,
+// <account_id>/<worker_id>, or "" when there is none. A Worker is named
+// uniquely in its account, so without this the update would fail to create a
+// second one. Cloudflare lists up to 1000 Workers per read.
+//
+// The id is kept in a stash: the value stored on the stack's first update is
+// the one every later update reads. A Worker this program created therefore
+// stashes "" and is never imported, and an adoption whose update failed later
+// on keeps its import id, which Pulumi recognises as already imported. Mirrors
+// the tofu module's import block, which OpenTofu skips once the Worker is in
+// the state.
+func adoptExistingWorker(ctx *pulumi.Context, spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec,
+	cloudflareProvider *cloudflaresdk.Provider) (pulumi.IDOutput, error) {
+	workers, err := cfworker.LookupWorkers(ctx, &cfworker.LookupWorkersArgs{AccountId: pulumi.StringRef(spec.AccountId)},
+		pulumi.Provider(cloudflareProvider))
+	if err != nil {
+		return pulumi.IDOutput{}, errors.Wrap(err, "failed to list the account's Workers")
+	}
+	importID := ""
+	for _, w := range workers.Results {
+		if w.Name == spec.WorkerName {
+			importID = spec.AccountId + "/" + w.Id
+			break
+		}
+	}
+	// Later updates find the Worker this stack now holds; the stash ignores
+	// that answer, so an unchanged Worker previews no change.
+	stash, err := pulumi.NewStash(ctx, "worker-adoption", &pulumi.StashArgs{Input: pulumi.String(importID)},
+		pulumi.IgnoreChanges([]string{"input"}))
+	if err != nil {
+		return pulumi.IDOutput{}, errors.Wrap(err, "failed to record the Worker's adoption")
+	}
+	return stash.Output.ApplyT(func(v interface{}) pulumi.ID {
+		id, _ := v.(string)
+		return pulumi.ID(id)
+	}).(pulumi.IDOutput), nil
 }
 
 // workerArgs maps the settings that belong to the Worker rather than to one

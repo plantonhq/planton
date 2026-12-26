@@ -40,6 +40,26 @@ data "aws_s3_object" "files" {
   }
 }
 
+# The account's Workers, read on every plan to find one already named
+# spec.worker_name. A Worker is named uniquely in its account, so an apply whose
+# Worker already exists (uploaded with wrangler, in the dashboard, or by another
+# tool) adopts it instead of failing to create a second one. Cloudflare lists up
+# to 1000 Workers per read, the provider's default page.
+data "cloudflare_workers" "account" {
+  account_id = var.spec.account_id
+}
+
+# The adoption: a Worker of this name that is not yet in the state is imported
+# as cloudflare_worker.main on the apply that first meets it, and the apply then
+# writes the manifest's settings onto it. Once the Worker is in the state the
+# import is skipped, so a Worker this module created, or one a failed apply
+# already adopted, is never imported again.
+import {
+  for_each = local.adopted_worker_ids
+  to       = cloudflare_worker.main
+  id       = "${var.spec.account_id}/${each.value}"
+}
+
 # The Worker: the settings that belong to the Worker rather than to one version
 # of its code (its name, workers.dev exposure, logs, tags, tail consumers and
 # the settings new Previews start from). Changing them uploads nothing.
@@ -62,6 +82,15 @@ resource "cloudflare_worker" "main" {
   # A setting of the delete, never stored on the Worker: sent only when the
   # manifest sets it.
   force = var.spec.force
+
+  lifecycle {
+    # force is fixed when the Worker is created. Cloudflare never stores it,
+    # and the provider cannot apply a change to it alone: its update of a
+    # force-only change writes the Worker and fails with "Provider produced
+    # inconsistent result after apply" on updated_on (cloudflare 5.30.0). An
+    # adopted Worker keeps it unset, so its destroy keeps Cloudflare's refusal.
+    ignore_changes = [force]
+  }
 }
 
 # The version: an immutable snapshot of the code, bindings and runtime

@@ -4,6 +4,12 @@ Deploy a Cloudflare Worker — JavaScript/TypeScript (or Wasm/Python) that runs 
 Cloudflare's edge in V8 isolates — along with everything it needs to be useful:
 resource bindings, routing, scheduled invocations, and runtime settings.
 
+An apply adopts a Worker that already exists under `workerName` in the
+account (one deployed with wrangler, in the dashboard, or by another tool): it
+imports it, writes the manifest onto it and deploys the manifest's code as a
+new version, deleting nothing. A secret the Worker holds survives when
+`inheritBindings` names it.
+
 The kind declares the Worker the way Cloudflare models it: the Worker itself, an
 immutable version of its code and bindings, and a deployment that says which
 versions serve. An apply uploads a new version only when the code or a version
@@ -238,7 +244,7 @@ Custom domains, routes and cron triggers are created after the deployment.
 - `exports` — the declarative alternative to `migrations`: each Worker entrypoint (with a cache override) and Durable Object class (its `storage`, lifecycle `state` and `container`). Mutually exclusive with `migrations`.
 - `containers` — containers attached to Durable Object classes this Worker implements.
 - `deployment.codeUpdateStrategy` — when the Durable Objects this Worker implements take the deployed code: `mode: immediate`, or `deferred` with an optional `maxDelay` in seconds.
-- `force` — let a destroy delete the Worker even while other Workers still reference it (their bindings may break). It takes effect with the value of the last apply.
+- `force` — let a destroy delete the Worker even while other Workers still reference it (their bindings may break). It is fixed when the apply creates the Worker; a later edit does nothing, and an adopted Worker keeps it unset.
 - `cacheOptions`, `packageDependencies` — the global CacheW settings and the npm packages recorded against the build.
 
 `r2Bundle.bucket` is a CloudflareR2Bucket reference (or a literal name).

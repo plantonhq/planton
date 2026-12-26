@@ -6,7 +6,8 @@ Provisions a Cloudflare Worker as Cloudflare models it (the Worker, a version of
 
 Each resource comes from `pkg/cloudflare/cloudflaresdk/<resource>`, the per-resource split of the provider's SDK.
 
-- `cloudflare.Worker` — the Worker's own settings: name, workers.dev (`subdomain`, written on every update, whose `url` is the `workers_dev_url` output), observability, logpush, tags, tail consumers, previews base config, and the delete's `force`
+- `cloudflare.getWorkers` read and a `pulumi:index:Stash` — the account's Workers, read on every update; a Worker already named `workerName` on the stack's first update is adopted through the Worker's `Import` option (`<account_id>/<worker_id>`). The stash keeps that first answer, so a Worker the program created is never imported, and an adoption whose update failed later is recognised as done
+- `cloudflare.Worker` — the Worker's own settings: name, workers.dev (`subdomain`, written on every update, whose `url` is the `workers_dev_url` output), observability, logpush, tags, tail consumers, previews base config, and the delete's `force` (fixed at create: `IgnoreChanges`, because the provider fails a force-only update)
 - `cloudflare.WorkerVersion` — the immutable version: modules (the script as the main module, `files`, and the assets' `_headers`/`_redirects` rules), bindings (flattened from typed lists), assets, compatibility, migrations or exports, containers, placement, limits, annotations. Any change replaces it, which uploads a new version; `deploy` is never set, and every empty list is left unset
 - `cloudflare.WorkersDeployment` — the versions that serve and their shares, from `deployment` (the uploaded version at 100 when unset); `IgnoreChanges` on `force`
 - `cloudflare.WorkersCustomDomain` — one per hostname (`environment` is deprecated and omitted), after the deployment

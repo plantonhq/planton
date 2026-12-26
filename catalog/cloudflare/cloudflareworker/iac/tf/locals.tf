@@ -1,6 +1,11 @@
 locals {
   script_name = var.spec.worker_name
 
+  # The id of a Worker already named script_name in the account (at most one:
+  # names are unique per account), which the apply adopts. Empty when none
+  # exists.
+  adopted_worker_ids = toset([for w in data.cloudflare_workers.account.result : w.id if w.name == local.script_name])
+
   # Script source: inline content (base64-encoded here), else the R2 bundle's
   # bytes, which the storage read already returns base64-encoded. A worker may
   # instead be a pure static site (assets only, no script): it then has no

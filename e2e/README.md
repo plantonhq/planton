@@ -612,7 +612,12 @@ Rules that keep the seam honest:
 - **Control-plane objects never enter here.** Anything a catalog kind can
   create must keep entering through registry prerequisites or the
   `e2e-prerequisites` annotation -- those paths carry the teardown and
-  orphan-sweep guarantees a script dodges.
+  orphan-sweep guarantees a script dodges. The one exception is an adoption
+  proof, whose subject must exist outside Planton before the deploy: the
+  CloudflareWorker `takeover` scenario uploads, with Cloudflare's own API, the
+  Worker its apply then adopts by name. The object is the component under
+  test, never a fixture, so the lane's DESTROY deletes it; a lane that fails
+  before the adoption leaves it behind under its run-scoped name.
 - **Seed ONLY into fixture-owned resources.** There is deliberately no
   teardown pair: everything the script creates must die with the fixture
   chain at DEPENDENCIES-DOWN, or the zero-orphan sweep is lying.

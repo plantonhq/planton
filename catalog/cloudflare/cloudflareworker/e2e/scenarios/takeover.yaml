@@ -1,0 +1,47 @@
+# Takeover CloudflareWorker scenario: a Worker of this name already runs in the
+# account, uploaded outside Planton by the setup script (takeover.setup.sh)
+# with a secret Planton never set. The apply adopts it instead of failing to
+# create a second Worker of the same name: the Worker is imported, the
+# manifest's settings are written onto it, its new code is uploaded as a
+# version and deployed at 100%, and the secret survives because
+# inherit_bindings names it. The idempotency re-plan proves the adopted Worker
+# plans no change afterwards; the verifier reads the new version and requires
+# the secret on it. The lane's destroy deletes the adopted Worker.
+#
+# The round trip is skipped: a blind import of the version reads the kept
+# secret back as a secret Cloudflare never returns the value of, so it plans a
+# new version.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-takeover
+  id: planton-oss-e2e-cloudflareworker-takeover
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-setup-script: catalog/cloudflare/cloudflareworker/e2e/scenarios/takeover.setup.sh
+    planton.dev/e2e-import-roundtrip-skip: >-
+      The adopted Worker's version keeps a secret by inherit_bindings, and
+      Cloudflare never returns a secret's value, so a blind import of the
+      version plans a new version. The version's import recipe is proven by
+      the secret-free scenarios.
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-tko-${E2E_RUN_ID}
+  content: |
+    export default {
+      async fetch(request, env) {
+        return new Response(env.OUTSIDE_TOKEN ? "taken over, secret kept" : "taken over, secret lost");
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true
+  inheritBindings:
+    - name: OUTSIDE_TOKEN

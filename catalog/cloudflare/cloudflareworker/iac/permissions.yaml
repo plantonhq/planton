@@ -46,7 +46,7 @@ spec:
         name: Workers Scripts Read
         scope: com.cloudflare.api.account
         provenance: proven
-        notes: Refresh/import the Worker via GET /accounts/{account_id}/workers/workers/{worker_id} (which also reports its workers.dev address), each version via GET .../workers/workers/{worker_id}/versions/{version_id}, and each deployment via GET /accounts/{account_id}/workers/scripts/{script_name}/deployments/{deployment_id} (derived from the modules' API surface).
+        notes: List the account's Workers via GET /accounts/{account_id}/workers/workers on every plan, to adopt a Worker already named spec.worker_name (the Terraform module's cloudflare_workers data source, mirrored by the Pulumi module's getWorkers read). Refresh/import the Worker via GET /accounts/{account_id}/workers/workers/{worker_id} (which also reports its workers.dev address), each version via GET .../workers/workers/{worker_id}/versions/{version_id}, and each deployment via GET /accounts/{account_id}/workers/scripts/{script_name}/deployments/{deployment_id} (derived from the modules' API surface).
       - purpose: ManageRoutes
         name: Workers Routes Write
         scope: com.cloudflare.api.account.zone

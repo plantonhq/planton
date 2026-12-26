@@ -16,7 +16,6 @@ import (
 
 	cloudflareworkerv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareworker/v1alpha1"
 	"github.com/plantonhq/planton/internal/manifest"
-	"github.com/plantonhq/planton/pkg/fileutil"
 	"github.com/plantonhq/planton/pkg/iac/iacinput"
 	"github.com/plantonhq/planton/pkg/iac/iacinput/iacinputproviderconfig"
 	"github.com/plantonhq/planton/pkg/iac/tofu/generators"
@@ -72,7 +71,8 @@ func TestCloudflareWorkerPlansWithOnlyItsConnection_Inline(t *testing.T) {
 		t.Run(binary, func(t *testing.T) {
 			workDir := isolatedWorkerModule(t, root)
 			providerConfig := writeCloudflareProviderConfig(t, "")
-			out, err := isolatedPlan(t, binary, workDir, manifestObject, providerConfig)
+			cloudflare := newFakeCloudflare(t, nil)
+			out, err := isolatedPlan(t, binary, workDir, manifestObject, providerConfig, cloudflare.env())
 			if err != nil {
 				t.Fatalf("an inline-content Worker must plan with nothing but its Cloudflare connection:\n%s", out)
 			}
@@ -93,7 +93,8 @@ func TestCloudflareWorkerPlansWithOnlyItsConnection_R2Bundle(t *testing.T) {
   endpoint: %s
 `, isolatedPlanAccessKey, isolatedPlanSecretKey, s3.URL))
 
-			out, err := isolatedPlan(t, binary, workDir, bundleWorker(), providerConfig, "-out=tfplan")
+			cloudflare := newFakeCloudflare(t, nil)
+			out, err := isolatedPlan(t, binary, workDir, bundleWorker(), providerConfig, cloudflare.env(), "-out=tfplan")
 			if err != nil {
 				t.Fatalf("an R2-bundle Worker must plan with the connection's R2 pair alone:\n%s", out)
 			}
@@ -106,6 +107,145 @@ func TestCloudflareWorkerPlansWithOnlyItsConnection_R2Bundle(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A Worker already named spec.worker_name in the account is adopted: the plan
+// imports it as cloudflare_worker.main by <account_id>/<worker_id>, read from
+// the account's list of Workers, instead of creating a second one (which
+// Cloudflare refuses with 409, "A Worker with the name ... already exists").
+func TestCloudflareWorkerAdoptsAnExistingWorkerOfItsName(t *testing.T) {
+	root, binaries := isolatedPlanPreconditions(t)
+	manifestObject, err := manifest.LoadManifest(filepath.Join(root,
+		"catalog", "cloudflare", "cloudflareworker", "e2e", "manifest.yaml"))
+	if err != nil {
+		t.Fatalf("load the Worker's e2e manifest: %v", err)
+	}
+	const existingID = "e3c4d5f6a7b84c9d8e7f6a5b4c3d2e1f"
+
+	for _, binary := range binaries {
+		t.Run(binary, func(t *testing.T) {
+			workDir := isolatedWorkerModule(t, root)
+			providerConfig := writeCloudflareProviderConfig(t, "")
+			cloudflare := newFakeCloudflare(t, map[string]string{"test-worker": existingID, "another-worker": "aaaa"})
+			out, err := isolatedPlan(t, binary, workDir, manifestObject, providerConfig, cloudflare.env(), "-out=tfplan")
+			if err != nil {
+				t.Fatalf("a Worker that already exists must plan its adoption:\n%s", out)
+			}
+			changes := plannedChanges(t, binary, workDir)
+			worker, ok := changes["cloudflare_worker.main"]
+			if !ok {
+				t.Fatal("the plan carries no cloudflare_worker.main")
+			}
+			if want := isolatedPlanAccountID + "/" + existingID; worker.Importing.ID != want {
+				t.Errorf("cloudflare_worker.main imports %q, want %q (actions %v)", worker.Importing.ID, want, worker.Actions)
+			}
+			for _, action := range worker.Actions {
+				if action == "create" || action == "delete" {
+					t.Errorf("an adopted Worker must never be created or deleted, planned %v", worker.Actions)
+				}
+			}
+		})
+	}
+}
+
+// plannedChange is one resource change of a saved plan, as show -json writes it.
+type plannedChange struct {
+	Actions   []string
+	Importing struct {
+		ID string `json:"id"`
+	}
+}
+
+// plannedChanges reads every resource change of the saved plan, by address.
+func plannedChanges(t *testing.T, binary, workDir string) map[string]plannedChange {
+	t.Helper()
+	cmd := exec.Command(binary, "show", "-json", "tfplan")
+	cmd.Dir = workDir
+	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + t.TempDir()}
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("%s show -json: %v", binary, err)
+	}
+	var plan struct {
+		ResourceChanges []struct {
+			Address string `json:"address"`
+			Change  struct {
+				Actions   []string `json:"actions"`
+				Importing *struct {
+					ID string `json:"id"`
+				} `json:"importing"`
+			} `json:"change"`
+		} `json:"resource_changes"`
+	}
+	if err := json.Unmarshal(out, &plan); err != nil {
+		t.Fatalf("parse plan json: %v", err)
+	}
+	changes := map[string]plannedChange{}
+	for _, rc := range plan.ResourceChanges {
+		change := plannedChange{Actions: rc.Change.Actions}
+		if rc.Change.Importing != nil {
+			change.Importing.ID = rc.Change.Importing.ID
+		}
+		changes[rc.Address] = change
+	}
+	return changes
+}
+
+// fakeCloudflare stands in for Cloudflare's API where the plan reads it: the
+// account's list of Workers, and each listed Worker by id (an import reads
+// it). The provider reaches it through CLOUDFLARE_BASE_URL.
+type fakeCloudflare struct {
+	*httptest.Server
+}
+
+func newFakeCloudflare(t *testing.T, workers map[string]string) *fakeCloudflare {
+	t.Helper()
+	worker := func(name, id string) map[string]any {
+		return map[string]any{
+			"id": id, "name": name, "logpush": false, "tags": []string{}, "tail_consumers": []any{},
+			"created_on": "2026-12-26T00:00:00Z", "updated_on": "2026-12-26T00:00:00Z", "deployed_on": "2026-12-26T00:00:00Z",
+			"observability": map[string]any{"enabled": false},
+			"subdomain":     map[string]any{"enabled": false, "previews_enabled": false},
+		}
+	}
+	listPath := "/client/v4/accounts/" + isolatedPlanAccountID + "/workers/workers"
+	f := &fakeCloudflare{}
+	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		envelope := map[string]any{"success": true, "errors": []any{}, "messages": []any{}}
+		switch {
+		case r.URL.Path == listPath:
+			list := []any{}
+			for name, id := range workers {
+				list = append(list, worker(name, id))
+			}
+			envelope["result"] = list
+			envelope["result_info"] = map[string]any{"page": 1, "per_page": 100, "count": len(list), "total_count": len(list)}
+		case strings.HasPrefix(r.URL.Path, listPath+"/"):
+			id := strings.TrimPrefix(r.URL.Path, listPath+"/")
+			found := false
+			for name, wid := range workers {
+				if wid == id {
+					envelope["result"], found = worker(name, id), true
+				}
+			}
+			if !found {
+				http.Error(w, `{"success":false,"errors":[{"code":10007,"message":"not found"}]}`, http.StatusNotFound)
+				return
+			}
+		default:
+			http.Error(w, `{"success":false,"errors":[{"code":7003,"message":"unexpected path `+r.URL.Path+`"}]}`, http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(envelope)
+	}))
+	t.Cleanup(f.Close)
+	return f
+}
+
+// env points the Cloudflare provider at the fake.
+func (f *fakeCloudflare) env() []string {
+	return []string{"CLOUDFLARE_BASE_URL=" + f.URL + "/client/v4"}
 }
 
 // isolatedPlanPreconditions gates the guard and returns the repo root and the engines to run.
@@ -132,12 +272,26 @@ func isolatedWorkerModule(t *testing.T, root string) string {
 	t.Helper()
 	workDir := t.TempDir()
 	src := filepath.Join(root, "catalog", "cloudflare", "cloudflareworker", "iac", "tf")
-	if err := fileutil.CopyDir(src, workDir); err != nil {
-		t.Fatalf("copy the Worker module: %v", err)
+	// The module's own files only: a local init's leftovers (.terraform, plans,
+	// tfvars) stay behind, and the committed provider lock comes along, so the plan
+	// runs the provider releases every deploy of the module runs.
+	entries, err := os.ReadDir(src)
+	if err != nil {
+		t.Fatalf("read the Worker module: %v", err)
 	}
-	// A local init's leftovers go; the committed provider lock stays, so the plan runs the
-	// provider releases every deploy of the module runs.
-	_ = os.RemoveAll(filepath.Join(workDir, ".terraform"))
+	for _, entry := range entries {
+		name := entry.Name()
+		if !entry.Type().IsRegular() || (filepath.Ext(name) != ".tf" && name != ".terraform.lock.hcl") {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(src, name))
+		if err != nil {
+			t.Fatalf("read %s: %v", name, err)
+		}
+		if err := os.WriteFile(filepath.Join(workDir, name), data, 0o644); err != nil {
+			t.Fatalf("copy %s: %v", name, err)
+		}
+	}
 	return workDir
 }
 
@@ -159,7 +313,7 @@ func writeCloudflareProviderConfig(t *testing.T, extra string) *iacinputprovider
 // isolatedPlan renders the tfvars, derives the provider environment exactly as a deploy does,
 // and runs init + plan with that environment and nothing else of the machine's.
 func isolatedPlan(t *testing.T, binary, workDir string, manifestObject proto.Message,
-	providerConfig *iacinputproviderconfig.ProviderConfig, planArgs ...string) (string, error) {
+	providerConfig *iacinputproviderconfig.ProviderConfig, extraEnv []string, planArgs ...string) (string, error) {
 	t.Helper()
 	if err := generators.WriteVarFile(manifestObject, filepath.Join(workDir, "terraform.tfvars")); err != nil {
 		t.Fatalf("render tfvars: %v", err)
@@ -178,6 +332,7 @@ func isolatedPlan(t *testing.T, binary, workDir string, manifestObject proto.Mes
 		"HOME=" + t.TempDir(),
 		"TF_IN_AUTOMATION=1",
 	}, providerEnv...)
+	env = append(env, extraEnv...)
 	if cache := os.Getenv("TF_PLUGIN_CACHE_DIR"); cache != "" {
 		env = append(env, "TF_PLUGIN_CACHE_DIR="+cache)
 	}

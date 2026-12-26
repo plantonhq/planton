@@ -49,7 +49,13 @@ type filesMocks struct {
 	versionInput       resource.PropertyMap
 	deploymentInput    resource.PropertyMap
 	deploymentOptions  pulumi.MockResourceArgs
+	workerOptions      pulumi.MockResourceArgs
 	customDomainInputs []resource.PropertyMap
+
+	// existingWorkers are the account's Workers the list read returns, by
+	// name to id.
+	existingWorkers map[string]string
+	listedAccount   string
 }
 
 func (m *filesMocks) NewResource(args pulumi.MockResourceArgs) (string, resource.PropertyMap, error) {
@@ -60,6 +66,12 @@ func (m *filesMocks) NewResource(args pulumi.MockResourceArgs) (string, resource
 		m.r2ProviderInputs = args.Inputs.Copy()
 	case "cloudflare:index/worker:Worker":
 		m.workerInput = args.Inputs.Copy()
+		m.workerOptions = args
+	case "pulumi:index:Stash":
+		// The stash's output is the input it was first given.
+		state := args.Inputs.Copy()
+		state["output"] = args.Inputs["input"]
+		return args.Name + "-id", state, nil
 	case "cloudflare:index/workerVersion:WorkerVersion":
 		m.versionInput = args.Inputs.Copy()
 		return args.Name + "-id", args.Inputs.Copy(), nil
@@ -73,6 +85,21 @@ func (m *filesMocks) NewResource(args pulumi.MockResourceArgs) (string, resource
 }
 
 func (m *filesMocks) Call(args pulumi.MockCallArgs) (resource.PropertyMap, error) {
+	if args.Token == "cloudflare:index/getWorkers:getWorkers" {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		m.listedAccount = args.Args["accountId"].StringValue()
+		var results []resource.PropertyValue
+		for name, id := range m.existingWorkers {
+			results = append(results, resource.NewObjectProperty(resource.PropertyMap{
+				"id":   resource.NewStringProperty(id),
+				"name": resource.NewStringProperty(name),
+			}))
+		}
+		out := args.Args.Copy()
+		out["results"] = resource.NewArrayProperty(results)
+		return out, nil
+	}
 	if args.Token != "aws:s3/getObject:getObject" {
 		return args.Args, nil
 	}
@@ -555,5 +582,43 @@ func TestResources_Worker_CarriesTheWorkerSettings(t *testing.T) {
 		if _, ok := mocks.versionInput[key]; ok {
 			t.Errorf("%s is a setting of the Worker, never of a version", key)
 		}
+	}
+}
+
+// A Worker already named spec.worker_name in the account is adopted: the
+// Worker resource imports it by <account_id>/<worker_id>. A Worker of another
+// name is left alone, and an account with none creates the Worker. force is
+// fixed at create on either path.
+func TestResources_Worker_AdoptsAnExistingWorkerOfTheSameName(t *testing.T) {
+	cases := map[string]struct {
+		existing map[string]string
+		want     string
+	}{
+		"same name":    {existing: map[string]string{"parts": "e3c4d5f6a7b84c9d8e7f6a5b4c3d2e1f", "other": "aaaa"}, want: testAccountID + "/e3c4d5f6a7b84c9d8e7f6a5b4c3d2e1f"},
+		"another name": {existing: map[string]string{"other": "aaaa"}, want: ""},
+		"none":         {existing: nil, want: ""},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			mocks := &filesMocks{existingWorkers: c.existing}
+			if err := runWith(t, mocks, inlineWorkerInput(func(*cloudflareworkerv1alpha1.CloudflareWorkerSpec) {})); err != nil {
+				t.Fatalf("the program must run to completion: %v", err)
+			}
+			mocks.mu.Lock()
+			defer mocks.mu.Unlock()
+			if mocks.listedAccount != testAccountID {
+				t.Errorf("the Workers were listed in account %q, want %q", mocks.listedAccount, testAccountID)
+			}
+			rpc := mocks.workerOptions.RegisterRPC
+			if rpc == nil {
+				t.Fatal("the Worker was never registered")
+			}
+			if got := rpc.GetImportId(); got != c.want {
+				t.Errorf("the Worker's import id = %q, want %q", got, c.want)
+			}
+			if !containsString(rpc.GetIgnoreChanges(), "force") {
+				t.Errorf("the Worker must ignore later changes to force, got %v", rpc.GetIgnoreChanges())
+			}
+		})
 	}
 }

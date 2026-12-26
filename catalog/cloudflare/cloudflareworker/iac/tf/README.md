@@ -4,7 +4,8 @@ Provisions a Cloudflare Worker as Cloudflare models it (the Worker, a version of
 
 ## What this module creates
 
-- `cloudflare_worker` — the Worker's own settings: name, workers.dev (`subdomain`, written on every apply), observability, logpush, tags, tail consumers, previews base config, and the delete's `force`
+- `data.cloudflare_workers` and an `import` block — the account's Workers, read on every plan; a Worker already named `worker_name` that is not yet in the state is imported as `cloudflare_worker.main` (`<account_id>/<worker_id>`), so the apply adopts it instead of failing with 409. OpenTofu skips the import once the Worker is in the state
+- `cloudflare_worker` — the Worker's own settings: name, workers.dev (`subdomain`, written on every apply), observability, logpush, tags, tail consumers, previews base config, and the delete's `force` (fixed at create: `ignore_changes`, because the provider fails a force-only update)
 - `cloudflare_worker_version` — the immutable version: modules (the script as the main module, `files`, and the assets' `_headers`/`_redirects` rules), bindings (flattened from typed lists), assets, compatibility, migrations or exports, containers, placement, limits, annotations. Any change replaces it, which uploads a new version; the provider never deletes one. `deploy` is never set, and every empty list is sent as null
 - `cloudflare_workers_deployment` — the versions that serve and their shares, from `deployment` (the uploaded version at 100 when unset). Every argument replaces it; later changes to `force` are ignored
 - `cloudflare_workers_custom_domain` — one per hostname (`environment` is deprecated and omitted), after the deployment

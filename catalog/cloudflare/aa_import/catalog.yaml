@@ -56,10 +56,12 @@ spec:
     - terraform_type: cloudflare_worker
       pulumi_type: cloudflare:index/worker:Worker
       id_format: "{account_id}/{worker_id}"
-      # force is sent only on Delete, as a query parameter the provider never
-      # reads back, so a blind import holds null for it.
-      config_only_attributes:
-        - force
+      notes: >-
+        force is a query parameter of the delete that Cloudflare never
+        returns, and the provider's update of a force-only change fails
+        ("Provider produced inconsistent result after apply" on updated_on,
+        cloudflare 5.30.0). Both modules fix it at create (ignore_changes), so
+        an imported Worker plans no change for it and keeps it unset.
     - terraform_type: cloudflare_worker_version
       pulumi_type: cloudflare:index/workerVersion:WorkerVersion
       id_format: "{account_id}/{worker_id}/{version_id}"
