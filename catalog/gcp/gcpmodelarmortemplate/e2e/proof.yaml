@@ -22,12 +22,12 @@ spec:
           import:
             recipe_digest: 550ea2cdc25791cf2c9a80d1d79be3d57d173deb6980e30e532b19e9b5f743c0
             result: round_tripped
-          module_digest: efa975547dd7996168aebd0a7afbb7772126bf0d659a65d1c6cf59a592875827
+          module_digest: fe4792aff22c6ad1f04b967f88042f518775ec48664cd17ee0139ad1f5a20767
           proven_on: "2026-12-24"
           scenarios:
             - minimal
             - sdp-and-metadata
-          source: e2e-prove run on 2026-12-24T11:02:50Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a339372487; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableModelArmorApi

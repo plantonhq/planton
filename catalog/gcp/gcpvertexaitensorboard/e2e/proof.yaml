@@ -35,12 +35,12 @@ spec:
                 - tensorboard_id
             recipe_digest: 153e0c80a0295a42357be2523603c609574c22410f8261bf8e0f58ff8c5f6c5c
             result: round_tripped
-          module_digest: a98ee780aa5e7a1701151ce84ec7dcdbaf66caf7da9b76498095ddf08c6bd086
+          module_digest: d5c429ec24b9997853de68df4bf6925007da0a257eba1d0a1c793ec44b6842f5
           proven_on: "2026-12-24"
           scenarios:
             - experiments-and-runs
             - minimal
-          source: e2e-prove run on 2026-12-24T14:31:50Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 79e1c574d8; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

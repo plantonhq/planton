@@ -41,12 +41,12 @@ spec:
           import:
             recipe_digest: 2c3908f6dc6842f52fee4da8ba1d5ca6a042e7c62bfc67bc0cf10a92112e17c8
             result: round_tripped
-          module_digest: 0ff22829dfb530c7ccd7ac02705d7d4e44c157c8dd3fed6d69278218346c37f2
+          module_digest: ddc7114575f233b6a4d063764ae9eaf809e9def4350b31011d903bd75cafc2b9
           proven_on: "2026-12-23"
           scenarios:
             - bind-fleet-registered-cluster
             - team-namespaces-and-access
-          source: e2e-prove run on 2026-12-23T17:34:23Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 38d3a597a4; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: EnableFleetApi

@@ -31,12 +31,12 @@ spec:
           import:
             recipe_digest: e17e75e46fa7925e9ba7081769275b070dbcd1dfbbcc772e68510111c0f7080a
             result: round_tripped
-          module_digest: a493363056ed0377810e9f1d42c16ab106884717bdef847dab7f8105e0bbed9f
+          module_digest: 12522ee48ba5395802a702d284a687d9f9dfb4237b16b7002b0ec0af4e16aa26
           proven_on: "2026-12-24"
           scenarios:
             - private-postgres
             - public-postgres
-          source: e2e-prove run on 2026-12-24T18:35:42Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50c8e161e; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableSqlAdminApi

@@ -23,12 +23,12 @@ spec:
           import:
             recipe_digest: 8302495c82aa2cf99d2483490f88ebd02e2a1d8ce8595a8f18bf72a546ba77d6
             result: round_tripped
-          module_digest: 1377daf8384e0f1d1a328ff36295722b99fe241161264c4761efebd96c5e3e72
+          module_digest: b4b6999310dcf26be24f6aa144dbb39eeac952d0f0115412690108416bf729b3
           proven_on: "2026-12-23"
           scenarios:
             - broker-capacity-and-rebalance
             - minimal
-          source: e2e-prove run on 2026-12-23T17:34:24Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 38d3a597a4; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: EnableApi

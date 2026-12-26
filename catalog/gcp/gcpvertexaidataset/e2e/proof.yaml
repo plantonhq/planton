@@ -23,12 +23,12 @@ spec:
             reason: 'google_vertex_ai_dataset.this cannot be adopted: Google''s provider ships no importer for a Vertex AI dataset (8.7.0), and Google assigns the ID, so an apply would make a second, empty dataset beside the existing one. Deploy a new dataset and import the data into it, then delete the old one.'
             recipe_digest: 0ac03d260e4d0694e343fd4fb673b90d28310e204c557dc613ee7c7bc1c09602
             result: skipped
-          module_digest: 5c3b44ba8769e02be69d6a814c708ca54d519f8fdff248eb220f10b94fec7d49
+          module_digest: 42bde10eb93e3828b6d8f5136fec4bbb5aa18e64626445e36ce42b10a5e41968
           proven_on: "2026-12-23"
           scenarios:
             - minimal
             - tabular-labeled
-          source: e2e-prove run on 2026-12-23T15:59:48Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 58ac3965a9; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

@@ -23,12 +23,12 @@ spec:
           import:
             recipe_digest: 26270009e6f496fd21c2dba0377049c437fc69c6d4df00474f3ecff307d1a829
             result: round_tripped
-          module_digest: 7aca0a97cbc68422ee208138d01072773488d6e5bc09125f01ee761951f1e2e3
+          module_digest: 81a988a0741d3bd0859c8d34404f2d91053a0eecd7863025631f122fc0df144b
           proven_on: "2026-12-23"
           scenarios:
             - minimal
             - tls-server
-          source: e2e-prove run on 2026-12-23T10:18:46Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 7066cb46c8; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: EnableApi

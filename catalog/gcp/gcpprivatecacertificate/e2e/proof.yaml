@@ -17,11 +17,11 @@ spec:
             reason: Google never returns which authority was asked to sign and a change to it replaces the certificate, so this manifest plans a replacement
             recipe_digest: b4a42419a2f9acc66b5fc2130cb78e1f01629021cca77922dfd774e209ceb29c
             result: skipped
-          module_digest: e12bd0dad03ea2b24be677e1d818008132e7e7601306717ee4b5e41828941a4b
+          module_digest: 3553f6cb580060d92f667cb733a2d3395b3e2dca93f13b13e4ab1f6385649f1d
           proven_on: "2026-12-22"
           scenarios:
             - config-issued
-          source: e2e-prove run on 2026-12-22T00:22:18Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 2226d68e43; last live run 2026-12-22'
         - engine: pulumi
           granted:
             - key: IssueAndRevokeCertificate

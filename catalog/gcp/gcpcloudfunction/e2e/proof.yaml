@@ -52,13 +52,13 @@ spec:
                 - secret_version
             recipe_digest: be49d38cf9cd40c62eacaa00299859c963e1e2af10243fda23b07e92066115cb
             result: round_tripped
-          module_digest: d9e76fed765aa361512e6990b722a327fed36a38b580b29b6108ff720bb6f2ab
+          module_digest: 3531ced103d614d6e6068d31a2899f4788c65b352ed0b006f452c9d0cdb552e7
           proven_on: "2026-12-24"
           scenarios:
             - http-minimal
             - vpc-connector-egress
             - with-secret-env
-          source: e2e-prove run on 2026-12-24T09:43:04Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 115e678c8e; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableServerlessApis

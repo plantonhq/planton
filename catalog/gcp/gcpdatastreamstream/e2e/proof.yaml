@@ -24,11 +24,11 @@ spec:
             reason: the fixture's source database does not exist, so the scenario creates the stream with createWithoutValidation; an adopted stream validates its later updates (the import records false), and this fixture's update cannot pass validation. The import itself round-trips (gcp-20261225-065144); the private connection proves the fix
             recipe_digest: 9e401d76ea6947d61e48c01ba568ce3023f97076da63171e9fb3539869d64476
             result: skipped
-          module_digest: 0b722dec582ec0c87cc7bc7e745eca545c45ff82d865f0297c786369ab0ad0d4
+          module_digest: fa5cc4a832bda81cfbf98c0aeaaee3640a2ce9bf0252a24115640fe72954fdd5
           proven_on: "2026-12-25"
           scenarios:
             - not-started-postgresql-to-bigquery
-          source: e2e-prove run on 2026-12-25T07:47:07Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 04592198a4; last live run 2026-12-25'
         - engine: pulumi
           granted:
             - key: ManageStream

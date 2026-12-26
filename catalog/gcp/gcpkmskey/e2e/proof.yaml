@@ -25,11 +25,11 @@ spec:
           import:
             recipe_digest: 9c2bd98955197822c46517a75b6fc2bef21c719729e467ff9fd359bae45d828c
             result: round_tripped
-          module_digest: f2eb3a415cd09c786344c883688353987a1f90072bc2546080d1b63a85e56eb0
+          module_digest: 50ce1c593d3d2511345de92aed8a2199dad0416706a5e356d0549ac0296a793b
           proven_on: "2026-12-24"
           scenarios:
             - symmetric-rotation
-          source: e2e-prove run on 2026-12-24T18:35:42Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50c8e161e; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableCloudKmsApi

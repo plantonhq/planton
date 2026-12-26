@@ -32,13 +32,13 @@ spec:
           import:
             recipe_digest: bac0b0d0d45e9db0d8f8f849abc99f72ac4438dafe5b6026176119655310f705
             result: round_tripped
-          module_digest: e874637c66addf5fafe7b35d7b41921f1d281a8028d4e676c51d74223dabc1c7
+          module_digest: caaa90f931dd2076d1eeaedcc1e5882657bd73baf5290d5396163cee90cbab95
           proven_on: "2026-12-23"
           scenarios:
             - automation-set
             - cloud-run-canary
             - two-stage-promote
-          source: e2e-prove run on 2026-12-23T15:59:48Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 58ac3965a9; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: EnableCloudDeployApi

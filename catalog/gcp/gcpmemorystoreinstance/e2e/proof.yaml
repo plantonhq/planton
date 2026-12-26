@@ -25,11 +25,11 @@ spec:
           import:
             recipe_digest: 1428a32ba59bae8b2d1f0a4fd10e27fbb9c0478682f6d424a9b4c4a86a13b045
             result: round_tripped
-          module_digest: dd8fa11bcfed829dc14cb4ac3771aff6423da1cc23ddb589e3647124d47a0bf1
+          module_digest: a4c3b730ac3ce8e7ec68f4ce72efb25f33a72924c5b99e86c76dd71f1853d523
           proven_on: "2026-12-23"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-23T17:34:24Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 38d3a597a4; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: EnableMemorystoreApis

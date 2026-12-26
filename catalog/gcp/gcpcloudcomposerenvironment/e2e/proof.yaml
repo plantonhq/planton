@@ -46,11 +46,11 @@ spec:
                 - secret_version
             recipe_digest: 71cfc3fd2f47e29cdc4ae276c3f8c81418ec1ca6d88fb3dfb9eb6df0c91f7fa1
             result: round_tripped
-          module_digest: b0cb82de9b4bb1dad9c7fedbf46b9e0035542de315ca41ae347a89602f92e6b5
+          module_digest: 2cb88b435d35d7e61c4dbaaf22c6f87ac4df1689bc66954555d6e714b63ba084
           proven_on: "2026-12-24"
           scenarios:
             - small
-          source: e2e-prove run on 2026-12-24T09:43:04Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 115e678c8e; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableComposerApi

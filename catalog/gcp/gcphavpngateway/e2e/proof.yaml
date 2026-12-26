@@ -30,11 +30,11 @@ spec:
           import:
             recipe_digest: 2cfc7f0e71c5958913197e0fde03326c3505b21d420e04dd6dc514a67635ee10
             result: round_tripped
-          module_digest: f1f089be5a2e10d20faebfbd84f238b991d2286d9a5a13b2ea638a353b2ad26b
+          module_digest: d2acbb0c0db62f3e70bbe5e1c48c3e5307015958909c9526365b358d031a7278
           proven_on: "2026-12-23"
           scenarios:
             - custom-advertisement
-          source: e2e-prove run on 2026-12-23T10:18:46Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 7066cb46c8; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: EnableComputeApi

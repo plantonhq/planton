@@ -26,8 +26,8 @@ spec:
           import:
             recipe_digest: a88c5d741904b265d031ac292dc64aacb5d7899c8f69998fc9b0105ec2c48e81
             result: round_tripped
-          module_digest: 46c9039bd0609d536a2ba6ae091b3f0a310ff1203e1424aecd6a07b0669afa2e
+          module_digest: 143e7888f0cad5a79778c526d427bcd3a831d708118ddd09a922258d3441b381
           proven_on: "2026-12-22"
           scenarios:
             - managed-dns-auth
-          source: e2e-prove run on 2026-12-22T16:24:10Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 0e37404ceb; last live run 2026-12-22'

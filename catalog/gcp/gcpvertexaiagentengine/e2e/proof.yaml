@@ -46,12 +46,12 @@ spec:
                 - reasoning_engine_id
             recipe_digest: accbd8bd91d0d0d829c8481e6f12ca5d974d15a0a36a934e71e5a85b54586de8
             result: round_tripped
-          module_digest: 72ca21bf614a981532fce46452422760f917cd875b06e4b4c859561f4a565251
+          module_digest: 8ebd1d0c96d2ae35aac0f9feda71fd6947125c5d0dee761f43174c019b8c1eeb
           proven_on: "2026-12-24"
           scenarios:
             - memory-bank-secrets
             - minimal
-          source: e2e-prove run on 2026-12-24T18:35:42Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50c8e161e; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

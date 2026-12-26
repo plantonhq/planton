@@ -28,13 +28,13 @@ spec:
                 - service
             recipe_digest: 7ff7bc8994dbd9bca1abe21ccd8711d3769c71d76b55d2a4383cde67b006a42f
             result: round_tripped
-          module_digest: e5e9c408d8cdb593dc8f29239e407b70ce7fcfbda561c490ef251e2160fc43b1
+          module_digest: 1e0d6e50e5ff8069fe983bc9777d951e1598176e33ef5e18fea92a4daa8ca46c
           proven_on: "2026-12-24"
           scenarios:
             - configmanagement-fleet-default
             - multiclusterservicediscovery
             - policycontroller-membership-config
-          source: e2e-prove run on 2026-12-24T12:27:01Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4865df5d9d; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableFeatureApis

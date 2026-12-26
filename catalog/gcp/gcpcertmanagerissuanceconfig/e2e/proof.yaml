@@ -30,11 +30,11 @@ spec:
             reason: Google's provider ships no importer for Certificate Manager's own account, so the first deploy asks for it again and replaces the grant that names it; the grant itself comes back unchanged
             recipe_digest: ea70338d71f9b75fd4d5774942478abeada569a5a44e0e2190d6225902bb5070
             result: skipped
-          module_digest: 32259de85890835bd998772328435f89879ce9d0c5784504a6c57b48a4037c46
+          module_digest: 0dc724def6d5870199a616776eb8c495514ecaa4a9124890f2f1b1a808a6954c
           proven_on: "2026-12-24"
           scenarios:
             - devops-pool
-          source: e2e-prove run on 2026-12-24T18:35:42Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50c8e161e; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableCertificateManagerApi

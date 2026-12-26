@@ -23,8 +23,8 @@ spec:
             reason: Google never returns an index's feature_norm_type, so the first deploy after an import sends the index's settings again; whether Google accepts that is not proven
             recipe_digest: f3222c3aa58d509cc7056bc579f9cf5cd1af2eeb07777bedd48972f5dd213a1c
             result: skipped
-          module_digest: af034b88c380679c2d41ba99fd6e779ba110e0d04309ba76bd32e74ed94574c8
+          module_digest: ef15611a80e3b93fa753251fc670c02205ebb4e1b4be77be0c7647f3dfed6c8d
           proven_on: "2026-12-24"
           scenarios:
             - stream-minimal
-          source: e2e-prove run on 2026-12-24T03:17:57Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50a2adb33; last live run 2026-12-24'

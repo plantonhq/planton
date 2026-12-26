@@ -47,11 +47,11 @@ spec:
                 - email
             recipe_digest: d0011c620c9b90c05d789ca87a13c21775fd6bdc7debdc8e677590b922feeae0
             result: round_tripped
-          module_digest: 8dc5d7ac2c4aca678a4417ccff8aaaad90972f0f92572f15590db3dced1b8e33
+          module_digest: 294dee92bac0dd837a7687eeac35770be5f137e72fe6a245497ba00f822baab8
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T14:31:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 79e1c574d8; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableRunApi

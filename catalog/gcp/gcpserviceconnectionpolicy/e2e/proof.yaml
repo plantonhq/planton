@@ -29,8 +29,8 @@ spec:
           import:
             recipe_digest: c202da3d6d158328054b3295c518aca726cec97f0e9883458ac6e667ff13f958
             result: round_tripped
-          module_digest: 469363577097129e31641522c220ebc4158b3258638b855aaa25c5b05cd1ea22
+          module_digest: 63b2cc1efd2e80f245adc1c1c59b4f3773f1bf08d289db419ae4f7eb7c435d20
           proven_on: "2026-12-23"
           scenarios:
             - memorystore-policy
-          source: e2e-prove run on 2026-12-23T01:45:48Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since d4caffbd3d; last live run 2026-12-23'

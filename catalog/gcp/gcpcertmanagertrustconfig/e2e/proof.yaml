@@ -23,11 +23,11 @@ spec:
           import:
             recipe_digest: 0c3188f599981651481052b8c604cd0f0768ca836d69c6ec92f2546ba23a27c8
             result: round_tripped
-          module_digest: 273bdc0b7388a9a6fce0b028c0112225cbc715203d396956a0df8a0c30a11c78
+          module_digest: 8626ee9ad973c6dae60cb09fc8710dea4ba8a5241e2ea323937228444191deb8
           proven_on: "2026-12-24"
           scenarios:
             - self-signed-anchor
-          source: e2e-prove run on 2026-12-24T11:02:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a339372487; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableCertificateManagerApi

@@ -23,8 +23,8 @@ spec:
             reason: Google's provider never reads back public_endpoint_enabled and a change to it replaces the endpoint, so every import of a public endpoint plans a replacement
             recipe_digest: 7f27c32381ea295a2077712ed419c2a38daff617718492aa9febfe4699519568
             result: skipped
-          module_digest: b8d520a2fbfc112c062b569afaccec9fb377997c0a94ee1987c5663de7bc63f6
+          module_digest: 8722a0b37ddf2f72686ce701d28eb12b62a5717c2271a3e61dbd8bcede1f2482
           proven_on: "2026-12-23"
           scenarios:
             - public
-          source: e2e-prove run on 2026-12-23T01:45:48Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since d4caffbd3d; last live run 2026-12-23'

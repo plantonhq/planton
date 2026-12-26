@@ -26,12 +26,12 @@ spec:
           import:
             recipe_digest: a133cc3782c9e32e9385281cebc59641b94e8b591add1ffcf0c42e80942b95bf
             result: round_tripped
-          module_digest: 67f2868c8a5a987408179672ccd3747d624613c059fb106e0145d19ff768ff6c
+          module_digest: 72dfdf99ac7c55b122aba579c73185d78cd6c110928d6d20d8cb022e8a1d310d
           proven_on: "2026-12-24"
           scenarios:
             - autoscaling-spot
             - minimal
-          source: e2e-prove run on 2026-12-24T03:17:56Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50a2adb33; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableContainerApi

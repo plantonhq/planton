@@ -27,12 +27,12 @@ spec:
                 - zone_name
             recipe_digest: e1dc6ed260b8b05c391fe67de3107ec0c0c75868845ee60f6be585005d71d36a
             result: round_tripped
-          module_digest: f2d46eb169e547569de2fd9f2e5e6c5b228de1e98c5ad0d660e2c7dea424e6ea
+          module_digest: 7450aa612af020f4c24c4c657df4e09473b036405b5345d3cbeca5ab53fea6c4
           proven_on: "2026-12-24"
           scenarios:
             - private-vpc
             - public-zone
-          source: e2e-prove run on 2026-12-24T14:31:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 79e1c574d8; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableDnsApi

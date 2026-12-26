@@ -34,11 +34,11 @@ spec:
           import:
             recipe_digest: 5132bdf052afc3129ee3cd93fd3ef434d5cbd6e9e4208412824b67581a832a84
             result: round_tripped
-          module_digest: 0fbf8078c0027abfa225cd6f3feb9e5df91f465bbe0971e71716933ee2ab90dc
+          module_digest: daf13a3decee7eb934d4e8a28634706b1602022a71e36caed0d2bfd7c4a67b69
           proven_on: "2026-12-24"
           scenarios:
             - bigtable-registry-view
-          source: e2e-prove run on 2026-12-24T12:27:01Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4865df5d9d; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

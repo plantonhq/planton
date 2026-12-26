@@ -43,13 +43,13 @@ spec:
             reason: 'google_workflows_workflow.this cannot be adopted: Google''s provider ships no importer for a workflow (8.7.0), and creating one whose name is taken is refused. An existing workflow is brought in by exporting its definition into the manifest, then deleting it before the first apply.'
             recipe_digest: b493e4880494daf778674fb1b78b9ada22a36f4835126319e3d633d689af19f7
             result: skipped
-          module_digest: 99edaba8aee5fc916385101349ac10dbae61bbcf6e706dbd8c4c7a806d29e0f0
+          module_digest: 0b4a1b558e991697c15e1650d5de7e800c2a01fcba83a114f8a109732531f964
           proven_on: "2026-12-24"
           scenarios:
             - minimal
             - revisions
             - with-secret-env
-          source: e2e-prove run on 2026-12-24T12:27:01Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4865df5d9d; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableWorkflowsApi

@@ -25,12 +25,12 @@ spec:
                 - certificate_authority_name
             recipe_digest: 224e91b879ea9ffc2adb73545eb117cbfc30814defaca48c6e3d0a9911e97e0f
             result: round_tripped
-          module_digest: f5e2c55032b8fed05d58c248243e6ef6cde614e6881eb73dbadd55a91fc6a078
+          module_digest: d427fecb60417b1cf1ca96ec8a03211edb7696ddd0d2b04d197e5e107041e540
           proven_on: "2026-12-22"
           scenarios:
             - self-signed-root
             - subordinate-by-reference
-          source: e2e-prove run on 2026-12-22T04:04:46Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 2226d68e43; last live run 2026-12-22'
         - engine: pulumi
           granted:
             - key: ManageCertificateAuthority

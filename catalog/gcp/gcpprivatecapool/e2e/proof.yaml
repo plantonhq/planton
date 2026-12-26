@@ -23,12 +23,12 @@ spec:
           import:
             recipe_digest: e4c902278c30df5b371c4831bf4465ac0d2a52992326833de65ad803f7f7dd93
             result: round_tripped
-          module_digest: bc1af63f87537759b32bb64aba5c68987c88d9ca097f94ff207689f534224781
+          module_digest: 4f96d3ebdfb5e00819bf7b86551f42f79767de596d5362523770cf3956036816
           proven_on: "2026-12-24"
           scenarios:
             - devops-minimal
             - enterprise-policy
-          source: e2e-prove run on 2026-12-24T11:02:50Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a339372487; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableApi

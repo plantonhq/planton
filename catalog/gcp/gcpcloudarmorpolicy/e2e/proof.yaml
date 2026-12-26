@@ -29,12 +29,12 @@ spec:
           import:
             recipe_digest: 2740dfb104eda812e41cf153058b490d629a7f6838012cc52516e70408f0b2c4
             result: round_tripped
-          module_digest: 9c97063de7be137b0148ae39c50412659d4cf72fe54af184350288be830c5c3c
+          module_digest: fb89431d5274d94f8a5a00f9d3345518adf47a6d35eec87438a6dc0748b3e5c3
           proven_on: "2026-12-24"
           scenarios:
             - basic-allowlist
             - regional-waf
-          source: e2e-prove run on 2026-12-24T14:31:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 79e1c574d8; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableComputeApi

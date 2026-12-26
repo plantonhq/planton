@@ -25,9 +25,9 @@ spec:
                 - uptime_check_name
             recipe_digest: 2c3e12bfdbc5c115a005b1d01134a8bb01a84d0ce8327f7eeb22982a3926092a
             result: round_tripped
-          module_digest: 1271e7957e86ab432f406a315fe0ac0bdc575108efbb4fb28d26aabd0aa9ab65
+          module_digest: aa3380342f6d9297d6c09aad199c77d0db29793d09ec3b8f91997c0e76e333af
           proven_on: "2026-12-22"
           scenarios:
             - minimal
             - tcp-port
-          source: e2e-prove run on 2026-12-22T10:18:06Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 44edf809d0; last live run 2026-12-22'

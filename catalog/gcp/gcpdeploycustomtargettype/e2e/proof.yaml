@@ -23,12 +23,12 @@ spec:
           import:
             recipe_digest: f0ec61db9fad8d3643e85aee89204fa31643b19f7a8cceca1bbb8d8a6f827a63
             result: round_tripped
-          module_digest: de12b2334545eba23a491d75d54ab927c614a159e52afcc9cccbf3e46457d5ef
+          module_digest: 90871f1f5f11aa1858c009bb393faaa39f9d6f1ac00d25275deb6b667dcbf4a9
           proven_on: "2026-12-24"
           scenarios:
             - container-tasks
             - skaffold-actions
-          source: e2e-prove run on 2026-12-24T11:02:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a339372487; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableCloudDeployApi

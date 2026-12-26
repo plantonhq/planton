@@ -30,12 +30,12 @@ spec:
             reason: 'google_dataproc_cluster.cluster cannot be adopted: Google''s provider ships no importer for a Dataproc cluster (8.7.0), and creating one whose name is taken is refused. A cluster is replaced rather than adopted: deploy a new one beside it and move the jobs.'
             recipe_digest: f507706aca75741e0972d29f1d8efabe961c8b58d1b5e78c732cc5d2fd7486fb
             result: skipped
-          module_digest: 9953e85797005d461af7bb15c019614b7e4b6c0711dbe27304bef81d6eaa1521
+          module_digest: 63b9c5f2c462f1e8950a61fde3e5d76063b41dacf9785521d9f222ad61f62c39
           proven_on: "2026-12-24"
           scenarios:
             - autoscaling
             - minimal-single-node
-          source: e2e-prove run on 2026-12-24T03:17:56Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50a2adb33; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableDataprocApi

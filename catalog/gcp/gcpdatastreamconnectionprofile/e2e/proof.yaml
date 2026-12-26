@@ -23,13 +23,13 @@ spec:
           import:
             recipe_digest: 73af7fce17f22b316ebe255734d4e6d46f9c59707d68e62da9d984d32ad8fb15
             result: round_tripped
-          module_digest: 615811015302ff6d9a1cea8164e5d20bd7046bbab0709e52012c3e3fe9545c31
+          module_digest: 0240ba999489f63b03d8eedbe3530d0cc4e9059fd210434c7e045cc741e50f59
           proven_on: "2026-12-25"
           scenarios:
             - bigquery
             - gcs
             - postgresql-unvalidated
-          source: e2e-prove run on 2026-12-25T16:30:15Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e79f3859fe; last live run 2026-12-25'
         - engine: pulumi
           granted:
             - key: EnableApi

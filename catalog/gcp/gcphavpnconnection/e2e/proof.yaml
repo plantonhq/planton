@@ -31,11 +31,11 @@ spec:
             reason: Google never returns a tunnel's shared secret and a change to it replaces the tunnel, so every import plans a replacement
             recipe_digest: c21fa95f4f87def5aa799f4c5f64dfd6ca11c23702f129860db39756dde5607f
             result: skipped
-          module_digest: d271c79b1dc026d076f33d8debc861e270999cc84e221b220f746d2b0cb95564
+          module_digest: b6546ebd8fd048aa51e9fa542156af19f8dff8419a1af44e63d36b235c964829
           proven_on: "2026-12-24"
           scenarios:
             - md5-custom-advertisement
-          source: e2e-prove run on 2026-12-24T05:07:12Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e746806534; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: ManageExternalVpnGateway

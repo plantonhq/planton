@@ -24,11 +24,11 @@ spec:
             reason: Google's provider sends its updates in a form Google answers with 404, so the first deploy after an import, which sends the labels again, fails
             recipe_digest: 5de36dcd4684784f86e185547eedd439b33a34f26509e52a6227f4ce440ffb51
             result: skipped
-          module_digest: 2d1c6428b5b6e1d9d2df9273e8959223182deb10b573387351d2d7d9fbd24abb
+          module_digest: 64ae52fc0bc98011d7bf1194368cdc7d6f29533d64efa168148ad10e0b58fd55
           proven_on: "2026-12-24"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-24T05:07:12Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e746806534; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

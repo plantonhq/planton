@@ -37,13 +37,13 @@ spec:
             reason: Google never says a version's value was given as base64 and a change to isBase64 replaces the version, so an import would write the value a second time; an adopted secret's manifest leaves initialVersion out
             recipe_digest: 60531cd55aab6c1cc1fbca4fd40c585dd4b0706c809d8fbe1866d8bceec8b1a4
             result: round_tripped
-          module_digest: 491f390f23eb781ed560b6c332ab24f0cfdcdee1571be900009ea591599502ff
+          module_digest: 12253e72a01c1d5de453b035e12285b0acac3ad8939e26a943f66768df046a1a
           proven_on: "2026-12-24"
           scenarios:
             - disable-destroy-window
             - minimal
             - regional
-          source: e2e-prove run on 2026-12-24T18:35:42Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50c8e161e; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableSecretManagerApi

@@ -27,9 +27,9 @@ spec:
           import:
             recipe_digest: 6ce5bf780967fa7459b53e944692c04c52b73e27bd06b973eb77ae77e2f12079
             result: round_tripped
-          module_digest: c5bfe7df72921da1c57bc13a629fce27a759709411d7f58512db9487764fab6f
+          module_digest: 48ed910e337cd12f3a4e8fd48d1b89f5525608a911a1de3afc7932bc9daf52aa
           proven_on: "2026-12-24"
           scenarios:
             - basic-direct-peering
             - private-service-access
-          source: e2e-prove run on 2026-12-24T03:17:57Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50a2adb33; last live run 2026-12-24'

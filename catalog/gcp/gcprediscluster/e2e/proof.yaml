@@ -23,12 +23,12 @@ spec:
           import:
             recipe_digest: 0dd704548de66b47c052c04e9e9d155c81f11c1038e01b4d8bf4e03ed36567f7
             result: round_tripped
-          module_digest: f22e6da5af35cea1f8f1b42a82e5c0c28d17f1c5c499b56f170992ef690022be
+          module_digest: 2a7e1fb5aa9e874f57dee67f30b94ad27dedf94ac675270690c72b330753eefb
           proven_on: "2026-12-25"
           scenarios:
             - ha-backups-aof
             - minimal
-          source: e2e-prove run on 2026-12-25T18:13:28Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 20e69b3140; last live run 2026-12-25'
         - engine: pulumi
           granted:
             - key: EnableRedisApis

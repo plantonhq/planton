@@ -26,12 +26,12 @@ spec:
           import:
             recipe_digest: cf0bf0cea6c8de8fc49015d2320deaff5c06c7273920d181118d601cc101b1f0
             result: round_tripped
-          module_digest: 26bf187147912b9bc80ccd3417de4af3159c7720c1a955156a292b89bf64eddd
+          module_digest: a90ae1a29116c7bac07118b08bd2a845dc9dd177b6c542063545426f06279472
           proven_on: "2026-12-23"
           scenarios:
             - docker-standard
             - remote-docker-hub
-          source: e2e-prove run on 2026-12-23T15:59:48Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 58ac3965a9; last live run 2026-12-23'
         - engine: pulumi
           granted:
             - key: EnableArtifactRegistryApi

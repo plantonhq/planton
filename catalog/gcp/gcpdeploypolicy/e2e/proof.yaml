@@ -23,11 +23,11 @@ spec:
           import:
             recipe_digest: 60916c15166646504ac780101e274adb35a7d5770104311cd27423fb11bb0258
             result: round_tripped
-          module_digest: b5ed034d4ffc69043eb78f0ba91751a57828f70db816aed6b6b03344d3f1649c
+          module_digest: 906a7eb166253762fd77832cb452172de9ff6156b977c6074bf1d2f37219f7f5
           proven_on: "2026-12-24"
           scenarios:
             - suspended-freeze
-          source: e2e-prove run on 2026-12-24T11:02:49Z
+          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a339372487; last live run 2026-12-24'
         - engine: pulumi
           granted:
             - key: EnableCloudDeployApi
