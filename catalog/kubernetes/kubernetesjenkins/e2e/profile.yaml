@@ -4,10 +4,10 @@ metadata:
   name: kubernetesjenkins
 spec:
   tier: 2
-  status: deferred
-  deferred_reason: "init timeout on kind -- too heavy for default kind"
+  status: green
   validated_provisioners:
     - pulumi
-  timeout_minutes: 15
+    - terraform
+  timeout_minutes: 30
   limitations:
     - "requires 4+ GB RAM for Jenkins startup"

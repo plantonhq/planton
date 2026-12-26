@@ -1,0 +1,172 @@
+# Least-privilege permissions the IaC runner's Kubernetes principal needs to
+# provision, update, and destroy this component with the platform modules.
+# Every entry is `derived` (static analysis of the module sources and the
+# pinned Jenkins chart, cited in notes) until the live capture lane upgrades
+# it to `proven`. Schema: iac/catalogkindpermissions/v1.
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindPermissions
+metadata:
+  name: kubernetesjenkins
+spec:
+  kubernetes:
+    rules:
+      - api_groups:
+          - ""
+        resources:
+          - namespaces
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: true
+        provenance: derived
+        notes: kubernetes_namespace_v1.jenkins_namespace (iac/tf/main.tf), created when create_namespace is true.
+      - api_groups:
+          - ""
+        resources:
+          - secrets
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: kubernetes_secret_v1.jenkins_admin_secret (iac/tf/admin_credentials.tf) and Helm's own release records, which Helm stores as Secrets in the release namespace.
+      - api_groups:
+          - ""
+        resources:
+          - services
+          - serviceaccounts
+          - configmaps
+          - persistentvolumeclaims
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: The Jenkins chart's controller and agent Services, its ServiceAccount, the configuration-as-code ConfigMaps and the controller's home PersistentVolumeClaim (helm_release.jenkins, iac/tf/helm_chart.tf).
+      - api_groups:
+          - apps
+        resources:
+          - statefulsets
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: The Jenkins controller, which the chart runs as a StatefulSet; Helm waits on it until it is ready.
+      - api_groups:
+          - ""
+        resources:
+          - pods
+          - events
+        verbs:
+          - get
+          - list
+          - watch
+        cluster_scoped: false
+        provenance: derived
+        notes: Helm's wait on the controller StatefulSet reads its pods and their events.
+      - api_groups:
+          - rbac.authorization.k8s.io
+        resources:
+          - roles
+          - rolebindings
+        verbs:
+          - get
+          - list
+          - watch
+          - create
+          - update
+          - patch
+          - delete
+          - escalate
+          - bind
+        cluster_scoped: false
+        provenance: derived
+        notes: The chart's Roles and RoleBindings that let the controller schedule agent pods and reload its configuration. They grant pod, pod/exec, pod/log, PVC and ConfigMap verbs the runner may not hold itself, so creating them needs escalate and bind.
+      - api_groups:
+          - cert-manager.io
+        resources:
+          - certificates
+        verbs:
+          - get
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: kubernetes_manifest.ingress_certificate (iac/tf/ingress.tf), only when ingress is enabled with a DNS domain.
+      - api_groups:
+          - gateway.networking.k8s.io
+        resources:
+          - gateways
+          - httproutes
+        verbs:
+          - get
+          - create
+          - update
+          - patch
+          - delete
+        cluster_scoped: false
+        provenance: derived
+        notes: kubernetes_manifest.jenkins_external_gateway, jenkins_http_external_redirect and jenkins_https_external (iac/tf/ingress.tf), only when ingress is enabled with a DNS domain.
+      - api_groups:
+          - cert-manager.io
+        resources:
+          - certificates
+        verbs:
+          - list
+          - watch
+        cluster_scoped: false
+        provenance: derived
+        notes: Pulumi only -- destroying the Certificate created at module/ingress.go:20 waits on an informer of its own kind (pulumi-kubernetes v4.33.0, await.go:984-1006).
+      - api_groups:
+          - gateway.networking.k8s.io
+        resources:
+          - gateways
+          - httproutes
+        verbs:
+          - list
+          - watch
+        cluster_scoped: false
+        provenance: derived
+        notes: Pulumi only -- destroying the Gateway and HTTPRoutes created in module/ingress.go waits on an informer of their own kind (pulumi-kubernetes v4.33.0, await.go:984-1006).
+      - api_groups:
+          - ""
+        resources:
+          - endpoints
+        verbs:
+          - list
+          - watch
+        cluster_scoped: false
+        provenance: derived
+        notes: Pulumi only -- the chart's Services are awaited until they have endpoints (pulumi-kubernetes v4.33.0, service.go:147-148).
+      - api_groups:
+          - storage.k8s.io
+        resources:
+          - storageclasses
+        verbs:
+          - get
+        cluster_scoped: true
+        provenance: derived
+        notes: Pulumi only -- the chart's PersistentVolumeClaim is awaited according to its storage class's binding mode (pulumi-kubernetes v4.33.0, awaiters.go:326-349).
