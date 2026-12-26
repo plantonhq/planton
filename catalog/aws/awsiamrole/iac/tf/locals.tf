@@ -74,11 +74,20 @@ locals {
     Statement = local.oidc_statements
   }) : jsonencode(var.spec.trust_policy)
 
-  # The role's permissions boundary: the connection's when it names one
-  # (every role a deployment creates must then carry it), else the spec's own,
-  # else none. The two never both apply -- the role's precondition refuses the
-  # pair.
+  # A spec boundary this deployment accepts (the cluster add-on boundary),
+  # matched exactly.
+  spec_boundary_accepted = (
+    var.spec.permissions_boundary != "" &&
+    contains(var.accepted_permissions_boundary_arns, var.spec.permissions_boundary)
+  )
+
+  # The role's permissions boundary: an accepted spec boundary as it is;
+  # otherwise the connection's when it names one (every role a deployment
+  # creates must then carry it), else the spec's own, else none. The
+  # connection's and any other spec boundary never both apply -- the role's
+  # precondition refuses the pair.
   permissions_boundary = (
+    local.spec_boundary_accepted ? var.spec.permissions_boundary :
     var.permissions_boundary_arn != "" ? var.permissions_boundary_arn :
     var.spec.permissions_boundary != "" ? var.spec.permissions_boundary : null
   )

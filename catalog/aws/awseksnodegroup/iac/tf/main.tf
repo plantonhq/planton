@@ -8,7 +8,8 @@
 #
 # Create-only at AWS: the name, cluster, role, subnets, ami_type,
 # capacity_type, disk_size, instance_types, and the whole remote_access
-# block. Labels, taints, scaling, update/repair config update in place;
+# block. Labels, taints, scaling bounds, update/repair config update in
+# place (the desired size is set at create only);
 # version/release_version/launch_template changes roll the group node by
 # node.
 resource "aws_eks_node_group" "this" {
@@ -126,4 +127,11 @@ resource "aws_eks_node_group" "this" {
   force_update_version = var.spec.force_update_version ? true : null
 
   tags = local.aws_tags
+
+  lifecycle {
+    # The desired size is the group's starting count. Once the group exists,
+    # the cluster autoscaler (or a person) owns it, so an apply never moves the
+    # live count back to the spec; min_size and max_size stay applied.
+    ignore_changes = [scaling_config[0].desired_size]
+  }
 }

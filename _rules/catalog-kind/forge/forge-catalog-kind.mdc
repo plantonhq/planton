@@ -908,7 +908,16 @@ them and the `lint.catalog-data` lane holds their content to schema:
    role reads a secret that names it) lists those actions in
    `fixed_boundary_actions` (`secretsmanager:GetSecretValue`, `kms:Decrypt`):
    AWS caps such a policy by the role's permissions boundary, so a
-   connection's boundary must allow them for the roles Planton creates. A GCP group a custom role cannot
+   connection's boundary must allow them for the roles Planton creates. An
+   entry whose access-granting permission a cluster's add-ons need (an AWS
+   role's inline policy write, an Azure federated credential write) carries
+   `cluster_addon_fence`: a connection with Cluster add-on permissions then
+   holds it only inside the fence its cloud enforces (on AWS, roles on one
+   IAM path wearing a boundary built from the fence's `boundary_statements`;
+   on Azure, one resource group). It is one-way like `assigned_roles`: every
+   `grants_access` permission in the entry must be on `privileged.yaml`'s
+   `fenceable` line, and every boundary action must exist and stay ordinary.
+   A GCP group a custom role cannot
    carry (a billing-account reach, or a permission Google publishes as
    unsupported in custom roles) names its `predefined_role`. On Azure the
    module's own resource types are never the whole list. Azure also checks

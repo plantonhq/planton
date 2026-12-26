@@ -33,6 +33,9 @@ node lets you:
   FIPS/NVIDIA, Windows, legacy AL2, CUSTOM), On-Demand / Spot /
   Capacity-Block purchase models.
 - **Scale-to-zero**: min and desired of 0 express a dormant pool.
+- **Autoscaler-owned size**: the desired size is set when the group is
+  created; from then on the cluster autoscaler (or a person) owns the live
+  count and an apply never moves it back. Min and max stay applied.
 - **Scheduling controls**: node labels and up to 50 taints (the
   dedicated-capacity mechanism), both updating in place.
 

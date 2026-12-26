@@ -105,7 +105,7 @@ These are the most important decisions when configuring an EKS node group. Explo
 
 **Capacity type** — `on_demand` (default) for predictable availability, `spot` for fault-tolerant workloads that can absorb a 2-minute reclaim notice in exchange for lower instance cost, or `capacity_block` for pre-purchased ML capacity. Create-only.
 
-**Scaling** — `minSize` 0 is a valid dormant pool; min ≥ 2 keeps a production fleet alive through a node failure. `desiredSize` is where the group starts and what AWS holds until a cluster autoscaler moves it.
+**Scaling** — `minSize` 0 is a valid dormant pool; min ≥ 2 keeps a production fleet alive through a node failure. `desiredSize` is the count the group is created with, and only that: from then on the live count belongs to the cluster autoscaler or to a person (the EKS console, or `aws eks update-nodegroup-config --scaling-config desiredSize=N`), so a later edit to `desiredSize` applies nothing and an apply never moves the count back. `minSize` and `maxSize` stay applied on every update; raising `minSize` above the live count needs the count raised first.
 
 **Scheduling** — `labels` let nodeSelectors and affinity target the group; `taints` reserve it for workloads that explicitly tolerate them (GPU pools, ingress tiers). Both update in place.
 

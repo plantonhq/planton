@@ -22,6 +22,8 @@ var (
 	// awsActionPattern is IAM's "service:Action" spelling. Wildcards are
 	// syntactically legal; the gate separately demands a defense in notes.
 	awsActionPattern = regexp.MustCompile(`^[a-z0-9-]+:[A-Za-z0-9*]+$`)
+	// awsSidPattern is an IAM statement id: alphanumeric, PascalCase.
+	awsSidPattern = regexp.MustCompile(`^[A-Z][A-Za-z0-9]*$`)
 	// gcpPermissionPattern is GCP IAM's dotted permission form,
 	// e.g. "container.clusters.create" (3+ segments).
 	gcpPermissionPattern = regexp.MustCompile(`^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9]+){2,}$`)
@@ -160,6 +162,7 @@ func TestPermissionsConformance(t *testing.T) {
 				checkStripe(t, spec.GetStripe())
 				checkConditions(t, kindDir, spec)
 				checkAssignedRoles(t, kindDir, spec)
+				checkClusterAddonFence(t, spec)
 			})
 		}
 	}
@@ -1090,6 +1093,66 @@ func checkAssignedRoles(t *testing.T, kindDir string, spec *permissionsv1.Catalo
 			}
 		case len(grantee.GetTrustFields()) > 0:
 			t.Errorf("%s: grantee shape %s reads no trust_fields", e.where, shape)
+		}
+	}
+}
+
+// checkClusterAddonFence holds every AWS fence's boundary to IAM's own
+// statement shape, since a connection's setup writes it into the boundary
+// policy verbatim: at least one statement, each with a unique Sid, an effect,
+// actions in service:Action spelling, resources, and a condition (when set)
+// shaped as IAM's Condition block, operator to condition key to value. A
+// malformed boundary would fail only when a customer's setup applies it.
+// Whether an entry's permissions may carry the fence at all, and whether the
+// boundary's actions exist and stay ordinary, is the inventory gate's
+// (pkg/iac/actioninventory), which reads the fenceable line.
+func checkClusterAddonFence(t *testing.T, spec *permissionsv1.CatalogKindPermissionsSpec) {
+	t.Helper()
+	for _, statement := range spec.GetAws().GetStatements() {
+		fence := statement.GetClusterAddonFence()
+		if fence == nil {
+			continue
+		}
+		where := "aws " + statement.GetSid() + " cluster_addon_fence"
+		if len(fence.GetBoundaryStatements()) == 0 {
+			t.Errorf("%s: names no boundary_statements -- the boundary is the most a fenced role may do, so an empty one says nothing", where)
+		}
+		sids := map[string]bool{}
+		for _, boundary := range fence.GetBoundaryStatements() {
+			sid := boundary.GetSid()
+			if !awsSidPattern.MatchString(sid) {
+				t.Errorf("%s: boundary statement sid %q is not a PascalCase IAM Sid", where, sid)
+			}
+			if sids[sid] {
+				t.Errorf("%s: duplicate boundary statement sid %q", where, sid)
+			}
+			sids[sid] = true
+			if boundary.GetEffect() == permissionsv1.AwsBoundaryStatementEffect_aws_boundary_statement_effect_unspecified {
+				t.Errorf("%s %s: effect is unspecified -- say allow or deny", where, sid)
+			}
+			if len(boundary.GetActions()) == 0 {
+				t.Errorf("%s %s: no actions", where, sid)
+			}
+			for _, action := range boundary.GetActions() {
+				if !awsActionPattern.MatchString(action) {
+					t.Errorf("%s %s: action %q is not service:Action spelling", where, sid, action)
+				}
+			}
+			if len(boundary.GetResources()) == 0 {
+				t.Errorf("%s %s: no resources", where, sid)
+			}
+			for operator, keys := range boundary.GetCondition().GetFields() {
+				block := keys.GetStructValue()
+				if block == nil || len(block.GetFields()) == 0 {
+					t.Errorf("%s %s: condition operator %q holds no condition keys -- IAM's Condition block maps an operator to keys and values", where, sid, operator)
+					continue
+				}
+				for key, value := range block.GetFields() {
+					if value.GetStringValue() == "" && len(value.GetListValue().GetValues()) == 0 {
+						t.Errorf("%s %s: condition %s %q has no value -- a string or a list of strings", where, sid, operator, key)
+					}
+				}
+			}
 		}
 	}
 }

@@ -2,6 +2,7 @@ package providerenvvars
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/pkg/errors"
 	awsprovider "github.com/plantonhq/planton/catalog/aws"
@@ -29,7 +30,11 @@ import (
 // AwsPlantonRunner) as the variable they declare in iac/tf/permissions_boundary.tf, and those
 // modules set it on every role they make. Terraform/OpenTofu ignores a TF_VAR_* a module does not
 // declare, so emitting it for every AWS kind is safe. It is emitted only when set: an absent
-// boundary leaves the variable at its empty default, and no role gets one.
+// boundary leaves the variable at its empty default, and no role gets one. The other boundaries a
+// role may carry as its own (accepted_permissions_boundary_arns, set when the connection turns on
+// Cluster add-on permissions) reach AwsIamRole the same way, as
+// TF_VAR_accepted_permissions_boundary_arns, a JSON list OpenTofu reads as list(string), and only
+// when the list is non-empty.
 //
 // Credential env vars are never emitted with empty values: an empty AWS_ACCESS_KEY_ID would
 // poison the SDK's ambient credential chain (the runner / region-only mode).
@@ -49,6 +54,13 @@ func loadAwsEnvVars(providerConfigYaml []byte, hasProviderConfig bool, resourceR
 			region = config.GetRegion()
 		}
 		putIfSet(envVars, "TF_VAR_permissions_boundary_arn", config.GetPermissionsBoundaryArn())
+		if accepted := config.GetAcceptedPermissionsBoundaryArns(); len(accepted) > 0 {
+			encoded, err := json.Marshal(accepted)
+			if err != nil {
+				return nil, errors.Wrap(err, "failed to encode accepted_permissions_boundary_arns")
+			}
+			envVars["TF_VAR_accepted_permissions_boundary_arns"] = string(encoded)
+		}
 	}
 
 	if region != "" {

@@ -39,7 +39,8 @@
 #     and UpdateAssumeRolePolicy, and iam:PolicyARN of AttachRolePolicy. Only
 #     actions taking one of those keys are here. iam:PutRolePolicy takes the
 #     boundary key too, but an inline policy names no role on any list, so a
-#     list cannot describe what it grants: it is never limitable.
+#     list cannot describe what it grants: it is never limitable to a list of
+#     roles. It is fenceable (below).
 #     PutRolePermissionsBoundary is limitable because the key "filters access
 #     if the specified policy is set as the permissions boundary" (the same
 #     reference), so a connection holding it can only ever set its own
@@ -54,6 +55,28 @@
 #     list it. iam:DeleteRolePermissionsBoundary takes the key too, but
 #     removing a boundary lifts the role's ceiling: it is never limitable.
 #
+# fenceable is the part of grants_access a cloud can hold to the cluster
+# add-on fence: a connection that turns on Cluster add-on permissions holds it
+# only where its cloud confines it, around identities a cluster's add-ons run
+# as, and Planton's check judges what is written there. Every name here is
+# also on grants_access. Each cloud's evidence:
+#   - AWS: iam:PutRolePolicy authorizes on the role it writes to
+#     (arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}), so a
+#     resource pattern holds it to the roles under one IAM path, and it takes
+#     the iam:PermissionsBoundary condition key, so it reaches only a role
+#     carrying the named boundary, whose statements cap what any inline policy
+#     on that role can grant. AWS's Service Authorization Reference for IAM
+#     (list_awsidentityandaccessmanagementiam, and its machine-readable twin
+#     servicereference.us-east-1.amazonaws.com/v1/iam/iam.json, read
+#     2026-12-26) lists the role resource and iam:PermissionsBoundary for
+#     PutRolePolicy.
+#   - Azure: Microsoft.ManagedIdentity/userAssignedIdentities/
+#     federatedIdentityCredentials/write is held through a role assignment,
+#     and a role assignment's scope can be one resource group (Managed
+#     Identity Contributor holds it; Microsoft, role-based-access-control/
+#     scope-overview), so a connection holding it there can write federated
+#     credentials only on the identities in that resource group.
+#
 # Granting access to ONE resource a kind manages (a secret its service
 # reads, a bucket's reader, a service's public invoker) is part of managing
 # that resource and stays ordinary: it can expose that resource, never make
@@ -62,8 +85,9 @@
 # Every permissions manifest entry's privilege is the highest of its
 # permissions' on this list (ordinary when none is listed), and the
 # conformance gate holds every entry to it. An entry that carries
-# assigned_roles may hold only limitable grants_access permissions. Every
-# name here must exist in the provider's inventory snapshot.
+# assigned_roles may hold only limitable grants_access permissions, and one
+# that carries cluster_addon_fence only fenceable ones. Every name here must
+# exist in the provider's inventory snapshot.
 providers:
   - provider: aws
     uses_identity:
@@ -96,6 +120,8 @@ providers:
       - iam:CreateRole
       - iam:PutRolePermissionsBoundary
       - iam:UpdateAssumeRolePolicy
+    fenceable:
+      - iam:PutRolePolicy
   - provider: azure
     uses_identity:
       - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
@@ -107,6 +133,8 @@ providers:
     limitable:
       - Microsoft.Authorization/roleAssignments/delete
       - Microsoft.Authorization/roleAssignments/write
+    fenceable:
+      - Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write
   - provider: gcp
     uses_identity:
       - iam.serviceAccounts.actAs

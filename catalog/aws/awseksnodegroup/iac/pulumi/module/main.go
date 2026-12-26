@@ -184,7 +184,11 @@ func Resources(ctx *pulumi.Context, iacInput *awseksnodegroupv1alpha1.AwsEksNode
 		args.ForceUpdateVersion = pulumi.BoolPtr(true)
 	}
 
-	created, err := eks.NewNodeGroup(ctx, locals.NodeGroupName, args, pulumi.Provider(provider))
+	// The desired size is the group's starting count. Once the group exists,
+	// the cluster autoscaler (or a person) owns it, so an apply never moves the
+	// live count back to the spec; min_size and max_size stay applied.
+	created, err := eks.NewNodeGroup(ctx, locals.NodeGroupName, args, pulumi.Provider(provider),
+		pulumi.IgnoreChanges([]string{"scalingConfig.desiredSize"}))
 	if err != nil {
 		return errors.Wrap(err, "failed to create EKS node group")
 	}

@@ -96,3 +96,5 @@ configExclusions:
     reason: platform identity concept -- the control plane validates the connection's target account and stamps it into the config; the provider block carries no account identity argument (allowed/forbidden_account_ids are deliberately excluded above)
   - field: config.permissions_boundary_arn
     reason: not a provider argument -- the connection's permissions boundary, which the modules that create IAM roles (AwsIamRole, AwsPlantonRunner) set on every role they make; the Pulumi modules read it from the config and the OpenTofu modules from TF_VAR_permissions_boundary_arn
+  - field: config.accepted_permissions_boundary_arns
+    reason: not a provider argument -- the other boundaries a role may carry as its own under this deployment (the cluster add-on boundary), which AwsIamRole keeps when its spec names one; the Pulumi module reads it from the config and the OpenTofu module from TF_VAR_accepted_permissions_boundary_arns

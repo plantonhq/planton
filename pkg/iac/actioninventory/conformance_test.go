@@ -1079,6 +1079,8 @@ func TestLoadPrivilegedRefusals(t *testing.T) {
 		{"unknown field", "providers:\n  - provider: aws\n    grants: []\n", "not found"},
 		{"limitable off grants_access", "providers:\n  - provider: aws\n    uses_identity: []\n    grants_access: [iam:CreateRole]\n    limitable: [iam:AttachRolePolicy]\n", "not on grants_access"},
 		{"unsorted limitable", "providers:\n  - provider: aws\n    uses_identity: []\n    grants_access: [iam:AttachRolePolicy, iam:CreateRole]\n    limitable: [iam:CreateRole, iam:AttachRolePolicy]\n", "not sorted"},
+		{"fenceable off grants_access", "providers:\n  - provider: aws\n    uses_identity: []\n    grants_access: [iam:CreateRole]\n    fenceable: [iam:PutRolePolicy]\n", "not on grants_access"},
+		{"duplicate fenceable", "providers:\n  - provider: aws\n    uses_identity: []\n    grants_access: [iam:PutRolePolicy]\n    fenceable: [iam:PutRolePolicy, iam:PutRolePolicy]\n", "duplicates"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -1497,6 +1499,75 @@ func TestAssignedRolesHoldOnlyLimitablePermissions(t *testing.T) {
 	})
 }
 
+// TestClusterAddonFenceHoldsOnlyFenceablePermissions is the fence's one-way
+// rule, assigned_roles' twin: an entry carrying cluster_addon_fence says a
+// connection can hold its access-granting permissions inside the fence its
+// cloud enforces, so every grants_access permission in it must be one its
+// cloud can hold there (privileged.yaml's fenceable line). An entry claiming
+// it otherwise would let a connection grant a power whole while its screens
+// said "only inside the fence". The fence's AWS boundary is the most a fenced
+// role can ever do, so each boundary statement's actions -- a deny's too, or
+// it would deny nothing -- must exist in the inventory snapshot, and none may
+// grant access or act as another identity.
+func TestClusterAddonFenceHoldsOnlyFenceablePermissions(t *testing.T) {
+	privileged, err := LoadPrivileged(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading privileged list: %v", err)
+	}
+	aws, err := LoadAws(packageDir(t))
+	if err != nil {
+		t.Fatalf("loading aws inventory: %v", err)
+	}
+	type fencedEntry struct {
+		provider    string
+		where       string
+		privilege   permissionsv1.PermissionPrivilege
+		permissions []string
+	}
+	var fenced []fencedEntry
+	forEachManifest(t, func(provider, kind string, manifest *permissionsv1.CatalogKindPermissions) {
+		spec := manifest.GetSpec()
+		for _, statement := range spec.GetAws().GetStatements() {
+			fence := statement.GetClusterAddonFence()
+			if fence == nil {
+				continue
+			}
+			where := provider + "/" + kind + " " + statement.GetSid()
+			fenced = append(fenced, fencedEntry{"aws", where, statement.GetPrivilege(), statement.GetActions()})
+			for _, boundary := range fence.GetBoundaryStatements() {
+				boundaryWhere := where + " boundary " + boundary.GetSid()
+				for _, action := range boundary.GetActions() {
+					prefix, name, _ := strings.Cut(action, ":")
+					if MatchAction(aws.ServiceActions(prefix), name) == 0 {
+						t.Errorf("%s: action %s does not exist in the AWS inventory snapshot", boundaryWhere, action)
+					}
+				}
+				if held := privileged.For("aws").Holds(boundary.GetActions(), nil); len(held) > 0 {
+					t.Errorf("%s: holds %v, which grant access or act as another identity -- the add-on boundary must never reach them", boundaryWhere, held)
+				}
+			}
+		}
+		for _, group := range spec.GetAzure().GetGroups() {
+			if group.GetClusterAddonFence() == nil {
+				continue
+			}
+			all := append(append([]string{}, group.GetActions()...), group.GetDataActions()...)
+			fenced = append(fenced, fencedEntry{"azure", provider + "/" + kind + " " + group.GetPurpose(), group.GetPrivilege(), all})
+		}
+	})
+	if len(fenced) == 0 {
+		t.Fatal("no manifest entry carries cluster_addon_fence -- the gate would prove nothing")
+	}
+	for _, entry := range fenced {
+		if entry.privilege != permissionsv1.PermissionPrivilege_grants_access {
+			t.Errorf("%s: carries cluster_addon_fence but its privilege is %s -- the field fences access-granting permissions, and this entry grants no access", entry.where, entry.privilege)
+		}
+		if unfenceable := privileged.For(entry.provider).Unfenceable(entry.permissions); len(unfenceable) > 0 {
+			t.Errorf("%s: carries cluster_addon_fence, but %v grant access in a way %s cannot hold to the fence (not on the fenceable line of %s) -- split them into an entry without the field", entry.where, unfenceable, entry.provider, PrivilegedFileName)
+		}
+	}
+}
+
 // TestAssignableRolesAreProvenSafe is the proof behind Access Granting's
 // list: every role a connection may let Planton assign is read from the
 // snapshot of its contents as the cloud publishes them, and refused if it
@@ -1545,10 +1616,11 @@ func TestAssignableRolesAreProvenSafe(t *testing.T) {
 	}
 }
 
-// TestPrivilegedLimitsAndHolds pins how the one-way rule and the proof read
-// the lines: a pattern is unlimitable when it covers any grants_access
-// permission off the limitable line; a role holds a listed permission when an
-// allowed pattern covers it and no excluded pattern does.
+// TestPrivilegedLimitsAndHolds pins how the one-way rules and the proof read
+// the lines: a pattern is unlimitable (unfenceable) when it covers any
+// grants_access permission off the limitable (fenceable) line; a role holds a
+// listed permission when an allowed pattern covers it and no excluded pattern
+// does.
 func TestPrivilegedLimitsAndHolds(t *testing.T) {
 	list, err := LoadPrivileged(packageDir(t))
 	if err != nil {
@@ -1572,6 +1644,23 @@ func TestPrivilegedLimitsAndHolds(t *testing.T) {
 	for _, c := range unlimitable {
 		if got := list.For(c.provider).Unlimitable(c.permissions); len(got) != c.want {
 			t.Errorf("%s %v: unlimitable %v, want %d", c.provider, c.permissions, got, c.want)
+		}
+	}
+	unfenceable := []struct {
+		provider    string
+		permissions []string
+		want        int
+	}{
+		{"aws", []string{"iam:PutRolePolicy", "iam:GetRolePolicy"}, 0},
+		{"aws", []string{"iam:Put*"}, 1},
+		{"aws", []string{"iam:CreateRole"}, 1},
+		{"azure", []string{"Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write", "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/read"}, 0},
+		{"azure", []string{"Microsoft.Authorization/roleDefinitions/write"}, 1},
+		{"gcp", []string{"iam.serviceAccounts.setIamPolicy"}, 1},
+	}
+	for _, c := range unfenceable {
+		if got := list.For(c.provider).Unfenceable(c.permissions); len(got) != c.want {
+			t.Errorf("%s %v: unfenceable %v, want %d", c.provider, c.permissions, got, c.want)
 		}
 	}
 	holds := []struct {

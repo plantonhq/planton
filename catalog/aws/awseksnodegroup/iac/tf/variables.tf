@@ -99,8 +99,7 @@ variable "spec" {
     disk_size_gb = optional(number, 0)
 
     # Node counts the group scales between. desired_size is where the group
-    # starts (and what AWS holds until an autoscaler moves it); min 0 with
-    # desired 0 expresses an intentionally dormant pool.
+    # starts; min 0 with desired 0 expresses an intentionally dormant pool.
     scaling = object({
       # The floor the group never shrinks below. 0 is valid -- a pool that
       # scales to zero when idle.
@@ -109,8 +108,13 @@ variable "spec" {
       # The ceiling the group never grows above. At least 1.
       max_size = optional(number, 0)
 
-      # The node count AWS creates and maintains (until a cluster autoscaler
-      # adjusts it). Must sit within [min_size, max_size].
+      # The node count the group is created with. Must sit within
+      # [min_size, max_size]. Set at create only: from then on the cluster
+      # autoscaler or a person owns the live count (the EKS console, or
+      # `aws eks update-nodegroup-config --scaling-config desiredSize=N`), and a
+      # later change to this field applies nothing. min_size and max_size stay
+      # applied on every update; a new min_size above the live count needs the
+      # count raised first.
       desired_size = optional(number, 0)
     })
 

@@ -27,8 +27,9 @@ Two configuration styles, honestly separated:
 
 The node group name comes from metadata.name (AWS limit: 63 characters).
 Most instance-shaping fields are create-only in AWS (they replace the
-group); labels/taints/scaling/update/repair settings update in place, and
-version changes roll the group node by node.
+group); labels/taints/scaling bounds/update/repair settings update in
+place, the desired size is set at create only, and version changes roll
+the group node by node.
 
 ## Example
 
@@ -267,8 +268,7 @@ for image-heavy workloads. Mutually exclusive with launch_template
 `AwsEksNodeGroupScalingConfig` · required
 
 Node counts the group scales between. desired_size is where the group
-starts (and what AWS holds until an autoscaler moves it); min 0 with
-desired 0 expresses an intentionally dormant pool.
+starts; min 0 with desired 0 expresses an intentionally dormant pool.
 
 - rule: {"required":true}
 - rule: max_size must be greater than or equal to min_size
@@ -295,8 +295,13 @@ The ceiling the group never grows above. At least 1.
 
 `int32`
 
-The node count AWS creates and maintains (until a cluster autoscaler
-adjusts it). Must sit within [min_size, max_size].
+The node count the group is created with. Must sit within
+[min_size, max_size]. Set at create only: from then on the cluster
+autoscaler or a person owns the live count (the EKS console, or
+`aws eks update-nodegroup-config --scaling-config desiredSize=N`), and a
+later change to this field applies nothing. min_size and max_size stay
+applied on every update; a new min_size above the live count needs the
+count raised first.
 
 - rule: {"int32":{"gte":0}}
 

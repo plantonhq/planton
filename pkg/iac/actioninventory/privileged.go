@@ -43,12 +43,16 @@ type PrivilegedProvider struct {
 	// a list of roles: an entry that carries assigned_roles may hold only
 	// these access-granting permissions.
 	Limitable []string `yaml:"limitable"`
+	// Fenceable is the part of GrantsAccess the provider's cloud can hold to
+	// the cluster add-on fence: an entry that carries cluster_addon_fence may
+	// hold only these access-granting permissions.
+	Fenceable []string `yaml:"fenceable"`
 }
 
 // LoadPrivileged reads and strictly parses the authored list and enforces
 // its invariants: providers sorted and unique, each list sorted and
 // unique, no permission on both uses_identity and grants_access, and every
-// limitable permission also on grants_access.
+// limitable and fenceable permission also on grants_access.
 func LoadPrivileged(dir string) (*Privileged, error) {
 	raw, err := os.ReadFile(path.Join(dir, PrivilegedFileName))
 	if err != nil {
@@ -76,6 +80,9 @@ func LoadPrivileged(dir string) (*Privileged, error) {
 		if err := checkActionList(PrivilegedFileName, provider.Provider, "limitable", provider.Limitable); err != nil {
 			return nil, err
 		}
+		if err := checkActionList(PrivilegedFileName, provider.Provider, "fenceable", provider.Fenceable); err != nil {
+			return nil, err
+		}
 		for _, permission := range provider.UsesIdentity {
 			if containsString(provider.GrantsAccess, permission) {
 				return nil, fmt.Errorf("%s: %s permission %q is on both lists", PrivilegedFileName, provider.Provider, permission)
@@ -84,6 +91,11 @@ func LoadPrivileged(dir string) (*Privileged, error) {
 		for _, permission := range provider.Limitable {
 			if !containsString(provider.GrantsAccess, permission) {
 				return nil, fmt.Errorf("%s: %s limitable permission %q is not on grants_access -- only a power that grants access can be limited to a list of roles", PrivilegedFileName, provider.Provider, permission)
+			}
+		}
+		for _, permission := range provider.Fenceable {
+			if !containsString(provider.GrantsAccess, permission) {
+				return nil, fmt.Errorf("%s: %s fenceable permission %q is not on grants_access -- only a power that grants access needs the cluster add-on fence", PrivilegedFileName, provider.Provider, permission)
 			}
 		}
 	}
@@ -125,19 +137,34 @@ func (p *PrivilegedProvider) Of(permissions []string) string {
 // as that permission, and is limitable only when every grants_access
 // permission it covers is.
 func (p *PrivilegedProvider) Unlimitable(permissions []string) []string {
-	var unlimitable []string
+	return p.outside(p.Limitable, permissions)
+}
+
+// Unfenceable returns the permissions of a set that grant access and that
+// the provider's cloud cannot hold to the cluster add-on fence -- the ones an
+// entry carrying cluster_addon_fence may never hold. Matching is Unlimitable's:
+// a pattern is fenceable only when every grants_access permission it covers
+// is.
+func (p *PrivilegedProvider) Unfenceable(permissions []string) []string {
+	return p.outside(p.Fenceable, permissions)
+}
+
+// outside returns the permissions of a set that cover a grants_access
+// permission missing from line.
+func (p *PrivilegedProvider) outside(line, permissions []string) []string {
+	var found []string
 	for _, permission := range permissions {
 		for _, granted := range p.GrantsAccess {
 			if !p.matches([]string{granted}, permission) {
 				continue
 			}
-			if !containsString(p.Limitable, granted) {
-				unlimitable = append(unlimitable, permission)
+			if !containsString(line, granted) {
+				found = append(found, permission)
 				break
 			}
 		}
 	}
-	return unlimitable
+	return found
 }
 
 // Holds returns the provider's grants_access and uses_identity

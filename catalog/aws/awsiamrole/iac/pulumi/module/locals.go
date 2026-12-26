@@ -18,12 +18,21 @@ type Locals struct {
 	// permissions_boundary_arn; the Terraform module reads the same value as
 	// var.permissions_boundary_arn). Empty otherwise.
 	ConnectionPermissionsBoundaryArn string
+
+	// AcceptedPermissionsBoundaryArns are the other managed policies a role
+	// this deployment creates may carry as its own permissions boundary, set
+	// when the connection turns on Cluster add-on permissions (the provider
+	// config's accepted_permissions_boundary_arns; the Terraform module reads
+	// the same list as var.accepted_permissions_boundary_arns). A spec
+	// boundary that is one of them is kept. Empty otherwise.
+	AcceptedPermissionsBoundaryArns []string
 }
 
 func initializeLocals(ctx *pulumi.Context, iacInput *iamrolev1.AwsIamRoleIacInput) *Locals {
 	locals := &Locals{}
 	locals.AwsIamRole = iacInput.Target
 	locals.ConnectionPermissionsBoundaryArn = iacInput.GetProviderConfig().GetPermissionsBoundaryArn()
+	locals.AcceptedPermissionsBoundaryArns = iacInput.GetProviderConfig().GetAcceptedPermissionsBoundaryArns()
 
 	// Resource-identity tags match the Terraform module key-for-key
 	// (Name plus the planton.ai identity keys).

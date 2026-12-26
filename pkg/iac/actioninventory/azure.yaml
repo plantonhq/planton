@@ -11484,3 +11484,15 @@ assignable_roles:
       - Microsoft.Storage/storageAccounts/blobServices/containers/blobs/move/action
       - Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read
       - Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write
+  - id: befefa01-2a29-4197-83a8-272ff33ce314
+    name: DNS Zone Contributor
+    source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/befefa01-2a29-4197-83a8-272ff33ce314?api-version=2022-04-01
+    retrieved_on: "2026-12-26"
+    actions:
+      - Microsoft.Authorization/*/read
+      - Microsoft.Insights/alertRules/*
+      - Microsoft.Network/dnsZones/*
+      - Microsoft.ResourceHealth/availabilityStatuses/read
+      - Microsoft.Resources/deployments/*
+      - Microsoft.Resources/subscriptions/resourceGroups/read
+      - Microsoft.Support/*

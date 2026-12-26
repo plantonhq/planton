@@ -30,6 +30,9 @@ spec:
     - name: AcrPull
       id: 7f951dda-4ed3-4680-a7ca-43fe172d538d
       sentence: Pull images from a container registry.
+    - name: DNS Zone Contributor
+      id: befefa01-2a29-4197-83a8-272ff33ce314
+      sentence: Manage DNS zones and their records, such as a cluster's add-ons writing its services' records.
     - name: Key Vault Secrets User
       id: 4633458b-17de-408a-b874-0445c86b69e6
       sentence: Read secrets in a key vault.
@@ -74,6 +77,9 @@ spec:
     - name: Cloud SQL Client
       id: roles/cloudsql.client
       sentence: Connect to Cloud SQL.
+    - name: DNS Editor
+      id: roles/dns.editor
+      sentence: Manage Cloud DNS zones and their records, such as a cluster's add-ons writing its services' records.
     - name: Kubernetes Engine Default Node Service Account
       id: roles/container.defaultNodeServiceAccount
       sentence: What a GKE node needs to run.

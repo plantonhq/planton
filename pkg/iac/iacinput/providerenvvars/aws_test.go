@@ -214,3 +214,30 @@ func TestLoadAwsEnvVars_NoPermissionsBoundary_NoTfVar(t *testing.T) {
 	_, has := env["TF_VAR_permissions_boundary_arn"]
 	assert.False(t, has)
 }
+
+func TestLoadAwsEnvVars_AcceptedPermissionsBoundaries_ReachTheModulesAsATfVarList(t *testing.T) {
+	// A connection that turns on Cluster add-on permissions names the other boundaries a role may
+	// carry as its own. OpenTofu reads a list(string) TF_VAR_* as a JSON list.
+	cfg := &awsprovider.AwsProviderConfig{
+		Region:                          "us-east-1",
+		PermissionsBoundaryArn:          "arn:aws:iam::123456789012:policy/planton-connection-boundary",
+		AcceptedPermissionsBoundaryArns: []string{"arn:aws:iam::123456789012:policy/planton-acme-prod-cluster-addons-boundary"},
+	}
+
+	env, err := loadAwsEnvVars(awsConfigYaml(t, cfg), true, "",
+		Options{Engine: EngineReadsEnvironment}, failingResolver(t))
+	require.NoError(t, err)
+
+	assert.Equal(t, `["arn:aws:iam::123456789012:policy/planton-acme-prod-cluster-addons-boundary"]`, env["TF_VAR_accepted_permissions_boundary_arns"])
+}
+
+func TestLoadAwsEnvVars_NoAcceptedPermissionsBoundaries_NoTfVar(t *testing.T) {
+	cfg := &awsprovider.AwsProviderConfig{Region: "us-east-1"}
+
+	env, err := loadAwsEnvVars(awsConfigYaml(t, cfg), true, "",
+		Options{Engine: EngineReadsEnvironment}, failingResolver(t))
+	require.NoError(t, err)
+
+	_, has := env["TF_VAR_accepted_permissions_boundary_arns"]
+	assert.False(t, has)
+}

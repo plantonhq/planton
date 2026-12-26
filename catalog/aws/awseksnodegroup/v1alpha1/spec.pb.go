@@ -99,8 +99,9 @@ func (AwsEksNodeGroupCapacityType) EnumDescriptor() ([]byte, []int) {
 //
 // The node group name comes from metadata.name (AWS limit: 63 characters).
 // Most instance-shaping fields are create-only in AWS (they replace the
-// group); labels/taints/scaling/update/repair settings update in place, and
-// version changes roll the group node by node.
+// group); labels/taints/scaling bounds/update/repair settings update in
+// place, the desired size is set at create only, and version changes roll
+// the group node by node.
 type AwsEksNodeGroupSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The AWS region the node group is created in. Must match the cluster's
@@ -165,8 +166,7 @@ type AwsEksNodeGroupSpec struct {
 	// (size the template's block device instead). Create-only in AWS.
 	DiskSizeGb int32 `protobuf:"varint,9,opt,name=disk_size_gb,json=diskSizeGb,proto3" json:"disk_size_gb,omitempty"`
 	// Node counts the group scales between. desired_size is where the group
-	// starts (and what AWS holds until an autoscaler moves it); min 0 with
-	// desired 0 expresses an intentionally dormant pool.
+	// starts; min 0 with desired 0 expresses an intentionally dormant pool.
 	Scaling *AwsEksNodeGroupScalingConfig `protobuf:"bytes,10,opt,name=scaling,proto3" json:"scaling,omitempty"`
 	// SSH/security-group access to the nodes. Immutable in AWS -- changing
 	// it replaces the group. Mutually exclusive with launch_template (put
@@ -440,8 +440,13 @@ type AwsEksNodeGroupScalingConfig struct {
 	MinSize int32 `protobuf:"varint,1,opt,name=min_size,json=minSize,proto3" json:"min_size,omitempty"`
 	// The ceiling the group never grows above. At least 1.
 	MaxSize int32 `protobuf:"varint,2,opt,name=max_size,json=maxSize,proto3" json:"max_size,omitempty"`
-	// The node count AWS creates and maintains (until a cluster autoscaler
-	// adjusts it). Must sit within [min_size, max_size].
+	// The node count the group is created with. Must sit within
+	// [min_size, max_size]. Set at create only: from then on the cluster
+	// autoscaler or a person owns the live count (the EKS console, or
+	// `aws eks update-nodegroup-config --scaling-config desiredSize=N`), and a
+	// later change to this field applies nothing. min_size and max_size stay
+	// applied on every update; a new min_size above the live count needs the
+	// count raised first.
 	DesiredSize   int32 `protobuf:"varint,3,opt,name=desired_size,json=desiredSize,proto3" json:"desired_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

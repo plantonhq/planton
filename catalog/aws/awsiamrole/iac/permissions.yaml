@@ -71,7 +71,62 @@ spec:
         privilege: grants_access
         condition:
           spec_field_set: inline_policies
-        notes: "Covers aws_iam_role_policy / iam.RolePolicy, one inline policy per inline_policies entry -- write on create and update, read on every refresh. An inline policy is free-form, so no list of roles can describe what it grants; a connection never limits PutRolePolicy to a list, and a deployment that sets inline_policies needs it granted to the connection's identity whole."
+        cluster_addon_fence:
+          boundary_statements:
+            - sid: FenceRoute53Records
+              effect: allow
+              actions:
+                - route53:ChangeResourceRecordSets
+              resources:
+                - arn:aws:route53:::hostedzone/*
+            - sid: FenceRoute53NoDelegation
+              effect: deny
+              actions:
+                - route53:ChangeResourceRecordSets
+              resources:
+                - arn:aws:route53:::hostedzone/*
+              condition:
+                ForAnyValue:StringEquals:
+                  route53:ChangeResourceRecordSetsRecordTypes:
+                    - NS
+                    - SOA
+            - sid: FenceRoute53Reads
+              effect: allow
+              actions:
+                - route53:ListHostedZones
+                - route53:ListHostedZonesByName
+                - route53:ListResourceRecordSets
+                - route53:GetChange
+                - route53:ListTagsForResource
+                - route53:ListTagsForResources
+              resources:
+                - "*"
+            - sid: FenceAutoscalerResize
+              effect: allow
+              actions:
+                - autoscaling:SetDesiredCapacity
+                - autoscaling:TerminateInstanceInAutoScalingGroup
+              resources:
+                - "*"
+              condition:
+                StringEquals:
+                  aws:ResourceTag/k8s.io/cluster-autoscaler/enabled: "true"
+            - sid: FenceAutoscalerReads
+              effect: allow
+              actions:
+                - autoscaling:DescribeAutoScalingGroups
+                - autoscaling:DescribeAutoScalingInstances
+                - autoscaling:DescribeLaunchConfigurations
+                - autoscaling:DescribeScalingActivities
+                - autoscaling:DescribeTags
+                - ec2:DescribeImages
+                - ec2:DescribeInstanceTypes
+                - ec2:DescribeLaunchTemplateVersions
+                - ec2:GetInstanceTypesFromInstanceRequirements
+                - eks:DescribeNodegroup
+              resources:
+                - "*"
+        notes: "Covers aws_iam_role_policy / iam.RolePolicy, one inline policy per inline_policies entry -- write on create and update, read on every refresh. An inline policy is free-form, so no list of roles can describe what it grants, and a connection never limits PutRolePolicy to a list. A connection holds it only inside the cluster add-on fence, when it turns on Cluster add-on permissions: on roles under the add-on IAM path that carry the add-on permissions boundary, built from the boundary statements here -- the Route 53 record writes and reads ExternalDNS and cert-manager's DNS-01 solver make, with zone delegation (NS and SOA) denied, and the Auto Scaling resize and reads the cluster autoscaler makes, its resize held to groups tagged for the autoscaler. The boundary holds hosted zones at hostedzone/* and the reads at '*' because the zones a cluster's stack creates don't exist when the connection is set up, and ListHostedZones, ListHostedZonesByName and the Describe reads take no resource; Planton's check narrows each inline document to the zones and the cluster of its own stack. Otherwise a deployment that sets inline_policies needs PutRolePolicy granted to the connection's identity whole."
       - sid: ManageOwnPermissionsBoundary
         actions:
           - iam:DeleteRolePermissionsBoundary

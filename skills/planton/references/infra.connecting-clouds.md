@@ -99,11 +99,24 @@ Who holds Planton to it, per cloud -- say exactly this, never more:
 
 **What Planton never asks for.** Some powers can't be limited to a list on any cloud, so no grant includes them:
 
-- Azure: making role definitions and federated credentials (one lets an outside token act as a managed identity).
-- AWS: making users, groups, access keys and customer-managed policies, writing a role's inline policies, or changing a role's own boundary.
+- Azure: making role definitions, and federated credentials (one lets an outside token act as a managed identity) outside the cluster add-on fence (below).
+- AWS: making users, groups, access keys and customer-managed policies, writing a role's inline policies outside the cluster add-on fence (below), or changing a role's own boundary.
 - GCP: making custom roles and service account keys, changing a service account's own IAM, and deny policies.
 
-A kind that needs one (AzureRoleDefinition, AzureFederatedIdentityCredential, AwsIamUser, AwsIamGroup, AwsIamPolicy, GcpIamCustomRole, GcpIamDenyPolicy, GcpServiceAccountIamMember, GcpGkeWorkloadIdentityBinding) is outside every grant: it deploys only when the person gives the connection's identity that power in their own cloud, and Verify then reads it as ready. Say so plainly; never offer Access Granting for it. For GKE workload identity there is a limited path: a GcpProjectIamMember giving a listed role to the Kubernetes service account's own principal.
+A kind that needs one (AzureRoleDefinition, AzureFederatedIdentityCredential, AwsIamUser, AwsIamGroup, AwsIamPolicy, GcpIamCustomRole, GcpIamDenyPolicy, GcpServiceAccountIamMember, GcpGkeWorkloadIdentityBinding) is outside every grant: it deploys only when the person gives the connection's identity that power in their own cloud, and Verify then reads it as ready. Say so plainly; never offer Access Granting for it. For GKE workload identity there is a limited path: a GcpProjectIamMember giving a listed role to the Kubernetes service account's own principal. AzureFederatedIdentityCredential, and an AwsIamRole's `inlinePolicies`, deploy inside the cluster add-on fence when the connection turns it on.
+
+## Cluster add-on permissions: the fence
+
+A cluster's add-ons call the cloud from inside it: ExternalDNS writes the records of the zone its services answer in, cert-manager answers the DNS-01 challenge there, and the EKS cluster autoscaler resizes the node groups. Each runs as an identity its stack creates, and each needs a power no role on the list gives narrowly enough: a role's inline policy on AWS, a federated credential on Azure. Cluster add-on permissions lets the connection hold that power only inside a fence the cloud itself enforces. It is off by default, and it is the person's choice, made when the connection is created or with Update the Grant, never in the middle of creating a cluster. It exists on AWS and Azure only.
+
+| | What the connection may then do | What the cloud enforces | What Planton's check enforces |
+|---|---|---|---|
+| AWS | Create roles, set their trust and write their inline policies, only under the IAM path `planton-cluster-addons/` | Every such role must carry the connection's add-on boundary (`planton-<org>-<slug>-cluster-addons-boundary`), which allows only Route 53 record changes and reads (never a zone's NS or SOA records) and the autoscaler's resize of groups tagged for it, with its reads. Neither the connection nor its roles can change the boundary. | Each inline policy stays inside the boundary, changes records only under a zone the same stack creates, and resizes only that cluster's groups. A role on the path outside any stack is refused. |
+| Azure | Write federated credentials, only on managed identities in one resource group, `planton-<org>-<slug>-cluster-addons` | The connection holds Managed Identity Contributor on that resource group alone, so it can write credentials nowhere else. The roles any identity receives stay held to Access Granting's list by the same condition as always. | Each credential names an identity the same stack creates and trusts that stack's own cluster issuer. A DNS Zone Contributor assignment must be on a zone the same stack creates. |
+
+On Azure the add-ons' roles (DNS Zone Contributor) still come from Access Granting, so name them there too. Google Cloud needs no fence: the add-on's Kubernetes service account receives a listed role directly (DNS Editor in Access Granting), the same limited path as GKE workload identity. DigitalOcean and Cloudflare have no Cluster add-on permissions.
+
+Educate before asking, as with Access Granting: say what the add-ons need, what the connection could then do and only where, and who enforces each part on their cloud (the table, in their cloud's row). Ask only when their stack runs add-ons that call the cloud.
 
 **Choosing the roles with the person -- educate, ask, narrate, explain:**
 

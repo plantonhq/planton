@@ -135,12 +135,31 @@ message AwsProviderConfig {
   // (AwsIamRole, AwsPlantonRunner) read it -- the Pulumi modules from this
   // config, the OpenTofu modules as TF_VAR_permissions_boundary_arn -- and set
   // it on every role they make. A role whose own spec names a different
-  // boundary is refused rather than silently overridden. Example:
+  // boundary is refused rather than silently overridden, unless that boundary
+  // is one of accepted_permissions_boundary_arns. Example:
   // "arn:aws:iam::123456789012:policy/planton-connection-boundary".
   string permissions_boundary_arn = 12 [(buf.validate.field).cel = {
     id: "spec.aws.permissions_boundary_arn"
     message: "permissions_boundary_arn must be empty or an IAM managed policy ARN (arn:aws:iam::<account-id>:policy/<name>)"
     expression: "this == '' || this.matches('^arn:aws[a-z-]*:iam::([0-9]{12}|aws):policy/.+$')"
+  }];
+
+  // Other managed policies a role this deployment creates may carry as its
+  // own permissions boundary, in place of permissions_boundary_arn. Set by the
+  // platform when the connection turns on Cluster add-on permissions: the
+  // connection's identity may then also create a role under the add-on IAM
+  // path carrying the add-on boundary, which caps the role at what a
+  // cluster's add-ons call (Route 53 records, the autoscaler's resize). A
+  // role whose spec names one of these as its permissions_boundary keeps it,
+  // matched exactly; any other spec boundary follows permissions_boundary_arn's
+  // rule. Empty otherwise. Never a provider argument: AwsIamRole reads it --
+  // the Pulumi module from this config, the OpenTofu module as
+  // TF_VAR_accepted_permissions_boundary_arns. Example:
+  // ["arn:aws:iam::123456789012:policy/planton-acme-prod-cluster-addons-boundary"].
+  repeated string accepted_permissions_boundary_arns = 13 [(buf.validate.field).repeated.items.cel = {
+    id: "spec.aws.accepted_permissions_boundary_arns"
+    message: "each accepted_permissions_boundary_arns entry must be an IAM managed policy ARN (arn:aws:iam::<account-id>:policy/<name>)"
+    expression: "this.matches('^arn:aws[a-z-]*:iam::([0-9]{12}|aws):policy/.+$')"
   }];
 }
 

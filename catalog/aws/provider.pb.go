@@ -108,11 +108,25 @@ type AwsProviderConfig struct {
 	// (AwsIamRole, AwsPlantonRunner) read it -- the Pulumi modules from this
 	// config, the OpenTofu modules as TF_VAR_permissions_boundary_arn -- and set
 	// it on every role they make. A role whose own spec names a different
-	// boundary is refused rather than silently overridden. Example:
+	// boundary is refused rather than silently overridden, unless that boundary
+	// is one of accepted_permissions_boundary_arns. Example:
 	// "arn:aws:iam::123456789012:policy/planton-connection-boundary".
 	PermissionsBoundaryArn string `protobuf:"bytes,12,opt,name=permissions_boundary_arn,json=permissionsBoundaryArn,proto3" json:"permissions_boundary_arn,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// Other managed policies a role this deployment creates may carry as its
+	// own permissions boundary, in place of permissions_boundary_arn. Set by the
+	// platform when the connection turns on Cluster add-on permissions: the
+	// connection's identity may then also create a role under the add-on IAM
+	// path carrying the add-on boundary, which caps the role at what a
+	// cluster's add-ons call (Route 53 records, the autoscaler's resize). A
+	// role whose spec names one of these as its permissions_boundary keeps it,
+	// matched exactly; any other spec boundary follows permissions_boundary_arn's
+	// rule. Empty otherwise. Never a provider argument: AwsIamRole reads it --
+	// the Pulumi module from this config, the OpenTofu module as
+	// TF_VAR_accepted_permissions_boundary_arns. Example:
+	// ["arn:aws:iam::123456789012:policy/planton-acme-prod-cluster-addons-boundary"].
+	AcceptedPermissionsBoundaryArns []string `protobuf:"bytes,13,rep,name=accepted_permissions_boundary_arns,json=acceptedPermissionsBoundaryArns,proto3" json:"accepted_permissions_boundary_arns,omitempty"`
+	unknownFields                   protoimpl.UnknownFields
+	sizeCache                       protoimpl.SizeCache
 }
 
 func (x *AwsProviderConfig) Reset() {
@@ -227,6 +241,13 @@ func (x *AwsProviderConfig) GetPermissionsBoundaryArn() string {
 		return x.PermissionsBoundaryArn
 	}
 	return ""
+}
+
+func (x *AwsProviderConfig) GetAcceptedPermissionsBoundaryArns() []string {
+	if x != nil {
+		return x.AcceptedPermissionsBoundaryArns
+	}
+	return nil
 }
 
 // AwsAssumeRole models one hop of an STS role-assumption chain -- the full
@@ -498,7 +519,7 @@ var File_catalog_aws_provider_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_provider_proto_rawDesc = "" +
 	"\n" +
-	"\x1acatalog/aws/provider.proto\x12\x0fdev.planton.aws\x1a\x1bbuf/validate/validate.proto\"\xff\r\n" +
+	"\x1acatalog/aws/provider.proto\x12\x0fdev.planton.aws\x1a\x1bbuf/validate/validate.proto\"\xc8\x10\n" +
 	"\x11AwsProviderConfig\x12w\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tBX\xbaHU\xba\x01O\n" +
@@ -521,7 +542,9 @@ const file_catalog_aws_provider_proto_rawDesc = "" +
 	"retry_mode\x18\v \x01(\tB\xa6\x01\xbaH\xa2\x01\xba\x01\x9e\x01\n" +
 	"\x13spec.aws.retry_mode\x12Oretry_mode must be 'standard' or 'adaptive' (or empty for the provider default)\x1a6this == '' || this == 'standard' || this == 'adaptive'R\tretryMode\x12\xa4\x02\n" +
 	"\x18permissions_boundary_arn\x18\f \x01(\tB\xe9\x01\xbaH\xe5\x01\xba\x01\xe1\x01\n" +
-	"!spec.aws.permissions_boundary_arn\x12mpermissions_boundary_arn must be empty or an IAM managed policy ARN (arn:aws:iam::<account-id>:policy/<name>)\x1aMthis == '' || this.matches('^arn:aws[a-z-]*:iam::([0-9]{12}|aws):policy/.+$')R\x16permissionsBoundaryArn\x1a<\n" +
+	"!spec.aws.permissions_boundary_arn\x12mpermissions_boundary_arn must be empty or an IAM managed policy ARN (arn:aws:iam::<account-id>:policy/<name>)\x1aMthis == '' || this.matches('^arn:aws[a-z-]*:iam::([0-9]{12}|aws):policy/.+$')R\x16permissionsBoundaryArn\x12\xc6\x02\n" +
+	"\"accepted_permissions_boundary_arns\x18\r \x03(\tB\xf8\x01\xbaH\xf4\x01\x92\x01\xf0\x01\"\xed\x01\xba\x01\xe9\x01\n" +
+	"+spec.aws.accepted_permissions_boundary_arns\x12yeach accepted_permissions_boundary_arns entry must be an IAM managed policy ARN (arn:aws:iam::<account-id>:policy/<name>)\x1a?this.matches('^arn:aws[a-z-]*:iam::([0-9]{12}|aws):policy/.+$')R\x1facceptedPermissionsBoundaryArns\x1a<\n" +
 	"\x0eEndpointsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0e\n" +

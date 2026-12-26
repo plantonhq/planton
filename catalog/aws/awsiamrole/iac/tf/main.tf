@@ -13,9 +13,9 @@ resource "aws_iam_role" "this" {
   max_session_duration = var.spec.max_session_duration != 0 ? var.spec.max_session_duration : null
 
   # The boundary is a ceiling, not a grant: effective permissions are the
-  # intersection of this policy and the role's permission policies. The
-  # connection's boundary when it names one (permissions_boundary.tf), else
-  # the spec's own.
+  # intersection of this policy and the role's permission policies. A spec
+  # boundary the deployment accepts, else the connection's boundary when it
+  # names one (permissions_boundary.tf), else the spec's own.
   permissions_boundary = local.permissions_boundary
 
   # When enabled, deletion force-detaches policies still attached to the role
@@ -26,11 +26,12 @@ resource "aws_iam_role" "this" {
 
   lifecycle {
     # A connection that names a boundary lets its identity create a role only
-    # with that boundary, so a spec choosing another can never deploy through
-    # it. The platform refuses the pair before anything runs; the module
-    # refuses it too rather than silently pick one.
+    # with that boundary or one the deployment accepts, so a spec choosing
+    # another can never deploy through it. The platform refuses the pair
+    # before anything runs; the module refuses it too rather than silently
+    # pick one.
     precondition {
-      condition     = var.permissions_boundary_arn == "" || var.spec.permissions_boundary == ""
+      condition     = var.permissions_boundary_arn == "" || var.spec.permissions_boundary == "" || local.spec_boundary_accepted
       error_message = "This role sets its own permissions_boundary (${var.spec.permissions_boundary}), but the connection deploying it requires every role it creates to carry the connection's boundary (${var.permissions_boundary_arn}). Remove permissions_boundary from the spec, or deploy through a connection whose Access Granting names no roles."
     }
   }

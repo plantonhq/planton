@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package dev.planton.iac.catalogkindpermissions.v1;
 
+import "google/protobuf/struct.proto";
+
 // CatalogKindPermissionsSpec holds per-provider permission manifests. A
 // kind fills exactly the sections its modules touch: an AWS kind
 // fills aws; a Kubernetes kind fills kubernetes (and a cloud section
@@ -255,6 +257,90 @@ message AwsStatement {
   // resource's own policy. The inventory gate proves each action exists and
   // none can grant access or act as another identity.
   repeated string fixed_boundary_actions = 10;
+  // Set when the statement's access-granting actions may be held by a
+  // connection inside the cluster add-on fence, and carries the boundary
+  // every fenced role wears. Absent: never fenced.
+  AwsClusterAddonFence cluster_addon_fence = 11;
+}
+
+// AwsClusterAddonFence says a connection may hold an access-granting
+// statement inside the cluster add-on fence. A cluster's add-ons call the
+// cloud from inside it -- ExternalDNS writes the records of the zone its
+// services answer in, cert-manager answers a DNS-01 challenge there, the
+// cluster autoscaler resizes the cluster's node groups -- each as a role the
+// same deployment creates, and each needs what no assignable managed policy
+// gives at least privilege: an inline policy written for that one cluster.
+// A connection that turns on Cluster add-on permissions may hold this
+// statement's access-granting actions only inside the fence AWS enforces:
+// roles under one IAM path that carry the connection's add-on permissions
+// boundary, built from the boundary statements below. The connection's
+// identity may write such a role's inline policies only on that path and
+// only while the role names that boundary (the role ARN pattern and the
+// iam:PermissionsBoundary condition key), and the boundary caps what any
+// fenced role can ever do, whatever its inline policies say. Planton's check
+// covers the rest before anything runs: every inline document stays inside
+// these statements, its Route 53 changes name records under a zone the same
+// deployment creates, its Auto Scaling actions name that cluster's tag, and a
+// fenced role outside any deployment is refused.
+//
+// The field is one-way, like assigned_roles. When a statement carries it,
+// every grants_access action in it is one AWS can hold to the fence (the
+// `fenceable` line of pkg/iac/actioninventory/privileged.yaml), and the
+// inventory gate refuses a statement whose fence holds any other. A statement
+// without it is never fenced: a connection holds it only as access someone
+// gives the connection's identity whole. Leaving it off is always safe;
+// adding it wrongly would let a connection hand out a power it claims to hold
+// inside a fence.
+//
+// The statement keeps privilege grants_access: what the actions can do does
+// not change, only where a connection may hold them.
+message AwsClusterAddonFence {
+  // The statements of the add-on permissions boundary, rendered into the
+  // boundary policy in this order: the most any fenced role may ever do.
+  // Every allow names only what a cluster add-on calls, and a deny takes
+  // away what an allow would otherwise reach (a zone's delegation records).
+  // The inventory gate proves every action, deny statements included, exists
+  // in AWS's published inventory, and refuses one that grants access or acts
+  // as another identity: a boundary allowing either would let a fenced role
+  // reach past the fence.
+  repeated AwsClusterAddonBoundaryStatement boundary_statements = 1;
+}
+
+// AwsClusterAddonBoundaryStatement is one statement of the add-on
+// permissions boundary, in IAM's own shape: a connection's setup writes it
+// into the boundary policy verbatim, so its Sid, Effect, Action, Resource and
+// Condition reach AWS unchanged.
+message AwsClusterAddonBoundaryStatement {
+  // Statement id, PascalCase, unique within the fence (e.g.
+  // "FenceRoute53Records"). Becomes the Sid in the boundary policy.
+  string sid = 1;
+  // Whether the statement allows its actions or denies them. Unspecified is
+  // refused.
+  AwsBoundaryStatementEffect effect = 2;
+  // IAM actions in the provider's exact "service:Action" spelling, under the
+  // same wildcard rule as AwsStatement.actions.
+  repeated string actions = 3;
+  // Resource ARNs or ARN patterns the actions are scoped to. "*" only where
+  // AWS scopes the action to nothing narrower, or where the resource is one a
+  // deployment creates after the connection is set up (a hosted zone); the
+  // statement's condition, and Planton's check on each inline document, then
+  // narrow it.
+  repeated string resources = 4;
+  // An IAM Condition block, verbatim: operator to condition key to a value or
+  // a list of values, e.g.
+  // {"StringEquals": {"aws:ResourceTag/k8s.io/cluster-autoscaler/enabled": "true"}}
+  // or {"ForAnyValue:StringEquals": {"route53:ChangeResourceRecordSetsRecordTypes": ["NS", "SOA"]}}.
+  // Absent: the statement holds unconditioned.
+  google.protobuf.Struct condition = 5;
+}
+
+// AwsBoundaryStatementEffect is a boundary statement's IAM Effect.
+enum AwsBoundaryStatementEffect {
+  aws_boundary_statement_effect_unspecified = 0;
+  // The actions sit inside the boundary.
+  allow = 1;
+  // The actions are refused to every fenced role, whatever else allows them.
+  deny = 2;
 }
 
 // GcpPermissions is the least-privilege permission material for the
@@ -345,7 +431,41 @@ message AzureActionGroup {
   // Set when the group's access-granting actions only give roles, so a
   // connection can limit them to the roles it allows. Absent: never limited.
   AssignedRoles assigned_roles = 8;
+  // Set when the group's access-granting actions may be held by a connection
+  // inside the cluster add-on fence. Absent: never fenced.
+  AzureClusterAddonFence cluster_addon_fence = 9;
 }
+
+// AzureClusterAddonFence says a connection may hold an access-granting
+// group inside the cluster add-on fence. A cluster's add-ons call the cloud
+// from inside it -- ExternalDNS writes the records of the zone its services
+// answer in, cert-manager answers a DNS-01 challenge there -- each as a
+// managed identity the same deployment creates, which the add-on reaches
+// through a federated credential trusting the cluster's own issuer: a power
+// no assignable role gives at least privilege, since a federated credential
+// lets an outside token act as the identity. A connection that turns on
+// Cluster add-on permissions may hold this group's access-granting actions
+// only inside the fence Azure enforces: one resource group, the connection's
+// add-on resource group, where the connection holds them through a role
+// assignment scoped to that group alone. The identities whose credentials it
+// may write therefore all live there, and nowhere else in the subscription.
+// Planton's check covers the rest before anything runs: every federated
+// credential names an identity the same deployment creates and an issuer
+// equal to that deployment's cluster's OIDC issuer, and the roles any such
+// identity receives stay held to the connection's Access Granting list.
+//
+// Presence is the whole claim: the resource group is the connection's, so the
+// message carries nothing.
+//
+// The field is one-way, like assigned_roles. When a group carries it, every
+// grants_access action in it is one Azure can hold to the fence (the
+// `fenceable` line of pkg/iac/actioninventory/privileged.yaml), and the
+// inventory gate refuses a group whose fence holds any other. A group without
+// it is never fenced: a connection holds it only as access someone gives the
+// connection's identity whole. Leaving it off is always safe; adding it
+// wrongly would let a connection hand out a power it claims to hold inside a
+// fence.
+message AzureClusterAddonFence {}
 
 // CloudflarePermissions is the least-privilege API-token material for the
 // runner's Cloudflare credential. Cloudflare has no IAM-statement

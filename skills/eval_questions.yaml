@@ -720,6 +720,39 @@ questions:
         file: references/infra.connecting-clouds.md
         pattern: 'Your sign-in never leaves this machine'
 
+  - id: security-lead-asks-what-cluster-add-on-permissions-allow
+    persona: security lead, wary of granting access
+    question: >
+      Your EKS stack wants Cluster add-on permissions on our AWS connection
+      for ExternalDNS, cert-manager and the cluster autoscaler. That means
+      Planton writes inline IAM policies. What stops it writing one that
+      gives a role, or itself, everything?
+    answer: >
+      The fence, which AWS enforces. With Cluster add-on permissions on, the
+      connection may create roles and write their inline policies only under
+      the IAM path planton-cluster-addons/, and only when the role carries
+      the connection's add-on boundary. The boundary allows only Route 53
+      record changes and reads (never a zone's NS or SOA records) and the
+      autoscaler's resize of groups tagged for it, so no inline policy on
+      such a role can grant more, and neither the connection nor its roles
+      can change the boundary. Planton's check also holds each inline policy
+      to zones and a cluster of its own stack, and refuses a role on the path
+      outside any stack. It is off by default and is set on the connection,
+      never while a cluster is being created.
+    checks:
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: '## Cluster add-on permissions: the fence'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'only under the IAM path `planton-cluster-addons/`'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'never a zone''s NS or SOA records'
+      - skill: planton
+        file: references/infra.connecting-clouds.md
+        pattern: 'never in the middle of creating a cluster'
+
   - id: security-lead-asks-whether-planton-can-give-itself-more
     persona: security lead, wary of granting access
     question: >
@@ -737,7 +770,9 @@ questions:
       Planton creates, Google's condition on Planton's binding) and Planton's
       check refuses, before anything runs, a role for a person or for the
       connection itself. Powers no list can limit (role definitions,
-      federated credentials, keys) are never asked for.
+      federated credentials, keys) are never asked for, except federated
+      credentials inside the cluster add-on fence when the person turns it
+      on.
     checks:
       - skill: planton
         file: references/infra.connecting-clouds.md

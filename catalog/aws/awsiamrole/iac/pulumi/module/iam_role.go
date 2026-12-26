@@ -3,6 +3,7 @@ package module
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/pkg/errors"
@@ -63,7 +64,7 @@ func iamRole(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResour
 	// intersection of this policy and the role's permission policies. A
 	// valueFrom reference is resolved to the AwsIamPolicy's policy_arn before
 	// the module runs.
-	boundary, err := roleBoundary(spec.PermissionsBoundary.GetValue(), locals.ConnectionPermissionsBoundaryArn)
+	boundary, err := roleBoundary(spec.PermissionsBoundary.GetValue(), locals.ConnectionPermissionsBoundaryArn, locals.AcceptedPermissionsBoundaryArns)
 	if err != nil {
 		return err
 	}
@@ -128,15 +129,21 @@ func iamRole(ctx *pulumi.Context, locals *Locals, provider pulumi.ProviderResour
 	return nil
 }
 
-// roleBoundary is the role's permissions boundary: the connection's when it
-// names one (every role a deployment creates must then carry it), else the
-// spec's own, else none. A spec choosing its own boundary under a connection
-// that names one can never deploy -- the connection's identity may create a
-// role only with the connection's boundary -- so the pair is refused rather
-// than one silently chosen over the other. The platform refuses it before
-// anything runs; the Terraform module's precondition says the same.
-func roleBoundary(specBoundary, connectionBoundary string) (string, error) {
+// roleBoundary is the role's permissions boundary. A spec boundary the
+// deployment accepts (one of the provider config's
+// accepted_permissions_boundary_arns, matched exactly: the cluster add-on
+// boundary a connection lets its identity create roles with) is kept as it
+// is. Otherwise the connection's boundary when it names one (every role a
+// deployment creates must then carry it), else the spec's own, else none. A
+// spec choosing any other boundary under a connection that names one can
+// never deploy -- the connection's identity may create a role only with a
+// boundary it allows -- so the pair is refused rather than one silently
+// chosen over the other. The platform refuses it before anything runs; the
+// Terraform module's precondition says the same.
+func roleBoundary(specBoundary, connectionBoundary string, acceptedBoundaries []string) (string, error) {
 	switch {
+	case specBoundary != "" && slices.Contains(acceptedBoundaries, specBoundary):
+		return specBoundary, nil
 	case connectionBoundary != "" && specBoundary != "":
 		return "", errors.Errorf("this role sets its own permissions_boundary (%s), but the connection deploying it requires every role it creates to carry the connection's boundary (%s) -- remove permissions_boundary from the spec, or deploy through a connection whose Access Granting names no roles", specBoundary, connectionBoundary)
 	case connectionBoundary != "":

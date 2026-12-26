@@ -162,7 +162,14 @@ func referencedAwsPrefixes(repoRoot string) ([]string, error) {
 				return nil, err
 			}
 			for _, statement := range manifest.GetSpec().GetAws().GetStatements() {
-				for _, action := range statement.GetActions() {
+				actions := append([]string(nil), statement.GetActions()...)
+				// The cluster add-on boundary's actions are proven against the
+				// snapshot too, so their services are read even when no
+				// statement of any kind names them.
+				for _, boundary := range statement.GetClusterAddonFence().GetBoundaryStatements() {
+					actions = append(actions, boundary.GetActions()...)
+				}
+				for _, action := range actions {
 					prefix, _, found := strings.Cut(action, ":")
 					if !found {
 						return nil, fmt.Errorf("%s/%s: action %q has no service prefix", provider, kind, action)
