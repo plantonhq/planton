@@ -35,8 +35,13 @@ type GcpCloudRunJobOutputs struct {
 	// Name of the most recently created execution, if any. Empty until the
 	// job has been run at least once.
 	LatestCreatedExecution string `protobuf:"bytes,4,opt,name=latest_created_execution,json=latestCreatedExecution,proto3" json:"latest_created_execution,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// GCP project the job is created in: with location and job_name, the job's
+	// full provider-side coordinate (projects/{project}/locations/{location}/jobs/{name}).
+	// Recorded because the spec may name no project, in which case the
+	// provider's default project is used and only the deploy knows which one.
+	ProjectId     string `protobuf:"bytes,5,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GcpCloudRunJobOutputs) Reset() {
@@ -97,16 +102,25 @@ func (x *GcpCloudRunJobOutputs) GetLatestCreatedExecution() string {
 	return ""
 }
 
+func (x *GcpCloudRunJobOutputs) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
 var File_catalog_gcp_gcpcloudrunjob_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_gcp_gcpcloudrunjob_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"1catalog/gcp/gcpcloudrunjob/v1alpha1/outputs.proto\x12'dev.planton.gcp.gcpcloudrunjob.v1alpha1\"\x9a\x01\n" +
+	"1catalog/gcp/gcpcloudrunjob/v1alpha1/outputs.proto\x12'dev.planton.gcp.gcpcloudrunjob.v1alpha1\"\xb9\x01\n" +
 	"\x15GcpCloudRunJobOutputs\x12\x19\n" +
 	"\bjob_name\x18\x01 \x01(\tR\ajobName\x12\x1a\n" +
 	"\blocation\x18\x02 \x01(\tR\blocation\x12\x10\n" +
 	"\x03uid\x18\x03 \x01(\tR\x03uid\x128\n" +
-	"\x18latest_created_execution\x18\x04 \x01(\tR\x16latestCreatedExecutionB\xd5\x02\n" +
+	"\x18latest_created_execution\x18\x04 \x01(\tR\x16latestCreatedExecution\x12\x1d\n" +
+	"\n" +
+	"project_id\x18\x05 \x01(\tR\tprojectIdB\xd5\x02\n" +
 	"+com.dev.planton.gcp.gcpcloudrunjob.v1alpha1B\fOutputsProtoP\x01ZWgithub.com/plantonhq/planton/catalog/gcp/gcpcloudrunjob/v1alpha1;gcpcloudrunjobv1alpha1\xa2\x02\x04DPGG\xaa\x02'Dev.Planton.Gcp.Gcpcloudrunjob.V1alpha1\xca\x02'Dev\\Planton\\Gcp\\Gcpcloudrunjob\\V1alpha1\xe2\x023Dev\\Planton\\Gcp\\Gcpcloudrunjob\\V1alpha1\\GPBMetadata\xea\x02+Dev::Planton::Gcp::Gcpcloudrunjob::V1alpha1b\x06proto3"
 
 var (

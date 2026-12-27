@@ -17,3 +17,8 @@ output "latest_created_execution" {
   description = "Name of the most recently created execution, if any"
   value       = try(google_cloud_run_v2_job.main.latest_created_execution[0].name, "")
 }
+
+output "project_id" {
+  description = "GCP project the job is created in; with location and job_name, the job's full provider-side coordinate"
+  value       = google_cloud_run_v2_job.main.project
+}

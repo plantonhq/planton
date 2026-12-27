@@ -18,4 +18,10 @@ message GcpCloudRunJobOutputs {
   // Name of the most recently created execution, if any. Empty until the
   // job has been run at least once.
   string latest_created_execution = 4;
+
+  // GCP project the job is created in: with location and job_name, the job's
+  // full provider-side coordinate (projects/{project}/locations/{location}/jobs/{name}).
+  // Recorded because the spec may name no project, in which case the
+  // provider's default project is used and only the deploy knows which one.
+  string project_id = 5;
 }

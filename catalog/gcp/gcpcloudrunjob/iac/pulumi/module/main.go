@@ -31,6 +31,10 @@ func Resources(ctx *pulumi.Context, iacInput *gcpcloudrunjobv1alpha1.GcpCloudRun
 		}
 		return *v[0].Name
 	}))
+	// The project is part of the job's provider-side identity
+	// (projects/{project}/locations/{location}/jobs/{name}); the spec may name
+	// none, so the record keeps the one the deploy resolved.
+	ctx.Export(OpProjectId, createdJob.Project)
 
 	return nil
 }

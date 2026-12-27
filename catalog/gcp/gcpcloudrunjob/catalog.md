@@ -141,6 +141,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `location` | Region the job runs in | Regional composition |
 | `uid` | Server-assigned unique identifier | Audit and correlation |
 | `latest_created_execution` | Most recently created execution (empty until the first run) | Run tracking, pipeline observability |
+| `project_id` | GCP project the job is created in (the one the provider resolved when the spec names none) | Locating the job, cross-project wiring |
 
 ## Common Patterns
 

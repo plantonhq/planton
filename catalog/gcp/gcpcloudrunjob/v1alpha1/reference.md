@@ -1072,6 +1072,7 @@ Reference an output from another manifest as `valueFrom: {kind: GcpCloudRunJob, 
 | `status.outputs.location` | `string` | Region the job is deployed in (plain region name). |
 | `status.outputs.uid` | `string` | Server-assigned unique identifier of the job, stable across its lifetime and never reused after deletion. |
 | `status.outputs.latest_created_execution` | `string` | Name of the most recently created execution, if any. Empty until the job has been run at least once. |
+| `status.outputs.project_id` | `string` | GCP project the job is created in: with location and job_name, the job's full provider-side coordinate (projects/{project}/locations/{location}/jobs/{name}). Recorded because the spec may name no project, in which case the provider's default project is used and only the deploy knows which one. |
 
 ## References
 
