@@ -97,7 +97,31 @@ planton workers describe -r CloudflareWorker/acme-site-staging
 planton workers metrics -r CloudflareWorker/acme-site-staging --range 7d
 ```
 
-MCP: `find_cloudflare_workers` lists the organization's Workers by their components; `get_cloudflare_worker` reads one (its env and slug) with its last day of health. Both only read. Each read is judged in the component's environment (Workers Viewer, a Developer seat there, or a role that reads everything there) and is a line in the organization's Access Log; an agent may look wherever its person may. When Cloudflare refuses a part, the answer names the token permission group to add (Workers Scripts Read, Workers Routes Read, Account Analytics Read): the connection's token lacks it; add it in Cloudflare and run Verify on the connection. No Planton role changes that.
+MCP: `find_cloudflare_workers` lists the organization's Workers by their components; `get_cloudflare_worker` reads one (its env and slug) with its last day of health. Both only read.
+
+## Reading a Worker's logs
+
+To find the line that explains a failure, read the Worker's logs, never the code first. Two ways, as Cloudflare's dashboard has them:
+
+```bash
+# Each invocation as it happens: outcome, status, request, the run behind the version, CPU, then its console lines and exceptions. Runs until Ctrl-C; nothing is kept.
+planton workers tail -r CloudflareWorker/acme-site-staging --env staging --outcome error
+planton workers tail -r CloudflareWorker/acme-site-staging --method POST --search "enquiry"
+
+# A search of Workers Logs, Cloudflare's stored logs, newest first (up to 7 days back).
+planton workers logs -r CloudflareWorker/acme-site-staging --search "enquiry reference" --since 1h
+planton workers logs -r CloudflareWorker/acme-site-staging --level error --since 24h --limit 200
+planton workers logs -r CloudflareWorker/acme-site-staging --request <request id>   # one invocation's lines
+```
+
+MCP: `read_cloudflare_worker_logs` searches Workers Logs by default (`since`, `search`, `levels`, `request_id`); with `listen_seconds` (at most 30) it reads the live tail instead, for a Worker whose Workers Logs is off or while a failure is reproduced. Outcomes are Cloudflare's words: Ok means the Worker ran to the end, whatever status it answered; a thrown error is "Uncaught exception".
+
+- **Workers Logs off:** the search says so and names the lines to add to the Worker's wrangler.toml (`[observability]` with `enabled = true`); they ship with the next push. The tail works without it. Planton never turns it on in Cloudflare, since the next push would undo a switch flipped there.
+- **Sampling:** a busy Worker's tail is sampled by Cloudflare, and the answer says so; filter by outcome or method to keep more of what matters, or search Workers Logs.
+- **Ten viewers:** Cloudflare lets ten people or tools tail one Worker at once, its dashboard and wrangler included. Everyone watching through Planton shares one.
+- **Who may read:** reading logs is its own act, `read_logs` on Cloudflare Workers in the component's environment: Workers Viewer or a Developer seat there. Infrastructure Admin, Auditor and Release Approver only look. Every read is an Access Log line naming what was asked, never what came back.
+- **Cloudflare refusing:** the connection's token lacks Workers Tail Read (the tail) or Workers Observability Read (the search). Add the group in Cloudflare and run Verify on the connection.
+- Logs hold what visitors sent and whatever the code printed: quote what explains the failure, not whole payloads. Each read is judged in the component's environment (Workers Viewer, a Developer seat there, or a role that reads everything there) and is a line in the organization's Access Log; an agent may look wherever its person may. When Cloudflare refuses a part, the answer names the token permission group to add (Workers Scripts Read, Workers Routes Read, Account Analytics Read): the connection's token lacks it; add it in Cloudflare and run Verify on the connection. No Planton role changes that.
 
 ## Refusals and their fixes
 
