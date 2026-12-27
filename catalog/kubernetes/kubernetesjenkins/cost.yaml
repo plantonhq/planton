@@ -1,0 +1,22 @@
+# Cost profile: what drives this component's bill. Field paths are
+# spec-relative proto field names, held to the served contract by the
+# catalog-data conformance gate. Schema: finops/catalogkindcostprofile/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostProfile
+metadata:
+  name: kubernetesjenkins
+spec:
+  billing_model: cluster_capacity
+  cost_drivers:
+    - field_path: container_resources
+      sku_meter: cluster CPU and memory reservations
+      impact: The controller's CPU and memory requests are what the scheduler reserves on the cluster's nodes, busy or idle (50m CPU and 100Mi of memory unless declared; the limits set the burst ceiling, not the reservation).
+    - field_path: helm_values
+      sku_meter: persistent volume storage
+      impact: The module leaves persistence to the Jenkins chart, whose default binds one ReadWriteOnce PersistentVolumeClaim of 8Gi for the controller's home (jobs, build history, plugins). helm_values can resize it, point it at another storage class, or turn it off, which leaves the home ephemeral.
+  estimate_exclusions:
+    - the price of reserved CPU and memory is the target cluster's node economics, which this catalog cannot know
+    - the home volume is priced by the cluster's storage class, which this catalog cannot know
+    - build agents run as pods the controller starts per build, each reserving its own resources for as long as it runs
+    - "helm_values merges last over the typed rendering and can override modeled values, including resources and persistence -- estimates state the spec's declaration"
+  notes: "This component creates no cloud SKU of its own -- its cost is the share of the cluster its controller, its build agents and its home volume reserve, realized on the cluster's bill. An honest manifest-time statement is the capacity footprint: the controller's requests plus its 8Gi home volume."

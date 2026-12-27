@@ -1,0 +1,75 @@
+# Control profile: this component's posture against every control in the
+# central catalog (catalog/_compliance/controls-catalog.yaml). Every control
+# is examined; not_applicable states why. Evidence is verifiable against the
+# spec contract and the platform modules. Schema:
+# compliance/catalogkindcontrolprofile/v1.
+apiVersion: compliance.planton.dev/v1
+kind: CatalogKindControlProfile
+metadata:
+  name: kubernetesjenkins
+spec:
+  controls:
+    - control_id: enc-at-rest
+      status: not_applicable
+      notes: "The controller's home (jobs, build history, plugins, stored credentials) lives on the chart's PersistentVolumeClaim, whose encryption is the storage class's property -- compose an encrypted KubernetesStorageClass and select it through helm_values. This spec has no encryption seam of its own."
+    - control_id: enc-at-rest-cmk
+      status: not_applicable
+      notes: No storage encryption seam exists on this component (see enc-at-rest); customer-managed keys apply to the storage class backing the home volume.
+    - control_id: enc-in-transit
+      status: configurable
+      field_path: ingress.enabled
+      evidence:
+        type: module_default
+        reference: "With ingress enabled the modules expose Jenkins only through an Istio Gateway whose HTTPS listener serves a cert-manager Certificate for the hostname, and whose port-80 listener answers with a redirect to HTTPS (iac/tf/ingress.tf). Inside the cluster the controller's Service speaks plain HTTP."
+      notes: Ingress is off by default, so the controller is reachable only in-cluster.
+    - control_id: no-public-access
+      status: enforced_by_default
+      evidence:
+        type: spec_default
+        reference: ingress.enabled defaults to false, and the chart's Services stay ClusterIP -- nothing is exposed until ingress is enabled with a hostname (a CEL rule refuses enabled without one).
+    - control_id: restricted-ingress
+      status: not_applicable
+      notes: No network-boundary seam exists on this spec; pod-level restrictions compose from first-class KubernetesNetworkPolicy resources.
+    - control_id: edge-protection
+      status: not_applicable
+      notes: A web application firewall rides the cluster's ingress edge (the Istio gateway), not this component.
+    - control_id: rbac
+      status: enforced_by_default
+      evidence:
+        type: module_default
+        reference: "The modules generate the admin password (random, 12 characters with upper, lower, numeric and special minimums) into this component's own Secret and hand it to the chart by reference (controller.admin.existingSecret), so it never appears in rendered Helm values. Jenkins' own authorization governs everyone after the admin."
+      notes: Users beyond the generated admin, and the authorization strategy, are Jenkins configuration (configuration-as-code through helm_values), not modeled here.
+    - control_id: workload-identity
+      status: not_applicable
+      notes: The spec grants no cloud API access and has no seam for platform-issued cloud identities; credentials a pipeline needs are Jenkins configuration.
+    - control_id: no-legacy-auth
+      status: not_applicable
+      notes: Anonymous access and legacy login paths are Jenkins security-realm configuration inside the product (configuration-as-code through helm_values); this spec models only the generated admin credential.
+    - control_id: strong-user-auth
+      status: not_applicable
+      notes: Password policy and MFA for Jenkins users are security-realm and plugin configuration inside the product, not modeled here. The one credential the modules create, the admin password, is generated with length and character-class minimums (see rbac).
+    - control_id: audit-logging
+      status: not_applicable
+      notes: Jenkins logs to stdout for the cluster's log collector, and its own audit trail is a plugin choice made through helm_values. Changes to the release are Kubernetes API operations, captured by the target cluster's audit policy.
+    - control_id: monitoring-integration
+      status: not_applicable
+      notes: The spec models no metrics or ServiceMonitor seam; the chart's Prometheus options are reachable only through helm_values.
+    - control_id: backup-recovery
+      status: not_applicable
+      notes: "The modules take no backups. Jenkins' state lives on the home volume (see enc-at-rest), so recovery rides the cluster's volume snapshot posture, or a backup plugin configured through helm_values."
+    - control_id: backup-retention-policy
+      status: not_applicable
+      notes: No backups exist on this component (see backup-recovery), so no retention policy applies.
+    - control_id: multi-zone-ha
+      status: not_applicable
+      notes: The Jenkins controller runs as a single pod with a ReadWriteOnce home volume -- the product does not run active-active controllers. Zone placement rides scheduling and the cluster's topology.
+    - control_id: deletion-protection
+      status: not_applicable
+      notes: There is no deletion-protection flag on this component. Destroying it removes the release, and the home volume follows the storage class's reclaim policy.
+    - control_id: managed-patching
+      status: configurable
+      field_path: helm_values
+      evidence:
+        type: module_default
+        reference: "The chart is pinned at jenkins 5.8.8 (iac/tf/locals.tf), but the modules set controller.image.tag to latest, so the controller image moves whenever the pod restarts on a newer one. helm_values can pin controller.image.tag for change control."
+      notes: Pin the controller image through helm_values where upgrades must be deliberate.

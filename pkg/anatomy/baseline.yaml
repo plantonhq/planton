@@ -131,8 +131,6 @@ violations:
   - catalog/kubernetes/kubernetesharbor/iac/tf:missing-iac-readme
   - catalog/kubernetes/kubernetesistiobasecrds/iac/pulumi:missing-iac-readme
   - catalog/kubernetes/kubernetesistiobasecrds/iac/tf:missing-iac-readme
-  - catalog/kubernetes/kubernetesjenkins:missing-control-profile
-  - catalog/kubernetes/kubernetesjenkins:missing-cost-profile
   - catalog/kubernetes/kubernetesjupyterhub/iac/pulumi:missing-iac-readme
   - catalog/kubernetes/kubernetesjupyterhub/iac/tf:missing-iac-readme
   - catalog/kubernetes/kuberneteskarpenterec2nodeclass/iac/pulumi:missing-iac-readme
