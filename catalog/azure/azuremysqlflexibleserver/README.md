@@ -42,9 +42,15 @@ Capacity is `size_gb` (20-16384; only grows -- shrinking replaces the
 server). IOPS comes in two mutually exclusive shapes: a provisioned `iops`
 value (360-48000, bounded by SKU and size) or elastic scaling
 (`io_scaling_enabled`) that rides workload demand. `auto_grow_enabled`
-defaults to true (Azure's MySQL default); `log_on_disk_enabled` places the
-slow query log on the server's own storage for compliance regimes that
-require it.
+defaults to true (Azure's MySQL default). `log_on_disk_enabled` is Azure's
+Accelerated Logs: the server keeps its transaction logs on faster storage,
+for higher throughput and lower commit latency. It is offered on General
+Purpose (billed extra) and Memory Optimized (no extra cost) sizes, never on
+Burstable, and the spec refuses it on a `B_` size. Turning it on or off
+restarts the server; while it is on, auto-grow must stay on,
+`binlog_expire_logs_seconds` is ignored, and replicas and the HA standby can
+lag about 10 seconds more. Azure offers it only in some regions and on a
+server placed in an availability zone.
 
 ### Networking
 
@@ -78,9 +84,13 @@ Promote a replica by setting `replication_role: NONE` on it (irreversible).
 
 ### Versions
 
-Supported: `5.7` (legacy migrations), `8.0.21` (the 8.0 series -- the
-default and production standard), `8.4` (newest LTS). In-place upgrade goes
-5.7 to 8.0.21 only; downgrades replace the server.
+Supported: `8.4` (the current LTS release and the default), `8.0.21` (the
+8.0 series; Azure's standard support for it ends 2027-01-31, and
+extended-support charges apply after), `5.7` (legacy migrations; its standard
+support has ended). A major-version upgrade happens in place and can't be
+undone; downgrades replace the server. A manifest that leaves `version` out
+moves an older server to 8.4 on its next apply, so pin the version a running
+server should keep.
 
 ## Fields That Replace the Server When Changed
 

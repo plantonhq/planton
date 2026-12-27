@@ -64,7 +64,7 @@ spec:
 planton apply -f mysql-server.yaml
 ```
 
-This creates a MySQL Flexible Server with public access, MySQL 8.0.21, General Purpose compute (2 vCPU, 8 GiB), 32 GB storage with auto-grow enabled (Azure's MySQL default), and one database. No firewall rules or high availability are configured. An Infra Job tracks the provisioning in real time.
+This creates a MySQL Flexible Server with public access, MySQL 8.4, General Purpose compute (2 vCPU, 8 GiB), 32 GB storage with auto-grow enabled (Azure's MySQL default), and one database. No firewall rules or high availability are configured. An Infra Job tracks the provisioning in real time.
 
 ### InfraChart
 
@@ -101,9 +101,9 @@ These are the most important decisions when configuring a MySQL Flexible Server.
 
 **High availability** — Add a `highAvailability` block with `mode: ZONE_REDUNDANT` for zone-level failure protection or `mode: SAME_ZONE` for faster failover within the same zone. Only supported on General Purpose and Memory Optimized SKUs.
 
-**Storage and backups** — Storage lives under the nested `storage` message (`storage.sizeGb`, `storage.autoGrowEnabled`, `storage.iops`, `storage.ioScalingEnabled`, `storage.logOnDiskEnabled`). Size cannot be downgraded after creation. Provisioned IOPS and elastic IO scaling are mutually exclusive. `backupRetentionDays` ranges from 1-35 (default 7). `geoRedundantBackupEnabled` is a ForceNew field.
+**Storage and backups** — Storage lives under the nested `storage` message (`storage.sizeGb`, `storage.autoGrowEnabled`, `storage.iops`, `storage.ioScalingEnabled`, `storage.logOnDiskEnabled`). Size cannot be downgraded after creation. Provisioned IOPS and elastic IO scaling are mutually exclusive. `storage.logOnDiskEnabled` is Azure's Accelerated Logs: transaction logs on faster storage for write-heavy workloads, on General Purpose (billed extra) and Memory Optimized (no extra cost) sizes only, never Burstable. Turning it on or off restarts the server; while it is on, auto-grow stays on, `binlog_expire_logs_seconds` is ignored, and replicas can lag about 10 seconds more. `backupRetentionDays` ranges from 1-35 (default 7). `geoRedundantBackupEnabled` is a ForceNew field.
 
-**MySQL version** — `version` accepts Azure's exact strings: `"5.7"`, `"8.0.21"` (the whole 8.0 series identifier), or `"8.4"`. Unset applies `"8.0.21"`.
+**MySQL version** — `version` accepts Azure's exact strings: `"8.4"` (the current LTS release), `"8.0.21"` (the whole 8.0 series identifier; Azure's standard support for it ends 2027-01-31, and extended-support charges apply after), or `"5.7"` (legacy migrations; its standard support has ended). Unset applies `"8.4"`. Azure upgrades the version in place when it changes, and an upgrade can't be undone, so pin `version` on a running server you don't mean to upgrade.
 
 **Entra administrator** — Unlike PostgreSQL, MySQL has no authentication posture block (password auth is always on) and admits exactly ONE `aadAdministrator`. Its `objectId` must resolve the identity's **client_id** — MySQL validates tokens against the client id, not the principal id.
 

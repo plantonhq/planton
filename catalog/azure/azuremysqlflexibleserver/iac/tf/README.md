@@ -25,7 +25,7 @@ kind.
 | `spec.version` | Only forwarded for a fresh (DEFAULT) server -- replicas and restores inherit the source's version |
 | `spec.administrator_login` / `_password` | Sent only when non-empty (replicas and restores omit them; MySQL never disables password auth) |
 | `spec.replication_role` | Day-2 only: Azure rejects it at create; setting `NONE` on an existing replica promotes it |
-| `spec.storage` | MySQL's storage block: `size_gb` + provisioned `iops` XOR `io_scaling_enabled`, `auto_grow_enabled` (Azure default true), `log_on_disk_enabled` |
+| `spec.storage` | MySQL's storage block: `size_gb` + provisioned `iops` XOR `io_scaling_enabled`, `auto_grow_enabled` (Azure default true), `log_on_disk_enabled` (Accelerated Logs; GP_ or MO_ sizes only) |
 | `spec.public_network_access` | Spec enum name string (`ENABLED`/`DISABLED`); unset maps to null so Azure derives the value |
 | `spec.high_availability.mode` | Spec enum name string mapped to ARM values in `locals.tf` |
 | `spec.user_assigned_identity_ids` | MySQL supports user-assigned identities only; a non-empty list renders the `UserAssigned` identity block |

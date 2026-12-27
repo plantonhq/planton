@@ -128,6 +128,26 @@ var _ = ginkgo.Describe("AzureMysqlFlexibleServerSpec Validation Tests", func() 
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
+		ginkgo.It("should accept Accelerated Logs on General Purpose and Memory Optimized sizes", func() {
+			for _, sku := range []string{"GP_Standard_D2ds_v4", "MO_Standard_E4ds_v4"} {
+				input := minimalSpec()
+				input.Spec.SkuName = sku
+				input.Spec.Storage = &AzureMysqlFlexibleServerStorage{LogOnDiskEnabled: true}
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("should accept Accelerated Logs on a replica that inherits its source's size", func() {
+			input := minimalSpec()
+			input.Spec.CreateMode = AzureMysqlFlexibleServerCreateMode_REPLICA
+			input.Spec.SourceServerId = literal("/subscriptions/s/resourceGroups/rg/providers/Microsoft.DBforMySQL/flexibleServers/primary")
+			input.Spec.SkuName = ""
+			input.Spec.AdministratorLogin = ""
+			input.Spec.AdministratorPassword = nil
+			input.Spec.Storage = &AzureMysqlFlexibleServerStorage{LogOnDiskEnabled: true}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("should accept replica promotion via replication_role NONE", func() {
 			input := minimalSpec()
 			input.Spec.CreateMode = AzureMysqlFlexibleServerCreateMode_REPLICA
@@ -301,6 +321,22 @@ var _ = ginkgo.Describe("AzureMysqlFlexibleServerSpec Validation Tests", func() 
 				IoScalingEnabled: true,
 			}
 			gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject Accelerated Logs on a Burstable size, naming the fix", func() {
+			input := minimalSpec()
+			input.Spec.SkuName = "B_Standard_B1ms"
+			input.Spec.Storage = &AzureMysqlFlexibleServerStorage{LogOnDiskEnabled: true}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).ToNot(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("choose a GP_ or MO_ size"))
+		})
+
+		ginkgo.It("should accept a Burstable size with Accelerated Logs off", func() {
+			input := minimalSpec()
+			input.Spec.SkuName = "B_Standard_B1ms"
+			input.Spec.Storage = &AzureMysqlFlexibleServerStorage{LogOnDiskEnabled: false}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
 		ginkgo.It("should reject an invalid zone", func() {

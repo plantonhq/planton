@@ -332,13 +332,18 @@ type AzureMysqlFlexibleServerSpec struct {
 	// deploy time rather than stored in the manifest.
 	AdministratorPassword *v1.StringValueOrRef `protobuf:"bytes,9,opt,name=administrator_password,json=administratorPassword,proto3" json:"administrator_password,omitempty"`
 	// The MySQL version, using Azure's exact version strings. Unspecified
-	// applies "8.0.21" (Azure's identifier for the MySQL 8.0 series -- the
-	// production standard). In-place upgrade from 5.7 to 8.0.21 is
-	// supported (irreversible); downgrading replaces the server.
+	// applies "8.4", the newest LTS release Azure supports and the one to
+	// start a new server on. A major-version upgrade happens in place and
+	// can't be undone; downgrading replaces the server. Azure upgrades the
+	// version in place when this field changes, so a manifest that leaves it
+	// out moves an older server to 8.4 on its next apply: pin the version a
+	// running server should keep.
 	//
-	// - "5.7": approaching end of life -- legacy migrations only
-	// - "8.0.21": the MySQL 8.0 series, recommended for new deployments
-	// - "8.4": the newest supported LTS release
+	//   - "5.7": legacy migrations only; its standard support ended 2026-09-30,
+	//     and Azure charges for extended support
+	//   - "8.0.21": Azure's identifier for the MySQL 8.0 series; its standard
+	//     support ends 2027-01-31, and extended-support charges apply after
+	//   - "8.4": the current LTS release, recommended for new deployments
 	Version *string `protobuf:"bytes,10,opt,name=version,proto3,oneof" json:"version,omitempty"`
 	// The compute SKU, as {TIER}_Standard_{SIZE}: B_ (Burstable -- dev/test,
 	// e.g. "B_Standard_B1ms", "B_Standard_B2s"), GP_ (General Purpose --
@@ -423,10 +428,11 @@ type AzureMysqlFlexibleServerSpec struct {
 	// (non-dynamic) parameters need a server restart to take effect --
 	// Azure applies them but reports "pending restart" until one happens.
 	ServerParameters map[string]string `protobuf:"bytes,26,rep,name=server_parameters,json=serverParameters,proto3" json:"server_parameters,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Free-form tags applied to the server, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins. Tags are Azure's governance surface -- Azure
-	// Policy enforces them and Microsoft Cost Management groups by them.
+	// Free-form tags applied to the server, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Microsoft Cost
+	// Management groups by them.
 	Tags          map[string]string `protobuf:"bytes,27,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -671,10 +677,16 @@ type AzureMysqlFlexibleServerStorage struct {
 	// with workload demand instead of holding a provisioned value. Azure's
 	// default is false. Mutually exclusive with iops.
 	IoScalingEnabled bool `protobuf:"varint,4,opt,name=io_scaling_enabled,json=ioScalingEnabled,proto3" json:"io_scaling_enabled,omitempty"`
-	// Whether the slow query log is written to the server's disk (counted
-	// against storage) instead of Azure's default log pipeline. Azure's
-	// default is false; enable only when a compliance regime requires
-	// on-disk logs.
+	// Azure's Accelerated Logs: the server keeps its transaction logs on
+	// faster storage, which raises throughput and lowers commit latency for
+	// write-heavy workloads. Available on Memory Optimized (`MO_`, no extra
+	// cost) and General Purpose (`GP_`, billed extra) sizes, never on
+	// Burstable (`B_`). Turning it on or off restarts the server. While it is
+	// on, Azure keeps storage auto-grow on (so auto_grow_enabled must stay
+	// true), ignores the binlog_expire_logs_seconds server parameter, and
+	// read replicas and the HA standby can lag about 10 seconds more. Azure
+	// offers it only in some regions, and only on a server placed in an
+	// availability zone. Azure's default is false.
 	LogOnDiskEnabled bool `protobuf:"varint,5,opt,name=log_on_disk_enabled,json=logOnDiskEnabled,proto3" json:"log_on_disk_enabled,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -1183,7 +1195,7 @@ var File_catalog_azure_azuremysqlflexibleserver_v1alpha1_spec_proto protoreflect
 
 const file_catalog_azure_azuremysqlflexibleserver_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	":catalog/azure/azuremysqlflexibleserver/v1alpha1/spec.proto\x123dev.planton.azure.azuremysqlflexibleserver.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xb22\n" +
+	":catalog/azure/azuremysqlflexibleserver/v1alpha1/spec.proto\x123dev.planton.azure.azuremysqlflexibleserver.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xca5\n" +
 	"\x1cAzureMysqlFlexibleServerSpec\x12\"\n" +
 	"\x06region\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x06region\x12\x8c\x01\n" +
@@ -1198,10 +1210,10 @@ const file_catalog_azure_azuremysqlflexibleserver_v1alpha1_spec_proto_rawDesc = 
 	"\x10replication_role\x18\a \x01(\x0e2\\.dev.planton.azure.azuremysqlflexibleserver.v1alpha1.AzureMysqlFlexibleServerReplicationRoleR\x0freplicationRole\x12\xf2\x02\n" +
 	"\x13administrator_login\x18\b \x01(\tB\xc0\x02\xbaH\xbc\x02\xba\x01\xb4\x02\n" +
 	"\x18mysql_admin_login_format\x12\x93\x01administrator_login must contain only letters, digits, and underscores, and cannot be azure_superuser, admin, administrator, root, guest, or public\x1a\x81\x01this == '' || (this.matches('^[a-zA-Z0-9_]+$') && !this.matches('^(?i)(azure_superuser|admin|administrator|root|guest|public)$'))r\x02\x18 R\x12administratorLogin\x12o\n" +
-	"\x16administrator_password\x18\t \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x15administratorPassword\x12\x90\x01\n" +
+	"\x16administrator_password\x18\t \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x15administratorPassword\x12\x8d\x01\n" +
 	"\aversion\x18\n" +
-	" \x01(\tBq\xbaHd\xba\x01a\n" +
-	"\x13mysql_version_valid\x12(version must be one of: 5.7, 8.0.21, 8.4\x1a this in ['5.7', '8.0.21', '8.4']\x8a\xa6\x1d\x068.0.21H\x00R\aversion\x88\x01\x01\x12\x82\x02\n" +
+	" \x01(\tBn\xbaHd\xba\x01a\n" +
+	"\x13mysql_version_valid\x12(version must be one of: 5.7, 8.0.21, 8.4\x1a this in ['5.7', '8.0.21', '8.4']\x8a\xa6\x1d\x038.4H\x00R\aversion\x88\x01\x01\x12\x82\x02\n" +
 	"\bsku_name\x18\v \x01(\tB\xe6\x01\xbaH\xe2\x01\xba\x01\xde\x01\n" +
 	"\x15mysql_sku_name_format\x12\x82\x01sku_name must be {TIER}_Standard_{SIZE} where TIER is B, GP, or MO, e.g. B_Standard_B1ms, GP_Standard_D2ds_v4, MO_Standard_E4ds_v4\x1a@this == '' || this.matches('^(B|GP|MO)_Standard_[A-Za-z0-9_]+$')R\askuName\x12n\n" +
 	"\astorage\x18\f \x01(\v2T.dev.planton.azure.azuremysqlflexibleserver.v1alpha1.AzureMysqlFlexibleServerStorageR\astorage\x12r\n" +
@@ -1226,12 +1238,13 @@ const file_catalog_azure_azuremysqlflexibleserver_v1alpha1_spec_proto_rawDesc = 
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xae\x12\xbaH\xaa\x12\x1a\xf7\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xc9\x15\xbaH\xc5\x15\x1a\xf7\x01\n" +
 	" mysql_source_matches_create_mode\x12\x82\x01source_server_id is required for POINT_IN_TIME_RESTORE, REPLICA, and GEO_RESTORE, and must be omitted for a fresh (DEFAULT) server\x1aN(this.create_mode >= 2 && this.create_mode <= 4) == has(this.source_server_id)\x1a\xd8\x02\n" +
 	"&mysql_restore_time_matches_create_mode\x12\xb6\x01point_in_time_restore_time_in_utc is required for POINT_IN_TIME_RESTORE and must be omitted for other create modes (GEO_RESTORE restores the latest geo-backup and takes no timestamp)\x1au(this.create_mode == 2) ? this.point_in_time_restore_time_in_utc != '' : this.point_in_time_restore_time_in_utc == ''\x1a\xc1\x01\n" +
 	"#mysql_replication_role_replica_only\x12ereplication_role (NONE, replica promotion) is only valid on a server created with create_mode REPLICA\x1a3this.replication_role == 0 || this.create_mode == 3\x1a\xbc\x02\n" +
 	"'mysql_default_mode_requires_credentials\x12\x95\x01a fresh (DEFAULT) server requires administrator_login and administrator_password; only replicas and restores may omit them to inherit from the source\x1ay!(this.create_mode == 0 || this.create_mode == 1) || (this.administrator_login != '' && has(this.administrator_password))\x1a\xe5\x01\n" +
-	"#mysql_sku_required_for_default_mode\x12tsku_name is required for a fresh (DEFAULT) server; only replicas and restores may omit it to inherit from the source\x1aH!(this.create_mode == 0 || this.create_mode == 1) || this.sku_name != ''\x1a\xb4\x01\n" +
+	"#mysql_sku_required_for_default_mode\x12tsku_name is required for a fresh (DEFAULT) server; only replicas and restores may omit it to inherit from the source\x1aH!(this.create_mode == 0 || this.create_mode == 1) || this.sku_name != ''\x1a\x98\x03\n" +
+	",mysql_accelerated_logs_requires_gp_or_mo_sku\x12\xd0\x01storage.log_on_disk_enabled (Accelerated Logs) needs a General Purpose (GP_) or Memory Optimized (MO_) sku_name; Burstable (B_) sizes don't offer it -- choose a GP_ or MO_ size or turn log_on_disk_enabled off\x1a\x94\x01!has(this.storage) || !this.storage.log_on_disk_enabled || this.sku_name == '' || this.sku_name.startsWith('GP_') || this.sku_name.startsWith('MO_')\x1a\xb4\x01\n" +
 	".mysql_vnet_injection_requires_private_dns_zone\x12Adelegated_subnet_id (VNet injection) requires private_dns_zone_id\x1a?!has(this.delegated_subnet_id) || has(this.private_dns_zone_id)\x1a\xf8\x01\n" +
 	"*mysql_vnet_injection_forbids_public_access\x12\x86\x01public_network_access cannot be ENABLED on a VNet-injected server (delegated_subnet_id set); leave it unset and Azure derives DISABLED\x1aA!has(this.delegated_subnet_id) || this.public_network_access != 1\x1a\xb7\x02\n" +
 	")mysql_cmk_requires_user_assigned_identity\x12tcustomer_managed_key requires primary_user_assigned_identity_id and at least one entry in user_assigned_identity_ids\x1a\x93\x01!has(this.customer_managed_key) || (has(this.customer_managed_key.primary_user_assigned_identity_id) && this.user_assigned_identity_ids.size() > 0)\x1a\xfb\x01\n" +

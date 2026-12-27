@@ -32,8 +32,9 @@ resource "azurerm_mysql_flexible_server" "main" {
   administrator_password = local.administrator_password
 
   # Version is only sent for a fresh server: replicas and restores
-  # inherit the source's version. 5.7 -> 8.0.21 upgrades in place
-  # (irreversible); a downgrade replaces the server.
+  # inherit the source's version. Unset applies 8.4. A major-version
+  # upgrade (5.7 -> 8.0.21 -> 8.4) happens in place and can't be undone; a
+  # downgrade replaces the server.
   version = local.version
 
   # Compute. A replica left unset inherits the source's SKU.

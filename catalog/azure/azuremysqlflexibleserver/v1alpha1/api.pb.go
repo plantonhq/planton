@@ -27,8 +27,8 @@ const (
 // Database for MySQL Flexible Server: Azure's managed MySQL with
 // per-server compute/storage sizing, zone-redundant high availability,
 // Microsoft Entra administration, customer-managed-key encryption, read
-// replicas, and point-in-time restore. Supports MySQL 5.7, 8.0.21 (the
-// 8.0 series), and 8.4.
+// replicas, and point-in-time restore. Supports MySQL 8.4 (the default),
+// 8.0.21 (the 8.0 series), and 5.7.
 type AzureMysqlFlexibleServer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// api-version

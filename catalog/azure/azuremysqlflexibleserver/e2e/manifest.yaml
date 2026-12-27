@@ -10,11 +10,12 @@ spec:
   administratorLogin: mysqladmin
   administratorPassword:
     value: P@ssw0rd1234!
-  version: "8.0.21"
+  version: "8.4"
   skuName: GP_Standard_D2ds_v4
   # Exercises the full storage block: fixed size with provisioned IOPS
-  # (mutually exclusive with elastic IO scaling) and the slow-query-log
-  # placement dial.
+  # (mutually exclusive with elastic IO scaling) and Accelerated Logs,
+  # which a General Purpose size offers (billed extra) and which keeps
+  # auto-grow on.
   storage:
     sizeGb: 128
     iops: 900

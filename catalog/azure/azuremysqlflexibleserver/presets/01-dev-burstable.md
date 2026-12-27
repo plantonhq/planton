@@ -2,8 +2,9 @@
 
 This preset creates the smallest practical MySQL Flexible Server: a single
 Burstable instance on the public endpoint, one application database, and
-the Azure-services firewall rule. Version (8.0.21), storage (20 GiB with
-auto-grow), and backup retention (7 days) all ride Azure's defaults.
+the Azure-services firewall rule. Version (8.4, the spec default), storage
+(20 GiB with auto-grow), and backup retention (7 days) all ride the
+defaults.
 
 ## When to Use
 

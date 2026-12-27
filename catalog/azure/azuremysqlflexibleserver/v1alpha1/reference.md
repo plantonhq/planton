@@ -53,11 +53,12 @@ spec:
   administratorLogin: mysqladmin
   administratorPassword:
     value: P@ssw0rd1234!
-  version: "8.0.21"
+  version: "8.4"
   skuName: GP_Standard_D2ds_v4
   # Exercises the full storage block: fixed size with provisioned IOPS
-  # (mutually exclusive with elastic IO scaling) and the slow-query-log
-  # placement dial.
+  # (mutually exclusive with elastic IO scaling) and Accelerated Logs,
+  # which a General Purpose size offers (billed extra) and which keeps
+  # auto-grow on.
   storage:
     sizeGb: 128
     iops: 900
@@ -117,7 +118,7 @@ spec:
 | `spec.replicationRole` | `enum` |  |  |  |
 | `spec.administratorLogin` | `string` |  |  |  |
 | `spec.administratorPassword` | `string \| valueFrom` (sensitive) |  |  |  |
-| `spec.version` | `string` |  | `8.0.21` |  |
+| `spec.version` | `string` |  | `8.4` |  |
 | `spec.skuName` | `string` |  |  |  |
 | `spec.storage` | `AzureMysqlFlexibleServerStorage` |  |  |  |
 | `spec.storage.sizeGb` | `int32` |  |  |  |
@@ -283,15 +284,20 @@ deploy time rather than stored in the manifest.
 `string` · optional (explicit presence)
 
 The MySQL version, using Azure's exact version strings. Unspecified
-applies "8.0.21" (Azure's identifier for the MySQL 8.0 series -- the
-production standard). In-place upgrade from 5.7 to 8.0.21 is
-supported (irreversible); downgrading replaces the server.
+applies "8.4", the newest LTS release Azure supports and the one to
+start a new server on. A major-version upgrade happens in place and
+can't be undone; downgrading replaces the server. Azure upgrades the
+version in place when this field changes, so a manifest that leaves it
+out moves an older server to 8.4 on its next apply: pin the version a
+running server should keep.
 
-- "5.7": approaching end of life -- legacy migrations only
-- "8.0.21": the MySQL 8.0 series, recommended for new deployments
-- "8.4": the newest supported LTS release
+- "5.7": legacy migrations only; its standard support ended 2026-09-30,
+  and Azure charges for extended support
+- "8.0.21": Azure's identifier for the MySQL 8.0 series; its standard
+  support ends 2027-01-31, and extended-support charges apply after
+- "8.4": the current LTS release, recommended for new deployments
 
-- default: `8.0.21`
+- default: `8.4`
 - rule: version must be one of: 5.7, 8.0.21, 8.4
 
 ### spec.skuName
@@ -362,10 +368,16 @@ default is false. Mutually exclusive with iops.
 
 `bool`
 
-Whether the slow query log is written to the server's disk (counted
-against storage) instead of Azure's default log pipeline. Azure's
-default is false; enable only when a compliance regime requires
-on-disk logs.
+Azure's Accelerated Logs: the server keeps its transaction logs on
+faster storage, which raises throughput and lowers commit latency for
+write-heavy workloads. Available on Memory Optimized (`MO_`, no extra
+cost) and General Purpose (`GP_`, billed extra) sizes, never on
+Burstable (`B_`). Turning it on or off restarts the server. While it is
+on, Azure keeps storage auto-grow on (so auto_grow_enabled must stay
+true), ignores the binlog_expire_logs_seconds server parameter, and
+read replicas and the HA standby can lag about 10 seconds more. Azure
+offers it only in some regions, and only on a server placed in an
+availability zone. Azure's default is false.
 
 ### spec.zone
 
@@ -725,10 +737,11 @@ Azure applies them but reports "pending restart" until one happens.
 
 `map<string, string>`
 
-Free-form tags applied to the server, merged over the Planton-derived
-resource tags (organization, environment, resource id); a user tag
-with the same key wins. Tags are Azure's governance surface -- Azure
-Policy enforces them and Microsoft Cost Management groups by them.
+Free-form tags applied to the server, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name. Tags are Azure's
+governance surface -- Azure Policy enforces them and Microsoft Cost
+Management groups by them.
 
 ## Validation Rules
 
@@ -737,6 +750,7 @@ Policy enforces them and Microsoft Cost Management groups by them.
 - `mysql_replication_role_replica_only`: replication_role (NONE, replica promotion) is only valid on a server created with create_mode REPLICA
 - `mysql_default_mode_requires_credentials`: a fresh (DEFAULT) server requires administrator_login and administrator_password; only replicas and restores may omit them to inherit from the source
 - `mysql_sku_required_for_default_mode`: sku_name is required for a fresh (DEFAULT) server; only replicas and restores may omit it to inherit from the source
+- `mysql_accelerated_logs_requires_gp_or_mo_sku`: storage.log_on_disk_enabled (Accelerated Logs) needs a General Purpose (GP_) or Memory Optimized (MO_) sku_name; Burstable (B_) sizes don't offer it -- choose a GP_ or MO_ size or turn log_on_disk_enabled off
 - `mysql_vnet_injection_requires_private_dns_zone`: delegated_subnet_id (VNet injection) requires private_dns_zone_id
 - `mysql_vnet_injection_forbids_public_access`: public_network_access cannot be ENABLED on a VNet-injected server (delegated_subnet_id set); leave it unset and Azure derives DISABLED
 - `mysql_cmk_requires_user_assigned_identity`: customer_managed_key requires primary_user_assigned_identity_id and at least one entry in user_assigned_identity_ids

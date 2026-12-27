@@ -76,13 +76,13 @@ func Resources(ctx *pulumi.Context, iacInput *azuremysqlflexibleserverv1alpha1.A
 
 	// Version is only sent for a fresh server: replicas and restores
 	// inherit the source's version. Presence-guarded to the spec default
-	// (8.0.21) -- IaC inputs built from a manifest do NOT materialize
-	// proto defaults.
+	// (8.4) -- IaC inputs built from a manifest do NOT materialize proto
+	// defaults.
 	if isDefaultMode {
 		if spec.Version != nil {
 			serverArgs.Version = pulumi.String(spec.GetVersion())
 		} else {
-			serverArgs.Version = pulumi.String("8.0.21")
+			serverArgs.Version = pulumi.String("8.4")
 		}
 	}
 
