@@ -66,10 +66,10 @@ spec:
           import:
             attributes_supplied:
                 - instance_id
-            recipe_digest: 4b3461e6198eceae3d614ed5534620d525992b861be4b25a24a49aed566e42de
+            recipe_digest: ce8ee80bd48ab1e47cb5eb8d98e38faaf877d19231aae773302da16b2ba2aa7e
             result: round_tripped
-          module_digest: f54319cdf6f8aa1539b2fc5fd18bc6c5db361a452b9c560ddaf6a4d07cb05a09
-          proven_on: "2026-12-23"
+          module_digest: b8d33b5927c87e87036a7cdd42b849ae70867f36d9cf1aa581156a6dba7f85db
+          proven_on: "2026-12-27"
           scenarios:
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since df05529b00; last live run 2026-12-23'
+          source: e2e-prove run on 2026-12-27T00:21:47Z

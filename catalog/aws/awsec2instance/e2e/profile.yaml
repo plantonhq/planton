@@ -45,6 +45,11 @@ spec:
   # separate call; a tags-missing read right at launch is timing).
   tier: 1
   status: green
+  # A refresh right after every apply must be clean. A stopped instance is
+  # read back with no public address, which the module ignores and carries
+  # in a replacement tracker instead, so neither a refresh nor the next
+  # deploy treats a stop as a change.
+  assert_refresh_clean: true
   validated_provisioners:
     - pulumi
     - terraform
