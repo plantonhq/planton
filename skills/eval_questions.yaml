@@ -2327,3 +2327,88 @@ questions:
       - skill: planton
         file: references/cloud.ecs-services.md
         pattern: 'Shell Access still gives the tasks the role the shell needs\.'
+  - id: platform-engineer-asks-who-may-reboot-an-rds-database-in-production
+    persona: platform engineer
+    question: >
+      Our production environment is protected. Who can reboot orders-db
+      there, can my coding agent do it, and how do I let the data team do it
+      without making them Developers?
+    answer: >
+      Rebooting, failing over and taking a snapshot are Operate, held by RDS
+      Operator, a Developer seat and the Owner. An organization-wide grant
+      stops Operate at a protected environment, so the role must be granted
+      on production itself. A coding agent only looks in a protected
+      environment: it reads SQL text, reads logs and operates only where the
+      environment isn't protected, and never through an MCP tool. Give the
+      person the command `planton grant rds-operator --to team/data --env
+      prod`; granting takes an Access Admin or an Organization Owner.
+    checks:
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: '\| RDS Operator \| Yes \| Yes \| Yes \| Yes \|'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: 'A protected environment stops organization-wide Operate\.'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: 'It reads SQL text, reads logs and operates only where the environment isn''t protected'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: 'planton grant rds-operator --to team/data --env prod'
+      - skill: planton
+        file: SKILL.md
+        pattern: '`references/cloud\.rds-databases\.md`'
+  - id: security-lead-asks-who-rebooted-an-rds-database
+    persona: security lead
+    question: >
+      orders-db rebooted at 09:42 yesterday. RDS's events don't say who did
+      it. Can Planton tell me?
+    answer: >
+      `planton rds events -r AwsRdsInstance/orders-db --env prod` groups the
+      event by cause; a reboot through Planton reads "Rebooted through
+      Planton" with its Access Log line, never who, because RDS's events
+      never name who. The line names the person, the agent and the reason:
+      `planton rds access-log -r AwsRdsInstance/orders-db --env prod --act
+      operate` or the tool `list_rds_access_entries`. Owners, Infrastructure
+      Admins and Auditors read every line; anyone else their own. A reboot
+      not from Planton reads "Not from a Planton change" and nobody can be
+      named.
+    checks:
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: 'RDS''s events never name who\.'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: '"Rebooted through Planton"'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: '--act look\|read-sql-text\|read-logs\|operate'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: '`list_rds_access_entries`'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
+  - id: wary-security-lead-asks-whether-planton-reads-rds-data
+    persona: security lead, wary of granting access
+    question: >
+      If we let Planton into our RDS databases, can it or your agent read our
+      customers' rows, and does my team get AWS logins?
+    answer: >
+      No rows are read: Planton has no SQL console and runs no query against
+      the database. Planton reads through the connection's RDS Operations
+      grant (databases, metrics, Insights, exported logs, backups) and
+      reboots, fails over or snapshots only when someone allowed asks.
+      Statement values reach only Read SQL Text and Read Logs holders, each
+      read an Access Log line. Nobody gets AWS credentials from Planton. An
+      agent in a protected environment only looks.
+    checks:
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: 'Planton has no SQL console and runs no query against the database'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: 'reboot, fail over or take a snapshot only when someone allowed asks'
+      - skill: planton
+        file: references/cloud.rds-databases.md
+        pattern: 'People and agents never get AWS credentials from Planton'
