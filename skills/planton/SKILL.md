@@ -32,9 +32,7 @@ To look into or work in a Kubernetes cluster through Planton (how it is doing, a
 
 To look into or work in an Amazon ECS service Planton deployed (how it is doing, why its tasks stop, its logs or metrics, a new deployment, a stopped task or a new task count, a shell, who did what, who may do what), read `references/cloud.ecs-services.md`; it writes no chart files, and every change it makes waits for the person's yes.
 
-To look into or work in an Amazon RDS database Planton deployed (how it is doing, what is slow, what it logged, who changed it, whether and to when it can be restored, a reboot, failover or snapshot, who did what, who may do what), read `references/cloud.rds-databases.md`; it writes no chart files, and every act it makes waits for the person's yes.
-
-To look into a Cloud SQL instance Planton deployed (how it is doing, whether it failed over, who restarted it, what is slow, which query holds the lock, which app sends the load), read `references/cloud.cloud-sql-databases.md`; it only reads, and writes no chart files.
+To look into or work in an Amazon RDS database Planton deployed (how it is doing, what is slow, what it logged, who changed it, whether and to when it can be restored, a reboot, failover or snapshot, who did what, who may do what), read `references/cloud.rds-databases.md`; it writes no chart files, and every act it makes waits for the person's yes. For a Cloud SQL instance (how it is doing, whether it failed over, who restarted it, what is slow, which query holds the lock), read `references/cloud.cloud-sql-databases.md`; it only reads.
 
 To put the organization's console at its own address ("set up planton.acme.com as our custom domain"), read `references/organization.custom-domain.md` and follow its loop; it writes no files, so the chart workflow below does not apply.
 
@@ -432,7 +430,6 @@ Read the file whose "Read when" matches the moment; never answer from memory wha
 | `references/cloud.kubernetes-clusters.md` | Working in a cluster through Planton: the Overview, objects, logs and `-o graph`, charts, scale and restart, namespaces and the deploy guard, the cluster access log, Team Access, a GKE or AKS cluster Planton must find |
 | `references/cloud.ecs-services.md` | Working in an Amazon ECS service Planton deployed: status, tasks, events and the 7 days Planton keeps, metrics, logs, a new deployment, stopping a task, the task count and rollback, shells and what ECS Exec needs (Shell Access, Express's Turn On Shell), the Access Log and replay, the MCP tools, who may do what (ECS Viewer, ECS Operator, Developer, the protected edge, the agent rule) and `planton grant` |
 | `references/cloud.rds-databases.md` | Working in an Amazon RDS database Planton deployed: status and metrics, Database Insights and SQL text, logs, events by cause, backups and maintenance, reboot, failover and snapshot, restoring to a new database, the Access Log, the MCP tools, who may do what (RDS Viewer, RDS Operator, Developer, the protected edge, the agent rule) and `planton grant`, the wary person's questions |
-| `references/cloud.cloud-sql-databases.md` | Working in a Cloud SQL instance Planton deployed: status, metrics and operations with who started each, Query insights (the load and what it is, the normalized queries, databases, users, tags and client addresses, narrowing to one), the Access Log, the MCP tools, who may look, what a Google refusal means |
 
 ### Service delivery (`service.*`)
 
