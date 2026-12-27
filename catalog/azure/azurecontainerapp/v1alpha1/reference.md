@@ -2031,6 +2031,10 @@ platform's metadata-derived tags (user tags win on key collision) --
 the hooks for cost allocation, chargeback reports, and Azure Policy
 governance rules that filter or group by them. Updatable in place.
 
+## Validation Rules
+
+- `single_mode_serves_the_latest`: SINGLE revision mode serves only the latest revision: ingress.traffic_weight must be one weight with latest_revision true at percentage 100. Set revision_mode to MULTIPLE to split traffic or send it to an older revision
+
 ## Outputs
 
 Reference an output from another manifest as `valueFrom: {kind: AzureContainerApp, name: <resource-name>, fieldPath: status.outputs.<output>}`.
