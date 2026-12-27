@@ -1544,6 +1544,12 @@ func TestClusterAddonFenceHoldsOnlyFenceablePermissions(t *testing.T) {
 			all := append(append([]string{}, group.GetActions()...), group.GetDataActions()...)
 			fenced = append(fenced, fencedEntry{"azure", provider + "/" + kind + " " + group.GetPurpose(), group.GetPrivilege(), all})
 		}
+		for _, group := range spec.GetGcp().GetGroups() {
+			if group.GetClusterAddonFence() == nil {
+				continue
+			}
+			fenced = append(fenced, fencedEntry{"gcp", provider + "/" + kind + " " + group.GetPurpose(), group.GetPrivilege(), group.GetPermissions()})
+		}
 	})
 	if len(fenced) == 0 {
 		t.Fatal("no manifest entry carries cluster_addon_fence -- the gate would prove nothing")

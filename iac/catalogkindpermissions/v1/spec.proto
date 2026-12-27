@@ -400,7 +400,40 @@ message GcpPermissionGroup {
   // Set when the group's access-granting permissions only give roles, so a
   // connection can limit them to the roles it allows. Absent: never limited.
   AssignedRoles assigned_roles = 9;
+  // Set when a connection holds the group exactly while it turns on Cluster
+  // add-on permissions. Absent: never held that way.
+  GcpClusterAddonFence cluster_addon_fence = 10;
 }
+
+// GcpClusterAddonFence says a connection holds a group exactly while it
+// turns on Cluster add-on permissions, the switch that on AWS and Azure lets
+// a connection write a cluster's add-ons' own permissions inside a fence the
+// cloud enforces. On Google Cloud a cluster's add-ons are installed into the
+// cluster by the connection's own identity, and what that identity may do
+// inside a GKE cluster is decided by its Google IAM roles as well as the
+// cluster's RBAC ("an entity must have sufficient permissions at either
+// level", GKE's access-control overview). A cluster the connection just
+// created has no RBAC binding naming it, so installing the add-ons takes
+// in-cluster permissions in the connection's own role: namespaces, custom
+// resource definitions and their objects, and the roles and bindings an
+// add-on's chart writes, with bind and escalate, which Kubernetes asks of
+// anyone who writes a role or binding for permissions it does not hold.
+//
+// Google holds none of this to one cluster: "There is no mechanism for
+// granting permissions for specific Kubernetes objects within IAM", and a
+// role "grants privileges across all clusters in the project" (GKE's
+// access-control overview, read 2026-12-27). So unlike AWS's and Azure's
+// fences this one confines nothing: a connection that turns the switch on
+// holds the group across every GKE cluster in its project, and the grant
+// says so where it is turned on. Presence is the whole claim.
+//
+// The field is one-way, like assigned_roles. When a group carries it, every
+// grants_access permission in it is on the `fenceable` line of
+// pkg/iac/actioninventory/privileged.yaml for gcp, which for Google Cloud
+// means held under the switch rather than confined by it, and the inventory
+// gate refuses a group holding any other. A group without it is never held
+// this way. Leaving it off is always safe.
+message GcpClusterAddonFence {}
 
 // AzurePermissions is the least-privilege RBAC material for the runner's
 // Azure principal.

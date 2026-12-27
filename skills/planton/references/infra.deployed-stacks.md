@@ -163,16 +163,29 @@ destroy: choosing Keep applies the plan around it. A Blocked
 row on a resource the templates declare (another stack owns it, a secret
 it reads is missing) stops the whole plan until it is resolved.
 
-A resource whose connection's identity doesn't hold, in the cloud, what
-the resource's own settings need reads "Can't deploy: <connection>'s
-identity in <cloud> doesn't hold <permissions>, which this resource needs
-to <purpose> (<field>)". The plan asked the cloud through the
-connection's verify, so this is what the cloud would refuse after an
-approval. The way through is the connection's Update the Grant and its
-setup script, run again by whoever administers the cloud; then plan again.
-Never suggest granting the permission by hand. When Planton couldn't read
-what a connection holds, the plan says so in a warning and blocks
-nothing.
+Before anyone approves, the plan asks each cloud what every connection it
+deploys through holds, and says so in `connection_checks`, one entry per
+connection. Read it before asking the person for a yes, and tell them
+what it says:
+
+- `holds`: the connection holds everything the plan needs, checked in the
+  cloud just now. Say so plainly.
+- `missing`: a resource reads "Can't deploy: <connection>'s identity in
+  <cloud> doesn't hold <permissions>, which this resource needs to
+  <purpose> (<field>)", or the environment may not use the connection.
+  This is what the cloud would refuse after an approval. The entry's `fix`
+  names the grant change that adds it (the roles to list in Access
+  Granting, the kinds or uses to add, Cluster add-on permissions to turn
+  on) and the `planton connect` command that makes it; whoever
+  administers the cloud runs the grant's setup or one-click, then plan
+  again. Never suggest granting a permission by hand.
+- `cant_tell`: the cloud won't tell Planton one thing (whether an Azure
+  connection's app is in a cluster's admin group). Relay the commands the
+  entry gives, which check it and fix it.
+- `not_checked`: nothing was asked, and the entry says why: the person
+  may not apply in that environment, the runner didn't answer, or the
+  connection signs in on someone's own machine. Nothing is blocked; say
+  why it wasn't checked.
 
 That check asks the cloud for what the kind's permission list names, so it
 is only as complete as the list. Each resource's kind carries a verdict
@@ -202,10 +215,9 @@ Beside the rows, a plan says:
 - **Its impact** (below): what the stack costs each month, the cloud
   permissions it adds, the security settings it changes.
 - **Template changes** and the **chart change** ("app-infra v4 → v5").
-- **Warnings**: a template that names another environment literally, a
-  direct edit in an environment that changes only by promotion, a
-  connection whose cloud permissions couldn't be checked. Nothing is
-  blocked by a warning; relay it.
+- **Warnings**: a template that names another environment literally, or
+  a direct edit in an environment that changes only by promotion. Nothing
+  is blocked by a warning; relay it.
 
 ### The plan's impact
 
@@ -229,11 +241,9 @@ from there; never estimate it yourself.
 - **Added permissions**: the cloud permissions the stack's resources need
   once the plan applies that they did not need before, by provider, each
   in the provider's own words (`rds:CreateDBInstance`,
-  `container.clusters.create`) with the resources that need it. They are
-  measured against what the stack needs today, never against what the
-  runner's credential holds — the platform cannot read a cloud account's
-  grants. Tell the user the runner's connection must allow them; a
-  missing one fails that resource's job.
+  `container.clusters.create`) with the resources that need it, measured
+  against what the stack needs today. Whether each connection holds them
+  is the plan's `connection_checks`, above.
 - **Security settings**: each setting the plan changes on a resource the
   stack already runs, named by its control ("Encryption at rest",
   "Network Exposure") with its value before and after. These are named,

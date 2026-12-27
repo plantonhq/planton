@@ -76,6 +76,16 @@
 #     Identity Contributor holds it; Microsoft, role-based-access-control/
 #     scope-overview), so a connection holding it there can write federated
 #     credentials only on the identities in that resource group.
+#   - GCP holds no fence. container.clusterRoles.bind and .escalate and
+#     container.roles.bind and .escalate let an identity write a Kubernetes
+#     role or binding for permissions it does not hold, which a cluster
+#     add-on's chart does, and Google applies them across every GKE cluster
+#     in the project ("There is no mechanism for granting permissions for
+#     specific Kubernetes objects within IAM", GKE's access-control overview,
+#     read 2026-12-27). They are fenceable only in the sense that a
+#     connection holds them exactly while it turns on Cluster add-on
+#     permissions, and the grant says plainly where it is turned on that
+#     they reach every GKE cluster in the project.
 #
 # Granting access to ONE resource a kind manages (a secret its service
 # reads, a bucket's reader, a service's public invoker) is part of managing
@@ -140,6 +150,10 @@ providers:
       - iam.serviceAccounts.actAs
     grants_access:
       - billing.accounts.setIamPolicy
+      - container.clusterRoles.bind
+      - container.clusterRoles.escalate
+      - container.roles.bind
+      - container.roles.escalate
       - iam.denypolicies.create
       - iam.denypolicies.delete
       - iam.denypolicies.update
@@ -159,3 +173,8 @@ providers:
       - resourcemanager.folders.setIamPolicy
       - resourcemanager.organizations.setIamPolicy
       - resourcemanager.projects.setIamPolicy
+    fenceable:
+      - container.clusterRoles.bind
+      - container.clusterRoles.escalate
+      - container.roles.bind
+      - container.roles.escalate
