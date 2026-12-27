@@ -2119,8 +2119,11 @@ questions:
       the state, "2/3 checks passed" and which check failed (the instance
       check is the owner's side, its operating system and network; the
       system and EBS checks are AWS's), AWS's remedy, scheduled events, the
-      alarms watching it, and Planton's record beside the live state. An
-      agent only looks: it never stops, starts or reboots the instance.
+      alarms watching it, and Planton's record beside the live state. Then
+      `planton ec2 system-log` prints what the instance printed to its
+      serial console, which usually says why it can't be reached. An agent
+      looks and reads the system log: it never stops, starts or reboots the
+      instance.
     checks:
       - skill: planton
         file: references/cloud.exploration.md
@@ -2130,4 +2133,30 @@ questions:
         pattern: '(?s)the\s+instance\s+check\s+is\s+the\s+owner''s'
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: '(?s)an\s+agent\s+only\s+looks,\s+never\s+stops,\s+starts\s+or\s+reboots'
+        pattern: '(?s)`planton\s+ec2\s+system-log`\s+prints\s+what\s+it\s+printed\s+to\s+its\s+serial\s+console'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)an\s+agent\s+looks\s+and\s+reads\s+the\s+system\s+log,\s+never\s+stops,\s+starts\s+or\s+reboots'
+  - id: platform-engineer-reads-who-read-a-cloud-run-services-logs
+    persona: platform-engineer
+    question: >
+      booking-api on Cloud Run was down for an hour this morning. Who read its
+      logs through Planton while it was down?
+    answer: >
+      Read Cloud Run's lines of the organization's Access Log for that service:
+      `planton cloudrun access-log -r GcpCloudRun/booking-api-staging --env
+      staging --act logs --since 6h` (or the tool `list_cloud_run_access_entries`
+      with its infra component id). Each line names who read the logs, the
+      revision and severity they asked for, and when. An Owner, Infrastructure
+      Admin or Auditor reads everyone's lines; anyone else reads only their own,
+      and the answer says so.
+    checks:
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)`planton cloudrun access-log`\s+\(`-r\s+GcpCloudRun/<slug> --env <env>`'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '`list_cloud_run_access_entries`'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)Auditors read every line, anyone else only their own'
