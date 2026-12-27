@@ -91,10 +91,18 @@ If a Worker already runs under a name an environment deploys, Planton says so be
 
 You agree to it once, when you register, and it's recorded in the service as `deploy.wrangler.takeOver: [<worker>]`. A deploy that would replace a live Worker that isn't listed there stops before it runs. At a protected gate, approving asks you to confirm the replacement.
 
+## Rolling back and splitting traffic
+
+Which versions of your Worker serve belongs to the environment, not to your repository: Wrangler's config has no word for it. Change it from the Worker's page in Planton, or from the command line, with nothing rebuilt or uploaded:
+
+- `planton workers rollback -r CloudflareWorker/<worker> --to run-6` serves a version Cloudflare still holds to all traffic, as `wrangler rollback` does. A redeploy keeps it, and your next push replaces it.
+- `planton workers split -r CloudflareWorker/<worker> --version run-7=90 --version run-6=10` splits traffic between two versions, as `wrangler versions deploy` does. A split that gives your newest build a share follows every push.
+
+In a protected environment, a rollback waits for an approver who isn't you, and needs a reason, which Cloudflare also shows beside the deployment. Rolling back takes a role that deploys in that environment; Workers Viewer looks and reads logs, and never changes which versions serve.
+
 ## What's not included
 
 - Preview deployments for pull requests. Previews deploy from a kustomize tree.
-- Gradual deployments.
 - Bundles built in your own CI.
 - Private npm packages during install.
 - Workers written in service-worker syntax (`addEventListener("fetch", ...)`) and Python Workers. The build stops and says so; an ES-module Worker ships.

@@ -236,7 +236,7 @@ Each built-in role is named for a job, and says it in one sentence. The organiza
 | **Cluster Viewer** | Sees what runs in the clusters and reads its logs; changes nothing, opens no shell, never sees a Secret's value |
 | **Cluster Operator** | Runs what is in the clusters: sees it, reads its logs, changes and deletes it, and opens a shell in it |
 | **Cloud Run Observer** | Sees the Cloud Run services Planton deployed: their revisions, traffic, metrics and logs; changes nothing |
-| **Workers Viewer** | Looks at the Cloudflare Workers Planton deployed; changes nothing |
+| **Workers Viewer** | Sees the Cloudflare Workers Planton deployed: their versions, deployments, settings and metrics, and reads their logs; changes nothing |
 | **ECS Viewer** | Looks at the ECS services Planton deployed: tasks, deployments, events and metrics; changes nothing |
 | **RDS Viewer** | Looks at the RDS databases Planton deployed: status, instances, events and metrics; changes nothing |
 
