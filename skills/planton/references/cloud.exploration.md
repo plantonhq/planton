@@ -291,8 +291,9 @@ login needs to exist where you run:
   one replica's container for a person (`--revision`, `--replica`, `-c`
   default from `replica list`; `--command` names one program with no
   arguments, bash else sh by default; `--debug-console` opens Azure's debug
-  container beside a distroless image, as root, with the app's files at
-  `/proc/1/cwd/`; `--reason` where a protected environment asks). Opening a
+  container beside a distroless image, as root, where `switch-user` (Azure's
+  command) takes on the app's user and the app's files are then at
+  `/proc/1/root/`; `--reason` where a protected environment asks). Opening a
   console is Container Apps Responder's or a Developer seat's, every session is
   recorded and replayable in the Access Log, and an agent never opens one: say
   so and give the person the command. A Warning in `reasons` is
