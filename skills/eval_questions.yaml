@@ -2119,8 +2119,11 @@ questions:
       the state, "2/3 checks passed" and which check failed (the instance
       check is the owner's side, its operating system and network; the
       system and EBS checks are AWS's), AWS's remedy, scheduled events, the
-      alarms watching it, and Planton's record beside the live state. An
-      agent only looks: it never stops, starts or reboots the instance.
+      alarms watching it, and Planton's record beside the live state. Then
+      `planton ec2 system-log` prints what the instance printed to its
+      serial console, which usually says why it can't be reached. An agent
+      looks and reads the system log: it never stops, starts or reboots the
+      instance.
     checks:
       - skill: planton
         file: references/cloud.exploration.md
@@ -2130,7 +2133,10 @@ questions:
         pattern: '(?s)the\s+instance\s+check\s+is\s+the\s+owner''s'
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: '(?s)an\s+agent\s+only\s+looks,\s+never\s+stops,\s+starts\s+or\s+reboots'
+        pattern: '(?s)`planton\s+ec2\s+system-log`\s+prints\s+what\s+it\s+printed\s+to\s+its\s+serial\s+console'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)an\s+agent\s+looks\s+and\s+reads\s+the\s+system\s+log,\s+never\s+stops,\s+starts\s+or\s+reboots'
   - id: platform-engineer-reads-who-read-a-cloud-run-services-logs
     persona: platform-engineer
     question: >
