@@ -1878,19 +1878,19 @@ questions:
       connection's grant needs Cloud Run Operations applied again.
     checks:
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.cloud-run.md
         pattern: '(?s)`planton cloudrun services describe -r\s+GcpCloudRun/<slug> --env <env>`'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.cloud-run.md
         pattern: '`planton cloudrun services logs`'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.cloud-run.md
         pattern: '`read_cloud_run_logs`'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.cloud-run.md
         pattern: '(?s)Each look and each read of logs is a line in the\s+organization''s Access Log'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.cloud-run.md
         pattern: '(?s)logging\.logEntries\.list" means the connection''s grant lacks Cloud Run\s+Operations'
   - id: developer-asks-whether-a-namespace-is-healthy
     persona: developer
@@ -2297,14 +2297,44 @@ questions:
       and the answer says so.
     checks:
       - skill: planton
-        file: references/cloud.exploration.md
-        pattern: '(?s)`planton cloudrun access-log`\s+\(`-r\s+GcpCloudRun/<slug> --env <env>`'
+        file: references/cloud.cloud-run.md
+        pattern: '(?s)`planton cloudrun access-log`\s+\(`-r\s+<Kind>/<slug> --env <env>`'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.cloud-run.md
         pattern: '`list_cloud_run_access_entries`'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.cloud-run.md
         pattern: '(?s)Auditors read every line, anyone else only their own'
+  - id: developer-finds-the-failed-task-of-a-cloud-run-job-and-runs-it-again
+    persona: developer
+    question: >
+      Our nightly-export Cloud Run job failed last night. Which task failed and
+      why, and can you run it again with just one task to check the fix?
+    answer: >
+      Read the job through Planton: `planton cloudrun jobs describe
+      nightly-export --env staging` lists its executions by Cloud Run's names;
+      `planton cloudrun jobs executions describe <execution> --job
+      nightly-export --env staging` shows each task, numbered from 0, with its
+      attempts and last exit code; `planton cloudrun jobs logs nightly-export
+      --env staging --execution <execution> --task <n> --attempt <n>` reads
+      that attempt's lines. Then, with the person's yes, `planton cloudrun jobs
+      execute nightly-export --env staging --tasks 1 --wait` runs it once with
+      one task (a protected environment asks why). Overriding a task's
+      environment or arguments is not offered, and cancelling an execution
+      isn't either.
+    checks:
+      - skill: planton
+        file: references/cloud.cloud-run.md
+        pattern: 'planton cloudrun jobs executions describe nightly-export-8zcbd --job nightly-export'
+      - skill: planton
+        file: references/cloud.cloud-run.md
+        pattern: '--execution nightly-export-8zcbd --task 2 --attempt 1'
+      - skill: planton
+        file: references/cloud.cloud-run.md
+        pattern: '(?s)An execution''s tasks are numbered from 0'
+      - skill: planton
+        file: references/cloud.cloud-run.md
+        pattern: '(?s)Overriding a task''s environment or arguments is not offered'
   - id: platform-engineer-lets-a-coding-agent-read-ecs-logs-but-never-shell
     persona: wary platform engineer
     question: >

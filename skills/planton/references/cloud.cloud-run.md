@@ -1,0 +1,67 @@
+---
+title: Working in Cloud Run Through Planton
+description: A Cloud Run service, job or worker pool Planton deployed (a GcpCloudRun, GcpCloudRunJob or GcpCloudRunWorkerPool), read and run without a Google login. Covers a service's revisions, traffic, metrics and logs; a job's executions, each task's attempts and exit code, its logs by execution, task and attempt, and executing it; a worker pool's instances and instance split; moving traffic and instances through the service; the Access Log; the MCP tools; and who may do what. Read when someone asks whether a Cloud Run service serves, why a job's task failed, to run a job again, how many instances a worker pool runs, to move traffic or instances, or who did what to it.
+---
+
+# Working in Cloud Run Through Planton
+
+A person asks whether a Cloud Run service is serving, why last night's job failed, to run it again, how many instances a worker pool runs, or to send traffic back to a healthy revision. Planton answers all of it without a Google login: through `planton cloudrun` on the CLI arm, through the platform's Cloud Run tools on the platform-tools arm. Each read and act is judged in the environment of the component that deploys the resource, and written to the organization's Access Log before Google is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every act here obeys.
+
+## Name the resource once
+
+Every `planton cloudrun` command names its service, job or worker pool by the infra component that deploys it: its slug as the argument (`planton cloudrun jobs describe nightly-export --env staging`), or `-r <Kind>/<slug> --env <env>` (`-r GcpCloudRunJob/nightly-export`), or the whole `-r <org>/<env>/<Kind>/<slug>`. In a script, write the whole form. A component of another kind than the command's is refused in words.
+
+## A service: is it serving?
+
+```bash
+planton cloudrun services describe -r GcpCloudRun/booking-api --env staging
+planton cloudrun revisions list -r GcpCloudRun/booking-api --env staging
+planton cloudrun services metrics -r GcpCloudRun/booking-api --env staging --range 6h
+planton cloudrun services logs -r GcpCloudRun/booking-api --env staging --severity error --since 1h
+```
+
+`planton cloudrun services describe -r GcpCloudRun/<slug> --env <env>` answers whether it serves, where traffic goes, why the newest revision didn't come up in Cloud Run's own words, and the Planton change behind each revision. A revision reading Retired serves nothing since another took its traffic. `planton cloudrun services logs` (or the bounded tool `read_cloud_run_logs`) takes `--revision`, `--instance-id`, `--severity`, `--since`, `--grep` and `-f`.
+
+## A job: which task failed, and running it again
+
+```bash
+planton cloudrun jobs describe nightly-export --env staging
+planton cloudrun jobs executions list --job nightly-export --env staging
+planton cloudrun jobs executions describe nightly-export-8zcbd --job nightly-export --env staging
+planton cloudrun jobs logs nightly-export --env staging --execution nightly-export-8zcbd --task 2 --attempt 1
+planton cloudrun jobs execute nightly-export --env staging --tasks 1 --task-timeout 2m --wait
+```
+
+- `describe` is what each execution runs (tasks, parallelism, retries, the task timeout) and its newest executions by Cloud Run's names, each with who started it through Planton ("Started outside Planton" for Cloud Scheduler, Google's console or gcloud).
+- An execution's tasks are numbered from 0, as Cloud Run, its logs and its console number them. A task that recovered on a retry reads Succeeded with its retries counted; its failed attempt is in its logs, by attempt number (0 is the first try).
+- `execute` runs the job as declared, or with `--tasks` and `--task-timeout` for this one execution. It asks first (`--yes` answers ahead); a protected environment asks why (`--reason`). Overriding a task's environment or arguments is not offered: it could bind a secret and print it to the logs. Without `--wait` it answers once Google started the execution; with it, it follows the execution and exits 0 if it succeeded, 1 if it failed or was cancelled. Cloud Run spends about a minute preparing an execution before any task runs. Cancelling an execution is not offered.
+
+## A worker pool: its instances
+
+```bash
+planton cloudrun worker-pools describe notifications-staging --env staging
+planton cloudrun worker-pools update notifications-staging --env staging --scaling 2
+planton cloudrun worker-pools update-instance-split notifications-staging --env staging --to-revisions notifications-staging-00004-xyz=100
+planton cloudrun worker-pools logs notifications-staging --env staging
+```
+
+A worker pool has no URL and takes no requests: it runs a manual count of instances, and at 0 Google calls it disabled. `update` and `update-instance-split` change what the pool's environment holds, exactly as `services update-traffic` moves a service's traffic (below).
+
+## Moving traffic and instances goes through the service
+
+A service's traffic and a worker pool's instance count and instance split are settings its environment holds: `planton cloudrun services update-traffic`, `worker-pools update` and `worker-pools update-instance-split` start the service's Apply Settings, which applies them in about a minute with no build and no new revision, waits at a protected environment's gate for its approver, and keeps the change across every later build, promotion and rollback. `references/service.delivery-verbs.md` has Apply Settings in full. A resource no Planton service deploys changes through its component instead.
+
+## Tools on the platform-tools arm
+
+`get_cloud_run_service`, `list_cloud_run_revisions`, `get_cloud_run_metrics`, `read_cloud_run_logs` (bounded), `update_cloud_run_traffic`; `get_cloud_run_job`, `get_cloud_run_job_execution`, `read_cloud_run_job_logs`, `execute_cloud_run_job`; `get_cloud_run_worker_pool`, `update_cloud_run_worker_pool`; `list_cloud_run_access_entries`.
+
+## Who did what: the Access Log
+
+Each look and each read of logs is a line in the organization's Access Log, and so is each execution: `planton cloudrun access-log` (`-r <Kind>/<slug> --env <env>` for one resource, `--act look|logs|change`, `--person`, `--since`, `--until`) or `list_cloud_run_access_entries`. Organization Owners, Infrastructure Admins and Auditors read every line, anyone else only their own. An execution started through Planton is also a card in Organization Activity.
+
+## Who may do what
+
+- **Look and read logs:** Cloud Run Observer, Cloud Run Operator and a Developer seat on the environment; Infrastructure Admins, Auditors and Release Approvers look.
+- **Execute a job:** Cloud Run Operator and a Developer seat, in an environment nothing protects; on a protected one only when the role is granted on that environment itself (an organization-wide grant stops at its edge), with a reason.
+- **A coding agent** looks and reads logs wherever its person may, and executes a job only where nothing is protected. It asks for traffic or instance changes like any run, and never approves one.
+- "Google refused … logging.logEntries.list" means the connection's grant lacks Cloud Run Operations, and "Google refused … run.jobs.run" (or any other Cloud Run permission) that it lacks its newest permissions: apply its grant again; no Planton role fixes it. "Google Cloud's Cloud Monitoring API … is turned off in project …" names an API off in the connection's own project: applying the grant again turns it on.

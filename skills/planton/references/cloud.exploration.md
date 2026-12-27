@@ -59,32 +59,7 @@ login needs to exist where you run:
   cluster, and the refusal says so. "The cloud refused … eks:ListAddons"
   means the cluster's cloud connection lacks the Managed Clusters use:
   update that connection's grant.
-- **A Cloud Run service Planton deployed**: name its GcpCloudRun component
-  (environment and slug). `planton cloudrun services describe -r
-  GcpCloudRun/<slug> --env <env>` answers whether it serves, where traffic goes,
-  why the newest revision didn't come up in Cloud Run's own words, and the
-  Planton change behind each revision; `planton cloudrun revisions list`,
-  `planton cloudrun services metrics` and `planton cloudrun services logs`
-  (`--revision`, `--instance-id`, `--severity`, `--since`, `--grep`, `-f`) read
-  the rest. On the platform-tools arm the tools are `get_cloud_run_service`,
-  `list_cloud_run_revisions`, `get_cloud_run_metrics` and the bounded
-  `read_cloud_run_logs`. Each look and each read of logs is a line in the
-  organization's Access Log, judged in the component's environment; an agent
-  only looks and reads logs there, never changes the service (traffic, scale
-  and images go through its Planton service or component). Who looked at a
-  service or read its logs is `planton cloudrun access-log` (`-r
-  GcpCloudRun/<slug> --env <env>` for one service, `--act look|logs`,
-  `--person`, `--since`, `--until`) or the tool
-  `list_cloud_run_access_entries`: Organization Owners, Infrastructure Admins
-  and Auditors read every line, anyone else only their own, and the page says
-  which (`own_lines_only`). Every runtime's lines are in the console under
-  Infrastructure, Access Log. "Google refused
-  … logging.logEntries.list" means the connection's grant lacks Cloud Run
-  Operations: apply its grant again; no Planton role fixes it. "Google
-  Cloud's Cloud Monitoring API … is turned off in project …" names an API
-  off in the connection's own project: applying the connection's grant again
-  turns it on. A revision reading Retired serves nothing since another took
-  its traffic; Google's kept sentence says whether it ever came up.
+- **A Cloud Run service, job or worker pool Planton deployed** (a GcpCloudRun, GcpCloudRunJob or GcpCloudRunWorkerPool): `planton cloudrun services describe -r GcpCloudRun/<slug> --env <env>`, or the tool `get_cloud_run_service`, answers in Cloud Run's own words whether a service serves and where its traffic goes; `references/cloud.cloud-run.md` is the craft for everything else: revisions, metrics and logs, a job's executions and tasks and running it again, a worker pool's instances, moving traffic and instances through the service, the Access Log, and who may do what.
 - **A Cloudflare Worker Planton deployed**: `planton workers status|deployments|versions|describe|metrics -r CloudflareWorker/<slug> --env <env>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
 - **An ECS service Planton deployed** (an AwsEcsService or an AwsEcsExpressGatewayService): `planton ecs status <service> --env <env>`, or the tools `find_ecs_services` and `get_ecs_service`, answer in ECS's own words whether its latest deployment finished and still holds; `references/cloud.ecs-services.md` is the craft for everything else: tasks, events, metrics, logs, the acts that change what runs, shells, the Access Log, and who may do what.
 - **An RDS database Planton deployed** (an AwsRdsInstance, or an AwsRdsCluster for Aurora or a Multi-AZ DB cluster): `planton rds status -r AwsRdsInstance/<slug> --env <env>`, or the tools `find_rds_databases` and `get_rds_database`, answer in RDS's own words whether the database is healthy; `references/cloud.rds-databases.md` is the craft for everything else: metrics, what is slow (Database Insights and SQL text), logs, events and who caused them, backups and maintenance, reboot, failover and snapshot, restoring to a new database, the Access Log, and who may do what.
