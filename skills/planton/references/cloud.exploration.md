@@ -144,6 +144,68 @@ login needs to exist where you run:
   only their own. "AWS refused … s3:GetBucketPolicy" (or another read these
   answers need) on one part leaves the rest standing; the grant predates
   these reads, so update it.
+- **A Cloud Storage bucket Planton deployed**: the verbs are `gcloud
+  storage`'s, and the bucket is named by its `gs://` URL (`gs://<bucket>/<object>`;
+  Planton finds the GcpGcsBucket component that deployed it), or by that
+  component with `-r GcpGcsBucket/<slug> --env <env>`; a generation is named
+  after the object, as gcloud names it: `<object>#<generation>`. `planton gcs
+  ls` lists the buckets you can see; `planton gcs ls -l gs://<bucket>/<prefix>`
+  lists a folder as `gcloud storage ls` prints it (`-a` adds noncurrent
+  generations, `--soft-deleted` lists what can still be restored with its hard
+  delete time, `--recursive` walks every name); `planton gcs objects describe
+  gs://<bucket>/<object>` reads an object's overview (size, storage class,
+  retention and holds, encryption, hashes, generations, and the names of its
+  custom metadata, never their values). To read an object's contents,
+  download it into the workspace and read the file: `planton gcs cp
+  gs://<bucket>/<object> ./<file>` (a gzip-encoded object is decompressed unless
+  `--do-not-decompress`; `--recursive` takes a folder). It lands at mode 0600,
+  never replaces a file already there unless `--overwrite`, and prints no link
+  in any output. There is no other way to read contents: no tool answers them,
+  and no link is ever handed out. Looking needs Cloud Storage Viewer, reading
+  Cloud Storage Reader, Cloud Storage Editor or a Developer seat, in the
+  component's environment. Uploading (`planton gcs cp ./<file>
+  gs://<bucket>/<prefix>/`), deleting (`planton gcs rm gs://<bucket>/<object>`) and
+  restoring a soft-deleted generation (`planton gcs restore
+  gs://<bucket>/<object>#<generation>`) are a person's acts: Planton refuses them
+  to an agent, so never run them and never route around the refusal with
+  `gcloud`; give the person the exact command, which asks them first and says
+  whether Google keeps what it deletes (soft delete, and until when). On the
+  platform-tools arm the tools are `find_gcs_buckets`, `get_gcs_bucket`,
+  `list_gcs_objects` and `get_gcs_object`, all looks: an object's contents
+  can't be read there, so say so and give the person the `planton gcs cp`
+  command. Who can reach a bucket is `planton gcs access gs://<bucket>` (or
+  `get_gcs_bucket_access`): Google's verdict first ("Not public", "Public to
+  internet", public through a managed folder, "Subject to object ACLs" when
+  uniform access is off, or "Could not check" with the permission Google
+  refused, never "none" for what wasn't read), then public access prevention
+  on the bucket and by the project's organization policy, uniform access and
+  its lock, IP filtering, and every principal by role, marked declared in
+  Planton or granted outside it (a grant made outside isn't drift: the
+  component adds its members and leaves others alone). How it is configured
+  and protected is `planton gcs buckets describe gs://<bucket>` (or
+  `get_gcs_bucket_settings`): location, storage class, Autoclass, labels,
+  CORS, encryption, lifecycle rules as sentences, soft delete, versioning,
+  retention (a locked policy can never be shortened) and holds. Each setting
+  says how it compares with Planton's record ("as in Planton's record",
+  "differs", "not set by Planton"); whether the bucket drifted is the
+  component's own drift check, which both answers carry; a change always goes
+  through the component, never the bucket. Size over time is `planton gcs size
+  gs://<bucket>` (`--range 30d|90d|1y|2y`, or `get_gcs_bucket_size`): Google's
+  free daily Cloud Monitoring figures, a day old, split by live, noncurrent
+  and soft-deleted bytes; a new or empty bucket has none yet, which is not 0.
+  `--prefix <folder/>` (or the tool's `prefix`) counts a folder instead, from a
+  walk of its live objects that stops at 100,000 objects or 20 seconds and
+  says so. Who looked at, read, changed, deleted or restored what is `planton
+  gcs access-log` (`--act look|read|change|delete|restore`, `--person`,
+  `--since`, `--until`, `--page-size`) or `list_gcs_access_entries`:
+  Organization Owners, Infrastructure Admins and Auditors read every line,
+  anyone else only their own. Each look and each read is a line in the
+  organization's Access Log, judged in the component's environment. "Google
+  refused … storage.objects.get" (or another storage. or monitoring.
+  permission) means the connection's grant predates what this read needs:
+  update its grant; no Planton role fixes it. "Cloud Monitoring … is turned
+  off in project …" names an API off in the connection's own project:
+  updating the connection's grant turns it on.
 - **An EC2 instance Planton deployed**: `planton ec2 status <instance> --env <env>`
   (or `-r AwsEc2Instance/<slug> --env <env>`) answers in EC2's own words
   whether the instance is healthy: its state, "2/3 checks passed" and which

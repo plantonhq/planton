@@ -13,7 +13,7 @@ tags:
 
 # Resource Browser
 
-Beyond Kubernetes, Cloud Ops provides resource listing operations across AWS, GCP, and Azure. List EC2 instances, Compute Engine VMs, Cloud Storage buckets, Azure VMs, and Blob Storage containers — all from the Planton CLI, all routed through the secure tunnel without distributing cloud console credentials.
+Beyond Kubernetes, Cloud Ops provides resource listing operations across AWS, GCP, and Azure. List EC2 instances, Compute Engine VMs, Azure VMs, and Blob Storage containers, and open the Amazon S3 and Cloud Storage buckets Planton deployed — all from the Planton CLI, all routed through the secure tunnel without distributing cloud console credentials.
 
 ## Why It Matters
 
@@ -108,21 +108,19 @@ planton gcp compute instances ls --connection gcp-prod --project my-project \
   --filter "labels.env=production"
 ```
 
-### List Cloud Storage Buckets
+### Cloud Storage Buckets
 
-List storage buckets in a project:
+A bucket Planton deployed opens from its component's page with **Open in Cloud Storage**, and from the terminal:
 
 ```bash
-planton gcp storage buckets list --connection gcp-prod --project my-gcp-project
+planton gcs ls gs://acme-uploads-staging/price-lists/
+planton gcs cp gs://acme-uploads-staging/price-lists/menu.pdf ./menu.pdf
+planton gcs rm gs://acme-uploads-staging/drafts/old-menu.pdf
+planton gcs restore gs://acme-uploads-staging/drafts/old-menu.pdf#1766812345678901
+planton gcs access gs://acme-uploads-staging
 ```
 
-| Flag | Required | Default | Description |
-|------|----------|---------|-------------|
-| `--project` | Yes | — | GCP project ID |
-| `--connection` | No | — | GCP connection slug (uses default if empty) |
-| `--env` | No | — | Environment slug for default connection resolution |
-| `--prefix` | No | — | Filter bucket names by prefix |
-| `--output` | No | table | Output format: `table`, `json`, `yaml` |
+Looking at a bucket needs Cloud Storage Viewer; reading an object needs Cloud Storage Reader; uploading, deleting and restoring need Cloud Storage Editor, in the bucket's environment. Each act is recorded in your organization's Access Log before it runs. Buckets Planton didn't deploy aren't listed.
 
 ## Azure Operations
 

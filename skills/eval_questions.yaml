@@ -2131,6 +2131,31 @@ questions:
       - skill: planton
         file: SKILL.md
         pattern: 'downloading an S3 object into the workspace \(`planton s3 cp`\)'
+  - id: infrastructure-admin-asks-whether-a-cloud-storage-bucket-is-public
+    persona: platform-engineer
+    question: >
+      Is our staging uploads bucket, gs://acme-uploads-staging, public, and
+      can a file someone deletes there be brought back? I don't have a Google
+      Cloud login.
+    answer: >
+      Run `planton gcs access gs://acme-uploads-staging` (or
+      get_gcs_bucket_access). It answers Google's own verdict first ("Not
+      public", "Public to internet", "Subject to object ACLs", or "Could not
+      check" naming the permission Google refused), then public access
+      prevention and every principal. Whether a delete can be undone is its
+      soft delete policy in `planton gcs buckets describe` (or
+      get_gcs_bucket_settings); a soft-deleted object is restored by a person
+      with `planton gcs restore`, never by the agent.
+    checks:
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: 'Who can reach a bucket is `planton gcs access gs://<bucket>`'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)Google''s verdict first \("Not public", "Public to\s+internet"'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)restoring a soft-deleted generation \(`planton gcs\s+restore'
   - id: security-engineer-asks-whether-an-s3-bucket-is-public
     persona: security-engineer
     question: >
