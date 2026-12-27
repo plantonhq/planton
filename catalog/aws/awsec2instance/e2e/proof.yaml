@@ -68,8 +68,8 @@ spec:
                 - instance_id
             recipe_digest: ce8ee80bd48ab1e47cb5eb8d98e38faaf877d19231aae773302da16b2ba2aa7e
             result: round_tripped
-          module_digest: b8d33b5927c87e87036a7cdd42b849ae70867f36d9cf1aa581156a6dba7f85db
+          module_digest: c8e8a9155bc8a0eae08d8940cdb1eb65066b24ff83c82f16dce81b6939dcc1ff
           proven_on: "2026-12-27"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-27T00:21:47Z
+          source: e2e-prove run on 2026-12-27T06:55:58Z
