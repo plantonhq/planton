@@ -91,6 +91,20 @@ If a Worker already runs under a name an environment deploys, Planton says so be
 
 You agree to it once, when you register, and it's recorded in the service as `deploy.wrangler.takeOver: [<worker>]`. A deploy that would replace a live Worker that isn't listed there stops before it runs. At a protected gate, approving asks you to confirm the replacement.
 
+## Your Worker in Planton
+
+Open in Cloudflare Workers, on the service's environment, on a run's resource row or on the Worker's infra component, opens the Worker as Cloudflare's dashboard shows it, with no Cloudflare login. The tabs keep Cloudflare's order and words:
+
+- **Overview:** which version serves and at what share, with the commit and run that shipped it; invocations, errors and CPU time over the last 24 hours; bindings, domains and routes.
+- **Metrics:** Cloudflare's charts, with every deployment marked on them.
+- **Deployments:** the active deployment, the versions Cloudflare holds, and who made each deployment and through what. A deployment made outside Planton is flagged, with what will end it.
+- **Logs:** Real-Time shows each invocation as it happens, from Cloudflare's live tail. Search Workers Logs searches Cloudflare's stored logs, up to 7 days back, once Workers Logs is on (`[observability] enabled = true` in your `wrangler.toml`).
+- **Settings:** read only. A secret shows by its name, never its value.
+
+Planton reads all of it live from Cloudflare and stores none of it. The connection's token needs Workers Scripts Read for the Worker, Account Analytics Read for its figures, Workers Tail Read for Real-Time, and Workers Observability Read for the search. A part the token can't read says which group to add.
+
+Looking at a Worker and reading its logs are separate grants: logs hold what visitors sent. Workers Viewer, or a Developer seat in that environment, reads them. Every look and every log read is recorded, and **Access Log** on the Worker's page shows who did what. From the command line, `planton workers status`, `tail`, `logs` and `access-log` read the same.
+
 ## Rolling back and splitting traffic
 
 Which versions of your Worker serve belongs to the environment, not to your repository: Wrangler's config has no word for it. Change it from the Worker's page in Planton, or from the command line, with nothing rebuilt or uploaded:

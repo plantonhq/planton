@@ -1509,6 +1509,41 @@ questions:
         file: references/service.cloudflare-workers.md
         pattern: 'the run reads \*\*Blocked\*\*'
 
+  - id: workers-who-may-roll-back-read-logs-and-who-did
+    persona: Workers developer
+    question: >
+      Our release approver wants to read production's Worker logs before she
+      approves, but she shouldn't be able to roll production back. Which role
+      do I give her, who can actually roll back or split traffic, and how do I
+      see who has been reading production's logs?
+    answer: >
+      Give her Workers Viewer on production: it looks and reads logs and never
+      changes which versions serve. Rolling back or splitting is deploying the
+      service, so it takes a Developer seat in that environment or the Owner;
+      in a protected environment it waits for an approver other than the
+      person who asked. Reading logs is its own act, read_logs, held by
+      Workers Viewer or a Developer seat there; Infrastructure Admin, Auditor
+      and Release Approver only look. `planton workers access-log` (MCP
+      list_cloudflare_worker_access_entries) lists every look and log read,
+      refused ones included; a rollback is a run of the service, never an
+      Access Log line.
+    checks:
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'rolling back or splitting is deploying the service, so it takes a role that deploys there'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'Workers Viewer looks and reads logs but never changes which versions serve'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'Infrastructure Admin, Auditor and Release Approver only look'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: '`planton workers access-log -r CloudflareWorker/<slug>'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'A rollback or a split is a run of the service, read with `planton service runs`, never an Access Log line'
+
   - id: developer-sets-up-a-pubsub-consumer-on-google-cloud
     persona: developer with a Pub/Sub consumer
     question: >
