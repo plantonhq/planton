@@ -206,40 +206,17 @@ login needs to exist where you run:
   update its grant; no Planton role fixes it. "Cloud Monitoring … is turned
   off in project …" names an API off in the connection's own project:
   updating the connection's grant turns it on.
-- **An EC2 instance Planton deployed**: `planton ec2 status <instance> --env <env>`
-  (or `-r AwsEc2Instance/<slug> --env <env>`) answers in EC2's own words
-  whether the instance is healthy: its state, "2/3 checks passed" and which
-  check failed (the system and EBS checks are AWS's side, the instance check
-  is the owner's: its operating system and network), AWS's remedy, what AWS
-  scheduled for it (a retirement, a reboot), the CloudWatch alarms that watch
-  it with their condition, and what Planton recorded at its last deploy
-  beside the live state (a public IPv4 that isn't an Elastic IP changes on
-  every stop and start). `planton ec2 describe` prints its AMI, type,
-  addresses, security groups and rules, volumes and tags, and `planton ec2
-  metrics --range 1h|3h|12h|1d|3d|1w` its CPU, network, EBS and, for a
-  burstable type, CPU credits. When an instance won't boot (its instance
-  check failed, it can't be reached), `planton ec2 system-log` prints what it
-  printed to its serial console, as EC2 kept it, with when EC2 captured it:
-  the log usually says why ("Network is unreachable", a kernel panic, a
-  failed mount). `planton ec2 screenshot --save shot.jpg` saves the console's
-  image (none on Graviton or bare metal types, or while the instance isn't
-  running). What a machine prints can hold data, so reading it is its own
-  permission (Read System Log, `read_logs` on `ec2_resource`) and its own
-  Access Log line. On the platform-tools arm the tools are
-  `find_ec2_instances`, `get_ec2_instance` (`part`: overview, details or
-  events), `get_ec2_metrics` and `read_ec2_system_log`. Each look is a line
-  in the organization's Access Log, judged in the component's environment;
-  an agent looks and reads the system log, and its type and AMI change
-  through its component. Stopping, starting and rebooting an instance
-  (`planton ec2 stop|start|reboot`, asking first, with `--reason` in a
-  protected environment) and opening a Session Manager shell on it
-  (`planton ec2 shell`, the account's own Session Manager settings applying)
-  are a person's acts, each its own permission and Access Log line: an agent
-  is refused them, so when its person wants one it names the command for
-  them to run. "AWS refused … ec2:DescribeInstances" means the
-  connection's grant lacks EC2 Operations: update its grant; no Planton role
-  fixes it. A part AWS refused on its own (the alarms, a security group's
-  rules) is named while the rest still reads.
+- **An EC2 instance or Auto Scaling group Planton deployed**: `planton ec2
+  status -r AwsEc2Instance/<slug> --env <env>` answers in EC2's own words
+  whether an instance is healthy (its state, which status check failed and
+  whose side it is, AWS's remedy, its alarms), `planton ec2 system-log` why it
+  won't boot, and `planton ec2 status -r AwsAutoScalingGroup/<slug>`,
+  `instances` and `activity` whether a group is at the size it should be and
+  why it launched or terminated an instance. Each look and each read is a line
+  in the organization's Access Log, judged in the component's environment; an
+  agent looks and reads the system log, and stopping, starting, rebooting and
+  opening a shell are a person's acts. The craft, the tools and who may do
+  what are in `cloud.ec2-instances.md`.
 - **A Compute Engine VM Planton deployed**: `planton gce status <vm> --env <env>`
   (or `-r GcpComputeInstance/<slug> --env <env>`) answers in Compute Engine's
   own words: its status (the API's `TERMINATED` is the console's Stopped), its

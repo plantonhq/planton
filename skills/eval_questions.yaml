@@ -2198,20 +2198,47 @@ questions:
       to run.
     checks:
       - skill: planton
-        file: references/cloud.exploration.md
-        pattern: '`planton ec2 status <instance> --env <env>`'
+        file: references/cloud.ec2-instances.md
+        pattern: 'planton ec2 status -r AwsEc2Instance/edi-gateway --env staging'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.ec2-instances.md
         pattern: '(?s)the\s+instance\s+check\s+is\s+the\s+owner''s'
       - skill: planton
-        file: references/cloud.exploration.md
-        pattern: '(?s)`planton\s+ec2\s+system-log`\s+prints\s+what\s+it\s+printed\s+to\s+its\s+serial\s+console'
+        file: references/cloud.ec2-instances.md
+        pattern: '(?s)`system-log`\s+prints\s+what\s+the\s+instance\s+printed\s+to\s+its\s+serial\s+console'
       - skill: planton
-        file: references/cloud.exploration.md
-        pattern: '(?s)an\s+agent\s+looks\s+and\s+reads\s+the\s+system\s+log'
+        file: references/cloud.ec2-instances.md
+        pattern: '(?s)An\s+agent\s+is\s+refused\s+them,\s+so\s+when\s+its\s+person\s+wants\s+one,\s+give\s+them\s+the\s+command'
+  - id: ec2-platform-engineer-group-scaled-in
+    persona: platform engineer
+    question: >
+      Our edi-workers Auto Scaling group just terminated an instance. Is it at
+      the size it should be, why did it do that, and can my agent stop one of
+      its instances or give a teammate a shell?
+    answer: >
+      `planton ec2 status -r AwsAutoScalingGroup/edi-workers --env <env>` says
+      "At desired capacity" or "Updating capacity" with Desired, In Service and
+      its limits; `planton ec2 instances edi-workers` lists each instance's
+      lifecycle and health, and `planton ec2 activity edi-workers --cause`
+      prints AWS's own activity and cause, naming the Planton deploy that
+      matches a person's request by time. A group's instance is rebooted, never
+      stopped: the group replaces a stopped instance, so change Desired in the
+      component. The agent stops nothing and opens no shell; a person runs
+      `planton ec2 shell -r AwsAutoScalingGroup/edi-workers --instance-id
+      i-…`, with EC2 Operator in that environment.
+    checks:
       - skill: planton
-        file: references/cloud.exploration.md
-        pattern: '(?s)an\s+agent\s+is\s+refused\s+them,\s+so\s+when\s+its\s+person\s+wants\s+one\s+it\s+names\s+the\s+command'
+        file: references/cloud.ec2-instances.md
+        pattern: '(?s)"At\s+desired\s+capacity"\s+or\s+"Updating\s+capacity"'
+      - skill: planton
+        file: references/cloud.ec2-instances.md
+        pattern: '(?s)A\s+group''s\s+instance\s+is\s+rebooted,\s+never\s+stopped'
+      - skill: planton
+        file: references/cloud.ec2-instances.md
+        pattern: '(?s)a\s+match\s+by\s+time,\s+never\s+as\s+proof'
+      - skill: planton
+        file: references/cloud.ec2-instances.md
+        pattern: '--instance-id i-0ef67cefb471bc591'
   - id: gce-developer-vm-open-ports
     persona: developer
     question: >
