@@ -107,6 +107,7 @@ var explainers = []explainer{
 	{signature: signatureKubernetesEscalation, explain: explainKubernetesEscalation},
 	{signature: signatureKubernetesFieldNotInDefinition, explain: explainKubernetesFieldNotInDefinition},
 	{signature: signatureAuth0OrganizationsEntitlement, explain: explainAuth0OrganizationsEntitlement},
+	{signature: signatureCloudflareSecretChanged, explain: explainCloudflareSecretChanged},
 	{signature: signatureCloudRefusal, explain: explainAwsRefusal},
 	{signature: signatureCloudRefusal, explain: explainGcpRefusal},
 	{signature: signatureCloudRefusal, explain: explainAzureRefusal},

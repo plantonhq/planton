@@ -71,19 +71,27 @@ The agreement is recorded as `deploy.wrangler.takeOver`. Without it the deploy r
 
 Every deploy uploads a new Worker version named for the commit and run that built it (`<sha7> <subject> · Run #N`, tagged `run-N`), so Cloudflare's own dashboard and `wrangler deployments list` say which Planton change each version is. The deploy then makes that version serve 100%. The deploy check passes only when what Cloudflare serves is what the run deployed.
 
-A gradual deployment (a canary) is declared on the `CloudflareWorker` component itself, in Cloudflare's own words, and applied like any change to it:
+Which versions serve is a setting the environment holds, never the repository's: a Wrangler config has no word for it. Change it through the service that deploys the Worker, with nothing rebuilt or uploaded:
+
+- **Roll back:** `planton workers rollback -r CloudflareWorker/<slug> --to <version|run-6>` (MCP `rollback_cloudflare_worker`) serves a version Cloudflare still holds (the newest 100, and any up to 30 days old) to all traffic. The next push replaces it, as `wrangler deploy` does, and a Redeploy keeps it.
+- **Split:** `planton workers split -r CloudflareWorker/<slug> --version run-7=90 --version e0eda817=10` (MCP `split_cloudflare_worker_traffic`), at most two versions adding up to 100. A split that gives the running build a share follows every push: each push replaces that share with its new build. One between two earlier versions ends at the next push. One version at 100 ends a split.
+- **A protected environment** waits for an approver other than the person who asked, and needs a reason (`--reason`), which Cloudflare also shows beside the deployment.
+- **Cloudflare refuses a version older than a secret change** (its code 10220): the run fails naming the secrets. Roll back anyway (`--force`, MCP `force`) only on the person's word: the version then runs with today's secrets.
+- **Promote refuses** to ship from an environment that is rolled back: its last build isn't what serves there.
+
+`planton service rollback` is a different act: it re-applies the previous build, which uploads its code again as a new version. A deployment made outside Planton (wrangler, the dashboard) survives an apply that changes nothing, and the drift check reports it; the next deploy ends it unless someone keeps it in Planton (the Workers page's Keep This Split, or `planton workers split` with its versions).
+
+A Worker no service deploys declares its versions on its `CloudflareWorker` component, in Cloudflare's own words:
 
 ```yaml
 spec:
   deployment:
     versions:
-      - versionId: 0e0d00f1-9ead-4883-926f-b303366c5dd0   # the version serving now
+      - versionId: 0e0d00f1-9ead-4883-926f-b303366c5dd0   # an earlier version
         percentage: 90
       - current: true                                      # the version this apply uploads
         percentage: 10
 ```
-
-`[{versionId: <older id>, percentage: 100}]` is Cloudflare's own rollback: no re-upload. A deployment made outside Planton (wrangler, the dashboard) survives an apply that changes nothing, and the drift check reports it: the deployment's versions changed outside Planton. The next deploy that uploads new code ends it, so say so before a push when a split is live.
 
 ## Looking at a Worker
 
@@ -140,4 +148,4 @@ MCP: `read_cloudflare_worker_logs` searches Workers Logs by default (`since`, `s
 
 ## What it does not do
 
-Preview deployments per pull request (previews deploy from a kustomize tree), a gradual deployment started from the service (declare it on the Worker's component), a bundle built in the team's own CI, private npm packages at install, service-worker-syntax and Python Workers, and Durable Object migrations after a Worker's first deploy. Planton's local-dev environment doesn't serve a Worker: `wrangler dev` is the tool.
+Preview deployments per pull request (previews deploy from a kustomize tree), a bundle built in the team's own CI, private npm packages at install, service-worker-syntax and Python Workers, and Durable Object migrations after a Worker's first deploy. Planton's local-dev environment doesn't serve a Worker: `wrangler dev` is the tool.

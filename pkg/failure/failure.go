@@ -29,6 +29,10 @@ type Failure struct {
 	// cloud, which permission, what kind of refusal) without parsing the
 	// text. Nil for every other failure.
 	Refusal *CloudRefusal
+	// Deployment is set when a cloud refused to deploy a version it holds
+	// (Cloudflare refusing a Worker version older than a secret change), so a
+	// reader offers the way past it without parsing the text. Nil otherwise.
+	Deployment *DeploymentRefusal
 }
 
 func (f *Failure) Error() string {
