@@ -168,9 +168,26 @@ login needs to exist where you run:
   deployments there). An agent forces or stops only where the environment
   isn't protected, and every act is a line in the Access Log before AWS is
   asked.
+  A person opens a shell in a running container with `planton ecs exec
+  <service> --env <env>` (or `-r`; `--task <id>`, `-c <container>`,
+  `--reason <why>`, `-- <command>`), through ECS Exec. It always opens a
+  terminal: ECS Exec runs only interactively and reports no exit code, so a
+  shell's own exit reads as exited, code unknown. With no `--task` it picks
+  the newest running task with Exec and says which. A shell needs Open Shell
+  (ECS Operator, or a Developer seat outside a protected environment); a
+  protected environment asks why first. **An agent never opens a shell**,
+  and there is no shell tool. When Exec is off, the refusal names the piece:
+  Shell Access off for the environment (turn it on in the Planton service's
+  Edit Configuration; it ships with the next release or a `planton service
+  deploy`), a task started before Exec was on (pick a newer task), the Exec
+  agent not running yet, or a cluster that encrypts Exec with a KMS key (not
+  supported yet). An Express service's API holds no Exec setting, so its
+  Shell tab offers Turn On Shell, a recorded act that starts a new deployment.
+  Each shell is an Access Log line with a recording of what the terminal
+  showed, which only Owners replay.
   "AWS refused … ecs:DescribeServices"
-  (or a logs action such as logs:FilterLogEvents, or ecs:UpdateService or
-  ecs:StopTask for an act) means the connection's grant lacks ECS
+  (or a logs action such as logs:FilterLogEvents, ecs:UpdateService or
+  ecs:StopTask for an act, or ecs:ExecuteCommand for a shell) means the connection's grant lacks ECS
   Operations: update its grant; no Planton role fixes it.
   "AWS is throttling reads" means the account's own ECS read limits are
   spent; ask again shortly.
