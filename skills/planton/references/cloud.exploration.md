@@ -127,51 +127,11 @@ login needs to exist where you run:
   `since`, `until`, `grep`, `max_lines`; history only, never live). Each look
   and each read of logs is a line in the organization's Access Log, judged in
   the component's environment (reading logs needs ECS Viewer or a Developer
-  seat there). Two acts change what runs without changing what the service
-  declares. `planton ecs force-new-deployment <service> --env <env>` (or
-  `-r`; the tool `force_ecs_new_deployment`, with `org`, `env`, `kind`,
-  `slug`) starts a new deployment of the release that runs now: new tasks of
-  the same task definition replace the running ones (an Express service runs
-  it as its canary). Force when nothing should change but the tasks must
-  start fresh: a secret they read at start was rotated, or a moving image tag
-  was pushed again. ECS refuses it while an Express canary is in flight or
-  while a rollout its circuit breaker watches is still running; let that
-  settle and ask again. `planton ecs stop-task <service> --env <env> --task
-  <id>` (an id or its start, as `tasks` prints it) stops one wedged task and
-  ECS starts a replacement; its logs stay, and ECS records the stop as
-  "Stopped through Planton" with the Access Log line that says who. Stop is
-  CLI-only; to replace every task, force a new deployment instead. Both ask
-  first and take `--yes` as the yes ahead of time (with no terminal they
-  refuse without it, exit 1, nothing done); `-o json` writes the deployment
-  or the stopped task. Neither is a rollback: to undo a bad release, roll the
-  service back (`planton service rollback`, the tool
-  `rollback_service_deployment`), which deploys the earlier release through
-  Planton so its record and the next deploy agree. Neither changes the task
-  count either: that is `planton ecs scale <service> --env <env> --min <n>
-  --max <n>` (or `-r`; the tool `scale_ecs_service`, with `min_tasks` and
-  `max_tasks`), the fewest and the most tasks the service keeps running (the
-  same number twice is a fixed count). The count is the environment's own
-  setting, changed through the Planton service that deploys it and applied
-  without a build (an Apply Settings run that applies only the ECS component):
-  no promotion carries it to the next environment, and no later deploy or
-  rollback drops it. A traditional service keeps its declared scaling policy;
-  one that declares none gains the preset that tracks average CPU at 70%.
-  `--dry-run` shows the count now and after and what the run applies;
-  otherwise it asks first (`--yes`) and follows the run, and a protected
-  environment's run waits at its gate for an approver other than the asker
-  (`--description` says why). A component no service deploys is scaled on the
-  component, or in the stack that owns it. The image and the size are the
-  service's configuration, changed through its Planton service or component,
-  so the next deploy keeps them. Force and stop need ECS Operator, or a
-  Developer seat outside a protected environment, in the component's
-  environment; scale asks what every deploy asks (deploy on the service's
-  deployments there). An agent forces or stops only where the environment
-  isn't protected, and every act is a line in the Access Log before AWS is
-  asked.
-  "AWS refused … ecs:DescribeServices"
-  (or a logs action such as logs:FilterLogEvents, or ecs:UpdateService or
-  ecs:StopTask for an act) means the connection's grant lacks ECS
-  Operations: update its grant; no Planton role fixes it.
+  seat there); an agent only looks and reads logs, never changes the service
+  (the image, size, scaling and task count go through its Planton service or
+  component). "AWS refused … ecs:DescribeServices" (or a logs action such as
+  logs:FilterLogEvents) means the connection's grant lacks ECS Operations:
+  update its grant; no Planton role fixes it.
   "AWS is throttling reads" means the account's own ECS read limits are
   spent; ask again shortly.
 - **An RDS database Planton deployed**: `planton rds status -r AwsRdsInstance/<slug> --env <env>`
@@ -257,20 +217,12 @@ login needs to exist where you run:
   every stop and start). `planton ec2 describe` prints its AMI, type,
   addresses, security groups and rules, volumes and tags, and `planton ec2
   metrics --range 1h|3h|12h|1d|3d|1w` its CPU, network, EBS and, for a
-  burstable type, CPU credits. When an instance won't boot (its instance
-  check failed, it can't be reached), `planton ec2 system-log` prints what it
-  printed to its serial console, as EC2 kept it, with when EC2 captured it:
-  the log usually says why ("Network is unreachable", a kernel panic, a
-  failed mount). `planton ec2 screenshot --save shot.jpg` saves the console's
-  image (none on Graviton or bare metal types, or while the instance isn't
-  running). What a machine prints can hold data, so reading it is its own
-  permission (Read System Log, `read_logs` on `ec2_resource`) and its own
-  Access Log line. On the platform-tools arm the tools are
+  burstable type, CPU credits. On the platform-tools arm the tools are
   `find_ec2_instances`, `get_ec2_instance` (`part`: overview, details or
-  events), `get_ec2_metrics` and `read_ec2_system_log`. Each look is a line
-  in the organization's Access Log, judged in the component's environment;
-  an agent looks and reads the system log, never stops, starts or reboots
-  the instance, and its type and AMI change through its component. "AWS refused … ec2:DescribeInstances" means the
+  events) and `get_ec2_metrics`. Each look is a line in the organization's
+  Access Log, judged in the component's environment; an agent only looks,
+  never stops, starts or reboots the instance, and its type and AMI change
+  through its component. "AWS refused … ec2:DescribeInstances" means the
   connection's grant lacks EC2 Operations: update its grant; no Planton role
   fixes it. A part AWS refused on its own (the alarms, a security group's
   rules) is named while the rest still reads.
