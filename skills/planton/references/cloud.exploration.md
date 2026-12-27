@@ -274,6 +274,32 @@ login needs to exist where you run:
   connection's grant lacks EC2 Operations: update its grant; no Planton role
   fixes it. A part AWS refused on its own (the alarms, a security group's
   rules) is named while the rest still reads.
+- **A Compute Engine VM Planton deployed**: `planton gce status <vm> --env <env>`
+  (or `-r GcpComputeInstance/<slug> --env <env>`) answers in Compute Engine's
+  own words: its status (the API's `TERMINATED` is the console's Stopped), its
+  zone, machine type with vCPUs and memory, how long it has been up, its
+  external and internal addresses (an ephemeral external address may change on
+  every stop and start), and what Planton recorded at its last deploy beside
+  the live state. Running means powered on: Compute Engine can't see inside
+  the VM, so a VM whose network is down still reads Running. `planton gce
+  describe` prints the console's Details: machine configuration, the network
+  interfaces with the firewall rules that reach the VM (Compute Engine's own
+  computation, VPC rules and firewall policies alike), network tags, disks
+  (zonal or regional) and the boot image, the service account, whether OS Login
+  is on, labels, and the keys of its custom metadata, never their values.
+  `planton gce metrics --range 1h|6h|12h|1d|2d|4d|1w` prints Cloud Monitoring's
+  CPU utilization (a shared-core type may read above 100%), network and disk
+  charts, a few minutes behind; memory and disk space need the Ops Agent on the
+  VM. On the platform-tools arm the tools are `find_gce_instances`,
+  `get_gce_instance` (`part`: overview, details or firewalls) and
+  `get_gce_metrics`. Each look is a line in the organization's Access Log,
+  judged in the component's environment; an agent only looks, never starts,
+  stops or resets the VM, and its machine type, image and metadata change
+  through its component. "Google refused … compute.instances.get" means the
+  connection's grant lacks Compute Engine Operations: update its grant; no
+  Planton role fixes it. A part Google refused on its own (the firewall rules,
+  a disk, the machine type, the image) is named while the rest still reads. A
+  VM deleted or recreated outside Planton is said so.
 - **An Azure container app Planton deployed**: the verbs are `az
   containerapp`'s. `planton containerapp show <service> --env <env>` (or `-r
   AzureContainerApp/<slug> --env <env>`, or the whole `-r

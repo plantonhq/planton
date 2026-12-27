@@ -2137,6 +2137,28 @@ questions:
       - skill: planton
         file: references/cloud.exploration.md
         pattern: '(?s)an\s+agent\s+looks\s+and\s+reads\s+the\s+system\s+log,\s+never\s+stops,\s+starts\s+or\s+reboots'
+  - id: gce-developer-vm-open-ports
+    persona: developer
+    question: >
+      Planton deployed our calendar-bridge VM on Compute Engine. Is it up, and
+      which ports are open to it? Can my agent stop it?
+    answer: >
+      `planton gce status <vm> --env <env>` answers in Compute Engine's words:
+      its status (TERMINATED reads Stopped), machine type, how long it has been
+      up, its addresses, and Planton's record beside the live state; Running
+      means powered on, not reachable. `planton gce describe` lists the
+      firewall rules that reach the VM. An agent only looks: it never starts,
+      stops or resets the VM.
+    checks:
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '`planton gce status <vm> --env <env>`'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)the\s+firewall\s+rules\s+that\s+reach\s+the\s+VM'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)an\s+agent\s+only\s+looks,\s+never\s+starts,\s+stops\s+or\s+resets\s+the\s+VM'
   - id: platform-engineer-reads-who-read-a-cloud-run-services-logs
     persona: platform-engineer
     question: >
