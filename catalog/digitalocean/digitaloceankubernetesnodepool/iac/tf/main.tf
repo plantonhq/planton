@@ -22,7 +22,7 @@ resource "digitalocean_kubernetes_node_pool" "node_pool" {
   min_nodes  = var.spec.auto_scale ? var.spec.min_nodes : null
   max_nodes  = var.spec.auto_scale ? var.spec.max_nodes : null
 
-  # Kubernetes node labels: user labels over the standard Planton labels
+  # Kubernetes node labels: the standard Planton labels over the user's labels
   # (identical set in both provisioners).
   labels = local.node_labels
 

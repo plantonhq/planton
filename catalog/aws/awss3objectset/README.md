@@ -21,7 +21,7 @@ Managing S3 objects alongside infrastructure requires coordinating bucket creati
 ### Multi-Object Support
 
 - Upload one or more objects per deployment. Each object's identity is its key: adding, removing, or reordering entries never churns unrelated objects.
-- Set-level tags are merged with object-level tags (object tags take precedence).
+- Set-level tags are merged with object-level tags (object tags take precedence), and Planton's identity tags are laid over both.
 
 ### Object Sources
 

@@ -62,9 +62,9 @@ message AwsS3ObjectSetSpec {
   // within the set — both engines key the underlying provider resources by it.
   repeated AwsS3Object objects = 3 [(buf.validate.field).repeated.min_items = 1];
 
-  // Tags applied to every object in the set.
-  // Individual object tags are merged on top, with object-level tags taking
-  // precedence on key collisions.
+  // Tags applied to every object in the set. Individual object tags are merged
+  // on top of the set-level tags, and Planton's identity tags are laid over
+  // both, so neither replaces an identity key.
   map<string, string> tags = 4;
 }
 
@@ -268,8 +268,8 @@ message AwsS3Object {
   // cannot be bypassed by anyone.
   bool force_destroy = 20;
 
-  // Tags specific to this object. Merged with set-level tags (object tags
-  // take precedence on key collisions).
+  // Tags specific to this object. Merged with set-level tags (object tags take
+  // precedence over set-level tags; Planton's identity tags win over both).
   map<string, string> tags = 21;
 
   // Exactly one source arm must be provided (content, content_base64, or

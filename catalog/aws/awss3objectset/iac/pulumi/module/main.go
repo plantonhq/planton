@@ -238,19 +238,19 @@ func Resources(ctx *pulumi.Context, iacInput *awss3objectsetv1alpha1.AwsS3Object
 	return nil
 }
 
-// objectTags builds one object's tag map. Merge order: identity tags <
-// set-level tags < object-level tags, so an object can specialize but never
+// objectTags builds one object's tag map. Merge order: set-level tags <
+// object-level tags < identity tags, so an object can specialize but never
 // lose its resource-identity attribution — the same precedence the Terraform
 // module applies.
 func objectTags(locals *Locals, spec *awss3objectsetv1alpha1.AwsS3ObjectSetSpec, obj *awss3objectsetv1alpha1.AwsS3Object) pulumi.StringMap {
 	tags := pulumi.StringMap{}
-	for k, v := range locals.AwsTags {
-		tags[k] = pulumi.String(v)
-	}
 	for k, v := range spec.Tags {
 		tags[k] = pulumi.String(v)
 	}
 	for k, v := range obj.Tags {
+		tags[k] = pulumi.String(v)
+	}
+	for k, v := range locals.AwsTags {
 		tags[k] = pulumi.String(v)
 	}
 	return tags

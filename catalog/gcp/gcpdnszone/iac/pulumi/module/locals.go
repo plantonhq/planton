@@ -21,10 +21,15 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpdnszonev1alpha1.GcpDnsZone
 	target := iacInput.Target
 	spec := target.Spec
 
-	locals.GcpLabels = map[string]string{
-		gcplabelkeys.ResourceName: target.Metadata.Name,
-		gcplabelkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_GcpDnsZone.String()),
+	// The user's spec labels first, then Planton's identity labels over them:
+	// the identity keys always win, since Planton finds and attributes the
+	// zone by them -- the same merge order as the Terraform module.
+	locals.GcpLabels = map[string]string{}
+	for k, v := range spec.Labels {
+		locals.GcpLabels[k] = v
 	}
+	locals.GcpLabels[gcplabelkeys.ResourceName] = target.Metadata.Name
+	locals.GcpLabels[gcplabelkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_GcpDnsZone.String())
 
 	if target.Metadata.Id != "" {
 		locals.GcpLabels[gcplabelkeys.ResourceId] = target.Metadata.Id
@@ -36,10 +41,6 @@ func initializeLocals(_ *pulumi.Context, iacInput *gcpdnszonev1alpha1.GcpDnsZone
 
 	if target.Metadata.Env != "" {
 		locals.GcpLabels[gcplabelkeys.Environment] = target.Metadata.Env
-	}
-
-	for k, v := range spec.Labels {
-		locals.GcpLabels[k] = v
 	}
 
 	return locals

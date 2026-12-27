@@ -20,5 +20,8 @@ locals {
     try(var.metadata.id, "") != "" && var.metadata.id != null ? ["planton_dev_id:${var.metadata.id}"] : [],
   )
 
-  tags = distinct(concat(coalesce(var.spec.tags, []), local.planton_tags))
+  # The user's tags, minus any that start with planton_dev_, then Planton's
+  # identity tags: a list can't let one entry win over another, so a user
+  # tag that would give an identity key a second value is dropped.
+  tags = distinct(concat([for t in coalesce(var.spec.tags, []) : t if !startswith(t, "planton_dev_")], local.planton_tags))
 }

@@ -563,16 +563,16 @@ cannot be bypassed by anyone.
 
 `map<string, string>`
 
-Tags specific to this object. Merged with set-level tags (object tags
-take precedence on key collisions).
+Tags specific to this object. Merged with set-level tags (object tags take
+precedence over set-level tags; Planton's identity tags win over both).
 
 ### spec.tags
 
 `map<string, string>`
 
-Tags applied to every object in the set.
-Individual object tags are merged on top, with object-level tags taking
-precedence on key collisions.
+Tags applied to every object in the set. Individual object tags are merged
+on top of the set-level tags, and Planton's identity tags are laid over
+both, so neither replaces an identity key.
 
 ## Outputs
 

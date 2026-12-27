@@ -74,9 +74,9 @@ type AwsS3ObjectSetSpec struct {
 	// The objects to upload. At least one. Each object's `key` must be unique
 	// within the set — both engines key the underlying provider resources by it.
 	Objects []*AwsS3Object `protobuf:"bytes,3,rep,name=objects,proto3" json:"objects,omitempty"`
-	// Tags applied to every object in the set.
-	// Individual object tags are merged on top, with object-level tags taking
-	// precedence on key collisions.
+	// Tags applied to every object in the set. Individual object tags are merged
+	// on top of the set-level tags, and Planton's identity tags are laid over
+	// both, so neither replaces an identity key.
 	Tags          map[string]string `protobuf:"bytes,4,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -280,8 +280,8 @@ type AwsS3Object struct {
 	// object always removes all of its versions. COMPLIANCE-mode retention
 	// cannot be bypassed by anyone.
 	ForceDestroy bool `protobuf:"varint,20,opt,name=force_destroy,json=forceDestroy,proto3" json:"force_destroy,omitempty"`
-	// Tags specific to this object. Merged with set-level tags (object tags
-	// take precedence on key collisions).
+	// Tags specific to this object. Merged with set-level tags (object tags take
+	// precedence over set-level tags; Planton's identity tags win over both).
 	Tags          map[string]string `protobuf:"bytes,21,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

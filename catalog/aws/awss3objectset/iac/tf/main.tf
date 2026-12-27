@@ -61,9 +61,9 @@ resource "aws_s3_object" "objects" {
   # deleting an object always removes all of its versions.
   force_destroy = each.value.force_destroy
 
-  # Merge order: identity tags < set-level tags < object-level tags, so an
+  # Merge order: set-level tags < object-level tags < identity tags, so an
   # object can specialize but never lose its resource-identity attribution.
-  tags = merge(local.set_tags, try(each.value.tags, {}))
+  tags = merge(local.set_tags, try(each.value.tags, {}), local.base_tags)
 }
 
 resource "aws_s3_object_copy" "objects" {
@@ -134,5 +134,5 @@ resource "aws_s3_object_copy" "objects" {
   # tagging directive because the provider never derives the directive itself —
   # tags sent under the AWS-default COPY directive are silently ignored.
   tagging_directive = "REPLACE"
-  tags              = merge(local.set_tags, try(each.value.tags, {}))
+  tags              = merge(local.set_tags, try(each.value.tags, {}), local.base_tags)
 }

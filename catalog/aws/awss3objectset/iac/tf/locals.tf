@@ -16,9 +16,10 @@ locals {
     "planton.dev/id"   = var.metadata.id
   }
 
-  # Set-level spec tags layer on top of the identity tags; per-object tags are
-  # merged last in main.tf so they win on key collisions.
-  set_tags = merge(local.base_tags, try(var.spec.tags, {}))
+  # Set-level spec tags, then each object's own tags over them (in main.tf),
+  # then the identity tags over both: an object specializes the set's tags,
+  # and neither replaces an identity key.
+  set_tags = try(var.spec.tags, {})
 
   # Key the provider resources by the S3 object key, so adding, removing, or
   # REORDERING entries in the manifest never churns unrelated objects — each

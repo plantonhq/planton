@@ -1,7 +1,10 @@
 package module
 
 import (
+	"strings"
+
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/digitalocean/digitaloceanlabelkeys"
 	"github.com/pulumi/pulumi-digitalocean/sdk/v4/go/digitalocean"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -15,13 +18,13 @@ func nodePool(
 ) (*digitalocean.KubernetesNodePool, error) {
 	spec := locals.DigitalOceanKubernetesNodePool.Spec
 
-	// Kubernetes node labels: user labels over the standard Planton labels
-	// (identical map in both provisioners).
+	// Kubernetes node labels: the standard Planton labels over the user's,
+	// so an identity key always wins (identical map in both provisioners).
 	labels := pulumi.StringMap{}
-	for k, v := range locals.DigitalOceanLabels {
+	for k, v := range spec.Labels {
 		labels[k] = pulumi.String(v)
 	}
-	for k, v := range spec.Labels {
+	for k, v := range locals.DigitalOceanLabels {
 		labels[k] = pulumi.String(v)
 	}
 
@@ -30,6 +33,11 @@ func nodePool(
 	tagSet := map[string]bool{}
 	var tags pulumi.StringArray
 	for _, t := range spec.Tags {
+		// A user tag that starts with an identity prefix is dropped: a list
+		// can't let one entry win over another.
+		if strings.HasPrefix(t, digitaloceanlabelkeys.Prefix) {
+			continue
+		}
 		if !tagSet[t] {
 			tagSet[t] = true
 			tags = append(tags, pulumi.String(t))

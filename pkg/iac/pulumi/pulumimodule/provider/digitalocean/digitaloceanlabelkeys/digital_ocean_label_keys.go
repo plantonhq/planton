@@ -11,6 +11,9 @@ import (
 )
 
 const (
+	// Prefix starts every identity key. A module drops a person's own tag
+	// that starts with it, so an identity key never carries a second value.
+	Prefix = labelkeys.NormalizedPrefix
 	// Organization carries metadata.org.
 	Organization = labelkeys.NormalizedPrefix + "org"
 	// Environment carries metadata.env.

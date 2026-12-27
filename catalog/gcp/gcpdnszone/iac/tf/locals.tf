@@ -20,8 +20,11 @@ locals {
     var.metadata.env != null && var.metadata.env != ""
   ) ? { "planton_dev_env" = var.metadata.env } : {}
 
+  # The user's spec labels first, then Planton's identity labels over them:
+  # the identity keys always win, since Planton finds and attributes the zone
+  # by them.
   platform_labels = merge(local.base_labels, local.id_label, local.org_label, local.env_label)
-  labels          = merge(local.platform_labels, var.spec.labels)
+  labels          = merge(var.spec.labels, local.platform_labels)
 
   managed_zone_name = replace(var.metadata.name, ".", "-")
 

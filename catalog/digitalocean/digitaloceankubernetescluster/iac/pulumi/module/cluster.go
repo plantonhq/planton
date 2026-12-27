@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/digitalocean/digitaloceanlabelkeys"
 	"github.com/pulumi/pulumi-digitalocean/sdk/v4/go/digitalocean"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -21,6 +22,11 @@ func cluster(
 	tagSet := map[string]bool{}
 	var tagInputs pulumi.StringArray
 	for _, t := range spec.Tags {
+		// A user tag that starts with an identity prefix is dropped: a list
+		// can't let one entry win over another.
+		if strings.HasPrefix(t, digitaloceanlabelkeys.Prefix) {
+			continue
+		}
 		if !tagSet[t] {
 			tagSet[t] = true
 			tagInputs = append(tagInputs, pulumi.String(t))
@@ -34,13 +40,14 @@ func cluster(
 		}
 	}
 
-	// Kubernetes node labels on the default pool: user labels over the
-	// standard Planton labels — the exact map the Terraform module applies.
+	// Kubernetes node labels on the default pool: the standard Planton
+	// labels over the user's, so an identity key always wins — the exact map
+	// the Terraform module applies.
 	poolLabels := pulumi.StringMap{}
-	for k, v := range locals.DigitalOceanLabels {
+	for k, v := range spec.DefaultNodePool.Labels {
 		poolLabels[k] = pulumi.String(v)
 	}
-	for k, v := range spec.DefaultNodePool.Labels {
+	for k, v := range locals.DigitalOceanLabels {
 		poolLabels[k] = pulumi.String(v)
 	}
 

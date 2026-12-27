@@ -1,7 +1,10 @@
 package module
 
 import (
+	"strings"
+
 	"github.com/pkg/errors"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/digitalocean/digitaloceanlabelkeys"
 	"github.com/pulumi/pulumi-digitalocean/sdk/v4/go/digitalocean"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -56,6 +59,11 @@ func volume(
 	tagSet := map[string]bool{}
 	var tagInputs pulumi.StringArray
 	for _, t := range spec.Tags {
+		// A user tag that starts with an identity prefix is dropped: a list
+		// can't let one entry win over another.
+		if strings.HasPrefix(t, digitaloceanlabelkeys.Prefix) {
+			continue
+		}
 		if !tagSet[t] {
 			tagSet[t] = true
 			tagInputs = append(tagInputs, pulumi.String(t))
