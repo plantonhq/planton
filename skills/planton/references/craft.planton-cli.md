@@ -206,6 +206,26 @@ answer only on their word (never on a run your own person started), then
 say exactly what was destroyed. `references/service.delivery-verbs.md` carries the verbs, the
 removals and drift; `references/service.reading-a-run.md` the gates.
 
+## An ECS service Planton deployed (reads, except the acts marked)
+
+```
+planton ecs status <service> --env <env>          # read: did the latest deployment finish and hold
+planton ecs tasks <service> --env <env> [--stopped|--all|<task>]   # read: tasks, and why they stopped
+planton ecs events <service> --env <env>          # read: ECS's events, 7 days kept by Planton
+planton ecs describe <service> --env <env>        # read: everything in one view
+planton ecs metrics <service> --env <env> --range 1h|6h|1d|7d   # read: CPU, memory (Express: requests, response time)
+planton ecs logs <service> --env <env> [--task <id>] [--container <name>] [--since 30m] [-f]   # read
+planton ecs access-log [--act look|logs|change|shell|replay] [--since 168h]   # read: who did what through Planton
+planton ecs access-log replay <line>              # Organization Owners: play a shell's recording
+planton ecs force-new-deployment <service> --env <env>   # act: new tasks of the release that runs now
+planton ecs stop-task <service> --env <env> --task <id>  # act: ECS starts a replacement
+planton ecs scale <service> --env <env> --min <n> --max <n>   # act: through the Planton service, no build
+planton ecs turn-on-shell <service> --env <env>   # act: an Express service's ECS Exec, with a new deployment
+planton ecs exec <service> --env <env>            # a person's shell; an agent never runs it
+```
+
+`-r <env>/<Kind>/<slug>` names the infra component instead (`-r staging/AwsEcsExpressGatewayService/quotes-staging`; the kind is AwsEcsService or AwsEcsExpressGatewayService). Every act asks first (`--yes` answers ahead); the whole craft, the roles and `planton grant ecs-operator --to <who> --env <env>` are `cloud.ecs-services.md`.
+
 ## Checking out real files (charts and deployed stacks)
 
 What already exists on the platform is checked out, never re-typed:

@@ -2182,3 +2182,81 @@ questions:
       - skill: planton
         file: references/cloud.exploration.md
         pattern: '(?s)Auditors read every line, anyone else only their own'
+  - id: platform-engineer-lets-a-coding-agent-read-ecs-logs-but-never-shell
+    persona: wary platform engineer
+    question: >
+      How do I let my team's coding agent read our ECS service's logs in
+      staging but never open a shell, and keep it from changing production?
+    answer: >
+      Grant the team ECS Viewer on staging (`planton grant ecs-viewer --to
+      team/<slug> --env staging`): it looks and reads logs, and changes
+      nothing. Have the agent use a key made for a coding agent: whatever its
+      holder's roles, such a key looks and reads logs wherever its holder may,
+      changes only outside protected environments, and never opens a shell.
+      A protected production also stops organization-wide change and shell
+      for people, unless the role is granted on production itself. Granting
+      is the person's (an Access Admin or Organization Owner); the agent gives
+      them the command.
+    checks:
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: 'planton grant ecs-viewer --to priya@acme\.com --env staging'
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: '\| ECS Viewer \| Yes \| Yes \| \| \|'
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: '(?s)A key made for a coding agent\*\* looks and reads logs wherever its holder may, changes only outside protected environments.*and never opens a shell\.'
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: 'A protected environment stops organization-wide change and shell\.'
+      - skill: planton
+        file: SKILL.md
+        pattern: '`references/cloud\.ecs-services\.md`'
+  - id: security-lead-asks-who-opened-a-shell-in-an-ecs-service
+    persona: security lead
+    question: >
+      Who opened a shell in our ECS services this week, and can I watch what
+      they did?
+    answer: >
+      `planton ecs access-log --act shell --since 168h` (or the tool
+      `list_ecs_access_entries`, or Infrastructure, Access Log in the console)
+      lists every shell with who, the agent, the service, task and container,
+      when and how it ended. Owners, Infrastructure Admins and Auditors read
+      every line; others read their own. Only Organization Owners replay a
+      shell, with `planton ecs access-log replay <line>`; the recording holds
+      what the terminal showed, never keystrokes. Agents never open shells.
+    checks:
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: 'planton ecs access-log --act shell --since 168h'
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: '`list_ecs_access_entries`'
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: 'Only Organization Owners replay a shell: `planton ecs access-log replay <line>`'
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: 'An agent never opens a shell, and there is no shell tool\.'
+  - id: developer-turns-on-shell-for-an-express-service
+    persona: developer
+    question: >
+      planton ecs exec says Shell Access is off for our Express service in
+      staging. How do I turn it on from the terminal?
+    answer: >
+      Express holds no Exec setting, so `planton ecs turn-on-shell <service>
+      --env staging` turns ECS Exec on with a new deployment (Express's
+      canary); its new tasks can be shelled into once the canary finishes.
+      Shell Access in the service's Edit Configuration gives the tasks the
+      role the shell needs. It is a change: say what it does and ask first.
+    checks:
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: '`planton ecs turn-on-shell <service> --env <env>`'
+      - skill: planton
+        file: references/cloud.ecs-services.md
+        pattern: 'Shell Access still gives the tasks the role the shell needs\.'

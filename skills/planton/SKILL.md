@@ -30,6 +30,8 @@ When someone asks for a production Kubernetes cluster on AWS, Google Cloud or Az
 
 To look into or work in a Kubernetes cluster through Planton (how it is doing, a pod's logs, a scale or restart, a refused deploy into another environment's namespace, who did what), read `references/cloud.kubernetes-clusters.md`; it writes no chart files, and every change it makes waits for the person's yes.
 
+To look into or work in an Amazon ECS service Planton deployed (how it is doing, why its tasks stop, its logs or metrics, a new deployment, a stopped task or a new task count, a shell, who did what, who may do what), read `references/cloud.ecs-services.md`; it writes no chart files, and every change it makes waits for the person's yes.
+
 To put the organization's console at its own address ("set up planton.acme.com as our custom domain"), read `references/organization.custom-domain.md` and follow its loop; it writes no files, so the chart workflow below does not apply.
 
 ## Know your instruments (check once, first)
@@ -422,8 +424,9 @@ Read the file whose "Read when" matches the moment; never answer from memory wha
 | `references/cloud.kubernetes-architecture.md` | What runs on the cluster: the Istio/external-dns paved road; the shared-infra vs environment-chart split; why a Planton service's own workload and route sit on the service, never in a chart |
 | `references/cloud.kubernetes-feature-flags.md` | The person wants feature flags, a kill switch, a dark launch or a feature on for one customer in their own services: GO Feature Flag or flagd, the engine and its flag file as two resources (distinct names), wiring a service through OpenFeature, failing closed, keys, proving a flag both ways |
 | `references/cloud.kubernetes-observability.md` | The person wants monitoring, alerting or observability on a cluster: the order (stack per cluster, delivery, outside heartbeat, then the hub), who gets woken, composing typed alert delivery with `$secret/` credentials, and proving it with a fired alert and a stopped Alertmanager |
-| `references/cloud.exploration.md` | Running aws/kubectl/planton commands against real clouds; the read-only and mutation rules; reading what Planton deployed (an ECS service, an RDS database, an S3 bucket) and downloading an S3 object into the workspace (`planton s3 cp`) |
+| `references/cloud.exploration.md` | Running aws/kubectl/planton commands against real clouds; the read-only and mutation rules; reading what Planton deployed (an RDS database, an S3 bucket) and downloading an S3 object into the workspace (`planton s3 cp`) |
 | `references/cloud.kubernetes-clusters.md` | Working in a cluster through Planton: the Overview, objects, logs and `-o graph`, charts, scale and restart, namespaces and the deploy guard, the cluster access log, Team Access, a GKE or AKS cluster Planton must find |
+| `references/cloud.ecs-services.md` | Working in an Amazon ECS service Planton deployed: status, tasks, events and the 7 days Planton keeps, metrics, logs, a new deployment, stopping a task, the task count and rollback, shells and what ECS Exec needs (Shell Access, Express's Turn On Shell), the Access Log and replay, the MCP tools, who may do what (ECS Viewer, ECS Operator, Developer, the protected edge, the agent rule) and `planton grant` |
 
 ### Service delivery (`service.*`)
 
