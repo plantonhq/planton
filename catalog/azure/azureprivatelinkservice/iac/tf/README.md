@@ -38,7 +38,7 @@ Key spec fields:
 | `visibility_subscription_ids` | no | Who can discover the service (UUIDs or `"*"`) |
 | `auto_approval_subscription_ids` | no | Whose connections skip manual approval |
 | `fqdns` | no | Names surfaced to consumers |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

@@ -127,9 +127,9 @@ type AzureAiFoundryProjectSpec struct {
 	Description string `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
 	// The display name shown in the Azure AI Foundry portal.
 	FriendlyName string `protobuf:"bytes,8,opt,name=friendly_name,json=friendlyName,proto3" json:"friendly_name,omitempty"`
-	// Free-form tags applied to the project, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins.
+	// Free-form tags applied to the project, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -46,7 +46,7 @@ of it -- a route has no life of its own.
 | `name` | string | Yes | Table name, unique within the resource group (1-80 chars) |
 | `routes` | list | No | User-defined routes (name, address_prefix, next_hop_type, next_hop_in_ip_address -- a StringValueOrRef defaulting to an AzureFirewall's private_ip_address output) |
 | `bgp_route_propagation_enabled` | bool | No | Whether BGP-learned routes propagate into attached subnets (Azure default: true) |
-| `tags` | map | No | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

@@ -240,9 +240,9 @@ The maintenance window Azure patches the pool in (e.g.
 
 `map<string, string>`
 
-Free-form tags applied to the pool, merged over the Planton-derived
-resource tags (organization, environment, resource id); a user tag
-with the same key wins.
+Free-form tags applied to the pool, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name.
 
 ## Validation Rules
 

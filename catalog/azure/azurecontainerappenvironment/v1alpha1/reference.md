@@ -504,10 +504,10 @@ an AzureUserAssignedIdentity's ARM id.
 
 `map<string, string>`
 
-Free-form Azure resource tags applied to the environment, merged over
-the platform's metadata-derived tags (user tags win on key collision)
--- the hooks for cost allocation, chargeback reports, and Azure Policy
-governance rules that filter or group by them. Updatable in place.
+Free-form Azure resource tags applied to the environment, merged with the
+platform's metadata-derived tags (Planton's identity keys win on key
+collision) -- the hooks for cost allocation, chargeback reports, and Azure
+Policy governance rules that filter or group by them. Updatable in place.
 
 ## Validation Rules
 

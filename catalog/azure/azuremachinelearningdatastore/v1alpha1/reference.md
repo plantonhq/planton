@@ -142,10 +142,10 @@ Allowed values (use exactly as shown):
 
 `map<string, string>`
 
-Free-form tags applied to the datastore object, merged over the
-Planton-derived resource tags (organization, environment,
-resource id); a user tag with the same key wins. Fixed at
-creation (the provider's own contract).
+Free-form tags applied to the datastore object, merged with the
+Planton-derived resource tags (organization, environment, resource id);
+Planton's identity keys always win over a user tag of the same name. Fixed
+at creation (the provider's own contract).
 
 ### spec.blobStorage
 

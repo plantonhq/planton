@@ -46,12 +46,11 @@ minutes.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises the full dedicated-
-# infrastructure surface: STANDARD with the feature knobs, explicit
-# scale units, zone redundancy, clipboard disabled, and user tags
-# merged over the derived ones. (The Developer shape is exercised by
-# its own offline plan -- its virtual_network_id arm is exclusive with
-# this one's ip_configuration by SKU.)
+# Offline-plan test manifest. Exercises the full dedicated- infrastructure
+# surface: STANDARD with the feature knobs, explicit scale units, zone
+# redundancy, clipboard disabled, and user tags merged with the derived ones.
+# (The Developer shape is exercised by its own offline plan -- its
+# virtual_network_id arm is exclusive with this one's ip_configuration by SKU.)
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureBastionHost
 metadata:
@@ -310,9 +309,9 @@ the host.
 
 `map<string, string>`
 
-Free-form tags applied to the host, merged over the
-Planton-derived resource tags (organization, environment, resource
-id); a user tag with the same key wins.
+Free-form tags applied to the host, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name.
 
 ## Validation Rules
 

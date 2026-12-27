@@ -179,9 +179,10 @@ Format: /subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Network/cus
 
 `map<string, string>`
 
-Free-form tags applied to the prefix, merged over the Planton-derived
-resource tags (organization, environment, resource id); a user tag with
-the same key wins. The ONLY thing on a prefix that updates in place.
+Free-form tags applied to the prefix, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name. The ONLY thing on a
+prefix that updates in place.
 
 ## Validation Rules
 

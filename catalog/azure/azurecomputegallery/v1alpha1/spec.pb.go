@@ -63,8 +63,8 @@ type AzureComputeGallerySpec struct {
 	// creation -- changing any part of it destroys and recreates the
 	// gallery.
 	Sharing *AzureComputeGallerySharing `protobuf:"bytes,5,opt,name=sharing,proto3" json:"sharing,omitempty"`
-	// Tags to apply to the gallery, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the gallery, merged with the Planton-derived metadata tags
+	// (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,6,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

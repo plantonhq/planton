@@ -1241,11 +1241,11 @@ type AzureStorageAccountSpec struct {
 	// per-account policy document -- it lives and dies with the account,
 	// so it is folded here rather than modeled as a standalone kind.
 	LifecycleRules []*AzureStorageAccountLifecycleRule `protobuf:"bytes,38,rep,name=lifecycle_rules,json=lifecycleRules,proto3" json:"lifecycle_rules,omitempty"`
-	// Free-form tags applied to the account, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins. Tags are Azure's governance
-	// surface -- Azure Policy enforces them and Microsoft Cost Management
-	// groups by them.
+	// Free-form tags applied to the account, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Microsoft Cost
+	// Management groups by them.
 	Tags          map[string]string `protobuf:"bytes,39,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -72,7 +72,7 @@ The address is assigned at creation and persists for the lifetime of the resourc
 | `ddos_protection_mode` | enum | No | inherit | `ENABLED` (pair with `ddos_protection_plan_id`) or `DISABLED`; default inherits from the virtual network |
 | `ddos_protection_plan_id` | string | No | -- | ARM ID of the DDoS protection plan; only valid with `ddos_protection_mode: ENABLED` |
 | `edge_zone` | string | No | -- | Azure Edge Zone (e.g. "losangeles"); unset deploys into the standard region |
-| `tags` | map | No | -- | Free-form tags merged over the Planton-derived resource tags (user tag wins) |
+| `tags` | map | No | -- | Free-form tags merged with the Planton-derived resource tags (Planton's identity keys win) |
 
 ## Outputs
 

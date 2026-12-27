@@ -15,7 +15,7 @@ kind.
 | `spec.profile_id` | The parent profile's resolved ARM id; ForceNew |
 | `spec.endpoint_name` | Required; 2-46 chars; ForceNew -- renaming changes the generated hostname and breaks DNS pointing at it |
 | `spec.enabled` | Sent only when set; Azure defaults to enabled |
-| `spec.tags` | Merged over the metadata-derived tags in `locals.tf`; user tags win |
+| `spec.tags` | Merged with the metadata-derived tags in `locals.tf`; Planton's identity keys win |
 
 ## Outputs
 

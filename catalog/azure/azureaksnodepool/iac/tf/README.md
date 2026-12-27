@@ -50,7 +50,7 @@ Key spec fields:
 | `scale_down_mode` / `snapshot_id` / `workload_runtime` / `temporary_name_for_rotation` | no | Lifecycle |
 | `upgrade_settings` | no | `max_surge` XOR `max_unavailable`, drain timeout, soak, undrainable behavior (not valid on spot pools) |
 | `kubelet_config` / `linux_os_config` / `node_network_profile` / `windows_profile` | no | Tuning blocks |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

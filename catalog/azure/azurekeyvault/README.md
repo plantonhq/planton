@@ -45,7 +45,7 @@ referenceable node.
   (FIPS 140-2 Level 3) for the keys inside
 - **Deployment integrations** -- the three resource-manager switches
   (`enabled_for_deployment` / `_disk_encryption` / `_template_deployment`)
-- **User tags** merged over the Planton-derived governance tags
+- **User tags** merged with the Planton-derived governance tags
 
 ## Spec Fields
 
@@ -64,7 +64,7 @@ referenceable node.
 | `purge_protection_enabled` | bool | No | false | Irreversible once on; recommended for production and CMK vaults |
 | `soft_delete_retention_days` | int32 | No | 90 | 7-90; fixed at creation |
 | `network_acls` | message | No | -- | default_action (ALLOW/DENY), bypass (AZURE_SERVICES/NONE), ip_rules, subnet references |
-| `tags` | map | No | -- | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | -- | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

@@ -81,8 +81,8 @@ The module receives an `AzureVirtualMachineIacInput` containing:
 - `target.spec.extensions_time_budget`, `provision_vm_agent`,
   `allow_extension_operations`, `disk_controller_type`,
   `additional_capabilities`, `edge_zone`
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags
-  (user wins on collision)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags
+  (Planton's identity keys win on collision)
 - `provider_config` -- Azure credentials, resolved by the shared provider
   builder (static client secret, keyless web identity, or ambient chain)
 

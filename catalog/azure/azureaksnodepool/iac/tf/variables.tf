@@ -162,7 +162,7 @@ variable "spec" {
       outbound_nat_enabled = optional(bool, true)
     }))
 
-    # Free-form user tags, merged over the metadata-derived tags.
+    # Free-form user tags, merged with the metadata-derived tags.
     tags = optional(map(string), {})
   })
 }

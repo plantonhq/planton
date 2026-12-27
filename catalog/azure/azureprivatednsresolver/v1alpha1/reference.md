@@ -41,12 +41,11 @@ endpoints have no ARM update surface beyond tags.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises the full surface: the resolver
-# on its network, one STATIC inbound endpoint (pinned address -- the
-# allocation contract's non-default arm), one outbound endpoint, and
-# user tags merged over the derived ones. (The dynamic-inbound default
-# arm is exercised by the live scenario, whose endpoint leaves the
-# address to Azure.)
+# Offline-plan test manifest. Exercises the full surface: the resolver on its
+# network, one STATIC inbound endpoint (pinned address -- the allocation
+# contract's non-default arm), one outbound endpoint, and user tags merged with
+# the derived ones. (The dynamic-inbound default arm is exercised by the live
+# scenario, whose endpoint leaves the address to Azure.)
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzurePrivateDnsResolver
 metadata:
@@ -248,10 +247,10 @@ one endpoint per subnet (ARM validates at deploy time).
 
 `map<string, string>`
 
-Free-form tags applied to the resolver AND its endpoints, merged
-over the Planton-derived resource tags (organization, environment,
-resource id); a user tag with the same key wins. The only surface
-updatable in place.
+Free-form tags applied to the resolver AND its endpoints, merged with the
+Planton-derived resource tags (organization, environment, resource id);
+Planton's identity keys always win over a user tag of the same name. The
+only surface updatable in place.
 
 ## Validation Rules
 

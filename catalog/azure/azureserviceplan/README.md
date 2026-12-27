@@ -24,7 +24,7 @@ An App Service Plan determines:
 - **Per-site scaling**: Independent scaling for individual apps within the plan
 - **Elastic worker control**: `maximum_elastic_worker_count` for Elastic Premium / Workflow cost control
 - **App Service Environment placement**: `app_service_environment_id` for Isolated (single-tenant) plans
-- **User tags**: Free-form Azure resource tags merged over the platform's metadata-derived tags
+- **User tags**: Free-form Azure resource tags merged with the platform's metadata-derived tags
 
 ## When to Use
 
@@ -59,7 +59,7 @@ An App Service Plan determines:
 | `maximum_elastic_worker_count` | int32 | No | - | Scale-out ceiling (Elastic Premium / Workflow; Premium with auto-scale) |
 | `zone_balancing_enabled` | bool | No | `false` | Availability zone balancing (Premium and above) |
 | `per_site_scaling_enabled` | bool | No | `false` | Independent app scaling |
-| `tags` | map | No | - | Free-form Azure resource tags (merged over metadata-derived tags) |
+| `tags` | map | No | - | Free-form Azure resource tags (merged with metadata-derived tags) |
 
 ## Outputs
 

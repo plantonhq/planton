@@ -971,8 +971,8 @@ Restore only these Table-API tables.
 
 `map<string, string>`
 
-User-defined tags merged over the platform's identity tags (user
-values win) on the account.
+User-defined tags merged with the platform's identity tags (Planton's
+identity keys win) on the account.
 
 ## Validation Rules
 

@@ -21,8 +21,7 @@ streaming workloads.
 - **Auto-inflate with a ceiling of 10 TUs** -- Azure grows throughput
   under load instead of throttling producers; it never scales back
   down, so trim `capacity` manually after a traffic spike
-- **`tags`** -- ARM tags are Azure's governance surface; user tags merge
-  over the platform's identity tags
+- **`tags`** -- ARM tags are Azure's governance surface; user tags merge with the platform's identity tags
 
 ## Values to Customize
 

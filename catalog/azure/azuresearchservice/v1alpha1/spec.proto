@@ -176,9 +176,9 @@ message AzureSearchServiceSpec {
   // data sources without connection-string secrets.
   AzureSearchServiceIdentity identity = 15;
 
-  // Free-form tags applied to the service, merged over the
-  // Planton-derived resource tags (organization, environment,
-  // resource id); a user tag with the same key wins.
+  // Free-form tags applied to the service, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 16;
 
   // Shared private links from THIS search service out to other Azure

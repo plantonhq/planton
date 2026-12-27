@@ -7,7 +7,7 @@ Deploys an Azure Monitor metric alert rule — the watchdog on platform metrics.
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Metric Alert Rule** — a `Microsoft.Insights/metricAlerts` resource (GLOBAL — no region) carrying the scopes, exactly one condition family, the evaluation cadence, severity, and the action-group wiring
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

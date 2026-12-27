@@ -33,12 +33,11 @@ in the same zone conflicts with this one rather than merging into it.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises a structured payload at depth:
-# an apex MX record set (name "@") with two entries at different
-# preferences, an explicit non-default TTL, and user tags merged over
-# the derived ones. The six other payload types are pure ARM property
-# writes on the same create path -- the offline plans and the live lane
-# cover them per the profile's record.
+# Offline-plan test manifest. Exercises a structured payload at depth: an apex
+# MX record set (name "@") with two entries at different preferences, an
+# explicit non-default TTL, and user tags merged with the derived ones. The six
+# other payload types are pure ARM property writes on the same create path --
+# the offline plans and the live lane cover them per the profile's record.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzurePrivateDnsRecord
 metadata:
@@ -133,9 +132,9 @@ explicitly.
 `map<string, string>`
 
 Free-form tags applied to the record set (stored as ARM record-set
-metadata -- record sets carry no ARM tags proper), merged over the
-Planton-derived resource tags; a user tag with the same key wins.
-Updatable in place.
+metadata -- record sets carry no ARM tags proper), merged with the
+Planton-derived resource tags; Planton's identity keys always win over a
+user tag of the same name. Updatable in place.
 
 ### spec.a
 

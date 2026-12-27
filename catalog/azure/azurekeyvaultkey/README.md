@@ -51,7 +51,7 @@ revoking or rotating it revokes access to everything downstream.
 | `not_before_date` | string | No | -- | RFC 3339 activation instant |
 | `expiration_date` | string | No | -- | RFC 3339 expiry; prefer rotation_policy for keys encrypting live data |
 | `rotation_policy` | message | No | -- | expire_after + notify_before_expiry (paired) and/or automatic rotation trigger |
-| `tags` | map | No | -- | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | -- | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

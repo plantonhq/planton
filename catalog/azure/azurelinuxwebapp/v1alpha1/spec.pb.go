@@ -1132,10 +1132,10 @@ type AzureLinuxWebAppSpec struct {
 	// (set the actual secret value in app_settings or via a Key Vault
 	// reference), never inline in this block.
 	AuthSettingsV2 *AzureLinuxWebAppAuthSettingsV2 `protobuf:"bytes,28,opt,name=auth_settings_v2,json=authSettingsV2,proto3" json:"auth_settings_v2,omitempty"`
-	// Free-form Azure resource tags applied to the Web App, merged over the
-	// platform's metadata-derived tags (user tags win on key collision) --
-	// the hooks for cost allocation, chargeback reports, and Azure Policy
-	// governance rules that filter or group by them. Updatable in place.
+	// Free-form Azure resource tags applied to the Web App, merged with the
+	// platform's metadata-derived tags (Planton's identity keys win on key
+	// collision) -- the hooks for cost allocation, chargeback reports, and Azure
+	// Policy governance rules that filter or group by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,29,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

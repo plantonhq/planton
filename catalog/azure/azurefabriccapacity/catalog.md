@@ -7,7 +7,7 @@ Deploys a Microsoft Fabric capacity — the billing and compute anchor of Micros
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Fabric capacity** — the capacity itself: its F-SKU (tier "Fabric", the only value Azure defines, sent by the platform) and its administrator list
-- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

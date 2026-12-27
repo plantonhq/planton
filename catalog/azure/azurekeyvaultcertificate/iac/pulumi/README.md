@@ -29,7 +29,7 @@ The module receives an `AzureKeyVaultCertificateIacInput` containing:
 - `target.spec.key_vault_id` -- the vault's ARM ID (resolved from an AzureKeyVault reference by the platform)
 - `target.spec.certificate` -- the import path: base64 `contents` + optional `password` (both sensitive -- the bundle carries the private key); changing contents imports a new VERSION
 - `target.spec.certificate_policy` -- the generate/govern path: `issuer_name` ("Self"/"Unknown"/CA issuer name), `key_properties` (type/size/curve translated through exhaustive vocabularies; `oct` included for API completeness), `lifetime_actions` (AutoRenew/EmailContacts with exactly one trigger each), `secret_properties.content_type` (PKCS12/PEM translated to the `application/x-pkcs12` / `application/x-pem-file` media types), and `x509_certificate_properties` (subject, SANs, lowerCamel key usages, EKU OIDs, validity)
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 Everything in the policy except `lifetime_actions` creates a new

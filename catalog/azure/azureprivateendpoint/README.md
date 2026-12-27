@@ -50,7 +50,7 @@ backbone, never the public internet.
 | `ip_configurations` | repeated message | No | Static IP assignments; empty = dynamic allocation |
 | `application_security_group_ids` | repeated StringValueOrRef | No | ASGs the NIC joins (defaults to AzureApplicationSecurityGroup) |
 | `custom_network_interface_name` | string | No | Custom NIC name; fixed at creation |
-| `tags` | map | No | User tags, merged over Planton-derived tags |
+| `tags` | map | No | User tags, merged with Planton-derived tags |
 
 ### `private_service_connection`
 

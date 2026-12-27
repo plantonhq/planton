@@ -103,9 +103,9 @@ message AzureTrafficManagerProfileSpec {
   // million queries processed). Off by default.
   bool traffic_view_enabled = 8;
 
-  // Free-form tags applied to the profile, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins. Updatable in place.
+  // Free-form tags applied to the profile, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name. Updatable in place.
   map<string, string> tags = 9;
 
   // The provider rejects a MultiValue profile without max_return at

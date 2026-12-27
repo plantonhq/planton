@@ -1,9 +1,8 @@
-# Offline-plan test manifest. Exercises the full surface: the resolver
-# on its network, one STATIC inbound endpoint (pinned address -- the
-# allocation contract's non-default arm), one outbound endpoint, and
-# user tags merged over the derived ones. (The dynamic-inbound default
-# arm is exercised by the live scenario, whose endpoint leaves the
-# address to Azure.)
+# Offline-plan test manifest. Exercises the full surface: the resolver on its
+# network, one STATIC inbound endpoint (pinned address -- the allocation
+# contract's non-default arm), one outbound endpoint, and user tags merged with
+# the derived ones. (The dynamic-inbound default arm is exercised by the live
+# scenario, whose endpoint leaves the address to Azure.)
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzurePrivateDnsResolver
 metadata:

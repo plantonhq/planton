@@ -369,8 +369,8 @@ type AzureMonitorMetricAlertSpec struct {
 	TargetResourceLocation string `protobuf:"bytes,14,opt,name=target_resource_location,json=targetResourceLocation,proto3" json:"target_resource_location,omitempty"`
 	// The action groups to fire when the alert triggers or resolves.
 	Actions []*AzureMonitorMetricAlertAction `protobuf:"bytes,15,rep,name=actions,proto3" json:"actions,omitempty"`
-	// Tags to apply to the alert rule, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the alert rule, merged with the Planton-derived metadata
+	// tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,16,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

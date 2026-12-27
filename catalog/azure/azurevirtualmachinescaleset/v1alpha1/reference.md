@@ -2084,11 +2084,11 @@ deployment. Fixed at creation.
 
 `map<string, string>`
 
-Free-form tags applied to the scale set, merged over the
-Planton-derived resource tags (organization, environment, resource
-id); a user tag with the same key wins. Tags are Azure's governance
-surface -- Azure Policy enforces them and Microsoft Cost Management
-groups by them. Updatable in place.
+Free-form tags applied to the scale set, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name. Tags are Azure's
+governance surface -- Azure Policy enforces them and Microsoft Cost
+Management groups by them. Updatable in place.
 
 ## Validation Rules
 

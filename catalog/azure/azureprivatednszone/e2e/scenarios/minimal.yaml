@@ -2,13 +2,13 @@
 # the fixture resource group.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs through the field's default kind (AzureResourceGroup ->
-# the fixture RG's name), keeping the scenario fully registry-driven. A
-# custom internal name (not a privatelink one) keeps the scenario
-# self-descriptive; user tags exercise the merge-over-metadata-tags path on
-# both engines. The SOA block is left unset -- Azure's standard SOA is what
-# real deployments overwhelmingly take, and the block is a plain
-# written-at-creation property the offline parity audit covers.
+# captured outputs through the field's default kind (AzureResourceGroup -> the
+# fixture RG's name), keeping the scenario fully registry-driven. A custom
+# internal name (not a privatelink one) keeps the scenario self-descriptive;
+# user tags exercise the merge-with-metadata-tags path on both engines. The SOA
+# block is left unset -- Azure's standard SOA is what real deployments
+# overwhelmingly take, and the block is a plain written-at-creation property the
+# offline parity audit covers.
 #
 # This scenario is distinct from the zone's prerequisite fixture profile
 # (e2e/prerequisite.yaml): the fixture is what OTHER kinds' composed

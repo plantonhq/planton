@@ -34,7 +34,7 @@ Key spec fields:
 | `resource_group` | yes | Resource group name |
 | `name` | yes | The zone's DNS domain name (renaming replaces the zone and its records) |
 | `soa_record` | no | SOA customization: `email` (required inside the block) + `expire_time` / `minimum_ttl` / `refresh_time` / `retry_time` / `ttl` / record `tags` |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

@@ -11,7 +11,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **DNS Configuration** — when `domainNameLabel` is set, an Azure-managed name at `{label}.{region}.cloudapp.azure.com` (hashed per `domainNameLabelScope` when one is chosen); when `reverseFqdn` is set, the address's reverse-DNS (PTR) name
 - **DDoS Protection Stance** — inherit the virtual network's plan (default), opt out, or attach dedicated IP-level protection backed by `ddosProtectionPlanId`
 - **Availability Zone Configuration** — zone-redundant or zonal placement based on the `zones` field; empty leaves the address non-zonal
-- **Azure Tags** — user tags merged over the Planton-derived resource tags (organization, environment, resource ID); IP tags (routing metadata such as `RoutingPreference`) applied separately when set
+- **Azure Tags** — user tags merged with the Planton-derived resource tags (organization, environment, resource ID); IP tags (routing metadata such as `RoutingPreference`) applied separately when set
 
 ## Before You Deploy
 

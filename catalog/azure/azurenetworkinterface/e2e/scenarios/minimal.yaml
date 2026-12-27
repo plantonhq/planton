@@ -3,12 +3,12 @@
 # attached.
 #
 # The subnet reference resolves against the registry prerequisite chain's
-# captured outputs (resource group -> virtual network -> subnet). The NSG
-# is a scenario-declared extra fixture (see the annotation) -- NIC-level
-# filtering is an OPTIONAL seam, so the NSG kind must never pollute the
-# registry prerequisites; its association resource is the seam under
-# test. Accelerated networking exercises the SR-IOV flag (valid on a
-# detached NIC). User tags exercise the merge-over-metadata-tags path.
+# captured outputs (resource group -> virtual network -> subnet). The NSG is a
+# scenario-declared extra fixture (see the annotation) -- NIC-level filtering is
+# an OPTIONAL seam, so the NSG kind must never pollute the registry
+# prerequisites; its association resource is the seam under test. Accelerated
+# networking exercises the SR-IOV flag (valid on a detached NIC). User tags
+# exercise the merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureNetworkInterface
 metadata:

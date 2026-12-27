@@ -150,8 +150,9 @@ server-side default -- Planton applies 300 (5 minutes) when unset.
 `map<string, string>`
 
 Free-form tags applied to the record set (stored as ARM record-set
-metadata), merged over the Planton-derived resource tags; a user tag
-with the same key wins. Updatable in place.
+metadata), merged with the Planton-derived resource tags; Planton's
+identity keys always win over a user tag of the same name. Updatable in
+place.
 
 ### spec.a
 

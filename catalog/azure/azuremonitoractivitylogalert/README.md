@@ -45,7 +45,7 @@ Unavailable, a policy denial, an Advisor recommendation.
 | `actions` | repeated message | No | Action groups to notify + webhook properties |
 | `description` | string | No | Human-readable description |
 | `enabled` | bool | No | Active (default true) |
-| `tags` | map | No | User tags, merged over Planton-derived tags |
+| `tags` | map | No | User tags, merged with Planton-derived tags |
 
 ### `criteria`
 

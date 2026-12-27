@@ -169,9 +169,9 @@ type AzureDataProtectionBackupVaultSpec struct {
 	// deleting the vault removes CMK). The key itself CAN be rotated in
 	// place.
 	Encryption *AzureDataProtectionBackupVaultEncryption `protobuf:"bytes,11,opt,name=encryption,proto3" json:"encryption,omitempty"`
-	// Free-form tags applied to the vault, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins.
+	// Free-form tags applied to the vault, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

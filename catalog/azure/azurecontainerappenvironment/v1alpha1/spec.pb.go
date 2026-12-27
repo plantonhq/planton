@@ -495,10 +495,10 @@ type AzureContainerAppEnvironmentSpec struct {
 	// integrations -- for example pulling images for jobs, or Key Vault
 	// certificate references in the custom-domain configuration.
 	Identity *AzureContainerAppEnvironmentIdentity `protobuf:"bytes,15,opt,name=identity,proto3" json:"identity,omitempty"`
-	// Free-form Azure resource tags applied to the environment, merged over
-	// the platform's metadata-derived tags (user tags win on key collision)
-	// -- the hooks for cost allocation, chargeback reports, and Azure Policy
-	// governance rules that filter or group by them. Updatable in place.
+	// Free-form Azure resource tags applied to the environment, merged with the
+	// platform's metadata-derived tags (Planton's identity keys win on key
+	// collision) -- the hooks for cost allocation, chargeback reports, and Azure
+	// Policy governance rules that filter or group by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,16,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

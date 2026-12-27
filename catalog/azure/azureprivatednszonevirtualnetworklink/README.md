@@ -43,7 +43,7 @@ Links are real infrastructure with their own lifecycle:
 | `virtual_network_id` | StringValueOrRef | Yes | ARM ID of the network the zone becomes resolvable from (defaults to an AzureVirtualNetwork reference) |
 | `registration_enabled` | bool | No | Auto-register VM A records (default false; keep false for privatelink zones) |
 | `resolution_policy` | enum | No | `DEFAULT` or `NX_DOMAIN_REDIRECT` (unset = Azure's per-zone-type default) |
-| `tags` | map | No | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

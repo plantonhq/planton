@@ -1,7 +1,7 @@
-# Offline-plan test manifest. Exercises the full surface: two rules
-# (one live with two ordered targets and an explicit non-standard
-# port, one PARKED with enabled false and metadata annotations), the
-# endpoint binding, and user tags merged over the derived ones.
+# Offline-plan test manifest. Exercises the full surface: two rules (one live
+# with two ordered targets and an explicit non-standard port, one PARKED with
+# enabled false and metadata annotations), the endpoint binding, and user tags
+# merged with the derived ones.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzurePrivateDnsResolverForwardingRuleset
 metadata:

@@ -53,7 +53,7 @@ The module receives an `AzureManagedDiskIacInput` containing:
 - `target.spec.disk_encryption_set_id` / `secure_vm_disk_encryption_set_id` / `security_type` / `trusted_launch_enabled` -- the encryption and security surface (mutually exclusive sets; pairings enforced by the spec)
 - `target.spec.network_access_policy` / `disk_access_id` / `public_network_access_enabled` -- the export posture
 - `target.spec.optimized_frequent_attach_enabled` / `performance_plus_enabled` / `edge_zone` -- specialty toggles
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials, resolved by the shared provider builder (static client secret, keyless web identity, or ambient chain)
 
 Optional enums are mapped to their ARM strings only when explicitly set

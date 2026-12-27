@@ -35,7 +35,7 @@ The module receives an `AzureNatGatewayIacInput` containing:
 - `target.spec.idle_timeout_in_minutes` -- SNAT port hold time for idle TCP connections, 4-120; Azure defaults to 4
 - `target.spec.zones` -- optional single zone to pin a STANDARD gateway to; must be empty for STANDARD_V2
 - `target.spec.public_ip_ids` / `target.spec.public_ip_prefix_ids` -- ARM IDs of the addresses and ranges to SNAT through
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

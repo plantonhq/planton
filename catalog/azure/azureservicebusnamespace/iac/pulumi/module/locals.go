@@ -54,12 +54,15 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureservicebusnamespacev1a
 	// always returns the resolved literal string.
 	locals.ResourceGroupName = target.Spec.ResourceGroup.GetValue()
 
-	// Identity tags derived from metadata; user tags merge OVER these (the
-	// governance surface belongs to the user).
-	locals.AzureTags = map[string]string{
-		azuretagkeys.ResourceName: target.Metadata.Name,
-		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureServiceBusNamespace.String()),
+	// The user's spec tags first, then Planton's identity tags over them: the
+	// identity keys always win, since Planton finds and attributes the resource
+	// by them. Every other key (cost center, owner) is the user's.
+	locals.AzureTags = map[string]string{}
+	for key, value := range target.Spec.Tags {
+		locals.AzureTags[key] = value
 	}
+	locals.AzureTags[azuretagkeys.ResourceName] = target.Metadata.Name
+	locals.AzureTags[azuretagkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_AzureServiceBusNamespace.String())
 
 	if target.Metadata.Id != "" {
 		locals.AzureTags[azuretagkeys.ResourceId] = target.Metadata.Id
@@ -71,10 +74,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureservicebusnamespacev1a
 
 	if target.Metadata.Env != "" {
 		locals.AzureTags[azuretagkeys.Environment] = target.Metadata.Env
-	}
-
-	for key, value := range target.Spec.Tags {
-		locals.AzureTags[key] = value
 	}
 
 	return locals

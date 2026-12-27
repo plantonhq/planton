@@ -35,8 +35,7 @@ Event Hubs family.
   sku `Dedicated_{n}` from this count -- Dedicated is the only sku
   family Azure sells for clusters, so the tier name is a constant, not
   configuration
-- `tags` -- merged over the Planton-derived identity tags (user values
-  win)
+- `tags` -- merged with the Planton-derived identity tags (Planton's identity keys win)
 
 Know the moratorium: **Azure forbids deleting a cluster for 4 hours
 after creation.** A destroy inside that window retries until Azure

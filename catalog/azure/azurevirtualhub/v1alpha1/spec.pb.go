@@ -534,9 +534,9 @@ type AzureVirtualHubSpec struct {
 	// per-connection route-table customization and routing intent are
 	// mutually exclusive on ARM's side.
 	RoutingIntent *AzureVirtualHubRoutingIntent `protobuf:"bytes,14,opt,name=routing_intent,json=routingIntent,proto3" json:"routing_intent,omitempty"`
-	// Free-form tags applied to the hub, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins.
+	// Free-form tags applied to the hub, merged with the Planton-derived resource
+	// tags (organization, environment, resource id); Planton's identity keys
+	// always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,15,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

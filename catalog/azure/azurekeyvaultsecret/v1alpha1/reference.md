@@ -35,11 +35,10 @@ deploy time rather than stored in the manifest.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises the full surface: the
-# sensitive value (a literal here -- offline plans never reach Azure;
-# production manifests reference a managed secret instead), content
-# type, both RFC 3339 attributes, and user tags merged over the
-# derived ones.
+# Offline-plan test manifest. Exercises the full surface: the sensitive value (a
+# literal here -- offline plans never reach Azure; production manifests
+# reference a managed secret instead), content type, both RFC 3339 attributes,
+# and user tags merged with the derived ones.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureKeyVaultSecret
 metadata:
@@ -146,11 +145,11 @@ set it for credentials that rotate on a schedule.
 
 `map<string, string>`
 
-Free-form tags applied to the secret, merged over the
-Planton-derived resource tags (organization, environment,
-resource id); a user tag with the same key wins. Key Vault caps a
-secret at 15 tags (the provider's own bound, mirrored here so the
-merged map still fits). Updatable in place.
+Free-form tags applied to the secret, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name. Key Vault caps a secret
+at 15 tags (the provider's own bound, mirrored here so the merged map still
+fits). Updatable in place.
 
 - rule: {"map":{"maxPairs":"15"}}
 

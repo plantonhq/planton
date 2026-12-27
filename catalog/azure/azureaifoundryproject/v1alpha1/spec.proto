@@ -72,9 +72,9 @@ message AzureAiFoundryProjectSpec {
   // The display name shown in the Azure AI Foundry portal.
   string friendly_name = 8;
 
-  // Free-form tags applied to the project, merged over the
-  // Planton-derived resource tags (organization, environment,
-  // resource id); a user tag with the same key wins.
+  // Free-form tags applied to the project, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 9;
 
   // The provider enforces this pairing in its schema

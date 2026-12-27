@@ -128,9 +128,9 @@ message AzurePrivateLinkServiceSpec {
   // client-validation schemes that need a stable name).
   repeated string fqdns = 10 [(buf.validate.field).repeated.items.string.min_len = 1];
 
-  // Free-form tags applied to the service, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins.
+  // Free-form tags applied to the service, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 11;
 
   // ARM's create contracts, front-loaded where the error is actionable.

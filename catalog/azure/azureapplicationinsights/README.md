@@ -25,7 +25,7 @@ removed.
   false`), private-link-only ingestion and query paths
 - **Privacy** -- client IP masking (Azure's default, GDPR-friendly), BYO
   storage for profiler artifacts
-- **Governance tags** -- user tags merged over the Planton-derived metadata tags
+- **Governance tags** -- user tags merged with the Planton-derived metadata tags
 
 ## When to Use
 

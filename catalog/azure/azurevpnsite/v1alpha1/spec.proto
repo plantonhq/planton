@@ -88,9 +88,9 @@ message AzureVpnSiteSpec {
   // breakout.
   AzureVpnSiteO365Policy o365_policy = 9;
 
-  // Free-form tags applied to the object, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins.
+  // Free-form tags applied to the object, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 10;
 
   option (buf.validate.message).cel = {

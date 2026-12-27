@@ -376,11 +376,11 @@ message AzureAksClusterSpec {
   // inference workloads on the cluster (GPU provisioning, model serving).
   bool ai_toolchain_operator_enabled = 55;
 
-  // Free-form tags applied to the cluster, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins. Tags are Azure's governance
-  // surface -- Azure Policy enforces them and Microsoft Cost Management
-  // groups by them. Updatable in place.
+  // Free-form tags applied to the cluster, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name. Tags are Azure's
+  // governance surface -- Azure Policy enforces them and Microsoft Cost
+  // Management groups by them. Updatable in place.
   map<string, string> tags = 56;
 
   option (buf.validate.message).cel = {
@@ -684,8 +684,9 @@ message AzureAksClusterDefaultNodePool {
   // own default, a 10% surge.
   AzureAksClusterDefaultNodePoolUpgradeSettings upgrade_settings = 35;
 
-  // Free-form tags applied to the pool's VM scale set, merged over the
-  // Planton-derived resource tags; a user tag with the same key wins.
+  // Free-form tags applied to the pool's VM scale set, merged with the
+  // Planton-derived resource tags; Planton's identity keys always win over a
+  // user tag of the same name.
   map<string, string> tags = 36;
 
   option (buf.validate.message).cel = {

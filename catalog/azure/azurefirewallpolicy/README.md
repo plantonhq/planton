@@ -62,7 +62,7 @@ per policy, each deployed independently.
 | `sql_redirect_allowed` | bool | No | false | Allow SQL redirect ports in FQDN rules |
 | `private_ip_ranges` | list | No | IANA private | SNAT-exempt ranges |
 | `auto_learn_private_ranges_enabled` | bool | No | false | Learn SNAT ranges from routes |
-| `tags` | map | No | -- | User tags (merged over Planton-derived tags) |
+| `tags` | map | No | -- | User tags (merged with Planton-derived tags) |
 
 ## Outputs
 

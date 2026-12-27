@@ -267,11 +267,11 @@ type AzureFrontDoorProfileSpec struct {
 	// disabled. Azure scrubs ALL values of the selected part (the service
 	// supports only the match-everything operator on profiles).
 	LogScrubbingVariables []AzureFrontDoorProfileLogScrubbingVariable `protobuf:"varint,6,rep,packed,name=log_scrubbing_variables,json=logScrubbingVariables,proto3,enum=dev.planton.azure.azurefrontdoorprofile.v1alpha1.AzureFrontDoorProfileLogScrubbingVariable" json:"log_scrubbing_variables,omitempty"`
-	// Free-form tags applied to the profile, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins. Tags are Azure's governance
-	// surface -- Azure Policy enforces them and Microsoft Cost Management
-	// groups by them. Updatable in place.
+	// Free-form tags applied to the profile, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Microsoft Cost
+	// Management groups by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

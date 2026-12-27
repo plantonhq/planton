@@ -676,10 +676,10 @@ type AzureContainerAppSpec struct {
 	// authenticate with Azure services (Key Vault, ACR, Storage, etc.)
 	// without managing credentials.
 	Identity *AzureContainerAppIdentity `protobuf:"bytes,24,opt,name=identity,proto3" json:"identity,omitempty"`
-	// Free-form Azure resource tags applied to the app, merged over the
-	// platform's metadata-derived tags (user tags win on key collision) --
-	// the hooks for cost allocation, chargeback reports, and Azure Policy
-	// governance rules that filter or group by them. Updatable in place.
+	// Free-form Azure resource tags applied to the app, merged with the
+	// platform's metadata-derived tags (Planton's identity keys win on key
+	// collision) -- the hooks for cost allocation, chargeback reports, and Azure
+	// Policy governance rules that filter or group by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,25,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

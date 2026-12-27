@@ -7,7 +7,7 @@ Deploys an Azure Compute Gallery — the shared library an organization keeps it
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Compute gallery** — the gallery itself, with its description and optional sharing profile (Private, Groups, or Community with its public publishing identity)
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource ID); a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource ID); Planton's identity keys always win over a user tag of the same name
 
 ## Before You Deploy
 

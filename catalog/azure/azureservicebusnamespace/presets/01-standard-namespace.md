@@ -15,8 +15,7 @@ sessions, duplicate detection) that fits most production workloads.
 - **`sku: STANDARD`** -- multi-tenant with the full feature set;
   BASIC↔STANDARD changes update in place, but moving to PREMIUM later
   replaces the namespace
-- **`tags`** -- ARM tags are Azure's governance surface; user tags merge
-  over the platform's identity tags
+- **`tags`** -- ARM tags are Azure's governance surface; user tags merge with the platform's identity tags
 
 ## Values to Customize
 

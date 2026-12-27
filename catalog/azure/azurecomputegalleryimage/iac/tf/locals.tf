@@ -20,14 +20,14 @@ locals {
     var.metadata.id != null && var.metadata.id != ""
   ) ? { "planton_dev_id" = var.metadata.id } : {}
 
-  # Metadata-derived tags without the image's spec tags -- versions merge
-  # their OWN spec tags over this base instead of inheriting the image's.
+  # Planton's identity tags without the image's spec tags -- each version
+  # lays this base over its OWN spec tags instead of inheriting the image's.
   metadata_tags = merge(local.base_tags, local.org_tag, local.env_tag, local.id_tag)
 
-  # Metadata-derived tags first, then the user's spec tags merged over them:
-  # user tags deliberately win so an org's governance conventions (cost
-  # center, owner) can override the derived values where they collide.
-  final_tags = merge(local.metadata_tags, var.spec.tags)
+  # The user's spec tags first, then Planton's identity tags over them: the
+  # identity keys always win, since Planton finds and attributes the
+  # resource by them. Every other key (cost center, owner) is the user's.
+  final_tags = merge(var.spec.tags, local.metadata_tags)
 
   # The composed versions keyed by name -- the name is each version's
   # identity under the image (its ARM address segment).

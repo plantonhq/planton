@@ -108,10 +108,10 @@ message AzureMachineLearningComputeInstanceSpec {
   // contract -- changing the description replaces the instance).
   string description = 11;
 
-  // Free-form tags applied to the instance, merged over the
-  // Planton-derived resource tags (organization, environment,
-  // resource id); a user tag with the same key wins. Fixed at
-  // creation (the provider's own contract -- tags included, unusually).
+  // Free-form tags applied to the instance, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name. Fixed at creation (the
+  // provider's own contract -- tags included, unusually).
   map<string, string> tags = 12;
 }
 

@@ -27,7 +27,7 @@ The module receives an `AzureRouteTableIacInput` containing:
 - `target.spec.region` / `target.spec.resource_group` / `target.spec.name` -- the table's ARM identity (references resolved to literals by the platform)
 - `target.spec.routes` -- the user-defined routes; VIRTUAL_APPLIANCE routes carry the appliance IP (pairing enforced by spec validation)
 - `target.spec.bgp_route_propagation_enabled` -- Azure defaults to true; false is the forced-tunneling hardening
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

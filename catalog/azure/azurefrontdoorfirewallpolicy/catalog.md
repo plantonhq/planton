@@ -10,7 +10,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Custom rules** — your IP/geo allowlists, header exceptions, and per-client rate limits, evaluated first by ascending priority
 - **Managed rules** (PREMIUM only) — Microsoft_DefaultRuleSet and Bot Manager with set-wide exclusions and per-group/per-rule overrides
 - **Policy settings** — DETECTION/PREVENTION mode, request-body inspection, block-response status code and body, redirect URL, and log-scrubbing rules
-- **Azure Tags** — resource metadata tags (organization, environment, resource ID) merged with user tags; a user tag with the same key wins
+- **Azure Tags** — resource metadata tags (organization, environment, resource ID) merged with user tags; Planton's identity keys always win over a user tag of the same name
 
 ## Before You Deploy
 

@@ -33,7 +33,7 @@ The module receives an `AzurePublicIpPrefixIacInput` containing:
 - `target.spec.sku` / `target.spec.sku_tier` -- STANDARD/REGIONAL are Azure's defaults; STANDARD_V2 pairs with StandardV2 NAT gateways; GLOBAL is for cross-region load balancer frontends and requires STANDARD
 - `target.spec.zones` -- availability zones anchoring the range; multiple zones make it zone-redundant
 - `target.spec.custom_ip_prefix_id` -- optional BYOIP custom prefix to carve the range from
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins); the only field that updates in place
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win); the only field that updates in place
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

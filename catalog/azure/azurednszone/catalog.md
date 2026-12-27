@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Public DNS Zone** — a global Azure DNS zone (no region) for the specified domain, with four Azure-assigned name servers
 - **SOA Record customization** (optional) — when the spec carries an `soaRecord` block, the zone's Start of Authority record carries your contact email and timers instead of Azure's defaults; unlike a private zone's SOA, every field updates in place
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource id); a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource id); Planton's identity keys always win over a user tag of the same name
 
 Creating the zone does NOT make it authoritative on the internet: the domain resolves through this zone only once the name servers from `status.outputs.nameservers` are configured at the domain's registrar (or as NS records in the parent zone, for a subdomain delegation).
 

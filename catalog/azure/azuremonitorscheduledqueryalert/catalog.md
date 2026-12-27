@@ -7,7 +7,7 @@ Deploys an Azure Monitor scheduled query alert rule — the log-search alert. It
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Scheduled Query Rule** — a `Microsoft.Insights/scheduledQueryRules` resource (REGIONAL — it must live in the queried workspace's region) carrying the KQL conditions, cadence, severity, noise dials, optional managed identity, and action wiring
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

@@ -74,9 +74,9 @@ message AzurePrivateDnsRecordSpec {
   ];
 
   // Free-form tags applied to the record set (stored as ARM record-set
-  // metadata -- record sets carry no ARM tags proper), merged over the
-  // Planton-derived resource tags; a user tag with the same key wins.
-  // Updatable in place.
+  // metadata -- record sets carry no ARM tags proper), merged with the
+  // Planton-derived resource tags; Planton's identity keys always win over a
+  // user tag of the same name. Updatable in place.
   map<string, string> tags = 4;
 
   // IPv4 addresses this name answers with; multiple addresses

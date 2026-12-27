@@ -207,10 +207,10 @@ type AzureApplicationInsightsSpec struct {
 	// requirements on profiler artifacts; the storage account is linked to the
 	// resource outside this spec.
 	ForceCustomerStorageForProfiler bool `protobuf:"varint,14,opt,name=force_customer_storage_for_profiler,json=forceCustomerStorageForProfiler,proto3" json:"force_customer_storage_for_profiler,omitempty"`
-	// Tags to apply to the resource, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts). ARM tags are Azure's
-	// first-class governance surface -- Azure Policy enforces them and
-	// Microsoft Cost Management groups by them.
+	// Tags to apply to the resource, merged with the Planton-derived metadata
+	// tags (Planton's identity keys win on key conflicts). ARM tags are Azure's
+	// first-class governance surface -- Azure Policy enforces them and Microsoft
+	// Cost Management groups by them.
 	Tags          map[string]string `protobuf:"bytes,15,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

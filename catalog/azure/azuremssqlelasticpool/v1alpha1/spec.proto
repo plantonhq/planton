@@ -115,9 +115,9 @@ message AzureMssqlElasticPoolSpec {
   // "SQL_Default". Databases in the pool inherit this window.
   optional string maintenance_configuration_name = 13 [(dev.planton.shared.options.default) = "SQL_Default"];
 
-  // Free-form tags applied to the pool, merged over the Planton-derived
-  // resource tags (organization, environment, resource id); a user tag
-  // with the same key wins.
+  // Free-form tags applied to the pool, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 14;
 
   option (buf.validate.message).cel = {

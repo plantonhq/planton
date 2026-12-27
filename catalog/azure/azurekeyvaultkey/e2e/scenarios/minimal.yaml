@@ -2,12 +2,12 @@
 # capability pair) with a rotation policy, in the fixture vault.
 #
 # The vault reference resolves against the registry prerequisite's captured
-# outputs through the field's default kind. The rotation policy exercises
-# the paired expire_after/notify_before_expiry seam AND the automatic
-# trigger; the wrap/unwrap key_opts exercise the enum vocabulary. The
-# versionless_id / resource_versionless_id outputs -- the composition seams
-# CMK consumers reference -- must populate on both engines. User tags
-# exercise the merge-over-metadata-tags path.
+# outputs through the field's default kind. The rotation policy exercises the
+# paired expire_after/notify_before_expiry seam AND the automatic trigger; the
+# wrap/unwrap key_opts exercise the enum vocabulary. The versionless_id /
+# resource_versionless_id outputs -- the composition seams CMK consumers
+# reference -- must populate on both engines. User tags exercise the
+# merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureKeyVaultKey
 metadata:

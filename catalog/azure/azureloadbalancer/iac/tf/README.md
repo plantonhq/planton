@@ -67,7 +67,7 @@ Key spec fields:
 | `rules` | no | Frontend port/protocol to pool/port mappings: `backend_pool_names` (two only on GATEWAY), `probe_name`, `load_distribution`, `idle_timeout_in_minutes`, `floating_ip_enabled`, `tcp_reset_enabled`, `disable_outbound_snat`. Protocol `ALL` + ports 0 = HA ports |
 | `nat_rules` | no | Single-target mode (`frontend_port`; the NIC association completes it) XOR pool-style mode (`backend_pool_name` + `frontend_port_start`/`_end`); plus `backend_port`, `floating_ip_enabled`, `tcp_reset_enabled`, `idle_timeout_in_minutes` (4-30) |
 | `outbound_rules` | no | Explicit SNAT: `frontend_ip_configuration_names` (public frontends), `backend_pool_name`, `protocol`, `allocated_outbound_ports` (default 1024; 0 = divide evenly), `tcp_reset_enabled`, `idle_timeout_in_minutes` |
-| `tags` | no | User tags, merged over metadata-derived tags (user wins) |
+| `tags` | no | User tags, merged with metadata-derived tags (Planton's identity keys win) |
 
 Enum-typed fields arrive as the FULL proto value name and are mapped to
 ARM values internally (`STANDARD` becomes `Standard`, `PROBE_HTTP`

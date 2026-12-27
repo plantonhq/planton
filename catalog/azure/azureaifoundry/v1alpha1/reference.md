@@ -368,9 +368,9 @@ The display name shown in the Azure AI Foundry portal.
 
 `map<string, string>`
 
-Free-form tags applied to the hub, merged over the
-Planton-derived resource tags (organization, environment,
-resource id); a user tag with the same key wins.
+Free-form tags applied to the hub, merged with the Planton-derived resource
+tags (organization, environment, resource id); Planton's identity keys
+always win over a user tag of the same name.
 
 ## Outputs
 

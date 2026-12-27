@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Network Security Group** — a stateful firewall resource in the specified resource group and region, with a name matching your manifest
 - **Security Rules** — one rule per entry in the `securityRules` array, each realized as its own ARM rule resource under the group. An empty list is meaningful: Azure's implicit default rules then govern (allow VNet-internal traffic and load-balancer probes, deny all other inbound, allow all outbound)
-- **Azure Tags** — user tags merged over the Planton-derived resource tags (organization, environment, resource ID); a user tag with the same key wins
+- **Azure Tags** — user tags merged with the Planton-derived resource tags (organization, environment, resource ID); Planton's identity keys always win over a user tag of the same name
 
 ## Before You Deploy
 

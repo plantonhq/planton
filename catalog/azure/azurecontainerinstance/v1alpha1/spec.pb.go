@@ -249,9 +249,8 @@ type AzureContainerInstanceSpec struct {
 	// silently never applied (the provider's update path skips it), so
 	// treat it as create-only in practice.
 	KeyVaultUserAssignedIdentityId *v1.StringValueOrRef `protobuf:"bytes,21,opt,name=key_vault_user_assigned_identity_id,json=keyVaultUserAssignedIdentityId,proto3" json:"key_vault_user_assigned_identity_id,omitempty"`
-	// Tags to apply to the group, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts). Updatable in
-	// place.
+	// Tags to apply to the group, merged with the Planton-derived metadata tags
+	// (Planton's identity keys win on key conflicts). Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,22,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **DNS Record Set** — one record set of the payload's type in the target zone, carrying every value listed (multiple A/AAAA addresses round-robin)
 - **Alias wiring** (A/AAAA/CNAME only) — when the payload carries `targetResourceId` instead of literal values, Azure keeps the answer in sync with the referenced resource: a Public IP's address change follows automatically, with no drift window. Alias records also work at the zone apex, where DNS forbids CNAME
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource id), stored as ARM record-set metadata
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource id), stored as ARM record-set metadata
 
 **One record set per (name, type)**: Azure stores all values for a (name, type) pair as one record set. A second Azure DNS Record with the same name and type in the same zone conflicts with this one rather than merging into it — declare all values in one resource.
 

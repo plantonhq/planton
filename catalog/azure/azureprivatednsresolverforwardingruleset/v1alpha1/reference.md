@@ -35,10 +35,10 @@ and query volume bill.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises the full surface: two rules
-# (one live with two ordered targets and an explicit non-standard
-# port, one PARKED with enabled false and metadata annotations), the
-# endpoint binding, and user tags merged over the derived ones.
+# Offline-plan test manifest. Exercises the full surface: two rules (one live
+# with two ordered targets and an explicit non-standard port, one PARKED with
+# enabled false and metadata annotations), the endpoint binding, and user tags
+# merged with the derived ones.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzurePrivateDnsResolverForwardingRuleset
 metadata:
@@ -222,10 +222,10 @@ rule's owner or ticket. Updatable in place.
 
 `map<string, string>`
 
-Free-form tags applied to the ruleset, merged over the
-Planton-derived resource tags (organization, environment,
-resource id); a user tag with the same key wins. (Individual
-rules carry no tags -- ARM gives them a metadata map instead.)
+Free-form tags applied to the ruleset, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name. (Individual rules carry
+no tags -- ARM gives them a metadata map instead.)
 
 ## Validation Rules
 

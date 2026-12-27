@@ -199,9 +199,9 @@ type AzureBastionHostSpec struct {
 	// Empty deploys regionally. FIXED AT CREATION -- any change replaces
 	// the host.
 	Zones []string `protobuf:"bytes,15,rep,name=zones,proto3" json:"zones,omitempty"`
-	// Free-form tags applied to the host, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins.
+	// Free-form tags applied to the host, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,16,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

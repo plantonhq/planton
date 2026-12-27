@@ -40,7 +40,7 @@ Key spec fields:
 | `resource_group` | yes | Resource group name |
 | `name` | yes | Group name, unique within the resource group |
 | `security_rules` | no | 5-tuple filters: `priority` (100-4096, lowest first), `direction` (`INBOUND`/`OUTBOUND`), `access` (`ALLOW`/`DENY`), `protocol` (`ANY`/`TCP`/`UDP`/`ICMP`/`AH`/`ESP`; `ANY` is ARM's `*`); ports and each address side take exactly one form, unset means any |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

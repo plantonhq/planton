@@ -439,9 +439,9 @@ type AzureFirewallPolicySpec struct {
 	// private_ip_ranges list. Azure only records "Enabled" -- turning it
 	// back off is done by omission on the wire.
 	AutoLearnPrivateRangesEnabled bool `protobuf:"varint,16,opt,name=auto_learn_private_ranges_enabled,json=autoLearnPrivateRangesEnabled,proto3" json:"auto_learn_private_ranges_enabled,omitempty"`
-	// Free-form tags applied to the policy, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins.
+	// Free-form tags applied to the policy, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,17,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

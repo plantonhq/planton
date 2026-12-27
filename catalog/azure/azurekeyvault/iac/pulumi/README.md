@@ -34,7 +34,7 @@ The module receives an `AzureKeyVaultIacInput` containing:
 - `target.spec.purge_protection_enabled` -- irreversible once on; destroy then schedules deletion instead of purging
 - `target.spec.soft_delete_retention_days` -- 7-90 (Azure default 90); fixed at creation
 - `target.spec.network_acls` -- default_action + bypass + IP/subnet allowlists; unspecified bypass materializes Azure's default (AzureServices)
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 Optional fields with true/non-zero defaults are presence-guarded: an unset

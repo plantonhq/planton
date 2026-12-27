@@ -30,11 +30,10 @@ delete the protections first, then delete the vault.
 # Offline-plan test manifest. Exercises the deep seams: the geo-redundant
 # default with cross-region restore, an Unlocked immutability posture,
 # customer-managed-key encryption with the versionless key URI and
-# infrastructure encryption, a system-assigned identity, the two
-# engine-portable monitoring switches, the composed Resource Guard
-# association, and user tags merged over the derived ones. The three
-# v5-only monitoring switches stay unset by design (canonical manifests
-# never exercise PARITY-EXCEPTION fields).
+# infrastructure encryption, a system-assigned identity, the two engine-portable
+# monitoring switches, the composed Resource Guard association, and user tags
+# merged with the derived ones. The three v5-only monitoring switches stay unset
+# by design (canonical manifests never exercise PARITY-EXCEPTION fields).
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureRecoveryServicesVault
 metadata:
@@ -386,9 +385,9 @@ creation.
 
 `map<string, string>`
 
-Free-form tags applied to the vault, merged over the
-Planton-derived resource tags (organization, environment,
-resource id); a user tag with the same key wins.
+Free-form tags applied to the vault, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name.
 
 ## Validation Rules
 

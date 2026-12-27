@@ -7,7 +7,7 @@ Deploys an Azure Function App on the Flex Consumption plan — Azure's newest se
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Flex Consumption Function App** — the Microsoft.Web site with its runtime declaration, deployment-storage binding, scale configuration (instance memory, fan-out ceiling, HTTP concurrency, always-ready pools), site configuration, app settings, connection strings, managed identity, and Easy Auth v2
-- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

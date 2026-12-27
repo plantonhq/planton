@@ -20,12 +20,12 @@ locals {
     var.metadata.id != null && var.metadata.id != ""
   ) ? { "planton_dev_id" = var.metadata.id } : {}
 
-  # Metadata-derived tags first, then the user's spec tags merged over them:
-  # user tags deliberately win so an org's governance conventions (cost
-  # center, owner) can override the derived values where they collide.
+  # The user's spec tags first, then Planton's identity tags over them: the
+  # identity keys always win, since Planton finds and attributes the
+  # resource by them. Every other key (cost center, owner) is the user's.
   # NOTE: instance tags are ForceNew on the provider -- changing any tag
   # replaces the instance (its OS disk and local files go with it).
-  final_tags = merge(local.base_tags, local.org_tag, local.env_tag, local.id_tag, var.spec.tags)
+  final_tags = merge(var.spec.tags, local.base_tags, local.org_tag, local.env_tag, local.id_tag)
 
   # The spec's identity flavors to the provider's comma-joined wire values.
   identity_type_wire = {

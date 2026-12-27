@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Image definition** — the image's identity, OS type, architecture, Hyper-V generation, security posture, and advisory sizing, inside the referenced gallery
 - **Image versions** — one per entry in the `versions` list, each built from its declared source and replicated to its target regions with per-region replica counts, storage types, and optional customer-managed-key encryption
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags on both the definition and each version; a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags on both the definition and each version; Planton's identity keys always win over a user tag of the same name
 
 ## Before You Deploy
 

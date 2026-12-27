@@ -381,7 +381,7 @@ variable "spec" {
     }))
     ai_toolchain_operator_enabled = optional(bool, false)
 
-    # Free-form user tags, merged over the metadata-derived tags.
+    # Free-form user tags, merged with the metadata-derived tags.
     tags = optional(map(string), {})
   })
 }

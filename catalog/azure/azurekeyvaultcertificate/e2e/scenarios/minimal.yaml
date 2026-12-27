@@ -4,11 +4,11 @@
 # The vault reference resolves against the registry prerequisite's captured
 # outputs through the field's default kind. Issuer "Self" keeps enrollment
 # synchronous and dependency-free (a CA issuer would park the operation
-# pending). The policy exercises the full generate path: key properties,
-# an AUTO_RENEW lifetime action at the conventional 80% trigger, the PKCS12
-# secret face, and X.509 properties with a DNS SAN. The secret_id /
+# pending). The policy exercises the full generate path: key properties, an
+# AUTO_RENEW lifetime action at the conventional 80% trigger, the PKCS12 secret
+# face, and X.509 properties with a DNS SAN. The secret_id /
 # versionless_secret_id outputs -- the seam TLS terminators consume -- must
-# populate on both engines. User tags exercise the merge-over-metadata-tags
+# populate on both engines. User tags exercise the merge-with-metadata-tags
 # path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureKeyVaultCertificate

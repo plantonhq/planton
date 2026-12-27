@@ -383,14 +383,18 @@ func buildDefaultNodePool(spec *azureaksclusterv1alpha1.AzureAksClusterSpec, loc
 	}
 	poolArgs.UpgradeSettings = upgradeArgs
 
-	// Pool tags: the cluster-wide merged tags, with the pool's own user
-	// tags merged over them (pool tags win) -- mirroring the Terraform
+	// Pool tags: the cluster's spec tags, then the pool's own over them, then
+	// Planton's identity tags over both -- a pool tag specializes a cluster
+	// tag and neither replaces an identity key, mirroring the Terraform
 	// module's merge order.
 	poolTags := map[string]string{}
-	for k, v := range locals.AzureTags {
+	for k, v := range locals.AzureAksCluster.Spec.Tags {
 		poolTags[k] = v
 	}
 	for k, v := range pool.Tags {
+		poolTags[k] = v
+	}
+	for k, v := range locals.IdentityTags {
 		poolTags[k] = v
 	}
 	poolArgs.Tags = pulumi.ToStringMap(poolTags)

@@ -40,7 +40,7 @@ Key spec fields:
 | `sku` / `sku_tier` | no | `STANDARD`/`REGIONAL` are Azure's defaults; `STANDARD_V2` pairs with StandardV2 NAT gateways; `GLOBAL` requires `STANDARD` |
 | `zones` | no | Availability zones anchoring the range; multiple zones make it zone-redundant |
 | `custom_ip_prefix_id` | no | BYOIP custom prefix ARM ID to carve the range from |
-| `tags` | no | User tags, merged over metadata-derived tags; the only field that updates in place |
+| `tags` | no | User tags, merged with metadata-derived tags; the only field that updates in place |
 
 ## Outputs
 

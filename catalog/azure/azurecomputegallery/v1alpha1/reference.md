@@ -186,8 +186,8 @@ community consumers.
 
 `map<string, string>`
 
-Tags to apply to the gallery, merged over the Planton-derived
-metadata tags (user values win on key conflicts).
+Tags to apply to the gallery, merged with the Planton-derived metadata tags
+(Planton's identity keys win on key conflicts).
 
 ## Outputs
 

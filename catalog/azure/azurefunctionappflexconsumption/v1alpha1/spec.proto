@@ -330,11 +330,10 @@ message AzureFunctionAppFlexConsumptionSpec {
   // Vault reference), never inline in this block.
   AzureFunctionAppFlexConsumptionAuthSettingsV2 auth_settings_v2 = 30;
 
-  // Free-form Azure resource tags applied to the Function App, merged
-  // over the platform's metadata-derived tags (user tags win on key
-  // collision) -- the hooks for cost allocation, chargeback reports, and
-  // Azure Policy governance rules that filter or group by them.
-  // Updatable in place.
+  // Free-form Azure resource tags applied to the Function App, merged with the
+  // platform's metadata-derived tags (Planton's identity keys win on key
+  // collision) -- the hooks for cost allocation, chargeback reports, and Azure
+  // Policy governance rules that filter or group by them. Updatable in place.
   map<string, string> tags = 31;
 
   option (buf.validate.message).cel = {

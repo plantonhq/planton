@@ -392,9 +392,9 @@ type AzureCognitiveAccountSpec struct {
 	// Bring-your-own-storage: the storage accounts the service stores
 	// customer data in (Speech, Custom Vision and friends).
 	Storage []*AzureCognitiveAccountStorage `protobuf:"bytes,24,rep,name=storage,proto3" json:"storage,omitempty"`
-	// Free-form tags applied to the account, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins.
+	// Free-form tags applied to the account, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags map[string]string `protobuf:"bytes,25,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Responsible-AI blocklists on the account: named containers for
 	// custom blocked words/patterns that rai_policies can reference.

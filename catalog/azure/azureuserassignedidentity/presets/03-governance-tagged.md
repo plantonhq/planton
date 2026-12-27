@@ -6,9 +6,9 @@ data-residency / blast-radius control), and governance tags carry the
 ownership and cost-attribution conventions Azure Policy can enforce and
 Microsoft Cost Management groups by.
 
-User tags merge over the Planton-derived resource tags (organization,
-environment, resource id), and a user tag with the same key wins -- so your
-org's conventions always take precedence.
+User tags merge with the Planton-derived resource tags (organization,
+environment, resource id). Planton's identity keys always win over a user tag
+of the same name; every other key carries your org's conventions as written.
 
 ## When to Use
 

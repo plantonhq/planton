@@ -73,9 +73,9 @@ type AzureExpressRouteGatewaySpec struct {
 	// PEERING to the hub. Each connection's ARM ID surfaces in the
 	// connection_ids output map under its name.
 	Connections []*AzureExpressRouteGatewayConnection `protobuf:"bytes,7,rep,name=connections,proto3" json:"connections,omitempty"`
-	// Free-form tags applied to the gateway, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins.
+	// Free-form tags applied to the gateway, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,8,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

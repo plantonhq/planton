@@ -3,11 +3,11 @@
 #
 # The resource-group reference resolves against the registry prerequisite's
 # captured outputs through the field's default kind. Zones 1-3 exercise
-# zone-redundancy (eastus has three zones); the DNS label with
-# TENANT_REUSE exercises the scope-hashed label path (the fqdn output must
-# populate on both engines) without needing a region-unique name; the
-# raised idle timeout exercises the optional int's non-default value. User
-# tags exercise the merge-over-metadata-tags path.
+# zone-redundancy (eastus has three zones); the DNS label with TENANT_REUSE
+# exercises the scope-hashed label path (the fqdn output must populate on both
+# engines) without needing a region-unique name; the raised idle timeout
+# exercises the optional int's non-default value. User tags exercise the
+# merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzurePublicIp
 metadata:

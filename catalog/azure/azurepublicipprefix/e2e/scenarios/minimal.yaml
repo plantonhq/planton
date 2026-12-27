@@ -2,12 +2,12 @@
 # two addresses) in the fixture resource group.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs through the field's default kind. The explicit /31
-# exercises the non-default prefix length (Azure defaults to /28) and keeps
-# the per-minute reservation cost minimal; SKU/tier/version stay unset so
-# both engines exercise the let-Azure-default path. The ip_prefix output --
-# the actual reserved CIDR, known only after creation -- must populate on
-# both engines. User tags exercise the merge-over-metadata-tags path.
+# captured outputs through the field's default kind. The explicit /31 exercises
+# the non-default prefix length (Azure defaults to /28) and keeps the per-minute
+# reservation cost minimal; SKU/tier/version stay unset so both engines exercise
+# the let-Azure-default path. The ip_prefix output -- the actual reserved CIDR,
+# known only after creation -- must populate on both engines. User tags exercise
+# the merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzurePublicIpPrefix
 metadata:

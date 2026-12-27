@@ -101,10 +101,15 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureapplicationgatewayv1al
 	// module's derivation.
 	locals.GatewayIpConfigName = target.Spec.Name + "-gateway-ip"
 
-	locals.AzureTags = map[string]string{
-		azuretagkeys.ResourceName: target.Metadata.Name,
-		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureApplicationGateway.String()),
+	// The user's spec tags first, then Planton's identity tags over them: the
+	// identity keys always win, since Planton finds and attributes the resource
+	// by them. Every other key (cost center, owner) is the user's.
+	locals.AzureTags = map[string]string{}
+	for key, value := range target.Spec.Tags {
+		locals.AzureTags[key] = value
 	}
+	locals.AzureTags[azuretagkeys.ResourceName] = target.Metadata.Name
+	locals.AzureTags[azuretagkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_AzureApplicationGateway.String())
 
 	if target.Metadata.Id != "" {
 		locals.AzureTags[azuretagkeys.ResourceId] = target.Metadata.Id
@@ -116,13 +121,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azureapplicationgatewayv1al
 
 	if target.Metadata.Env != "" {
 		locals.AzureTags[azuretagkeys.Environment] = target.Metadata.Env
-	}
-
-	// The user's spec tags merge over the metadata-derived tags -- user
-	// tags deliberately win so an org's governance conventions can
-	// override the derived values where they collide.
-	for key, value := range target.Spec.Tags {
-		locals.AzureTags[key] = value
 	}
 
 	return locals

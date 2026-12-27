@@ -32,7 +32,7 @@ The module receives an `AzurePrivateLinkServiceIacInput` containing:
 - `target.spec.nat_ip_configurations` -- 1-8 NAT addresses on policies-disabled subnets, exactly one primary
 - `target.spec.load_balancer_frontend_ip_configuration_ids` / `target.spec.destination_ip_address` -- the traffic destination (exactly one form)
 - `target.spec.visibility_subscription_ids` / `target.spec.auto_approval_subscription_ids` -- discoverability and approval
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials
 
 ## Outputs

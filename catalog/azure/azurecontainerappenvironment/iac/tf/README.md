@@ -24,7 +24,7 @@ tf/
 
 - Enum vocabularies (logs destination, public network access, workload profile SKUs, identity types) arrive as the spec enum's name strings and are mapped to ARM wire values in `locals.tf` -- a vocabulary drift fails at plan time rather than deploying something wrong.
 - `logs_destination` unset with a workspace deploys `log-analytics` (azurerm's own legacy inference), unset without one omits the property (streaming-only).
-- User `spec.tags` merge over the metadata-derived tags; user tags win on key collision.
+- User `spec.tags` merge with the metadata-derived tags; Planton's identity keys win on key collision.
 
 ## Validation
 

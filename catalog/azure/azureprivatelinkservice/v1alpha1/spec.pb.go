@@ -107,9 +107,9 @@ type AzurePrivateLinkServiceSpec struct {
 	// to consumers on their private-endpoint connections (for TLS-name or
 	// client-validation schemes that need a stable name).
 	Fqdns []string `protobuf:"bytes,10,rep,name=fqdns,proto3" json:"fqdns,omitempty"`
-	// Free-form tags applied to the service, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins.
+	// Free-form tags applied to the service, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,11,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

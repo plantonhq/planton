@@ -973,11 +973,11 @@ type AzureFrontDoorFirewallPolicySpec struct {
 	// Omit to leave scrubbing off. WAF log scrubbing is an Azure PREVIEW
 	// feature.
 	LogScrubbing *AzureFrontDoorFirewallPolicyLogScrubbing `protobuf:"bytes,14,opt,name=log_scrubbing,json=logScrubbing,proto3" json:"log_scrubbing,omitempty"`
-	// Free-form tags applied to the policy, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins. Tags are Azure's governance
-	// surface -- Azure Policy enforces them and Microsoft Cost Management
-	// groups by them. Updatable in place.
+	// Free-form tags applied to the policy, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Microsoft Cost
+	// Management groups by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,15,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

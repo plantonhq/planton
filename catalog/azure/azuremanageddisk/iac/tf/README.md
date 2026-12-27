@@ -74,7 +74,7 @@ Key spec fields:
 | `optimized_frequent_attach_enabled` | no | Skip fault-domain alignment for very frequent attach/detach cycles |
 | `performance_plus_enabled` | no | Raise the baseline performance of an eligible 512 GiB+ disk; fixed at creation |
 | `edge_zone` | no | Azure Edge Zone pinning; fixed at creation |
-| `tags` | no | User tags, merged over metadata-derived tags (user wins) |
+| `tags` | no | User tags, merged with metadata-derived tags (Planton's identity keys win) |
 
 The module maps the spec enums' name strings to ARM values internally
 (e.g. `PREMIUM_V2_LRS` becomes `PremiumV2_LRS`, `FROM_IMAGE` becomes

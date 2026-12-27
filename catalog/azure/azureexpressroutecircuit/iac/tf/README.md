@@ -38,7 +38,7 @@ Key spec fields:
 | `rate_limiting_enabled` | no | Direct circuits only (ARM EnableDirectPortRateLimit) |
 | `authorization_key` | no | The key this circuit REDEEMS (sensitive) |
 | `authorizations` | no | Keys this circuit ISSUES, by name |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

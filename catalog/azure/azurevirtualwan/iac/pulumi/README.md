@@ -29,7 +29,7 @@ The module receives an `AzureVirtualWanIacInput` containing:
 - `target.spec.disable_vpn_encryption` / `allow_branch_to_branch_traffic` -- transit policy
 - `target.spec.office365_local_breakout_category` -- local breakout scope
 - `target.spec.type` -- "Standard" (default) or "Basic"
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials
 
 ## Outputs

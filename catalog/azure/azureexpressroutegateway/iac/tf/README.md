@@ -29,7 +29,7 @@ Key spec fields:
 | `scale_units` | yes | The capacity floor (1-10, ~2 Gbps each); updatable in place |
 | `allow_non_virtual_wan_traffic` | no | Off by default (WAN networks only) |
 | `connections` | no | The composed circuit-peering connections |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

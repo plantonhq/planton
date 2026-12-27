@@ -51,7 +51,7 @@ Key spec fields:
 | `vpn_client_configuration` | no | Point-to-site: pool, Entra ID/cert/RADIUS auth, protocols |
 | `nat_rules` | no | Composed NAT rules; ids surface in `nat_rule_ids` |
 | `minimum_scale_unit` / `maximum_scale_unit` | no | ER_GW_SCALE autoscale bounds (this engine only) |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

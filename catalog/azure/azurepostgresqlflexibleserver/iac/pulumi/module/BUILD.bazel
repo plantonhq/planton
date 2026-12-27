@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
@@ -18,5 +18,16 @@ go_library(
         "@com_github_pulumi_pulumi_azure_sdk_v6//go/azure/core",
         "@com_github_pulumi_pulumi_azure_sdk_v6//go/azure/postgresql",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["locals_test.go"],
+    embed = [":module"],
+    deps = [
+        "//catalog/azure/azurepostgresqlflexibleserver/v1alpha1",
+        "//pkg/iac/pulumi/pulumimodule/provider/azure/azuretagkeys",
+        "//shared",
     ],
 )

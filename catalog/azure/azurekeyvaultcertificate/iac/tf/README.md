@@ -36,7 +36,7 @@ Key spec fields:
 | `key_vault_id` | yes | The vault's ARM ID (resolved from an AzureKeyVault reference); ForceNew |
 | `certificate` | one of | Import: base64 `contents` + optional `password` (both sensitive -- the bundle carries the private key); changing contents imports a new VERSION |
 | `certificate_policy` | one of | Generate/govern: `issuer_name` ("Self"/"Unknown"/CA issuer name), `key_properties`, `lifetime_actions` (enum names mapped through exhaustive vocabularies in locals), `secret_properties.content_type` (PKCS12/PEM → media types), `x509_certificate_properties` |
-| `tags` | no | User tags, merged over metadata-derived tags (user wins) |
+| `tags` | no | User tags, merged with metadata-derived tags (Planton's identity keys win) |
 
 Everything in the policy except `lifetime_actions` creates a new
 certificate version when changed; lifetime actions update in place.

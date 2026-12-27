@@ -29,11 +29,10 @@ field). The guard itself is a free configuration object.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises the full surface: the
-# exclusion list (present here to prove the wire shape -- production
-# guidance is an EMPTY list, which guards everything; entries must be
-# operations ARM allows excluding, never the MUA-mandatory set) and
-# user tags merged over the derived ones.
+# Offline-plan test manifest. Exercises the full surface: the exclusion list
+# (present here to prove the wire shape -- production guidance is an EMPTY list,
+# which guards everything; entries must be operations ARM allows excluding,
+# never the MUA-mandatory set) and user tags merged with the derived ones.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureDataProtectionResourceGuard
 metadata:
@@ -123,9 +122,9 @@ lands at admission, not at deploy.
 
 `map<string, string>`
 
-Free-form tags applied to the guard, merged over the
-Planton-derived resource tags (organization, environment,
-resource id); a user tag with the same key wins.
+Free-form tags applied to the guard, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name.
 
 ## Outputs
 

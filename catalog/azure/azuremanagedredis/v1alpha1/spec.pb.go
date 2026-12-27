@@ -559,11 +559,11 @@ type AzureManagedRedisSpec struct {
 	// an instance without its database is an administrative transient,
 	// not a deployable target (Azure rejects creating one).
 	DefaultDatabase *AzureManagedRedisDatabase `protobuf:"bytes,9,opt,name=default_database,json=defaultDatabase,proto3" json:"default_database,omitempty"`
-	// Free-form tags applied to the instance, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins. Tags are Azure's governance
-	// surface -- Azure Policy enforces them and Microsoft Cost Management
-	// groups by them. Updatable in place.
+	// Free-form tags applied to the instance, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Microsoft Cost
+	// Management groups by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

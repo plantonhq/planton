@@ -655,15 +655,15 @@ replacement on removal).
 
 `map<string, string>`
 
-Tags to apply to the version, merged over the Planton-derived
-metadata tags (user values win on key conflicts).
+Tags to apply to the version, merged with the Planton-derived metadata tags
+(Planton's identity keys win on key conflicts).
 
 ### spec.tags
 
 `map<string, string>`
 
-Tags to apply to the image definition, merged over the
-Planton-derived metadata tags (user values win on key conflicts).
+Tags to apply to the image definition, merged with the Planton-derived
+metadata tags (Planton's identity keys win on key conflicts).
 
 ## Validation Rules
 

@@ -10,7 +10,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Private Service Connection** — the connection block from the spec: either a Private Link-enabled Azure resource plus its sub-resource (group ID), or a partner's Private Link Service alias; auto-approved by default, or a manual request carrying your message to the target's owner
 - **Private DNS Zone Group** — created when `privateDnsZoneIds` lists zones; registers the endpoint's IP as an A-record in each referenced Private DNS zone so the service FQDN resolves to the private IP within linked networks
 - **ASG Associations** — when `applicationSecurityGroupIds` lists groups, the endpoint's network interface joins them so NSG rules can govern its traffic by workload group
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource id); a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource id); Planton's identity keys always win over a user tag of the same name
 
 ## Before You Deploy
 

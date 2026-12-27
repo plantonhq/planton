@@ -1,9 +1,8 @@
-# Offline-plan test manifest. Exercises the full dedicated-
-# infrastructure surface: STANDARD with the feature knobs, explicit
-# scale units, zone redundancy, clipboard disabled, and user tags
-# merged over the derived ones. (The Developer shape is exercised by
-# its own offline plan -- its virtual_network_id arm is exclusive with
-# this one's ip_configuration by SKU.)
+# Offline-plan test manifest. Exercises the full dedicated- infrastructure
+# surface: STANDARD with the feature knobs, explicit scale units, zone
+# redundancy, clipboard disabled, and user tags merged with the derived ones.
+# (The Developer shape is exercised by its own offline plan -- its
+# virtual_network_id arm is exclusive with this one's ip_configuration by SKU.)
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureBastionHost
 metadata:

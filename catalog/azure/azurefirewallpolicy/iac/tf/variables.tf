@@ -123,8 +123,8 @@ variable "spec" {
     # is by omission, so the module sends the flag only when true.
     auto_learn_private_ranges_enabled = optional(bool, false)
 
-    # Free-form user tags, merged over the metadata-derived tags (user
-    # tags win on key collision).
+    # Free-form user tags, merged with the metadata-derived tags (Planton's
+    # identity keys win on key collision).
     tags = optional(map(string), {})
   })
 }

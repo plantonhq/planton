@@ -60,7 +60,7 @@ resource itself.
 | `flow_timeout_in_minutes` | int | No | Connection-tracking timeout, 4-30 (unset = Azure's 4-minute default) |
 | `private_endpoint_vnet_policies` | enum | No | Network-wide private endpoint policy: `BASIC` (unset = Disabled) |
 | `edge_zone` | string | No | Deploy into an Azure Edge Zone instead of the main region |
-| `tags` | map | No | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

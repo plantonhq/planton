@@ -81,7 +81,7 @@ are resolved to literal ARM IDs by the platform before the module runs):
 | `additional_capabilities` | no | Ultra SSD attachability, hibernation |
 | `secrets` | no | Key Vault certificates installed at provisioning (Windows entries name a certificate store) |
 | `edge_zone` | no | Edge Zone pinning |
-| `tags` | no | User tags merged over the metadata-derived tags (user wins on collision) |
+| `tags` | no | User tags merged with the metadata-derived tags (Planton's identity keys win on collision) |
 
 Only explicit spec choices are ever sent to ARM (null otherwise), so an
 unspecified field and Azure's default deploy identically.

@@ -1350,9 +1350,9 @@ an AzureUserAssignedIdentity's ARM id.
 
 `map<string, string>`
 
-Free-form Azure resource tags applied to the job, merged over the
-platform's metadata-derived tags (user tags win on key collision).
-Updatable in place.
+Free-form Azure resource tags applied to the job, merged with the
+platform's metadata-derived tags (Planton's identity keys win on key
+collision). Updatable in place.
 
 ## Validation Rules
 

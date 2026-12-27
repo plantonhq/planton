@@ -69,10 +69,10 @@ type AzureEventHubClusterSpec struct {
 	// configuration). Scaling updates in place; 1 CU is the entry size.
 	// Default: 1
 	CapacityUnits *int32 `protobuf:"varint,4,opt,name=capacity_units,json=capacityUnits,proto3,oneof" json:"capacity_units,omitempty"`
-	// Tags to apply to the cluster, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts). ARM tags are
-	// Azure's first-class governance surface -- Azure Policy enforces them
-	// and Microsoft Cost Management groups by them.
+	// Tags to apply to the cluster, merged with the Planton-derived metadata tags
+	// (Planton's identity keys win on key conflicts). ARM tags are Azure's
+	// first-class governance surface -- Azure Policy enforces them and Microsoft
+	// Cost Management groups by them.
 	Tags          map[string]string `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

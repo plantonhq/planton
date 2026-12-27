@@ -7,7 +7,7 @@ Deploys an Application Insights Standard Web Test — a synthetic availability m
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Standard Web Test** — a `Microsoft.Insights/webTests` resource bound to the referenced Application Insights component, configured with the probe request (URL, method, body, headers), the response assertions (status code, SSL certificate, body content), the schedule (frequency, timeout, retry), and the geo-locations it runs from
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

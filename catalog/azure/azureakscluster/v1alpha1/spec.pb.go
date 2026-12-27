@@ -2384,11 +2384,11 @@ type AzureAksClusterSpec struct {
 	// Whether the AI toolchain operator (KAITO) manages large-model
 	// inference workloads on the cluster (GPU provisioning, model serving).
 	AiToolchainOperatorEnabled bool `protobuf:"varint,55,opt,name=ai_toolchain_operator_enabled,json=aiToolchainOperatorEnabled,proto3" json:"ai_toolchain_operator_enabled,omitempty"`
-	// Free-form tags applied to the cluster, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins. Tags are Azure's governance
-	// surface -- Azure Policy enforces them and Microsoft Cost Management
-	// groups by them. Updatable in place.
+	// Free-form tags applied to the cluster, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Microsoft Cost
+	// Management groups by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,56,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2968,8 +2968,9 @@ type AzureAksClusterDefaultNodePool struct {
 	// behavior, and soak time between nodes. Left out, the pool gets AKS's
 	// own default, a 10% surge.
 	UpgradeSettings *AzureAksClusterDefaultNodePoolUpgradeSettings `protobuf:"bytes,35,opt,name=upgrade_settings,json=upgradeSettings,proto3" json:"upgrade_settings,omitempty"`
-	// Free-form tags applied to the pool's VM scale set, merged over the
-	// Planton-derived resource tags; a user tag with the same key wins.
+	// Free-form tags applied to the pool's VM scale set, merged with the
+	// Planton-derived resource tags; Planton's identity keys always win over a
+	// user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,36,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

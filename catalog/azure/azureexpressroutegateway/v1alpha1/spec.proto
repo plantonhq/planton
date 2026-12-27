@@ -79,9 +79,9 @@ message AzureExpressRouteGatewaySpec {
   // connection_ids output map under its name.
   repeated AzureExpressRouteGatewayConnection connections = 7;
 
-  // Free-form tags applied to the gateway, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins.
+  // Free-form tags applied to the gateway, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 8;
 
   // Connection names key the connection_ids output map -- duplicates

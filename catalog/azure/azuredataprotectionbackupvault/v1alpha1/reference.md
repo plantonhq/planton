@@ -32,13 +32,12 @@ Expect destroy to take a little longer than the API suggests.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises the deep seams: geo-redundant
-# storage with cross-region restore, a widened soft-delete window, the
-# Unlocked immutability posture, a system-assigned identity, the
-# composed customer-managed-key arm with the versionless key URI, and
-# user tags merged over the derived ones. The one-way doors (Locked,
-# AlwaysOn) stay offline-only by design -- they are permanent on a live
-# vault.
+# Offline-plan test manifest. Exercises the deep seams: geo-redundant storage
+# with cross-region restore, a widened soft-delete window, the Unlocked
+# immutability posture, a system-assigned identity, the composed
+# customer-managed-key arm with the versionless key URI, and user tags merged
+# with the derived ones. The one-way doors (Locked, AlwaysOn) stay offline-only
+# by design -- they are permanent on a live vault.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureDataProtectionBackupVault
 metadata:
@@ -271,9 +270,9 @@ be removed once enabled.
 
 `map<string, string>`
 
-Free-form tags applied to the vault, merged over the
-Planton-derived resource tags (organization, environment,
-resource id); a user tag with the same key wins.
+Free-form tags applied to the vault, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name.
 
 ## Validation Rules
 

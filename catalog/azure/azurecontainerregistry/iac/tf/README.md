@@ -68,7 +68,7 @@ Key spec fields:
 | `georeplications` | no | Additional regions with per-replica zone redundancy, global endpoint routing, tags (Premium; must not contain the home region) |
 | `identity` | no | `SYSTEM_ASSIGNED` / `USER_ASSIGNED` / `SYSTEM_AND_USER_ASSIGNED` plus resolved identity ARM IDs |
 | `encryption` | no | CMK: unwrapping identity's client id + Key Vault key ID (Premium; fixed at creation) |
-| `tags` | no | User tags, merged over metadata-derived tags (user wins) |
+| `tags` | no | User tags, merged with metadata-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

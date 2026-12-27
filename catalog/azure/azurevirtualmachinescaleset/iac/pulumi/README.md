@@ -63,7 +63,7 @@ The module receives an `AzureVirtualMachineScaleSetIacInput` containing:
 - `target.spec.security` / `boot_diagnostics` / `secrets` / `plan` / `gallery_applications` / `placement` / `additional_capabilities` — trusted launch and encryption-at-host, diagnostics, Key Vault certificates, marketplace plans, UNIFORM VM applications, placement constraints, Ultra SSD attachability
 - `target.spec.zones` / `zone_balance` / `platform_fault_domain_count` — the spreading contract (fault-domain count is REQUIRED on FLEXIBLE sets)
 - `target.spec.custom_data` (secret) / `user_data` / `provision_vm_agent` / `extension_operations_enabled` — boot-time data and agent posture
-- `target.spec.tags` — user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` — user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` — Azure credentials, resolved by the shared provider builder (static client secret, keyless web identity, or ambient chain)
 
 Optional enums are mapped to their ARM strings only when explicitly set,

@@ -178,8 +178,8 @@ type AzureComputeGalleryImageSpec struct {
 	// must be unique. Add an entry to publish a version; remove it to
 	// unpublish.
 	Versions []*AzureComputeGalleryImageVersion `protobuf:"bytes,28,rep,name=versions,proto3" json:"versions,omitempty"`
-	// Tags to apply to the image definition, merged over the
-	// Planton-derived metadata tags (user values win on key conflicts).
+	// Tags to apply to the image definition, merged with the Planton-derived
+	// metadata tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,29,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -616,8 +616,8 @@ type AzureComputeGalleryImageVersion struct {
 	// destroys and recreates the version (the provider forces
 	// replacement on removal).
 	EndOfLifeDate string `protobuf:"bytes,10,opt,name=end_of_life_date,json=endOfLifeDate,proto3" json:"end_of_life_date,omitempty"`
-	// Tags to apply to the version, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the version, merged with the Planton-derived metadata tags
+	// (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,11,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

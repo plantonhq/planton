@@ -24,7 +24,7 @@ kind.
 | `spec.key_vault_key_id` | The resolved versionless Key Vault key URI; sent only when set; ForceNew |
 | `spec.local_authentication_enabled` | Inverted onto azurerm's `local_authentication_disabled` (the v4 surviving input) |
 | `spec.restore` + `spec.create_mode` | RESTORE creates the account from a continuous-backup restore point; every restore field ForceNew |
-| `spec.tags` | Merged over the platform's identity tags; user values win |
+| `spec.tags` | Merged with the platform's identity tags; Planton's identity keys win |
 
 ## Usage
 

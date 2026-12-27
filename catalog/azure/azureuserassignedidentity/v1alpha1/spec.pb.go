@@ -118,11 +118,12 @@ type AzureUserAssignedIdentitySpec struct {
 	// some regulated environments require. Most deployments leave this unset.
 	// Updatable in place.
 	IsolationScope AzureUserAssignedIdentityIsolationScope `protobuf:"varint,4,opt,name=isolation_scope,json=isolationScope,proto3,enum=dev.planton.azure.azureuserassignedidentity.v1alpha1.AzureUserAssignedIdentityIsolationScope" json:"isolation_scope,omitempty"`
-	// Free-form tags applied to the identity, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag with
-	// the same key wins. Tags are Azure's governance surface -- Azure Policy
-	// enforces them and Microsoft Cost Management groups by them -- so carry
-	// your org's ownership/cost-center conventions here. Updatable in place.
+	// Free-form tags applied to the identity, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Microsoft Cost
+	// Management groups by them -- so carry your org's ownership/cost-center
+	// conventions here. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

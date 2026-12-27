@@ -2,12 +2,12 @@
 # admin account enabled.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs. The registry name embeds no environment marker beyond
-# the e2e prefix because ACR names are GLOBALLY unique (they become
-# {name}.azurecr.io) and allow only lowercase alphanumerics. The admin
-# account is deliberately on -- it exercises the credential outputs
+# captured outputs. The registry name embeds no environment marker beyond the
+# e2e prefix because ACR names are GLOBALLY unique (they become
+# {name}.azurecr.io) and allow only lowercase alphanumerics. The admin account
+# is deliberately on -- it exercises the credential outputs
 # (admin_username/admin_password), the least-composable surface. User tags
-# exercise the merge-over-metadata-tags path.
+# exercise the merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureContainerRegistry
 metadata:

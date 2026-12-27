@@ -34,7 +34,7 @@ kind.
 - A volume without a storage type deploys `EmptyDir`.
 - Trigger parallelism/completion defaults are applied in the variables
   layer, same reason.
-- User tags merge over metadata-derived tags (user wins).
+- User tags merge with metadata-derived tags (Planton's identity keys win).
 
 ## Usage
 

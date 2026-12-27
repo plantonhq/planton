@@ -17,9 +17,9 @@ type Locals struct {
 	// GetValue() always returns the resolved literal ARM ID.
 	CognitiveAccountId string
 
-	// AzureTags is the metadata-derived tag map with the spec's user tags
-	// merged over it (user tags win on key collision), mirroring the
-	// Terraform module's merge order.
+	// AzureTags is the spec's user tags with Planton's identity tags laid over
+	// them (an identity key always wins), mirroring the Terraform module's merge
+	// order.
 	AzureTags map[string]string
 }
 
@@ -39,14 +39,15 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurecognitiveaccountprojec
 
 	locals.CognitiveAccountId = target.Spec.CognitiveAccountId.GetValue()
 
-	// Metadata-derived tags first, then the user's spec tags merged over
-	// them: user tags deliberately win so an org's governance conventions
-	// (cost center, owner) can override the derived values where they
-	// collide.
-	locals.AzureTags = map[string]string{
-		azuretagkeys.ResourceName: target.Metadata.Name,
-		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureCognitiveAccountProject.String()),
+	// The user's spec tags first, then Planton's identity tags over them: the
+	// identity keys always win, since Planton finds and attributes the resource
+	// by them. Every other key (cost center, owner) is the user's.
+	locals.AzureTags = map[string]string{}
+	for k, v := range target.Spec.Tags {
+		locals.AzureTags[k] = v
 	}
+	locals.AzureTags[azuretagkeys.ResourceName] = target.Metadata.Name
+	locals.AzureTags[azuretagkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_AzureCognitiveAccountProject.String())
 
 	if target.Metadata.Id != "" {
 		locals.AzureTags[azuretagkeys.ResourceId] = target.Metadata.Id
@@ -58,10 +59,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurecognitiveaccountprojec
 
 	if target.Metadata.Env != "" {
 		locals.AzureTags[azuretagkeys.Environment] = target.Metadata.Env
-	}
-
-	for k, v := range target.Spec.Tags {
-		locals.AzureTags[k] = v
 	}
 
 	return locals

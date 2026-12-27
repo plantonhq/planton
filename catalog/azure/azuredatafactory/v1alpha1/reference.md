@@ -681,8 +681,8 @@ subresource_name instead) -- exactly one of the two arms is set.
 
 `map<string, string>`
 
-Tags to apply to the factory, merged over the Planton-derived
-metadata tags (user values win on key conflicts).
+Tags to apply to the factory, merged with the Planton-derived metadata tags
+(Planton's identity keys win on key conflicts).
 
 ## Validation Rules
 

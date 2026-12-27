@@ -41,8 +41,8 @@ variable "spec" {
     # Whether the read-only listener also fails over (Azure default true).
     readonly_endpoint_failover_policy_enabled = optional(bool)
 
-    # Free-form user tags, merged over the metadata-derived tags (user tags
-    # win on key collision).
+    # Free-form user tags, merged with the metadata-derived tags (Planton's
+    # identity keys win on key collision).
     tags = optional(map(string), {})
   })
 }

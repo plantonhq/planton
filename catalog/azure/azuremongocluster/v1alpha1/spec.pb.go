@@ -197,8 +197,8 @@ type AzureMongoClusterSpec struct {
 	// other Azure services). Rules update in place; names are the
 	// rules' identity, so they must be unique.
 	FirewallRules []*AzureMongoClusterFirewallRule `protobuf:"bytes,22,rep,name=firewall_rules,json=firewallRules,proto3" json:"firewall_rules,omitempty"`
-	// Tags to apply to the cluster, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the cluster, merged with the Planton-derived metadata tags
+	// (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,23,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

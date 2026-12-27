@@ -84,8 +84,8 @@ variable "spec" {
       })), [])
     }))
 
-    # User tags, merged over the Planton-derived identity tags (user
-    # values win on key conflicts).
+    # User tags, merged with the Planton-derived identity tags (Planton's
+    # identity keys win on key conflicts).
     tags = optional(map(string), {})
   })
 }

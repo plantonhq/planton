@@ -7,7 +7,7 @@ Deploys an Azure Container Instance container group — serverless containers bi
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Container group** — the containers with their images, CPU/memory, ports, environment, volumes, and probes; init containers; registry credentials; managed identity; optional Log Analytics diagnostics, custom DNS, customer-managed-key encryption, and the network posture (a public IP with optional DNS label, a private IP in a delegated subnet, or no IP at all)
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource ID); a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource ID); Planton's identity keys always win over a user tag of the same name
 
 ## Before You Deploy
 

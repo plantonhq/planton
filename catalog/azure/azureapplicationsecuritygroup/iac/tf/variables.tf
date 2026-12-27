@@ -26,9 +26,9 @@ variable "spec" {
     # the group (and every rule/NIC that referenced it must be re-pointed).
     name = string
 
-    # Free-form user tags, merged over the metadata-derived tags (user tags
-    # win on key collision) -- the only thing on an ASG that updates in
-    # place.
+    # Free-form user tags, merged with the metadata-derived tags (Planton's
+    # identity keys win on key collision) -- the only thing on an ASG that
+    # updates in place.
     tags = optional(map(string), {})
   })
 }

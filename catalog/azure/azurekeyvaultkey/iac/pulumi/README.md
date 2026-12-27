@@ -29,7 +29,7 @@ The module receives an `AzureKeyVaultKeyIacInput` containing:
 - `target.spec.key_opts` -- the capability boundary, translated to Azure's camelCase operation strings
 - `target.spec.not_before_date` / `target.spec.expiration_date` -- RFC 3339 activation/expiry instants
 - `target.spec.rotation_policy` -- expire_after + notify_before_expiry (paired) and/or the automatic rotation trigger, as ISO 8601 durations
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

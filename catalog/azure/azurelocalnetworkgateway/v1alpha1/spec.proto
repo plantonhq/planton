@@ -72,9 +72,9 @@ message AzureLocalNetworkGatewaySpec {
   // enable BGP too.
   AzureLocalNetworkGatewayBgpSettings bgp_settings = 7;
 
-  // Free-form tags applied to the object, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins.
+  // Free-form tags applied to the object, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 8;
 
   // ARM's create contracts, front-loaded where the error is actionable.

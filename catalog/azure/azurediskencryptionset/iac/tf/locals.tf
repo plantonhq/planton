@@ -20,7 +20,10 @@ locals {
     var.metadata.id != null && var.metadata.id != ""
   ) ? { "planton_dev_id" = var.metadata.id } : {}
 
-  final_tags = merge(local.base_tags, local.org_tag, local.env_tag, local.id_tag, var.spec.tags)
+  # The user's spec tags first, then Planton's identity tags over them: the
+  # identity keys always win, since Planton finds and attributes the
+  # resource by them. Every other key (cost center, owner) is the user's.
+  final_tags = merge(var.spec.tags, local.base_tags, local.org_tag, local.env_tag, local.id_tag)
 
   # Map the spec enums' name strings to ARM's values. null lets Azure apply
   # its default (EncryptionAtRestWithCustomerKey); only an explicit choice is

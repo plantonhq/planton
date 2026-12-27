@@ -69,7 +69,8 @@ variable "spec" {
     # Default Data Collection Rule ARM id (literal; no DCR kind exists)
     data_collection_rule_id = optional(string)
 
-    # User tags, merged over the metadata-derived tags (user wins)
+    # User tags, merged with the metadata-derived tags (Planton's identity keys
+    # win)
     tags = optional(map(string), {})
   })
 }

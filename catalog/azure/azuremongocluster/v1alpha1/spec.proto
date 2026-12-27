@@ -280,8 +280,8 @@ message AzureMongoClusterSpec {
   // rules' identity, so they must be unique.
   repeated AzureMongoClusterFirewallRule firewall_rules = 22;
 
-  // Tags to apply to the cluster, merged over the Planton-derived
-  // metadata tags (user values win on key conflicts).
+  // Tags to apply to the cluster, merged with the Planton-derived metadata tags
+  // (Planton's identity keys win on key conflicts).
   map<string, string> tags = 23;
 
   option (buf.validate.message).cel = {

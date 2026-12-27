@@ -1,12 +1,11 @@
 # Minimal AzureManagedDisk scenario: an empty zonal Standard SSD data
 # disk.
 #
-# The resource-group reference resolves against the registry
-# prerequisite's captured outputs. EMPTY + diskSizeGb exercises the
-# create-option validation matrix's most common path; the zone pin
-# exercises zonal placement; user tags exercise the
-# merge-over-metadata-tags path. The disk stays detached -- the VM-side
-# attachment seam is proven by the virtual machine's composed scenario.
+# The resource-group reference resolves against the registry prerequisite's
+# captured outputs. EMPTY + diskSizeGb exercises the create-option validation
+# matrix's most common path; the zone pin exercises zonal placement; user tags
+# exercise the merge-with-metadata-tags path. The disk stays detached -- the
+# VM-side attachment seam is proven by the virtual machine's composed scenario.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureManagedDisk
 metadata:

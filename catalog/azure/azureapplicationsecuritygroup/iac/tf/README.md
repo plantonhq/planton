@@ -15,7 +15,7 @@ kind.
 | `spec.region` | NICs can only join an ASG in their own region |
 | `spec.resource_group` | Resolved literal resource group name |
 | `spec.name` | Unique within the resource group; renaming replaces the group and breaks every referrer |
-| `spec.tags` | The ONLY field that updates in place; user tags merge over the metadata-derived tags (user wins) |
+| `spec.tags` | The ONLY field that updates in place; user tags merge with the metadata-derived tags (Planton's identity keys win) |
 
 ## Provider Version
 

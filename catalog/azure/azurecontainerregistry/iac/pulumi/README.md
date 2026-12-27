@@ -59,7 +59,7 @@ The module receives an `AzureContainerRegistryIacInput` containing:
 - `target.spec.georeplications` -- additional regions with per-replica zone redundancy, global endpoint routing, and tags (Premium; must not contain the home region); the classic v6 SDK still names the routing argument `regional_endpoint_enabled` -- same ARM property azurerm 5 calls `global_endpoint_routing_enabled`
 - `target.spec.identity` -- SYSTEM_ASSIGNED / USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED plus resolved user-assigned-identity ARM IDs
 - `target.spec.encryption` -- CMK: the unwrapping identity's client id and the Key Vault key ID (Premium; fixed at creation)
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

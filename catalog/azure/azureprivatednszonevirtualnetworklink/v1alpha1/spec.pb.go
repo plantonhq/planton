@@ -128,12 +128,12 @@ type AzurePrivateDnsZoneVirtualNetworkLinkSpec struct {
 	// against public DNS -- the fallback pattern for Private Link zones
 	// shared across environments where some records exist only publicly.
 	ResolutionPolicy AzurePrivateDnsZoneVirtualNetworkLinkResolutionPolicy `protobuf:"varint,5,opt,name=resolution_policy,json=resolutionPolicy,proto3,enum=dev.planton.azure.azureprivatednszonevirtualnetworklink.v1alpha1.AzurePrivateDnsZoneVirtualNetworkLinkResolutionPolicy" json:"resolution_policy,omitempty"`
-	// Free-form tags applied to the link, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins. Tags are Azure's governance surface -- Azure
-	// Policy enforces them and Microsoft Cost Management groups by them --
-	// so carry your org's ownership/cost-center conventions here. Updatable
-	// in place.
+	// Free-form tags applied to the link, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Microsoft Cost
+	// Management groups by them -- so carry your org's ownership/cost-center
+	// conventions here. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,6,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

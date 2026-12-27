@@ -143,7 +143,8 @@ variable "spec" {
       tables_to_restore = optional(list(string), [])
     }))
 
-    # User tags merged over the platform's identity tags (user wins).
+    # User tags merged with the platform's identity tags (Planton's identity
+    # keys win).
     tags = optional(map(string), {})
   })
 }

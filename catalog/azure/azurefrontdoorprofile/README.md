@@ -44,7 +44,7 @@ Use AzureFrontDoorProfile when you need:
 - `log_scrubbing_variables` -- request parts masked out of access logs
   (client IP, request URI, query-string arguments); presence enables
   scrubbing
-- `tags` -- merged over the Planton-derived resource tags; user tags win
+- `tags` -- merged with the Planton-derived resource tags; Planton's identity keys win
 
 ## Composition
 

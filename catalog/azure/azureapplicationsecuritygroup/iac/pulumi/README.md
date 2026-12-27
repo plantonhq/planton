@@ -18,7 +18,7 @@ network.ApplicationSecurityGroup (one empty, named NIC grouping)
 - **Everything except tags is ForceNew** -- rename or region change
   replaces the group and breaks every referrer, so the module keeps the
   update surface honest rather than papering over it.
-- **User tags merge over metadata tags** (user wins), with the family's
+- **User tags merge with metadata tags** (Planton's identity keys win), with the family's
   documented PARITY-EXCEPTION on `planton_dev_kind` / `planton_dev_id` tag
   shape versus the Terraform module -- output-neutral.
 

@@ -9,7 +9,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Disk Encryption Set** — in the specified region and resource group, bound to the referenced Key Vault key with the chosen encryption posture
 - **Managed identity** — required: a system-assigned principal (the grant target surfaced in the outputs) or attached user-assigned identities that unwrap the key
 - **Automatic key rotation** — when enabled: the set re-wraps every dependent disk against each new key version within about a day of rotation
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

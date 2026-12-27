@@ -301,9 +301,9 @@ type AzureFirewallSpec struct {
 	// Zone redundancy is free on Azure Firewall (you pay only the normal
 	// deployment cost) and is the production posture. Fixed at creation.
 	Zones []string `protobuf:"bytes,14,rep,name=zones,proto3" json:"zones,omitempty"`
-	// Free-form tags applied to the firewall, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins.
+	// Free-form tags applied to the firewall, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,15,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

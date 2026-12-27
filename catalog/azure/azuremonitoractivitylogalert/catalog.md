@@ -7,7 +7,7 @@ Deploys an Azure Monitor Activity Log Alert — the control-plane watchdog. It f
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Activity Log Alert** — a `Microsoft.Insights/activityLogAlerts` resource carrying the scopes, the category-driven matching criteria, and the action-group wiring. The definition defaults to the global location (the alert evaluates the subscription-global Activity Log regardless)
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

@@ -363,8 +363,8 @@ type AzureMonitorScheduledQueryAlertSpec struct {
 	TargetResourceTypes []string `protobuf:"bytes,18,rep,name=target_resource_types,json=targetResourceTypes,proto3" json:"target_resource_types,omitempty"`
 	// The action to take when the alert fires.
 	Action *AzureMonitorScheduledQueryAlertAction `protobuf:"bytes,19,opt,name=action,proto3" json:"action,omitempty"`
-	// Tags to apply to the alert rule, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the alert rule, merged with the Planton-derived metadata
+	// tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,20,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

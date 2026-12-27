@@ -7,7 +7,7 @@ Provisions a dedicated Event Hubs cluster — single-tenant capacity units (CUs)
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Event Hubs Cluster** — in the referenced resource group, with the ARM sku composed as `Dedicated_{n}` from your capacity-unit count (Dedicated is the ONLY sku family Azure sells for clusters — the tier is a constant, the count is the choice)
-- **Governance tags** — your tags merged over the Planton-derived resource tags (user values win on key conflicts)
+- **Governance tags** — your tags merged with the Planton-derived resource tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

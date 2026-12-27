@@ -183,8 +183,8 @@ type AzureEventgridDomainSpec struct {
 	// or storage queue with identity-based access, or dead-lettering to
 	// a storage account). Omit when no delivery target requires one.
 	Identity *AzureEventgridDomainIdentity `protobuf:"bytes,12,opt,name=identity,proto3" json:"identity,omitempty"`
-	// Tags to apply to the domain, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the domain, merged with the Planton-derived metadata tags
+	// (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

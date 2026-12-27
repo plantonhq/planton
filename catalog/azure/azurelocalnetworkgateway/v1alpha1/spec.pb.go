@@ -70,9 +70,9 @@ type AzureLocalNetworkGatewaySpec struct {
 	// instead of (or alongside) static address_spaces. The connection must
 	// enable BGP too.
 	BgpSettings *AzureLocalNetworkGatewayBgpSettings `protobuf:"bytes,7,opt,name=bgp_settings,json=bgpSettings,proto3" json:"bgp_settings,omitempty"`
-	// Free-form tags applied to the object, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins.
+	// Free-form tags applied to the object, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,8,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

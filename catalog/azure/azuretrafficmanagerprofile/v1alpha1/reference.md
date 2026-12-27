@@ -33,12 +33,11 @@ this profile -- one profile serves many endpoints.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises the full surface: Performance
-# routing, the complete monitor shape (HTTPS probe with path, custom
-# status ranges, a Host header, zero-tolerance failures), an explicit
-# low DNS TTL, Traffic View, and user tags merged over the derived
-# ones. (max_return belongs to MultiValue routing -- its shape rides a
-# dedicated offline plan per the profile's record.)
+# Offline-plan test manifest. Exercises the full surface: Performance routing,
+# the complete monitor shape (HTTPS probe with path, custom status ranges, a
+# Host header, zero-tolerance failures), an explicit low DNS TTL, Traffic View,
+# and user tags merged with the derived ones. (max_return belongs to MultiValue
+# routing -- its shape rides a dedicated offline plan per the profile's record.)
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureTrafficManagerProfile
 metadata:
@@ -318,9 +317,9 @@ million queries processed). Off by default.
 
 `map<string, string>`
 
-Free-form tags applied to the profile, merged over the
-Planton-derived resource tags (organization, environment, resource
-id); a user tag with the same key wins. Updatable in place.
+Free-form tags applied to the profile, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name. Updatable in place.
 
 ## Validation Rules
 

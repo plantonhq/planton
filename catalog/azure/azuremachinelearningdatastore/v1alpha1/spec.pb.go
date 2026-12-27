@@ -128,10 +128,10 @@ type AzureMachineLearningDatastoreSpec struct {
 	// NONE. The workspace-identity modes require the corresponding
 	// identity to hold data access on the storage target.
 	ServiceDataIdentity AzureMachineLearningDatastoreServiceDataIdentity `protobuf:"varint,4,opt,name=service_data_identity,json=serviceDataIdentity,proto3,enum=dev.planton.azure.azuremachinelearningdatastore.v1alpha1.AzureMachineLearningDatastoreServiceDataIdentity" json:"service_data_identity,omitempty"`
-	// Free-form tags applied to the datastore object, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins. Fixed at
-	// creation (the provider's own contract).
+	// Free-form tags applied to the datastore object, merged with the
+	// Planton-derived resource tags (organization, environment, resource id);
+	// Planton's identity keys always win over a user tag of the same name. Fixed
+	// at creation (the provider's own contract).
 	Tags map[string]string `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The blob-container variant: the datastore points at a blob
 	// container. The only variant where is_default can be set.

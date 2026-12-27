@@ -540,9 +540,9 @@ type AzureMonitorActivityLogAlertSpec struct {
 	// Whether the alert is active. Unspecified applies Azure's default
 	// (enabled). Set false to keep the definition but stop it firing.
 	Enabled *bool `protobuf:"varint,8,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
-	// Free-form tags applied to the alert, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag with
-	// the same key wins. Updatable in place.
+	// Free-form tags applied to the alert, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

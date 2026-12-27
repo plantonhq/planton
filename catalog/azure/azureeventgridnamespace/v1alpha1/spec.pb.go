@@ -144,8 +144,8 @@ type AzureEventgridNamespaceSpec struct {
 	// create -- the provider replaces the namespace instead. Decide the
 	// MQTT posture up front.
 	TopicSpacesConfiguration *AzureEventgridNamespaceTopicSpacesConfiguration `protobuf:"bytes,8,opt,name=topic_spaces_configuration,json=topicSpacesConfiguration,proto3" json:"topic_spaces_configuration,omitempty"`
-	// Tags to apply to the namespace, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the namespace, merged with the Planton-derived metadata
+	// tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

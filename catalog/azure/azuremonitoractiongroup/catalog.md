@@ -7,7 +7,7 @@ Deploys an Azure Monitor Action Group — the notification and automation hub al
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Action Group** — a `Microsoft.Insights/actionGroups` resource (GLOBAL — it lives in a resource group but not in a region, so notifications keep flowing during regional outages) carrying the configured receiver lists and the short name shown as the SMS/push sender identity
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

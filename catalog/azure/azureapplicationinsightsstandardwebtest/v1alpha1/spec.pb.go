@@ -80,9 +80,9 @@ type AzureApplicationInsightsStandardWebTestSpec struct {
 	GeoLocations []string `protobuf:"bytes,11,rep,name=geo_locations,json=geoLocations,proto3" json:"geo_locations,omitempty"`
 	// A human-readable description of what the test checks.
 	Description string `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
-	// Free-form tags applied to the web test, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag with
-	// the same key wins. Updatable in place.
+	// Free-form tags applied to the web test, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -151,9 +151,9 @@ message AzureBastionHostSpec {
   // the host.
   repeated string zones = 15 [(buf.validate.field).repeated.items.string.min_len = 1];
 
-  // Free-form tags applied to the host, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins.
+  // Free-form tags applied to the host, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 16;
 
   // The provider validates the dedicated-infrastructure binding for

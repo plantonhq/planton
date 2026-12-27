@@ -47,8 +47,8 @@ variable "spec" {
     # Presence of at least one entry enables scrubbing.
     log_scrubbing_variables = optional(list(string))
 
-    # Free-form user tags merged over the metadata-derived tags (user
-    # tags win on collision).
+    # Free-form user tags merged with the metadata-derived tags (Planton's
+    # identity keys win on collision).
     tags = optional(map(string), {})
   })
 }

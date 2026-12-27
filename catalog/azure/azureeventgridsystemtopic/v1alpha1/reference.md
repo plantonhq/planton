@@ -207,8 +207,8 @@ be composed before the topic is created.
 
 `map<string, string>`
 
-Tags to apply to the system topic, merged over the
-Planton-derived metadata tags (user values win on key conflicts).
+Tags to apply to the system topic, merged with the Planton-derived metadata
+tags (Planton's identity keys win on key conflicts).
 
 ## Outputs
 

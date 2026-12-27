@@ -41,7 +41,7 @@ The module receives an `AzureNetworkInterfaceIacInput` containing:
 - `target.spec.edge_zone` -- Edge Zone pinning; fixed at creation
 - `target.spec.network_security_group_id` -- the NIC-level NSG, resolved to an ARM ID; realized as an association resource
 - `target.spec.application_security_group_ids` -- ASG memberships, as ARM IDs; one association resource each
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

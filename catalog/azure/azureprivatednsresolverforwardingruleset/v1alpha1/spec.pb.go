@@ -75,10 +75,10 @@ type AzurePrivateDnsResolverForwardingRulesetSpec struct {
 	// 1,000. Rules are ADDED, REMOVED, and EDITED in place -- except a
 	// rule's domain_name, which replaces that rule.
 	ForwardingRules []*AzurePrivateDnsResolverForwardingRule `protobuf:"bytes,5,rep,name=forwarding_rules,json=forwardingRules,proto3" json:"forwarding_rules,omitempty"`
-	// Free-form tags applied to the ruleset, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins. (Individual
-	// rules carry no tags -- ARM gives them a metadata map instead.)
+	// Free-form tags applied to the ruleset, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. (Individual rules carry
+	// no tags -- ARM gives them a metadata map instead.)
 	Tags          map[string]string `protobuf:"bytes,6,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

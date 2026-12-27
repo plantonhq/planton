@@ -13,7 +13,7 @@ Creating a zone does not make it authoritative on the internet: Azure assigns fo
 - **Global anycast hosting**: Azure serves the zone from its worldwide name-server fleet -- no DNS servers to run
 - **SOA customization**: contact email, refresh/retry/expire timers, and the negative-caching TTL, with Azure's defaults when omitted
 - **Delegation handoff**: the `nameservers` output is exactly what the registrar (or the parent zone's NS records) needs
-- **Governance tags**: user tags merged over the platform's metadata-derived tags
+- **Governance tags**: user tags merged with the platform's metadata-derived tags
 
 ## When to Use
 
@@ -28,7 +28,7 @@ Creating a zone does not make it authoritative on the internet: Azure assigns fo
 | `zone_name` | The domain, no trailing dot. ForceNew -- renaming replaces the zone, its records, AND the name-server set |
 | `resource_group` | ARM lifecycle scope only; no effect on resolution. Defaults to an `AzureResourceGroup` reference |
 | `soa_record` | Optional SOA customization; the SOA host name is always Azure's own |
-| `tags` | User tags, merged over metadata-derived tags. Updatable in place |
+| `tags` | User tags, merged with metadata-derived tags. Updatable in place |
 
 ## Outputs
 

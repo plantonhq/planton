@@ -6,7 +6,7 @@ Stores a secret (a password, API key, connection string, or any small sensitive 
 
 When you deploy this Infra Component, the IaC module provisions:
 
-- **Key Vault secret** — the versioned secret with its content-type hint, activation/expiry attributes, and tags (merged over the Planton-derived metadata tags; user values win, capped at 15 total)
+- **Key Vault secret** — the versioned secret with its content-type hint, activation/expiry attributes, and tags (merged with the Planton-derived metadata tags; Planton's identity keys win, capped at 15 total)
 
 ## Before You Deploy
 

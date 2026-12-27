@@ -7,7 +7,7 @@ Deploys Azure Bastion — the managed jump service for RDP/SSH sessions to virtu
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Bastion host** — the jump service itself: on Basic/Standard/Premium, dedicated infrastructure bound to the `AzureBastionSubnet` and (unless private-only Premium) a Standard static public IP, with the SKU's feature knobs and 2-50 scale units; on Developer, a shared-infrastructure host attached directly to the virtual network
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource ID); a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource ID); Planton's identity keys always win over a user tag of the same name
 
 ## Before You Deploy
 

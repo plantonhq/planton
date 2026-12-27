@@ -341,11 +341,11 @@ type AzureNetworkInterfaceSpec struct {
 	// IP ranges. Each entry is an application security group by ARM ID, or a
 	// reference to an AzureApplicationSecurityGroup's output.
 	ApplicationSecurityGroupIds []*v1.StringValueOrRef `protobuf:"bytes,13,rep,name=application_security_group_ids,json=applicationSecurityGroupIds,proto3" json:"application_security_group_ids,omitempty"`
-	// Free-form tags applied to the NIC, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins. Tags are Azure's governance surface -- Azure
-	// Policy enforces them and Microsoft Cost Management groups by them.
-	// Updatable in place.
+	// Free-form tags applied to the NIC, merged with the Planton-derived resource
+	// tags (organization, environment, resource id); Planton's identity keys
+	// always win over a user tag of the same name. Tags are Azure's governance
+	// surface -- Azure Policy enforces them and Microsoft Cost Management groups
+	// by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,14,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

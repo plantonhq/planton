@@ -122,8 +122,8 @@ message AzureMonitorDataCollectionRuleSpec {
   // (data_collection_endpoint_id).
   repeated AzureMonitorDataCollectionRuleStreamDeclaration stream_declarations = 11;
 
-  // Tags to apply to the data collection rule, merged over the
-  // Planton-derived metadata tags (user values win on key conflicts).
+  // Tags to apply to the data collection rule, merged with the Planton-derived
+  // metadata tags (Planton's identity keys win on key conflicts).
   map<string, string> tags = 12;
 
   // Azure addresses stream declarations by stream name (they form a

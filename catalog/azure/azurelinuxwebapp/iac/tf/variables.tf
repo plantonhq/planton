@@ -451,8 +451,8 @@ variable "spec" {
       }))
     }))
 
-    # Free-form user tags, merged over the metadata-derived tags (user
-    # tags win on key collision).
+    # Free-form user tags, merged with the metadata-derived tags (Planton's
+    # identity keys win on key collision).
     tags = optional(map(string), {})
   })
 }

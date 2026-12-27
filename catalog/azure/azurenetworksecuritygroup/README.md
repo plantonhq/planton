@@ -66,7 +66,7 @@ Leaving all three unset means any (`*`).
 | `resource_group` | StringValueOrRef | yes | -- | Resource group |
 | `name` | string | yes | -- | NSG name (1-80 chars) |
 | `security_rules` | list | no | [] | Security rules |
-| `tags` | map | no | {} | Free-form tags merged over Planton-derived resource tags (user tag wins on key conflict) |
+| `tags` | map | no | {} | Free-form tags merged with Planton-derived resource tags (Planton's identity keys win on key conflict) |
 
 ### Security Rule Fields
 

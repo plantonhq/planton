@@ -2,15 +2,14 @@
 # resource group.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs through the field's default kind. The vault_name embeds
-# no environment marker beyond the e2e prefix because vault names are
-# GLOBALLY unique (they become {name}.vault.azure.net) and capped at 24
-# characters. The network-ACL block exercises the enum seams (DENY +
-# AZURE_SERVICES bypass) without affecting control-plane verification --
-# ARM reads are not subject to the vault's data-plane firewall. Purge
-# protection stays at Azure's real default (off) so destroy purges and the
-# name frees immediately. User tags exercise the merge-over-metadata-tags
-# path.
+# captured outputs through the field's default kind. The vault_name embeds no
+# environment marker beyond the e2e prefix because vault names are GLOBALLY
+# unique (they become {name}.vault.azure.net) and capped at 24 characters. The
+# network-ACL block exercises the enum seams (DENY + AZURE_SERVICES bypass)
+# without affecting control-plane verification -- ARM reads are not subject to
+# the vault's data-plane firewall. Purge protection stays at Azure's real
+# default (off) so destroy purges and the name frees immediately. User tags
+# exercise the merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureKeyVault
 metadata:

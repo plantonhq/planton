@@ -120,9 +120,9 @@ type AzureMssqlFailoverGroupSpec struct {
 	// listener keeps pointing at the old primary until it recovers. Set true
 	// for the read-only endpoint to follow the failover.
 	ReadonlyEndpointFailoverPolicyEnabled *bool `protobuf:"varint,6,opt,name=readonly_endpoint_failover_policy_enabled,json=readonlyEndpointFailoverPolicyEnabled,proto3,oneof" json:"readonly_endpoint_failover_policy_enabled,omitempty"`
-	// Free-form tags applied to the group, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag with
-	// the same key wins. Updatable in place.
+	// Free-form tags applied to the group, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

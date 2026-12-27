@@ -315,9 +315,9 @@ type AzureContainerAppJobSpec struct {
 	// authenticate with Azure services (Key Vault, ACR, Storage, etc.)
 	// without managing credentials.
 	Identity *AzureContainerAppJobIdentity `protobuf:"bytes,16,opt,name=identity,proto3" json:"identity,omitempty"`
-	// Free-form Azure resource tags applied to the job, merged over the
-	// platform's metadata-derived tags (user tags win on key collision).
-	// Updatable in place.
+	// Free-form Azure resource tags applied to the job, merged with the
+	// platform's metadata-derived tags (Planton's identity keys win on key
+	// collision). Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,17,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

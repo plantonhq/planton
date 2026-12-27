@@ -38,7 +38,7 @@ Key spec fields:
 | `virtual_network_id` | yes | ARM ID of the network gaining resolution |
 | `registration_enabled` | no | VM A-record auto-registration; default false; one enabled link per network |
 | `resolution_policy` | no | `DEFAULT` / `NX_DOMAIN_REDIRECT`; unset = Azure's per-zone-type default |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

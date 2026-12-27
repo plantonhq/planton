@@ -193,8 +193,8 @@ variable "spec" {
       }))
     }))
 
-    # Free-form tags merged over the Planton-derived resource tags; a
-    # user tag with the same key wins.
+    # Free-form tags merged with the Planton-derived resource tags; Planton's
+    # identity keys always win over a user tag of the same name.
     tags = optional(map(string), {})
   })
 }

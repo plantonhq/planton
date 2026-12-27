@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Mongo vCore cluster** — the cluster itself, in the creation mode the spec declares: compute tier and storage per shard, MongoDB version, high availability, authentication methods, identities, and optional customer-managed-key encryption
 - **Firewall rules** — one per named client-IP range in `firewallRules`
-- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

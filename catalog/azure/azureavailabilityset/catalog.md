@@ -7,7 +7,7 @@ Deploys an availability set — the classic placement grouping that spreads VMs 
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Availability set** — the placement grouping with its fault-domain count (independent power/network/rack groups, default 3), update-domain count (planned-maintenance batches, default 5), managed-disk alignment (default on), and optional proximity placement group association
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource kind, resource ID); a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource kind, resource ID); Planton's identity keys always win over a user tag of the same name
 
 ## Before You Deploy
 

@@ -46,7 +46,7 @@ test's availability, it is how you get paged when an endpoint goes down.
 | `validation_rules` | message | No | Status code / SSL / content assertions |
 | `geo_locations` | repeated string | Yes (≥1) | Azure web-test location ids to run FROM |
 | `description` | string | No | Human-readable description |
-| `tags` | map | No | User tags, merged over Planton-derived tags |
+| `tags` | map | No | User tags, merged with Planton-derived tags |
 
 ## Outputs
 

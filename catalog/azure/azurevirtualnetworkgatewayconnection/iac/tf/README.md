@@ -41,7 +41,7 @@ Key spec fields:
 | `ipsec_policy` | no | Pinned IPsec/IKE proposal (six algorithms together) |
 | `bgp_enabled` / `custom_bgp_addresses` | no | Dynamic routing; APIPA endpoints per tunnel |
 | `egress_nat_rule_ids` / `ingress_nat_rule_ids` | no | Gateway NAT rules this tunnel opts into |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

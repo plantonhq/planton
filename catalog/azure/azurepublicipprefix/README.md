@@ -51,7 +51,7 @@ The prefix is referenced, never created inline, by `AzurePublicIp`
 | `sku_tier` | enum | No | REGIONAL | `REGIONAL` or `GLOBAL` (cross-region LB only); fixed at creation |
 | `zones` | list(string) | No | -- | Availability zones (`"1"`, `"2"`, `"3"`); fixed at creation |
 | `custom_ip_prefix_id` | string | No | -- | ARM ID of a Custom IP Prefix for BYOIP; fixed at creation |
-| `tags` | map | No | -- | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | -- | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

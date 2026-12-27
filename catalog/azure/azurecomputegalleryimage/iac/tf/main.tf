@@ -80,10 +80,10 @@ resource "azurerm_shared_image_version" "main" {
     for_each = each.value.target_regions
     content {
       name                        = target_region.value.name
-      regional_replica_count     = target_region.value.regional_replica_count
-      disk_encryption_set_id     = target_region.value.disk_encryption_set_id != "" ? target_region.value.disk_encryption_set_id : null
+      regional_replica_count      = target_region.value.regional_replica_count
+      disk_encryption_set_id      = target_region.value.disk_encryption_set_id != "" ? target_region.value.disk_encryption_set_id : null
       exclude_from_latest_enabled = target_region.value.exclude_from_latest_enabled
-      storage_account_type       = target_region.value.storage_account_type != "" ? target_region.value.storage_account_type : null
+      storage_account_type        = target_region.value.storage_account_type != "" ? target_region.value.storage_account_type : null
     }
   }
 
@@ -100,5 +100,6 @@ resource "azurerm_shared_image_version" "main" {
   # (the provider's CustomizeDiff).
   end_of_life_date = each.value.end_of_life_date != "" ? each.value.end_of_life_date : null
 
-  tags = merge(local.metadata_tags, each.value.tags)
+  # The version's own tags first, Planton's identity tags over them.
+  tags = merge(each.value.tags, local.metadata_tags)
 }

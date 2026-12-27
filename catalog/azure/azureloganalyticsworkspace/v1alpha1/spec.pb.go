@@ -257,10 +257,10 @@ type AzureLogAnalyticsWorkspaceSpec struct {
 	// AzureMonitorDataCollectionRule output. Leave unset for Azure's default
 	// handling.
 	DataCollectionRuleId *v1.StringValueOrRef `protobuf:"bytes,15,opt,name=data_collection_rule_id,json=dataCollectionRuleId,proto3" json:"data_collection_rule_id,omitempty"`
-	// Tags to apply to the workspace, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts). ARM tags are Azure's
-	// first-class governance surface -- Azure Policy enforces them and
-	// Microsoft Cost Management groups by them.
+	// Tags to apply to the workspace, merged with the Planton-derived metadata
+	// tags (Planton's identity keys win on key conflicts). ARM tags are Azure's
+	// first-class governance surface -- Azure Policy enforces them and Microsoft
+	// Cost Management groups by them.
 	Tags          map[string]string `protobuf:"bytes,16,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

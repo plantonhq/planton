@@ -153,8 +153,8 @@ message AzureDiskSnapshotSpec {
   // disable encryption in place).
   AzureDiskSnapshotEncryptionSettings encryption_settings = 13;
 
-  // Tags to apply to the snapshot, merged over the Planton-derived
-  // metadata tags (user values win on key conflicts).
+  // Tags to apply to the snapshot, merged with the Planton-derived metadata
+  // tags (Planton's identity keys win on key conflicts).
   map<string, string> tags = 14;
 }
 

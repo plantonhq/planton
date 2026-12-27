@@ -1404,9 +1404,8 @@ treat it as create-only in practice.
 
 `map<string, string>`
 
-Tags to apply to the group, merged over the Planton-derived
-metadata tags (user values win on key conflicts). Updatable in
-place.
+Tags to apply to the group, merged with the Planton-derived metadata tags
+(Planton's identity keys win on key conflicts). Updatable in place.
 
 ## Validation Rules
 

@@ -192,11 +192,12 @@ func createVersion(ctx *pulumi.Context, locals *Locals,
 		targetRegions = append(targetRegions, regionArgs)
 	}
 
+	// The version's own tags first, Planton's identity tags over them.
 	versionTags := map[string]string{}
-	for k, v := range locals.MetadataTags {
+	for k, v := range version.Tags {
 		versionTags[k] = v
 	}
-	for k, v := range version.Tags {
+	for k, v := range locals.MetadataTags {
 		versionTags[k] = v
 	}
 

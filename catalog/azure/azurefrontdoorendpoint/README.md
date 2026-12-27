@@ -29,7 +29,7 @@ Use AzureFrontDoorEndpoint when you need:
   hostname, so renaming breaks DNS records pointing at the old one;
   the hash suffix means the name only needs per-profile uniqueness
 - `enabled` -- default true; false stops traffic at the edge
-- `tags` -- merged over the Planton-derived resource tags
+- `tags` -- merged with the Planton-derived resource tags
 
 ## Composition
 

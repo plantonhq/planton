@@ -7,7 +7,7 @@ Deploys an Azure Monitor autoscale setting — the rule book that automatically 
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Autoscale setting** — the scaling rule book bound to one target resource: capacity envelopes, metric rules, recurrence and fixed-date schedules, predictive autoscale, and scale-event notifications
-- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

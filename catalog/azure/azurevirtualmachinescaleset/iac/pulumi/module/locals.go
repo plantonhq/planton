@@ -37,10 +37,15 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurevirtualmachinescaleset
 	// unique suffix); unset defaults to the scale-set name.
 	locals.ComputerNamePrefix = spec.OsProfile.ComputerNamePrefix
 
-	locals.AzureTags = map[string]string{
-		azuretagkeys.ResourceName: target.Metadata.Name,
-		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureVirtualMachineScaleSet.String()),
+	// The user's spec tags first, then Planton's identity tags over them: the
+	// identity keys always win, since Planton finds and attributes the resource
+	// by them. Every other key (cost center, owner) is the user's.
+	locals.AzureTags = map[string]string{}
+	for key, value := range spec.Tags {
+		locals.AzureTags[key] = value
 	}
+	locals.AzureTags[azuretagkeys.ResourceName] = target.Metadata.Name
+	locals.AzureTags[azuretagkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_AzureVirtualMachineScaleSet.String())
 
 	if target.Metadata.Id != "" {
 		locals.AzureTags[azuretagkeys.ResourceId] = target.Metadata.Id
@@ -52,14 +57,6 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurevirtualmachinescaleset
 
 	if target.Metadata.Env != "" {
 		locals.AzureTags[azuretagkeys.Environment] = target.Metadata.Env
-	}
-
-	// Metadata-derived tags first, then the user's spec tags merged over
-	// them: user tags deliberately win so an org's governance conventions
-	// (cost center, owner) can override the derived values where they
-	// collide.
-	for key, value := range spec.Tags {
-		locals.AzureTags[key] = value
 	}
 
 	return locals

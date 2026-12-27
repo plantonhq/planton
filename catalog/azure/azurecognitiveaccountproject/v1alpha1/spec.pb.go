@@ -126,9 +126,9 @@ type AzureCognitiveAccountProjectSpec struct {
 	// cannot update this to empty -- clearing a set display name
 	// replaces the project.
 	DisplayName string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	// Free-form tags applied to the project, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins.
+	// Free-form tags applied to the project, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

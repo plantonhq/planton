@@ -7,7 +7,7 @@ Deploys an Azure Event Grid namespace — the capacity-scaled hub of the newer E
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Event Grid namespace** — the hub itself: throughput capacity (Standard SKU, the only value Azure defines, sent by the platform), network posture (public access plus Allow-only inbound IP rules), optional managed identity, and the optional MQTT broker ("topic spaces") configuration
-- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

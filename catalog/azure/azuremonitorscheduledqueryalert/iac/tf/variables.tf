@@ -104,7 +104,8 @@ variable "spec" {
       email_subject     = optional(string)
     }))
 
-    # User tags, merged over the metadata-derived tags (user wins)
+    # User tags, merged with the metadata-derived tags (Planton's identity keys
+    # win)
     tags = optional(map(string), {})
   })
 }

@@ -7,7 +7,7 @@ Deploys an Azure Monitor data collection rule (DCR) — the routing table declar
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Data collection rule** — the collection policy with its data sources, destinations, data flows, custom-stream declarations, optional platform kind, and (optionally) a managed identity, ingesting through a Data Collection Endpoint when one is referenced
-- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

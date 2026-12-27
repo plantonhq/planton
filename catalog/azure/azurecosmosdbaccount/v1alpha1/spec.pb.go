@@ -1005,8 +1005,8 @@ type AzureCosmosdbAccountSpec struct {
 	// field is fixed at creation -- a restore happens exactly once, into a
 	// new account.
 	Restore *AzureCosmosdbAccountRestore `protobuf:"bytes,32,opt,name=restore,proto3" json:"restore,omitempty"`
-	// User-defined tags merged over the platform's identity tags (user
-	// values win) on the account.
+	// User-defined tags merged with the platform's identity tags (Planton's
+	// identity keys win) on the account.
 	Tags          map[string]string `protobuf:"bytes,33,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -89,9 +89,9 @@ type AzurePointToSiteVpnGatewaySpec struct {
 	// (the provider skips empty-list updates) -- replace the gateway to
 	// remove them.
 	DnsServers []string `protobuf:"bytes,9,rep,name=dns_servers,json=dnsServers,proto3" json:"dns_servers,omitempty"`
-	// Free-form tags applied to the gateway, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins.
+	// Free-form tags applied to the gateway, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

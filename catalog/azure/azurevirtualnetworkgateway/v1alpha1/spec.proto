@@ -213,9 +213,9 @@ message AzureVirtualNetworkGatewaySpec {
   // gateway publishes each rule's ARM id in the nat_rule_ids output.
   repeated AzureVirtualNetworkGatewayNatRule nat_rules = 25;
 
-  // Free-form tags applied to the gateway, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins.
+  // Free-form tags applied to the gateway, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 26;
 
   // The SKU is fundamental -- there is no sensible engine-side default

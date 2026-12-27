@@ -28,7 +28,7 @@ Key spec fields:
 | `allow_branch_to_branch_traffic` | no | Defaults to true (ARM's default) |
 | `office365_local_breakout_category` | no | NONE (default) / OPTIMIZE / OPTIMIZE_AND_ALLOW / ALL |
 | `type` | no | "Standard" (default, full mesh) or "Basic" (legacy, upgrade-only) |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

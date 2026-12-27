@@ -134,9 +134,9 @@ type AzureContainerAppEnvironmentManagedCertificateSpec struct {
 	// Either way, the asuid TXT record must also be in place. Changing it
 	// replaces the certificate.
 	DomainControlValidation AzureContainerAppManagedCertificateDomainControlValidation `protobuf:"varint,4,opt,name=domain_control_validation,json=domainControlValidation,proto3,enum=dev.planton.azure.azurecontainerappenvironmentmanagedcertificate.v1alpha1.AzureContainerAppManagedCertificateDomainControlValidation" json:"domain_control_validation,omitempty"`
-	// Free-form Azure resource tags applied to the certificate, merged over
-	// the platform's metadata-derived tags (user tags win on key collision).
-	// The only field Azure updates in place.
+	// Free-form Azure resource tags applied to the certificate, merged with the
+	// platform's metadata-derived tags (Planton's identity keys win on key
+	// collision). The only field Azure updates in place.
 	Tags          map[string]string `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

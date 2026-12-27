@@ -7,7 +7,7 @@ Deploys an Azure Event Grid custom topic — the HTTPS endpoint an application p
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Event Grid topic** — the publish endpoint with its pair of access keys, the input schema (with envelope mappings for custom-schema topics), network posture (public access plus Allow-only inbound IP rules), key-auth switch, and optional managed identity for secured delivery
-- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

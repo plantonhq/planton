@@ -96,8 +96,8 @@ type AzureMonitorAutoscaleSettingSpec struct {
 	// webhooks fired on every scale action. Omit when no notification is
 	// wanted.
 	Notification *AzureMonitorAutoscaleSettingNotification `protobuf:"bytes,8,opt,name=notification,proto3" json:"notification,omitempty"`
-	// Tags to apply to the autoscale setting, merged over the
-	// Planton-derived metadata tags (user values win on key conflicts).
+	// Tags to apply to the autoscale setting, merged with the Planton-derived
+	// metadata tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -29,7 +29,7 @@ The module receives an `AzureLocalNetworkGatewayIacInput` containing:
 - `target.spec.gateway_address` / `target.spec.gateway_fqdn` -- the device's public endpoint (exactly one)
 - `target.spec.address_spaces` -- CIDRs Azure routes into the tunnel
 - `target.spec.bgp_settings` -- the site's BGP speaker (ASN, tunnel-interior peering address, weight)
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials
 
 ## Outputs

@@ -7,7 +7,7 @@ Deploys an Azure Event Grid domain — one publishing endpoint and one pair of a
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Event Grid domain** — the shared publish endpoint with its domain-topic lifecycle flags, the input schema every incoming event must match (plus custom-schema envelope mappings when used), network posture (public-access dial and IP allowlist), key-auth dial, and optional managed identity
-- **Azure Tags** — Planton-derived metadata tags merged with your `tags` map (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with your `tags` map (Planton's identity keys win on key conflicts)
 
 Azure derives the rest from the domain: the HTTPS publish endpoint at `{name}.{region}.eventgrid.azure.net` and the primary/secondary access-key pair, all surfaced as outputs.
 

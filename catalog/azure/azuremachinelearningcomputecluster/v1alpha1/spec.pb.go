@@ -220,10 +220,9 @@ type AzureMachineLearningComputeClusterSpec struct {
 	// What the cluster is for. Fixed at creation (the provider's own
 	// contract -- changing the description replaces the cluster).
 	Description string `protobuf:"bytes,13,opt,name=description,proto3" json:"description,omitempty"`
-	// Free-form tags applied to the cluster, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins. Updatable in
-	// place.
+	// Free-form tags applied to the cluster, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,14,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

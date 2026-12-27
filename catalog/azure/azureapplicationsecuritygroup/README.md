@@ -42,7 +42,7 @@ members.
 | `region` | string | Yes | -- | Azure region (must match the NICs referencing it) |
 | `resource_group` | StringValueOrRef | Yes | -- | Resource group name (defaults to an AzureResourceGroup reference) |
 | `name` | string | Yes | -- | Group name, unique within the resource group (1-80 chars); fixed at creation |
-| `tags` | map | No | -- | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | -- | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

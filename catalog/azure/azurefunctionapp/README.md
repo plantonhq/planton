@@ -26,7 +26,7 @@ Azure's Flex Consumption tier (FC1 plans) is a separate resource type with its o
 - **Managed identity**: SYSTEM_ASSIGNED, USER_ASSIGNED, or both
 - **Deployment hardening**: Basic-auth publishing toggles (Web Deploy + FTP) close the classic credential-based deployment paths
 - **IP restrictions**: IP-based, service-tag, and VNet-based access control for both the main site and SCM (Kudu), with allow/deny default actions
-- **User tags**: Free-form Azure resource tags merged over the platform's metadata-derived tags
+- **User tags**: Free-form Azure resource tags merged with the platform's metadata-derived tags
 
 ## When to Use
 

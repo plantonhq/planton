@@ -10,7 +10,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Authorization mode** — Azure RBAC (the recommended posture, applied when unspecified) or the legacy access-policy mode with its per-principal grants
 - **Deletion safety** — the soft-delete retention window (7-90 days, fixed at creation) and, when enabled, irreversible purge protection
 - **Network rules** — when the `networkAcls` block is configured: a default action, the trusted-Microsoft-services bypass, an IP allowlist, and a VNet service-endpoint subnet allowlist
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 The vault deliberately contains no objects at creation: encryption keys (Azure Key Vault Key) and TLS certificates (Azure Key Vault Certificate) are their own kinds, each referencing this vault's `key_vault_id` output.
 

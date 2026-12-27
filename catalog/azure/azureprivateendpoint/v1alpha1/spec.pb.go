@@ -86,9 +86,9 @@ type AzurePrivateEndpointSpec struct {
 	// A custom name for the network interface Azure creates for this
 	// endpoint. Leave empty to let Azure name it. Fixed at creation.
 	CustomNetworkInterfaceName string `protobuf:"bytes,9,opt,name=custom_network_interface_name,json=customNetworkInterfaceName,proto3" json:"custom_network_interface_name,omitempty"`
-	// Free-form tags applied to the endpoint, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag with
-	// the same key wins. Updatable in place.
+	// Free-form tags applied to the endpoint, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

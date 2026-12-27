@@ -31,7 +31,7 @@ The module receives an `AzurePrivateDnsZoneVirtualNetworkLinkIacInput` containin
 - `target.spec.virtual_network_id` -- the network gaining resolution (references resolved to a literal)
 - `target.spec.registration_enabled` -- VM A-record auto-registration (default false)
 - `target.spec.resolution_policy` -- optional; unset lets Azure apply its per-zone-type default
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

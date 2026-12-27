@@ -3,13 +3,13 @@
 # gateway can SNAT through.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs; the address and prefix are scenario-declared extra
-# fixtures (see the annotation) -- association is an OPTIONAL seam, so the
-# address kinds must never pollute the registry prerequisites. Each
-# association reference resolves through its field's default kind against
-# the extra fixture's outputs. The pinned zone exercises the Standard
-# SKU's zonal shape; the raised idle timeout exercises the optional int's
-# non-default value. User tags exercise the merge-over-metadata-tags path.
+# captured outputs; the address and prefix are scenario-declared extra fixtures
+# (see the annotation) -- association is an OPTIONAL seam, so the address kinds
+# must never pollute the registry prerequisites. Each association reference
+# resolves through its field's default kind against the extra fixture's outputs.
+# The pinned zone exercises the Standard SKU's zonal shape; the raised idle
+# timeout exercises the optional int's non-default value. User tags exercise the
+# merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureNatGateway
 metadata:

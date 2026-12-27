@@ -127,9 +127,9 @@ message AzureExpressRouteCircuitSpec {
   // output, keyed by name. Deleting an entry revokes the authorization.
   repeated AzureExpressRouteCircuitAuthorization authorizations = 14;
 
-  // Free-form tags applied to the circuit, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins.
+  // Free-form tags applied to the circuit, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 15;
 
   // The SKU choice is explicit -- tier and family size cost and reach.

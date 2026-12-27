@@ -115,9 +115,9 @@ type AzureNetworkWatcherFlowLogSpec struct {
 	// network_watcher_name for a self-managed watcher. Fixed at
 	// creation.
 	NetworkWatcherResourceGroup *v1.StringValueOrRef `protobuf:"bytes,10,opt,name=network_watcher_resource_group,json=networkWatcherResourceGroup,proto3" json:"network_watcher_resource_group,omitempty"`
-	// Free-form tags applied to the flow log, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins.
+	// Free-form tags applied to the flow log, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,11,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

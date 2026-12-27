@@ -45,7 +45,7 @@ Key spec fields:
 | `purge_protection_enabled` | no | Irreversible once on; destroy then schedules deletion instead of purging (Azure default: false) |
 | `soft_delete_retention_days` | no | 7-90 (Azure default 90); fixed at creation |
 | `network_acls` | no | default_action + bypass + IP/subnet allowlists; an unspecified bypass materializes Azure's default (AzureServices) |
-| `tags` | no | User tags, merged over metadata-derived tags (user wins) |
+| `tags` | no | User tags, merged with metadata-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

@@ -79,7 +79,7 @@ These are the most important decisions when configuring a Front Door endpoint. E
 
 **Enabled** — the traffic switch. Leave on for production; set false for a maintenance hold or a dark launch without deleting the DNS target. Disabling stops requests at the edge (clients get errors from Front Door; the backend sees nothing) and flipping it back is a fast in-place update. Defaults to true when omitted.
 
-**Tags** — free-form tags merged over the Planton-derived resource tags (organization, environment, resource id); a user tag with the same key wins. Azure Policy enforces them and Microsoft Cost Management groups by them. Updatable in place.
+**Tags** — free-form tags merged with the Planton-derived resource tags (organization, environment, resource id); Planton's identity keys always win over a user tag of the same name. Azure Policy enforces them and Microsoft Cost Management groups by them. Updatable in place.
 
 ## Outputs and Dependencies
 

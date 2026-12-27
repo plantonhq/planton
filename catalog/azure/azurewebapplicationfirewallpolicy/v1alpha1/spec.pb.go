@@ -951,9 +951,9 @@ type AzureWebApplicationFirewallPolicySpec struct {
 	// defaults: enabled, Prevention mode, request-body inspection on with a
 	// 128 KB limit, 100 MB file-upload limit.
 	PolicySettings *AzureWebApplicationFirewallPolicySettings `protobuf:"bytes,6,opt,name=policy_settings,json=policySettings,proto3" json:"policy_settings,omitempty"`
-	// Free-form tags applied to the policy, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins.
+	// Free-form tags applied to the policy, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

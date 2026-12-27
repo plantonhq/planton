@@ -26,7 +26,7 @@ The module receives an `AzureUserAssignedIdentityIacInput` containing:
 - `target.spec.resource_group` -- the resource group name (references resolved to a literal by the platform)
 - `target.spec.name` -- the identity's name, unique within the resource group
 - `target.spec.isolation_scope` -- optional opt-in regional isolation
-- `target.spec.tags` -- user tags merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

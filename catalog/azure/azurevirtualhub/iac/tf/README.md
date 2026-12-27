@@ -39,7 +39,7 @@ Key spec fields:
 | `virtual_router_auto_scale_min_capacity` | no | Router capacity floor; ARM's default is 2 |
 | `routes` | no | Classic inline routes on the default table |
 | `route_tables` / `route_maps` / `bgp_connections` / `routing_intent` | no | The composed routing children |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

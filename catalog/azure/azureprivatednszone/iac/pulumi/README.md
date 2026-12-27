@@ -27,7 +27,7 @@ The module receives an `AzurePrivateDnsZoneIacInput` containing:
 - `target.spec.resource_group` -- the zone's resource group (references resolved to a literal by the platform)
 - `target.spec.name` -- the zone's DNS domain name (privatelink zone name or custom domain)
 - `target.spec.soa_record` -- optional SOA customization (email + timers; unset timers fall back to Azure's defaults)
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

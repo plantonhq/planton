@@ -87,8 +87,8 @@ type AzureMonitorActionGroupSpec struct {
 	// Management system through an ITSM connection on a Log Analytics
 	// workspace.
 	ItsmReceivers []*AzureMonitorActionGroupItsmReceiver `protobuf:"bytes,14,rep,name=itsm_receivers,json=itsmReceivers,proto3" json:"itsm_receivers,omitempty"`
-	// Tags to apply to the action group, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the action group, merged with the Planton-derived metadata
+	// tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,15,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

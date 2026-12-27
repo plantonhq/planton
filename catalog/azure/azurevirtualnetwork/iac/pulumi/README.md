@@ -31,7 +31,7 @@ The module receives an `AzureVirtualNetworkIacInput` containing:
 - `target.spec.address_spaces` OR `target.spec.ip_address_pools` -- exactly one address source (self-managed CIDRs or Network Manager IPAM delegation)
 - `target.spec.dns_servers` -- custom resolvers (empty = Azure's default resolver)
 - `target.spec.bgp_community` / `ddos_protection_plan` / `encryption` / `flow_timeout_in_minutes` / `private_endpoint_vnet_policies` / `edge_zone` -- network-wide policy
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

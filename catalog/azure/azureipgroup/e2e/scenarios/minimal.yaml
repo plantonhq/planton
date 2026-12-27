@@ -2,12 +2,11 @@
 # resource group.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs through the field's default kind. The cidrs list carries
-# both entry shapes Azure accepts (a single address and a CIDR block) so
-# the round-trip proves the set survives intact on both engines. The
-# ip_group_id output -- the join key firewall policy rules reference --
-# must populate on both engines. User tags exercise the
-# merge-over-metadata-tags path.
+# captured outputs through the field's default kind. The cidrs list carries both
+# entry shapes Azure accepts (a single address and a CIDR block) so the
+# round-trip proves the set survives intact on both engines. The ip_group_id
+# output -- the join key firewall policy rules reference -- must populate on
+# both engines. User tags exercise the merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureIpGroup
 metadata:

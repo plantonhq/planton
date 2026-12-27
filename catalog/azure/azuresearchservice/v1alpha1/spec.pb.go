@@ -228,9 +228,9 @@ type AzureSearchServiceSpec struct {
 	// The service's managed identity -- what indexers use to reach
 	// data sources without connection-string secrets.
 	Identity *AzureSearchServiceIdentity `protobuf:"bytes,15,opt,name=identity,proto3" json:"identity,omitempty"`
-	// Free-form tags applied to the service, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins.
+	// Free-form tags applied to the service, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags map[string]string `protobuf:"bytes,16,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Shared private links from THIS search service out to other Azure
 	// resources -- how the service's indexers reach data sources that

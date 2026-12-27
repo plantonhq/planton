@@ -51,7 +51,7 @@ The pairing is validated at authoring time: a VNet firewall carries
 | `private_ip_ranges` | list | No | IANA private | CIDRs or the literal `IANAPrivateRanges` |
 | `virtual_hub` | message | Hub model | -- | Hub id + Azure-assigned public IP count |
 | `zones` | list | No | -- | Availability zones; ForceNew; free on Azure Firewall |
-| `tags` | map | No | -- | User tags (merged over Planton-derived tags) |
+| `tags` | map | No | -- | User tags (merged with Planton-derived tags) |
 
 ## Outputs
 

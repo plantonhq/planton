@@ -1,8 +1,7 @@
-# Offline-plan test manifest. Exercises the full surface: the
-# sensitive value (a literal here -- offline plans never reach Azure;
-# production manifests reference a managed secret instead), content
-# type, both RFC 3339 attributes, and user tags merged over the
-# derived ones.
+# Offline-plan test manifest. Exercises the full surface: the sensitive value (a
+# literal here -- offline plans never reach Azure; production manifests
+# reference a managed secret instead), content type, both RFC 3339 attributes,
+# and user tags merged with the derived ones.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureKeyVaultSecret
 metadata:

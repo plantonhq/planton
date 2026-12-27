@@ -37,7 +37,7 @@ Key spec fields:
 | `key_opts` | yes | The capability boundary, mapped to Azure's camelCase operation strings |
 | `not_before_date` / `expiration_date` | no | RFC 3339 activation/expiry |
 | `rotation_policy` | no | expire_after + notify_before_expiry (paired) and/or the automatic rotation trigger |
-| `tags` | no | User tags, merged over metadata-derived tags (user wins) |
+| `tags` | no | User tags, merged with metadata-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

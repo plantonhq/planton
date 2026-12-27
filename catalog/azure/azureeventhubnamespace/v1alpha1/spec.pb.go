@@ -325,10 +325,10 @@ type AzureEventHubNamespaceSpec struct {
 	// into the namespace resource, and so does this spec -- it has no
 	// independent lifecycle and nothing references it.
 	NetworkRuleSets *AzureEventHubNamespaceNetworkRuleSets `protobuf:"bytes,12,opt,name=network_rule_sets,json=networkRuleSets,proto3" json:"network_rule_sets,omitempty"`
-	// Tags to apply to the namespace, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts). ARM tags are
-	// Azure's first-class governance surface -- Azure Policy enforces them
-	// and Microsoft Cost Management groups by them.
+	// Tags to apply to the namespace, merged with the Planton-derived metadata
+	// tags (Planton's identity keys win on key conflicts). ARM tags are Azure's
+	// first-class governance surface -- Azure Policy enforces them and Microsoft
+	// Cost Management groups by them.
 	Tags          map[string]string `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

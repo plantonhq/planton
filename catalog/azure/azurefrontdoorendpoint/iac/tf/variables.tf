@@ -28,8 +28,8 @@ variable "spec" {
     # materializes the documented default centrally).
     enabled = optional(bool)
 
-    # Free-form user tags merged over the metadata-derived tags (user
-    # tags win on collision).
+    # Free-form user tags merged with the metadata-derived tags (Planton's
+    # identity keys win on collision).
     tags = optional(map(string), {})
   })
 }

@@ -130,9 +130,9 @@ Allowed values (use exactly as shown):
 
 `map<string, string>`
 
-Free-form Azure resource tags applied to the certificate, merged over
-the platform's metadata-derived tags (user tags win on key collision).
-The only field Azure updates in place.
+Free-form Azure resource tags applied to the certificate, merged with the
+platform's metadata-derived tags (Planton's identity keys win on key
+collision). The only field Azure updates in place.
 
 ## Outputs
 

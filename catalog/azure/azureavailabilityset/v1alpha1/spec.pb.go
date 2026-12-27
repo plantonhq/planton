@@ -81,8 +81,8 @@ type AzureAvailabilitySetSpec struct {
 	//
 	// **ForceNew**: changing this destroys and recreates the set.
 	ProximityPlacementGroupId *v1.StringValueOrRef `protobuf:"bytes,7,opt,name=proximity_placement_group_id,json=proximityPlacementGroupId,proto3" json:"proximity_placement_group_id,omitempty"`
-	// Tags to apply to the availability set, merged over the
-	// Planton-derived metadata tags (user values win on key conflicts).
+	// Tags to apply to the availability set, merged with the Planton-derived
+	// metadata tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,8,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

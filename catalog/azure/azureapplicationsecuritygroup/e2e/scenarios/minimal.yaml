@@ -2,11 +2,11 @@
 # fixture resource group.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs through the field's default kind. The ASG carries no
-# members (membership is declared member-side), so the group itself is the
-# whole surface -- the application_security_group_id output, the join key
-# every consumer references, must populate on both engines. User tags
-# exercise the merge-over-metadata-tags path.
+# captured outputs through the field's default kind. The ASG carries no members
+# (membership is declared member-side), so the group itself is the whole
+# surface -- the application_security_group_id output, the join key every
+# consumer references, must populate on both engines. User tags exercise the
+# merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureApplicationSecurityGroup
 metadata:

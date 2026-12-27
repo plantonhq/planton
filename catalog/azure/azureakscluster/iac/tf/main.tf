@@ -210,7 +210,10 @@ resource "azurerm_kubernetes_cluster" "main" {
       undrainable_node_behavior     = lookup(local.undrainable_node_behavior_map, try(coalesce(var.spec.default_node_pool.upgrade_settings.undrainable_node_behavior, "_"), "_"), null)
     }
 
-    tags = length(var.spec.default_node_pool.tags) > 0 ? merge(local.final_tags, var.spec.default_node_pool.tags) : local.final_tags
+    # The cluster's spec tags, then the pool's own over them, then Planton's
+    # identity tags over both: a pool tag specializes a cluster tag, and
+    # neither replaces an identity key.
+    tags = merge(var.spec.tags, var.spec.default_node_pool.tags, local.base_tags, local.org_tag, local.env_tag, local.id_tag)
   }
 
   # The control plane's managed identity. System-assigned unless the spec

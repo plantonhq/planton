@@ -146,10 +146,10 @@ type AzurePrivateDnsResolverSpec struct {
 	// singular outbound_endpoint_id output that
 	// AzurePrivateDnsResolverForwardingRuleset references by default.
 	OutboundEndpoints []*AzurePrivateDnsResolverOutboundEndpoint `protobuf:"bytes,6,rep,name=outbound_endpoints,json=outboundEndpoints,proto3" json:"outbound_endpoints,omitempty"`
-	// Free-form tags applied to the resolver AND its endpoints, merged
-	// over the Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins. The only surface
-	// updatable in place.
+	// Free-form tags applied to the resolver AND its endpoints, merged with the
+	// Planton-derived resource tags (organization, environment, resource id);
+	// Planton's identity keys always win over a user tag of the same name. The
+	// only surface updatable in place.
 	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

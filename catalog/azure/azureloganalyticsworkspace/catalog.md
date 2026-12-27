@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Log Analytics Workspace** — an `operationalinsights.AnalyticsWorkspace` in the specified Azure region and resource group, configured with the chosen pricing SKU (and commitment capacity when applicable), retention period, daily ingestion quota, access posture, and compliance switches
 - **Managed Identity binding** (optional) — a system-assigned or user-assigned identity on the workspace, for dedicated-cluster customer-managed keys and linked-storage access
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

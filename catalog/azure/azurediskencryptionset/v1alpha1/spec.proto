@@ -96,9 +96,9 @@ message AzureDiskEncryptionSetSpec {
   // must be granted crypto access on the key.
   AzureDiskEncryptionSetIdentity identity = 8 [(buf.validate.field).required = true];
 
-  // Free-form tags applied to the set, merged over the Planton-derived
-  // resource tags (organization, environment, resource id); a user tag with
-  // the same key wins. Updatable in place.
+  // Free-form tags applied to the set, merged with the Planton-derived resource
+  // tags (organization, environment, resource id); Planton's identity keys
+  // always win over a user tag of the same name. Updatable in place.
   map<string, string> tags = 9;
 }
 

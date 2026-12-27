@@ -25,7 +25,7 @@ this network's `virtual_network_id` output.
 - **Default DNS** -- leave `dnsServers` empty unless integrating
   on-premises DNS; custom servers break direct private-zone resolution
 - **Governance tags** -- carried on the network and enforced by Azure
-  Policy; user tags win over the Planton-derived ones on collision
+  Policy; Planton's identity keys win over a user tag on collision
 
 ## Placeholders to Replace
 

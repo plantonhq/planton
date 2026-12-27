@@ -37,7 +37,7 @@ The module receives an `AzureVirtualHubIacInput` containing:
 - `target.spec.address_prefix` -- the hub's private CIDR
 - `target.spec.sku` / `hub_routing_preference` / `virtual_router_auto_scale_min_capacity` -- tier and router tuning
 - `target.spec.routes` / `route_tables` / `route_maps` / `bgp_connections` / `routing_intent` -- the routing children
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials
 
 ## Outputs

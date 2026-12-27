@@ -37,7 +37,7 @@ The module receives an `AzurePublicIpIacInput` containing:
 - `target.spec.ip_tags` -- Azure routing metadata (e.g. RoutingPreference), not governance tags
 - `target.spec.ddos_protection_mode` / `target.spec.ddos_protection_plan_id` -- per-IP DDoS stance; the plan is only valid with the ENABLED mode (pairing enforced by spec validation)
 - `target.spec.edge_zone` -- optional Azure Edge Zone deployment
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials (static client secret, keyless web identity, or ambient chain)
 
 ## Outputs

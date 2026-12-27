@@ -34,7 +34,7 @@ The module receives an `AzureExpressRouteCircuitIacInput` containing:
 - `target.spec.sku_tier` / `target.spec.sku_family` -- the SKU pair
 - `target.spec.service_provider_name` + `peering_location` + `bandwidth_in_mbps` OR `express_route_port_id` + `bandwidth_in_gbps` -- the provisioning mode
 - `target.spec.authorizations` -- keys to issue, by name
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials
 
 ## Outputs

@@ -28,7 +28,7 @@ every spoke, each link an independently reviewable and removable node.
 - **Custom internal DNS** -- any valid domain for internal name resolution
 - **SOA customization** -- pin the zone's contact email and
   negative-caching TTL when operational tooling requires it
-- **Governance tags** -- user tags merged over the Planton-derived ones
+- **Governance tags** -- user tags merged with the Planton-derived ones
 - **Composable** -- the resource group is referenced by name, defaulting
   to an `AzureResourceGroup`'s output; the zone's outputs feed links,
   private endpoints, and VNet-integrated databases
@@ -40,7 +40,7 @@ every spoke, each link an independently reviewable and removable node.
 | `resource_group` | StringValueOrRef | Yes | Resource group name (defaults to an AzureResourceGroup reference) |
 | `name` | string | Yes | The zone's DNS domain name (privatelink zone name or custom domain) |
 | `soa_record` | object | No | SOA customization (email + timers); written at creation, ForceNew |
-| `tags` | map | No | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 Private DNS zones are **global** resources -- there is no `region` field.
 

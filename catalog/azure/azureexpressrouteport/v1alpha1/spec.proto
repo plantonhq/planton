@@ -119,9 +119,9 @@ message AzureExpressRoutePortSpec {
   // keyed by name. Deleting an entry revokes the authorization.
   repeated AzureExpressRoutePortAuthorization authorizations = 11;
 
-  // Free-form tags applied to the port, merged over the Planton-derived
-  // resource tags (organization, environment, resource id); a user tag
-  // with the same key wins.
+  // Free-form tags applied to the port, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 12;
 
   // The encapsulation choice is explicit -- it is fixed at creation and

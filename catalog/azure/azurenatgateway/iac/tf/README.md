@@ -43,7 +43,7 @@ Key spec fields:
 | `idle_timeout_in_minutes` | no | SNAT port hold time for idle TCP, 4-120; Azure default 4 |
 | `zones` | no | Single zone to pin a STANDARD gateway to; empty for STANDARD_V2 |
 | `public_ip_ids` / `public_ip_prefix_ids` | no | ARM IDs of the addresses and ranges to SNAT through |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

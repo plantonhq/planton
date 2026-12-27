@@ -69,9 +69,9 @@ type AzurePrivateDnsRecordSpec struct {
 	// explicitly.
 	TtlSeconds *int32 `protobuf:"varint,3,opt,name=ttl_seconds,json=ttlSeconds,proto3,oneof" json:"ttl_seconds,omitempty"`
 	// Free-form tags applied to the record set (stored as ARM record-set
-	// metadata -- record sets carry no ARM tags proper), merged over the
-	// Planton-derived resource tags; a user tag with the same key wins.
-	// Updatable in place.
+	// metadata -- record sets carry no ARM tags proper), merged with the
+	// Planton-derived resource tags; Planton's identity keys always win over a
+	// user tag of the same name. Updatable in place.
 	Tags map[string]string `protobuf:"bytes,4,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// IPv4 addresses this name answers with; multiple addresses
 	// round-robin. Azure caps an A record set at 20 addresses. Set

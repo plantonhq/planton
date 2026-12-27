@@ -29,7 +29,7 @@ Log Analytics Workspaces are the foundation of observability in Azure. They powe
   post-retention purge for right-to-erasure compliance
 - **Managed identity** -- system- or user-assigned (workspaces support exactly one
   model at a time), for dedicated-cluster CMK and linked-storage scenarios
-- **Governance tags** -- user tags merged over the Planton-derived metadata tags
+- **Governance tags** -- user tags merged with the Planton-derived metadata tags
 
 ## When to Use
 
@@ -57,7 +57,7 @@ Log Analytics Workspaces are the foundation of observability in Azure. They powe
 | `cmk_for_query_forced` | bool | No | false | Customer-managed storage for query artifacts |
 | `immediate_data_purge_on_30_days_enabled` | bool | No | false | No post-retention grace store |
 | `data_collection_rule_id` | StringValueOrRef | No | - | Default DCR (ARM id or AzureMonitorDataCollectionRule reference) |
-| `tags` | map | No | - | User tags (merged over metadata tags) |
+| `tags` | map | No | - | User tags (merged with metadata tags) |
 
 ## Outputs
 

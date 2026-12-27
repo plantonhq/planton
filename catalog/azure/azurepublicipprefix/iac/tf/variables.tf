@@ -44,9 +44,9 @@ variable "spec" {
     # prefix out of. Unset allocates from Microsoft's pool.
     custom_ip_prefix_id = optional(string)
 
-    # Free-form user tags, merged over the metadata-derived tags (user tags
-    # win on key collision) -- the only thing on a prefix that updates in
-    # place.
+    # Free-form user tags, merged with the metadata-derived tags (Planton's
+    # identity keys win on key collision) -- the only thing on a prefix that
+    # updates in place.
     tags = optional(map(string), {})
   })
 }

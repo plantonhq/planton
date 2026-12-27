@@ -206,9 +206,9 @@ type AzureMssqlElasticPoolSpec struct {
 	// "SQL_Default", "SQL_EastUS_DB_1"). Unspecified applies
 	// "SQL_Default". Databases in the pool inherit this window.
 	MaintenanceConfigurationName *string `protobuf:"bytes,13,opt,name=maintenance_configuration_name,json=maintenanceConfigurationName,proto3,oneof" json:"maintenance_configuration_name,omitempty"`
-	// Free-form tags applied to the pool, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins.
+	// Free-form tags applied to the pool, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,14,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

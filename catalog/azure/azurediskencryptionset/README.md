@@ -46,7 +46,7 @@ compute resources:
 | `encryption_type` | enum | No | Customer-key / platform+customer / confidential-VM; fixed at creation |
 | `federated_client_id` | string | No | Multi-tenant app client id for cross-tenant CMK (UUID) |
 | `identity` | message | Yes | The set's managed identity (system/user-assigned) |
-| `tags` | map | No | User tags, merged over Planton-derived tags |
+| `tags` | map | No | User tags, merged with Planton-derived tags |
 
 ## Outputs
 

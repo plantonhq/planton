@@ -77,8 +77,8 @@ type AzureFabricCapacitySpec struct {
 	// administrator from a running paid capacity is a lockout, not a
 	// configuration.)
 	AdministrationMembers []string `protobuf:"bytes,5,rep,name=administration_members,json=administrationMembers,proto3" json:"administration_members,omitempty"`
-	// Tags to apply to the capacity, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the capacity, merged with the Planton-derived metadata
+	// tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,6,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

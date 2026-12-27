@@ -22,9 +22,10 @@ locals {
     var.metadata.id != null && var.metadata.id != ""
   ) ? { "planton_dev_id" = var.metadata.id } : {}
 
-  # Merge base, org, environment, id, and user tags -- user tags win on key
-  # conflicts (the governance surface belongs to the user).
-  final_tags = merge(local.base_tags, local.org_tag, local.env_tag, local.id_tag, var.spec.tags)
+  # The user's spec tags first, then Planton's identity tags over them: the
+  # identity keys always win, since Planton finds and attributes the
+  # resource by them. Every other key (cost center, owner) is the user's.
+  final_tags = merge(var.spec.tags, local.base_tags, local.org_tag, local.env_tag, local.id_tag)
 
   # Enum wire maps. The tfvars wire format carries the FULL proto enum
   # value names -- these maps must match them verbatim. Note this API's

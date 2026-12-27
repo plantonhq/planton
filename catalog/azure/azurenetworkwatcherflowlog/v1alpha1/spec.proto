@@ -134,9 +134,9 @@ message AzureNetworkWatcherFlowLogSpec {
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.resource_group_name"
   ];
 
-  // Free-form tags applied to the flow log, merged over the
-  // Planton-derived resource tags (organization, environment, resource
-  // id); a user tag with the same key wins.
+  // Free-form tags applied to the flow log, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 11;
 
   // Azure rejects NEW NSG-targeted flow logs (retired for creates

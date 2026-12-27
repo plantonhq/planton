@@ -2,12 +2,12 @@
 # fixture resource group.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs through the field's default kind (AzureResourceGroup ->
-# the fixture RG's name), keeping the scenario fully registry-driven. User
-# tags are set to exercise the merge-over-metadata-tags path on both engines
-# (user tags win on key collision). isolation_scope is left unset -- the
-# default (usable from any region) is what real deployments overwhelmingly
-# use, and the opt-in Regional mode is a plain in-place property.
+# captured outputs through the field's default kind (AzureResourceGroup -> the
+# fixture RG's name), keeping the scenario fully registry-driven. User tags are
+# set to exercise the merge-with-metadata-tags path on both engines (Planton's
+# identity keys win on key collision). isolation_scope is left unset -- the
+# default (usable from any region) is what real deployments overwhelmingly use,
+# and the opt-in Regional mode is a plain in-place property.
 #
 # This scenario is distinct from the identity's prerequisite fixture profile
 # (e2e/prerequisite.yaml): the fixture is what OTHER kinds' composed

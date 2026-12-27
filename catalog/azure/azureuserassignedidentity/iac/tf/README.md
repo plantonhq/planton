@@ -32,7 +32,7 @@ Key spec fields:
 | `resource_group` | yes | Resource group name |
 | `name` | yes | Identity name, unique within the resource group (3-128 chars) |
 | `isolation_scope` | no | `REGIONAL` restricts token issuance to the identity's region; unset means usable from any region |
-| `tags` | no | User tags merged over the metadata-derived tags (user wins) |
+| `tags` | no | User tags merged with the metadata-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

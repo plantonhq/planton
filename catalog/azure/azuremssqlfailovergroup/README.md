@@ -42,7 +42,7 @@ A failover group is a composable DR node with its own lifecycle:
 | `database_ids` | repeated StringValueOrRef | No | Databases on the primary to replicate (default AzureMssqlDatabase) |
 | `read_write_endpoint_failover_policy` | message | Yes | `mode` (AUTOMATIC/MANUAL) + `grace_minutes` |
 | `readonly_endpoint_failover_policy_enabled` | bool | No | Fail over the read-only listener too (disabled when unset) |
-| `tags` | map | No | User tags, merged over Planton-derived tags |
+| `tags` | map | No | User tags, merged with Planton-derived tags |
 
 ## Outputs
 

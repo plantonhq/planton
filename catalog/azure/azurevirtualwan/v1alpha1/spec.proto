@@ -81,9 +81,9 @@ message AzureVirtualWanSpec {
   // are the only published values.
   optional string type = 7 [(dev.planton.shared.options.default) = "Standard"];
 
-  // Free-form tags applied to the WAN, merged over the Planton-derived
-  // resource tags (organization, environment, resource id); a user tag
-  // with the same key wins.
+  // Free-form tags applied to the WAN, merged with the Planton-derived resource
+  // tags (organization, environment, resource id); Planton's identity keys
+  // always win over a user tag of the same name.
   map<string, string> tags = 8;
 }
 

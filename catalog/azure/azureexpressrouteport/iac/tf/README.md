@@ -40,7 +40,7 @@ Key spec fields:
 | `identity` | no | Managed identity; USER_ASSIGNED required for MACsec |
 | `link1` / `link2` | no | Manipulate the fixed physical pair (admin state, MACsec) |
 | `authorizations` | no | Keys this port ISSUES, by name |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

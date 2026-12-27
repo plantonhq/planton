@@ -34,7 +34,7 @@ Key spec fields:
 | `gateway_fqdn` | one-of | The device's re-resolved public name |
 | `address_spaces` | no* | CIDRs Azure routes into the tunnel (*or BGP) |
 | `bgp_settings` | no* | The site's BGP speaker: ASN, tunnel-interior peering address, weight |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

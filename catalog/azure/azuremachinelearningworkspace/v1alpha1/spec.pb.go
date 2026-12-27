@@ -391,9 +391,9 @@ type AzureMachineLearningWorkspaceSpec struct {
 	// Settings for the workspace's serverless compute (the managed
 	// on-demand compute for jobs without a named cluster).
 	ServerlessCompute *AzureMachineLearningWorkspaceServerlessCompute `protobuf:"bytes,23,opt,name=serverless_compute,json=serverlessCompute,proto3" json:"serverless_compute,omitempty"`
-	// Free-form tags applied to the workspace, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins.
+	// Free-form tags applied to the workspace, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags map[string]string `protobuf:"bytes,24,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// FQDN outbound rules on the workspace's managed network: named
 	// allowlist entries for outbound destinations by domain name

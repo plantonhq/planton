@@ -166,8 +166,8 @@ type AzureMonitorDataCollectionRuleSpec struct {
 	// rule to ingest through a Data Collection Endpoint
 	// (data_collection_endpoint_id).
 	StreamDeclarations []*AzureMonitorDataCollectionRuleStreamDeclaration `protobuf:"bytes,11,rep,name=stream_declarations,json=streamDeclarations,proto3" json:"stream_declarations,omitempty"`
-	// Tags to apply to the data collection rule, merged over the
-	// Planton-derived metadata tags (user values win on key conflicts).
+	// Tags to apply to the data collection rule, merged with the Planton-derived
+	// metadata tags (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

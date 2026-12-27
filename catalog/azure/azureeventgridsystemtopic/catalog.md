@@ -7,7 +7,7 @@ Deploys an Azure Event Grid system topic — the subscription surface for events
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Event Grid system topic** — the source binding that makes an Azure service's built-in event stream subscribable: the `(sourceResourceId, topicType)` pair is the topic's identity, with an optional managed identity for secured delivery
-- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (user values win on key conflicts)
+- **Azure Tags** — Planton-derived metadata tags merged with the manifest's `tags` (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

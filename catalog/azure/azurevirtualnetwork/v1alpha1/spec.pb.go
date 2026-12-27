@@ -229,12 +229,12 @@ type AzureVirtualNetworkSpec struct {
 	// for the standard region -- the overwhelmingly common case. Changing
 	// the edge zone replaces the network.
 	EdgeZone string `protobuf:"bytes,12,opt,name=edge_zone,json=edgeZone,proto3" json:"edge_zone,omitempty"`
-	// Free-form tags applied to the virtual network, merged over the
+	// Free-form tags applied to the virtual network, merged with the
 	// Planton-derived resource tags (organization, environment, resource id);
-	// a user tag with the same key wins. Tags are Azure's governance surface
-	// -- Azure Policy enforces them and Microsoft Cost Management groups by
-	// them -- so carry your org's ownership/cost-center conventions here.
-	// Updatable in place.
+	// Planton's identity keys always win over a user tag of the same name. Tags
+	// are Azure's governance surface -- Azure Policy enforces them and Microsoft
+	// Cost Management groups by them -- so carry your org's ownership/cost-center
+	// conventions here. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

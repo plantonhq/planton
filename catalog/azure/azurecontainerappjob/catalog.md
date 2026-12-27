@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Container App Job** — in the referenced resource group and environment, with exactly one trigger (manual on-demand, cron schedule in UTC, or a KEDA event scaler), the container template (main + init containers, env vars, probes, volume mounts), and the execution bounds (replica timeout, retry limit)
 - **Managed identity wiring** (when configured) — system-assigned and/or user-assigned identities for keyless Key Vault reads, registry pulls, and event-source polling
-- **Governance tags** — your tags merged over the Planton-derived resource tags (user values win on key conflicts)
+- **Governance tags** — your tags merged with the Planton-derived resource tags (Planton's identity keys win on key conflicts)
 
 ## Before You Deploy
 

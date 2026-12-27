@@ -143,9 +143,9 @@ type AzureVirtualWanSpec struct {
 	// downgrades. The value is a free string on ARM's side -- these two
 	// are the only published values.
 	Type *string `protobuf:"bytes,7,opt,name=type,proto3,oneof" json:"type,omitempty"`
-	// Free-form tags applied to the WAN, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins.
+	// Free-form tags applied to the WAN, merged with the Planton-derived resource
+	// tags (organization, environment, resource id); Planton's identity keys
+	// always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,8,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -2,15 +2,15 @@
 # flow timeout and user tags in the fixture resource group.
 #
 # The resource-group reference resolves against the registry prerequisite's
-# captured outputs through the field's default kind (AzureResourceGroup ->
-# the fixture RG's name), keeping the scenario fully registry-driven. Two
+# captured outputs through the field's default kind (AzureResourceGroup -> the
+# fixture RG's name), keeping the scenario fully registry-driven. Two
 # address-space blocks exercise the multi-CIDR list on both engines;
 # flow_timeout_in_minutes exercises an optional scalar (only sent when set);
-# user tags exercise the merge-over-metadata-tags path (user tags win on key
-# collision). DNS servers, BGP community, DDoS, encryption, IPAM pools, and
-# edge zone are left unset -- each either requires an external resource (a
-# DDoS plan, a Network Manager pool) or is a plain in-place property the
-# offline parity audit covers.
+# user tags exercise the merge-with-metadata-tags path (Planton's identity keys
+# win on key collision). DNS servers, BGP community, DDoS, encryption, IPAM
+# pools, and edge zone are left unset -- each either requires an external
+# resource (a DDoS plan, a Network Manager pool) or is a plain in-place property
+# the offline parity audit covers.
 #
 # This scenario is distinct from the network's prerequisite fixture profile
 # (e2e/prerequisite.yaml): the fixture is what OTHER kinds' composed

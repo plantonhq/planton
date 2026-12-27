@@ -47,7 +47,7 @@ are what downstream kinds reference.
 | `key_vault_id` | StringValueOrRef | Yes | -- | The vault, by ARM ID (defaults to an AzureKeyVault reference); ForceNew |
 | `certificate` | message | One of | -- | Import: base64 `contents` (sensitive) + optional `password` (sensitive) |
 | `certificate_policy` | message | One of | -- | Generate/govern: issuer, key properties, lifetime actions, secret content type, X.509 properties |
-| `tags` | map | No | -- | User tags, merged over Planton-derived tags (user wins) |
+| `tags` | map | No | -- | User tags, merged with Planton-derived tags (Planton's identity keys win) |
 
 At least one of `certificate` / `certificate_policy` is required; a
 generated certificate additionally requires

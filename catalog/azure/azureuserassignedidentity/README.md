@@ -34,8 +34,7 @@ the environment graph shows exactly who can do what.
 - **Shareable** -- one identity can back many consuming resources
 - **Regional isolation (opt-in)** -- restrict token issuance to the
   identity's own region for data-residency requirements
-- **Governance tags** -- user tags merge over the Planton-derived resource
-  tags (user tags win), feeding Azure Policy and Cost Management
+- **Governance tags** -- user tags merge with the Planton-derived resource tags (Planton's identity keys win), feeding Azure Policy and Cost Management
 - **Composable** -- the resource group is referenced (defaults to an
   `AzureResourceGroup` output); every downstream identity consumer references
   this kind's outputs
@@ -57,7 +56,7 @@ the environment graph shows exactly who can do what.
 | `resource_group` | StringValueOrRef | Yes | Resource group (literal name or AzureResourceGroup reference) |
 | `name` | string | Yes | Identity name, unique in the resource group (3-128 chars); renaming replaces the identity and mints a new principal |
 | `isolation_scope` | enum | No | `REGIONAL` restricts token issuance to the identity's region; unset means usable from any region |
-| `tags` | map | No | User tags merged over the metadata-derived tags (user wins) |
+| `tags` | map | No | User tags merged with the metadata-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

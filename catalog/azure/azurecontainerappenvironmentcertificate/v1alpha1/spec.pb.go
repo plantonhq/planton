@@ -80,9 +80,9 @@ type AzureContainerAppEnvironmentCertificateSpec struct {
 	// renewals propagate automatically. Mutually exclusive with
 	// certificate_blob_base64.
 	CertificateKeyVault *AzureContainerAppEnvironmentCertificateKeyVault `protobuf:"bytes,5,opt,name=certificate_key_vault,json=certificateKeyVault,proto3" json:"certificate_key_vault,omitempty"`
-	// Free-form Azure resource tags applied to the certificate, merged over
-	// the platform's metadata-derived tags (user tags win on key collision).
-	// The only field Azure updates in place.
+	// Free-form Azure resource tags applied to the certificate, merged with the
+	// platform's metadata-derived tags (Planton's identity keys win on key
+	// collision). The only field Azure updates in place.
 	Tags          map[string]string `protobuf:"bytes,6,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

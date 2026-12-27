@@ -478,10 +478,10 @@ type AzureServicePlanSpec struct {
 	//
 	// Default: false
 	PerSiteScalingEnabled *bool `protobuf:"varint,11,opt,name=per_site_scaling_enabled,json=perSiteScalingEnabled,proto3,oneof" json:"per_site_scaling_enabled,omitempty"`
-	// Free-form Azure resource tags applied to the plan, merged over the
-	// platform's metadata-derived tags (user tags win on key collision) --
-	// the hooks for cost allocation, chargeback reports, and Azure Policy
-	// governance rules that filter or group by them. Updatable in place.
+	// Free-form Azure resource tags applied to the plan, merged with the
+	// platform's metadata-derived tags (Planton's identity keys win on key
+	// collision) -- the hooks for cost allocation, chargeback reports, and Azure
+	// Policy governance rules that filter or group by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

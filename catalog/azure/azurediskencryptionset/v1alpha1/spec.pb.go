@@ -205,9 +205,9 @@ type AzureDiskEncryptionSetSpec struct {
 	// the system-assigned chicken-and-egg). Whichever you use, its principal
 	// must be granted crypto access on the key.
 	Identity *AzureDiskEncryptionSetIdentity `protobuf:"bytes,8,opt,name=identity,proto3" json:"identity,omitempty"`
-	// Free-form tags applied to the set, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag with
-	// the same key wins. Updatable in place.
+	// Free-form tags applied to the set, merged with the Planton-derived resource
+	// tags (organization, environment, resource id); Planton's identity keys
+	// always win over a user tag of the same name. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

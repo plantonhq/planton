@@ -253,9 +253,10 @@ type AzurePublicIpPrefixSpec struct {
 	// case. Fixed at creation.
 	// Format: /subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.Network/customIpPrefixes/{name}
 	CustomIpPrefixId string `protobuf:"bytes,9,opt,name=custom_ip_prefix_id,json=customIpPrefixId,proto3" json:"custom_ip_prefix_id,omitempty"`
-	// Free-form tags applied to the prefix, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag with
-	// the same key wins. The ONLY thing on a prefix that updates in place.
+	// Free-form tags applied to the prefix, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. The ONLY thing on a
+	// prefix that updates in place.
 	Tags          map[string]string `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

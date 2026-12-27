@@ -201,9 +201,9 @@ message AzureMachineLearningWorkspaceSpec {
   // on-demand compute for jobs without a named cluster).
   AzureMachineLearningWorkspaceServerlessCompute serverless_compute = 23;
 
-  // Free-form tags applied to the workspace, merged over the
-  // Planton-derived resource tags (organization, environment,
-  // resource id); a user tag with the same key wins.
+  // Free-form tags applied to the workspace, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name.
   map<string, string> tags = 24;
 
   // FQDN outbound rules on the workspace's managed network: named

@@ -60,11 +60,11 @@ type AzureApplicationSecurityGroupSpec struct {
 	// workload role it represents ("web", "app-tier", "db") so security
 	// rules read as intent.
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	// Free-form tags applied to the group, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins. Tags are Azure's governance surface -- Azure
-	// Policy enforces them and Cost Management groups by them. The only
-	// thing on an ASG that updates in place.
+	// Free-form tags applied to the group, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Tags are Azure's
+	// governance surface -- Azure Policy enforces them and Cost Management groups
+	// by them. The only thing on an ASG that updates in place.
 	Tags          map[string]string `protobuf:"bytes,4,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

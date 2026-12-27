@@ -81,11 +81,11 @@ type AzureKeyVaultSecretSpec struct {
 	// attribute consumers should honor (and Azure Policy can audit) --
 	// set it for credentials that rotate on a schedule.
 	ExpirationDate *string `protobuf:"bytes,6,opt,name=expiration_date,json=expirationDate,proto3,oneof" json:"expiration_date,omitempty"`
-	// Free-form tags applied to the secret, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins. Key Vault caps a
-	// secret at 15 tags (the provider's own bound, mirrored here so the
-	// merged map still fits). Updatable in place.
+	// Free-form tags applied to the secret, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Key Vault caps a secret
+	// at 15 tags (the provider's own bound, mirrored here so the merged map still
+	// fits). Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

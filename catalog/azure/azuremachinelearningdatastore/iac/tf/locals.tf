@@ -20,12 +20,12 @@ locals {
     var.metadata.id != null && var.metadata.id != ""
   ) ? { "planton_dev_id" = var.metadata.id } : {}
 
-  # Metadata-derived tags first, then the user's spec tags merged over them:
-  # user tags deliberately win so an org's governance conventions (cost
-  # center, owner) can override the derived values where they collide.
+  # The user's spec tags first, then Planton's identity tags over them: the
+  # identity keys always win, since Planton finds and attributes the
+  # resource by them. Every other key (cost center, owner) is the user's.
   # NOTE: datastore tags are ForceNew on the provider -- changing any tag
   # replaces the datastore object (the data it points at is untouched).
-  final_tags = merge(local.base_tags, local.org_tag, local.env_tag, local.id_tag, var.spec.tags)
+  final_tags = merge(var.spec.tags, local.base_tags, local.org_tag, local.env_tag, local.id_tag)
 
   # The spec's service-data identity modes to the provider's wire values.
   # Unspecified (the enum's zero value renders as "") maps to null so the

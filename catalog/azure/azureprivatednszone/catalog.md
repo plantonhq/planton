@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **Private DNS Zone** — a global Azure DNS zone (no region) for private name resolution, named for the domain it answers
 - **SOA Record customization** (optional) — when the spec carries an `soaRecord` block, the zone's Start of Authority record is created with your contact email and timers instead of Azure's defaults; this is a create-time-only decision
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource id); a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource id); Planton's identity keys always win over a user tag of the same name
 
 A zone with no network links answers nobody: pair every deployment with at least one **Azure Private DNS Zone Virtual Network Link** referencing the zone's output.
 

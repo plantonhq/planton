@@ -45,7 +45,7 @@ Key spec fields:
 | `flow_timeout_in_minutes` | no | Connection-tracking timeout, 4-30 |
 | `private_endpoint_vnet_policies` | no | `BASIC` (unset = ARM's `Disabled`) |
 | `edge_zone` | no | Azure Edge Zone placement |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

@@ -75,10 +75,10 @@ message AzurePrivateDnsResolverForwardingRulesetSpec {
   // rule's domain_name, which replaces that rule.
   repeated AzurePrivateDnsResolverForwardingRule forwarding_rules = 5;
 
-  // Free-form tags applied to the ruleset, merged over the
-  // Planton-derived resource tags (organization, environment,
-  // resource id); a user tag with the same key wins. (Individual
-  // rules carry no tags -- ARM gives them a metadata map instead.)
+  // Free-form tags applied to the ruleset, merged with the Planton-derived
+  // resource tags (organization, environment, resource id); Planton's identity
+  // keys always win over a user tag of the same name. (Individual rules carry
+  // no tags -- ARM gives them a metadata map instead.)
   map<string, string> tags = 6;
 
   option (buf.validate.message).cel = {

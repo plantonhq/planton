@@ -17,7 +17,7 @@ The environment is the container kind of the Container Apps family. The workload
 - **Mutual TLS** between apps for encrypted, authenticated east-west traffic
 - **Custom DNS suffix**: replace the generated `*.{region}.azurecontainerapps.io` domain with your own wildcard-certificate-backed suffix
 - **Managed identity** (system- and/or user-assigned) for the environment's platform operations
-- **User tags** merged over platform-derived tags for cost allocation and governance
+- **User tags** merged with platform-derived tags for cost allocation and governance
 
 ## When to Use
 

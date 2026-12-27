@@ -404,10 +404,10 @@ being rolled out separately. Azure's default is false.
 
 `map<string, string>`
 
-Tags to apply to the namespace, merged over the Planton-derived
-metadata tags (user values win on key conflicts). ARM tags are Azure's
-first-class governance surface -- Azure Policy enforces them and
-Microsoft Cost Management groups by them.
+Tags to apply to the namespace, merged with the Planton-derived metadata
+tags (Planton's identity keys win on key conflicts). ARM tags are Azure's
+first-class governance surface -- Azure Policy enforces them and Microsoft
+Cost Management groups by them.
 
 ## Validation Rules
 

@@ -20,10 +20,10 @@ locals {
     var.metadata.id != null && var.metadata.id != ""
   ) ? { "planton_dev_id" = var.metadata.id } : {}
 
-  # Metadata-derived tags first, then the user's spec tags merged over
-  # them: user tags deliberately win so an org's governance conventions
-  # can override the derived values where they collide.
-  final_tags = merge(local.base_tags, local.org_tag, local.env_tag, local.id_tag, var.spec.tags)
+  # The user's spec tags first, then Planton's identity tags over them: the
+  # identity keys always win, since Planton finds and attributes the
+  # resource by them. Every other key (cost center, owner) is the user's.
+  final_tags = merge(var.spec.tags, local.base_tags, local.org_tag, local.env_tag, local.id_tag)
 
   # The spec's enums arrive as FULL proto value names (the tfvars wire
   # format never strips prefixes); each map below carries the complete

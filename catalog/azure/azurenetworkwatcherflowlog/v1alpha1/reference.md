@@ -39,12 +39,12 @@ storage account that carries no hand-managed lifecycle policy.
 ## Example
 
 ```yaml
-# Offline-plan test manifest. Exercises the full surface: a
-# virtual-network target, schema version 2, bounded retention, the
-# complete Traffic Analytics block at the 10-minute interval, and user
-# tags merged over the derived ones. The watcher fields stay UNSET so
-# the plan renders the module-derived defaults (NetworkWatcher_eastus
-# in NetworkWatcherRG -- the auto-created singleton addressing).
+# Offline-plan test manifest. Exercises the full surface: a virtual-network
+# target, schema version 2, bounded retention, the complete Traffic Analytics
+# block at the 10-minute interval, and user tags merged with the derived ones.
+# The watcher fields stay UNSET so the plan renders the module-derived defaults
+# (NetworkWatcher_eastus in NetworkWatcherRG -- the auto-created singleton
+# addressing).
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureNetworkWatcherFlowLog
 metadata:
@@ -296,9 +296,9 @@ creation.
 
 `map<string, string>`
 
-Free-form tags applied to the flow log, merged over the
-Planton-derived resource tags (organization, environment, resource
-id); a user tag with the same key wins.
+Free-form tags applied to the flow log, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name.
 
 ## Validation Rules
 

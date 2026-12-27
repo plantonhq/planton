@@ -395,9 +395,9 @@ authorization and issues a new key.
 
 `map<string, string>`
 
-Free-form tags applied to the port, merged over the Planton-derived
-resource tags (organization, environment, resource id); a user tag
-with the same key wins.
+Free-form tags applied to the port, merged with the Planton-derived
+resource tags (organization, environment, resource id); Planton's identity
+keys always win over a user tag of the same name.
 
 ## Validation Rules
 

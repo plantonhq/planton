@@ -11,7 +11,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Managed identity** — when the `identity` block is configured: a system-assigned principal, user-assigned identity attachments, or both
 - **Customer-managed-key encryption** — when the `customerManagedKey` block is configured (Premium only): messaging data encrypts under your Key Vault key, unwrapped by the attached user-assigned identity
 - **Namespace firewall** — when the `networkRuleSet` block is configured (Premium only): a default action plus admitted IP ranges and VNet service-endpoint subnets
-- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (user values win on key conflicts)
+- **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically, merged with any user tags (Planton's identity keys win on key conflicts)
 
 The namespace deliberately contains no messaging entities at creation: queues, topics, subscriptions, scoped SAS rules, and the geo-DR pairing are their own kinds, each referencing this namespace's `namespace_id` output.
 

@@ -51,7 +51,7 @@ Key spec fields:
 | `ddos_protection_mode` | no | `DISABLED` or `ENABLED` (enum name string); unset inherits from the network |
 | `ddos_protection_plan_id` | no | ARM ID of the DDoS plan; only valid with the ENABLED mode |
 | `edge_zone` | no | Azure Edge Zone; unset deploys into the standard region |
-| `tags` | no | User tags, merged over metadata-derived tags (user wins) |
+| `tags` | no | User tags, merged with metadata-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

@@ -27,7 +27,7 @@ Every Web App requires:
 - **IP restrictions**: IP-based, service-tag, and VNet-based access control for both the main site and SCM (Kudu), with allow/deny default actions
 - **Logging**: Application logs (file system or blob storage), HTTP logs (file system or blob storage), failed request tracing, and detailed error messages
 - **Storage mounts**: Mount Azure File Shares or Blob containers as directories accessible at runtime
-- **User tags**: Free-form Azure resource tags merged over the platform's metadata-derived tags
+- **User tags**: Free-form Azure resource tags merged with the platform's metadata-derived tags
 
 ## When to Use
 

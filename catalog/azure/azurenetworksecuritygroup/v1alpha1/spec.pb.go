@@ -245,11 +245,11 @@ type AzureNetworkSecurityGroupSpec struct {
 	// NIC the group guards. An empty list is meaningful: Azure's implicit
 	// default rules then govern all traffic.
 	SecurityRules []*AzureNetworkSecurityGroupRule `protobuf:"bytes,4,rep,name=security_rules,json=securityRules,proto3" json:"security_rules,omitempty"`
-	// Free-form tags applied to the NSG, merged over the Planton-derived
-	// resource tags (organization, environment, resource id); a user tag
-	// with the same key wins. Tags are Azure's governance surface -- Azure
-	// Policy enforces them and Microsoft Cost Management groups by them.
-	// Updatable in place.
+	// Free-form tags applied to the NSG, merged with the Planton-derived resource
+	// tags (organization, environment, resource id); Planton's identity keys
+	// always win over a user tag of the same name. Tags are Azure's governance
+	// surface -- Azure Policy enforces them and Microsoft Cost Management groups
+	// by them. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

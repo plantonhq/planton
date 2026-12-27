@@ -8,7 +8,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **User-Assigned Managed Identity** — an Entra ID identity in the specified region and resource group, independent of the resources it is assigned to
 - **Optional regional isolation** — when `isolationScope: REGIONAL` is set, token issuance for the identity is restricted to its own region (a data-residency / blast-radius control)
-- **Azure Tags** — your governance tags merged over the Planton-derived resource tags (organization, environment, resource ID); a user tag with the same key wins
+- **Azure Tags** — your governance tags merged with the Planton-derived resource tags (organization, environment, resource ID); Planton's identity keys always win over a user tag of the same name
 
 The identity is deliberately just the identity. What it may DO is granted through **Azure Role Assignment** resources referencing its `principal_id` output; who may ACT AS it from outside Azure is declared through **Azure Federated Identity Credential** resources referencing its `identity_id` output. Keeping the three concerns as separate composable nodes means grants and trust rules are individually reviewable and removable without touching the identity itself.
 

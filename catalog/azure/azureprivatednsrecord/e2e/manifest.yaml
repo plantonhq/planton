@@ -1,9 +1,8 @@
-# Offline-plan test manifest. Exercises a structured payload at depth:
-# an apex MX record set (name "@") with two entries at different
-# preferences, an explicit non-default TTL, and user tags merged over
-# the derived ones. The six other payload types are pure ARM property
-# writes on the same create path -- the offline plans and the live lane
-# cover them per the profile's record.
+# Offline-plan test manifest. Exercises a structured payload at depth: an apex
+# MX record set (name "@") with two entries at different preferences, an
+# explicit non-default TTL, and user tags merged with the derived ones. The six
+# other payload types are pure ARM property writes on the same create path --
+# the offline plans and the live lane cover them per the profile's record.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzurePrivateDnsRecord
 metadata:

@@ -187,8 +187,8 @@ type AzureDataFactorySpec struct {
 	// create -- changing any field replaces that endpoint (siblings are
 	// untouched; entries are keyed by name).
 	ManagedPrivateEndpoints []*AzureDataFactoryManagedPrivateEndpoint `protobuf:"bytes,14,rep,name=managed_private_endpoints,json=managedPrivateEndpoints,proto3" json:"managed_private_endpoints,omitempty"`
-	// Tags to apply to the factory, merged over the Planton-derived
-	// metadata tags (user values win on key conflicts).
+	// Tags to apply to the factory, merged with the Planton-derived metadata tags
+	// (Planton's identity keys win on key conflicts).
 	Tags          map[string]string `protobuf:"bytes,15,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

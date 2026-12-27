@@ -174,9 +174,9 @@ type AzureRecoveryServicesVaultSpec struct {
 	// replication (Site Recovery's legacy VMware flow). Fixed at
 	// creation.
 	ClassicVmwareReplicationEnabled bool `protobuf:"varint,13,opt,name=classic_vmware_replication_enabled,json=classicVmwareReplicationEnabled,proto3" json:"classic_vmware_replication_enabled,omitempty"`
-	// Free-form tags applied to the vault, merged over the
-	// Planton-derived resource tags (organization, environment,
-	// resource id); a user tag with the same key wins.
+	// Free-form tags applied to the vault, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name.
 	Tags          map[string]string `protobuf:"bytes,14,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

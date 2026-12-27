@@ -92,9 +92,9 @@ type AzureTrafficManagerProfileSpec struct {
 	// patterns into per-region latency and volume analytics (billed per
 	// million queries processed). Off by default.
 	TrafficViewEnabled bool `protobuf:"varint,8,opt,name=traffic_view_enabled,json=trafficViewEnabled,proto3" json:"traffic_view_enabled,omitempty"`
-	// Free-form tags applied to the profile, merged over the
-	// Planton-derived resource tags (organization, environment, resource
-	// id); a user tag with the same key wins. Updatable in place.
+	// Free-form tags applied to the profile, merged with the Planton-derived
+	// resource tags (organization, environment, resource id); Planton's identity
+	// keys always win over a user tag of the same name. Updatable in place.
 	Tags          map[string]string `protobuf:"bytes,9,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

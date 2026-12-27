@@ -32,7 +32,7 @@ The module receives an `AzureExpressRouteGatewayIacInput` containing:
 - `target.spec.scale_units` -- the capacity floor (1-10)
 - `target.spec.allow_non_virtual_wan_traffic` -- non-WAN traffic policy
 - `target.spec.connections` -- the composed circuit-peering connections
-- `target.spec.tags` -- user tags, merged over the metadata-derived tags (user wins)
+- `target.spec.tags` -- user tags, merged with the metadata-derived tags (Planton's identity keys win)
 - `provider_config` -- Azure credentials
 
 ## Outputs

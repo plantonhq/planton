@@ -61,7 +61,7 @@ Key spec fields:
 | `edge_zone` | no | Edge Zone pinning; fixed at creation |
 | `network_security_group_id` | no | The NIC-level NSG, as a resolved ARM ID; realized as an association resource |
 | `application_security_group_ids` | no | ASG memberships, as ARM IDs; one association resource each |
-| `tags` | no | User tags, merged over metadata-derived tags (user wins) |
+| `tags` | no | User tags, merged with metadata-derived tags (Planton's identity keys win) |
 
 ## Outputs
 

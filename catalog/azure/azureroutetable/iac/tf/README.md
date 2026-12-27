@@ -36,7 +36,7 @@ Key spec fields:
 | `name` | yes | Table name, unique within the resource group |
 | `routes` | no | User-defined routes: `name`, `address_prefix` (CIDR or service tag), `next_hop_type` (enum name string), `next_hop_in_ip_address` (VIRTUAL_APPLIANCE only) |
 | `bgp_route_propagation_enabled` | no | Azure default true; false is the forced-tunneling hardening |
-| `tags` | no | User tags, merged over metadata-derived tags |
+| `tags` | no | User tags, merged with metadata-derived tags |
 
 ## Outputs
 

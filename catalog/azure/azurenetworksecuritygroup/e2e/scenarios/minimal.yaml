@@ -3,10 +3,10 @@
 #
 # The resource-group reference resolves against the registry prerequisite's
 # captured outputs through the field's default kind. The three rules
-# deliberately exercise the addressing/port forms: a singular-port HTTPS
-# allow, a plural-ports + plural-prefixes web allow (the list forms both
-# engines must send as lists), and a service-tag deny (service tags are
-# singular-only). User tags exercise the merge-over-metadata-tags path.
+# deliberately exercise the addressing/port forms: a singular-port HTTPS allow,
+# a plural-ports + plural-prefixes web allow (the list forms both engines must
+# send as lists), and a service-tag deny (service tags are singular-only). User
+# tags exercise the merge-with-metadata-tags path.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureNetworkSecurityGroup
 metadata:
