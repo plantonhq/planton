@@ -294,11 +294,31 @@ login needs to exist where you run:
   (`--range 1h|12h|1d|7d`, `--revision`) read the rest. On the
   platform-tools arm the tools are `find_container_apps` (it returns each
   app's `env`, `slug` and the service that deploys it) and `get_container_app`
-  (`part`: overview, revisions, events or metrics). A Warning in `reasons` is
+  (`part`: overview, revisions, events or metrics). To answer "what did it
+  say", `planton containerapp logs` prints what the app's containers write
+  and what Azure records, each line marked App or Azure: live from Azure's own
+  log stream by default (each stream's newest lines, at most 300, `-f` to keep
+  following), or a range from the environment's Log Analytics workspace with
+  `--since 2h` or `--from`/`--to` (at most 5,000 lines). `--type console|system`
+  picks one source, `--revision`, `--replica` and `-c` narrow it, and
+  `--match` (with `--regex`, RE2, and `--match-case`) searches. A scaled-to-zero
+  app has no app output and says so; Azure's lines still come. An environment
+  that keeps no log has no range. The tool is `read_container_app_logs`
+  (history or the newest lines only, never following). Reading logs is Read
+  Logs (read_logs on container_app_resource), held by Container Apps Viewer, a
+  Developer seat and the Owner. `planton containerapp exec` opens a console in
+  one replica's container for a person (`--revision`, `--replica`, `-c`
+  default from `replica list`; `--command` names one program with no
+  arguments, bash else sh by default; `--debug-console` opens Azure's debug
+  container beside a distroless image, as root, with the app's files at
+  `/proc/1/cwd/`; `--reason` where a protected environment asks). Opening a
+  console is Container Apps Responder's or a Developer seat's, every session is
+  recorded and replayable in the Access Log, and an agent never opens one: say
+  so and give the person the command. A Warning in `reasons` is
   a revision's cause only while no matching success is newer; Azure's events
   may be minutes behind. Each look is a line in the organization's Access
-  Log, judged in the component's environment: an agent looks wherever its
-  person may, and only looks, never changes the app (image, scale and traffic
+  Log, judged in the component's environment: an agent looks and reads logs
+  wherever its person may, and never changes the app (image, scale and traffic
   go through its Planton service or component). A refusal by Planton names
   who can grant Container Apps Viewer there; say it in those words and stop,
   never look for another way in. "Azure refused … Microsoft.App/containerApps/read"
