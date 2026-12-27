@@ -29,6 +29,35 @@ spec:
         reach: target
         privilege: ordinary
         notes: "Covers aws_db_instance across its create shapes -- fresh instance, read replica (replicate_source_db), snapshot restore, and point-in-time restore -- plus modify, tagging, and teardown. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
+      - sid: RestoreToPointInTimeFromRetainedBackups
+        actions:
+          - rds:RestoreDBInstanceToPointInTime
+        resources:
+          - arn:aws:rds:*:*:auto-backup:*
+          - arn:aws:rds:*:*:subgrp:*
+          - arn:aws:rds:*:*:pg:*
+          - arn:aws:rds:*:*:og:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: restore_to_point_in_time
+        notes: "A point-in-time restore authorizes against the source's automated backup (auto-backup, named by source_dbi_resource_id or its ARN) and the subnet, parameter and option groups the new instance is created in, besides the new instance itself. AWS lists each as a resource of RestoreDBInstanceToPointInTime; without auto-backup, a restore by resource id is denied."
+      - sid: RestoreFromSnapshot
+        actions:
+          - rds:RestoreDBInstanceFromDBSnapshot
+        resources:
+          - arn:aws:rds:*:*:snapshot:*
+          - arn:aws:rds:*:*:cluster-snapshot:*
+          - arn:aws:rds:*:*:subgrp:*
+          - arn:aws:rds:*:*:pg:*
+          - arn:aws:rds:*:*:og:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: snapshot_identifier
+        notes: "A snapshot restore authorizes against the source snapshot (an instance snapshot, or a Multi-AZ cluster's snapshot) and the subnet, parameter and option groups the new instance is created in, besides the new instance itself. AWS lists each as a resource of RestoreDBInstanceFromDBSnapshot."
       - sid: ManageSnapshotsOnLifecycle
         actions:
           - rds:CreateDBSnapshot
