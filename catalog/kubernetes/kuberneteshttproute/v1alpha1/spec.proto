@@ -37,9 +37,17 @@ message KubernetesHttpRouteSpec {
   // it with valueFrom in an infra chart and the route deploys after its
   // Gateway.
   //
+  // Left empty on a service a hosting platform deploys, the platform fills it
+  // with the Gateway the service's environment serves through, the way it
+  // fills blank hostnames with the service's serving hostname. A route left
+  // empty anywhere else is valid and attaches to nothing.
+  //
   // Flattened from the upstream CommonRouteSpec; the experimental
   // useDefaultGateways field is excluded (standard channel only).
-  repeated dev.planton.kubernetes.KubernetesGatewayApiParentReference parent_refs = 3 [(buf.validate.field).repeated.max_items = 32];
+  repeated dev.planton.kubernetes.KubernetesGatewayApiParentReference parent_refs = 3 [
+    (dev.planton.shared.options.serving_gateway_slot) = true,
+    (buf.validate.field).repeated.max_items = 32
+  ];
 
   // Hostnames matched against the HTTP Host header to select this route. A
   // leading wildcard label (for example "*.example.com") is a suffix match.

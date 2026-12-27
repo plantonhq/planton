@@ -2010,6 +2010,29 @@ questions:
       - skill: planton
         file: references/infra.kubernetes-clusters.md
         pattern: 'planton infra cluster apply -f cluster\.yaml --plan-digest <d>'
+  - id: developer-asks-agent-to-deploy-a-first-service-on-the-new-cluster
+    persona: developer
+    question: >
+      The prod cluster you made is Ready. Deploy our checkout service onto it
+      so it has a real HTTPS address.
+    answer: >
+      The cluster's environment already serves at
+      https://<service>.<servicesDomain> through the cluster's Gateway. Declare
+      a KubernetesHttpRoute beside the Deployment with hostnames and parentRefs
+      both empty and its backend pointing at the Deployment's Service by
+      reference, or use Service Hub's guided setup; the deploy fills the
+      hostname and the Gateway. The certificate already exists; only the DNS
+      record takes about a minute.
+    checks:
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'with `hostnames` and `parentRefs` both left empty'
+      - skill: planton
+        file: references/infra.kubernetes-clusters.md
+        pattern: 'A serving domain the environment declares itself \(`spec\.servingDomain`\) always wins'
+      - skill: planton
+        file: references/service.serving-domains-targets.md
+        pattern: 'An EMPTY `parentRefs` list is a slot too'
   - id: wary-platform-engineer-asks-what-a-cluster-creates-and-may-do
     persona: wary platform engineer
     question: >

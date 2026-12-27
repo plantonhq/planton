@@ -281,6 +281,11 @@ Each reference's name defaults to a KubernetesGateway foreign key — wire
 it with valueFrom in an infra chart and the route deploys after its
 Gateway.
 
+Left empty on a service a hosting platform deploys, the platform fills it
+with the Gateway the service's environment serves through, the way it
+fills blank hostnames with the service's serving hostname. A route left
+empty anywhere else is valid and attaches to nothing.
+
 Flattened from the upstream CommonRouteSpec; the experimental
 useDefaultGateways field is excluded (standard channel only).
 

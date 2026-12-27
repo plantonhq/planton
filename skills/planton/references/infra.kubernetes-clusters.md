@@ -106,6 +106,41 @@ az aks get-credentials --resource-group <rg> --name initech-prod   # then: kubel
 
 Run it for the person when they ask, then `kubectl get nodes` as the first proof. Who it works for: on EKS the connection that created the cluster and every ARN in `clusterAdminArns`; on AKS the members of the admin group; on GKE whoever holds a Kubernetes Engine role on the project through Google IAM (the spec grants none itself). `planton kubectl` reaches the cluster without any cloud access, through Planton (`cloud.kubernetes-clusters.md`).
 
+## Deploy the first service onto it
+
+The cluster's environment already knows where its services answer. When the cluster's front door comes up, Planton gives that environment `spec.platformServingDomain`: the services domain and the Gateway behind it (`gateway/<name>-edge`). The person writes nothing. A serving domain the environment declares itself (`spec.servingDomain`) always wins, and `platformServingDomain` is the platform's to write: a manifest never sets it.
+
+So a service deployed into that environment answers at `https://<service>.<servicesDomain>` with no hostname written anywhere:
+
+- **Through Service Hub's guided setup,** creating the service or adding the environment on its Configuration tab, a Kubernetes service with a port gets its route written for it (Public Address, the default; Inside the Cluster Only writes none). A service set up before the cluster gets its route the next time its configuration is saved.
+- **In a manifest the agent writes,** the environment entry holds the `KubernetesDeployment` and, beside it, a `KubernetesHttpRoute` with `hostnames` and `parentRefs` both left empty. The deploy fills the hostname from the environment's domain and the parent from its Gateway. The route's backend points at the Deployment's Service by reference; its port is the container's, because the Deployment's Service exposes each container port unchanged:
+
+```yaml
+- apiVersion: kubernetes.planton.dev/v1alpha1
+  kind: KubernetesDeployment
+  metadata: {name: checkout-prod, env: prod}
+  spec:
+    namespace: {value: checkout}
+    createNamespace: true
+    container:
+      app:
+        ports: [{name: http, containerPort: 8080}]   # the image stays empty: the deploy fills the one Service Hub built
+- apiVersion: kubernetes.planton.dev/v1alpha1
+  kind: KubernetesHttpRoute
+  metadata: {name: checkout-prod, env: prod}
+  spec:
+    namespace: {value: checkout}
+    hostnames: []
+    parentRefs: []
+    rules:
+      - backendRefs:
+          - name:
+              valueFrom: {kind: KubernetesDeployment, name: checkout-prod, fieldPath: status.outputs.service}
+            port: 8080
+```
+
+The certificate is the cluster's wildcard, already issued, so the only wait is the DNS record ExternalDNS writes, about a minute. Read the deployment's `domain_serving` check as `service.serving-domains.md` teaches. Only the environment the cluster lives in gets its address: other environments that deploy to the cluster by default get no address of their own (the cluster's plan names them), because two environments under one wildcard would give a service the same name twice. If `acme.com` doesn't yet hold the NS record that delegates `apps.acme.com`, no name resolves: check with `dig NS apps.acme.com @1.1.1.1` (it should answer the cluster zone's own name servers), and if it doesn't, say so and give the record, never a workaround.
+
 ## Later: change, update, reconcile, destroy, delete, let go, retry
 
 Every later change is a plan you show first, then apply on their yes, exactly as above.

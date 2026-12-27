@@ -51,6 +51,11 @@ type KubernetesHttpRouteSpec struct {
 	// it with valueFrom in an infra chart and the route deploys after its
 	// Gateway.
 	//
+	// Left empty on a service a hosting platform deploys, the platform fills it
+	// with the Gateway the service's environment serves through, the way it
+	// fills blank hostnames with the service's serving hostname. A route left
+	// empty anywhere else is valid and attaches to nothing.
+	//
 	// Flattened from the upstream CommonRouteSpec; the experimental
 	// useDefaultGateways field is excluded (standard channel only).
 	ParentRefs []*kubernetes.KubernetesGatewayApiParentReference `protobuf:"bytes,3,rep,name=parent_refs,json=parentRefs,proto3" json:"parent_refs,omitempty"`
@@ -1362,10 +1367,10 @@ var File_catalog_kubernetes_kuberneteshttproute_v1alpha1_spec_proto protoreflect
 
 const file_catalog_kubernetes_kuberneteshttproute_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	":catalog/kubernetes/kuberneteshttproute/v1alpha1/spec.proto\x123dev.planton.kubernetes.kuberneteshttproute.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/gateway_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdc\x03\n" +
+	":catalog/kubernetes/kuberneteshttproute/v1alpha1/spec.proto\x123dev.planton.kubernetes.kuberneteshttproute.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a$catalog/kubernetes/gateway_api.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe0\x03\n" +
 	"\x17KubernetesHttpRouteSpec\x12j\n" +
-	"\tnamespace\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12f\n" +
-	"\vparent_refs\x18\x03 \x03(\v2;.dev.planton.kubernetes.KubernetesGatewayApiParentReferenceB\b\xbaH\x05\x92\x01\x02\x10 R\n" +
+	"\tnamespace\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x18\xbaH\x03\xc8\x01\x01\x88\xd4a\xa0\x1f\x92\xd4a\tspec.nameR\tnamespace\x12j\n" +
+	"\vparent_refs\x18\x03 \x03(\v2;.dev.planton.kubernetes.KubernetesGatewayApiParentReferenceB\f\xbaH\x05\x92\x01\x02\x10 \x90\xa7\x1d\x01R\n" +
 	"parentRefs\x12}\n" +
 	"\thostnames\x18\x04 \x03(\tB_\xbaHX\x92\x01U\x10\x10\"QrO\x10\x01\x18\xfd\x012H^(\\*\\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$\xf8\xa6\x1d\x01R\thostnames\x12n\n" +
 	"\x05rules\x18\x05 \x03(\v2L.dev.planton.kubernetes.kuberneteshttproute.v1alpha1.KubernetesHttpRouteRuleB\n" +

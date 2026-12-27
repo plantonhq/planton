@@ -238,6 +238,26 @@ extend google.protobuf.FieldOptions {
   // ONLY where a hosted injector fills it.
   bool serving_hostname_slot = 60015;
 
+  // Marks a field where a hosting platform places the GATEWAY a service's
+  // route attaches to when the author leaves the field blank: an HTTPRoute's
+  // parent references. It is serving_hostname_slot's companion. Gateway API
+  // has no default Gateway, so a route that names none reaches nothing, and
+  // an environment that serves its services through one Gateway (the front
+  // door of a cluster the platform built, or one the environment names) lets
+  // a route leave both its hostnames and its parents blank.
+  //
+  // The slot is filled only while it is blank as written: an empty list. A
+  // parent the author wrote is never touched and nothing is appended to an
+  // authored list. Whether a blank slot is filled at all is the platform's
+  // call (it fills one only for an environment whose serving domain names a
+  // Gateway); left blank, the route is valid and simply attaches nowhere.
+  //
+  // Consumers: hosted control planes keep their per-kind gateway injectors
+  // held to these annotations by an agreement test, and a console shows the
+  // filled value where it shows what a deploy fills. Annotate a field ONLY
+  // where a hosted injector fills it.
+  bool serving_gateway_slot = 60018;
+
   // Marks a sensitive string field whose secret can also be delivered BY
   // NAME: when the secret a platform's reference names already lives in a
   // store the workload reads itself (a Google Secret Manager secret, for a

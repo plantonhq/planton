@@ -407,6 +407,14 @@ var file_shared_options_options_proto_extTypes = []protoimpl.ExtensionInfo{
 	},
 	{
 		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
+		ExtensionType: (*bool)(nil),
+		Field:         60018,
+		Name:          "dev.planton.shared.options.serving_gateway_slot",
+		Tag:           "varint,60018,opt,name=serving_gateway_slot",
+		Filename:      "shared/options/options.proto",
+	},
+	{
+		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
 		ExtensionType: (*SecretByName)(nil),
 		Field:         60016,
 		Name:          "dev.planton.shared.options.secret_by_name",
@@ -676,6 +684,27 @@ var (
 	//
 	// optional bool serving_hostname_slot = 60015;
 	E_ServingHostnameSlot = &file_shared_options_options_proto_extTypes[14]
+	// Marks a field where a hosting platform places the GATEWAY a service's
+	// route attaches to when the author leaves the field blank: an HTTPRoute's
+	// parent references. It is serving_hostname_slot's companion. Gateway API
+	// has no default Gateway, so a route that names none reaches nothing, and
+	// an environment that serves its services through one Gateway (the front
+	// door of a cluster the platform built, or one the environment names) lets
+	// a route leave both its hostnames and its parents blank.
+	//
+	// The slot is filled only while it is blank as written: an empty list. A
+	// parent the author wrote is never touched and nothing is appended to an
+	// authored list. Whether a blank slot is filled at all is the platform's
+	// call (it fills one only for an environment whose serving domain names a
+	// Gateway); left blank, the route is valid and simply attaches nowhere.
+	//
+	// Consumers: hosted control planes keep their per-kind gateway injectors
+	// held to these annotations by an agreement test, and a console shows the
+	// filled value where it shows what a deploy fills. Annotate a field ONLY
+	// where a hosted injector fills it.
+	//
+	// optional bool serving_gateway_slot = 60018;
+	E_ServingGatewaySlot = &file_shared_options_options_proto_extTypes[15]
 	// Marks a sensitive string field whose secret can also be delivered BY
 	// NAME: when the secret a platform's reference names already lives in a
 	// store the workload reads itself (a Google Secret Manager secret, for a
@@ -700,7 +729,7 @@ var (
 	// field beside the marked one, in the same message, of the store's shape.
 	//
 	// optional dev.planton.shared.options.SecretByName secret_by_name = 60016;
-	E_SecretByName = &file_shared_options_options_proto_extTypes[15]
+	E_SecretByName = &file_shared_options_options_proto_extTypes[16]
 	// Marks a setting most engineers set: the short list a person or an agent
 	// meets first when configuring the kind. A kind that mirrors an operator's
 	// custom resource carries every setting the resource serves, often
@@ -723,13 +752,13 @@ var (
 	// message is reached.
 	//
 	// optional bool essential = 60017;
-	E_Essential = &file_shared_options_options_proto_extTypes[16]
+	E_Essential = &file_shared_options_options_proto_extTypes[17]
 )
 
 // Extension fields to descriptorpb.EnumValueOptions.
 var (
 	// optional string display_label = 60050;
-	E_DisplayLabel = &file_shared_options_options_proto_extTypes[17]
+	E_DisplayLabel = &file_shared_options_options_proto_extTypes[18]
 )
 
 var File_shared_options_options_proto protoreflect.FileDescriptor
@@ -770,7 +799,8 @@ const file_shared_options_options_proto_rawDesc = "" +
 	"\x18kubernetes_int_or_string\x12\x1d.google.protobuf.FieldOptions\x18\xec\xd4\x03 \x01(\bR\x15kubernetesIntOrString:\\\n" +
 	"\x1akubernetes_list_valued_map\x12\x1d.google.protobuf.FieldOptions\x18\xed\xd4\x03 \x01(\bR\x17kubernetesListValuedMap:Z\n" +
 	"\x19kubernetes_map_valued_map\x12\x1d.google.protobuf.FieldOptions\x18\xee\xd4\x03 \x01(\bR\x16kubernetesMapValuedMap:S\n" +
-	"\x15serving_hostname_slot\x12\x1d.google.protobuf.FieldOptions\x18\xef\xd4\x03 \x01(\bR\x13servingHostnameSlot:o\n" +
+	"\x15serving_hostname_slot\x12\x1d.google.protobuf.FieldOptions\x18\xef\xd4\x03 \x01(\bR\x13servingHostnameSlot:Q\n" +
+	"\x14serving_gateway_slot\x12\x1d.google.protobuf.FieldOptions\x18\xf2\xd4\x03 \x01(\bR\x12servingGatewaySlot:o\n" +
 	"\x0esecret_by_name\x12\x1d.google.protobuf.FieldOptions\x18\xf0\xd4\x03 \x01(\v2(.dev.planton.shared.options.SecretByNameR\fsecretByName:=\n" +
 	"\tessential\x12\x1d.google.protobuf.FieldOptions\x18\xf1\xd4\x03 \x01(\bR\tessential:H\n" +
 	"\rdisplay_label\x12!.google.protobuf.EnumValueOptions\x18\x92\xd5\x03 \x01(\tR\fdisplayLabelB\xe7\x01\n" +
@@ -815,16 +845,17 @@ var file_shared_options_options_proto_depIdxs = []int32{
 	4,  // 13: dev.planton.shared.options.kubernetes_list_valued_map:extendee -> google.protobuf.FieldOptions
 	4,  // 14: dev.planton.shared.options.kubernetes_map_valued_map:extendee -> google.protobuf.FieldOptions
 	4,  // 15: dev.planton.shared.options.serving_hostname_slot:extendee -> google.protobuf.FieldOptions
-	4,  // 16: dev.planton.shared.options.secret_by_name:extendee -> google.protobuf.FieldOptions
-	4,  // 17: dev.planton.shared.options.essential:extendee -> google.protobuf.FieldOptions
-	5,  // 18: dev.planton.shared.options.display_label:extendee -> google.protobuf.EnumValueOptions
-	2,  // 19: dev.planton.shared.options.recommended_default_map:type_name -> dev.planton.shared.options.KeyValuePair
-	0,  // 20: dev.planton.shared.options.kubernetes_object_metadata:type_name -> dev.planton.shared.options.KubernetesObjectMetadataField
-	3,  // 21: dev.planton.shared.options.secret_by_name:type_name -> dev.planton.shared.options.SecretByName
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	19, // [19:22] is the sub-list for extension type_name
-	1,  // [1:19] is the sub-list for extension extendee
+	4,  // 16: dev.planton.shared.options.serving_gateway_slot:extendee -> google.protobuf.FieldOptions
+	4,  // 17: dev.planton.shared.options.secret_by_name:extendee -> google.protobuf.FieldOptions
+	4,  // 18: dev.planton.shared.options.essential:extendee -> google.protobuf.FieldOptions
+	5,  // 19: dev.planton.shared.options.display_label:extendee -> google.protobuf.EnumValueOptions
+	2,  // 20: dev.planton.shared.options.recommended_default_map:type_name -> dev.planton.shared.options.KeyValuePair
+	0,  // 21: dev.planton.shared.options.kubernetes_object_metadata:type_name -> dev.planton.shared.options.KubernetesObjectMetadataField
+	3,  // 22: dev.planton.shared.options.secret_by_name:type_name -> dev.planton.shared.options.SecretByName
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	20, // [20:23] is the sub-list for extension type_name
+	1,  // [1:20] is the sub-list for extension extendee
 	0,  // [0:1] is the sub-list for field type_name
 }
 
@@ -840,7 +871,7 @@ func file_shared_options_options_proto_init() {
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_shared_options_options_proto_rawDesc), len(file_shared_options_options_proto_rawDesc)),
 			NumEnums:      2,
 			NumMessages:   2,
-			NumExtensions: 18,
+			NumExtensions: 19,
 			NumServices:   0,
 		},
 		GoTypes:           file_shared_options_options_proto_goTypes,
