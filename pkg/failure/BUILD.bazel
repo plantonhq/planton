@@ -4,6 +4,7 @@ go_library(
     name = "failure",
     srcs = [
         "auth0.go",
+        "cloudflare_deployment.go",
         "explain.go",
         "failure.go",
         "helm.go",
@@ -17,6 +18,7 @@ go_library(
 go_test(
     name = "failure_test",
     srcs = [
+        "cloudflare_deployment_test.go",
         "explain_test.go",
         "refusal_test.go",
     ],
