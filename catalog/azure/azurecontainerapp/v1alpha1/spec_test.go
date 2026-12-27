@@ -85,6 +85,19 @@ var _ = ginkgo.Describe("AzureContainerAppSpec Validation Tests", func() {
 			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
+		ginkgo.It("accepts SINGLE revision mode with no ingress", func() {
+			input := minimalSpec()
+			input.Spec.RevisionMode = AzureContainerAppRevisionMode_SINGLE
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts SINGLE revision mode serving the latest revision", func() {
+			input := minimalSpec()
+			input.Spec.RevisionMode = AzureContainerAppRevisionMode_SINGLE
+			input.Spec.Ingress = validIngress()
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("accepts TCP transport with an exposed port", func() {
 			input := minimalSpec()
 			input.Spec.Ingress = validIngress()
@@ -517,6 +530,35 @@ var _ = ginkgo.Describe("AzureContainerAppSpec Validation Tests", func() {
 			input.Spec.Ingress.TrafficWeight = []*AzureContainerAppTrafficWeight{{
 				Percentage: 100,
 			}}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects a split in SINGLE revision mode", func() {
+			input := minimalSpec()
+			input.Spec.RevisionMode = AzureContainerAppRevisionMode_SINGLE
+			input.Spec.Ingress = validIngress()
+			input.Spec.Ingress.TrafficWeight = []*AzureContainerAppTrafficWeight{
+				{LatestRevision: boolPtr(true), Percentage: 90},
+				{RevisionSuffix: "v1", Percentage: 10},
+			}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects traffic pinned to an older revision when the mode is unspecified, which deploys SINGLE", func() {
+			input := minimalSpec()
+			input.Spec.Ingress = validIngress()
+			input.Spec.Ingress.TrafficWeight = []*AzureContainerAppTrafficWeight{{
+				RevisionSuffix: "v1",
+				Percentage:     100,
+			}}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("rejects the latest revision at less than 100 in SINGLE revision mode", func() {
+			input := minimalSpec()
+			input.Spec.RevisionMode = AzureContainerAppRevisionMode_SINGLE
+			input.Spec.Ingress = validIngress()
+			input.Spec.Ingress.TrafficWeight[0].Percentage = 50
 			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
 

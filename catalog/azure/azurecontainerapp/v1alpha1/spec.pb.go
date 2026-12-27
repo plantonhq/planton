@@ -2833,7 +2833,7 @@ var File_catalog_azure_azurecontainerapp_v1alpha1_spec_proto protoreflect.FileDe
 
 const file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"3catalog/azure/azurecontainerapp/v1alpha1/spec.proto\x12,dev.planton.azure.azurecontainerapp.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xbd\x17\n" +
+	"3catalog/azure/azurecontainerapp/v1alpha1/spec.proto\x12,dev.planton.azure.azurecontainerapp.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x86\x1b\n" +
 	"\x15AzureContainerAppSpec\x12\x8c\x01\n" +
 	"\x0eresource_group\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB1\xbaH\x03\xc8\x01\x01\x88\xd4a\xd0\x0f\x92\xd4a\"status.outputs.resource_group_nameR\rresourceGroup\x12\xe7\x02\n" +
 	"\x12container_app_name\x18\x02 \x01(\tB\xb8\x02\xbaH\xb4\x02\xba\x01\xa7\x02\n" +
@@ -2868,7 +2868,8 @@ const file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04tags\x18\x19 \x03(\v2M.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppSpec.TagsEntryR\x04tags\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x19\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xc6\x03\xbaH\xc2\x03\x1a\xbf\x03\n" +
+	"\x1dsingle_mode_serves_the_latest\x12\xdb\x01SINGLE revision mode serves only the latest revision: ingress.traffic_weight must be one weight with latest_revision true at percentage 100. Set revision_mode to MULTIPLE to split traffic or send it to an older revision\x1a\xbf\x01!has(this.ingress) || this.revision_mode == 2 || (size(this.ingress.traffic_weight) == 1 && this.ingress.traffic_weight[0].latest_revision && this.ingress.traffic_weight[0].percentage == 100)B\x19\n" +
 	"\x17_max_inactive_revisionsB\x0f\n" +
 	"\r_min_replicasB\x0f\n" +
 	"\r_max_replicasB\x1d\n" +
