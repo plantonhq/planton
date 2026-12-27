@@ -2271,6 +2271,29 @@ questions:
       - skill: planton
         file: references/cloud.ec2-instances.md
         pattern: '(?s)An\s+agent\s+is\s+refused\s+them,\s+so\s+when\s+its\s+person\s+wants\s+one,\s+give\s+them\s+the\s+command'
+  - id: azure-vm-developer-wont-answer
+    persona: developer
+    question: >
+      Our Azure VM quote-pdf-renderer in dev stopped answering. Azure says the
+      agent is Ready and Resource Health is Available. How do I find out what is
+      wrong without an Azure login, and can my agent read it too?
+    answer: >
+      `planton azure-vm show quote-pdf-renderer --env dev` shows the power state
+      and when the agent last reported (a stale Ready reads as stale), then
+      `planton azure-vm boot-log quote-pdf-renderer --env dev` prints the serial
+      log, which tells the truth when the agent and Resource Health don't. Reading
+      boot diagnostics is its own act; a coding agent may read it wherever its
+      person may.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: 'planton azure-vm boot-log quote-pdf-renderer --env dev'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: '(?s)the\s+serial\s+log\s+is\s+what\s+tells\s+the\s+truth'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: '(?s)Reading\s+boot\s+diagnostics\s+is\s+its\s+own\s+act'
   - id: ec2-platform-engineer-group-scaled-in
     persona: platform engineer
     question: >
