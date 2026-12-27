@@ -22,7 +22,7 @@ Everything the instance composes with attaches by reference and none of it is cr
 
 ## How it works
 
-Both the Terraform/OpenTofu and Pulumi modules implement the same contract: exactly one `aws_instance` whose `Name` tag carries `metadata.name`. Launch identity (AMI, type, subnet, key pair, placement, CPU topology, purchase option) is create-time; the operational posture (security groups, IAM profile, metadata options, protections) edits in place. Optional fields pass through only when set, so an omitted field keeps the AWS or launch-template default.
+Both the Terraform/OpenTofu and Pulumi modules implement the same contract: exactly one `aws_instance` whose `Name` tag carries `metadata.name`. Launch identity (AMI, type, subnet, key pair, placement, CPU topology, purchase option) is create-time; the operational posture (security groups, IAM profile, metadata options, protections) edits in place. Optional fields pass through only when set, so an omitted field keeps the AWS or launch-template default. A stopped instance is never replaced by its next deploy: AWS reports `associate_public_ip_address` as false while it is stopped, so both modules ignore that report and carry the declared value in a replacement tracker, which replaces the instance only when the spec's value changes.
 
 ## References
 

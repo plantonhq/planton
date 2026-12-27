@@ -85,7 +85,8 @@ func instance(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*ec2
 	if len(spec.SecondaryPrivateIps) > 0 {
 		args.SecondaryPrivateIps = pulumi.ToStringArray(spec.SecondaryPrivateIps)
 	}
-	// Tri-state: unset inherits the subnet's map-public-IP setting.
+	// Tri-state: unset inherits the subnet's map-public-IP setting. Later
+	// edits reach the instance through publicIpOptions' replacement trigger.
 	if spec.AssociatePublicIpAddress != nil {
 		args.AssociatePublicIpAddress = pulumi.Bool(spec.GetAssociatePublicIpAddress())
 	}
@@ -338,7 +339,8 @@ func instance(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*ec2
 
 	// Stable Pulumi resource name; the cloud identity travels in the
 	// Name tag (EC2's only name), never in Pulumi auto-naming.
-	createdInstance, err := ec2.NewInstance(ctx, "instance", args, pulumi.Provider(provider))
+	options := append([]pulumi.ResourceOption{pulumi.Provider(provider)}, publicIpOptions(spec)...)
+	createdInstance, err := ec2.NewInstance(ctx, "instance", args, options...)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create EC2 instance")
 	}

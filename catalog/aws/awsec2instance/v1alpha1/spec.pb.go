@@ -110,8 +110,10 @@ type AwsEc2InstanceSpec struct {
 	SecondaryPrivateIps []string `protobuf:"bytes,11,rep,name=secondary_private_ips,json=secondaryPrivateIps,proto3" json:"secondary_private_ips,omitempty"`
 	// Associate a public IPv4 address at launch. Optional tri-state: unset
 	// inherits the subnet's map-public-IP-on-launch setting; an explicit
-	// value overrides it either way. ForceNew: changing it replaces the
-	// instance. Note AWS now bills every public IPv4 address.
+	// value overrides it either way. Setting, changing or clearing it replaces
+	// the instance, which launches with the new value. Stopping the instance
+	// never does, though AWS reports no public address while it is stopped.
+	// Note AWS now bills every public IPv4 address.
 	AssociatePublicIpAddress *bool `protobuf:"varint,12,opt,name=associate_public_ip_address,json=associatePublicIpAddress,proto3,oneof" json:"associate_public_ip_address,omitempty"`
 	// Source/destination checking on the primary interface. Optional
 	// tri-state: unset keeps AWS's default (true -- checking on); an

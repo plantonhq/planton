@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
@@ -7,6 +7,7 @@ go_library(
         "locals.go",
         "main.go",
         "outputs.go",
+        "public_ip_trigger.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/aws/awsec2instance/iac/pulumi/module",
     visibility = ["//visibility:public"],
@@ -20,5 +21,15 @@ go_library(
         "@com_github_pulumi_pulumi_aws_sdk_v7//go/aws",
         "@com_github_pulumi_pulumi_aws_sdk_v7//go/aws/ec2",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["public_ip_trigger_test.go"],
+    embed = [":module"],
+    deps = [
+        "//catalog/aws/awsec2instance/v1alpha1",
+        "@org_golang_google_protobuf//proto",
     ],
 )

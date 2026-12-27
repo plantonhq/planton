@@ -50,7 +50,8 @@ resource "aws_instance" "this" {
   private_ip             = var.spec.private_ip != "" ? var.spec.private_ip : null
   secondary_private_ips  = length(var.spec.secondary_private_ips) > 0 ? var.spec.secondary_private_ips : null
 
-  # Tri-state: null inherits the subnet's map-public-IP setting.
+  # Tri-state: null inherits the subnet's map-public-IP setting. Ignored
+  # below and carried by terraform_data.associate_public_ip_address.
   associate_public_ip_address = var.spec.associate_public_ip_address
 
   # Platform middleware defaults this to true (the AWS default); an
@@ -251,4 +252,34 @@ resource "aws_instance" "this" {
   user_data_replace_on_change = var.spec.user_data_replace_on_change
 
   tags = local.aws_tags
+
+  lifecycle {
+    ignore_changes       = [associate_public_ip_address]
+    replace_triggered_by = [terraform_data.associate_public_ip_address]
+  }
+}
+
+# AWS reports associate_public_ip_address as false while an instance is
+# stopped, because a stopped instance holds no public IPv4, and the field
+# replaces the instance when it changes. Read back as a change, it would
+# make the next deploy of a stopped instance destroy it and its root volume
+# and launch a new one. The instance therefore ignores the field, and this
+# tracker carries what the spec declares instead: setting, changing or
+# clearing the field replaces the instance, visibly in the plan, and the new
+# instance launches with the declared value; stopping it never does.
+#
+# The value is never null ("unset" when the field inherits the subnet's
+# setting), so moving between unset and an explicit value is a change here
+# and on the Pulumi module's replacement trigger alike.
+#
+# The tracker holds nothing in AWS and has no import of its own. OpenTofu
+# replaces the instance when the tracker is created in the same plan as well
+# as when it changes, so an import must create it before the next plan. An
+# import through Planton does; by hand, run
+# `tofu apply -target=terraform_data.associate_public_ip_address`. An
+# instance Planton deployed before this tracker existed keeps it too: when
+# the declared value equals what the instance last applied, Planton's deploy
+# creates the tracker and leaves the instance alone.
+resource "terraform_data" "associate_public_ip_address" {
+  input = local.associate_public_ip_address
 }

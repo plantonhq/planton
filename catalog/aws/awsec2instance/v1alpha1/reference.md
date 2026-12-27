@@ -319,8 +319,10 @@ Updatable in place.
 
 Associate a public IPv4 address at launch. Optional tri-state: unset
 inherits the subnet's map-public-IP-on-launch setting; an explicit
-value overrides it either way. ForceNew: changing it replaces the
-instance. Note AWS now bills every public IPv4 address.
+value overrides it either way. Setting, changing or clearing it replaces
+the instance, which launches with the new value. Stopping the instance
+never does, though AWS reports no public address while it is stopped.
+Note AWS now bills every public IPv4 address.
 
 ### spec.sourceDestCheck
 

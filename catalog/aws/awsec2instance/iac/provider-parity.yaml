@@ -100,3 +100,11 @@ resources:
         reason: provider-side merge on the device mapping -- reflects the device tags, carries no configuration of its own
       - arg: root_block_device.tags_all
         reason: provider-side merge on the root device -- reflects the device tags, carries no configuration of its own
+
+  terraform_data:
+    internal: >-
+      the module's tracker (OpenTofu's built-in store) -- it holds the
+      declared associate_public_ip_address, which AWS reads back as false
+      while the instance is stopped, so the instance ignores the field and
+      a changed declaration replaces it while a stop never does; it has no
+      provider surface.
