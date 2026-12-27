@@ -2147,8 +2147,8 @@ questions:
       its status (TERMINATED reads Stopped), machine type, how long it has been
       up, its addresses, and Planton's record beside the live state; Running
       means powered on, not reachable. `planton gce describe` lists the
-      firewall rules that reach the VM. An agent only looks: it never starts,
-      stops or resets the VM.
+      firewall rules that reach the VM. An agent looks and reads the serial
+      port: it never starts, stops or resets the VM.
     checks:
       - skill: planton
         file: references/cloud.exploration.md
@@ -2158,7 +2158,28 @@ questions:
         pattern: '(?s)the\s+firewall\s+rules\s+that\s+reach\s+the\s+VM'
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: '(?s)an\s+agent\s+only\s+looks,\s+never\s+starts,\s+stops\s+or\s+resets\s+the\s+VM'
+        pattern: '(?s)an\s+agent\s+looks\s+and\s+reads\s+the\s+serial\s+port,\s+never\s+starts,\s+stops\s+or\s+resets\s+the\s+VM'
+  - id: gce-developer-vm-wont-boot
+    persona: developer
+    question: >
+      calendar-bridge on Compute Engine says Running but SSH times out after I
+      changed its disks. How do I find out why, without a Google login?
+    answer: >
+      Running only means powered on. `planton gce serial-output <vm> --env
+      <env>` prints what the VM printed to its console (serial port 1), where a
+      boot that stopped short says why, such as emergency mode from a bad fstab
+      line; `--follow` keeps reading. It is its own permission, Read Serial
+      Port, because what a machine prints can hold data.
+    checks:
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '`planton gce serial-output`'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)Read\s+Serial\s+Port'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '`read_gce_serial_output`'
   - id: platform-engineer-reads-who-read-a-cloud-run-services-logs
     persona: platform-engineer
     question: >

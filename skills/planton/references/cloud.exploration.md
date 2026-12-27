@@ -163,12 +163,23 @@ login needs to exist where you run:
   `planton gce metrics --range 1h|6h|12h|1d|2d|4d|1w` prints Cloud Monitoring's
   CPU utilization (a shared-core type may read above 100%), network and disk
   charts, a few minutes behind; memory and disk space need the Ops Agent on the
-  VM. On the platform-tools arm the tools are `find_gce_instances`,
-  `get_gce_instance` (`part`: overview, details or firewalls) and
-  `get_gce_metrics`. Each look is a line in the organization's Access Log,
-  judged in the component's environment; an agent only looks, never starts,
-  stops or resets the VM, and its machine type, image and metadata change
-  through its component. "Google refused … compute.instances.get" means the
+  VM. When a VM reads Running but won't answer (a bad fstab line drops it into
+  emergency mode, its network never came up), `planton gce serial-output`
+  prints what it printed to its console, serial port 1, oldest line first on
+  stdout (the port and read time go to stderr), the newest 64 KB unless
+  `--start` names a byte position; `--port 2` to `4` reads another port and
+  `--follow` keeps reading what it prints next. `planton gce screenshot --save
+  <file>` writes its display as an image; most VMs have no display device,
+  which it says. Reading either is its own permission, Read Serial Port
+  (Compute Engine Observer, a Developer seat, or the owner), because what a
+  machine prints can hold data. On the platform-tools arm the tools are
+  `find_gce_instances`, `get_gce_instance` (`part`: overview, details or
+  firewalls), `get_gce_metrics` and `read_gce_serial_output` (`port`,
+  `start`: pass the answer's `next` to read only what followed). Each look and
+  each port read is a line in the organization's Access Log, judged in the
+  component's environment; an agent looks and reads the serial port, never
+  starts, stops or resets the VM, and its machine type, image and metadata
+  change through its component. "Google refused … compute.instances.get" means the
   connection's grant lacks Compute Engine Operations: update its grant; no
   Planton role fixes it. A part Google refused on its own (the firewall rules,
   a disk, the machine type, the image) is named while the rest still reads. A
