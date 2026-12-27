@@ -119,6 +119,31 @@ login needs to exist where you run:
   refusal by Planton names who can grant the role there. "AWS refused …
   s3:GetObject" (or another s3: action) means the connection's grant lacks
   Amazon S3 Operations: update its grant; no Planton role fixes it.
+  Who can reach a bucket is `planton s3 access s3://<bucket>` (or
+  `get_s3_bucket_access`): S3's own verdict first ("Bucket and objects not
+  public", "Objects can be public", "Public", "Only authorized users of this
+  account"), then the bucket's and its account's Block Public Access, each
+  policy statement as the plain sentence of what AWS enforces (a statement
+  naming the bucket's own account as its principal "grants nothing by
+  itself"), Object Ownership, CORS, website hosting, the other AWS accounts
+  its policy or replication reaches, and IAM Access Analyzer's findings when
+  an analyzer runs. How it is configured is `planton s3 settings`
+  (`get_s3_bucket_settings`): versioning, encryption, Object Lock, logging,
+  tag keys, website, and lifecycle and replication rules as sentences. Each
+  setting says how it compares with Planton's record ("as in Planton's
+  record", "differs", "not set by Planton"); whether the bucket drifted is
+  the component's own drift check, which the access answer carries; a change
+  always goes through the component, never the bucket. Size over time is
+  `planton s3 metrics` (`--range 2w|1m|3m|6m|15m`, or `get_s3_bucket_metrics`):
+  S3's free daily CloudWatch figures, a day old, plus the largest folders
+  from a walk of current objects that stops at 100,000 objects or 20 seconds
+  and says so. Who looked at, read, changed or deleted what is `planton s3
+  access-log` (`--act look|read|change|delete`, `--person`, `--since`,
+  `--until`, `--page-size`) or `list_s3_access_entries`: Organization
+  Owners, Infrastructure Admins and Auditors read every line, anyone else
+  only their own. "AWS refused … s3:GetBucketPolicy" (or another read these
+  answers need) on one part leaves the rest standing; the grant predates
+  these reads, so update it.
 - **An EC2 instance Planton deployed**: `planton ec2 status <instance> --env <env>`
   (or `-r AwsEc2Instance/<slug> --env <env>`) answers in EC2's own words
   whether the instance is healthy: its state, "2/3 checks passed" and which
