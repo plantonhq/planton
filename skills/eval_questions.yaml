@@ -2191,6 +2191,33 @@ questions:
       - skill: planton
         file: references/cloud.exploration.md
         pattern: '(?s)restoring a soft-deleted generation \(`planton gcs\s+restore'
+  - id: platform-engineer-asks-whether-an-azure-storage-account-is-reachable
+    persona: platform-engineer
+    question: >
+      Can anyone outside read our dev quote documents storage account,
+      https://acmequotesdev.blob.core.windows.net, and who holds a data role on
+      it? I don't have an Azure login.
+    answer: >
+      Run `planton blob access https://acmequotesdev.blob.core.windows.net/`
+      (or get_storage_account_access). It answers Azure's verdict first ("Not
+      anonymously readable", "Anonymous access allowed", "Anonymously
+      readable", or "Could not check"), then anonymous read, the network, keys
+      and SAS, and the roles with data access, each setting beside Planton's
+      record. Reading a blob is `planton blob download`; uploading, deleting
+      and undeleting are the person's acts, never the agent's.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-blob-storage.md
+        pattern: '`planton blob access` \(or `get_storage_account_access`\)'
+      - skill: planton
+        file: references/cloud.azure-blob-storage.md
+        pattern: 'Azure''s verdict comes first \("Not anonymously readable"'
+      - skill: planton
+        file: references/cloud.azure-blob-storage.md
+        pattern: 'There is one way to read what a blob holds: download it'
+      - skill: planton
+        file: SKILL.md
+        pattern: 'read `references/cloud.azure-blob-storage.md`; every act it names is the person''s'
   - id: security-engineer-asks-whether-an-s3-bucket-is-public
     persona: security-engineer
     question: >
