@@ -215,37 +215,7 @@ login needs to exist where you run:
   Planton role fixes it. A part Google refused on its own (the firewall rules,
   a disk, the machine type, the image) is named while the rest still reads. A
   VM deleted or recreated outside Planton is said so.
-- **A Cloud SQL instance Planton deployed** (a GcpCloudSql, a primary or a
-  read replica, each its own component): `planton cloudsql status <slug> --env
-  <env>` (or `-r GcpCloudSql/<slug> --env <env>`, or the whole `-r
-  <org>/<env>/GcpCloudSql/<slug>`) answers in Cloud SQL's own words: its state
-  (RUNNABLE reads Running; a stopped instance is RUNNABLE with activation
-  policy NEVER), the one thing that matters now with the figure that proves it
-  (CPU saturated, disk nearly full, restarting, in maintenance, the standby not
-  ready, or a failover in the last hour with who started it), whether it is
-  highly available and which zone serves it now (after a failover, the former
-  standby's zone, whatever the component declares), the engine and version,
-  edition, machine with its vCPUs and memory, the connection limit and where it
-  comes from (the instance's max_connections flag, Cloud SQL's default for the
-  machine, or unknown), how to connect, its databases and users by name (never
-  a password), its read replicas with their replay lag, and its newest
-  operations with who started each: a Planton run (the person and the run, the
-  instance's or a replica's, database's or user's component that names it),
-  Planton's connection with no run, Automatic (Cloud SQL on its own), or the
-  account Google names, outside Planton. `planton cloudsql metrics --range
-  1h|6h|12h|1d|7d|30d` prints Cloud Monitoring's charts from the moment the
-  instance was created (a reused name carries an earlier instance's history),
-  and `planton cloudsql operations` pages through every operation. On the
-  platform-tools arm the tools are `find_cloud_sql_instances` and
-  `get_cloud_sql_instance` (`part`: overview, metrics or operations). Each look
-  is a line in the organization's Access Log, judged in the component's
-  environment; a replica's own state shows only where you may also look in its
-  environment. An agent only looks: restarts, failovers, backups, the machine,
-  flags and replicas change through the component. "Google refused …
-  cloudsql.instances.get" means the connection's grant lacks Cloud SQL
-  Operations: update its grant; no Planton role fixes it. An instance without
-  Planton's planton_dev_id label is refused until its component is deployed
-  again; one deleted or recreated outside Planton is said so.
+- **A Cloud SQL instance Planton deployed** (a GcpCloudSql, a primary or a read replica, each its own component): `planton cloudsql status <slug> --env <env>`, or the tools `find_cloud_sql_instances` and `get_cloud_sql_instance`, answer in Cloud SQL's own words whether the instance is healthy and which zone serves it now; `references/cloud.cloud-sql-databases.md` is the craft for everything else: metrics, operations and who started each, what is slow (Query insights), the Access Log, and who may look.
 - **An Azure container app Planton deployed**: the verbs are `az
   containerapp`'s. `planton containerapp show <service> --env <env>` (or `-r
   AzureContainerApp/<slug> --env <env>`, or the whole `-r
