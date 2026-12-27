@@ -167,8 +167,14 @@ login needs to exist where you run:
   `find_ec2_instances`, `get_ec2_instance` (`part`: overview, details or
   events), `get_ec2_metrics` and `read_ec2_system_log`. Each look is a line
   in the organization's Access Log, judged in the component's environment;
-  an agent looks and reads the system log, never stops, starts or reboots
-  the instance, and its type and AMI change through its component. "AWS refused … ec2:DescribeInstances" means the
+  an agent looks and reads the system log, and its type and AMI change
+  through its component. Stopping, starting and rebooting an instance
+  (`planton ec2 stop|start|reboot`, asking first, with `--reason` in a
+  protected environment) and opening a Session Manager shell on it
+  (`planton ec2 shell`, the account's own Session Manager settings applying)
+  are a person's acts, each its own permission and Access Log line: an agent
+  is refused them, so when its person wants one it names the command for
+  them to run. "AWS refused … ec2:DescribeInstances" means the
   connection's grant lacks EC2 Operations: update its grant; no Planton role
   fixes it. A part AWS refused on its own (the alarms, a security group's
   rules) is named while the rest still reads.
