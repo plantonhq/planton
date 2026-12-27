@@ -2168,8 +2168,9 @@ questions:
       alarms watching it, and Planton's record beside the live state. Then
       `planton ec2 system-log` prints what the instance printed to its
       serial console, which usually says why it can't be reached. An agent
-      looks and reads the system log: it never stops, starts or reboots the
-      instance.
+      looks and reads the system log; rebooting is a person's act
+      (`planton ec2 reboot`), so the agent names the command for its person
+      to run.
     checks:
       - skill: planton
         file: references/cloud.exploration.md
@@ -2182,7 +2183,10 @@ questions:
         pattern: '(?s)`planton\s+ec2\s+system-log`\s+prints\s+what\s+it\s+printed\s+to\s+its\s+serial\s+console'
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: '(?s)an\s+agent\s+looks\s+and\s+reads\s+the\s+system\s+log,\s+never\s+stops,\s+starts\s+or\s+reboots'
+        pattern: '(?s)an\s+agent\s+looks\s+and\s+reads\s+the\s+system\s+log'
+      - skill: planton
+        file: references/cloud.exploration.md
+        pattern: '(?s)an\s+agent\s+is\s+refused\s+them,\s+so\s+when\s+its\s+person\s+wants\s+one\s+it\s+names\s+the\s+command'
   - id: gce-developer-vm-open-ports
     persona: developer
     question: >
