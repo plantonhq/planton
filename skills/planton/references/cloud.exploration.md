@@ -265,7 +265,7 @@ login needs to exist where you run:
   replica's containers and restarts) and `planton containerapp metrics`
   (`--range 1h|12h|1d|7d`, `--revision`) read the rest. On the
   platform-tools arm the tools are `find_container_apps` (it returns each
-  app's `env`, `slug` and the service that deploys it) and `get_container_app`
+  app's and job's `kind`, `env`, `slug` and the service that deploys it) and `get_container_app`
   (`part`: overview, revisions, events or metrics). To answer "what did it
   say", `planton containerapp logs` prints what the app's containers write
   and what Azure records, each line marked App or Azure: live from Azure's own
@@ -290,8 +290,8 @@ login needs to exist where you run:
   a revision's cause only while no matching success is newer; Azure's events
   may be minutes behind. Each look is a line in the organization's Access
   Log, judged in the component's environment: an agent looks and reads logs
-  wherever its person may, and never changes the app (image, scale and traffic
-  go through its Planton service or component). A refusal by Planton names
+  wherever its person may; its image and scale change through its Planton
+  service or component, and its traffic and acts as below. A refusal by Planton names
   who can grant Container Apps Viewer there; say it in those words and stop,
   never look for another way in. "Azure refused … Microsoft.App/containerApps/read"
   (or a `refused` part naming Log Analytics actions or a workspace) means the
@@ -300,6 +300,45 @@ login needs to exist where you run:
   means the subscription's own read limits are spent; ask again shortly. A
   component not deployed yet, torn down, or whose app was deleted or made
   again outside Planton is said so, and nothing in Azure is read for it.
+  Traffic and revision mode are the environment's settings, changed through
+  the app's Planton service (Apply Settings): `planton containerapp ingress
+  traffic set <app> --env <env> --revision-weight <suffix>=90 latest=10`
+  (az's grammar; the weights total 100) and `planton containerapp revision
+  set-mode <app> --env <env> --mode multiple|single`, or the tool
+  `update_container_app_traffic`. Single mode serves only the latest
+  revision, so a split, or traffic sent to an older revision, needs multiple
+  first; Planton refuses it before any run, in those words. The run makes no
+  new revision, waits at a protected environment's gate (give
+  `--description`), and every later deploy, promotion and rollback keeps it.
+  A service whose repository writes its configuration is refused, naming
+  where to change it; an app no service owns changes through its component.
+  Revisions have acts of their own: `planton containerapp revision
+  restart|activate|deactivate <app> --env <env> --revision <suffix>`.
+  Restart is the remedy after a Key Vault secret changes (its replicas read
+  their secrets again); activate brings an old revision back so traffic can
+  be sent to it (multiple mode only); deactivate retires one, and is refused
+  while the service's declared traffic names it: move the traffic first. A
+  job (an AzureContainerAppJob Planton deployed) reads with `planton
+  containerapp job show <job> --env <env>` (its trigger, its schedule in UTC
+  with the next run, its timeout and retries, its newest executions), `job
+  execution list` (Azure's status verbatim; a failed one leads with Azure's
+  newest warning for it, since Azure keeps no reason on the execution
+  itself) and `job logs <job> [--execution <name>] [-f]` (live follows a
+  running execution's console only; Azure's system log for a job is read as
+  a range with `--since`). `job start <job>` runs it now with the template
+  it declares, and `job stop <job> --execution <name>` stops one that runs.
+  The tools are `get_container_app_job`, `read_container_app_job_logs`,
+  `restart_container_app_revision` and `start_container_app_job`;
+  activating, deactivating and stopping are the CLI's. Every act asks
+  consent (`--yes` is the person's yes given ahead), asks why in a protected
+  environment (`--reason`), and is a line in the Access Log before Azure is
+  asked; it is update on container_app_resource, held by Container Apps
+  Responder, a Developer seat outside a protected environment and the Owner,
+  and an agent acts only where the environment isn't protected: in one that
+  is, give the person the command. Azure records no starter for an
+  execution, so only Planton's own Run Now names who started it. Azure
+  refusing an act names what the connection's grant lacks; applying
+  Container Apps Operations' grant again adds the revision and jobs groups.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and
