@@ -122,6 +122,21 @@ var _ = ginkgo.Describe("AwsEc2InstanceSpec validations", func() {
 			gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
 		})
 
+		ginkgo.It("fails when a public IPv4 choice has no subnet -- AWS applies it only to an instance in a named subnet", func() {
+			spec.SubnetId = nil
+			spec.AssociatePublicIpAddress = proto.Bool(false)
+			gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+			spec.AssociatePublicIpAddress = proto.Bool(true)
+			gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("accepts a public IPv4 choice with a subnet named", func() {
+			spec.AssociatePublicIpAddress = proto.Bool(false)
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+			spec.AssociatePublicIpAddress = proto.Bool(true)
+			gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+		})
+
 		ginkgo.It("accepts an explicit source_dest_check false without a primary ENI (the NAT posture)", func() {
 			spec.SourceDestCheck = proto.Bool(false)
 			gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())

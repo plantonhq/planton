@@ -319,7 +319,11 @@ Updatable in place.
 
 Associate a public IPv4 address at launch. Optional tri-state: unset
 inherits the subnet's map-public-IP-on-launch setting; an explicit
-value overrides it either way. Setting, changing or clearing it replaces
+value overrides it either way. An explicit value needs subnet_id: AWS
+applies it only to an instance launched into a named subnet, so an
+instance left to the default VPC would quietly take the default
+subnet's setting instead. Name the default VPC's subnet to choose
+there. Setting, changing or clearing it replaces
 the instance, which launches with the new value. Stopping the instance
 never does, though AWS reports no public address while it is stopped.
 Note AWS now bills every public IPv4 address.
@@ -1054,6 +1058,7 @@ worse than a new one.
 - `instance_type_or_launch_template`: provide instance_type, or reference a launch_template that supplies the type
 - `ami_format`: ami must be an AMI ID beginning with 'ami-'
 - `primary_eni_excludes_inline_networking`: when primary_network_interface_id is set, the ENI defines networking -- clear subnet_id, security_group_ids, private_ip, secondary_private_ips, the IPv6 fields, associate_public_ip_address, and source_dest_check
+- `public_ip_choice_needs_subnet`: associate_public_ip_address needs subnet_id: AWS applies it only to an instance launched into a named subnet, so name one (the default VPC's subnets included)
 - `ipv6_count_xor_addresses`: ipv6_address_count and ipv6_addresses are mutually exclusive
 - `private_ip_format`: private_ip must be an IPv4 address (e.g. 10.0.1.5)
 - `secondary_private_ips_format`: every secondary_private_ips entry must be an IPv4 address

@@ -110,7 +110,11 @@ type AwsEc2InstanceSpec struct {
 	SecondaryPrivateIps []string `protobuf:"bytes,11,rep,name=secondary_private_ips,json=secondaryPrivateIps,proto3" json:"secondary_private_ips,omitempty"`
 	// Associate a public IPv4 address at launch. Optional tri-state: unset
 	// inherits the subnet's map-public-IP-on-launch setting; an explicit
-	// value overrides it either way. Setting, changing or clearing it replaces
+	// value overrides it either way. An explicit value needs subnet_id: AWS
+	// applies it only to an instance launched into a named subnet, so an
+	// instance left to the default VPC would quietly take the default
+	// subnet's setting instead. Name the default VPC's subnet to choose
+	// there. Setting, changing or clearing it replaces
 	// the instance, which launches with the new value. Stopping the instance
 	// never does, though AWS reports no public address while it is stopped.
 	// Note AWS now bills every public IPv4 address.
@@ -1612,7 +1616,7 @@ var File_catalog_aws_awsec2instance_v1alpha1_spec_proto protoreflect.FileDescrip
 
 const file_catalog_aws_awsec2instance_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	".catalog/aws/awsec2instance/v1alpha1/spec.proto\x12'dev.planton.aws.awsec2instance.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe35\n" +
+	".catalog/aws/awsec2instance/v1alpha1/spec.proto\x12'dev.planton.aws.awsec2instance.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe57\n" +
 	"\x12AwsEc2InstanceSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12\x10\n" +
 	"\x03ami\x18\x02 \x01(\tR\x03ami\x12#\n" +
@@ -1663,12 +1667,13 @@ const file_catalog_aws_awsec2instance_v1alpha1_spec_proto_rawDesc = "" +
 	"\x1buser_data_replace_on_change\x18& \x01(\bR\x17userDataReplaceOnChange\x1a=\n" +
 	"\x0fVolumeTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xe9\x1c\xbaH\xe5\x1c\x1a\x8a\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xeb\x1e\xbaH\xe7\x1e\x1a\x8a\x01\n" +
 	"\x16ami_or_launch_template\x12Cprovide ami, or reference a launch_template that supplies the image\x1a+this.ami != '' || has(this.launch_template)\x1a\xa7\x01\n" +
 	" instance_type_or_launch_template\x12Lprovide instance_type, or reference a launch_template that supplies the type\x1a5this.instance_type != '' || has(this.launch_template)\x1ah\n" +
 	"\n" +
 	"ami_format\x12+ami must be an AMI ID beginning with 'ami-'\x1a-this.ami == '' || this.ami.startsWith('ami-')\x1a\xd8\x04\n" +
-	"&primary_eni_excludes_inline_networking\x12\xd3\x01when primary_network_interface_id is set, the ENI defines networking -- clear subnet_id, security_group_ids, private_ip, secondary_private_ips, the IPv6 fields, associate_public_ip_address, and source_dest_check\x1a\xd7\x02this.primary_network_interface_id == '' || (!has(this.subnet_id) && size(this.security_group_ids) == 0 && this.private_ip == '' && size(this.secondary_private_ips) == 0 && this.ipv6_address_count == 0 && size(this.ipv6_addresses) == 0 && !has(this.associate_public_ip_address) && !has(this.enable_primary_ipv6) && !has(this.source_dest_check))\x1a\x98\x01\n" +
+	"&primary_eni_excludes_inline_networking\x12\xd3\x01when primary_network_interface_id is set, the ENI defines networking -- clear subnet_id, security_group_ids, private_ip, secondary_private_ips, the IPv6 fields, associate_public_ip_address, and source_dest_check\x1a\xd7\x02this.primary_network_interface_id == '' || (!has(this.subnet_id) && size(this.security_group_ids) == 0 && this.private_ip == '' && size(this.secondary_private_ips) == 0 && this.ipv6_address_count == 0 && size(this.ipv6_addresses) == 0 && !has(this.associate_public_ip_address) && !has(this.enable_primary_ipv6) && !has(this.source_dest_check))\x1a\xff\x01\n" +
+	"\x1dpublic_ip_choice_needs_subnet\x12\x9e\x01associate_public_ip_address needs subnet_id: AWS applies it only to an instance launched into a named subnet, so name one (the default VPC's subnets included)\x1a=!has(this.associate_public_ip_address) || has(this.subnet_id)\x1a\x98\x01\n" +
 	"\x18ipv6_count_xor_addresses\x12<ipv6_address_count and ipv6_addresses are mutually exclusive\x1a>this.ipv6_address_count == 0 || size(this.ipv6_addresses) == 0\x1a\x9b\x01\n" +
 	"\x11private_ip_format\x122private_ip must be an IPv4 address (e.g. 10.0.1.5)\x1aRthis.private_ip == '' || this.private_ip.matches('^([0-9]{1,3}\\\\.){3}[0-9]{1,3}$')\x1a\xab\x01\n" +
 	"\x1csecondary_private_ips_format\x129every secondary_private_ips entry must be an IPv4 address\x1aPthis.secondary_private_ips.all(ip, ip.matches('^([0-9]{1,3}\\\\.){3}[0-9]{1,3}$'))\x1a\x9b\x01\n" +

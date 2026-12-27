@@ -70,6 +70,12 @@ spec:
     - name: AmazonEKS_CNI_Policy
       id: arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy
       sentence: Lets EKS pods get VPC addresses.
+    - name: AmazonSSMManagedInstanceCore
+      id: arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      sentence: Lets Session Manager reach an EC2 instance. It can also read the account's Systems Manager parameters.
+    - name: CloudWatchAgentServerPolicy
+      id: arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+      sentence: Lets the CloudWatch agent send an instance's memory, disk and logs to CloudWatch.
   gcp:
     - name: Artifact Registry Reader
       id: roles/artifactregistry.reader

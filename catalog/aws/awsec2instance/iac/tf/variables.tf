@@ -110,7 +110,11 @@ variable "spec" {
 
     # Associate a public IPv4 address at launch. Optional tri-state: unset
     # inherits the subnet's map-public-IP-on-launch setting; an explicit
-    # value overrides it either way. Setting, changing or clearing it replaces
+    # value overrides it either way. An explicit value needs subnet_id: AWS
+    # applies it only to an instance launched into a named subnet, so an
+    # instance left to the default VPC would quietly take the default
+    # subnet's setting instead. Name the default VPC's subnet to choose
+    # there. Setting, changing or clearing it replaces
     # the instance, which launches with the new value. Stopping the instance
     # never does, though AWS reports no public address while it is stopped.
     # Note AWS now bills every public IPv4 address.

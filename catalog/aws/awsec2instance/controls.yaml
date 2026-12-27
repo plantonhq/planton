@@ -31,7 +31,7 @@ spec:
       field_path: associate_public_ip_address
       evidence:
         type: spec_default
-        reference: Tri-state -- unset inherits the subnet's map-public-IP-on-launch setting; an explicit false guarantees no public IPv4 at launch, and an explicit true attaches one.
+        reference: Tri-state -- unset inherits the subnet's map-public-IP-on-launch setting; with subnet_id named, an explicit false guarantees no public IPv4 at launch and an explicit true attaches one. An explicit value without subnet_id is refused, because AWS would ignore it and apply the default subnet's setting.
       notes: Every preset launches into a private subnet placeholder and leaves the field unset; reachability is ultimately the subnet's routing plus the attached security groups.
     - control_id: restricted-ingress
       status: configurable
