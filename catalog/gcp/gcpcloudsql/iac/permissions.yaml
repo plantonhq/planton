@@ -44,6 +44,25 @@ spec:
         reach: target
         privilege: ordinary
         notes: Used only when a new primary carries a root user with a wildcard host, which MySQL creates and PostgreSQL and SQL Server do not -- the provider deletes that user immediately after create. Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
+      - purpose: CloneInstance
+        permissions:
+          - cloudsql.instances.clone
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: clone
+        notes: Required only when clone creates the instance as a copy of another (a point-in-time restore to a new instance). Google checks instances.clone on the source instance, beside instances.create for the new one. Derived from the module's dynamic clone block (iac/tf/main.tf) and the Pulumi module's DatabaseInstanceCloneArgs; a live lane has not yet proven it.
+      - purpose: RestoreBackup
+        permissions:
+          - cloudsql.instances.restoreBackup
+          - cloudsql.backupRuns.get
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: restore_backup_context
+        notes: Required only when restore_backup_context restores a backup run into the instance after it is created. Google checks instances.restoreBackup on the instance restored into and reads the backup run named. Derived from the module's dynamic restore_backup_context block (iac/tf/main.tf) and the Pulumi module's RestoreBackupContext; a live lane has not yet proven it.
       - purpose: PeerPrivateNetwork
         permissions:
           - servicenetworking.services.get

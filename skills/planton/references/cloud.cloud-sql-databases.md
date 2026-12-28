@@ -69,14 +69,42 @@ planton cloudsql logs shop-db --env staging --type mysql-slow.log
 
 On the platform-tools arm, `read_cloud_sql_logs` returns a bounded read (at most 1000 lines, never a live stream) with the same `type`, `show`, `since`, `until` and `grep`, each detail indented under its line and each operation as an Operation line.
 
-## Who may look, and who may read logs
+## Backups, maintenance and restoring
+
+```bash
+planton cloudsql backups booking-db --env staging
+planton cloudsql maintenance booking-db --env staging
+```
+
+- `backups` says how far back a point-in-time restore reaches (any second in the window, a few minutes behind now), how automated backups are set up (daily start, how many kept, where), and plainly what survives deleting the instance (nothing, unless it keeps its backups or takes a final backup). Then its backups newest first in Cloud SQL's words, failed, skipped and overdue ones too, each with who made it: Cloud SQL's daily backup, one made through Planton (with its Access Log line), or one made outside Planton.
+- A read replica has no backups of its own: its primary's are what restore it.
+- `maintenance` says the weekly window and release track, what Google has scheduled, the maintenance version and the newer ones, and the spans Google may not maintain it. The window and deny periods are the component's (`spec.maintenanceWindow`, `spec.denyMaintenancePeriod`); rescheduling one scheduled maintenance is done in Google Cloud.
+- **Restoring makes a new instance, never a change to this one.** Write a new GcpCloudSql component from the source's spec with a new `instanceName` and one restore source: `spec.clone` with `sourceInstanceName` (the source's `instance_name` output) and `pointInTime` (RFC 3339, inside the window) for a moment, or `spec.restoreBackupContext` with `backupRunId` (a backup's id from `backups`) and `instanceId` (the source's `instance_name`) for a backup. Leave out the source's replica and read-pool fields and any restore source it carries; keep its disk at least as large as the source's. A name Cloud SQL deleted holds for about a week. Never set a restore source on an existing instance: adding one there runs a restore over it.
+
+On the platform-tools arm, `get_cloud_sql_instance` with `part: backups` (or `maintenance`) returns the same answer whole.
+
+## Restart, fail over, back up
+
+```bash
+planton cloudsql restart booking-db --env staging
+planton cloudsql failover booking-db --env prod --reason "Zone us-central1-a degraded"
+planton cloudsql backup booking-db --env staging --description "before migration 0042"
+```
+
+- `restart` restarts the database server; every connection drops until it is back, usually within a minute or two. `failover` makes a highly available instance's standby the primary, in the standby's zone; it has no standby on a zonal instance or a replica, and waits for the standby to be ready. `backup` takes an on-demand backup (not on a replica). None changes what the instance declares.
+- Each asks first; `--yes` is that yes ahead of time, and without a terminal the CLI refuses and prints the command with `--yes`. A protected environment asks why: the CLI prints your command with `--reason` added.
+- Each is a line in the organization's Access Log before Google is asked, and the instance's operations (and its backups) name it as done through Planton. Cloud SQL refusing an act in the instance's state now (another operation running) is said in Cloud SQL's words.
+- There is no MCP tool for these: an agent runs them through the CLI.
+
+## Who may look, read logs and act
 
 - Cloud SQL Observer, a Developer or Infrastructure Admin seat in the component's environment, or a role that reads everything there (the Owner, the Auditor, the Release Approver).
 - A log holds failed and slow statements with their values, so reading it is its own permission, Read Logs: Cloud SQL Observer, a Developer seat or the Owner in the component's environment; an organization-wide grant reaches production. The Infrastructure Admin, the Auditor and the Release Approver look only.
-- A coding agent looks wherever its person may, reads logs only in an environment that isn't protected, and changes nothing: restarts, failovers, backups, the machine, flags and replicas change through the component.
+- Restarting, failing over and backing up is Operate: Cloud SQL Operator, a Developer seat or the Owner in the component's environment; an organization-wide grant stops at a protected environment, where only a grant made there acts. The Infrastructure Admin, the Auditor and the Release Approver don't act.
+- A coding agent looks wherever its person may, and reads logs and acts only in an environment that isn't protected. The machine, flags, backups setup, windows and replicas change through the component.
 - A replica's own state shows on its primary's page only where you may also look in the replica's environment.
-- Every look, and every log read, is a line in the organization's Access Log; a log read's line names the log, the kinds of line, the range and the search, never a line.
+- Every look, log read and act is a line in the organization's Access Log; a log read's line names the log, the kinds of line, the range and the search, never a line; an act's names the act and why.
 
 ## When Google refuses
 
-"Google refused … cloudsql.instances.get" (or `monitoring.timeSeries.list`, or `logging.logEntries.list` for logs) means the connection's grant lacks Cloud SQL Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Google refused on its own (the databases, the users) is named while the rest still reads. An API turned off in the connection's project is named, with the command that turns it on. Google throttling the project's reads is said; ask again shortly.
+"Google refused … cloudsql.instances.get" (or `monitoring.timeSeries.list`, `logging.logEntries.list` for logs, `cloudsql.backupRuns.list` for backups, `cloudsql.instances.restart`, `cloudsql.instances.failover` or `cloudsql.backupRuns.create` for the acts) means the connection's grant lacks Cloud SQL Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Google refused on its own (the databases, the users) is named while the rest still reads. An API turned off in the connection's project is named, with the command that turns it on. Google throttling the project's reads is said; ask again shortly.
