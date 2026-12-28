@@ -86,3 +86,22 @@ spec:
         - data disks, network interfaces and public IPs bill on their own components
         - network egress follows traffic and client placement
       notes: Azure can take Spot capacity back at any time. Its price moves, so only the most it can cost is stated.
+    - preset: 04-entra-ssh-login
+      region_assumption: eastus
+      currency: USD
+      hours_per_month: 730
+      line_items:
+        - service_name: Virtual Machines
+          sku_meter: VM compute
+          pricing_unit: hours
+          pricing_quantity: "730"
+          quantity_basis: one machine x 730 hours at the size's Linux pay-as-you-go rate
+          list_unit_price: "0.096"
+          price_source: "https://prices.azure.com/api/retail/prices?api-version=2023-01-01-preview&currencyCode='USD'&$filter=serviceName eq 'Virtual Machines' and armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v5' and meterName eq 'D2s v5' and productName eq 'Virtual Machines Dsv5 Series' and priceType eq 'Consumption'"
+          retrieved_on: "2026-12-25"
+          list_cost: "70.0800"
+      total_list_cost: "70.0800"
+      exclusions:
+        - with no os_disk.disk_size_gb the OS disk takes the image's size, and bills its own monthly fee, which this manifest does not carry
+        - data disks, network interfaces and public IPs bill on their own components
+        - network egress follows traffic and client placement
