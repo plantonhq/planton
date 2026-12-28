@@ -397,9 +397,11 @@ policy.
 
 `int32` · optional (explicit presence)
 
-The number of instances. Unset lets the platform manage the count --
-right when an autoscaler owns it; set it for a fixed-size fleet.
-0-1000.
+The number of instances, 0-1000. On a FLEXIBLE set, unset leaves the
+count to Azure, so an autoscaler can own it. On a UNIFORM set, unset
+deploys 0 instances, so every deploy scales the fleet to zero: set it.
+A set count is applied on every deploy on either mode, so it reverts a
+count an autoscaler changed since.
 
 - rule: {"int32":{"lte":1000,"gte":0}}
 

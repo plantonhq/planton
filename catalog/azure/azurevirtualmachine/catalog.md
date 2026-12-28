@@ -11,6 +11,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Data Disk Attachments** — created only when `dataDiskAttachments` entries are configured; each mounts a referenced Azure Managed Disk at a LUN with a host-caching mode (the disk and its data outlive the VM)
 - **VM Applications** — created only when `galleryApplications` entries are configured; versioned packages from an Azure Compute Gallery installed at deployment
 - **Key Vault Certificates** — created only when `secrets` entries are configured; certificates installed onto the VM at provisioning from a deployment-enabled vault
+- **VM Extensions** — created only when `extensions` entries are configured; each is its own Azure resource on the VM (Entra ID sign-in, monitoring agents, custom scripts), installed after the data disks attach and changed or removed without touching the machine
 - **Azure Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically and merged with the user tags
 
 The network interface, managed data disks, and user-assigned identities are NOT created here — they are first-class Infra Components this VM references.
@@ -113,11 +114,26 @@ These are the most important decisions when configuring a Virtual Machine. Explo
 
 **Operating system** — `osProfile` carries exactly one of `linux` or `windows`, each with its own contract: Linux is SSH-first (`sshPublicKeys`; password auth disabled by Azure default), Windows is password-based with WinRM and unattend.xml as its management channels. Patch modes use per-OS vocabularies.
 
-**VM size** — `size` fixes vCPUs, memory, temp disk, NIC/disk caps, and hourly cost. `Standard_D2s_v5` is the balanced production entry point. Resizing later updates in place but reboots the VM.
+**VM size** — `size` fixes vCPUs, memory, temp disk, NIC/disk caps, and hourly cost. `Standard_D2s_v5` is the balanced production entry point. Resizing later updates in place but stops the VM: it is powered off, deallocated when its hardware cluster lacks the new size, resized, and started again if it was running.
 
-**Networking** — at least one entry in `networkInterfaceIds`; the FIRST is the primary. Subnet placement, public IPs, and NSG filtering all live on the referenced Azure Network Interface — not on the VM.
+**Networking** — at least one entry in `networkInterfaceIds`; the FIRST is the primary. Subnet placement and public IPs live on the referenced Azure Network Interface — not on the VM — and NSG filtering on the interface, its subnet, or both. Changing the list deallocates the VM.
 
 **Managed identity** — `identity.type: SYSTEM_ASSIGNED` gives workloads keyless access to Azure services; the principal ID surfaces in the outputs for Azure Role Assignment grants. User-assigned flavors reference Azure User Assigned Identity resources.
+
+**Entra ID sign-in** — set `identity.type: SYSTEM_ASSIGNED` and add the `AADSSHLoginForLinux` extension (publisher `Microsoft.Azure.ActiveDirectory`, `typeHandlerVersion: "1.0"`; `AADLoginForWindows` with `"2.0"` on Windows). The extension signs the machine in to Entra ID as its system-assigned identity, so without the identity it fails. Grant people `Virtual Machine User Login` or `Virtual Machine Administrator Login` with an Azure Role Assignment on the VM's `vm_id`, and they connect with `az ssh vm`. Start from the **Ubuntu with Entra ID Sign-in** preset.
+
+```yaml
+spec:
+  identity:
+    type: SYSTEM_ASSIGNED
+  extensions:
+    - name: AADSSHLoginForLinux
+      publisher: Microsoft.Azure.ActiveDirectory
+      type: AADSSHLoginForLinux
+      typeHandlerVersion: "1.0"
+```
+
+**Extensions** — `extensions` installs any publisher's VM extension (Azure Monitor agent, custom scripts, Key Vault certificate sync). Public `settings` are a JSON string Azure returns; `protectedSettings` are secret, never returned, or come from a Key Vault secret with `protectedSettingsFromKeyVault`.
 
 **Spot capacity** — the presence of `spot` makes the VM evictable (up to ~90% off, 30 seconds' notice): set `evictionPolicy` (DEALLOCATE or DELETE) and optionally cap `maxBidPrice` (-1 pays up to the on-demand price). Pair it with `terminationNotification` for a drain signal.
 
@@ -135,7 +151,7 @@ These are the most important decisions when configuring a Virtual Machine. Explo
 | **Azure User Assigned Identity** (optional) | `identity.identityIds` | `status.outputs.identity_id` |
 | **Azure Virtual Machine Scale Set** (optional) | `availability.virtualMachineScaleSetId` | `status.outputs.scale_set_id` |
 | **Azure Disk Encryption Set** (optional) | `osDisk.diskEncryptionSetId`, `osDisk.secureVmDiskEncryptionSetId` | `status.outputs.disk_encryption_set_id` |
-| **Azure Key Vault** (optional) | `secrets[].keyVaultId` | `status.outputs.key_vault_id` |
+| **Azure Key Vault** (optional) | `secrets[].keyVaultId`, `extensions[].protectedSettingsFromKeyVault.sourceVaultId` | `status.outputs.key_vault_id` |
 
 ### What This Kind Provides
 
@@ -157,6 +173,8 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 **Ubuntu SSH server** — a zonal Ubuntu 24.04 LTS VM authenticated by SSH keys only, attached to a referenced network interface, with managed boot diagnostics. Suitable for application servers, jump boxes, and development VMs. Start from the **Ubuntu Server with SSH Keys** preset.
 
 **Windows Server with trusted launch** — Windows Server 2022 with secure boot + vTPM, the admin password sourced from a secret reference, and Azure Hybrid Benefit licensing. Start from the **Windows Server with Trusted Launch** preset.
+
+**Ubuntu with Entra ID sign-in** — an Ubuntu VM with a system-assigned identity and the AADSSHLoginForLinux extension, so people sign in with their Entra ID accounts and role assignments instead of shared SSH keys. Start from the **Ubuntu with Entra ID Sign-in** preset.
 
 **Spot worker with a data disk** — an evictable spot VM with a termination notification for drain, a referenced managed data disk at LUN 0, and DEALLOCATE eviction so the disks persist. Start from the **Spot Worker with a Persistent Data Disk** preset.
 

@@ -25,6 +25,9 @@ locals {
   # resource by them. Every other key (cost center, owner) is the user's.
   final_tags = merge(var.spec.tags, local.base_tags, local.org_tag, local.env_tag, local.id_tag)
 
+  # Planton's identity tags alone, laid last over each extension's own tags.
+  identity_tags = merge(local.base_tags, local.org_tag, local.env_tag, local.id_tag)
+
   # The explicit OS discriminator -- which of the two ARM surfaces this
   # VM deploys through.
   is_linux = var.spec.os_profile.linux != null

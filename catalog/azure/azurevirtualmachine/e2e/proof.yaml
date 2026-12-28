@@ -14,12 +14,24 @@ spec:
               reach: target
             - key: AssignUserManagedIdentities
               reach: target
+            - key: UpdateVirtualMachineInPlace
+              reach: target
+            - key: ManageExtensions
+              reach: target
           granted_permissions:
             - Microsoft.Compute/disks/delete
             - Microsoft.Compute/disks/read
             - Microsoft.Compute/disks/write
+            - Microsoft.Compute/virtualMachines/deallocate/action
             - Microsoft.Compute/virtualMachines/delete
+            - Microsoft.Compute/virtualMachines/extensions/delete
+            - Microsoft.Compute/virtualMachines/extensions/read
+            - Microsoft.Compute/virtualMachines/extensions/write
+            - Microsoft.Compute/virtualMachines/instanceView/read
+            - Microsoft.Compute/virtualMachines/powerOff/action
             - Microsoft.Compute/virtualMachines/read
+            - Microsoft.Compute/virtualMachines/start/action
+            - Microsoft.Compute/virtualMachines/vmSizes/read
             - Microsoft.Compute/virtualMachines/write
             - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
             - Microsoft.Network/networkInterfaces/join/action
@@ -27,10 +39,11 @@ spec:
           import:
             attributes_supplied:
                 - vm_id
-            recipe_digest: 06de24b8def34281a797da7b4f224807b9cac8ee5790de53031aaad72cfd4a00
+            recipe_digest: 60287b8d3fe6000d65d86c3d6d4036ac00ac35868baee56a989c486230c319c1
             result: round_tripped
-          module_digest: 21000c1327d97a099a85e2438903bde066c525b01227eb30722568490d120c4b
-          proven_on: "2026-12-25"
+          module_digest: 68a75865084596cf54d051cc8be3d8d2b51c9881711076ac6d44d5711ad8828f
+          proven_on: "2026-12-27"
           scenarios:
+            - entra-ssh-login
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 01c8c08905; last live run 2026-12-25'
+          source: e2e-prove run on 2026-12-27T22:56:52Z

@@ -1,0 +1,37 @@
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureVirtualMachine
+metadata:
+  name: my-entra-vm
+spec:
+  region: <azure-region>
+  resourceGroup:
+    value: "<your-resource-group-name>"
+  name: app-vm
+  size: Standard_D2s_v5
+  networkInterfaceIds:
+    - valueFrom:
+        name: <your-network-interface-resource-name>
+  osProfile:
+    linux:
+      adminUsername: azureuser
+      sshPublicKeys:
+        - publicKey: <your-break-glass-ssh-public-key>
+  osDisk:
+    caching: READ_WRITE
+    storageAccountType: PREMIUM_LRS
+  sourceImageReference:
+    publisher: Canonical
+    offer: ubuntu-24_04-lts
+    sku: server
+    version: latest
+  identity:  # the system-assigned identity the sign-in extension needs
+    type: SYSTEM_ASSIGNED
+  extensions:
+    - name: AADSSHLoginForLinux
+      publisher: Microsoft.Azure.ActiveDirectory
+      type: AADSSHLoginForLinux
+      typeHandlerVersion: "1.0"
+  availability:
+    zone: "1"
+  bootDiagnostics:
+    enabled: true

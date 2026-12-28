@@ -31,14 +31,19 @@ var fixedAtCreate = pulumi.IgnoreChanges([]string{"adminPassword", "customData"}
 // explicit OS discriminator (os_profile.linux XOR os_profile.windows).
 //
 // Lifecycle notes worth knowing before operating this resource:
-//   - Name, region, zone, image source, admin username and the
-//     security/confidential posture are the VM's identity -- changing any
-//     of them replaces the VM (the OS disk with it; data disks and NICs
-//     survive, which is exactly why they are referenced).
+//   - Name, region, zone, image source, admin username, SSH keys, the OS
+//     disk's storage type and name, and the security/confidential posture
+//     are the VM's identity -- changing any of them replaces the VM (the
+//     OS disk with it; data disks and NICs survive, which is exactly why
+//     they are referenced).
 //   - The admin password and custom_data are fixed at create: Azure reads
 //     them only then, so later edits are ignored (fixedAtCreate above).
-//   - Resizing (size) reboots in place. Spot settings are fixed at
-//     creation.
+//   - Resizing (size) stops the VM: the provider powers it off,
+//     deallocates it when the current hardware cluster lacks the new
+//     size, resizes it, and starts it again if it was running. Changing
+//     the NICs, the OS disk's caching or size, placement groups, the disk
+//     controller or encryption at host deallocates it the same way. Spot
+//     settings are fixed at creation.
 func Resources(ctx *pulumi.Context, iacInput *azurevirtualmachinev1alpha1.AzureVirtualMachineIacInput) error {
 	locals := initializeLocals(ctx, iacInput)
 
@@ -106,6 +111,7 @@ func Resources(ctx *pulumi.Context, iacInput *azurevirtualmachinev1alpha1.AzureV
 	// Attach the referenced first-class data disks. Each attachment is
 	// its own ARM operation (Azure's model): the disk -- and its data --
 	// outlives the VM, and detaching is just removing the spec entry.
+	var attachments []pulumi.Resource
 	for _, attachment := range spec.DataDiskAttachments {
 		attachmentArgs := &compute.DataDiskAttachmentArgs{
 			ManagedDiskId:    pulumi.String(attachment.ManagedDiskId.GetValue()),
@@ -116,11 +122,28 @@ func Resources(ctx *pulumi.Context, iacInput *azurevirtualmachinev1alpha1.AzureV
 		if attachment.WriteAcceleratorEnabled {
 			attachmentArgs.WriteAcceleratorEnabled = pulumi.Bool(true)
 		}
-		if _, err := compute.NewDataDiskAttachment(ctx,
+		createdAttachment, err := compute.NewDataDiskAttachment(ctx,
 			fmt.Sprintf("%s-lun-%d", spec.Name, attachment.GetLun()),
 			attachmentArgs,
-			pulumi.Provider(azureProvider)); err != nil {
+			pulumi.Provider(azureProvider))
+		if err != nil {
 			return errors.Wrapf(err, "failed to attach data disk at lun %d to virtual machine %s", attachment.Lun, spec.Name)
+		}
+		attachments = append(attachments, createdAttachment)
+	}
+
+	// Install the VM extensions, one ARM child resource per entry keyed by
+	// name, so adding, changing or removing one never touches the machine
+	// or its siblings. Each waits for the data disks to attach: a script
+	// that formats or mounts a disk must find it, and the attachments and
+	// the extensions would otherwise race on the same VM.
+	for _, extension := range spec.Extensions {
+		if _, err := compute.NewExtension(ctx,
+			fmt.Sprintf("%s-extension-%s", spec.Name, extension.Name),
+			buildExtensionArgs(locals, vmId, extension),
+			pulumi.Provider(azureProvider),
+			pulumi.DependsOn(attachments)); err != nil {
+			return errors.Wrapf(err, "failed to install extension %s on virtual machine %s", extension.Name, spec.Name)
 		}
 	}
 

@@ -9,7 +9,8 @@ settings), so the module deploys exactly one of
 `azurerm_linux_virtual_machine` or `azurerm_windows_virtual_machine` from
 the spec's explicit OS discriminator (`os_profile.linux` XOR
 `os_profile.windows`), plus one
-`azurerm_virtual_machine_data_disk_attachment` per referenced data disk.
+`azurerm_virtual_machine_data_disk_attachment` per referenced data disk and
+one `azurerm_virtual_machine_extension` per extension.
 
 The VM is deliberately just the machine (matching Azure's own model):
 
@@ -44,6 +45,8 @@ platform at run time.
   discriminator
 - `azurerm_virtual_machine_data_disk_attachment.main` -- one per
   `data_disk_attachments` entry, keyed by LUN
+- `azurerm_virtual_machine_extension.main` -- one per `extensions` entry,
+  keyed by name, installed after the data disks attach
 
 ## Variables
 
@@ -82,6 +85,7 @@ are resolved to literal ARM IDs by the platform before the module runs):
 | `secrets` | no | Key Vault certificates installed at provisioning (Windows entries name a certificate store) |
 | `edge_zone` | no | Edge Zone pinning |
 | `tags` | no | User tags merged with the metadata-derived tags (Planton's identity keys win on collision) |
+| `extensions` | no | VM extensions (Entra ID sign-in, monitoring agents, custom scripts), each an ARM child resource keyed by name; `protected_settings` (secret, never returned by Azure) or `protected_settings_from_key_vault` |
 
 Only explicit spec choices are ever sent to ARM (null otherwise), so an
 unspecified field and Azure's default deploy identically.

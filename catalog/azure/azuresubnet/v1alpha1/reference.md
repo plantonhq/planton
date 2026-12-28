@@ -320,10 +320,13 @@ alternative set-path for the same attachments, not extra capability.
 
 The network security group that filters this subnet's traffic, by ARM
 ID. The NSG's rules apply to everything deployed in the subnet --
-Azure's primary network access control. Omit to leave the subnet
-governed only by Azure's implicit default rules (allow VNet-internal
-and load-balancer traffic, deny other inbound). One NSG typically
-guards many subnets of the same tier.
+Azure's primary network access control. Omit it and the subnet
+filters nothing: Azure's default rules (allow VNet-internal and
+load-balancer traffic, deny other inbound) exist only inside an NSG.
+Without one, traffic is filtered only by an NSG on a network interface,
+and inbound internet traffic is closed only where a Standard public IP
+or load balancer is secure by default. One NSG typically guards many
+subnets of the same tier.
 
 - references: AzureNetworkSecurityGroup (`status.outputs.network_security_group_id`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureNetworkSecurityGroup, name: <that resource's name>, fieldPath: status.outputs.network_security_group_id}}

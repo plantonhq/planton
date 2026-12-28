@@ -16,15 +16,20 @@
 # explicit OS discriminator (os_profile.linux XOR os_profile.windows).
 #
 # Lifecycle notes worth knowing before operating this resource:
-# - Name, region, zone, image source, admin username and the
-#   security/confidential posture are the VM's identity -- changing any
-#   of them replaces the VM (the OS disk with it; data disks and NICs
-#   survive, which is exactly why they are referenced).
+# - Name, region, zone, image source, admin username, SSH keys, the OS
+#   disk's storage type and name, and the security/confidential posture
+#   are the VM's identity -- changing any of them replaces the VM (the OS
+#   disk with it; data disks and NICs survive, which is exactly why they
+#   are referenced).
 # - The admin password and custom_data are fixed at create: Azure reads
 #   them only then, so a later edit does nothing (see each resource's
 #   lifecycle block).
-# - Resizing (size) reboots in place. Spot settings are fixed at
-#   creation.
+# - Resizing (size) stops the VM: the provider powers it off, deallocates
+#   it when the current hardware cluster lacks the new size, resizes it,
+#   and starts it again if it was running. Changing the NICs, the OS
+#   disk's caching or size, placement groups, the disk controller or
+#   encryption at host deallocates it the same way. Spot settings are
+#   fixed at creation.
 resource "azurerm_linux_virtual_machine" "main" {
   count = local.is_linux ? 1 : 0
 
@@ -426,4 +431,40 @@ resource "azurerm_virtual_machine_data_disk_attachment" "main" {
   lun                       = each.value.lun
   caching                   = local.caching_map[each.value.caching]
   write_accelerator_enabled = each.value.write_accelerator_enabled
+}
+
+# Install the VM extensions, one ARM child resource per entry keyed by
+# name, so adding, changing or removing one never touches the machine or
+# its siblings. Each waits for the data disks to attach: a script that
+# formats or mounts a disk must find it, and the attachments and the
+# extensions would otherwise race on the same VM. protected_settings is
+# secret material Azure never returns; a change re-sends it in place.
+resource "azurerm_virtual_machine_extension" "main" {
+  for_each = { for extension in var.spec.extensions : extension.name => extension }
+
+  name                        = each.value.name
+  virtual_machine_id          = local.is_linux ? azurerm_linux_virtual_machine.main[0].id : azurerm_windows_virtual_machine.main[0].id
+  publisher                   = each.value.publisher
+  type                        = each.value.type
+  type_handler_version        = each.value.type_handler_version
+  auto_upgrade_minor_version  = coalesce(each.value.auto_upgrade_minor_version_enabled, true)
+  automatic_upgrade_enabled   = each.value.automatic_upgrade_enabled
+  settings                    = each.value.settings != null && each.value.settings != "" ? each.value.settings : null
+  protected_settings          = each.value.protected_settings != null && each.value.protected_settings != "" ? sensitive(each.value.protected_settings) : null
+  provision_after_extensions  = each.value.provision_after_extensions
+  failure_suppression_enabled = each.value.failure_suppression_enabled
+
+  dynamic "protected_settings_from_key_vault" {
+    for_each = each.value.protected_settings_from_key_vault != null ? [each.value.protected_settings_from_key_vault] : []
+    content {
+      secret_url      = protected_settings_from_key_vault.value.secret_url
+      source_vault_id = protected_settings_from_key_vault.value.source_vault_id
+    }
+  }
+
+  # The extension's own tags first, then Planton's identity tags over
+  # them; the VM's tags are not copied onto its extensions.
+  tags = merge(each.value.tags, local.identity_tags)
+
+  depends_on = [azurerm_virtual_machine_data_disk_attachment.main]
 }

@@ -1,0 +1,65 @@
+# Entra ID sign-in AzureVirtualMachine scenario: an Ubuntu VM on the
+# fixture NIC with its system-assigned identity and the
+# AADSSHLoginForLinux extension, then a resize in place.
+#
+# The extension is the VM's own ARM child resource; it needs the
+# system-assigned identity to sign the machine in to Entra ID, so the
+# scenario carries both. The second act (entra-ssh-login.to.yaml) moves
+# the VM from Standard_D2s_v6 to Standard_D4s_v6: a resize powers the VM
+# off, lists the sizes its hardware cluster offers, deallocates it when
+# the new size is not there, and starts it again -- the update path the
+# kind's permissions must cover. The v6 sizes present only an NVMe disk
+# controller, so the scenario asks for it. The throwaway SSH public key is
+# public material generated for this suite; it grants access to nothing,
+# and the fixture NIC has no public IP.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureVirtualMachine
+metadata:
+  name: planton-oss-e2e-azurevirtualmachine-entra
+  id: planton-oss-e2e-azurevirtualmachine-entra
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurevirtualmachine
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: entra-ssh-login.to.yaml # the resize in place
+  tags:
+    - planton-e2e
+spec:
+  region: eastus
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  name: planton-oss-e2e-vm-entra
+  size: Standard_D2s_v6
+  networkInterfaceIds:
+    - valueFrom:
+        name: planton-oss-e2e-azure-fixture-nic
+  osProfile:
+    linux:
+      adminUsername: azureuser
+      sshPublicKeys:
+        - publicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKp1QgHKux0e/js6p7UBR4jYOtb5aeedkl+0cNr5RB6Q planton-oss-e2e
+  osDisk:
+    caching: READ_WRITE
+    storageAccountType: STANDARD_SSD_LRS
+  sourceImageReference:
+    publisher: Canonical
+    offer: ubuntu-24_04-lts
+    sku: server
+    version: latest
+  diskControllerType: NVME
+  identity:
+    type: SYSTEM_ASSIGNED
+  extensions:
+    - name: AADSSHLoginForLinux
+      publisher: Microsoft.Azure.ActiveDirectory
+      type: AADSSHLoginForLinux
+      typeHandlerVersion: "1.0"
+      tags:
+        purpose: entra-sign-in
+  tags:
+    e2e-suite: azure
+    purpose: entra-sign-in

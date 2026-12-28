@@ -12,14 +12,17 @@ is a compute shell wired to first-class resources:
 
 - **Network presence** is one or more referenced `AzureNetworkInterface`
   resources (`network_interface_ids`, at least one; the first is
-  primary). Public IPs, NSG filtering, and subnet placement all live on
-  the NIC.
+  primary). Public IPs and subnet placement live on the NIC; NSG
+  filtering lives on the NIC, its subnet, or both.
 - **Data volumes** are referenced `AzureManagedDisk` resources mounted at
   a LUN with a caching mode (`data_disk_attachments`) — the data outlives
   the machine.
 - **Identities** are referenced `AzureUserAssignedIdentity` resources or
   the VM's own system-assigned principal (surfaced in the outputs);
   grants are composed with `AzureRoleAssignment`.
+- **Agents and in-guest configuration** are VM extensions
+  (`extensions`): each its own ARM child resource, keyed by name, added,
+  changed and removed without touching the machine.
 
 Only the OS disk is inline: it is born and dies with the VM by
 definition — unless the VM boots from an existing referenced OS disk
@@ -47,6 +50,10 @@ its users; spec-level validation enforces the pairing).
   notifications, marketplace plans, per-OS license types (Azure Hybrid
   Benefit / Linux BYOS), Key Vault certificate installation, NVMe disk
   controller, Ultra-SSD/hibernation capabilities, and edge zones.
+- **Extensions** — Entra ID sign-in, the Azure Monitor agent, custom
+  scripts, any publisher's extension, with protected settings inline
+  (secret) or from a Key Vault secret. Each installs after the data disks
+  attach.
 - **`custom_data` vs `user_data` handled honestly** — cloud-init
   `custom_data` is secret material, delivered once at first boot and
   fixed at create (a later edit does nothing); `user_data` is
@@ -54,6 +61,33 @@ its users; spec-level validation enforces the pairing).
 - **Composable** — prerequisites are `AzureResourceGroup` and
   `AzureNetworkInterface`; disks, identities, and vault certificates are
   optional referenced seams.
+
+## Entra ID sign-in
+
+Sign in to a Linux VM with Microsoft Entra ID instead of managing SSH
+keys: give the VM a system-assigned identity and install the
+`AADSSHLoginForLinux` extension. The extension signs the machine in to
+Entra ID as that identity; without it Azure reports the extension as
+failed and nobody can sign in with Entra ID.
+
+```yaml
+spec:
+  identity:
+    type: SYSTEM_ASSIGNED
+  extensions:
+    - name: AADSSHLoginForLinux
+      publisher: Microsoft.Azure.ActiveDirectory
+      type: AADSSHLoginForLinux
+      typeHandlerVersion: "1.0"
+```
+
+Then grant people `Virtual Machine User Login` (or `Virtual Machine
+Administrator Login` for sudo) with an `AzureRoleAssignment` scoped to the
+VM's `vm_id`, and they connect with `az ssh vm`. Windows uses the
+`AADLoginForWindows` type (`typeHandlerVersion: "2.0"`) the same way, with
+RDP. The admin account and its SSH key stay as the break-glass path;
+changing the SSH keys later replaces the VM, while extensions change in
+place.
 
 ## Prerequisites
 
@@ -89,7 +123,8 @@ OS disk), `AzureUserAssignedIdentity` (user-assigned identity),
 - **`AzureRoleAssignment`** — grants against the VM's system-assigned
   principal or its user-assigned identities
 - **`AzureKeyVault`** — certificates installed onto the VM at
-  provisioning time (`secrets`)
+  provisioning time (`secrets`), and extension protected settings
+  sourced from a vault secret
 
 ---
 

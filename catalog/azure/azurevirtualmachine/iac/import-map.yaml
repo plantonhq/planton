@@ -5,7 +5,8 @@ metadata:
 spec:
   # The machine imports by its full ARM resource ID, whichever operating
   # system the spec picks. Each attached disk is addressed under it by the
-  # disk's name, the end of the disk ID the spec attaches at that LUN.
+  # disk's name, the end of the disk ID the spec attaches at that LUN, and
+  # each extension by its name, the key the module installs it under.
   values:
     - name: vm_id
       derivations:
@@ -22,3 +23,10 @@ spec:
       where_to_find: >-
         The attached disk's name; `az vm show -g <rg> -n <name>` lists
         each with its LUN under storageProfile.dataDisks.
+    - name: extension_name
+      derivations:
+        - from_address_key: true
+      where_to_find: >-
+        The extension's name in the spec's extensions; `az vm extension
+        list -g <rg> --vm-name <name> --query "[].name"` lists the ones
+        installed.

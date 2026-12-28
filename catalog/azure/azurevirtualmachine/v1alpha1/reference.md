@@ -15,8 +15,10 @@ referenced, never created here -- matching Azure's own model, where a
 VM is a compute shell wired to first-class resources:
 - Its network presence is one or more referenced AzureNetworkInterface
   resources (network_interface_ids; a VM can carry several -- management
-  + data planes, appliance arms). Public IPs, NSG filtering, and subnet
-  placement all live on the NIC.
+  + data planes, appliance arms). Public IPs and subnet placement live
+  on the NIC; NSG filtering lives on the NIC, on its subnet, or both.
+- Its agents and in-guest configuration are VM extensions (extensions),
+  each its own ARM child resource installed onto the machine.
 - Its data volumes are referenced AzureManagedDisk resources attached
   with a LUN and caching mode (data_disk_attachments) -- the data
   outlives the machine, and a shared disk can attach to several VMs.
@@ -222,6 +224,21 @@ spec:
 | `spec.secrets[].certificates[].store` | `string` |  |  |  |
 | `spec.edgeZone` | `string` |  |  |  |
 | `spec.tags` | `map<string, string>` |  |  |  |
+| `spec.extensions` | `[]AzureVirtualMachineExtension` |  |  |  |
+| `spec.extensions[].name` | `string` | yes |  |  |
+| `spec.extensions[].publisher` | `string` | yes |  |  |
+| `spec.extensions[].type` | `string` | yes |  |  |
+| `spec.extensions[].typeHandlerVersion` | `string` | yes |  |  |
+| `spec.extensions[].autoUpgradeMinorVersionEnabled` | `bool` |  | `true` |  |
+| `spec.extensions[].automaticUpgradeEnabled` | `bool` |  |  |  |
+| `spec.extensions[].settings` | `string` |  |  |  |
+| `spec.extensions[].protectedSettings` | `string` (sensitive) |  |  |  |
+| `spec.extensions[].protectedSettingsFromKeyVault` | `AzureVirtualMachineExtensionProtectedSettingsFromKeyVault` |  |  |  |
+| `spec.extensions[].protectedSettingsFromKeyVault.secretUrl` | `string` | yes |  |  |
+| `spec.extensions[].protectedSettingsFromKeyVault.sourceVaultId` | `string \| valueFrom` | yes |  | AzureKeyVault (`status.outputs.key_vault_id`) |
+| `spec.extensions[].provisionAfterExtensions` | `[]string` |  |  |  |
+| `spec.extensions[].failureSuppressionEnabled` | `bool` |  |  |  |
+| `spec.extensions[].tags` | `map<string, string>` |  |  |  |
 
 ## Field Details
 
@@ -265,7 +282,9 @@ the name replaces the VM.
 The VM size (SKU), e.g. "Standard_D2s_v3", "Standard_B2s". The size
 determines vCPUs, memory, temp-disk, accelerated-networking and
 ultra-disk support, and hourly cost. Resizing updates in place but
-reboots the VM (and may deallocate it when moving size families).
+stops the VM: it is powered off, deallocated when the current hardware
+cluster does not offer the new size, resized, and started again only
+if it was running.
 
 - rule: {"required":true,"string":{"minLen":"1"}}
 
@@ -275,10 +294,12 @@ reboots the VM (and may deallocate it when moving size families).
 
 The network interfaces attached to the VM, by ARM ID -- at least one;
 the FIRST is the primary. References first-class
-AzureNetworkInterface resources: subnet placement, public IPs, NSG
-filtering, and (in Azure's model) load-balancer pool membership all
-live NIC-side. Multiple NICs serve appliances and split
-management/data planes; the VM size caps how many.
+AzureNetworkInterface resources: subnet placement, public IPs and (in
+Azure's model) load-balancer pool membership live NIC-side, and NSG
+filtering lives on the NIC, its subnet, or both. Multiple NICs serve
+appliances and split management/data planes; the VM size caps how
+many. Changing the list deallocates the VM (stops it and releases its
+host), then starts it again if it was running.
 
 - references: AzureNetworkInterface (`status.outputs.network_interface_id`)
 - rule: {"repeated":{"minItems":"1"}}
@@ -327,6 +348,9 @@ creation.
 
 SSH public keys installed for the admin account -- the production
 authentication path. Each key's username defaults to admin_username.
+Changing the keys replaces the VM (its OS disk with it); add or rotate
+keys on a running VM with Azure's VMAccess extension or inside the
+machine instead, or sign in with Entra ID (extensions).
 
 ### spec.osProfile.linux.sshPublicKeys[].publicKey
 
@@ -572,7 +596,8 @@ are first-class AzureManagedDisk resources (data_disk_attachments).
 
 The host-caching mode. READ_WRITE is right for general OS disks;
 READ_ONLY suits high-IOPS workloads that re-read hot data; NONE for
-write-heavy disks where caching only adds latency.
+write-heavy disks where caching only adds latency. Changing it
+deallocates the VM, then starts it again if it was running.
 
 - rule: {"required":true}
 
@@ -590,7 +615,7 @@ Allowed values (use exactly as shown):
 The disk's storage SKU. PREMIUM_LRS is the production default (and
 required for single-VM SLAs); the ZRS variants survive a zone outage
 but forbid zone-pinning the VM. OS disks cannot use PremiumV2/Ultra.
-Changing it replaces the disk.
+Changing it replaces the whole VM, not only the disk.
 
 - rule: {"required":true}
 
@@ -610,7 +635,8 @@ Allowed values (use exactly as shown):
 The OS disk's size in GiB (up to 4095 for OS disks). Unset inherits
 the image's size -- correct for almost everything; grow it only when
 the OS volume itself (not data -- use data disks) needs room. Can
-only increase.
+only increase. Changing it deallocates the VM, then starts it again
+if it was running.
 
 - rule: {"int32":{"lte":4095,"gte":1}}
 
@@ -619,7 +645,8 @@ only increase.
 `string`
 
 An explicit name for the OS disk resource. Unset lets Azure derive
-one from the VM name. Changing it replaces the disk.
+one from the VM name. Changing it replaces the whole VM, not only the
+disk.
 
 ### spec.osDisk.diffDiskSettings
 
@@ -886,7 +913,8 @@ Allowed values (use exactly as shown):
 
 The maximum hourly price in US dollars, or -1 (the default) to pay
 up to the on-demand price and never be evicted on price. Set a cap
-only when cost predictability beats availability.
+only when cost predictability beats availability. Changing it
+deallocates the VM, then starts it again if it was running.
 
 - rule: {"double":{"gte":-1}}
 
@@ -932,7 +960,8 @@ zone and capacity_reservation_group_id. Fixed at creation.
 `string`
 
 Co-locates the VM with its group for minimal inter-VM latency
-(HPC/low-latency clusters), by ARM ID. Plain ARM ID.
+(HPC/low-latency clusters), by ARM ID. Plain ARM ID. Changing it
+deallocates the VM, then starts it again if it was running.
 
 ### spec.availability.capacityReservationGroupId
 
@@ -940,21 +969,24 @@ Co-locates the VM with its group for minimal inter-VM latency
 
 Consumes reserved capacity from a capacity reservation group, by ARM
 ID -- guaranteed capacity for burst/DR events. Conflicts with
-availability_set_id and proximity_placement_group_id.
+availability_set_id and proximity_placement_group_id. Changing it
+deallocates the VM, then starts it again if it was running.
 
 ### spec.availability.dedicatedHostId
 
 `string`
 
 Pins the VM to a specific dedicated host, by ARM ID (single-tenant
-physical isolation). Conflicts with dedicated_host_group_id.
+physical isolation). Conflicts with dedicated_host_group_id. Changing
+it deallocates the VM, then starts it again if it was running.
 
 ### spec.availability.dedicatedHostGroupId
 
 `string`
 
 Lets Azure pick a host within a dedicated host group, by ARM ID.
-Conflicts with dedicated_host_id.
+Conflicts with dedicated_host_id. Changing it deallocates the VM, then
+starts it again if it was running.
 
 ### spec.availability.virtualMachineScaleSetId
 
@@ -964,8 +996,8 @@ Attaches the VM to a FLEXIBLE-orchestration scale set, by ARM ID --
 scale-set-managed fault spreading for an individually-managed VM.
 Can be a literal ARM ID or a reference to an
 AzureVirtualMachineScaleSet's scale_set_id output (the set must be
-FLEXIBLE -- UNIFORM sets do not accept attached VMs). Fixed at
-creation.
+FLEXIBLE -- UNIFORM sets do not accept attached VMs). Updatable in
+place.
 
 - references: AzureVirtualMachineScaleSet (`status.outputs.scale_set_id`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureVirtualMachineScaleSet, name: <that resource's name>, fieldPath: status.outputs.scale_set_id}}
@@ -1009,7 +1041,8 @@ confidential-VM guest-state encryption. Fixed at creation.
 Encryption at host: data is encrypted on the compute host itself, so
 temp disks and disk caches are covered too (the gap platform
 encryption leaves). The subscription must have the EncryptionAtHost
-feature registered.
+feature registered. Changing it deallocates the VM, then starts it
+again if it was running.
 
 ### spec.patching
 
@@ -1254,6 +1287,8 @@ is true; false hard-locks the VM against any extension install.
 The disk controller the VM presents to the OS. Unspecified applies
 Azure's default for the size/image (SCSI today). NVME requires a
 supported size + Gen2 image and delivers higher disk throughput.
+Changing it deallocates the VM, then starts it again if it was
+running.
 
 Allowed values (use exactly as shown):
 
@@ -1273,7 +1308,8 @@ support.
 `bool`
 
 Whether Ultra SSD data disks can attach to this VM (requires zonal
-placement and a supported size).
+placement and a supported size). Changing it deallocates the VM, then
+starts it again if it was running.
 
 ### spec.additionalCapabilities.hibernationEnabled
 
@@ -1345,8 +1381,161 @@ always win over a user tag of the same name. Tags are Azure's governance
 surface -- Azure Policy enforces them and Microsoft Cost Management groups
 by them. Updatable in place.
 
+### spec.extensions
+
+`[]AzureVirtualMachineExtension`
+
+VM extensions installed onto the VM -- each its own ARM child resource
+(Microsoft.Compute/virtualMachines/extensions), keyed by name, added,
+changed and removed in place without touching the machine. Extensions
+are how Azure layers agents and configuration onto a running VM:
+Microsoft Entra ID sign-in, the Azure Monitor agent, custom scripts,
+Key Vault certificate sync, disk encryption. They need the VM agent
+(provision_vm_agent, on by default) and extension operations allowed
+(allow_extension_operations, on by default). Each installs after the
+data disks attach, so a script that formats or mounts a disk finds it.
+
+Entra ID sign-in is the common one: publisher
+"Microsoft.Azure.ActiveDirectory" with type "AADSSHLoginForLinux"
+(type_handler_version "1.0") on Linux, or "AADLoginForWindows" ("2.0")
+on Windows. It needs the VM's system-assigned identity (identity.type
+SYSTEM_ASSIGNED or SYSTEM_AND_USER_ASSIGNED): the extension signs the
+machine in to Entra ID as that identity, and without it Azure reports
+the extension's provisioning as failed and nobody can sign in with
+Entra ID. People then sign in once an AzureRoleAssignment on the VM's
+vm_id grants them "Virtual Machine User Login" or "Virtual Machine
+Administrator Login" (`az ssh vm` on Linux, RDP with an Entra account
+on Windows).
+
+- rule: protected_settings and protected_settings_from_key_vault are mutually exclusive
+
+### spec.extensions[].name
+
+`string` · required
+
+The extension's name, unique within the VM (no "/"), e.g.
+"AADSSHLoginForLinux". Changing it replaces the extension: the old one
+is removed and a new one installed.
+
+- rule: {"required":true,"string":{"pattern":"^[^/]+$"}}
+
+### spec.extensions[].publisher
+
+`string` · required
+
+The extension publisher, e.g. "Microsoft.Azure.ActiveDirectory" (Entra
+ID sign-in) or "Microsoft.Azure.Extensions" (custom script on Linux).
+Changing it replaces the extension.
+
+- rule: {"required":true}
+
+### spec.extensions[].type
+
+`string` · required
+
+The extension type, e.g. "AADSSHLoginForLinux" or "AADLoginForWindows"
+(Entra ID sign-in, which needs the VM's system-assigned identity), or
+"CustomScript". Updatable in place.
+
+- rule: {"required":true}
+
+### spec.extensions[].typeHandlerVersion
+
+`string` · required
+
+The extension version, e.g. "1.0" (major.minor). Updatable in place.
+
+- rule: {"required":true}
+
+### spec.extensions[].autoUpgradeMinorVersionEnabled
+
+`bool` · optional (explicit presence)
+
+Whether the extension takes the newest MINOR version available when it
+is deployed (once deployed, it moves to a newer minor version only when
+redeployed). Unset means true.
+
+- default: `true`
+
+### spec.extensions[].automaticUpgradeEnabled
+
+`bool`
+
+Whether the platform upgrades the extension automatically when a new
+version is published, for extensions that support it (Azure refuses the
+setting on one that does not). Azure's default is false.
+
+### spec.extensions[].settings
+
+`string`
+
+The extension's public settings, as a JSON object string, e.g.
+'{"commandToExecute": "hostname"}'. Readable back from Azure -- never
+put secrets here.
+
+### spec.extensions[].protectedSettings
+
+`string` · sensitive
+
+The extension's protected settings, as a JSON object string --
+credentials, connection strings, keys. Secret material: Azure encrypts
+it and never returns it, and a change re-sends it in place. Conflicts
+with protected_settings_from_key_vault.
+
+### spec.extensions[].protectedSettingsFromKeyVault
+
+`AzureVirtualMachineExtensionProtectedSettingsFromKeyVault`
+
+Source the protected settings from a Key Vault secret instead of
+inlining them. Conflicts with protected_settings.
+
+### spec.extensions[].protectedSettingsFromKeyVault.secretUrl
+
+`string` · required
+
+The secret's versioned URL, e.g.
+"https://{vault}.vault.azure.net/secrets/{name}/{version}".
+
+- rule: {"required":true}
+
+### spec.extensions[].protectedSettingsFromKeyVault.sourceVaultId
+
+`string | valueFrom` · required
+
+The vault holding the secret, by ARM ID. Can be a literal or a
+reference to an AzureKeyVault's id output. The vault must be enabled
+for deployment.
+
+- references: AzureKeyVault (`status.outputs.key_vault_id`)
+- rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureKeyVault, name: <that resource's name>, fieldPath: status.outputs.key_vault_id}}
+
+### spec.extensions[].provisionAfterExtensions
+
+`[]string`
+
+Extensions on this VM that must provision before this one, by name.
+
+### spec.extensions[].failureSuppressionEnabled
+
+`bool`
+
+Whether a failure of this extension is suppressed instead of failing
+the deployment. Operational failures, such as Azure not reaching the
+VM, are never suppressed. Azure's default is false.
+
+### spec.extensions[].tags
+
+`map<string, string>`
+
+Free-form tags applied to the extension resource, merged with the
+Planton-derived resource tags; Planton's identity keys always win over a
+user tag of the same name. The VM's own tags are not copied onto its
+extensions. Updatable in place.
+
 ## Validation Rules
 
+- `vm_extension_names_unique`: each extension needs its own name -- two entries share one, and Azure keys a VM's extensions by name
 - `vm_image_source_exactly_one`: set exactly one image source: source_image_reference (marketplace/platform), source_image_id (custom/gallery), or os_managed_disk_id (boot from an existing OS disk)
 - `vm_linux_auth_required`: a Linux VM booting from an image requires admin_username and at least one credential -- SSH keys when password authentication is disabled (the default), admin_password when it is enabled
 - `vm_windows_auth_required`: a Windows VM booting from an image requires admin_username and admin_password
@@ -1385,6 +1574,7 @@ Fields that can point at another resource's outputs:
 | `spec.availability.availabilitySetId` | AzureAvailabilitySet | `status.outputs.availability_set_id` |
 | `spec.availability.virtualMachineScaleSetId` | AzureVirtualMachineScaleSet | `status.outputs.scale_set_id` |
 | `spec.secrets[].keyVaultId` | AzureKeyVault | `status.outputs.key_vault_id` |
+| `spec.extensions[].protectedSettingsFromKeyVault.sourceVaultId` | AzureKeyVault | `status.outputs.key_vault_id` |
 
 ## Referenced By
 

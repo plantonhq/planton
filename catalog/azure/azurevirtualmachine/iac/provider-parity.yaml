@@ -1,0 +1,174 @@
+# Provider-parity manifest: this kind's recorded judgment against the
+# pinned azurerm provider (checked by `planton provider-parity --check`;
+# format documented in pkg/providerparity).
+#
+# Only divergences are recorded -- an argument absent from this file must
+# match its spec field by exact name. The spec groups the VM's arguments
+# by concern (os_profile.linux / os_profile.windows, availability,
+# security, spot, patching) where the provider lays them flat, so most
+# entries are those regroupings. Exactly one of the two VM resources
+# deploys, chosen by the OS profile.
+
+resources:
+  azurerm_linux_virtual_machine:
+    # Deployed when spec.os_profile.linux is set.
+    mappings:
+      - spec: spec.region
+        arg: location
+      - spec: spec.resource_group
+        arg: resource_group_name
+      - spec: spec.os_profile.computer_name
+        arg: computer_name
+      - spec: spec.availability.zone
+        arg: zone
+      - spec: spec.availability.availability_set_id
+        arg: availability_set_id
+      - spec: spec.availability.proximity_placement_group_id
+        arg: proximity_placement_group_id
+      - spec: spec.availability.capacity_reservation_group_id
+        arg: capacity_reservation_group_id
+      - spec: spec.availability.dedicated_host_id
+        arg: dedicated_host_id
+      - spec: spec.availability.dedicated_host_group_id
+        arg: dedicated_host_group_id
+      - spec: spec.availability.virtual_machine_scale_set_id
+        arg: virtual_machine_scale_set_id
+      - spec: spec.availability.platform_fault_domain
+        arg: platform_fault_domain
+      - spec: spec.security.secure_boot_enabled
+        arg: secure_boot_enabled
+      - spec: spec.security.vtpm_enabled
+        arg: vtpm_enabled
+      - spec: spec.security.encryption_at_host_enabled
+        arg: encryption_at_host_enabled
+      - spec: spec.spot.eviction_policy
+        arg: eviction_policy
+      - spec: spec.spot.max_bid_price
+        arg: max_bid_price
+      - spec: spec.patching.assessment_mode
+        arg: patch_assessment_mode
+      - spec: spec.patching.reboot_setting
+        arg: reboot_setting
+      - spec: spec.patching.bypass_platform_safety_checks_on_user_schedule_enabled
+        arg: bypass_platform_safety_checks_on_user_schedule_enabled
+      - spec: spec.gallery_applications
+        arg: gallery_application
+      - spec: spec.secrets
+        arg: secret
+      - spec: spec.secrets.certificates
+        arg: secret.certificate
+      - spec: spec.os_profile.linux.admin_username
+        arg: admin_username
+      - spec: spec.os_profile.linux.admin_password
+        arg: admin_password
+      - spec: spec.os_profile.linux.disable_password_authentication
+        arg: disable_password_authentication
+      - spec: spec.os_profile.linux.license_type
+        arg: license_type
+      - spec: spec.os_profile.linux.patch_mode
+        arg: patch_mode
+      - spec: spec.os_profile.linux.ssh_public_keys
+        arg: admin_ssh_key
+    exclusions:
+      - arg: priority
+        reason: "derived by the module from spec.spot's presence: Spot when the message is set, Regular otherwise"
+      - arg: termination_notification.enabled
+        reason: "set true by the module whenever spec.termination_notification is present -- presence is the switch"
+      - arg: os_disk.diff_disk_settings.option
+        reason: "fixed to Local by the module: Local is the only option ARM offers, and spec.os_disk.diff_disk_settings' presence is the switch"
+
+  azurerm_windows_virtual_machine:
+    # Deployed when spec.os_profile.windows is set.
+    mappings:
+      - spec: spec.region
+        arg: location
+      - spec: spec.resource_group
+        arg: resource_group_name
+      - spec: spec.os_profile.computer_name
+        arg: computer_name
+      - spec: spec.availability.zone
+        arg: zone
+      - spec: spec.availability.availability_set_id
+        arg: availability_set_id
+      - spec: spec.availability.proximity_placement_group_id
+        arg: proximity_placement_group_id
+      - spec: spec.availability.capacity_reservation_group_id
+        arg: capacity_reservation_group_id
+      - spec: spec.availability.dedicated_host_id
+        arg: dedicated_host_id
+      - spec: spec.availability.dedicated_host_group_id
+        arg: dedicated_host_group_id
+      - spec: spec.availability.virtual_machine_scale_set_id
+        arg: virtual_machine_scale_set_id
+      - spec: spec.availability.platform_fault_domain
+        arg: platform_fault_domain
+      - spec: spec.security.secure_boot_enabled
+        arg: secure_boot_enabled
+      - spec: spec.security.vtpm_enabled
+        arg: vtpm_enabled
+      - spec: spec.security.encryption_at_host_enabled
+        arg: encryption_at_host_enabled
+      - spec: spec.spot.eviction_policy
+        arg: eviction_policy
+      - spec: spec.spot.max_bid_price
+        arg: max_bid_price
+      - spec: spec.patching.assessment_mode
+        arg: patch_assessment_mode
+      - spec: spec.patching.reboot_setting
+        arg: reboot_setting
+      - spec: spec.patching.bypass_platform_safety_checks_on_user_schedule_enabled
+        arg: bypass_platform_safety_checks_on_user_schedule_enabled
+      - spec: spec.gallery_applications
+        arg: gallery_application
+      - spec: spec.secrets
+        arg: secret
+      - spec: spec.secrets.certificates
+        arg: secret.certificate
+      - spec: spec.os_profile.windows.admin_username
+        arg: admin_username
+      - spec: spec.os_profile.windows.admin_password
+        arg: admin_password
+      - spec: spec.os_profile.windows.automatic_updates_enabled
+        arg: automatic_updates_enabled
+      - spec: spec.os_profile.windows.hotpatching_enabled
+        arg: hotpatching_enabled
+      - spec: spec.os_profile.windows.license_type
+        arg: license_type
+      - spec: spec.os_profile.windows.patch_mode
+        arg: patch_mode
+      - spec: spec.os_profile.windows.timezone
+        arg: timezone
+      - spec: spec.os_profile.windows.winrm_listeners
+        arg: winrm_listener
+      - spec: spec.os_profile.windows.additional_unattend_contents
+        arg: additional_unattend_content
+    exclusions:
+      - arg: priority
+        reason: "derived by the module from spec.spot's presence: Spot when the message is set, Regular otherwise"
+      - arg: termination_notification.enabled
+        reason: "set true by the module whenever spec.termination_notification is present -- presence is the switch"
+      - arg: os_disk.diff_disk_settings.option
+        reason: "fixed to Local by the module: Local is the only option ARM offers, and spec.os_disk.diff_disk_settings' presence is the switch"
+
+  azurerm_virtual_machine_data_disk_attachment:
+    # Instantiated per spec.data_disk_attachments entry, keyed by LUN.
+    specRoot: spec.data_disk_attachments
+    exclusions:
+      - arg: virtual_machine_id
+        reason: "wired by the module to the VM it creates -- never user surface"
+      - arg: create_option
+        reason: "the kind attaches existing first-class AzureManagedDisk resources, so the module keeps the provider's Attach default; an empty disk is created as its own AzureManagedDisk"
+
+  azurerm_virtual_machine_extension:
+    # Instantiated per spec.extensions entry, keyed by name.
+    specRoot: spec.extensions
+    mappings:
+      - spec: spec.extensions.auto_upgrade_minor_version_enabled
+        arg: auto_upgrade_minor_version
+    exclusions:
+      - arg: virtual_machine_id
+        reason: "wired by the module to the VM it creates -- never user surface"
+
+specExclusions:
+  - field: spec.boot_diagnostics.enabled
+    reason: "the module emits the boot_diagnostics block only when it is true (unset means true), so the switch is the block's presence"

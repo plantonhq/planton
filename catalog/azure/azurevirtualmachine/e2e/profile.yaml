@@ -7,7 +7,9 @@ spec:
   # network -> subnet -> network interface, via the registry
   # prerequisites) plus a scenario-declared extra fixture (a zonal
   # managed disk), creates a burstable Linux VM referencing the fixture
-  # NIC with the disk attached at LUN 0, verifies it via the ARM API
+  # NIC with the disk attached at LUN 0 (minimal) and a D-series v6 VM
+  # with its system identity and the Entra ID sign-in extension, which a
+  # second act resizes in place (entra-ssh-login), verifies each via the ARM API
   # (generic GetByID on the VM's ARM id), destroys it, and verifies it
   # is gone -- on both provisioners. This is the composed proof of BOTH
   # new seams: VM->NIC and VM->disk attachment. The Windows profile is
@@ -20,3 +22,5 @@ spec:
     - pulumi
     - terraform
   timeout_minutes: 30
+  # A refresh right after each apply finds nothing to report.
+  assert_refresh_clean: true

@@ -275,10 +275,13 @@ type AzureSubnetSpec struct {
 	RouteTableId *v1.StringValueOrRef `protobuf:"bytes,12,opt,name=route_table_id,json=routeTableId,proto3" json:"route_table_id,omitempty"`
 	// The network security group that filters this subnet's traffic, by ARM
 	// ID. The NSG's rules apply to everything deployed in the subnet --
-	// Azure's primary network access control. Omit to leave the subnet
-	// governed only by Azure's implicit default rules (allow VNet-internal
-	// and load-balancer traffic, deny other inbound). One NSG typically
-	// guards many subnets of the same tier.
+	// Azure's primary network access control. Omit it and the subnet
+	// filters nothing: Azure's default rules (allow VNet-internal and
+	// load-balancer traffic, deny other inbound) exist only inside an NSG.
+	// Without one, traffic is filtered only by an NSG on a network interface,
+	// and inbound internet traffic is closed only where a Standard public IP
+	// or load balancer is secure by default. One NSG typically guards many
+	// subnets of the same tier.
 	NetworkSecurityGroupId *v1.StringValueOrRef `protobuf:"bytes,13,opt,name=network_security_group_id,json=networkSecurityGroupId,proto3" json:"network_security_group_id,omitempty"`
 	// The NAT gateway that owns this subnet's outbound connectivity, by ARM
 	// ID. Attaching a NAT gateway gives every workload in the subnet stable,

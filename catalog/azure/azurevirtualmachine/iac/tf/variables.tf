@@ -213,5 +213,26 @@ variable "spec" {
     # Free-form user tags, merged with the metadata-derived tags (Planton's
     # identity keys win on key collision).
     tags = optional(map(string), {})
+
+    # VM extensions, one ARM child resource per entry keyed by name (Entra
+    # ID sign-in, monitoring agents, custom scripts). protected_settings is
+    # secret material Azure never returns.
+    extensions = optional(list(object({
+      name                               = string
+      publisher                          = string
+      type                               = string
+      type_handler_version               = string
+      auto_upgrade_minor_version_enabled = optional(bool)
+      automatic_upgrade_enabled          = optional(bool, false)
+      settings                           = optional(string)
+      protected_settings                 = optional(string)
+      protected_settings_from_key_vault = optional(object({
+        secret_url      = string
+        source_vault_id = string
+      }))
+      provision_after_extensions  = optional(list(string), [])
+      failure_suppression_enabled = optional(bool, false)
+      tags                        = optional(map(string), {})
+    })), [])
   })
 }

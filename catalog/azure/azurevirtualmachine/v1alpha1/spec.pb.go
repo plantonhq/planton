@@ -902,8 +902,10 @@ func (AzureVirtualMachineDiskControllerType) EnumDescriptor() ([]byte, []int) {
 // VM is a compute shell wired to first-class resources:
 //   - Its network presence is one or more referenced AzureNetworkInterface
 //     resources (network_interface_ids; a VM can carry several -- management
-//   - data planes, appliance arms). Public IPs, NSG filtering, and subnet
-//     placement all live on the NIC.
+//   - data planes, appliance arms). Public IPs and subnet placement live
+//     on the NIC; NSG filtering lives on the NIC, on its subnet, or both.
+//   - Its agents and in-guest configuration are VM extensions (extensions),
+//     each its own ARM child resource installed onto the machine.
 //   - Its data volumes are referenced AzureManagedDisk resources attached
 //     with a LUN and caching mode (data_disk_attachments) -- the data
 //     outlives the machine, and a shared disk can attach to several VMs.
@@ -937,14 +939,18 @@ type AzureVirtualMachineSpec struct {
 	// The VM size (SKU), e.g. "Standard_D2s_v3", "Standard_B2s". The size
 	// determines vCPUs, memory, temp-disk, accelerated-networking and
 	// ultra-disk support, and hourly cost. Resizing updates in place but
-	// reboots the VM (and may deallocate it when moving size families).
+	// stops the VM: it is powered off, deallocated when the current hardware
+	// cluster does not offer the new size, resized, and started again only
+	// if it was running.
 	Size string `protobuf:"bytes,4,opt,name=size,proto3" json:"size,omitempty"`
 	// The network interfaces attached to the VM, by ARM ID -- at least one;
 	// the FIRST is the primary. References first-class
-	// AzureNetworkInterface resources: subnet placement, public IPs, NSG
-	// filtering, and (in Azure's model) load-balancer pool membership all
-	// live NIC-side. Multiple NICs serve appliances and split
-	// management/data planes; the VM size caps how many.
+	// AzureNetworkInterface resources: subnet placement, public IPs and (in
+	// Azure's model) load-balancer pool membership live NIC-side, and NSG
+	// filtering lives on the NIC, its subnet, or both. Multiple NICs serve
+	// appliances and split management/data planes; the VM size caps how
+	// many. Changing the list deallocates the VM (stops it and releases its
+	// host), then starts it again if it was running.
 	NetworkInterfaceIds []*v1.StringValueOrRef `protobuf:"bytes,5,rep,name=network_interface_ids,json=networkInterfaceIds,proto3" json:"network_interface_ids,omitempty"`
 	// The operating-system profile: exactly one of `linux` or `windows`,
 	// carrying the OS's authentication and OS-specific management surface.
@@ -1045,6 +1051,8 @@ type AzureVirtualMachineSpec struct {
 	// The disk controller the VM presents to the OS. Unspecified applies
 	// Azure's default for the size/image (SCSI today). NVME requires a
 	// supported size + Gen2 image and delivers higher disk throughput.
+	// Changing it deallocates the VM, then starts it again if it was
+	// running.
 	DiskControllerType AzureVirtualMachineDiskControllerType `protobuf:"varint,27,opt,name=disk_controller_type,json=diskControllerType,proto3,enum=dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskControllerType" json:"disk_controller_type,omitempty"`
 	// Niche capability toggles: Ultra SSD attachability and hibernation
 	// support.
@@ -1062,7 +1070,29 @@ type AzureVirtualMachineSpec struct {
 	// always win over a user tag of the same name. Tags are Azure's governance
 	// surface -- Azure Policy enforces them and Microsoft Cost Management groups
 	// by them. Updatable in place.
-	Tags          map[string]string `protobuf:"bytes,31,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Tags map[string]string `protobuf:"bytes,31,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// VM extensions installed onto the VM -- each its own ARM child resource
+	// (Microsoft.Compute/virtualMachines/extensions), keyed by name, added,
+	// changed and removed in place without touching the machine. Extensions
+	// are how Azure layers agents and configuration onto a running VM:
+	// Microsoft Entra ID sign-in, the Azure Monitor agent, custom scripts,
+	// Key Vault certificate sync, disk encryption. They need the VM agent
+	// (provision_vm_agent, on by default) and extension operations allowed
+	// (allow_extension_operations, on by default). Each installs after the
+	// data disks attach, so a script that formats or mounts a disk finds it.
+	//
+	// Entra ID sign-in is the common one: publisher
+	// "Microsoft.Azure.ActiveDirectory" with type "AADSSHLoginForLinux"
+	// (type_handler_version "1.0") on Linux, or "AADLoginForWindows" ("2.0")
+	// on Windows. It needs the VM's system-assigned identity (identity.type
+	// SYSTEM_ASSIGNED or SYSTEM_AND_USER_ASSIGNED): the extension signs the
+	// machine in to Entra ID as that identity, and without it Azure reports
+	// the extension's provisioning as failed and nobody can sign in with
+	// Entra ID. People then sign in once an AzureRoleAssignment on the VM's
+	// vm_id grants them "Virtual Machine User Login" or "Virtual Machine
+	// Administrator Login" (`az ssh vm` on Linux, RDP with an Entra account
+	// on Windows).
+	Extensions    []*AzureVirtualMachineExtension `protobuf:"bytes,32,rep,name=extensions,proto3" json:"extensions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1314,6 +1344,13 @@ func (x *AzureVirtualMachineSpec) GetTags() map[string]string {
 	return nil
 }
 
+func (x *AzureVirtualMachineSpec) GetExtensions() []*AzureVirtualMachineExtension {
+	if x != nil {
+		return x.Extensions
+	}
+	return nil
+}
+
 // The operating-system profile: exactly one OS, its authentication, and
 // its OS-specific management surface.
 type AzureVirtualMachineOsProfile struct {
@@ -1390,6 +1427,9 @@ type AzureVirtualMachineLinuxProfile struct {
 	AdminUsername string `protobuf:"bytes,1,opt,name=admin_username,json=adminUsername,proto3" json:"admin_username,omitempty"`
 	// SSH public keys installed for the admin account -- the production
 	// authentication path. Each key's username defaults to admin_username.
+	// Changing the keys replaces the VM (its OS disk with it); add or rotate
+	// keys on a running VM with Azure's VMAccess extension or inside the
+	// machine instead, or sign in with Entra ID (extensions).
 	SshPublicKeys []*AzureVirtualMachineSshPublicKey `protobuf:"bytes,2,rep,name=ssh_public_keys,json=sshPublicKeys,proto3" json:"ssh_public_keys,omitempty"`
 	// The admin account's password. Only meaningful when
 	// disable_password_authentication is explicitly false; SSH keys are
@@ -1799,20 +1839,23 @@ type AzureVirtualMachineOsDisk struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The host-caching mode. READ_WRITE is right for general OS disks;
 	// READ_ONLY suits high-IOPS workloads that re-read hot data; NONE for
-	// write-heavy disks where caching only adds latency.
+	// write-heavy disks where caching only adds latency. Changing it
+	// deallocates the VM, then starts it again if it was running.
 	Caching AzureVirtualMachineDiskCaching `protobuf:"varint,1,opt,name=caching,proto3,enum=dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskCaching" json:"caching,omitempty"`
 	// The disk's storage SKU. PREMIUM_LRS is the production default (and
 	// required for single-VM SLAs); the ZRS variants survive a zone outage
 	// but forbid zone-pinning the VM. OS disks cannot use PremiumV2/Ultra.
-	// Changing it replaces the disk.
+	// Changing it replaces the whole VM, not only the disk.
 	StorageAccountType AzureVirtualMachineOsDiskStorageAccountType `protobuf:"varint,2,opt,name=storage_account_type,json=storageAccountType,proto3,enum=dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDiskStorageAccountType" json:"storage_account_type,omitempty"`
 	// The OS disk's size in GiB (up to 4095 for OS disks). Unset inherits
 	// the image's size -- correct for almost everything; grow it only when
 	// the OS volume itself (not data -- use data disks) needs room. Can
-	// only increase.
+	// only increase. Changing it deallocates the VM, then starts it again
+	// if it was running.
 	DiskSizeGb *int32 `protobuf:"varint,3,opt,name=disk_size_gb,json=diskSizeGb,proto3,oneof" json:"disk_size_gb,omitempty"`
 	// An explicit name for the OS disk resource. Unset lets Azure derive
-	// one from the VM name. Changing it replaces the disk.
+	// one from the VM name. Changing it replaces the whole VM, not only the
+	// disk.
 	Name string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	// Ephemeral OS disk: the OS disk lives on the VM's local cache/temp/
 	// NVMe storage instead of remote storage -- free, fast, and WIPED on
@@ -2212,7 +2255,8 @@ type AzureVirtualMachineSpot struct {
 	EvictionPolicy AzureVirtualMachineEvictionPolicy `protobuf:"varint,1,opt,name=eviction_policy,json=evictionPolicy,proto3,enum=dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineEvictionPolicy" json:"eviction_policy,omitempty"`
 	// The maximum hourly price in US dollars, or -1 (the default) to pay
 	// up to the on-demand price and never be evicted on price. Set a cap
-	// only when cost predictability beats availability.
+	// only when cost predictability beats availability. Changing it
+	// deallocates the VM, then starts it again if it was running.
 	MaxBidPrice   *float64 `protobuf:"fixed64,2,opt,name=max_bid_price,json=maxBidPrice,proto3,oneof" json:"max_bid_price,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2277,24 +2321,28 @@ type AzureVirtualMachineAvailability struct {
 	// zone and capacity_reservation_group_id. Fixed at creation.
 	AvailabilitySetId *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=availability_set_id,json=availabilitySetId,proto3" json:"availability_set_id,omitempty"`
 	// Co-locates the VM with its group for minimal inter-VM latency
-	// (HPC/low-latency clusters), by ARM ID. Plain ARM ID.
+	// (HPC/low-latency clusters), by ARM ID. Plain ARM ID. Changing it
+	// deallocates the VM, then starts it again if it was running.
 	ProximityPlacementGroupId string `protobuf:"bytes,3,opt,name=proximity_placement_group_id,json=proximityPlacementGroupId,proto3" json:"proximity_placement_group_id,omitempty"`
 	// Consumes reserved capacity from a capacity reservation group, by ARM
 	// ID -- guaranteed capacity for burst/DR events. Conflicts with
-	// availability_set_id and proximity_placement_group_id.
+	// availability_set_id and proximity_placement_group_id. Changing it
+	// deallocates the VM, then starts it again if it was running.
 	CapacityReservationGroupId string `protobuf:"bytes,4,opt,name=capacity_reservation_group_id,json=capacityReservationGroupId,proto3" json:"capacity_reservation_group_id,omitempty"`
 	// Pins the VM to a specific dedicated host, by ARM ID (single-tenant
-	// physical isolation). Conflicts with dedicated_host_group_id.
+	// physical isolation). Conflicts with dedicated_host_group_id. Changing
+	// it deallocates the VM, then starts it again if it was running.
 	DedicatedHostId string `protobuf:"bytes,5,opt,name=dedicated_host_id,json=dedicatedHostId,proto3" json:"dedicated_host_id,omitempty"`
 	// Lets Azure pick a host within a dedicated host group, by ARM ID.
-	// Conflicts with dedicated_host_id.
+	// Conflicts with dedicated_host_id. Changing it deallocates the VM, then
+	// starts it again if it was running.
 	DedicatedHostGroupId string `protobuf:"bytes,6,opt,name=dedicated_host_group_id,json=dedicatedHostGroupId,proto3" json:"dedicated_host_group_id,omitempty"`
 	// Attaches the VM to a FLEXIBLE-orchestration scale set, by ARM ID --
 	// scale-set-managed fault spreading for an individually-managed VM.
 	// Can be a literal ARM ID or a reference to an
 	// AzureVirtualMachineScaleSet's scale_set_id output (the set must be
-	// FLEXIBLE -- UNIFORM sets do not accept attached VMs). Fixed at
-	// creation.
+	// FLEXIBLE -- UNIFORM sets do not accept attached VMs). Updatable in
+	// place.
 	VirtualMachineScaleSetId *v1.StringValueOrRef `protobuf:"bytes,7,opt,name=virtual_machine_scale_set_id,json=virtualMachineScaleSetId,proto3" json:"virtual_machine_scale_set_id,omitempty"`
 	// The fault domain to pin the VM to within virtual_machine_scale_set_id
 	// (requires it). Unset lets Azure choose. Fixed at creation.
@@ -2402,7 +2450,8 @@ type AzureVirtualMachineSecurity struct {
 	// Encryption at host: data is encrypted on the compute host itself, so
 	// temp disks and disk caches are covered too (the gap platform
 	// encryption leaves). The subscription must have the EncryptionAtHost
-	// feature registered.
+	// feature registered. Changing it deallocates the VM, then starts it
+	// again if it was running.
 	EncryptionAtHostEnabled bool `protobuf:"varint,3,opt,name=encryption_at_host_enabled,json=encryptionAtHostEnabled,proto3" json:"encryption_at_host_enabled,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
@@ -2848,7 +2897,8 @@ func (x *AzureVirtualMachinePlan) GetPublisher() string {
 type AzureVirtualMachineAdditionalCapabilities struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Whether Ultra SSD data disks can attach to this VM (requires zonal
-	// placement and a supported size).
+	// placement and a supported size). Changing it deallocates the VM, then
+	// starts it again if it was running.
 	UltraSsdEnabled bool `protobuf:"varint,1,opt,name=ultra_ssd_enabled,json=ultraSsdEnabled,proto3" json:"ultra_ssd_enabled,omitempty"`
 	// Whether the VM supports hibernation (suspend-to-disk; the OS state
 	// persists across deallocation).
@@ -3016,11 +3066,235 @@ func (x *AzureVirtualMachineSecretCertificate) GetStore() string {
 	return ""
 }
 
+// One VM extension installed onto the VM, its own ARM child resource.
+type AzureVirtualMachineExtension struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The extension's name, unique within the VM (no "/"), e.g.
+	// "AADSSHLoginForLinux". Changing it replaces the extension: the old one
+	// is removed and a new one installed.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The extension publisher, e.g. "Microsoft.Azure.ActiveDirectory" (Entra
+	// ID sign-in) or "Microsoft.Azure.Extensions" (custom script on Linux).
+	// Changing it replaces the extension.
+	Publisher string `protobuf:"bytes,2,opt,name=publisher,proto3" json:"publisher,omitempty"`
+	// The extension type, e.g. "AADSSHLoginForLinux" or "AADLoginForWindows"
+	// (Entra ID sign-in, which needs the VM's system-assigned identity), or
+	// "CustomScript". Updatable in place.
+	Type string `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"`
+	// The extension version, e.g. "1.0" (major.minor). Updatable in place.
+	TypeHandlerVersion string `protobuf:"bytes,4,opt,name=type_handler_version,json=typeHandlerVersion,proto3" json:"type_handler_version,omitempty"`
+	// Whether the extension takes the newest MINOR version available when it
+	// is deployed (once deployed, it moves to a newer minor version only when
+	// redeployed). Unset means true.
+	AutoUpgradeMinorVersionEnabled *bool `protobuf:"varint,5,opt,name=auto_upgrade_minor_version_enabled,json=autoUpgradeMinorVersionEnabled,proto3,oneof" json:"auto_upgrade_minor_version_enabled,omitempty"`
+	// Whether the platform upgrades the extension automatically when a new
+	// version is published, for extensions that support it (Azure refuses the
+	// setting on one that does not). Azure's default is false.
+	AutomaticUpgradeEnabled bool `protobuf:"varint,6,opt,name=automatic_upgrade_enabled,json=automaticUpgradeEnabled,proto3" json:"automatic_upgrade_enabled,omitempty"`
+	// The extension's public settings, as a JSON object string, e.g.
+	// '{"commandToExecute": "hostname"}'. Readable back from Azure -- never
+	// put secrets here.
+	Settings string `protobuf:"bytes,7,opt,name=settings,proto3" json:"settings,omitempty"`
+	// The extension's protected settings, as a JSON object string --
+	// credentials, connection strings, keys. Secret material: Azure encrypts
+	// it and never returns it, and a change re-sends it in place. Conflicts
+	// with protected_settings_from_key_vault.
+	ProtectedSettings string `protobuf:"bytes,8,opt,name=protected_settings,json=protectedSettings,proto3" json:"protected_settings,omitempty"`
+	// Source the protected settings from a Key Vault secret instead of
+	// inlining them. Conflicts with protected_settings.
+	ProtectedSettingsFromKeyVault *AzureVirtualMachineExtensionProtectedSettingsFromKeyVault `protobuf:"bytes,9,opt,name=protected_settings_from_key_vault,json=protectedSettingsFromKeyVault,proto3" json:"protected_settings_from_key_vault,omitempty"`
+	// Extensions on this VM that must provision before this one, by name.
+	ProvisionAfterExtensions []string `protobuf:"bytes,10,rep,name=provision_after_extensions,json=provisionAfterExtensions,proto3" json:"provision_after_extensions,omitempty"`
+	// Whether a failure of this extension is suppressed instead of failing
+	// the deployment. Operational failures, such as Azure not reaching the
+	// VM, are never suppressed. Azure's default is false.
+	FailureSuppressionEnabled bool `protobuf:"varint,11,opt,name=failure_suppression_enabled,json=failureSuppressionEnabled,proto3" json:"failure_suppression_enabled,omitempty"`
+	// Free-form tags applied to the extension resource, merged with the
+	// Planton-derived resource tags; Planton's identity keys always win over a
+	// user tag of the same name. The VM's own tags are not copied onto its
+	// extensions. Updatable in place.
+	Tags          map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AzureVirtualMachineExtension) Reset() {
+	*x = AzureVirtualMachineExtension{}
+	mi := &file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AzureVirtualMachineExtension) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AzureVirtualMachineExtension) ProtoMessage() {}
+
+func (x *AzureVirtualMachineExtension) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AzureVirtualMachineExtension.ProtoReflect.Descriptor instead.
+func (*AzureVirtualMachineExtension) Descriptor() ([]byte, []int) {
+	return file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *AzureVirtualMachineExtension) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AzureVirtualMachineExtension) GetPublisher() string {
+	if x != nil {
+		return x.Publisher
+	}
+	return ""
+}
+
+func (x *AzureVirtualMachineExtension) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *AzureVirtualMachineExtension) GetTypeHandlerVersion() string {
+	if x != nil {
+		return x.TypeHandlerVersion
+	}
+	return ""
+}
+
+func (x *AzureVirtualMachineExtension) GetAutoUpgradeMinorVersionEnabled() bool {
+	if x != nil && x.AutoUpgradeMinorVersionEnabled != nil {
+		return *x.AutoUpgradeMinorVersionEnabled
+	}
+	return false
+}
+
+func (x *AzureVirtualMachineExtension) GetAutomaticUpgradeEnabled() bool {
+	if x != nil {
+		return x.AutomaticUpgradeEnabled
+	}
+	return false
+}
+
+func (x *AzureVirtualMachineExtension) GetSettings() string {
+	if x != nil {
+		return x.Settings
+	}
+	return ""
+}
+
+func (x *AzureVirtualMachineExtension) GetProtectedSettings() string {
+	if x != nil {
+		return x.ProtectedSettings
+	}
+	return ""
+}
+
+func (x *AzureVirtualMachineExtension) GetProtectedSettingsFromKeyVault() *AzureVirtualMachineExtensionProtectedSettingsFromKeyVault {
+	if x != nil {
+		return x.ProtectedSettingsFromKeyVault
+	}
+	return nil
+}
+
+func (x *AzureVirtualMachineExtension) GetProvisionAfterExtensions() []string {
+	if x != nil {
+		return x.ProvisionAfterExtensions
+	}
+	return nil
+}
+
+func (x *AzureVirtualMachineExtension) GetFailureSuppressionEnabled() bool {
+	if x != nil {
+		return x.FailureSuppressionEnabled
+	}
+	return false
+}
+
+func (x *AzureVirtualMachineExtension) GetTags() map[string]string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+// Key-Vault-sourced protected settings for an extension.
+type AzureVirtualMachineExtensionProtectedSettingsFromKeyVault struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The secret's versioned URL, e.g.
+	// "https://{vault}.vault.azure.net/secrets/{name}/{version}".
+	SecretUrl string `protobuf:"bytes,1,opt,name=secret_url,json=secretUrl,proto3" json:"secret_url,omitempty"`
+	// The vault holding the secret, by ARM ID. Can be a literal or a
+	// reference to an AzureKeyVault's id output. The vault must be enabled
+	// for deployment.
+	SourceVaultId *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=source_vault_id,json=sourceVaultId,proto3" json:"source_vault_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AzureVirtualMachineExtensionProtectedSettingsFromKeyVault) Reset() {
+	*x = AzureVirtualMachineExtensionProtectedSettingsFromKeyVault{}
+	mi := &file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AzureVirtualMachineExtensionProtectedSettingsFromKeyVault) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AzureVirtualMachineExtensionProtectedSettingsFromKeyVault) ProtoMessage() {}
+
+func (x *AzureVirtualMachineExtensionProtectedSettingsFromKeyVault) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AzureVirtualMachineExtensionProtectedSettingsFromKeyVault.ProtoReflect.Descriptor instead.
+func (*AzureVirtualMachineExtensionProtectedSettingsFromKeyVault) Descriptor() ([]byte, []int) {
+	return file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *AzureVirtualMachineExtensionProtectedSettingsFromKeyVault) GetSecretUrl() string {
+	if x != nil {
+		return x.SecretUrl
+	}
+	return ""
+}
+
+func (x *AzureVirtualMachineExtensionProtectedSettingsFromKeyVault) GetSourceVaultId() *v1.StringValueOrRef {
+	if x != nil {
+		return x.SourceVaultId
+	}
+	return nil
+}
+
 var File_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"5catalog/azure/azurevirtualmachine/v1alpha1/spec.proto\x12.dev.planton.azure.azurevirtualmachine.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc60\n" +
+	"5catalog/azure/azurevirtualmachine/v1alpha1/spec.proto\x12.dev.planton.azure.azurevirtualmachine.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x893\n" +
 	"\x17AzureVirtualMachineSpec\x12\"\n" +
 	"\x06region\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x06region\x12\x8c\x01\n" +
@@ -3057,10 +3331,14 @@ const file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_rawDesc = "" +
 	"\x17additional_capabilities\x18\x1c \x01(\v2Y.dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalCapabilitiesR\x16additionalCapabilities\x12c\n" +
 	"\asecrets\x18\x1d \x03(\v2I.dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecretR\asecrets\x12\x1b\n" +
 	"\tedge_zone\x18\x1e \x01(\tR\bedgeZone\x12e\n" +
-	"\x04tags\x18\x1f \x03(\v2Q.dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.TagsEntryR\x04tags\x1a7\n" +
+	"\x04tags\x18\x1f \x03(\v2Q.dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.TagsEntryR\x04tags\x12l\n" +
+	"\n" +
+	"extensions\x18  \x03(\v2L.dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtensionR\n" +
+	"extensions\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xbc\x17\xbaH\xb8\x17\x1a\xc5\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x91\x19\xbaH\x8d\x19\x1a\xd2\x01\n" +
+	"\x19vm_extension_names_unique\x12deach extension needs its own name -- two entries share one, and Azure keys a VM's extensions by name\x1aOthis.extensions.all(e, this.extensions.filter(f, f.name == e.name).size() == 1)\x1a\xc5\x02\n" +
 	"\x1bvm_image_source_exactly_one\x12\xa4\x01set exactly one image source: source_image_reference (marketplace/platform), source_image_id (custom/gallery), or os_managed_disk_id (boot from an existing OS disk)\x1a\x7f(has(this.source_image_reference) ? 1 : 0) + (this.source_image_id != '' ? 1 : 0) + (has(this.os_managed_disk_id) ? 1 : 0) == 1\x1a\xb7\x04\n" +
 	"\x16vm_linux_auth_required\x12\xba\x01a Linux VM booting from an image requires admin_username and at least one credential -- SSH keys when password authentication is disabled (the default), admin_password when it is enabled\x1a\xdf\x02has(this.os_managed_disk_id) || !has(this.os_profile) || !has(this.os_profile.linux) || (this.os_profile.linux.admin_username != '' && ((!has(this.os_profile.linux.disable_password_authentication) || this.os_profile.linux.disable_password_authentication) ? this.os_profile.linux.ssh_public_keys.size() > 0 : has(this.os_profile.linux.admin_password)))\x1a\xa3\x02\n" +
 	"\x18vm_windows_auth_required\x12Ma Windows VM booting from an image requires admin_username and admin_password\x1a\xb7\x01has(this.os_managed_disk_id) || !has(this.os_profile) || !has(this.os_profile.windows) || (this.os_profile.windows.admin_username != '' && has(this.os_profile.windows.admin_password))\x1a\xb5\x04\n" +
@@ -3199,7 +3477,30 @@ const file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_rawDesc = "" +
 	"\fcertificates\x18\x02 \x03(\v2T.dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecretCertificateB\b\xbaH\x05\x92\x01\x02\b\x01R\fcertificates\"V\n" +
 	"$AzureVirtualMachineSecretCertificate\x12\x18\n" +
 	"\x03url\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03url\x12\x14\n" +
-	"\x05store\x18\x02 \x01(\tR\x05store*}\n" +
+	"\x05store\x18\x02 \x01(\tR\x05store\"\xff\b\n" +
+	"\x1cAzureVirtualMachineExtension\x12%\n" +
+	"\x04name\x18\x01 \x01(\tB\x11\xbaH\x0e\xc8\x01\x01r\t2\a^[^/]+$R\x04name\x12$\n" +
+	"\tpublisher\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tpublisher\x12\x1a\n" +
+	"\x04type\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04type\x128\n" +
+	"\x14type_handler_version\x18\x04 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x12typeHandlerVersion\x12Y\n" +
+	"\"auto_upgrade_minor_version_enabled\x18\x05 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x1eautoUpgradeMinorVersionEnabled\x88\x01\x01\x12:\n" +
+	"\x19automatic_upgrade_enabled\x18\x06 \x01(\bR\x17automaticUpgradeEnabled\x12\x1a\n" +
+	"\bsettings\x18\a \x01(\tR\bsettings\x123\n" +
+	"\x12protected_settings\x18\b \x01(\tB\x04\xa0\xa6\x1d\x01R\x11protectedSettings\x12\xb3\x01\n" +
+	"!protected_settings_from_key_vault\x18\t \x01(\v2i.dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtensionProtectedSettingsFromKeyVaultR\x1dprotectedSettingsFromKeyVault\x12<\n" +
+	"\x1aprovision_after_extensions\x18\n" +
+	" \x03(\tR\x18provisionAfterExtensions\x12>\n" +
+	"\x1bfailure_suppression_enabled\x18\v \x01(\bR\x19failureSuppressionEnabled\x12j\n" +
+	"\x04tags\x18\f \x03(\v2V.dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtension.TagsEntryR\x04tags\x1a7\n" +
+	"\tTagsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xd3\x01\xbaH\xcf\x01\x1a\xcc\x01\n" +
+	"(vm_extension_protected_settings_conflict\x12Oprotected_settings and protected_settings_from_key_vault are mutually exclusive\x1aO!(this.protected_settings != '' && has(this.protected_settings_from_key_vault))B%\n" +
+	"#_auto_upgrade_minor_version_enabled\"\xef\x01\n" +
+	"9AzureVirtualMachineExtensionProtectedSettingsFromKeyVault\x12%\n" +
+	"\n" +
+	"secret_url\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tsecretUrl\x12\x8a\x01\n" +
+	"\x0fsource_vault_id\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB.\xbaH\x03\xc8\x01\x01\x88\xd4a\xd5\x0f\x92\xd4a\x1bstatus.outputs.key_vault_id\x98\xd4a\x01R\rsourceVaultId*}\n" +
 	"\x1eAzureVirtualMachineDiskCaching\x122\n" +
 	".azure_virtual_machine_disk_caching_unspecified\x10\x00\x12\b\n" +
 	"\x04NONE\x10\x01\x12\r\n" +
@@ -3303,57 +3604,60 @@ func file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_rawDescGZIP() []
 }
 
 var file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 15)
-var file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_goTypes = []any{
-	(AzureVirtualMachineDiskCaching)(0),                  // 0: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskCaching
-	(AzureVirtualMachineOsDiskStorageAccountType)(0),     // 1: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDiskStorageAccountType
-	(AzureVirtualMachineDiffDiskPlacement)(0),            // 2: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskPlacement
-	(AzureVirtualMachineSecurityEncryptionType)(0),       // 3: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecurityEncryptionType
-	(AzureVirtualMachineIdentityType)(0),                 // 4: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentityType
-	(AzureVirtualMachineEvictionPolicy)(0),               // 5: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineEvictionPolicy
-	(AzureVirtualMachineLinuxPatchMode)(0),               // 6: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxPatchMode
-	(AzureVirtualMachineWindowsPatchMode)(0),             // 7: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsPatchMode
-	(AzureVirtualMachinePatchAssessmentMode)(0),          // 8: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatchAssessmentMode
-	(AzureVirtualMachineRebootSetting)(0),                // 9: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineRebootSetting
-	(AzureVirtualMachineLinuxLicenseType)(0),             // 10: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxLicenseType
-	(AzureVirtualMachineWindowsLicenseType)(0),           // 11: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsLicenseType
-	(AzureVirtualMachineWinrmProtocol)(0),                // 12: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmProtocol
-	(AzureVirtualMachineUnattendSetting)(0),              // 13: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineUnattendSetting
-	(AzureVirtualMachineDiskControllerType)(0),           // 14: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskControllerType
-	(*AzureVirtualMachineSpec)(nil),                      // 15: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec
-	(*AzureVirtualMachineOsProfile)(nil),                 // 16: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsProfile
-	(*AzureVirtualMachineLinuxProfile)(nil),              // 17: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile
-	(*AzureVirtualMachineSshPublicKey)(nil),              // 18: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSshPublicKey
-	(*AzureVirtualMachineWindowsProfile)(nil),            // 19: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile
-	(*AzureVirtualMachineWinrmListener)(nil),             // 20: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmListener
-	(*AzureVirtualMachineAdditionalUnattendContent)(nil), // 21: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalUnattendContent
-	(*AzureVirtualMachineOsDisk)(nil),                    // 22: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk
-	(*AzureVirtualMachineDiffDiskSettings)(nil),          // 23: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskSettings
-	(*AzureVirtualMachineSourceImageReference)(nil),      // 24: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSourceImageReference
-	(*AzureVirtualMachineDataDiskAttachment)(nil),        // 25: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDataDiskAttachment
-	(*AzureVirtualMachineIdentity)(nil),                  // 26: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentity
-	(*AzureVirtualMachineSpot)(nil),                      // 27: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpot
-	(*AzureVirtualMachineAvailability)(nil),              // 28: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAvailability
-	(*AzureVirtualMachineSecurity)(nil),                  // 29: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecurity
-	(*AzureVirtualMachinePatching)(nil),                  // 30: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatching
-	(*AzureVirtualMachineBootDiagnostics)(nil),           // 31: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineBootDiagnostics
-	(*AzureVirtualMachineGalleryApplication)(nil),        // 32: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineGalleryApplication
-	(*AzureVirtualMachineTerminationNotification)(nil),   // 33: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineTerminationNotification
-	(*AzureVirtualMachineOsImageNotification)(nil),       // 34: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsImageNotification
-	(*AzureVirtualMachinePlan)(nil),                      // 35: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePlan
-	(*AzureVirtualMachineAdditionalCapabilities)(nil),    // 36: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalCapabilities
-	(*AzureVirtualMachineSecret)(nil),                    // 37: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecret
-	(*AzureVirtualMachineSecretCertificate)(nil),         // 38: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecretCertificate
-	nil,                         // 39: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.TagsEntry
-	(*v1.StringValueOrRef)(nil), // 40: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(AzureVirtualMachineDiskCaching)(0),                               // 0: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskCaching
+	(AzureVirtualMachineOsDiskStorageAccountType)(0),                  // 1: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDiskStorageAccountType
+	(AzureVirtualMachineDiffDiskPlacement)(0),                         // 2: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskPlacement
+	(AzureVirtualMachineSecurityEncryptionType)(0),                    // 3: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecurityEncryptionType
+	(AzureVirtualMachineIdentityType)(0),                              // 4: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentityType
+	(AzureVirtualMachineEvictionPolicy)(0),                            // 5: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineEvictionPolicy
+	(AzureVirtualMachineLinuxPatchMode)(0),                            // 6: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxPatchMode
+	(AzureVirtualMachineWindowsPatchMode)(0),                          // 7: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsPatchMode
+	(AzureVirtualMachinePatchAssessmentMode)(0),                       // 8: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatchAssessmentMode
+	(AzureVirtualMachineRebootSetting)(0),                             // 9: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineRebootSetting
+	(AzureVirtualMachineLinuxLicenseType)(0),                          // 10: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxLicenseType
+	(AzureVirtualMachineWindowsLicenseType)(0),                        // 11: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsLicenseType
+	(AzureVirtualMachineWinrmProtocol)(0),                             // 12: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmProtocol
+	(AzureVirtualMachineUnattendSetting)(0),                           // 13: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineUnattendSetting
+	(AzureVirtualMachineDiskControllerType)(0),                        // 14: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskControllerType
+	(*AzureVirtualMachineSpec)(nil),                                   // 15: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec
+	(*AzureVirtualMachineOsProfile)(nil),                              // 16: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsProfile
+	(*AzureVirtualMachineLinuxProfile)(nil),                           // 17: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile
+	(*AzureVirtualMachineSshPublicKey)(nil),                           // 18: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSshPublicKey
+	(*AzureVirtualMachineWindowsProfile)(nil),                         // 19: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile
+	(*AzureVirtualMachineWinrmListener)(nil),                          // 20: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmListener
+	(*AzureVirtualMachineAdditionalUnattendContent)(nil),              // 21: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalUnattendContent
+	(*AzureVirtualMachineOsDisk)(nil),                                 // 22: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk
+	(*AzureVirtualMachineDiffDiskSettings)(nil),                       // 23: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskSettings
+	(*AzureVirtualMachineSourceImageReference)(nil),                   // 24: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSourceImageReference
+	(*AzureVirtualMachineDataDiskAttachment)(nil),                     // 25: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDataDiskAttachment
+	(*AzureVirtualMachineIdentity)(nil),                               // 26: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentity
+	(*AzureVirtualMachineSpot)(nil),                                   // 27: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpot
+	(*AzureVirtualMachineAvailability)(nil),                           // 28: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAvailability
+	(*AzureVirtualMachineSecurity)(nil),                               // 29: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecurity
+	(*AzureVirtualMachinePatching)(nil),                               // 30: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatching
+	(*AzureVirtualMachineBootDiagnostics)(nil),                        // 31: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineBootDiagnostics
+	(*AzureVirtualMachineGalleryApplication)(nil),                     // 32: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineGalleryApplication
+	(*AzureVirtualMachineTerminationNotification)(nil),                // 33: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineTerminationNotification
+	(*AzureVirtualMachineOsImageNotification)(nil),                    // 34: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsImageNotification
+	(*AzureVirtualMachinePlan)(nil),                                   // 35: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePlan
+	(*AzureVirtualMachineAdditionalCapabilities)(nil),                 // 36: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalCapabilities
+	(*AzureVirtualMachineSecret)(nil),                                 // 37: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecret
+	(*AzureVirtualMachineSecretCertificate)(nil),                      // 38: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecretCertificate
+	(*AzureVirtualMachineExtension)(nil),                              // 39: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtension
+	(*AzureVirtualMachineExtensionProtectedSettingsFromKeyVault)(nil), // 40: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtensionProtectedSettingsFromKeyVault
+	nil,                         // 41: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.TagsEntry
+	nil,                         // 42: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtension.TagsEntry
+	(*v1.StringValueOrRef)(nil), // 43: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_depIdxs = []int32{
-	40, // 0: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.resource_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	40, // 1: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.network_interface_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 0: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.resource_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 1: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.network_interface_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	16, // 2: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.os_profile:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsProfile
 	22, // 3: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.os_disk:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk
 	24, // 4: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.source_image_reference:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSourceImageReference
-	40, // 5: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.os_managed_disk_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 5: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.os_managed_disk_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	25, // 6: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.data_disk_attachments:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDataDiskAttachment
 	26, // 7: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.identity:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentity
 	27, // 8: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.spot:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpot
@@ -3368,43 +3672,47 @@ var file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_depIdxs = []int32
 	14, // 17: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.disk_controller_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskControllerType
 	36, // 18: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.additional_capabilities:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalCapabilities
 	37, // 19: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.secrets:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecret
-	39, // 20: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.tags:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.TagsEntry
-	17, // 21: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsProfile.linux:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile
-	19, // 22: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsProfile.windows:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile
-	18, // 23: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile.ssh_public_keys:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSshPublicKey
-	40, // 24: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile.admin_password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	6,  // 25: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile.patch_mode:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxPatchMode
-	10, // 26: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile.license_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxLicenseType
-	40, // 27: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.admin_password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	7,  // 28: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.patch_mode:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsPatchMode
-	20, // 29: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.winrm_listeners:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmListener
-	21, // 30: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.additional_unattend_contents:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalUnattendContent
-	11, // 31: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.license_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsLicenseType
-	12, // 32: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmListener.protocol:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmProtocol
-	13, // 33: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalUnattendContent.setting:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineUnattendSetting
-	0,  // 34: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.caching:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskCaching
-	1,  // 35: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.storage_account_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDiskStorageAccountType
-	23, // 36: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.diff_disk_settings:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskSettings
-	40, // 37: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.disk_encryption_set_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	40, // 38: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.secure_vm_disk_encryption_set_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	3,  // 39: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.security_encryption_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecurityEncryptionType
-	2,  // 40: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskSettings.placement:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskPlacement
-	40, // 41: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDataDiskAttachment.managed_disk_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	0,  // 42: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDataDiskAttachment.caching:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskCaching
-	4,  // 43: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentity.type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentityType
-	40, // 44: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentity.identity_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	5,  // 45: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpot.eviction_policy:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineEvictionPolicy
-	40, // 46: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAvailability.availability_set_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	40, // 47: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAvailability.virtual_machine_scale_set_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	8,  // 48: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatching.assessment_mode:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatchAssessmentMode
-	9,  // 49: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatching.reboot_setting:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineRebootSetting
-	40, // 50: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecret.key_vault_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	38, // 51: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecret.certificates:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecretCertificate
-	52, // [52:52] is the sub-list for method output_type
-	52, // [52:52] is the sub-list for method input_type
-	52, // [52:52] is the sub-list for extension type_name
-	52, // [52:52] is the sub-list for extension extendee
-	0,  // [0:52] is the sub-list for field type_name
+	41, // 20: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.tags:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.TagsEntry
+	39, // 21: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpec.extensions:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtension
+	17, // 22: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsProfile.linux:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile
+	19, // 23: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsProfile.windows:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile
+	18, // 24: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile.ssh_public_keys:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSshPublicKey
+	43, // 25: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile.admin_password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	6,  // 26: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile.patch_mode:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxPatchMode
+	10, // 27: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxProfile.license_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineLinuxLicenseType
+	43, // 28: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.admin_password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	7,  // 29: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.patch_mode:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsPatchMode
+	20, // 30: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.winrm_listeners:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmListener
+	21, // 31: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.additional_unattend_contents:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalUnattendContent
+	11, // 32: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsProfile.license_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWindowsLicenseType
+	12, // 33: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmListener.protocol:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineWinrmProtocol
+	13, // 34: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAdditionalUnattendContent.setting:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineUnattendSetting
+	0,  // 35: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.caching:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskCaching
+	1,  // 36: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.storage_account_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDiskStorageAccountType
+	23, // 37: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.diff_disk_settings:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskSettings
+	43, // 38: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.disk_encryption_set_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 39: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.secure_vm_disk_encryption_set_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	3,  // 40: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineOsDisk.security_encryption_type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecurityEncryptionType
+	2,  // 41: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskSettings.placement:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiffDiskPlacement
+	43, // 42: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDataDiskAttachment.managed_disk_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	0,  // 43: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDataDiskAttachment.caching:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskCaching
+	4,  // 44: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentity.type:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentityType
+	43, // 45: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineIdentity.identity_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	5,  // 46: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSpot.eviction_policy:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineEvictionPolicy
+	43, // 47: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAvailability.availability_set_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 48: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineAvailability.virtual_machine_scale_set_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	8,  // 49: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatching.assessment_mode:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatchAssessmentMode
+	9,  // 50: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachinePatching.reboot_setting:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineRebootSetting
+	43, // 51: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecret.key_vault_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	38, // 52: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecret.certificates:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecretCertificate
+	40, // 53: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtension.protected_settings_from_key_vault:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtensionProtectedSettingsFromKeyVault
+	42, // 54: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtension.tags:type_name -> dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtension.TagsEntry
+	43, // 55: dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtensionProtectedSettingsFromKeyVault.source_vault_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	56, // [56:56] is the sub-list for method output_type
+	56, // [56:56] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_init() }
@@ -3421,13 +3729,14 @@ func file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_init() {
 	file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes[13].OneofWrappers = []any{}
 	file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes[16].OneofWrappers = []any{}
 	file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes[17].OneofWrappers = []any{}
+	file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_msgTypes[24].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_rawDesc), len(file_catalog_azure_azurevirtualmachine_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      15,
-			NumMessages:   25,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

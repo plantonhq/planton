@@ -1396,6 +1396,14 @@ spec:
     - terraform_type: azurerm_virtual_machine_data_disk_attachment
       pulumi_type: azure:compute/dataDiskAttachment:DataDiskAttachment
       id_format: "{vm_id}/dataDisks/{data_disk_name}"
+    - terraform_type: azurerm_virtual_machine_extension
+      pulumi_type: azure:compute/extension:Extension
+      id_format: "{vm_id}/extensions/{extension_name}"
+      # The module installs one extension per spec entry, keyed by name --
+      # the address's instance key supplies {extension_name}. Azure never
+      # returns protected_settings, so an imported extension configured
+      # with them re-sends them once in place.
+      config_only_attributes: [protected_settings]
     - terraform_type: azurerm_linux_virtual_machine_scale_set
       pulumi_type: azure:compute/linuxVirtualMachineScaleSet:LinuxVirtualMachineScaleSet
       id_format: "{scale_set_id}"

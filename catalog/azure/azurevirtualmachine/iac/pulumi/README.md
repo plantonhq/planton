@@ -9,7 +9,7 @@ and OS settings), so the module deploys exactly one of
 `compute.LinuxVirtualMachine` or `compute.WindowsVirtualMachine` from the
 spec's explicit OS discriminator (`os_profile.linux` XOR
 `os_profile.windows`), plus one `compute.DataDiskAttachment` per referenced
-data disk.
+data disk and one `compute.Extension` per extension.
 
 The VM is deliberately just the machine (matching Azure's own model):
 network presence comes from referenced network interfaces (public IPs, NSG
@@ -38,6 +38,8 @@ adopted VM plans no change. Resizing
   exactly one, from the OS discriminator
 - `compute.DataDiskAttachment` -- one per `data_disk_attachments` entry,
   named `{vm-name}-lun-{n}`
+- `compute.Extension` -- one per `extensions` entry, named
+  `{vm-name}-extension-{name}`, installed after the data disks attach
 
 ## Inputs
 
@@ -64,6 +66,8 @@ The module receives an `AzureVirtualMachineIacInput` containing:
   disks mounted at LUNs (0-63) with caching modes
 - `target.spec.identity` -- system-assigned, user-assigned (resolved
   identity ARM IDs), or both
+- `target.spec.extensions` -- VM extensions (Entra ID sign-in, monitoring
+  agents, custom scripts); protected settings travel as a Pulumi secret
 - `target.spec.spot` -- presence makes the VM a spot instance (eviction
   policy + optional max bid price)
 - `target.spec.availability` -- zone XOR availability set, proximity

@@ -16,10 +16,11 @@ func stringRef(s string) *foreignkeyv1.StringValueOrRef {
 }
 
 const (
-	testNicId  = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.Network/networkInterfaces/app-nic"
-	testDiskId = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.Compute/disks/data"
-	testDesId  = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/sec-rg/providers/Microsoft.Compute/diskEncryptionSets/cmk"
-	testSshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKp1QgHKux0e/js6p7UBR4jYOtb5aeedkl+0cNr5RB6Q planton-oss-e2e"
+	testNicId   = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.Network/networkInterfaces/app-nic"
+	testDiskId  = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.Compute/disks/data"
+	testDesId   = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/sec-rg/providers/Microsoft.Compute/diskEncryptionSets/cmk"
+	testVaultId = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/sec-rg/providers/Microsoft.KeyVault/vaults/ops"
+	testSshKey  = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKp1QgHKux0e/js6p7UBR4jYOtb5aeedkl+0cNr5RB6Q planton-oss-e2e"
 )
 
 // validLinuxSpec returns a minimal valid SSH-key Linux VM the failure
@@ -47,6 +48,16 @@ func validLinuxSpec() *AzureVirtualMachineSpec {
 			Sku:       "server",
 			Version:   "latest",
 		},
+	}
+}
+
+// entraSshExtension is the Entra ID sign-in extension for Linux VMs.
+func entraSshExtension() *AzureVirtualMachineExtension {
+	return &AzureVirtualMachineExtension{
+		Name:               "AADSSHLoginForLinux",
+		Publisher:          "Microsoft.Azure.ActiveDirectory",
+		Type:               "AADSSHLoginForLinux",
+		TypeHandlerVersion: "1.0",
 	}
 }
 
@@ -189,6 +200,42 @@ var _ = ginkgo.Describe("AzureVirtualMachineSpec Custom Validation Tests", func(
 			}
 			err := protovalidate.Validate(validInput(spec))
 			gomega.Expect(err).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept Entra ID sign-in: a system identity and the AADSSHLoginForLinux extension", func() {
+			spec := validLinuxSpec()
+			spec.Identity = &AzureVirtualMachineIdentity{Type: AzureVirtualMachineIdentityType_SYSTEM_ASSIGNED}
+			spec.Extensions = []*AzureVirtualMachineExtension{entraSshExtension()}
+			gomega.Expect(protovalidate.Validate(validInput(spec))).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept several extensions with every setting", func() {
+			spec := validLinuxSpec()
+			script := &AzureVirtualMachineExtension{
+				Name:                           "bootstrap",
+				Publisher:                      "Microsoft.Azure.Extensions",
+				Type:                           "CustomScript",
+				TypeHandlerVersion:             "2.1",
+				AutoUpgradeMinorVersionEnabled: proto.Bool(false),
+				Settings:                       `{"commandToExecute": "hostname"}`,
+				ProtectedSettings:              `{"storageAccountKey": "k"}`,
+				ProvisionAfterExtensions:       []string{"AADSSHLoginForLinux"},
+				FailureSuppressionEnabled:      true,
+				Tags:                           map[string]string{"owner": "platform"},
+			}
+			spec.Extensions = []*AzureVirtualMachineExtension{entraSshExtension(), script}
+			gomega.Expect(protovalidate.Validate(validInput(spec))).To(gomega.BeNil())
+		})
+
+		ginkgo.It("should accept protected settings sourced from Key Vault", func() {
+			spec := validLinuxSpec()
+			extension := entraSshExtension()
+			extension.ProtectedSettingsFromKeyVault = &AzureVirtualMachineExtensionProtectedSettingsFromKeyVault{
+				SecretUrl:     "https://vault.vault.azure.net/secrets/settings/1",
+				SourceVaultId: stringRef(testVaultId),
+			}
+			spec.Extensions = []*AzureVirtualMachineExtension{extension}
+			gomega.Expect(protovalidate.Validate(validInput(spec))).To(gomega.BeNil())
 		})
 	})
 
@@ -385,6 +432,57 @@ var _ = ginkgo.Describe("AzureVirtualMachineSpec Custom Validation Tests", func(
 			}
 			err := protovalidate.Validate(validInput(spec))
 			gomega.Expect(err).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject two extensions with one name", func() {
+			spec := validLinuxSpec()
+			spec.Extensions = []*AzureVirtualMachineExtension{entraSshExtension(), entraSshExtension()}
+			gomega.Expect(protovalidate.Validate(validInput(spec))).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject an extension name with a slash", func() {
+			spec := validLinuxSpec()
+			extension := entraSshExtension()
+			extension.Name = "aad/login"
+			spec.Extensions = []*AzureVirtualMachineExtension{extension}
+			gomega.Expect(protovalidate.Validate(validInput(spec))).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject an extension without a publisher, type or version", func() {
+			for _, clear := range []func(*AzureVirtualMachineExtension){
+				func(e *AzureVirtualMachineExtension) { e.Publisher = "" },
+				func(e *AzureVirtualMachineExtension) { e.Type = "" },
+				func(e *AzureVirtualMachineExtension) { e.TypeHandlerVersion = "" },
+				func(e *AzureVirtualMachineExtension) { e.Name = "" },
+			} {
+				spec := validLinuxSpec()
+				extension := entraSshExtension()
+				clear(extension)
+				spec.Extensions = []*AzureVirtualMachineExtension{extension}
+				gomega.Expect(protovalidate.Validate(validInput(spec))).ToNot(gomega.BeNil())
+			}
+		})
+
+		ginkgo.It("should reject inline protected settings together with Key Vault ones", func() {
+			spec := validLinuxSpec()
+			extension := entraSshExtension()
+			extension.ProtectedSettings = `{"key": "k"}`
+			extension.ProtectedSettingsFromKeyVault = &AzureVirtualMachineExtensionProtectedSettingsFromKeyVault{
+				SecretUrl:     "https://vault.vault.azure.net/secrets/settings/1",
+				SourceVaultId: stringRef(testVaultId),
+			}
+			spec.Extensions = []*AzureVirtualMachineExtension{extension}
+			gomega.Expect(protovalidate.Validate(validInput(spec))).ToNot(gomega.BeNil())
+		})
+
+		ginkgo.It("should reject Key Vault protected settings without a secret URL or vault", func() {
+			spec := validLinuxSpec()
+			extension := entraSshExtension()
+			extension.ProtectedSettingsFromKeyVault = &AzureVirtualMachineExtensionProtectedSettingsFromKeyVault{
+				SecretUrl: "https://vault.vault.azure.net/secrets/settings/1",
+			}
+			spec.Extensions = []*AzureVirtualMachineExtension{extension}
+			gomega.Expect(protovalidate.Validate(validInput(spec))).ToNot(gomega.BeNil())
 		})
 	})
 })

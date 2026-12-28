@@ -46,6 +46,10 @@ type Locals struct {
 	// them (an identity key always wins), mirroring the Terraform module's merge
 	// order.
 	AzureTags map[string]string
+
+	// IdentityTags is Planton's identity tags alone, laid last over each
+	// extension's own tags.
+	IdentityTags map[string]string
 }
 
 // cachingToArm maps the shared disk-caching enum to ARM's strings.
@@ -191,23 +195,29 @@ func initializeLocals(ctx *pulumi.Context, iacInput *azurevirtualmachinev1alpha1
 	// The user's spec tags first, then Planton's identity tags over them: the
 	// identity keys always win, since Planton finds and attributes the resource
 	// by them. Every other key (cost center, owner) is the user's.
+	locals.IdentityTags = map[string]string{
+		azuretagkeys.ResourceName: target.Metadata.Name,
+		azuretagkeys.ResourceKind: strings.ToLower(catalogkind.CatalogKind_AzureVirtualMachine.String()),
+	}
+
+	if target.Metadata.Id != "" {
+		locals.IdentityTags[azuretagkeys.ResourceId] = target.Metadata.Id
+	}
+
+	if target.Metadata.Org != "" {
+		locals.IdentityTags[azuretagkeys.Organization] = target.Metadata.Org
+	}
+
+	if target.Metadata.Env != "" {
+		locals.IdentityTags[azuretagkeys.Environment] = target.Metadata.Env
+	}
+
 	locals.AzureTags = map[string]string{}
 	for k, v := range spec.Tags {
 		locals.AzureTags[k] = v
 	}
-	locals.AzureTags[azuretagkeys.ResourceName] = target.Metadata.Name
-	locals.AzureTags[azuretagkeys.ResourceKind] = strings.ToLower(catalogkind.CatalogKind_AzureVirtualMachine.String())
-
-	if target.Metadata.Id != "" {
-		locals.AzureTags[azuretagkeys.ResourceId] = target.Metadata.Id
-	}
-
-	if target.Metadata.Org != "" {
-		locals.AzureTags[azuretagkeys.Organization] = target.Metadata.Org
-	}
-
-	if target.Metadata.Env != "" {
-		locals.AzureTags[azuretagkeys.Environment] = target.Metadata.Env
+	for k, v := range locals.IdentityTags {
+		locals.AzureTags[k] = v
 	}
 
 	return locals

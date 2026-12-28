@@ -17,7 +17,7 @@ spec:
           - Microsoft.Compute/virtualMachines/delete
         provenance: proven
         privilege: ordinary
-        notes: Covers azurerm_linux_virtual_machine / azurerm_windows_virtual_machine (exactly one deploys, from the OS discriminator) -- create, refresh, in-place updates (resize, tags, user_data), and destroy. The azurerm_virtual_machine_data_disk_attachment resources PATCH the same VM, so attach and detach also land on virtualMachines/write.
+        notes: Covers azurerm_linux_virtual_machine / azurerm_windows_virtual_machine (exactly one deploys, from the OS discriminator) -- create, refresh, the update PATCH itself (size, tags, user_data), and destroy. What an in-place update calls besides the PATCH is UpdateVirtualMachineInPlace. The azurerm_virtual_machine_data_disk_attachment resources PATCH the same VM, so attach and detach also land on virtualMachines/write.
       - purpose: ManageDisks
         actions:
           - Microsoft.Compute/disks/read
@@ -39,3 +39,31 @@ spec:
         provenance: proven
         privilege: uses_identity
         notes: Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities -- ARM checks assign/action on every identity referenced in the VM payload (service-side; the modules only pass the resolved identity IDs).
+      - purpose: UpdateVirtualMachineInPlace
+        actions:
+          - Microsoft.Compute/virtualMachines/instanceView/read
+          - Microsoft.Compute/virtualMachines/vmSizes/read
+          - Microsoft.Compute/virtualMachines/powerOff/action
+          - Microsoft.Compute/virtualMachines/deallocate/action
+          - Microsoft.Compute/virtualMachines/start/action
+        provenance: proven
+        privilege: ordinary
+        notes: azurerm's VM update (linux_virtual_machine_resource.go / windows_virtual_machine_resource.go at v5.10.0) reads the instance view before every in-place update to learn whether the VM is running. A resize then lists the sizes the VM's current hardware cluster offers (GET .../vmSizes), always powers the VM off, deallocates it when the new size is not on that cluster, and starts it again if it was running. Changing the NICs, the OS disk, placement groups, dedicated hosts, the disk controller, Ultra SSD, encryption at host or the spot price deallocates and restarts it the same way. Without these actions the provider retries the refused size listing and the apply hangs until cancelled.
+      - purpose: ManageExtensions
+        actions:
+          - Microsoft.Compute/virtualMachines/extensions/read
+          - Microsoft.Compute/virtualMachines/extensions/write
+          - Microsoft.Compute/virtualMachines/extensions/delete
+        condition:
+          spec_field_set: extensions
+        provenance: proven
+        privilege: ordinary
+        notes: One azurerm_virtual_machine_extension per spec extension -- create, refresh, in-place updates and removal of the VM's child extension resources. Each create and update also reads the parent VM for its region (virtualMachines/read, in ManageVirtualMachine).
+      - purpose: ReadExtensionProtectedSettingsFromKeyVault
+        actions:
+          - Microsoft.KeyVault/vaults/deploy/action
+        condition:
+          spec_field_set: extensions.protected_settings_from_key_vault
+        provenance: derived
+        privilege: ordinary
+        notes: Required only when an extension sources its protected settings from a Key Vault secret -- ARM checks deploy/action on the referenced vault (service-side) so Compute can read the secret into the extension. The vault must also be enabled for deployment.

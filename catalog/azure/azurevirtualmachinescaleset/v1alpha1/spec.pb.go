@@ -1333,9 +1333,11 @@ type AzureVirtualMachineScaleSetSpec struct {
 	// Resizing updates in place and rolls instances per the upgrade
 	// policy.
 	SkuName string `protobuf:"bytes,5,opt,name=sku_name,json=skuName,proto3" json:"sku_name,omitempty"`
-	// The number of instances. Unset lets the platform manage the count --
-	// right when an autoscaler owns it; set it for a fixed-size fleet.
-	// 0-1000.
+	// The number of instances, 0-1000. On a FLEXIBLE set, unset leaves the
+	// count to Azure, so an autoscaler can own it. On a UNIFORM set, unset
+	// deploys 0 instances, so every deploy scales the fleet to zero: set it.
+	// A set count is applied on every deploy on either mode, so it reverts a
+	// count an autoscaler changed since.
 	Instances *int32 `protobuf:"varint,6,opt,name=instances,proto3,oneof" json:"instances,omitempty"`
 	// FLEXIBLE + sku_name "Mix" only: the mixed VM sizes instances may use
 	// and the strategy for picking among them -- the capacity-resilient
