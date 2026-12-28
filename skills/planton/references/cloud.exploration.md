@@ -230,7 +230,8 @@ login needs to exist where you run:
   `allowStoppingForUpdate` is `false`; a declared guest OS feature list
   replaces the VM only when the list itself changes. A VM stopped outside
   Planton releases its ephemeral address, which a drift check doesn't count:
-  a deploy would keep it. "Google refused … compute.instances.get" means the
+  a deploy would keep it. A firewall rule Planton deployed names its
+  GcpFirewallRule component. "Google refused … compute.instances.get" means the
   connection's grant lacks Compute Engine Operations: update its grant; no
   Planton role fixes it. A part Google refused on its own (the firewall rules,
   a disk, the machine type, the image) is named while the rest still reads. A
