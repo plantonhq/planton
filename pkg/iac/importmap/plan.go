@@ -1,7 +1,6 @@
 package importmap
 
 import (
-	"fmt"
 	"strings"
 
 	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
@@ -24,6 +23,10 @@ const (
 	// RowGivesID: no recipe answers this row, so it imports only by an ID typed
 	// for its address. Entry.Reason says why.
 	RowGivesID
+	// RowSecretUnreadable: the ID is built from a value in a cluster Secret
+	// that couldn't be read. Secret material is never typed, so the row waits
+	// until the Secret is back; Entry.Reason says which Secret and why.
+	RowSecretUnreadable
 	// RowCannotBeAdopted: the provider ships no importer and the cloud assigns
 	// the ID at creation, so creating it again would make a second one beside
 	// the survivor. An import of the component must not go ahead.
@@ -42,9 +45,12 @@ type Entry struct {
 	Hidden bool
 	// Needs names the required values still missing, for RowNeedsValues.
 	Needs []string
-	// Reason says why a row is RowRecreated, RowGivesID or RowCannotBeAdopted,
-	// in words a person reads.
+	// Reason says why a row is RowRecreated, RowGivesID, RowSecretUnreadable
+	// or RowCannotBeAdopted, in words a person reads.
 	Reason string
+	// Detail holds the words of what failed (a cluster's refusal), for a
+	// person who opens the details; empty when there are none.
+	Detail string
 }
 
 // A ValueRequest is one value a person reads in their cloud and gives by
@@ -67,11 +73,13 @@ type Plan struct {
 	ValueRequests []ValueRequest
 }
 
-// Ready reports whether the plan can be imported as it stands: no row still
-// needs a value and none cannot be adopted.
+// Ready reports whether nothing blocks the import: no row still needs a
+// value or waits on a Secret, and none cannot be adopted. A RowGivesID row
+// still imports only with an ID given for its address.
 func (p *Plan) Ready() bool {
 	for _, entry := range p.Entries {
-		if entry.State == RowNeedsValues || entry.State == RowCannotBeAdopted {
+		switch entry.State {
+		case RowNeedsValues, RowSecretUnreadable, RowCannotBeAdopted:
 			return false
 		}
 	}
@@ -134,7 +142,7 @@ func planRow(
 	switch {
 	case resourceType == nil:
 		entry.State = RowGivesID
-		entry.Reason = fmt.Sprintf("Planton's recipes have no import ID format for %s, so give the ID for this resource.", row.Type)
+		entry.Reason = "Planton can't work out this resource's ID. Give the ID the provider shows for it."
 		return entry
 	case resourceType.GetNotImportableUpstreamReason() != "" && resourceType.GetCloudAssignsId():
 		entry.State = RowCannotBeAdopted
@@ -156,9 +164,10 @@ func planRow(
 	resolved, unresolved := ResolveValues(kindMap, Placeholders(idFormat), rctx)
 
 	if missing := requiredOnly(idFormat, unresolved); len(missing) > 0 {
-		if unreadable := reader.failureFor(missing, secretNames); unreadable != "" {
-			entry.State = RowGivesID
-			entry.Reason = unreadable
+		if reason, detail := reader.failureFor(missing, secretNames); reason != "" {
+			entry.State = RowSecretUnreadable
+			entry.Reason = reason
+			entry.Detail = detail
 			return entry
 		}
 		entry.State = RowNeedsValues
@@ -171,7 +180,8 @@ func planRow(
 		// required value is present here; a failure would be a template the
 		// conformance guard should have refused.
 		entry.State = RowGivesID
-		entry.Reason = fmt.Sprintf("The recipe's ID format for %s could not be filled (%v), so give the ID for this resource.", row.Type, err)
+		entry.Reason = "Planton can't work out this resource's ID. Give the ID the provider shows for it."
+		entry.Detail = err.Error()
 		return entry
 	}
 	entry.State = RowImports

@@ -4,7 +4,7 @@
 package importmap
 
 import (
-	"errors"
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -255,16 +255,22 @@ func TestPlanImportNeverAsksForSecretMaterial(t *testing.T) {
 		MetadataName: "orders-nats",
 		Supplied:     map[string]string{"password_value": "typed-secret"},
 		ReadClusterSecret: func(string, string) (string, error) {
-			return "", errors.New(`secrets "orders-nats-auth" not found`)
+			return "", fmt.Errorf("%w: secrets \"orders-nats-auth\" not found", ErrSecretNotFound)
 		},
 	}, PlanOptions{})
 
 	entry := plan.Entries[0]
-	if entry.State != RowGivesID || entry.ID != "" {
+	if entry.State != RowSecretUnreadable || entry.ID != "" {
 		t.Fatalf("an unreadable Secret never falls back to a typed secret; got %+v", entry)
 	}
-	if !strings.Contains(entry.Reason, `secrets "orders-nats-auth" not found`) {
-		t.Errorf("the reason names the failed read; got %q", entry.Reason)
+	if !strings.Contains(entry.Reason, "the Secret orders-nats-auth, which isn't there") {
+		t.Errorf("the reason names the Secret in words; got %q", entry.Reason)
+	}
+	if !strings.Contains(entry.Detail, `secrets "orders-nats-auth" not found`) {
+		t.Errorf("the cluster's words stay in the detail; got %q", entry.Detail)
+	}
+	if plan.Ready() {
+		t.Error("a row waiting on a Secret blocks the import")
 	}
 	if len(plan.ValueRequests) != 0 {
 		t.Errorf("secret material is never requested; got %+v", plan.ValueRequests)

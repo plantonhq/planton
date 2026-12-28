@@ -347,6 +347,8 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 			lanef(tc.T, "  [import-rt] skipping %s: %s not importable upstream (%s)", address, row.Type, entry.Reason)
 			skippedNotImportable++
 			continue
+		case importmap.RowSecretUnreadable:
+			return nil, 0, errors.Errorf("address %s: %s (%s)", address, entry.Reason, entry.Detail)
 		case importmap.RowGivesID:
 			return nil, 0, errors.Errorf("address %s: %s -- the conformance guard should have caught this", address, entry.Reason)
 		case importmap.RowNeedsValues:

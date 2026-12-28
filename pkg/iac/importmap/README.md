@@ -85,14 +85,15 @@ provider rows for its module's types, `NewRecipe`; the catalog bundle ships
 one per kind under `importrecipes/`), the rows an engine plans to create
 (`TofuRow` for an OpenTofu address; a Pulumi caller passes the type token and
 name it reads from the URN) and one `ResolveContext`, and answers each row in
-one of five states:
+one of six states:
 
 | State | Meaning |
 |---|---|
 | `RowImports` | Every required value resolved; `ID` is the import ID, `Hidden` when built from secret material (never display, log or record it) |
 | `RowNeedsValues` | Values a person reads in their cloud are missing; `Plan.ValueRequests` names each once, with its `where_to_find` and whether an ARN fills it |
 | `RowRecreated` | The provider ships no importer and its create converges (`not_importable_upstream_reason`); the first deploy writes it again in place |
-| `RowGivesID` | No recipe answers the row (no row for its type, or its Secret couldn't be read); it imports only by an ID given for its address |
+| `RowGivesID` | No recipe answers the row (no row for its type); it imports only by an ID given for its address |
+| `RowSecretUnreadable` | Its ID is built from a cluster Secret that couldn't be read (`Reason` in words, the cluster's own words in `Detail`; a reader wraps `ErrSecretNotFound` for "isn't there"); secret material is never typed, so it waits for the Secret |
 | `RowCannotBeAdopted` | No importer and the cloud assigns the ID (`cloud_assigns_id`): re-creating it would make a second one, so the import must not go ahead (`Plan.Ready` is false) |
 
 `TofuRow` skips data sources, module-nested addresses and OpenTofu trackers
