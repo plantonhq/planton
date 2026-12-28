@@ -241,7 +241,20 @@ login needs to exist where you run:
   connection's grant lacks Compute Engine Operations: update its grant; no
   Planton role fixes it. A part Google refused on its own (the firewall rules,
   a disk, the machine type, the image) is named while the rest still reads. A
-  VM deleted or recreated outside Planton is said so.
+  VM deleted or recreated outside Planton is said so. A person's shell is
+  `planton gce ssh <vm>`: an SSH shell through Identity-Aware Proxy, signed
+  in with OS Login as the connection's identity (`sa_…` for a service
+  account), with sudo, recorded under the person's name, with no Google login
+  and no external address. Open Shell is its own permission (Compute Engine
+  Operator, a Developer seat outside a protected environment, or the owner),
+  and an agent never opens one. Before anyone tries, `planton gce ssh <vm>
+  --check` (or `get_gce_instance` with `part: ssh`) says what stands in the
+  way, in order: the VM not running, OS Login off (`enable-oslogin` on the VM
+  or its project), no firewall rule letting `35.235.240.0/20` reach port 22,
+  the connection's grant lacking IAP's tunnel or OS Login's sign-in (apply the
+  grant again), or, on a VM that runs as a service account, the connection
+  unable to act as it (the grant that deploys such a VM holds it). Name that
+  blocker to the person with its fix and the command to run once it is fixed.
 - **A Cloud SQL instance Planton deployed** (a GcpCloudSql, a primary or a read replica, each its own component): `planton cloudsql status <slug> --env <env>`, or the tools `find_cloud_sql_instances` and `get_cloud_sql_instance`, answer in Cloud SQL's own words whether the instance is healthy and which zone serves it now; `references/cloud.cloud-sql-databases.md` is the craft for everything else: metrics, operations and who started each, what is slow (Query insights), the Access Log, and who may look.
 - **An Azure storage account Planton deployed** (an AzureStorageAccount, or an AzureStorageContainer with its own component): `planton blob list <url>` browses it in the portal's words, `planton blob download` is the only way to read a blob's contents, `planton blob access` answers who can reach it, and upload, delete and undelete are the person's acts; `references/cloud.azure-blob-storage.md` is the craft for all of it.
 - **An Azure PostgreSQL flexible server Planton deployed** (an AzurePostgresqlFlexibleServer, a primary or a read replica, each its own component): `planton azure-postgres show <slug> --env <env>`, or the tools `find_azure_postgresql_servers` and `get_azure_postgresql_server`, answer in Azure's own words whether the server is healthy and which zone serves it now; `references/cloud.azure-postgresql-servers.md` is the craft for everything else: metrics, the activity log and who caused each entry, replicas and their lag, backups and the earliest restore point, maintenance, restoring to a new server, the acts (restart, failover, stop, start, backup, moving maintenance, each behind the consent prompt), and who may look and act.
