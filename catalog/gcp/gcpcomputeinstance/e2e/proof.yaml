@@ -61,7 +61,6 @@ spec:
             - features
             - minimal
           source: e2e-prove run on 2026-12-28T06:58:56Z
-          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableComputeApi
