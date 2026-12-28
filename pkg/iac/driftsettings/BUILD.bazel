@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "doc.go",
         "ignored.go",
+        "kept.go",
         "prune.go",
         "pulumi.go",
         "same.go",
@@ -19,6 +20,7 @@ go_library(
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_sdk_v3//go/common/resource",
         "@com_github_pulumi_pulumi_sdk_v3//go/common/resource/sig",
+        "@com_github_zclconf_go_cty//cty",
     ],
 )
 
@@ -27,6 +29,7 @@ go_test(
     srcs = [
         "driftsettings_test.go",
         "ignored_test.go",
+        "kept_test.go",
     ],
     data = glob(["testdata/**"]),
     embed = [":driftsettings"],

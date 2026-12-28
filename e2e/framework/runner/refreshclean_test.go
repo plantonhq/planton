@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/plantonhq/planton/pkg/iac/driftsettings"
 	"github.com/plantonhq/planton/pkg/iac/tofu/providerschema"
 )
 
@@ -40,7 +41,7 @@ func TestJudgeTofuRefresh_ComputedValuesAreClean(t *testing.T) {
 	            "after":{"script_name":"s","created_on":"2026-12-26T10:00:00Z","source":"terraform","annotations":{"workers_message":null,"workers_triggered_by":"deployment"}}}},
 	 {"address":"cloudflare_worker.main","mode":"managed","type":"cloudflare_worker","provider_name":"registry.opentofu.org/cloudflare/cloudflare",
 	  "change":{"actions":["update"],"before":{"name":"s","deployed_on":"a"},"after":{"name":"s","deployed_on":"b"}}}]}`
-	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t), map[string][]string{"cloudflare_workers_deployment.main": {"code_update_strategy"}})
+	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t), map[string][]string{"cloudflare_workers_deployment.main": {"code_update_strategy"}}, neverAsked(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +56,13 @@ func TestJudgeTofuRefresh_ASettingChangedOutsideIsReported(t *testing.T) {
 	  "change":{"actions":["update"],"before":{"name":"s","logpush":false,"deployed_on":"a"},"after":{"name":"s","logpush":true,"deployed_on":"b"}}},
 	 {"address":"cloudflare_worker.gone","mode":"managed","type":"cloudflare_worker","provider_name":"registry.opentofu.org/cloudflare/cloudflare",
 	  "change":{"actions":["delete"],"before":{"name":"g"},"after":null}}]}`
-	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t), map[string][]string{"cloudflare_workers_deployment.main": {"code_update_strategy"}})
+	// The module sends logpush (false unless the spec says otherwise), so a deploy puts it back.
+	putsBack := func() (map[string]driftsettings.Planned, error) {
+		return map[string]driftsettings.Planned{"cloudflare_worker.main": {
+			Before: map[string]interface{}{"name": "s", "logpush": true}, After: map[string]interface{}{"name": "s", "logpush": false},
+		}}, nil
+	}
+	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t), map[string][]string{"cloudflare_workers_deployment.main": {"code_update_strategy"}}, putsBack)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,6 +72,35 @@ func TestJudgeTofuRefresh_ASettingChangedOutsideIsReported(t *testing.T) {
 	}
 	if !namesSetting(drifted, "logpush") {
 		t.Error("namesSetting misses the changed setting")
+	}
+}
+
+// A value the module leaves to the cloud, which a deploy would keep as the cloud holds it, is not
+// drift: asked once, the ordinary plan leaves logpush as the refresh read it.
+func TestJudgeTofuRefresh_AValueADeployKeepsIsClean(t *testing.T) {
+	plan := `{"resource_drift":[
+	 {"address":"cloudflare_worker.main","mode":"managed","type":"cloudflare_worker","provider_name":"registry.opentofu.org/cloudflare/cloudflare",
+	  "change":{"actions":["update"],"before":{"name":"s","logpush":false},"after":{"name":"s","logpush":true}}}]}`
+	asked := 0
+	keeps := func() (map[string]driftsettings.Planned, error) {
+		asked++
+		return map[string]driftsettings.Planned{"cloudflare_worker.main": {
+			Before: map[string]interface{}{"name": "s", "logpush": true}, After: map[string]interface{}{"name": "s", "logpush": true},
+		}}, nil
+	}
+	drifted, err := judgeTofuRefresh([]byte(plan), schemasForTest(t), nil, keeps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(drifted) != 0 || asked != 1 {
+		t.Errorf("drifted = %v after %d asks, want none after one", drifted, asked)
+	}
+}
+
+func neverAsked(t *testing.T) func() (map[string]driftsettings.Planned, error) {
+	return func() (map[string]driftsettings.Planned, error) {
+		t.Error("no change touched a value left to the cloud, so the deploy plan must not run")
+		return nil, nil
 	}
 }
 

@@ -1,6 +1,7 @@
 package driftsettings
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/hashicorp/hcl/v2/hclparse"
 	"github.com/hashicorp/hcl/v2/hclsyntax"
 	"github.com/pkg/errors"
+	"github.com/zclconf/go-cty/cty"
 )
 
 // A module may declare that it never reconciles a setting: a value it sends once, when it creates
@@ -80,25 +82,37 @@ func lifecycleIgnores(body *hclsyntax.Body) []string {
 	return attrs
 }
 
-// traversalPath is an ignore_changes entry as a dotted path ("code_update_strategy",
-// "annotations.workers_message"); an index step ends it.
+// traversalPath is an ignore_changes entry as a path from the resource's top, in the notation
+// OpenTofu writes it: attributes joined by dots, a list item as its index ("boot_disk[0].
+// guest_os_features"), a map entry by its key ("tags.team"). An entry that isn't a plain
+// traversal reads as "".
 func traversalPath(expr hclsyntax.Expression) string {
 	traversal, diags := hcl.AbsTraversalForExpr(expr)
 	if diags.HasErrors() {
 		return ""
 	}
-	var parts []string
+	var path strings.Builder
 	for _, step := range traversal {
 		switch s := step.(type) {
 		case hcl.TraverseRoot:
-			parts = append(parts, s.Name)
+			path.WriteString(s.Name)
 		case hcl.TraverseAttr:
-			parts = append(parts, s.Name)
+			path.WriteString("." + s.Name)
+		case hcl.TraverseIndex:
+			switch {
+			case s.Key.Type() == cty.Number:
+				index, _ := s.Key.AsBigFloat().Int64()
+				path.WriteString(fmt.Sprintf("[%d]", index))
+			case s.Key.Type() == cty.String:
+				path.WriteString("." + s.Key.AsString())
+			default:
+				return path.String()
+			}
 		default:
-			return strings.Join(parts, ".")
+			return path.String()
 		}
 	}
-	return strings.Join(parts, ".")
+	return path.String()
 }
 
 // ResourceKey is a plan address as TofuIgnoredChanges keys it: a root module resource's
@@ -128,32 +142,65 @@ func DropIgnored(value interface{}, ignored []string) interface{} {
 	return dropPaths(value, ignored)
 }
 
+// dropPaths removes each path from value: a key of an object, or an item of a list by its index,
+// then whatever the rest of the path names inside it. A path that names nothing in value leaves
+// it as it is.
 func dropPaths(value interface{}, paths []string) interface{} {
-	object, ok := value.(map[string]interface{})
-	if !ok {
-		return value
-	}
 	here := map[string]bool{}
 	below := map[string][]string{}
 	for _, path := range paths {
-		head, rest, nested := strings.Cut(path, ".")
-		if nested {
-			below[head] = append(below[head], rest)
-		} else {
+		head, rest := firstStep(path)
+		if rest == "" {
 			here[head] = true
+		} else {
+			below[head] = append(below[head], rest)
 		}
 	}
-	kept := make(map[string]interface{}, len(object))
-	for key, child := range object {
-		if here[key] {
-			continue
+	switch v := value.(type) {
+	case map[string]interface{}:
+		kept := make(map[string]interface{}, len(v))
+		for key, child := range v {
+			if here[key] {
+				continue
+			}
+			if rest, ok := below[key]; ok {
+				child = dropPaths(child, rest)
+			}
+			kept[key] = child
 		}
-		if rest, ok := below[key]; ok {
-			child = dropPaths(child, rest)
+		return kept
+	case []interface{}:
+		kept := make([]interface{}, 0, len(v))
+		for i, child := range v {
+			step := fmt.Sprintf("[%d]", i)
+			if here[step] {
+				continue
+			}
+			if rest, ok := below[step]; ok {
+				child = dropPaths(child, rest)
+			}
+			kept = append(kept, child)
 		}
-		kept[key] = child
+		return kept
 	}
-	return kept
+	return value
+}
+
+// firstStep splits a path into its first step and the rest: an attribute or map key ("boot_disk"),
+// or a list index written as "[0]".
+func firstStep(path string) (step, rest string) {
+	if strings.HasPrefix(path, "[") {
+		end := strings.Index(path, "]")
+		if end < 0 {
+			return path, ""
+		}
+		return path[:end+1], strings.TrimPrefix(path[end+1:], ".")
+	}
+	end := strings.IndexAny(path, ".[")
+	if end < 0 {
+		return path, ""
+	}
+	return path[:end], strings.TrimPrefix(path[end:], ".")
 }
 
 // PulumiDropIgnored keeps the paths a resource's ignoreChanges (Pulumi's property paths, read from

@@ -115,6 +115,7 @@ go_test(
         "//e2e/framework/provider",
         "//iac/catalogkindimportmap/v1:catalogkindimportmap",
         "//internal/manifest",
+        "//pkg/iac/driftsettings",
         "//pkg/iac/iacinput/iacinputproviderconfig",
         "//pkg/iac/importmap",
         "//pkg/iac/tofu/providerschema",

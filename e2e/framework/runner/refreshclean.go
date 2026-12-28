@@ -39,6 +39,11 @@ const PhaseRefreshClean Phase = "REFRESH-CLEAN"
 // plan an apply reads.
 const refreshPlanFile = "refresh-clean.tfplan"
 
+// deployPlanFile is the ordinary plan the phase asks, only when a refresh
+// changed a value the module leaves to the cloud, whether a deploy would keep
+// it; it is never applied.
+const deployPlanFile = "refresh-clean-deploy.tfplan"
+
 // refreshCleanArmed reports whether the lane runs REFRESH-CLEAN: the entrypoint
 // set it, or the kind's own E2E profile arms it (assert_refresh_clean), which
 // every provider's lanes read here so no entrypoint has to plumb it.
@@ -152,13 +157,27 @@ func tofuRefreshDrift(tc *provider.KindTestContext) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return judgeTofuRefresh([]byte(planJSON), schemas, ignored)
+	askDeploy := func() (map[string]driftsettings.Planned, error) {
+		deployPath := filepath.Join(opts.TerraformDir, deployPlanFile)
+		if _, err := tt.RunTerraformCommandE(tc.T, opts, tt.FormatArgs(opts, "plan", "-input=false", "-out="+deployPath)...); err != nil {
+			return nil, errors.Wrap(err, "the plan that asks what a deploy keeps failed")
+		}
+		deployJSON, err := tt.RunTerraformCommandAndGetStdoutE(tc.T, &quiet, "show", "-json", deployPath)
+		if err != nil {
+			return nil, errors.Wrap(err, "reading the plan that asks what a deploy keeps failed")
+		}
+		return driftsettings.PlannedChanges([]byte(deployJSON))
+	}
+	return judgeTofuRefresh([]byte(planJSON), schemas, ignored, askDeploy)
 }
 
 // judgeTofuRefresh names each setting a refresh-only plan's resource_drift
-// changed, after leaving out the values only each provider computes and the
-// settings the module declares it never reconciles (lifecycle.ignore_changes).
-func judgeTofuRefresh(planJSON []byte, schemas *providerschema.Schemas, ignored map[string][]string) ([]string, error) {
+// changed, after leaving out the values only each provider computes, the
+// settings the module declares it never reconciles (lifecycle.ignore_changes),
+// and the values the module leaves to the cloud that a deploy would keep
+// (driftsettings.PruneKeptByDeploy). askDeploy runs the ordinary plan that
+// answers the last, once, and only when a change touches such a value.
+func judgeTofuRefresh(planJSON []byte, schemas *providerschema.Schemas, ignored map[string][]string, askDeploy func() (map[string]driftsettings.Planned, error)) ([]string, error) {
 	var plan struct {
 		ResourceDrift []struct {
 			Address      string `json:"address"`
@@ -178,6 +197,7 @@ func judgeTofuRefresh(planJSON []byte, schemas *providerschema.Schemas, ignored 
 		return nil, errors.Wrap(err, "failed to read the refresh-only plan")
 	}
 	var drifted []string
+	var planned map[string]driftsettings.Planned
 	for _, resource := range plan.ResourceDrift {
 		if resource.Mode == "data" {
 			continue
@@ -197,6 +217,16 @@ func judgeTofuRefresh(planJSON []byte, schemas *providerschema.Schemas, ignored 
 		skip := ignored[driftsettings.ResourceKey(resource.Address)]
 		before := driftsettings.DropIgnored(driftsettings.PruneComputed(resource.Change.Before, block), skip)
 		after := driftsettings.DropIgnored(driftsettings.PruneComputed(resource.Change.After, block), skip)
+		if driftsettings.TouchesLeftToTheCloud(before, after, block) {
+			if planned == nil {
+				asked, err := askDeploy()
+				if err != nil {
+					return nil, err
+				}
+				planned = asked
+			}
+			before, after = driftsettings.PruneKeptByDeploy(before, after, planned[resource.Address], block)
+		}
 		for _, key := range changedKeys(before, after) {
 			drifted = append(drifted, resource.Address+" "+key)
 		}

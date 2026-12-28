@@ -42,7 +42,7 @@ func TestTofuIgnoredChanges_ReadsTheModulesDeclaration(t *testing.T) {
 	want := map[string][]string{
 		"cloudflare_workers_deployment.main": {"force", "code_update_strategy"},
 		"terraform_data.everything":          {"*"},
-		"cloudflare_dns_record.nested":       {"settings.ipv4_only", "tags"},
+		"cloudflare_dns_record.nested":       {"settings.ipv4_only", "tags[0]"},
 	}
 	if !reflect.DeepEqual(ignored, want) {
 		t.Errorf("ignored = %v, want %v", ignored, want)
@@ -65,6 +65,12 @@ func TestDropIgnored_ASettingTheModuleNeverReconcilesIsNotCompared(t *testing.T)
 	nested := DropIgnored(map[string]interface{}{"settings": map[string]interface{}{"ipv4_only": true, "ttl": 1}}, []string{"settings.ipv4_only"})
 	if !reflect.DeepEqual(nested, map[string]interface{}{"settings": map[string]interface{}{"ttl": 1}}) {
 		t.Errorf("a nested path drops only that setting, got %v", nested)
+	}
+	disk := DropIgnored(map[string]interface{}{"boot_disk": []interface{}{
+		map[string]interface{}{"guest_os_features": []interface{}{"GVNIC"}, "auto_delete": true},
+	}}, []string{"boot_disk[0].guest_os_features"})
+	if !reflect.DeepEqual(disk, map[string]interface{}{"boot_disk": []interface{}{map[string]interface{}{"auto_delete": true}}}) {
+		t.Errorf("an indexed path drops only that setting of that item, got %v", disk)
 	}
 	if DropIgnored(before, []string{"*"}) != nil {
 		t.Error("ignore_changes = all leaves nothing to compare")

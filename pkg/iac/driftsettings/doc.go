@@ -18,6 +18,13 @@
 // Pulumi's ignoreChanges, for a value sent once at create and never read back -- is not drift
 // either (TofuIgnoredChanges, DropIgnored, PulumiDropIgnored).
 //
+// A value the module leaves to the cloud -- an attribute the provider marks optional and computed,
+// which the module leaves unset, so the provider keeps whatever the cloud holds -- is not drift when
+// a deploy would keep the cloud's value: a VM's ephemeral address, released when the VM stops, is
+// one. An ordinary plan of the same input answers it, asked only when a change touches such a
+// value (TouchesLeftToTheCloud, PlannedChanges, PruneKeptByDeploy). A value a deploy would change
+// stays drift, and so does every deleted resource.
+//
 // Two readers apply it: the platform's drift check, which reports each changed setting, and the
 // catalog's e2e harness, whose REFRESH-CLEAN phase proves a refresh right after an apply finds
 // nothing. Neither keeps a rule of its own.
