@@ -1308,7 +1308,7 @@ const file_catalog_kubernetes_kuberneteskarpenterec2nodeclass_v1alpha1_spec_prot
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xeb\x06\xbaH\xe7\x06\x1a\x9e\x02\n" +
 	"\x1espec.role_xor_instance_profile\x12\x97\x01exactly one of role or instance_profile must be set — role lets Karpenter manage the instance profile (recommended); instance_profile brings your own\x1ab(has(this.role) && this.role != '') != (has(this.instance_profile) && this.instance_profile != '')\x1a\xfd\x01\n" +
 	"&spec.ami_family_required_without_alias\x12^ami_family is required when no AMI selector term uses an alias (the family cannot be inferred)\x1asthis.ami_selector_terms.exists(x, has(x.alias) && x.alias != '') || (has(this.ami_family) && this.ami_family != '')\x1a\xc3\x02\n" +
-	"\x1dspec.ami_family_matches_alias\x12\\when an alias term is used, ami_family may only be set to the alias's own family or 'Custom'\x1a\xc3\x01!has(this.ami_family) || this.ami_family == '' || this.ami_selector_terms.all(x, !has(x.alias) || x.alias == '' || this.ami_family == 'Custom' || x.alias.matches('^(?i)' + this.ami_family + '@'))B\r\n" +
+	"\x1dspec.ami_family_matches_alias\x12\\when an alias term is used, ami_family may only be set to the alias's own family or 'Custom'\x1a\xc3\x01!has(this.ami_family) || this.ami_family == '' || this.ami_selector_terms.all(x, !has(x.alias) || x.alias == '' || this.ami_family == 'Custom' || x.alias.matches('(?i)^' + this.ami_family + '@'))B\r\n" +
 	"\v_ami_familyB\a\n" +
 	"\x05_roleB\x13\n" +
 	"\x11_instance_profileB\x1e\n" +

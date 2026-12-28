@@ -155,8 +155,8 @@ message KubernetesGrpcRouteMethodMatch {
   // valid characters.
   option (buf.validate.message).cel = {
     id: "grpc_method_match.service_valid_chars"
-    message: "for Exact matches, service may only contain valid characters (matching ^(?i)\\.?[a-z_][a-z_0-9]*(\\.[a-z_][a-z_0-9]*)*$)"
-    expression: "(!has(this.type) || this.type == 'Exact') && has(this.service) ? this.service.matches('^(?i)\\\\.?[a-z_][a-z_0-9]*(\\\\.[a-z_][a-z_0-9]*)*$') : true"
+    message: "for Exact matches, service may only contain valid characters (matching (?i)^\\.?[a-z_][a-z_0-9]*(\\.[a-z_][a-z_0-9]*)*$)"
+    expression: "(!has(this.type) || this.type == 'Exact') && has(this.service) ? this.service.matches('(?i)^\\\\.?[a-z_][a-z_0-9]*(\\\\.[a-z_][a-z_0-9]*)*$') : true"
   };
   // for Exact matches (the default when type is unset), method must contain only
   // valid characters.

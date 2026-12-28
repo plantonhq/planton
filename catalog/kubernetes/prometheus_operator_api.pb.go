@@ -1284,7 +1284,7 @@ const file_catalog_kubernetes_prometheus_operator_api_proto_rawDesc = "" +
 	"\f_max_version\"\xd4\x02\n" +
 	"0KubernetesPrometheusOperatorApiSafeAuthorization\x12\xa2\x01\n" +
 	"\x04type\x18\x01 \x01(\tB\x88\x01\xbaH\x84\x01\xba\x01\x80\x01\n" +
-	"!safe_authorization.type_not_basic\x12=Basic authentication is basic_auth, not an authorization type\x1a\x1c!this.matches('^(?i)basic$')H\x00R\x04type\x88\x01\x01\x12r\n" +
+	"!safe_authorization.type_not_basic\x12=Basic authentication is basic_auth, not an authorization type\x1a\x1c!this.matches('(?i)^basic$')H\x00R\x04type\x88\x01\x01\x12r\n" +
 	"\vcredentials\x18\x02 \x01(\v2H.dev.planton.kubernetes.KubernetesPrometheusOperatorApiSecretKeySelectorB\x06\xbaH\x03\xc8\x01\x01R\vcredentialsB\a\n" +
 	"\x05_type\"\xf6\x01\n" +
 	"(KubernetesPrometheusOperatorApiBasicAuth\x12d\n" +
@@ -1327,11 +1327,11 @@ const file_catalog_kubernetes_prometheus_operator_api_proto_rawDesc = "" +
 	"\x06action\x18\a \x01(\tB\xdd\x01\xbaH\xd9\x01r\xd6\x01R\x00R\areplaceR\aReplaceR\x04keepR\x04KeepR\x04dropR\x04DropR\ahashmodR\aHashModR\blabelmapR\bLabelMapR\tlabeldropR\tLabelDropR\tlabelkeepR\tLabelKeepR\tlowercaseR\tLowercaseR\tuppercaseR\tUppercaseR\tkeepequalR\tKeepEqualR\tdropequalR\tDropEqualR\x06action:\xc5\n" +
 	"\xbaH\xc1\n" +
 	"\x1a\xb1\x02\n" +
-	"$relabel_config.target_label_required\x12}replace (the default action), hashmod, lowercase, uppercase, keepequal and dropequal write a label, so they need target_label\x1a\x89\x01!(this.action == '' || this.action.matches('^(?i)(replace|hashmod|lowercase|uppercase|keepequal|dropequal)$')) || this.target_label != ''\x1a\x95\x01\n" +
-	"\x1erelabel_config.hashmod_modulus\x12 hashmod needs a non-zero modulus\x1aQ!this.action.matches('^(?i)hashmod$') || (has(this.modulus) && this.modulus > 0u)\x1a\xe1\x01\n" +
-	"\x1drelabel_config.no_replacement\x12Alowercase, uppercase, keepequal and dropequal take no replacement\x1a}!this.action.matches('^(?i)(lowercase|uppercase|keepequal|dropequal)$') || !has(this.replacement) || this.replacement == '$1'\x1a\xae\x02\n" +
-	"#relabel_config.equal_actions_fields\x12@keepequal and dropequal take only source_labels and target_label\x1a\xc4\x01!this.action.matches('^(?i)(keepequal|dropequal)$') || ((this.regex == '' || this.regex == '(.*)') && (!has(this.modulus) || this.modulus == 0u) && (!has(this.separator) || this.separator == ';'))\x1a\xdd\x02\n" +
-	"%relabel_config.label_drop_keep_fields\x12'labeldrop and labelkeep take only regex\x1a\x8a\x02!this.action.matches('^(?i)(labeldrop|labelkeep)$') || (size(this.source_labels) == 0 && this.target_label == '' && (!has(this.modulus) || this.modulus == 0u) && (!has(this.separator) || this.separator == ';') && (!has(this.replacement) || this.replacement == '$1'))B\f\n" +
+	"$relabel_config.target_label_required\x12}replace (the default action), hashmod, lowercase, uppercase, keepequal and dropequal write a label, so they need target_label\x1a\x89\x01!(this.action == '' || this.action.matches('(?i)^(replace|hashmod|lowercase|uppercase|keepequal|dropequal)$')) || this.target_label != ''\x1a\x95\x01\n" +
+	"\x1erelabel_config.hashmod_modulus\x12 hashmod needs a non-zero modulus\x1aQ!this.action.matches('(?i)^hashmod$') || (has(this.modulus) && this.modulus > 0u)\x1a\xe1\x01\n" +
+	"\x1drelabel_config.no_replacement\x12Alowercase, uppercase, keepequal and dropequal take no replacement\x1a}!this.action.matches('(?i)^(lowercase|uppercase|keepequal|dropequal)$') || !has(this.replacement) || this.replacement == '$1'\x1a\xae\x02\n" +
+	"#relabel_config.equal_actions_fields\x12@keepequal and dropequal take only source_labels and target_label\x1a\xc4\x01!this.action.matches('(?i)^(keepequal|dropequal)$') || ((this.regex == '' || this.regex == '(.*)') && (!has(this.modulus) || this.modulus == 0u) && (!has(this.separator) || this.separator == ';'))\x1a\xdd\x02\n" +
+	"%relabel_config.label_drop_keep_fields\x12'labeldrop and labelkeep take only regex\x1a\x8a\x02!this.action.matches('(?i)^(labeldrop|labelkeep)$') || (size(this.source_labels) == 0 && this.target_label == '' && (!has(this.modulus) || this.modulus == 0u) && (!has(this.separator) || this.separator == ';') && (!has(this.replacement) || this.replacement == '$1'))B\f\n" +
 	"\n" +
 	"_separatorB\n" +
 	"\n" +

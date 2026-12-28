@@ -432,7 +432,7 @@ const file_catalog_kubernetes_kubernetesprometheusrule_v1alpha1_spec_proto_rawDe
 	"\binterval\x18\x02 \x01(\tBb\xbaH_r]2[^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$H\x00R\binterval\x88\x01\x01\x12\x8b\x01\n" +
 	"\fquery_offset\x18\x03 \x01(\tBb\xbaH_r]2[^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$H\x01R\fquery_offset\x88\x01\x01\x12\"\n" +
 	"\x05limit\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x02R\x05limit\x88\x01\x01\x12]\n" +
-	"\x19partial_response_strategy\x18\x05 \x01(\tB\x1a\xbaH\x17r\x152\x13^(?i)(abort|warn)?$H\x03R\x19partial_response_strategy\x88\x01\x01\x12{\n" +
+	"\x19partial_response_strategy\x18\x05 \x01(\tB\x1a\xbaH\x17r\x152\x13(?i)^(abort|warn)?$H\x03R\x19partial_response_strategy\x88\x01\x01\x12{\n" +
 	"\x06labels\x18\x06 \x03(\v2c.dev.planton.kubernetes.kubernetesprometheusrule.v1alpha1.KubernetesPrometheusRuleGroup.LabelsEntryR\x06labels\x12l\n" +
 	"\x05rules\x18\a \x03(\v2V.dev.planton.kubernetes.kubernetesprometheusrule.v1alpha1.KubernetesPrometheusRuleRuleR\x05rules\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +

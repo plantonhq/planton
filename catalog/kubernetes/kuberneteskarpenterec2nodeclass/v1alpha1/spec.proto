@@ -248,7 +248,7 @@ message KubernetesKarpenterEc2NodeClassSpec {
     // Portable form (no lowerAscii/split -- those are engine-specific CEL
     // extensions): the alias's family prefix is case-insensitively equal to
     // ami_family exactly when alias matches "(?i)<family>@...".
-    expression: "!has(this.ami_family) || this.ami_family == '' || this.ami_selector_terms.all(x, !has(x.alias) || x.alias == '' || this.ami_family == 'Custom' || x.alias.matches('^(?i)' + this.ami_family + '@'))"
+    expression: "!has(this.ami_family) || this.ami_family == '' || this.ami_selector_terms.all(x, !has(x.alias) || x.alias == '' || this.ami_family == 'Custom' || x.alias.matches('(?i)^' + this.ami_family + '@'))"
   };
 }
 

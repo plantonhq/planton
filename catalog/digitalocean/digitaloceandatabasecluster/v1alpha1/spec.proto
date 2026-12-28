@@ -156,7 +156,7 @@ message DigitalOceanDatabaseClusterMaintenanceWindow {
   // Day of the week, e.g. "monday". Case-insensitive.
   string day = 1 [
     (buf.validate.field).required = true,
-    (buf.validate.field).string.pattern = "^(?i)(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$"
+    (buf.validate.field).string.pattern = "(?i)^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$"
   ];
 
   // Start hour of the window in UTC, "HH:MM" (seconds optional), for

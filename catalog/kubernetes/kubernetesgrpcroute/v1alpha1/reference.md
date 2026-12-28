@@ -240,7 +240,7 @@ ANDed). When empty, the implementation matches every gRPC request.
 gRPC service/method matcher. When unset, all services and methods match.
 
 - rule: one or both of 'service' or 'method' must be specified
-- rule: for Exact matches, service may only contain valid characters (matching ^(?i)\.?[a-z_][a-z_0-9]*(\.[a-z_][a-z_0-9]*)*$)
+- rule: for Exact matches, service may only contain valid characters (matching (?i)^\.?[a-z_][a-z_0-9]*(\.[a-z_][a-z_0-9]*)*$)
 - rule: for Exact matches, method may only contain valid characters (matching ^[A-Za-z_][A-Za-z_0-9]*$)
 
 ### spec.rules[].matches[].method.type

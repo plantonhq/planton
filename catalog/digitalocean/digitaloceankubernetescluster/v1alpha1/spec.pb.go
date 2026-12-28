@@ -969,7 +969,7 @@ const file_catalog_digitalocean_digitaloceankubernetescluster_v1alpha1_spec_prot
 	"\x06effect\x18\x03 \x01(\tB1\xbaH.\xc8\x01\x01r)R\n" +
 	"NoScheduleR\x10PreferNoScheduleR\tNoExecuteR\x06effect\"\xdc\x01\n" +
 	".DigitalOceanKubernetesClusterMaintenancePolicy\x12`\n" +
-	"\x03day\x18\x01 \x01(\tBN\xbaHK\xc8\x01\x01rF2D^(?i)(any|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$R\x03day\x12H\n" +
+	"\x03day\x18\x01 \x01(\tBN\xbaHK\xc8\x01\x01rF2D(?i)^(any|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$R\x03day\x12H\n" +
 	"\n" +
 	"start_time\x18\x02 \x01(\tB)\xbaH&\xc8\x01\x01r!2\x1f^([01][0-9]|2[0-3]):[0-5][0-9]$R\tstartTime\"\xf4\x01\n" +
 	"1DigitalOceanKubernetesClusterControlPlaneFirewall\x12%\n" +

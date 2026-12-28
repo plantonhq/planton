@@ -249,7 +249,7 @@ const file_catalog_azure_azurecosmosdbmongocollection_v1alpha1_spec_proto_rawDes
 	"\x16analytical_storage_ttl\x18\a \x01(\x05B\x10\xbaH\r\x1a\v(\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01H\x03R\x14analyticalStorageTtl\x88\x01\x01\x12t\n" +
 	"\aindexes\x18\b \x03(\v2Z.dev.planton.azure.azurecosmosdbmongocollection.v1alpha1.AzureCosmosdbMongoCollectionIndexR\aindexes:\xf5\x02\xbaH\xf1\x02\x1a\xa3\x01\n" +
 	"\"cosmosdb_mongo_coll_throughput_xor\x12>throughput and autoscale_max_throughput are mutually exclusive\x1a=!(has(this.throughput) && has(this.autoscale_max_throughput))\x1a\xc8\x01\n" +
-	"%cosmosdb_mongo_coll_id_index_required\x12]indexes must include an index on the '_id' key -- Azure rejects a Mongo collection without it\x1a@this.indexes.exists(i, i.keys.exists(k, k.matches('^(?i)_id$')))B\r\n" +
+	"%cosmosdb_mongo_coll_id_index_required\x12]indexes must include an index on the '_id' key -- Azure rejects a Mongo collection without it\x1a@this.indexes.exists(i, i.keys.exists(k, k.matches('(?i)^_id$')))B\r\n" +
 	"\v_throughputB\x1b\n" +
 	"\x19_autoscale_max_throughputB\x16\n" +
 	"\x14_default_ttl_secondsB\x19\n" +

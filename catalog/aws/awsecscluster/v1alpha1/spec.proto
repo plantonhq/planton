@@ -207,7 +207,7 @@ message AwsEcsClusterEc2CapacityProvider {
   option (buf.validate.message).cel = {
     id: "name_not_reserved"
     message: "capacity provider names may not start with 'aws', 'ecs', or 'fargate' (reserved by AWS)"
-    expression: "!this.name.matches('^(?i)(aws|ecs|fargate)')"
+    expression: "!this.name.matches('(?i)^(aws|ecs|fargate)')"
   };
 
   option (buf.validate.message).cel = {
@@ -334,7 +334,7 @@ message AwsEcsClusterManagedInstancesCapacityProvider {
   option (buf.validate.message).cel = {
     id: "name_not_reserved"
     message: "capacity provider names may not start with 'aws', 'ecs', or 'fargate' (reserved by AWS)"
-    expression: "!this.name.matches('^(?i)(aws|ecs|fargate)')"
+    expression: "!this.name.matches('(?i)^(aws|ecs|fargate)')"
   };
 
   option (buf.validate.message).cel = {

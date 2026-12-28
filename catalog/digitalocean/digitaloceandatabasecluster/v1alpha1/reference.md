@@ -229,7 +229,7 @@ adopts the new size's default base storage.
 
 Day of the week, e.g. "monday". Case-insensitive.
 
-- rule: {"required":true,"string":{"pattern":"^(?i)(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$"}}
+- rule: {"required":true,"string":{"pattern":"(?i)^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$"}}
 
 ### spec.maintenanceWindow.hour
 

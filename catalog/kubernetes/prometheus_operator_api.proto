@@ -324,7 +324,7 @@ message KubernetesPrometheusOperatorApiSafeAuthorization {
   optional string type = 1 [(buf.validate.field).cel = {
     id: "safe_authorization.type_not_basic"
     message: "Basic authentication is basic_auth, not an authorization type"
-    expression: "!this.matches('^(?i)basic$')"
+    expression: "!this.matches('(?i)^basic$')"
   }];
 
   // The Secret key holding the credentials (the token itself). Required: the
@@ -425,27 +425,27 @@ message KubernetesPrometheusOperatorApiRelabelConfig {
   option (buf.validate.message).cel = {
     id: "relabel_config.target_label_required"
     message: "replace (the default action), hashmod, lowercase, uppercase, keepequal and dropequal write a label, so they need target_label"
-    expression: "!(this.action == '' || this.action.matches('^(?i)(replace|hashmod|lowercase|uppercase|keepequal|dropequal)$')) || this.target_label != ''"
+    expression: "!(this.action == '' || this.action.matches('(?i)^(replace|hashmod|lowercase|uppercase|keepequal|dropequal)$')) || this.target_label != ''"
   };
   option (buf.validate.message).cel = {
     id: "relabel_config.hashmod_modulus"
     message: "hashmod needs a non-zero modulus"
-    expression: "!this.action.matches('^(?i)hashmod$') || (has(this.modulus) && this.modulus > 0u)"
+    expression: "!this.action.matches('(?i)^hashmod$') || (has(this.modulus) && this.modulus > 0u)"
   };
   option (buf.validate.message).cel = {
     id: "relabel_config.no_replacement"
     message: "lowercase, uppercase, keepequal and dropequal take no replacement"
-    expression: "!this.action.matches('^(?i)(lowercase|uppercase|keepequal|dropequal)$') || !has(this.replacement) || this.replacement == '$1'"
+    expression: "!this.action.matches('(?i)^(lowercase|uppercase|keepequal|dropequal)$') || !has(this.replacement) || this.replacement == '$1'"
   };
   option (buf.validate.message).cel = {
     id: "relabel_config.equal_actions_fields"
     message: "keepequal and dropequal take only source_labels and target_label"
-    expression: "!this.action.matches('^(?i)(keepequal|dropequal)$') || ((this.regex == '' || this.regex == '(.*)') && (!has(this.modulus) || this.modulus == 0u) && (!has(this.separator) || this.separator == ';'))"
+    expression: "!this.action.matches('(?i)^(keepequal|dropequal)$') || ((this.regex == '' || this.regex == '(.*)') && (!has(this.modulus) || this.modulus == 0u) && (!has(this.separator) || this.separator == ';'))"
   };
   option (buf.validate.message).cel = {
     id: "relabel_config.label_drop_keep_fields"
     message: "labeldrop and labelkeep take only regex"
-    expression: "!this.action.matches('^(?i)(labeldrop|labelkeep)$') || (size(this.source_labels) == 0 && this.target_label == '' && (!has(this.modulus) || this.modulus == 0u) && (!has(this.separator) || this.separator == ';') && (!has(this.replacement) || this.replacement == '$1'))"
+    expression: "!this.action.matches('(?i)^(labeldrop|labelkeep)$') || (size(this.source_labels) == 0 && this.target_label == '' && (!has(this.modulus) || this.modulus == 0u) && (!has(this.separator) || this.separator == ';') && (!has(this.replacement) || this.replacement == '$1'))"
   };
 
   // The labels whose values are joined (with `separator`) and matched against

@@ -15,8 +15,12 @@ import java.util.List;
  * The producer-side rule-engine conformance gate: every CEL validation rule in
  * this repository's generated catalog must COMPILE on protovalidate-java with
  * default configuration -- the exact engine the platform's control plane
- * validates documents with (and the strictest of the three consumer engines:
- * Go and the browser's ES evaluator accept everything Java's defaults do).
+ * validates documents with, and the strictest of the three engines about CEL
+ * functions: Go and the browser's ES evaluator accept every function Java's
+ * defaults do. Regular expressions are the exception: Go and Java read
+ * {@code matches} and {@code string.pattern} as RE2, the browser as JavaScript,
+ * so a pattern only RE2 reads passes here and misreads in the console. That
+ * half is pkg/ruleregex's gate, run by the lint.rule-regex lane.
  *
  * <p>Why per-descriptor: protovalidate compiles rules lazily, per validated
  * message TYPE. Validating one sample document compiles only the types that
@@ -29,10 +33,11 @@ import java.util.List;
  * Java compiler. Violations on default instances are expected and ignored;
  * only compile failures fail.
  *
- * <p>Runs as part of {@code make protos} (and therefore in the proto PR lane
- * and ahead of every release): a rule the Java engine cannot evaluate can
- * never reach a tag. Authored rules must stay within protovalidate's portable
- * standard library -- no engine-specific CEL extensions.
+ * <p>Runs as part of {@code make protos}, so it judges the tree whoever
+ * generates it last; no CI lane and no step of {@code make release} runs it,
+ * so run {@code make protos} before tagging a release that changes a rule.
+ * Authored rules must stay within protovalidate's portable standard library
+ * -- no engine-specific CEL extensions.
  */
 public final class ProtovalidateConformanceGate {
 

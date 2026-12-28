@@ -53,7 +53,7 @@ message GcpArtifactRegistryRepoSpec {
   // A connector (remote_repository_config.no_cache) exists only for Docker.
   option (buf.validate.message).cel = {
     id: "no_cache_requires_docker_format"
-    expression: "!has(this.remote_repository_config) || !this.remote_repository_config.no_cache || this.format.matches('^(?i)docker$')"
+    expression: "!has(this.remote_repository_config) || !this.remote_repository_config.no_cache || this.format.matches('(?i)^docker$')"
     message: "remote_repository_config.no_cache (a connector repository) is only supported for DOCKER format"
   };
   option (buf.validate.message).cel = {

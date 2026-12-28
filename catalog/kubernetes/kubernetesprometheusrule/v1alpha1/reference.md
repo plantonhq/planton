@@ -213,7 +213,7 @@ when a store returns a partial response during evaluation: "abort" fails
 the evaluation, "warn" evaluates with the partial data and logs a warning.
 Case-insensitive. Unset, Thanos Ruler's own default applies.
 
-- rule: {"string":{"pattern":"^(?i)(abort|warn)?$"}}
+- rule: {"string":{"pattern":"(?i)^(abort|warn)?$"}}
 
 ### spec.groups[].labels
 

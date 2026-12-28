@@ -865,7 +865,7 @@ const file_catalog_kubernetes_kubernetesgrpcroute_v1alpha1_spec_proto_rawDesc = 
 	"\aservice\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bH\x01R\aservice\x88\x01\x01\x12%\n" +
 	"\x06method\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\bH\x02R\x06method\x88\x01\x01:\xe6\x05\xbaH\xe2\x05\x1a\xa8\x01\n" +
 	",grpc_method_match.service_or_method_required\x126one or both of 'service' or 'method' must be specified\x1a@!has(this.type) ? true : (has(this.service) || has(this.method))\x1a\xb2\x02\n" +
-	"%grpc_method_match.service_valid_chars\x12vfor Exact matches, service may only contain valid characters (matching ^(?i)\\.?[a-z_][a-z_0-9]*(\\.[a-z_][a-z_0-9]*)*$)\x1a\x90\x01(!has(this.type) || this.type == 'Exact') && has(this.service) ? this.service.matches('^(?i)\\\\.?[a-z_][a-z_0-9]*(\\\\.[a-z_][a-z_0-9]*)*$') : true\x1a\xff\x01\n" +
+	"%grpc_method_match.service_valid_chars\x12vfor Exact matches, service may only contain valid characters (matching (?i)^\\.?[a-z_][a-z_0-9]*(\\.[a-z_][a-z_0-9]*)*$)\x1a\x90\x01(!has(this.type) || this.type == 'Exact') && has(this.service) ? this.service.matches('(?i)^\\\\.?[a-z_][a-z_0-9]*(\\\\.[a-z_][a-z_0-9]*)*$') : true\x1a\xff\x01\n" +
 	"$grpc_method_match.method_valid_chars\x12_for Exact matches, method may only contain valid characters (matching ^[A-Za-z_][A-Za-z_0-9]*$)\x1av(!has(this.type) || this.type == 'Exact') && has(this.method) ? this.method.matches('^[A-Za-z_][A-Za-z_0-9]*$') : trueB\a\n" +
 	"\x05_typeB\n" +
 	"\n" +

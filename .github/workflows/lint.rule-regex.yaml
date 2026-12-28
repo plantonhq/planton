@@ -1,0 +1,49 @@
+# =============================================================================
+# Rule Regex Guard
+# =============================================================================
+# Fails the PR when a catalog kind's validation rule carries a regular
+# expression the console's browser evaluator reads differently from RE2 (an
+# inline flag group past the pattern's start, \p classes without the u flag,
+# POSIX classes, \A and \z, (?P<name>), and the finding is not in the
+# accepted baseline. The CLI, the runner and the control plane read every
+# rule as RE2; the console's create wizard reads it as JavaScript, so a
+# pattern only RE2 reads makes the wizard refuse good values or miss bad ones.
+# Also fails on a stale baseline entry, so the burn-down list only shrinks.
+#
+# To fix a failure: rewrite the pattern (the failure says how). See
+# pkg/ruleregex.
+# =============================================================================
+
+name: lint.rule-regex
+
+on:
+  pull_request:
+    paths:
+      - 'catalog/**'
+      - 'pkg/ruleregex/**'
+      - '.github/workflows/lint.rule-regex.yaml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'catalog/**'
+      - 'pkg/ruleregex/**'
+      - '.github/workflows/lint.rule-regex.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  rule-regex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+
+      - name: Run rule-regex gate
+        run: go test ./pkg/ruleregex/...

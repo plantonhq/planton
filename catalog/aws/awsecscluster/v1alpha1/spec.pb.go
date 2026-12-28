@@ -1471,7 +1471,7 @@ const file_catalog_aws_awsecscluster_v1alpha1_spec_proto_rawDesc = "" +
 	"\x0fmanaged_scaling\x18\x03 \x01(\v2C.dev.planton.aws.awsecscluster.v1alpha1.AwsEcsClusterManagedScalingR\x0emanagedScaling\x12D\n" +
 	"\x1emanaged_termination_protection\x18\x04 \x01(\tR\x1cmanagedTerminationProtection\x12)\n" +
 	"\x10managed_draining\x18\x05 \x01(\tR\x0fmanagedDraining:\xa7\x04\xbaH\xa3\x04\x1a\x9a\x01\n" +
-	"\x11name_not_reserved\x12Wcapacity provider names may not start with 'aws', 'ecs', or 'fargate' (reserved by AWS)\x1a,!this.name.matches('^(?i)(aws|ecs|fargate)')\x1a\xdc\x01\n" +
+	"\x11name_not_reserved\x12Wcapacity provider names may not start with 'aws', 'ecs', or 'fargate' (reserved by AWS)\x1a,!this.name.matches('(?i)^(aws|ecs|fargate)')\x1a\xdc\x01\n" +
 	"$managed_termination_protection_valid\x12Gmanaged_termination_protection must be 'ENABLED' or 'DISABLED' when set\x1akthis.managed_termination_protection == '' || this.managed_termination_protection in ['ENABLED', 'DISABLED']\x1a\xa4\x01\n" +
 	"\x16managed_draining_valid\x129managed_draining must be 'ENABLED' or 'DISABLED' when set\x1aOthis.managed_draining == '' || this.managed_draining in ['ENABLED', 'DISABLED']\"\x94\v\n" +
 	"\x1bAwsEcsClusterManagedScaling\x12\x16\n" +
@@ -1492,7 +1492,7 @@ const file_catalog_aws_awsecscluster_v1alpha1_spec_proto_rawDesc = "" +
 	"\x18instance_launch_template\x18\x03 \x01(\v2S.dev.planton.aws.awsecscluster.v1alpha1.AwsEcsClusterManagedInstancesLaunchTemplateB\x06\xbaH\x03\xc8\x01\x01R\x16instanceLaunchTemplate\x12M\n" +
 	"\x16scale_in_after_seconds\x18\x04 \x01(\x05B\x13\xbaH\x10\x1a\x0e\x18\x90\x1c(\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01H\x00R\x13scaleInAfterSeconds\x88\x01\x01\x12%\n" +
 	"\x0epropagate_tags\x18\x05 \x01(\tR\rpropagateTags:\xcc\x02\xbaH\xc8\x02\x1a\x9a\x01\n" +
-	"\x11name_not_reserved\x12Wcapacity provider names may not start with 'aws', 'ecs', or 'fargate' (reserved by AWS)\x1a,!this.name.matches('^(?i)(aws|ecs|fargate)')\x1a\xa8\x01\n" +
+	"\x11name_not_reserved\x12Wcapacity provider names may not start with 'aws', 'ecs', or 'fargate' (reserved by AWS)\x1a,!this.name.matches('(?i)^(aws|ecs|fargate)')\x1a\xa8\x01\n" +
 	"\x14propagate_tags_valid\x12=propagate_tags must be 'CAPACITY_PROVIDER' or 'NONE' when set\x1aQthis.propagate_tags == '' || this.propagate_tags in ['CAPACITY_PROVIDER', 'NONE']B\x19\n" +
 	"\x17_scale_in_after_seconds\"\xd0\x0f\n" +
 	"+AwsEcsClusterManagedInstancesLaunchTemplate\x12\x9f\x01\n" +

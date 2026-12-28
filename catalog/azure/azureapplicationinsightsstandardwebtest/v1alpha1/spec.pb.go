@@ -531,7 +531,7 @@ const file_catalog_azure_azureapplicationinsightsstandardwebtest_v1alpha1_spec_p
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xd2\x02\xbaH\xce\x02\x1a\xcb\x02\n" +
-	"!web_test_ssl_checks_require_https\x12Ussl_check_enabled and ssl_cert_remaining_lifetime require the request url to be https\x1a\xce\x01!has(this.validation_rules) || (this.validation_rules.ssl_check_enabled != true && this.validation_rules.ssl_cert_remaining_lifetime == 0) || (has(this.request) && this.request.url.matches('^(?i)https://'))B\f\n" +
+	"!web_test_ssl_checks_require_https\x12Ussl_check_enabled and ssl_cert_remaining_lifetime require the request url to be https\x1a\xce\x01!has(this.validation_rules) || (this.validation_rules.ssl_check_enabled != true && this.validation_rules.ssl_cert_remaining_lifetime == 0) || (has(this.request) && this.request.url.matches('(?i)^https://'))B\f\n" +
 	"\n" +
 	"_frequencyB\n" +
 	"\n" +

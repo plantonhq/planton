@@ -307,7 +307,7 @@ message DigitalOceanKubernetesClusterMaintenancePolicy {
   // Case-insensitive.
   string day = 1 [
     (buf.validate.field).required = true,
-    (buf.validate.field).string.pattern = "^(?i)(any|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$"
+    (buf.validate.field).string.pattern = "(?i)^(any|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$"
   ];
 
   // Start of the window in UTC, 24-hour "HH:MM", for example "02:00".

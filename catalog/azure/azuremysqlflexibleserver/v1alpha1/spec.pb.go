@@ -1209,7 +1209,7 @@ const file_catalog_azure_azuremysqlflexibleserver_v1alpha1_spec_proto_rawDesc = 
 	"\x1amysql_restore_time_rfc3339\x12^point_in_time_restore_time_in_utc must be an RFC-3339 UTC timestamp, e.g. 2026-07-01T08:30:00Z\x1ahthis == '' || this.matches('^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(\\\\.\\\\d+)?(Z|[+-]\\\\d{2}:\\\\d{2})$')R\x1bpointInTimeRestoreTimeInUtc\x12\x87\x01\n" +
 	"\x10replication_role\x18\a \x01(\x0e2\\.dev.planton.azure.azuremysqlflexibleserver.v1alpha1.AzureMysqlFlexibleServerReplicationRoleR\x0freplicationRole\x12\xf2\x02\n" +
 	"\x13administrator_login\x18\b \x01(\tB\xc0\x02\xbaH\xbc\x02\xba\x01\xb4\x02\n" +
-	"\x18mysql_admin_login_format\x12\x93\x01administrator_login must contain only letters, digits, and underscores, and cannot be azure_superuser, admin, administrator, root, guest, or public\x1a\x81\x01this == '' || (this.matches('^[a-zA-Z0-9_]+$') && !this.matches('^(?i)(azure_superuser|admin|administrator|root|guest|public)$'))r\x02\x18 R\x12administratorLogin\x12o\n" +
+	"\x18mysql_admin_login_format\x12\x93\x01administrator_login must contain only letters, digits, and underscores, and cannot be azure_superuser, admin, administrator, root, guest, or public\x1a\x81\x01this == '' || (this.matches('^[a-zA-Z0-9_]+$') && !this.matches('(?i)^(azure_superuser|admin|administrator|root|guest|public)$'))r\x02\x18 R\x12administratorLogin\x12o\n" +
 	"\x16administrator_password\x18\t \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x15administratorPassword\x12\x8d\x01\n" +
 	"\aversion\x18\n" +
 	" \x01(\tBn\xbaHd\xba\x01a\n" +

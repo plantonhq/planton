@@ -1114,7 +1114,7 @@ const file_catalog_azure_azuremssqlserver_v1alpha1_spec_proto_rawDesc = "" +
 	"\aversion\x18\x04 \x01(\tB_\xbaHT\xba\x01Q\n" +
 	"\x13mssql_version_valid\x12!version must be one of: 2.0, 12.0\x1a\x17this in ['2.0', '12.0']\x8a\xa6\x1d\x0412.0H\x00R\aversion\x88\x01\x01\x12\xc3\x02\n" +
 	"\x13administrator_login\x18\x05 \x01(\tB\x91\x02\xbaH\x8d\x02\xba\x01\x89\x02\n" +
-	"\x1emssql_admin_login_not_reserved\x12{administrator_login cannot be a reserved name (admin, administrator, sa, root, dbmanager, loginmanager, dbo, guest, public)\x1ajthis == '' || !this.matches('^(?i)(admin|administrator|sa|root|dbmanager|loginmanager|dbo|guest|public)$')R\x12administratorLogin\x12o\n" +
+	"\x1emssql_admin_login_not_reserved\x12{administrator_login cannot be a reserved name (admin, administrator, sa, root, dbmanager, loginmanager, dbo, guest, public)\x1ajthis == '' || !this.matches('(?i)^(admin|administrator|sa|root|dbmanager|loginmanager|dbo|guest|public)$')R\x12administratorLogin\x12o\n" +
 	"\x16administrator_password\x18\x06 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x15administratorPassword\x12\x86\x01\n" +
 	"\x15azuread_administrator\x18\a \x01(\v2Q.dev.planton.azure.azuremssqlserver.v1alpha1.AzureMssqlServerAzureadAdministratorR\x14azureadAdministrator\x12a\n" +
 	"\bidentity\x18\b \x01(\v2E.dev.planton.azure.azuremssqlserver.v1alpha1.AzureMssqlServerIdentityR\bidentity\x12\xa1\x01\n" +

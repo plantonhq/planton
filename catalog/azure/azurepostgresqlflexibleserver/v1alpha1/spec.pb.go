@@ -1492,7 +1492,7 @@ const file_catalog_azure_azurepostgresqlflexibleserver_v1alpha1_spec_proto_rawDe
 	"\x1dpostgres_restore_time_rfc3339\x12^point_in_time_restore_time_in_utc must be an RFC-3339 UTC timestamp, e.g. 2026-07-01T08:30:00Z\x1ahthis == '' || this.matches('^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(\\\\.\\\\d+)?(Z|[+-]\\\\d{2}:\\\\d{2})$')R\x1bpointInTimeRestoreTimeInUtc\x12\x91\x01\n" +
 	"\x10replication_role\x18\a \x01(\x0e2f.dev.planton.azure.azurepostgresqlflexibleserver.v1alpha1.AzurePostgresqlFlexibleServerReplicationRoleR\x0freplicationRole\x12\xef\x02\n" +
 	"\x13administrator_login\x18\b \x01(\tB\xbd\x02\xbaH\xb9\x02\xba\x01\xb5\x02\n" +
-	"\x1dpostgres_admin_login_reserved\x12\x86\x01administrator_login cannot be azure_superuser, azure_pg_admin, admin, administrator, root, guest, or public, and cannot start with pg_\x1a\x8a\x01this == '' || (!this.matches('^(?i)(azure_superuser|azure_pg_admin|admin|administrator|root|guest|public)$') && !this.matches('^(?i)pg_'))R\x12administratorLogin\x12o\n" +
+	"\x1dpostgres_admin_login_reserved\x12\x86\x01administrator_login cannot be azure_superuser, azure_pg_admin, admin, administrator, root, guest, or public, and cannot start with pg_\x1a\x8a\x01this == '' || (!this.matches('(?i)^(azure_superuser|azure_pg_admin|admin|administrator|root|guest|public)$') && !this.matches('(?i)^pg_'))R\x12administratorLogin\x12o\n" +
 	"\x16administrator_password\x18\t \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x15administratorPassword\x12\xb8\x01\n" +
 	"\aversion\x18\n" +
 	" \x01(\tB\x98\x01\xbaH\x8e\x01\xba\x01\x8a\x01\n" +

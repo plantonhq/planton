@@ -409,7 +409,7 @@ maintenance and auto-upgrades. When unset, DigitalOcean picks a window.
 Day of the week, or "any" to let DigitalOcean pick the day.
 Case-insensitive.
 
-- rule: {"required":true,"string":{"pattern":"^(?i)(any|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$"}}
+- rule: {"required":true,"string":{"pattern":"(?i)^(any|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$"}}
 
 ### spec.maintenancePolicy.startTime
 

@@ -1381,7 +1381,7 @@ const file_catalog_gcp_gcpartifactregistryrepo_v1alpha1_spec_proto_rawDesc = "" 
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8d\b\xbaH\x89\b\x1a\xb6\x01\n" +
 	"\"remote_config_requires_remote_mode\x12Gremote_repository_config can only be set when mode is REMOTE_REPOSITORY\x1aG!has(this.remote_repository_config) || this.mode == 'REMOTE_REPOSITORY'\x1a\xc4\x01\n" +
 	"\"remote_mode_requires_remote_config\x12Vmode REMOTE_REPOSITORY requires remote_repository_config to define the upstream source\x1aFthis.mode != 'REMOTE_REPOSITORY' || has(this.remote_repository_config)\x1a\xf8\x01\n" +
-	"\x1fno_cache_requires_docker_format\x12^remote_repository_config.no_cache (a connector repository) is only supported for DOCKER format\x1au!has(this.remote_repository_config) || !this.remote_repository_config.no_cache || this.format.matches('^(?i)docker$')\x1a\xbc\x01\n" +
+	"\x1fno_cache_requires_docker_format\x12^remote_repository_config.no_cache (a connector repository) is only supported for DOCKER format\x1au!has(this.remote_repository_config) || !this.remote_repository_config.no_cache || this.format.matches('(?i)^docker$')\x1a\xbc\x01\n" +
 	"$virtual_config_requires_virtual_mode\x12Ivirtual_repository_config can only be set when mode is VIRTUAL_REPOSITORY\x1aI!has(this.virtual_repository_config) || this.mode == 'VIRTUAL_REPOSITORY'\x1a\xcc\x01\n" +
 	"$virtual_mode_requires_virtual_config\x12Zmode VIRTUAL_REPOSITORY requires virtual_repository_config to define the upstream policies\x1aHthis.mode != 'VIRTUAL_REPOSITORY' || has(this.virtual_repository_config)\"L\n" +
 	"#GcpArtifactRegistryRepoDockerConfig\x12%\n" +

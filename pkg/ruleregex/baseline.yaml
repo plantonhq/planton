@@ -1,0 +1,15 @@
+# Rule-regex baseline -- validation patterns the browser's evaluator still
+# reads differently from RE2, each waiting on a decision that changes what the
+# rule accepts. This list trends to 0 and never grows.
+#
+# The CI guardrail (go test ./pkg/ruleregex/...) fails when:
+#   - a finding appears that is NOT listed here (a kind shipped a pattern the
+#     console misreads), or
+#   - a listed entry is no longer a finding (it was fixed -- remove it here).
+#
+# Entry format: <proto file>:<field or message full name>:<rule>
+# Regenerate with:  PLANTON_REGEN_RULE_REGEX_BASELINE=1 go test ./pkg/ruleregex/
+violations:
+  - catalog/auth0/auth0clientfrommetadatadocument/v1alpha1/spec.proto:dev.planton.auth0.auth0clientfrommetadatadocument.v1alpha1.Auth0ClientFromMetadataDocumentSpec.external_client_id:posix-class
+  - catalog/cloudflare/cloudflarezerotrustaccessgroup/v1alpha1/spec.proto:dev.planton.cloudflare.cloudflarezerotrustaccessgroup.v1alpha1.AccessRuleServiceTokenTag.key:unicode-class
+  - catalog/cloudflare/cloudflarezerotrustaccesspolicy/v1alpha1/spec.proto:dev.planton.cloudflare.cloudflarezerotrustaccesspolicy.v1alpha1.AccessRuleServiceTokenTag.key:unicode-class

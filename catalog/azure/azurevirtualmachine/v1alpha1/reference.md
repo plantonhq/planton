@@ -1301,11 +1301,13 @@ is true; false hard-locks the VM against any extension install.
 
 `enum`
 
-The disk controller the VM presents to the OS. Unspecified applies
-Azure's default for the size/image (SCSI today). NVME requires a
-supported size + Gen2 image and delivers higher disk throughput.
-Changing it deallocates the VM, then starts it again if it was
-running.
+The disk controller the VM presents to the OS. Unspecified lets
+Azure choose: on a Generation 2 image it picks the controller the
+size and the OS disk support (NVME on NVMe-only sizes such as the
+v6 series, which need an NVMe-tagged image); a Generation 1 image
+gets SCSI. NVME requires a supported size and a Gen2 image, and
+delivers higher disk throughput. Changing it deallocates the VM,
+then starts it again if it was running.
 
 Allowed values (use exactly as shown):
 

@@ -139,7 +139,7 @@ message KubernetesPrometheusRuleGroup {
   // Case-insensitive. Unset, Thanos Ruler's own default applies.
   optional string partial_response_strategy = 5 [
     json_name = "partial_response_strategy",
-    (buf.validate.field).string.pattern = "^(?i)(abort|warn)?$"
+    (buf.validate.field).string.pattern = "(?i)^(abort|warn)?$"
   ];
 
   // Labels added to, or overwriting, every series or alert the group's rules

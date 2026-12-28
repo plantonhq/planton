@@ -537,7 +537,7 @@ const file_catalog_digitalocean_digitaloceandatabasecluster_v1alpha1_spec_proto_
 	"\x13sql_mode_mysql_only\x12'sql_mode applies only to MySQL clusters\x1a'this.sql_mode == '' || this.engine == 2\x1a\x9c\x01\n" +
 	"\x1ceviction_policy_caching_only\x128eviction_policy applies only to Redis or Valkey clusters\x1aBthis.eviction_policy == '' || this.engine == 3 || this.engine == 7J\x04\b\x0e\x10\x0f\"\xcb\x01\n" +
 	",DigitalOceanDatabaseClusterMaintenanceWindow\x12\\\n" +
-	"\x03day\x18\x01 \x01(\tBJ\xbaHG\xc8\x01\x01rB2@^(?i)(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$R\x03day\x12=\n" +
+	"\x03day\x18\x01 \x01(\tBJ\xbaHG\xc8\x01\x01rB2@(?i)^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$R\x03day\x12=\n" +
 	"\x04hour\x18\x02 \x01(\tB)\xbaH&\xc8\x01\x01r!2\x1f^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$R\x04hour\"\x87\x01\n" +
 	"(DigitalOceanDatabaseClusterBackupRestore\x12/\n" +
 	"\rdatabase_name\x18\x01 \x01(\tB\n" +

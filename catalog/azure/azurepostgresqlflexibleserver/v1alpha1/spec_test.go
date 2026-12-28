@@ -247,10 +247,18 @@ var _ = ginkgo.Describe("AzurePostgresqlFlexibleServerSpec Validation Tests", fu
 		})
 
 		ginkgo.It("should reject a reserved administrator login", func() {
-			for _, login := range []string{"azure_superuser", "admin", "Administrator", "pg_reader"} {
+			for _, login := range []string{"azure_superuser", "admin", "Administrator", "pg_reader", "PG_Reader"} {
 				input := minimalSpec()
 				input.Spec.AdministratorLogin = login
 				gomega.Expect(protovalidate.Validate(input)).ToNot(gomega.BeNil(), "login %q must be rejected", login)
+			}
+		})
+
+		ginkgo.It("should accept a login that only contains a reserved word", func() {
+			for _, login := range []string{"labadmin", "adminuser", "app_pg_owner"} {
+				input := minimalSpec()
+				input.Spec.AdministratorLogin = login
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil(), "login %q must be accepted", login)
 			}
 		})
 

@@ -389,7 +389,9 @@ The VM size every instance uses, e.g. "Standard_D2s_v3",
 "Standard_B2s". On a FLEXIBLE scale set the special value "Mix"
 activates sku_profile (mixed sizes with an allocation strategy).
 Resizing updates in place and rolls instances per the upgrade
-policy.
+policy. A scale set can't choose its disk controller: Azure picks
+it from the size and the image, so an NVMe-only size (the v6
+series) deploys with an NVMe-tagged Generation 2 image as is.
 
 - rule: {"required":true,"string":{"minLen":"1"}}
 

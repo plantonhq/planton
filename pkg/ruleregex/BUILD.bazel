@@ -1,0 +1,31 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "ruleregex",
+    srcs = [
+        "baseline.go",
+        "cel.go",
+        "pattern.go",
+        "ruleregex.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/ruleregex",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//pkg/catalogkindreflect",
+        "@build_buf_gen_go_bufbuild_protovalidate_protocolbuffers_go//buf/validate",
+        "@in_gopkg_yaml_v3//:yaml_v3",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//reflect/protoregistry",
+    ],
+)
+
+go_test(
+    name = "ruleregex_test",
+    srcs = [
+        "pattern_test.go",
+        "ruleregex_test.go",
+    ],
+    data = ["baseline.yaml"],
+    embed = [":ruleregex"],
+)
