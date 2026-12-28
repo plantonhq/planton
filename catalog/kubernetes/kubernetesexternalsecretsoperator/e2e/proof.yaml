@@ -122,3 +122,4 @@ spec:
             - minimal
             - tuned
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          update_act: none

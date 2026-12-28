@@ -19,6 +19,7 @@ spec:
           scenarios:
             - sink-writer
           source: e2e-prove run on 2026-12-24T12:27:01Z
+          update_act: none
         - engine: pulumi
           granted:
             - key: ManageBucketIamGrant

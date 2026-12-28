@@ -25,6 +25,7 @@ spec:
             - independent-flags
             - routes-config-existing-peering
           source: e2e-prove run on 2026-12-23T01:45:48Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageNetworkPeering

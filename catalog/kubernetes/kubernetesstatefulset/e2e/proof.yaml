@@ -101,3 +101,4 @@ spec:
             - with-secrets
             - with-update-strategy
           source: e2e-prove run on 2026-12-25T14:53:47Z
+          update_act: updated

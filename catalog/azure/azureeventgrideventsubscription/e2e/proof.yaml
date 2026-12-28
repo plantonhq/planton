@@ -39,3 +39,4 @@ spec:
             - minimal
             - system-topic
           source: e2e-prove run on 2026-12-23T11:02:43Z
+          update_act: none

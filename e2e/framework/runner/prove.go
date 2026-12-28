@@ -62,6 +62,11 @@ type ProveResult struct {
 	// whose module moved under the run (another session's edit), because the
 	// proof would name bytes no lane ran.
 	ModuleDigest string `json:"moduleDigest,omitempty"`
+	// UpdateAct is what the lane's second act did, read from the engine's
+	// plan (UpdateActInPlace, UpdateActReplaced, UpdateActUpdated), or
+	// UpdateActNone when the scenario has no second act. Empty in a result
+	// written before acts were recorded: unknown, never none.
+	UpdateAct string `json:"updateAct,omitempty"`
 	// RecipeDigest is the kind's import recipe digest when the lane
 	// started: the recipe its import round-trip tested. A proof never
 	// credits an import to a recipe that changed after.
@@ -122,6 +127,8 @@ func newProveRecorder(tc *provider.KindTestContext, scenarioManifest string) *pr
 		Scenario: ScenarioSlug(scenarioManifest),
 		Engine:   tc.Engine,
 		Import:   ProveImportResult{Result: "not_attempted"},
+		// A second act that passes replaces this (recordUpdate).
+		UpdateAct: UpdateActNone,
 	}}
 	if ProveMode() {
 		// A digest that cannot be read leaves the field empty, which the
@@ -147,6 +154,11 @@ func (r *proveRecorder) recordGrant(ctx context.Context, tc *provider.KindTestCo
 	for _, g := range groups {
 		r.result.Granted = append(r.result.Granted, ProveGrantedGroup{Key: g.Key, Reach: g.Reach.String(), Permissions: g.Permissions})
 	}
+}
+
+// recordUpdate notes what the lane's passing second act did.
+func (r *proveRecorder) recordUpdate(act string) {
+	r.result.UpdateAct = act
 }
 
 // recordFailure notes the lane's first failure and, when the cloud refused a

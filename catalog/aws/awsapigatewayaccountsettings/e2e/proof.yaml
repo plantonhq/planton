@@ -24,3 +24,4 @@ spec:
           scenarios:
             - logging-role
           source: e2e-prove run on 2026-12-23T03:42:29Z
+          update_act: none

@@ -21,3 +21,4 @@ spec:
           scenarios:
             - minimal
           source: e2e-prove run on 2026-12-24T03:17:56Z
+          update_act: updated

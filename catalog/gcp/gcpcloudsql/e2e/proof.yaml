@@ -37,6 +37,7 @@ spec:
             - private-postgres
             - public-postgres
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since c50c8e161e; last live run 2026-12-24'
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableSqlAdminApi

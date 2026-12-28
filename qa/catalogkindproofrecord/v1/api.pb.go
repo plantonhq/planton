@@ -24,9 +24,9 @@ const (
 
 // CatalogKindProofRecord records what live runs proved about one kind: that
 // an identity holding exactly the kind's permission manifest -- nothing more
-// -- deployed, updated and destroyed it, on which engine, against which
-// module bytes, and whether the resource then imported the way someone
-// adopting it would. It lives at catalog/<provider>/<kind>/e2e/proof.yaml and
+// -- deployed and destroyed it, whether and how it updated it, on which
+// engine, against which module bytes, and whether the resource then imported
+// the way someone adopting it would. It lives at catalog/<provider>/<kind>/e2e/proof.yaml and
 // is written only by the prover (make e2e-prove), never by hand: it is the
 // output of a run, where the kind's e2e/profile.yaml is the run's input.
 //

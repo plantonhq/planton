@@ -25,3 +25,4 @@ spec:
             - jurisdiction
             - minimal
           source: e2e-prove run on 2026-12-22T09:41:05Z
+          update_act: none

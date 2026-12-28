@@ -69,6 +69,16 @@ const (
 	ReinstallAnnotation = "planton.dev/e2e-reinstall"
 )
 
+// ScenarioRunsUpdateAct reports whether a scenario manifest carries a second
+// act that must pass: UpgradeManifestAnnotation without
+// ExpectUpgradeFailureAnnotation. An expected failure is excluded from
+// proving, so it never counts as an update.
+func ScenarioRunsUpdateAct(manifestPath string) bool {
+	upgrade, _ := ManifestAnnotation(manifestPath, UpgradeManifestAnnotation)
+	expectFailure, _ := ManifestAnnotation(manifestPath, ExpectUpgradeFailureAnnotation)
+	return upgrade != "" && expectFailure == ""
+}
+
 const (
 	PhaseUpgrade           Phase = "UPGRADE"
 	PhaseVerifyUpgraded    Phase = "VERIFY-UPGRADED"
@@ -243,18 +253,25 @@ func expandFirstActOutputs(path string, outputs map[string]string) error {
 	return errors.Wrapf(os.WriteFile(path, []byte(expanded), 0o600), "writing the expanded second act %s", path)
 }
 
-// runUpgrade deploys the second manifest against the same stack. An update
-// can be the first call of a permission (a rule patched, a description
-// changed), so it waits out a grant still propagating as the first deploy
-// does.
-func runUpgrade(tc *provider.KindTestContext, harness provider.Harness, upgradeManifest string) error {
+// runUpgrade deploys the second manifest against the same stack, and says
+// what the update did to the deployed resource (observeUpdateAct), read from
+// the engine's plan before the apply. An update can be the first call of a
+// permission (a rule patched, a description changed), so it waits out a grant
+// still propagating as the first deploy does.
+func runUpgrade(tc *provider.KindTestContext, harness provider.Harness, upgradeManifest string) (string, error) {
 	if err := expandFirstActOutputs(upgradeManifest, tc.FlatOutputs); err != nil {
-		return err
+		return "", err
 	}
 	if err := bindManifest(tc, upgradeManifest); err != nil {
-		return errors.Wrap(err, "binding the upgrade manifest")
+		return "", errors.Wrap(err, "binding the upgrade manifest")
 	}
-	return errors.Wrap(deployWhileGrantsPropagate(tc, harness, func() error { return runDeploy(tc) }), "the upgrade deploy failed")
+	act, err := observeUpdateAct(tc)
+	if err != nil {
+		// The proof then claims an update ran, never how: the act is not
+		// guessed.
+		lanef(tc.T, "  [upgrade] WARN: what the update does could not be read from its plan: %v", err)
+	}
+	return act, errors.Wrap(deployWhileGrantsPropagate(tc, harness, func() error { return runDeploy(tc) }), "the upgrade deploy failed")
 }
 
 // runUpgradeExpectFailure deploys the second manifest expecting the engine to

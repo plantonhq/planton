@@ -69,3 +69,4 @@ spec:
             - with-external-secret-delivery
             - with-tolerations-and-hostpath
           source: e2e-prove run on 2026-12-26T04:09:31Z
+          update_act: none

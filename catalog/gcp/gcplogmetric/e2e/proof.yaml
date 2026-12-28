@@ -29,3 +29,4 @@ spec:
             - distribution
             - minimal
           source: e2e-prove run on 2026-12-22T10:18:06Z
+          update_act: updated

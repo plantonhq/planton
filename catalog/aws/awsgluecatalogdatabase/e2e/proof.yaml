@@ -24,3 +24,4 @@ spec:
           scenarios:
             - full-surface
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ea9f9ef715; last live run 2026-12-22'
+          update_act: updated

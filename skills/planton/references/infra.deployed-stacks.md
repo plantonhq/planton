@@ -190,7 +190,10 @@ what it says:
 That check asks the cloud for what the kind's permission list names, so it
 is only as complete as the list. Each resource's kind carries a verdict
 (`get_catalog_kind`, `planton catalog get <Kind>`): `verified` means a run
-holding exactly the list deployed, updated and destroyed it on that engine;
+holding exactly the list deployed and destroyed it on that engine, and its
+`updateAct` and reason say whether a run also updated it (`in_place`,
+`replaced`, `updated`, or `none`: before changing an existing resource of a
+kind whose act is `none`, say its update permissions are unproven);
 `verified_default_shape` names the spec fields whose permissions no run has
 held; `verified_stale` and `not_verified` say why. Before applying a plan
 whose kinds are not verified on their engine, say so to the person in one

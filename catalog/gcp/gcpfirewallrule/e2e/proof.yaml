@@ -26,3 +26,4 @@ spec:
             - deny-egress-logged
             - minimal
           source: e2e-prove run on 2026-12-25T16:30:15Z
+          update_act: updated

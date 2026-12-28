@@ -176,3 +176,4 @@ spec:
             - ambient
             - minimal
           source: e2e-prove run on 2026-12-26T17:19:12Z
+          update_act: none

@@ -32,3 +32,4 @@ spec:
             - spark-monitoring
             - spark-to-sql
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since d5aed43a8c; last live run 2026-12-25'
+          update_act: updated

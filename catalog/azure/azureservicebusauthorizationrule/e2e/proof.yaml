@@ -43,3 +43,4 @@ spec:
             - queue-scope
             - topic-scope
           source: e2e-prove run on 2026-12-23T18:20:23Z
+          update_act: none

@@ -865,8 +865,8 @@ machine holds. A scenario declaring it lists those variables in
 The GCP harness accepts `declared`: the kind under test runs as a service
 account holding exactly what its `iac/permissions.yaml` grants for the
 scenario, which is what the catalog means by `proven` ("an identity holding
-exactly these permissions -- nothing more -- deployed, updated and destroyed
-this kind"). For each lane it
+exactly these permissions -- nothing more -- deployed and destroyed this kind",
+and updated it where the proof records an update act). For each lane it
 
 - picks every group with no condition, plus each conditional group whose
   spec field the scenario's manifest, or its second act, sets (one identity
@@ -1025,10 +1025,14 @@ the customer what the provider leaves is the kind's GUIDE's job.
 
 A kind's manifest flips from `derived` to `proven` only for what a passing
 declared run showed: every group the lanes granted, on the engines the kind's
-proof record (`e2e/proof.yaml`) names, with the kind deployed, updated and
-destroyed. The prover writes both (below); neither is edited by hand. The update is an
+proof record (`e2e/proof.yaml`) names, with the kind deployed and destroyed.
+The prover writes both (below); neither is edited by hand. The update is an
 `e2e-upgrade-manifest` act (above) for each in-place update the kind takes
 (a description, a label), so the manifest's update permissions are exercised.
+The runner reads that act's own plan before applying it and the proof records
+what it did (`update_act`: `in_place`, `replaced`, or `none` when no second act
+ran or its plan changed nothing); the catalog's verdict says it in a sentence,
+so a kind with no update act reads verified with "No run updated it".
 A kind with nothing to update in place (every field replaces it) proves by
 deploy and destroy, and its notes say so. A conditional group no passing
 scenario granted stays `derived`.

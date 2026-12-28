@@ -29,3 +29,4 @@ spec:
             - minimal
             - restricted-android
           source: e2e-prove run on 2026-12-22T08:23:13Z
+          update_act: updated

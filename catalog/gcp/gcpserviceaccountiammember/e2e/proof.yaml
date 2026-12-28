@@ -19,3 +19,4 @@ spec:
           scenarios:
             - token-creator-self
           source: e2e-prove run on 2026-12-24T03:17:57Z
+          update_act: none

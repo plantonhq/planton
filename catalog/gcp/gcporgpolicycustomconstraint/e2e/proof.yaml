@@ -21,6 +21,7 @@ spec:
           scenarios:
             - minimal
           source: e2e-prove run on 2026-12-22T00:52:04Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageCustomConstraint

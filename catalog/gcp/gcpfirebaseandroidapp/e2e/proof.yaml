@@ -39,3 +39,4 @@ spec:
             - play-integrity
             - with-api-key
           source: e2e-prove run on 2026-12-24T09:43:04Z
+          update_act: updated

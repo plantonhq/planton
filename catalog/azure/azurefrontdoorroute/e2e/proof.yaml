@@ -28,3 +28,4 @@ spec:
             - minimal
             - rule-set-attach
           source: e2e-prove run on 2026-12-24T22:16:20Z
+          update_act: none

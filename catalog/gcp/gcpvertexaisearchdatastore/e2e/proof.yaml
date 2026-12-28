@@ -45,6 +45,7 @@ spec:
             - minimal
             - website-basic-site-search
           source: e2e-prove run on 2026-12-24T18:35:42Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableDiscoveryEngineApi

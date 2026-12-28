@@ -21,6 +21,7 @@ spec:
           scenarios:
             - topic-read-write
           source: e2e-prove run on 2026-12-23T12:26:45Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageAcl

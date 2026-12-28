@@ -30,17 +30,18 @@ questions:
       rds:AddTagsToResource. Is that my setup or Planton's, and what do I do?
     answer: >
       Read the Infra Job record (`planton get infra-job <ij_id> -o json`):
-      `status.permissionRefusal` names the cloud, the permission, the kind and
-      whose refusal it is. `catalog_gap` means Planton's permission list for
-      the kind lacks it, so offer to report it; `outside_grant` means Update
-      the Grant on the connection and run its setup again; `grant_not_applied`
-      means run the setup again or wait a minute; `own_identity` means the
+      `status.permission_refusal` names the cloud, the permission, the kind and
+      whose refusal it is (`refusal_class`). `catalog_gap` means Planton's
+      permission list for the kind lacks it, so offer to report it;
+      `outside_grant` means Update the Grant on the connection;
+      `grant_not_applied` means wait a minute, then follow Verify's
+      `blockedFix`; `own_identity` means the
       company's own identity needs it; `denied_by_policy` means a policy in the
       account refuses it. Read the class, never guess it from the sentence.
     checks:
       - skill: planton
         file: references/craft.planton-cli.md
-        pattern: '`status\.permissionRefusal`'
+        pattern: '`status\.permission_refusal`'
       - skill: planton
         file: references/craft.planton-cli.md
         pattern: '`catalog_gap` \| Planton''s: the kind''s permission list lacks it'
@@ -68,7 +69,7 @@ questions:
         pattern: '--label permission-gap'
       - skill: planton
         file: references/craft.filing-platform-gaps.md
-        pattern: '`status\.permissionRefusal\.class` is `catalog_gap`'
+        pattern: '`status\.permission_refusal\.refusal_class`, `refusalClass` over MCP\) is\s+`catalog_gap`'
   - id: engineer-kind-not-verified
     persona: platform engineer
     question: >

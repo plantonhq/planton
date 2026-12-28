@@ -39,3 +39,4 @@ spec:
             - takeover
             - worker-loader
           source: e2e-prove run on 2026-12-26T07:55:17Z
+          update_act: updated

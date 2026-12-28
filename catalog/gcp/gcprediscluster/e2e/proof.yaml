@@ -29,6 +29,7 @@ spec:
             - ha-backups-aof
             - minimal
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 20e69b3140; last live run 2026-12-25'
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableRedisApis

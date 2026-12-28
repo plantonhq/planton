@@ -34,3 +34,4 @@ spec:
           scenarios:
             - enhanced-fan-out-chain
           source: e2e-prove run on 2026-12-26T12:12:39Z
+          update_act: updated

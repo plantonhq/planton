@@ -38,6 +38,8 @@ func main() {
 	restamp := flag.Bool("restamp-import-digests", false, "rewrite every committed proof's import recipe digest from the files in the commit that wrote it, then exit")
 	recordFromDir := flag.String("record-from", "", "record a finished run again from its folder (build/e2e-prove/<run>), with this recorder and every usual check, then exit")
 	reattestRename := flag.String("reattest-label-rename", "", "a label-key rename map (keys, prefixes, dropped): re-record against today's modules every proof whose module changed only by that rename, list the rest, then exit")
+	backfillActs := flag.Bool("backfill-update-acts", false, "record on every committed OpenTofu proof that predates update acts whether its run updated the kind, from its scenarios as they stood when the run began, then exit")
+	scrubReasons := flag.Bool("scrub-import-reasons", false, "remove the proving machine's paths from every committed proof's import reason, keeping every date and digest, then exit")
 	dryRun := flag.Bool("dry-run", false, "with --reattest-label-rename, print what would change and write nothing")
 	flag.Parse()
 	// The tool is prove mode: the profile rule it applies to pick kinds is
@@ -49,6 +51,18 @@ func main() {
 	root, err := filepath.Abs(*repo)
 	if err != nil {
 		fail(err)
+	}
+	if *backfillActs {
+		if err := backfillUpdateActs(root, *provider); err != nil {
+			fail(err)
+		}
+		return
+	}
+	if *scrubReasons {
+		if err := scrubImportReasons(root, *provider); err != nil {
+			fail(err)
+		}
+		return
 	}
 	if *restamp {
 		if err := restampImportDigests(root, *provider); err != nil {

@@ -27,3 +27,4 @@ spec:
             - rotation
             - tagged-disabled
           source: e2e-prove run on 2026-12-22T09:41:06Z
+          update_act: none

@@ -26,3 +26,4 @@ spec:
           scenarios:
             - sqs-fanout
           source: e2e-prove run on 2026-12-22T15:49:54Z
+          update_act: updated

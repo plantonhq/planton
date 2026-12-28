@@ -31,3 +31,4 @@ spec:
             - disabled-with-metadata
             - minimal
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 0e37404ceb; last live run 2026-12-22'
+          update_act: updated

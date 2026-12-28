@@ -50,6 +50,7 @@ spec:
             - minimal
             - notifications
           source: e2e-prove run on 2026-12-26T12:03:16Z
+          update_act: none
         - engine: pulumi
           granted:
             - key: EnableStorageApi

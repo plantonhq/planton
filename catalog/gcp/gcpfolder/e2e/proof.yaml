@@ -25,6 +25,7 @@ spec:
             - minimal
             - nested
           source: e2e-prove run on 2026-12-24T12:43:21Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageFolder

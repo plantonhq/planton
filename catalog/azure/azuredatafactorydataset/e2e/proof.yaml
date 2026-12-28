@@ -25,3 +25,4 @@ spec:
             - delimited-text-blob
             - sql-table-by-id
           source: e2e-prove run on 2026-12-24T04:03:46Z
+          update_act: none

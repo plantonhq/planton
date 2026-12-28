@@ -139,3 +139,4 @@ spec:
           scenarios:
             - exposed
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4e061d56a1; last live run 2026-12-25'
+          update_act: updated

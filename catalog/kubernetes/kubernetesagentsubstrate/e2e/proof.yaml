@@ -235,3 +235,4 @@ spec:
             - next-minor
             - release-move
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 13a74df559; last live run 2026-12-25'
+          update_act: updated

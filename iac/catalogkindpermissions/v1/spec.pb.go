@@ -32,8 +32,8 @@ const (
 	// against a live cloud account.
 	Provenance_derived Provenance = 1
 	// Proven by a live run: an identity holding exactly these permissions --
-	// nothing more -- deployed, updated and destroyed this kind through
-	// Planton. The strongest claim: the entries are enough, observed against a
+	// nothing more -- deployed and destroyed this kind through Planton, and
+	// updated it where the kind's proof records an update act. The strongest claim: the entries are enough, observed against a
 	// real cloud account. (Not that every entry was called: a provider's logs
 	// record writes but not most reads, so sufficiency is what a run can show.)
 	Provenance_proven Provenance = 2

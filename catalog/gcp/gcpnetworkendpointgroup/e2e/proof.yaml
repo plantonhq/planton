@@ -35,6 +35,7 @@ spec:
             - global-internet-fqdn
             - zonal-vm-endpoint
           source: e2e-prove run on 2026-12-22T00:22:18Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageZonalNetworkEndpointGroup

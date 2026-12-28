@@ -38,6 +38,28 @@ message EngineProof {
   // Where the proof came from: the prover run's id, or the commit a backfill
   // read it from.
   string source = 8;
+  // What the run's update act did to the deployed resource, read from the
+  // engine's own plan of the second act. It says which part of "deployed,
+  // updated and destroyed" the proof holds: a proof whose scenarios run no
+  // second act proves the deploy and the destroy only.
+  UpdateAct update_act = 9;
+
+  // UpdateAct is what a scenario's second act (planton.dev/e2e-upgrade-manifest)
+  // did, as the engine planned it. Across a proof's scenarios the strongest
+  // act wins: in_place, then replaced, then updated, then none.
+  enum UpdateAct {
+    // Not recorded: the proof predates the field.
+    update_act_unspecified = 0;
+    // The second act changed the resource and replaced none of it.
+    in_place = 1;
+    // The second act deleted and re-created some of it.
+    replaced = 2;
+    // A second act ran and passed, but what it did was not observed: proofs
+    // recorded before the act was read from the plan.
+    updated = 3;
+    // No second act ran, or its plan changed nothing.
+    none = 4;
+  }
 }
 
 // GrantedGroup is one manifest group the run's identity held, and where.

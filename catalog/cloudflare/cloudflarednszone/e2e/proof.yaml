@@ -35,3 +35,4 @@ spec:
             - minimal
             - records-portfolio
           source: e2e-prove run on 2026-12-26T11:43:02Z
+          update_act: none

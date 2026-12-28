@@ -82,12 +82,18 @@ var (
 	// ... is not authorized to perform: s3:PutBucketPolicy on resource: "arn:aws:s3:::b" with an explicit deny in a service control policy
 	awsNotAuthorizedPattern = regexp.MustCompile(`is not authorized to perform: ([\w-]+:[\w*]+)(?: on resource: "?([^\s"]+)"?)?(.{0,120})`)
 	awsUnauthorizedPattern  = regexp.MustCompile(`UnauthorizedOperation: You are not authorized to perform this operation`)
+	// operation error Organizations: CreateOrganizationalUnit, https response error StatusCode: 400, RequestID: 5, AccessDeniedException: You don't have permissions to access this resource.
+	// Some services (AWS Organizations among them) refuse without naming the
+	// action. The SDK's frame still names the service and the operation. STS
+	// is left out: a refused credential exchange is a trust fault, never a
+	// missing permission.
+	awsAccessDeniedPattern = regexp.MustCompile(`operation error ([\w ]+): (\w+), https response error StatusCode: 4\d\d, RequestID: [\w-]+, (?:api error )?AccessDenied(?:Exception)?: [^\n]{0,160}`)
 
 	// Permission 'aiplatform.pipelineJobs.create' denied on resource ...
 	// Permission 'firebasestorage.googleapis.com/defaultBucket.create' denied on resource ...
 	// IAM permission 'iam.serviceAccounts.actAs' on 'projects/-/serviceAccounts/x' denied
 	// reason = IAM_PERMISSION_DENIED ... metadata = map[permission:cloudkms.cryptoKeyVersions.useToDecrypt]
-	gcpPermissionDeniedPattern = regexp.MustCompile(`(?:IAM )?[Pp]ermission '((?:[\w-]+\.googleapis\.com/)?[\w.]+)'(?: on '([^']+)')? denied`)
+	gcpPermissionDeniedPattern = regexp.MustCompile(`(?:IAM )?[Pp]ermission '((?:[\w-]+\.googleapis\.com/)?[\w.]+)'(?: on '([^']+)')? denied(?: on resource '([^']+)')?`)
 	gcpIamPermissionDeniedMeta = regexp.MustCompile(`IAM_PERMISSION_DENIED.{0,300}?permission:((?:[\w-]+\.googleapis\.com/)?[\w.]+)`)
 	// Error 403: User not authorized to perform this action. Details: [ { "@type": "type.googleapis.com/google.rpc.ErrorInfo", "domain": "iam.googleapis.com", "metadata": { "permission": "pubsub.schemas.get", "resource": "projects/1/schemas/s" }, "reason": "IAM_PERMISSION_DENIED" } ]
 	// The JSON form of the same ErrorInfo names the permission before the
@@ -168,6 +174,9 @@ func explainAwsRefusal(text string) *Failure {
 	if raw := awsUnauthorizedPattern.FindString(text); raw != "" {
 		return CloudPermissionRefused(&CloudRefusal{Cloud: "aws", Kind: RefusalUnnamed}, "AWS", raw)
 	}
+	if m := awsAccessDeniedPattern.FindStringSubmatch(text); m != nil && m[1] != "STS" {
+		return CloudPermissionRefused(&CloudRefusal{Cloud: "aws", Kind: RefusalUnnamed}, "AWS", m[0])
+	}
 	return nil
 }
 
@@ -201,7 +210,13 @@ func gcpRefusals(text string) []gcpRefusal {
 			continue
 		}
 		m := submatches(text, loc)
-		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), resource: m[2], raw: m[0]})
+		resource := m[2]
+		if resource == "" {
+			// "denied on resource '…'": where the call was, which tells a
+			// project's grant from an organization's.
+			resource = m[3]
+		}
+		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), resource: resource, raw: m[0]})
 	}
 	for _, m := range gcpIamPermissionDeniedMeta.FindAllStringSubmatch(text, -1) {
 		refusals = append(refusals, gcpRefusal{permission: gcpIamPermission(m[1]), raw: m[0]})

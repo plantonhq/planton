@@ -25,6 +25,7 @@ spec:
             - iam-service-account
             - minimal
           source: e2e-prove run on 2026-12-24T19:42:04Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageUser

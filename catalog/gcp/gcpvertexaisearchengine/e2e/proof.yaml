@@ -53,6 +53,7 @@ spec:
             - search-controls-and-widget
             - search-minimal
           source: e2e-prove run on 2026-12-24T09:43:05Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableDiscoveryEngineApi

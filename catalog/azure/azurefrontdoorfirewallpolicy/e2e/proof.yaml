@@ -24,3 +24,4 @@ spec:
             - minimal
             - premium-managed-rules
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 21cce99b86; last live run 2026-12-22'
+          update_act: none

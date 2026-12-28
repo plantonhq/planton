@@ -25,6 +25,7 @@ spec:
           scenarios:
             - basic
           source: e2e-prove run on 2026-12-24T11:02:50Z
+          update_act: none
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

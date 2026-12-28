@@ -24,3 +24,4 @@ spec:
             - condition-ttl
             - minimal
           source: e2e-prove run on 2026-12-23T10:01:31Z
+          update_act: none

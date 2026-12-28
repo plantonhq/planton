@@ -25,3 +25,4 @@ spec:
             - ns-absolute-name
             - srv-structured
           source: e2e-prove run on 2026-12-26T11:43:01Z
+          update_act: none

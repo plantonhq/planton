@@ -28,6 +28,7 @@ spec:
             - cloud-resource
             - spark
           source: e2e-prove run on 2026-12-24T14:31:49Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableApi

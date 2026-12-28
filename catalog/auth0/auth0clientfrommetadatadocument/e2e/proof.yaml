@@ -24,3 +24,4 @@ spec:
             - full-settings
             - minimal
           source: e2e-prove run on 2026-12-22T08:58:20Z
+          update_act: none

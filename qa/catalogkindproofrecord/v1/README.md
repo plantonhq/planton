@@ -2,7 +2,7 @@
 
 What live runs proved about one kind, written by the prover to `catalog/<provider>/<kind>/e2e/proof.yaml` and never by hand.
 
-A proof says that an identity holding exactly the kind's `iac/permissions.yaml` (nothing more) deployed, updated and destroyed the kind on one engine, against one module digest, and whether the resource then imported the way someone adopting it would. It is the output of a run; the kind's `e2e/profile.yaml` is the run's input.
+A proof says that an identity holding exactly the kind's `iac/permissions.yaml` (nothing more) deployed and destroyed the kind on one engine, against one module digest; whether a second act updated it, and how (`update_act`: changed in place, replaced, updated without being observed, or not at all); and whether the resource then imported the way someone adopting it would. It is the output of a run; the kind's `e2e/profile.yaml` is the run's input.
 
 ## Who reads it
 

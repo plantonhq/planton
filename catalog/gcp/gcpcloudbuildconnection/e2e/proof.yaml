@@ -31,6 +31,7 @@ spec:
           scenarios:
             - github-connection
           source: e2e-prove run on 2026-12-24T12:27:01Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableCloudBuildApi

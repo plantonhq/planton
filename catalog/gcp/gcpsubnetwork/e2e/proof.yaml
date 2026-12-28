@@ -31,6 +31,7 @@ spec:
           scenarios:
             - minimal
           source: e2e-prove run on 2026-12-23T10:18:46Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableComputeApi

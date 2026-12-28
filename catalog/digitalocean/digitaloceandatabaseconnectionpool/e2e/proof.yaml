@@ -29,3 +29,4 @@ spec:
             - inbound-user
             - minimal
           source: e2e-prove run on 2026-12-23T00:46:55Z
+          update_act: none

@@ -122,6 +122,9 @@ func owedScenarios(root, provider, kind string) ([]owedScenario, error) {
 type laneAccount struct {
 	started map[string]map[string]bool
 	skipped map[string]map[string]string
+	// startedAt is the first event's time: when the run began. A proof
+	// recorded from the run, now or again later, carries this date.
+	startedAt time.Time
 }
 
 // readLaneAccount reads the run's lanes.jsonl; a missing file is an empty
@@ -144,12 +147,16 @@ func parseLaneAccount(stream io.Reader) laneAccount {
 	scanner.Buffer(make([]byte, 1024*1024), 16*1024*1024)
 	for scanner.Scan() {
 		var event struct {
+			Time   time.Time
 			Action string
 			Test   string
 			Output string
 		}
 		if json.Unmarshal(scanner.Bytes(), &event) != nil {
 			continue
+		}
+		if account.startedAt.IsZero() && !event.Time.IsZero() {
+			account.startedAt = event.Time.UTC()
 		}
 		top, rest, ok := strings.Cut(event.Test, "/")
 		if !ok {
@@ -258,6 +265,10 @@ func record(a runAccount) (string, error) {
 		seen[s.Kind] = true
 	}
 	lanes := readLaneAccount(filepath.Join(a.runDir, "lanes.jsonl"))
+	ranAt := lanes.startedAt
+	if ranAt.IsZero() {
+		ranAt = time.Now().UTC()
+	}
 	all := outcomes(a.results)
 	// A kind whose lane started a scenario but wrote no result at all is
 	// still held to what it owed.
@@ -294,7 +305,7 @@ func record(a runAccount) (string, error) {
 			continue
 		}
 		if len(o.failures) == 0 {
-			if reason := writeProof(a.root, a.provider, o.kind, o.proved); reason != "" {
+			if reason := writeProof(a.root, a.provider, o.kind, o.proved, ranAt); reason != "" {
 				skipped = append(skipped, skippedEntry{Kind: o.kind, Reason: reason})
 				continue
 			}
@@ -378,7 +389,7 @@ func pendingProof(root, provider, kind string) bool {
 // nothing, or "" once it wrote: a proof names the module digest its lanes
 // started on, so a module that moved during the run (another session's
 // commit) gets no proof.
-func writeProof(root, provider, kind string, proved []runner.ProveResult) string {
+func writeProof(root, provider, kind string, proved []runner.ProveResult, ranAt time.Time) string {
 	digest, err := modulefiles.TerraformDigest(modulefiles.WorkingTree(root), runner.ModuleDirOf(provider, kind))
 	if err != nil {
 		return "its module digest could not be read: " + err.Error()
@@ -388,13 +399,15 @@ func writeProof(root, provider, kind string, proved []runner.ProveResult) string
 			return "its OpenTofu module changed while the run was proving it; run it again"
 		}
 	}
-	if err := writeProofAt(root, provider, kind, digest, proved); err != nil {
+	if err := writeProofAt(root, provider, kind, digest, proved, ranAt); err != nil {
 		return "its proof could not be recorded: " + err.Error()
 	}
 	return ""
 }
 
-func writeProofAt(root, provider, kind, digest string, proved []runner.ProveResult) error {
+// writeProofAt writes the kind's proof as of ranAt, the run's start: a run
+// recorded again later keeps the day it ran.
+func writeProofAt(root, provider, kind, digest string, proved []runner.ProveResult, ranAt time.Time) error {
 	recipe, err := catalogbundle.ImportRecipeDigest(filepath.Join(root, "catalog"), provider, kind)
 	if err != nil {
 		return err
@@ -406,9 +419,13 @@ func writeProofAt(root, provider, kind, digest string, proved []runner.ProveResu
 	engine := &proofv1.EngineProof{
 		Engine:       shared.IacProvisioner_tofu,
 		ModuleDigest: digest,
-		ProvenOn:     time.Now().UTC().Format("2006-01-02"),
-		Source:       "e2e-prove run on " + time.Now().UTC().Format(time.RFC3339),
+		ProvenOn:     ranAt.Format("2006-01-02"),
+		Source:       "e2e-prove run on " + ranAt.Format(time.RFC3339),
 		Import:       importProof(proved, recipe),
+		UpdateAct:    provedUpdateAct(root, provider, kind, proved),
+	}
+	if path := catalogbundle.MachinePath(engine.GetImport().GetReason()); path != "" {
+		return fmt.Errorf("its import reason names %s, a path on this machine; a proof's reason is public, so the run's message must not carry it", path)
 	}
 	held := map[string]bool{}
 	perms := map[string]bool{}
@@ -541,4 +558,37 @@ func dropUnowed(o *kindOutcome, owed []owedScenario) {
 	for name := range skip {
 		delete(o.ran, name)
 	}
+}
+
+// provedUpdateAct is the strongest update act across the proving scenarios'
+// lanes. A lane result written before acts were recorded says nothing; the
+// scenario's own manifest then decides whether an update act ran, never how.
+func provedUpdateAct(root, provider, kind string, proved []runner.ProveResult) proofv1.EngineProof_UpdateAct {
+	var acts []string
+	for _, r := range proved {
+		act := r.UpdateAct
+		if act == "" {
+			act = runner.UpdateActNone
+			if runner.ScenarioRunsUpdateAct(filepath.Join(root, "catalog", provider, kind, "e2e", "scenarios", r.Scenario+".yaml")) {
+				act = runner.UpdateActUpdated
+			}
+		}
+		acts = append(acts, act)
+	}
+	return updateActOf(runner.StrongestUpdateAct(acts...))
+}
+
+// updateActOf is the proof record's spelling of a lane's update act.
+func updateActOf(act string) proofv1.EngineProof_UpdateAct {
+	switch act {
+	case runner.UpdateActInPlace:
+		return proofv1.EngineProof_in_place
+	case runner.UpdateActReplaced:
+		return proofv1.EngineProof_replaced
+	case runner.UpdateActUpdated:
+		return proofv1.EngineProof_updated
+	case runner.UpdateActNone:
+		return proofv1.EngineProof_none
+	}
+	return proofv1.EngineProof_update_act_unspecified
 }

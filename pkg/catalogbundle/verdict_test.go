@@ -176,3 +176,52 @@ func TestADeferredKindsImportVerdictGivesItsReason(t *testing.T) {
 		t.Fatalf("got %+v", imp)
 	}
 }
+
+// A verified proof says, in its reason, what its update act did; a kind no
+// run updated stays verified and says so.
+func TestTheUpdateActIsSaidInTheReason(t *testing.T) {
+	allPerms := []string{"sql.instances.create", "sql.instances.delete", "cloudkms.cryptoKeys.get"}
+	cases := []struct {
+		act        proofv1.EngineProof_UpdateAct
+		wantAct    string
+		wantReason string
+	}{
+		{proofv1.EngineProof_in_place, "in_place", "It was also changed in place."},
+		{proofv1.EngineProof_replaced, "replaced", "It was also updated by replacement."},
+		{proofv1.EngineProof_updated, "updated", "It was also updated."},
+		{proofv1.EngineProof_none, "none", "No run updated it, so the permissions an update needs rest on the catalog's list."},
+		{proofv1.EngineProof_update_act_unspecified, "", ""},
+	}
+	for _, c := range cases {
+		proof := tofuProof("d1", []string{"ManageInstance", "UseKey"}, allPerms)
+		proof.GetSpec().GetEngines()[0].UpdateAct = c.act
+		in := verdictInputs{manifest: verdictManifest(), proof: proof, engines: []string{engineTofu}, terraformDigest: "d1", hasImportRecipe: true, importRecipeDigest: "r1"}
+		perms, _ := computeVerdicts(in)
+		got := perms[engineTofu]
+		if got.State != VerdictVerified || got.UpdateAct != c.wantAct || got.Reason != c.wantReason {
+			t.Errorf("act %v: got state %q, updateAct %q, reason %q; want verified, %q, %q", c.act, got.State, got.UpdateAct, got.Reason, c.wantAct, c.wantReason)
+		}
+	}
+
+	// A default-shape verdict keeps its own sentence and adds the act's.
+	proof := tofuProof("d1", []string{"ManageInstance"}, []string{"sql.instances.create", "sql.instances.delete"})
+	proof.GetSpec().GetEngines()[0].UpdateAct = proofv1.EngineProof_none
+	perms, _ := computeVerdicts(verdictInputs{manifest: verdictManifest(), proof: proof, engines: []string{engineTofu}, terraformDigest: "d1"})
+	want := "Proven for deployments that set none of its optional features; the permissions behind the listed spec fields were never held by a passing run. No run updated it, so the permissions an update needs rest on the catalog's list."
+	if got := perms[engineTofu]; got.State != VerdictVerifiedDefaultShape || got.Reason != want {
+		t.Errorf("default shape: got %q %q", got.State, got.Reason)
+	}
+}
+
+func TestAReasonNeverNamesThisMachine(t *testing.T) {
+	for reason, want := range map[string]string{
+		"plan after blind re-import updates x; deployed state kept at /var/folders/wl/2_91/T/planton-e2e-tf-1/terraform.tfstate.pre-roundtrip": "/var/folders/wl/2_91/T/planton-e2e-tf-1/terraform.tfstate.pre-roundtrip",
+		"loading manifest /Users/someone/scm/planton/catalog/x.yaml":                                                                           "/Users/someone/scm/planton/catalog/x.yaml",
+		"the container wrote /tmp/cache and stopped":                                                                                           "",
+		"No import recipe exists for this kind yet.":                                                                                           "",
+	} {
+		if got := MachinePath(reason); got != want {
+			t.Errorf("MachinePath(%q) = %q, want %q", reason, got, want)
+		}
+	}
+}

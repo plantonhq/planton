@@ -42,3 +42,4 @@ spec:
             - with-annotations
             - with-labels
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a543a3346a; last live run 2026-12-25'
+          update_act: none

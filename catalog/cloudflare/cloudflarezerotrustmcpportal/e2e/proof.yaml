@@ -22,3 +22,4 @@ spec:
             - minimal
             - with-server
           source: e2e-prove run on 2026-12-22T11:43:32Z
+          update_act: none

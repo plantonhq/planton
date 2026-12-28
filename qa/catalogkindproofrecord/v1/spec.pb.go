@@ -84,6 +84,70 @@ func (ImportResult) EnumDescriptor() ([]byte, []int) {
 	return file_qa_catalogkindproofrecord_v1_spec_proto_rawDescGZIP(), []int{0}
 }
 
+// UpdateAct is what a scenario's second act (planton.dev/e2e-upgrade-manifest)
+// did, as the engine planned it. Across a proof's scenarios the strongest
+// act wins: in_place, then replaced, then updated, then none.
+type EngineProof_UpdateAct int32
+
+const (
+	// Not recorded: the proof predates the field.
+	EngineProof_update_act_unspecified EngineProof_UpdateAct = 0
+	// The second act changed the resource and replaced none of it.
+	EngineProof_in_place EngineProof_UpdateAct = 1
+	// The second act deleted and re-created some of it.
+	EngineProof_replaced EngineProof_UpdateAct = 2
+	// A second act ran and passed, but what it did was not observed: proofs
+	// recorded before the act was read from the plan.
+	EngineProof_updated EngineProof_UpdateAct = 3
+	// No second act ran, or its plan changed nothing.
+	EngineProof_none EngineProof_UpdateAct = 4
+)
+
+// Enum value maps for EngineProof_UpdateAct.
+var (
+	EngineProof_UpdateAct_name = map[int32]string{
+		0: "update_act_unspecified",
+		1: "in_place",
+		2: "replaced",
+		3: "updated",
+		4: "none",
+	}
+	EngineProof_UpdateAct_value = map[string]int32{
+		"update_act_unspecified": 0,
+		"in_place":               1,
+		"replaced":               2,
+		"updated":                3,
+		"none":                   4,
+	}
+)
+
+func (x EngineProof_UpdateAct) Enum() *EngineProof_UpdateAct {
+	p := new(EngineProof_UpdateAct)
+	*p = x
+	return p
+}
+
+func (x EngineProof_UpdateAct) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EngineProof_UpdateAct) Descriptor() protoreflect.EnumDescriptor {
+	return file_qa_catalogkindproofrecord_v1_spec_proto_enumTypes[1].Descriptor()
+}
+
+func (EngineProof_UpdateAct) Type() protoreflect.EnumType {
+	return &file_qa_catalogkindproofrecord_v1_spec_proto_enumTypes[1]
+}
+
+func (x EngineProof_UpdateAct) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EngineProof_UpdateAct.Descriptor instead.
+func (EngineProof_UpdateAct) EnumDescriptor() ([]byte, []int) {
+	return file_qa_catalogkindproofrecord_v1_spec_proto_rawDescGZIP(), []int{1, 0}
+}
+
 // CatalogKindProofRecordSpec holds one proof per engine a live run proved the
 // kind on. An engine with no entry was never proven; its verdict says so.
 type CatalogKindProofRecordSpec struct {
@@ -157,7 +221,12 @@ type EngineProof struct {
 	Import *ImportProof `protobuf:"bytes,7,opt,name=import,proto3" json:"import,omitempty"`
 	// Where the proof came from: the prover run's id, or the commit a backfill
 	// read it from.
-	Source        string `protobuf:"bytes,8,opt,name=source,proto3" json:"source,omitempty"`
+	Source string `protobuf:"bytes,8,opt,name=source,proto3" json:"source,omitempty"`
+	// What the run's update act did to the deployed resource, read from the
+	// engine's own plan of the second act. It says which part of "deployed,
+	// updated and destroyed" the proof holds: a proof whose scenarios run no
+	// second act proves the deploy and the destroy only.
+	UpdateAct     EngineProof_UpdateAct `protobuf:"varint,9,opt,name=update_act,json=updateAct,proto3,enum=dev.planton.qa.catalogkindproofrecord.v1.EngineProof_UpdateAct" json:"update_act,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -246,6 +315,13 @@ func (x *EngineProof) GetSource() string {
 		return x.Source
 	}
 	return ""
+}
+
+func (x *EngineProof) GetUpdateAct() EngineProof_UpdateAct {
+	if x != nil {
+		return x.UpdateAct
+	}
+	return EngineProof_update_act_unspecified
 }
 
 // GrantedGroup is one manifest group the run's identity held, and where.
@@ -383,7 +459,7 @@ const file_qa_catalogkindproofrecord_v1_spec_proto_rawDesc = "" +
 	"\n" +
 	"'qa/catalogkindproofrecord/v1/spec.proto\x12(dev.planton.qa.catalogkindproofrecord.v1\x1a(iac/catalogkindpermissions/v1/spec.proto\x1a\x10shared/iac.proto\"m\n" +
 	"\x1aCatalogKindProofRecordSpec\x12O\n" +
-	"\aengines\x18\x01 \x03(\v25.dev.planton.qa.catalogkindproofrecord.v1.EngineProofR\aengines\"\x93\x03\n" +
+	"\aengines\x18\x01 \x03(\v25.dev.planton.qa.catalogkindproofrecord.v1.EngineProofR\aengines\"\xcf\x04\n" +
 	"\vEngineProof\x12:\n" +
 	"\x06engine\x18\x01 \x01(\x0e2\".dev.planton.shared.IacProvisionerR\x06engine\x12#\n" +
 	"\rmodule_digest\x18\x02 \x01(\tR\fmoduleDigest\x12\x1b\n" +
@@ -392,7 +468,15 @@ const file_qa_catalogkindproofrecord_v1_spec_proto_rawDesc = "" +
 	"\agranted\x18\x05 \x03(\v26.dev.planton.qa.catalogkindproofrecord.v1.GrantedGroupR\agranted\x12/\n" +
 	"\x13granted_permissions\x18\x06 \x03(\tR\x12grantedPermissions\x12M\n" +
 	"\x06import\x18\a \x01(\v25.dev.planton.qa.catalogkindproofrecord.v1.ImportProofR\x06import\x12\x16\n" +
-	"\x06source\x18\b \x01(\tR\x06source\"r\n" +
+	"\x06source\x18\b \x01(\tR\x06source\x12^\n" +
+	"\n" +
+	"update_act\x18\t \x01(\x0e2?.dev.planton.qa.catalogkindproofrecord.v1.EngineProof.UpdateActR\tupdateAct\"Z\n" +
+	"\tUpdateAct\x12\x1a\n" +
+	"\x16update_act_unspecified\x10\x00\x12\f\n" +
+	"\bin_place\x10\x01\x12\f\n" +
+	"\breplaced\x10\x02\x12\v\n" +
+	"\aupdated\x10\x03\x12\b\n" +
+	"\x04none\x10\x04\"r\n" +
 	"\fGrantedGroup\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12P\n" +
 	"\x05reach\x18\x02 \x01(\x0e2:.dev.planton.iac.catalogkindpermissions.v1.PermissionReachR\x05reach\"\xcb\x01\n" +
@@ -422,29 +506,31 @@ func file_qa_catalogkindproofrecord_v1_spec_proto_rawDescGZIP() []byte {
 	return file_qa_catalogkindproofrecord_v1_spec_proto_rawDescData
 }
 
-var file_qa_catalogkindproofrecord_v1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_qa_catalogkindproofrecord_v1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_qa_catalogkindproofrecord_v1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_qa_catalogkindproofrecord_v1_spec_proto_goTypes = []any{
 	(ImportResult)(0),                  // 0: dev.planton.qa.catalogkindproofrecord.v1.ImportResult
-	(*CatalogKindProofRecordSpec)(nil), // 1: dev.planton.qa.catalogkindproofrecord.v1.CatalogKindProofRecordSpec
-	(*EngineProof)(nil),                // 2: dev.planton.qa.catalogkindproofrecord.v1.EngineProof
-	(*GrantedGroup)(nil),               // 3: dev.planton.qa.catalogkindproofrecord.v1.GrantedGroup
-	(*ImportProof)(nil),                // 4: dev.planton.qa.catalogkindproofrecord.v1.ImportProof
-	(shared.IacProvisioner)(0),         // 5: dev.planton.shared.IacProvisioner
-	(v1.PermissionReach)(0),            // 6: dev.planton.iac.catalogkindpermissions.v1.PermissionReach
+	(EngineProof_UpdateAct)(0),         // 1: dev.planton.qa.catalogkindproofrecord.v1.EngineProof.UpdateAct
+	(*CatalogKindProofRecordSpec)(nil), // 2: dev.planton.qa.catalogkindproofrecord.v1.CatalogKindProofRecordSpec
+	(*EngineProof)(nil),                // 3: dev.planton.qa.catalogkindproofrecord.v1.EngineProof
+	(*GrantedGroup)(nil),               // 4: dev.planton.qa.catalogkindproofrecord.v1.GrantedGroup
+	(*ImportProof)(nil),                // 5: dev.planton.qa.catalogkindproofrecord.v1.ImportProof
+	(shared.IacProvisioner)(0),         // 6: dev.planton.shared.IacProvisioner
+	(v1.PermissionReach)(0),            // 7: dev.planton.iac.catalogkindpermissions.v1.PermissionReach
 }
 var file_qa_catalogkindproofrecord_v1_spec_proto_depIdxs = []int32{
-	2, // 0: dev.planton.qa.catalogkindproofrecord.v1.CatalogKindProofRecordSpec.engines:type_name -> dev.planton.qa.catalogkindproofrecord.v1.EngineProof
-	5, // 1: dev.planton.qa.catalogkindproofrecord.v1.EngineProof.engine:type_name -> dev.planton.shared.IacProvisioner
-	3, // 2: dev.planton.qa.catalogkindproofrecord.v1.EngineProof.granted:type_name -> dev.planton.qa.catalogkindproofrecord.v1.GrantedGroup
-	4, // 3: dev.planton.qa.catalogkindproofrecord.v1.EngineProof.import:type_name -> dev.planton.qa.catalogkindproofrecord.v1.ImportProof
-	6, // 4: dev.planton.qa.catalogkindproofrecord.v1.GrantedGroup.reach:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionReach
-	0, // 5: dev.planton.qa.catalogkindproofrecord.v1.ImportProof.result:type_name -> dev.planton.qa.catalogkindproofrecord.v1.ImportResult
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	3, // 0: dev.planton.qa.catalogkindproofrecord.v1.CatalogKindProofRecordSpec.engines:type_name -> dev.planton.qa.catalogkindproofrecord.v1.EngineProof
+	6, // 1: dev.planton.qa.catalogkindproofrecord.v1.EngineProof.engine:type_name -> dev.planton.shared.IacProvisioner
+	4, // 2: dev.planton.qa.catalogkindproofrecord.v1.EngineProof.granted:type_name -> dev.planton.qa.catalogkindproofrecord.v1.GrantedGroup
+	5, // 3: dev.planton.qa.catalogkindproofrecord.v1.EngineProof.import:type_name -> dev.planton.qa.catalogkindproofrecord.v1.ImportProof
+	1, // 4: dev.planton.qa.catalogkindproofrecord.v1.EngineProof.update_act:type_name -> dev.planton.qa.catalogkindproofrecord.v1.EngineProof.UpdateAct
+	7, // 5: dev.planton.qa.catalogkindproofrecord.v1.GrantedGroup.reach:type_name -> dev.planton.iac.catalogkindpermissions.v1.PermissionReach
+	0, // 6: dev.planton.qa.catalogkindproofrecord.v1.ImportProof.result:type_name -> dev.planton.qa.catalogkindproofrecord.v1.ImportResult
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_qa_catalogkindproofrecord_v1_spec_proto_init() }
@@ -457,7 +543,7 @@ func file_qa_catalogkindproofrecord_v1_spec_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_qa_catalogkindproofrecord_v1_spec_proto_rawDesc), len(file_qa_catalogkindproofrecord_v1_spec_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      2,
 			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,

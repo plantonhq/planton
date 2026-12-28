@@ -27,3 +27,4 @@ spec:
           scenarios:
             - suppressed-single-alarm
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since aa2c4ce009; last live run 2026-12-22'
+          update_act: updated

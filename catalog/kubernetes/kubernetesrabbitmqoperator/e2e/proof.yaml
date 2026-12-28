@@ -161,3 +161,4 @@ spec:
             - minimal
             - tuned-full
           source: e2e-prove run on 2026-12-23T07:48:23Z
+          update_act: none

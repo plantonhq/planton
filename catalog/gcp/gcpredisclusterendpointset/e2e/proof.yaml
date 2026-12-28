@@ -22,6 +22,7 @@ spec:
           scenarios:
             - two-connections
           source: e2e-prove run on 2026-12-22T00:22:18Z
+          update_act: none
         - engine: pulumi
           granted:
             - key: ManageClusterConnections

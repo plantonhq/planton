@@ -19,3 +19,4 @@ spec:
             - group-on-a-pinned-model
             - minimal
           source: e2e-prove run on 2026-12-23T01:46:18Z
+          update_act: none

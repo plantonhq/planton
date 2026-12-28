@@ -14,7 +14,8 @@ Offer exactly once per distinct gap, right after explaining the shortfall:
 - Validation rejects something the cloud provider actually allows (or
   accepts something it rejects).
 - A deploy failed because the cloud refused a permission Planton's own list
-  for the kind lacks: the Infra Job's `status.permissionRefusal.class` is
+  for the kind lacks: the Infra Job's refusal class
+  (`status.permission_refusal.refusal_class`, `refusalClass` over MCP) is
   `catalog_gap` (`craft.planton-cli.md`, the four-step diagnosis). Any other
   class is the connection's or the account's to fix, never a gap to file.
 
@@ -24,8 +25,9 @@ Do not offer for user mistakes the skill can fix, or for questions.
 
 Before offering, confirm what the job says, in this order:
 
-1. `status.permissionRefusal.class` is `catalog_gap`, read from the job record,
-   not inferred from the error text.
+1. The refusal class is `catalog_gap`, read from the job record, not inferred
+   from the error text, and the refusal's permission is the one the cloud's own
+   error names.
 2. The kind and engine on the refusal match the resource that failed, and the
    job ran Planton's own module (`spec.iacModule.moduleSource` reads
    `platform_artifact`, not `custom_git`). A custom module's gap is the
@@ -35,11 +37,14 @@ The issue is public. Draft it from these fields only, never from anything
 the person's account holds; this replaces the general drafting below, so no
 goal, attempt or versions section:
 
-- **Title:** `[Permission] <Kind> on <OpenTofu|Pulumi> needs <permission>`.
-- **Body:** the kind, the engine, the permission, the cloud's error code, the
-  module digest and the catalog release from the refusal, and what the job
-  was doing, read from its operation (`spec.infraJobOperation`: a create or
-  an update, a destroy).
+- **Title:** `[Permission] <Kind> on <OpenTofu|Pulumi> needs <permission>`
+  (the refusal's engine `tofu` is OpenTofu).
+- **Body:** the kind, the engine, the permission and the cloud's error code,
+  from the refusal; the catalog release, from the job's
+  `status.cost.catalog_release`; the module digest, from the kind's verdict
+  for that engine (`get_catalog_kind`, `permissionsVerdict.<engine>.moduleDigest`);
+  and what the job was doing, read from its operation
+  (`spec.infraJobOperation`: a create or an update, a destroy).
 
 Write the draft to a file under `.scratch/` and show it whole.
 

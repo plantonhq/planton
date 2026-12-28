@@ -23,6 +23,7 @@ spec:
           scenarios:
             - pubsub-sink
           source: e2e-prove run on 2026-12-22T03:04:28Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageConnector

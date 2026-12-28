@@ -21,9 +21,11 @@ const (
 
 // Permission verdict states.
 const (
-	// VerdictVerified: an identity holding exactly the manifest deployed,
-	// updated and destroyed the kind on this engine, at the module bytes it
-	// runs today, and every group the manifest lists was held.
+	// VerdictVerified: an identity holding exactly the manifest deployed and
+	// destroyed the kind on this engine, at the module bytes it runs today,
+	// and every group the manifest lists was held. Whether it also updated
+	// the kind, and how, is UpdateAct, said in the Reason: a kind no run
+	// updated stays verified, because what a deploy needs is proven.
 	VerdictVerified = "verified"
 	// VerdictVerifiedDefaultShape: verified for every deployment that turns
 	// on no optional feature; the groups behind the spec fields in
@@ -56,9 +58,15 @@ const (
 // manifest on one engine.
 type CatalogEntryEngineVerdict struct {
 	State string `json:"state"`
-	// Reason says, in one sentence, why the state is not verified (or how
-	// a verified_default_shape falls short).
+	// Reason says, in a sentence or two, what the proof falls short of: why
+	// the state is not verified, how a verified_default_shape falls short,
+	// and, on every proven state, what the run's update act did
+	// (updateActSentence). Every surface shows it as written.
 	Reason string `json:"reason,omitempty"`
+	// UpdateAct is what the proving run's update act did to the kind:
+	// in_place, replaced, updated (ran, not observed) or none. Empty when no
+	// proof exists or the proof predates the field.
+	UpdateAct string `json:"updateAct,omitempty"`
 	// ProvenOn is the day the proving run passed, YYYY-MM-DD.
 	ProvenOn string `json:"provenOn,omitempty"`
 	// ModuleDigest is the module digest the proving run deployed.
@@ -119,20 +127,55 @@ func engineVerdict(in verdictInputs, groups []permissions.Group, engine string) 
 	if proof == nil {
 		return CatalogEntryEngineVerdict{State: VerdictNotVerified, Reason: unprovenReason(in, engine)}
 	}
-	verdict := CatalogEntryEngineVerdict{ProvenOn: proof.GetProvenOn(), ModuleDigest: proof.GetModuleDigest()}
+	verdict := CatalogEntryEngineVerdict{ProvenOn: proof.GetProvenOn(), ModuleDigest: proof.GetModuleDigest(), UpdateAct: updateActName(proof.GetUpdateAct())}
 	if reason := staleReason(in, proof, groups, engine); reason != "" {
 		verdict.State = VerdictVerifiedStale
-		verdict.Reason = reason
+		verdict.Reason = withUpdateAct(reason, proof.GetUpdateAct())
 		return verdict
 	}
 	if conditions := unprovenConditions(proof, groups); len(conditions) > 0 {
 		verdict.State = VerdictVerifiedDefaultShape
 		verdict.UnprovenConditions = conditions
-		verdict.Reason = "Proven for deployments that set none of its optional features; the permissions behind the listed spec fields were never held by a passing run."
+		verdict.Reason = withUpdateAct("Proven for deployments that set none of its optional features; the permissions behind the listed spec fields were never held by a passing run.", proof.GetUpdateAct())
 		return verdict
 	}
 	verdict.State = VerdictVerified
+	verdict.Reason = updateActSentence(proof.GetUpdateAct())
 	return verdict
+}
+
+// updateActSentence says what the proving run's update act did, as the
+// sentence after a surface's own lead-in ("an identity holding exactly these
+// permissions deployed and destroyed it."). Empty for a proof that predates
+// update acts.
+func updateActSentence(act proofv1.EngineProof_UpdateAct) string {
+	switch act {
+	case proofv1.EngineProof_in_place:
+		return "It was also changed in place."
+	case proofv1.EngineProof_replaced:
+		return "It was also updated by replacement."
+	case proofv1.EngineProof_updated:
+		return "It was also updated."
+	case proofv1.EngineProof_none:
+		return "No run updated it, so the permissions an update needs rest on the catalog's list."
+	}
+	return ""
+}
+
+// withUpdateAct appends the update act's sentence to a reason.
+func withUpdateAct(reason string, act proofv1.EngineProof_UpdateAct) string {
+	if sentence := updateActSentence(act); sentence != "" {
+		return reason + " " + sentence
+	}
+	return reason
+}
+
+// updateActName is the act as the bundle spells it; empty when unrecorded.
+func updateActName(act proofv1.EngineProof_UpdateAct) string {
+	if act == proofv1.EngineProof_update_act_unspecified {
+		return ""
+	}
+	return act.String()
 }
 
 // staleReason says why a proof no longer describes the kind, or "" when it

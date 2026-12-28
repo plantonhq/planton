@@ -35,3 +35,4 @@ spec:
             - api-access
             - minimal
           source: e2e-prove run on 2026-12-22T08:23:45Z
+          update_act: none

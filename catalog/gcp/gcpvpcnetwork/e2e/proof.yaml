@@ -28,6 +28,7 @@ spec:
           scenarios:
             - minimal
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4865df5d9d; last live run 2026-12-24'
+          update_act: none
         - engine: pulumi
           granted:
             - key: EnableComputeApi

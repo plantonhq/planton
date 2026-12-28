@@ -35,3 +35,4 @@ spec:
             - debug-token
             - minimal
           source: e2e-prove run on 2026-12-24T05:07:12Z
+          update_act: updated

@@ -443,7 +443,11 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 						if observer, ok := harness.(provider.UpgradeObserver); ok {
 							observer.UpgradeStarting(upgradedCtx)
 						}
-						return runUpgrade(tc, harness, upgradeManifest)
+						act, err := runUpgrade(tc, harness, upgradeManifest)
+						if err == nil {
+							prove.recordUpdate(act)
+						}
+						return err
 					}},
 					lifecyclePhase{PhaseVerifyUpgraded, func() error {
 						if err := runVerifyOutputs(tc); err != nil {

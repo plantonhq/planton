@@ -34,3 +34,4 @@ spec:
             - free-plan-posture
             - revert-defaults
           source: e2e-prove run on 2026-12-22T12:03:58Z
+          update_act: none

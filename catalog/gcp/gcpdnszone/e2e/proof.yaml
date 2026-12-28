@@ -33,6 +33,7 @@ spec:
             - private-vpc
             - public-zone
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 79e1c574d8; last live run 2026-12-24'
+          update_act: none
         - engine: pulumi
           granted:
             - key: EnableDnsApi

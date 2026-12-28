@@ -110,3 +110,4 @@ spec:
           scenarios:
             - managed-password
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 31d38af2a7; last live run 2026-12-25'
+          update_act: updated

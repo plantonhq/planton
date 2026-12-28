@@ -47,3 +47,4 @@ spec:
             - entra-ssh-login
             - minimal
           source: e2e-prove run on 2026-12-27T22:56:52Z
+          update_act: none

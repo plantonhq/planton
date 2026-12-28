@@ -51,3 +51,4 @@ spec:
           scenarios:
             - minimal
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 1952ec63a0; last live run 2026-12-24'
+          update_act: updated

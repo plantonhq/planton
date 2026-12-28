@@ -26,3 +26,4 @@ spec:
             - kubernetes-nested-retention
             - minimal
           source: e2e-prove run on 2026-12-23T06:58:23Z
+          update_act: none

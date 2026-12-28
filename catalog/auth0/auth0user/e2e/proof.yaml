@@ -30,3 +30,4 @@ spec:
             - minimal
             - with-roles-and-permissions
           source: e2e-prove run on 2026-12-22T14:34:38Z
+          update_act: none

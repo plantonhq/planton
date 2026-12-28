@@ -34,3 +34,4 @@ spec:
           scenarios:
             - memorystore-policy
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since d4caffbd3d; last live run 2026-12-23'
+          update_act: updated

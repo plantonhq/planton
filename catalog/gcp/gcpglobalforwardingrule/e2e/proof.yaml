@@ -60,6 +60,7 @@ spec:
             - minimal
             - regional-external-alb
           source: e2e-prove run on 2026-12-23T15:59:48Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableComputeApi

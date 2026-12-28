@@ -31,14 +31,24 @@ func TestCloudRefusalsNameThePermissionAndItsKind(t *testing.T) {
 			cloud:  "aws", kind: RefusalUnnamed,
 		},
 		{
+			name:   "aws, a service that refuses without naming the action",
+			output: "[ERROR] creating Organizations Organizational Unit (RefusalWalk): operation error Organizations: CreateOrganizationalUnit, https response error StatusCode: 400, RequestID: 55ecfb09-e000-4a33-a94b-294f3b10fa7f, AccessDeniedException: You don't have permissions to access this resource.",
+			cloud:  "aws", kind: RefusalUnnamed,
+		},
+		{
+			name:   "gcp, a permission refused on an organization",
+			output: "Error: Error creating TagKey: googleapi: Error 403: Permission 'resourcemanager.tagKeys.create' denied on resource '//cloudresourcemanager.googleapis.com/organizations/123456789012' (or it may not exist).",
+			cloud:  "gcp", permission: "resourcemanager.tagKeys.create", kind: RefusalPlain, resource: "//cloudresourcemanager.googleapis.com/organizations/123456789012",
+		},
+		{
 			name:   "gcp, a named permission",
 			output: "Error: Error creating PipelineJob: googleapi: Error 403: Permission 'aiplatform.pipelineJobs.create' denied on resource '//aiplatform.googleapis.com/projects/p/locations/us-central1' (or it may not exist).",
-			cloud:  "gcp", permission: "aiplatform.pipelineJobs.create", kind: RefusalPlain,
+			cloud:  "gcp", permission: "aiplatform.pipelineJobs.create", kind: RefusalPlain, resource: "//aiplatform.googleapis.com/projects/p/locations/us-central1",
 		},
 		{
 			name:   "gcp, a permission named by its service host",
 			output: "Error: Error creating DefaultBucket: googleapi: Error 403: Permission 'firebasestorage.googleapis.com/defaultBucket.create' denied on resource '//cloudresourcemanager.googleapis.com/projects/acme-sandbox-123' (or it may not exist).",
-			cloud:  "gcp", permission: "firebasestorage.defaultBucket.create", kind: RefusalPlain,
+			cloud:  "gcp", permission: "firebasestorage.defaultBucket.create", kind: RefusalPlain, resource: "//cloudresourcemanager.googleapis.com/projects/acme-sandbox-123",
 		},
 		{
 			name:   "gcp, an IAM permission on a resource",

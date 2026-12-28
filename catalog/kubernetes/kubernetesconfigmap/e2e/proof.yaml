@@ -28,3 +28,4 @@ spec:
             - minimal
             - with-labels-annotations
           source: e2e-prove run on 2026-12-26T19:17:15Z
+          update_act: none

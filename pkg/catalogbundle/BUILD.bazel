@@ -9,6 +9,7 @@ go_library(
         "conformance.go",
         "entries.go",
         "loader.go",
+        "reasons.go",
         "recipedigest.go",
         "verdict.go",
     ],

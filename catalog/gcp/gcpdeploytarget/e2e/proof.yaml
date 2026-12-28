@@ -31,6 +31,7 @@ spec:
             - execution-configs
             - multi-target
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a339372487; last live run 2026-12-24'
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableCloudDeployApi

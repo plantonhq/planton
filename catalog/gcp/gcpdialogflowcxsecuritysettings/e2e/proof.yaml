@@ -34,6 +34,7 @@ spec:
             - audio-export
             - minimal
           source: e2e-prove run on 2026-12-24T11:02:50Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableDialogflowApi

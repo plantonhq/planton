@@ -25,3 +25,4 @@ spec:
           scenarios:
             - app-data
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61dbaf02c; last live run 2026-12-23'
+          update_act: updated

@@ -387,6 +387,20 @@ func cargoProblems(bundle *Bundle) []string {
 				entry.Kind, entry.ControlSummary, wantControls))
 		}
 		wantPermissions, wantImport := computeVerdicts(verdictInputsFor(entry, c))
+		// A reason is shown to every reader of the catalog: it never names a
+		// path on the machine that proved the kind.
+		reasons := []string{}
+		for _, v := range wantPermissions {
+			reasons = append(reasons, v.Reason)
+		}
+		if wantImport != nil {
+			reasons = append(reasons, wantImport.Reason)
+		}
+		for _, reason := range reasons {
+			if path := MachinePath(reason); path != "" {
+				problems = append(problems, fmt.Sprintf("%s: a verdict reason names %s, a path on the machine that proved it; scrub the proof record (e2eprove --scrub-import-reasons)", entry.Kind, path))
+			}
+		}
 		if !reflect.DeepEqual(entry.PermissionsVerdict, wantPermissions) || !reflect.DeepEqual(entry.ImportVerdict, wantImport) {
 			problems = append(problems, fmt.Sprintf(
 				"%s: the entry's verdicts do not recompute from the aboard cargo -- entry %+v %+v, cargo %+v %+v",

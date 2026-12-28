@@ -27,3 +27,4 @@ spec:
             - full-surface
             - minimal
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e9a9a2f374; last live run 2026-12-23'
+          update_act: none

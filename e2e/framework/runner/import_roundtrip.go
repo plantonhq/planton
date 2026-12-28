@@ -443,9 +443,13 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 			continue
 		}
 		if !rc.Change.Actions.Update() {
+			// Where the state was kept is for the engineer at this machine,
+			// never for the error: the error becomes the proof's public
+			// reason.
+			lanef(tc.T, "  [import-rt] deployed state kept at %s", asidePath)
 			return nil, 0, errors.Errorf(
-				"plan after blind re-import proposes %v on %s -- the recipes imported the wrong resource or missed one; deployed state kept at %s",
-				rc.Change.Actions, address, asidePath)
+				"plan after blind re-import proposes %v on %s -- the recipes imported the wrong resource or missed one",
+				rc.Change.Actions, address)
 		}
 		changed := changedTopLevelAttributes(rc.Change.Before, rc.Change.After)
 		_, changeLogicalName, _, _ := importmap.ParseTofuAddress(address)
@@ -475,9 +479,10 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 			if changeCoveredBySubPaths(rc.Change.Before, rc.Change.After, attribute, normalizedSubPaths[changeLogicalName]) {
 				continue
 			}
+			lanef(tc.T, "  [import-rt] deployed state kept at %s", asidePath)
 			return nil, 0, errors.Errorf(
-				"plan after blind re-import updates %s.%s (changed: %v) -- not a declared config-only/write-normalized attribute of %s nor an import-normalized sub-path of the kind map; deployed state kept at %s",
-				address, attribute, changed, rc.Type, asidePath)
+				"plan after blind re-import updates %s.%s (changed: %v) -- not a declared config-only/write-normalized attribute of %s nor an import-normalized sub-path of the kind map",
+				address, attribute, changed, rc.Type)
 		}
 		lanef(tc.T, "  [import-rt] tolerating declared update on %s: %v (config-only/write-normalized in the %s catalog, or import-normalized in the kind map)",
 			address, changed, tc.Provider)

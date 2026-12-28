@@ -26,3 +26,4 @@ spec:
             - minimal
             - subdomains-only
           source: e2e-prove run on 2026-12-23T11:04:52Z
+          update_act: none

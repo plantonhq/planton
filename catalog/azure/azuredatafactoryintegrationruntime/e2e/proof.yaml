@@ -34,3 +34,4 @@ spec:
             - self-hosted-bridge
             - ssis-stopped
           source: e2e-prove run on 2026-12-24T16:56:44Z
+          update_act: none

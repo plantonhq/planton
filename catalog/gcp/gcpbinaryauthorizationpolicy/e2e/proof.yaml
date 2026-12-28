@@ -28,6 +28,7 @@ spec:
           scenarios:
             - second-project-dry-run
           source: e2e-prove run on 2026-12-24T11:02:49Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableBinaryAuthorizationApi

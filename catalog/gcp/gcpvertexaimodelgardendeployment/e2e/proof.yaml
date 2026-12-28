@@ -33,6 +33,7 @@ spec:
             - dedicated-replicas
             - minimal
           source: e2e-prove run on 2026-12-23T17:34:24Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: EnableAiplatformApi

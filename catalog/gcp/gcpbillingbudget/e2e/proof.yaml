@@ -28,6 +28,7 @@ spec:
             - last-period-forecast
             - minimal
           source: e2e-prove run on 2026-12-21T22:34:15Z
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageBillingBudget

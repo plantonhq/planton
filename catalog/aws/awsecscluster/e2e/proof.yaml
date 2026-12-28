@@ -44,6 +44,7 @@ spec:
             - fargate
             - managed-instances
           source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ac8a15a55a; last live run 2026-12-25'
+          update_act: updated
         - engine: pulumi
           granted:
             - key: ManageCluster

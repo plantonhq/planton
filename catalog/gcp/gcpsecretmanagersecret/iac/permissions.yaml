@@ -19,7 +19,7 @@ spec:
         provenance: proven
         reach: target
         privilege: ordinary
-        notes: "Covers google_project_service enabling secretmanager.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live)."
+        notes: "Covers google_project_service enabling secretmanager.googleapis.com on the target project. disable_on_destroy is false in both modules, so the disable permission is never needed. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed and destroyed it. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it (measured live)."
       - purpose: ManageSecret
         permissions:
           - secretmanager.secrets.create
@@ -29,7 +29,7 @@ spec:
         provenance: proven
         reach: target
         privilege: ordinary
-        notes: "Covers google_secret_manager_secret and google_secret_manager_regional_secret (exactly one deploys, from the region discriminator) -- create, read/refresh, in-place updates (labels, annotations, aliases, rotation, expiry, version_destroy_ttl), and destroy under deletion_policy DELETE. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
+        notes: "Covers google_secret_manager_secret and google_secret_manager_regional_secret (exactly one deploys, from the region discriminator) -- create, read/refresh, in-place updates (labels, annotations, aliases, rotation, expiry, version_destroy_ttl), and destroy under deletion_policy DELETE. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed and destroyed it."
       - purpose: SeedInitialVersion
         permissions:
           - secretmanager.versions.add
