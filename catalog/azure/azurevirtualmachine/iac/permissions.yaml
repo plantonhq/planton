@@ -36,6 +36,8 @@ spec:
       - purpose: AssignUserManagedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+        condition:
+          spec_field_set: identity.identity_ids
         provenance: proven
         privilege: uses_identity
         notes: Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities -- ARM checks assign/action on every identity referenced in the VM payload (service-side; the modules only pass the resolved identity IDs).
@@ -67,3 +69,11 @@ spec:
         provenance: derived
         privilege: ordinary
         notes: Required only when an extension sources its protected settings from a Key Vault secret -- ARM checks deploy/action on the referenced vault (service-side) so Compute can read the secret into the extension. The vault must also be enabled for deployment.
+      - purpose: ReadSecretsFromKeyVault
+        actions:
+          - Microsoft.KeyVault/vaults/deploy/action
+        condition:
+          spec_field_set: secrets
+        provenance: derived
+        privilege: ordinary
+        notes: Required only when secrets installs Key Vault certificates onto the VM -- ARM checks deploy/action on each referenced vault (service-side) so Compute can read the certificate secrets at provisioning. Each vault must also be enabled for deployment.

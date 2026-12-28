@@ -17,3 +17,6 @@ spec:
     - pulumi
     - terraform
   timeout_minutes: 40
+  # A refresh right after each apply finds nothing to report, extensions
+  # included.
+  assert_refresh_clean: true

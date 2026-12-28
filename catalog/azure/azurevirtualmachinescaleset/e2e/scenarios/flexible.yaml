@@ -10,6 +10,10 @@
 # stand-in password (both modules fix the password at create), and it
 # records custom data as empty (an in-place re-send the import catalog
 # tolerates). The password is per run, and the fleet has no public IP.
+#
+# The application health extension is what automatic repairs and
+# rolling upgrades read. A refresh right after the apply holds it to
+# reading back exactly as declared, so a clean deploy never shows drift.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureVirtualMachineScaleSet
 metadata:
@@ -62,6 +66,12 @@ spec:
   customData: I2Nsb3VkLWNvbmZpZwojIHBsYW50b24gZTJlOiBjdXN0b20gZGF0YSBpcyBmaXhlZCBhdCBjcmVhdGUK
   bootDiagnostics:
     enabled: true
+  extensions:
+    - name: health
+      publisher: Microsoft.ManagedServices
+      type: ApplicationHealthLinux
+      typeHandlerVersion: "2.0"
+      settings: '{"protocol":"http","port":8080,"requestPath":"/"}'
   tags:
     e2e-suite: azure
     purpose: flexible-smoke
