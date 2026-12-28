@@ -9,6 +9,7 @@ go_library(
         "failure.go",
         "helm.go",
         "kubernetes.go",
+        "obstacle.go",
         "refusal.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/failure",
@@ -20,6 +21,7 @@ go_test(
     srcs = [
         "cloudflare_deployment_test.go",
         "explain_test.go",
+        "obstacle_test.go",
         "refusal_test.go",
     ],
     embed = [":failure"],

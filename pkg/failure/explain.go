@@ -8,7 +8,9 @@ import (
 // Explain reads raw engine output and returns the three-part explanation of
 // every failure it recognizes: Helm's chart-location errors, the Kubernetes
 // API server's authorization refusals, Auth0's plan-entitlement refusal of a
-// client grant. It exists for the failures a module
+// client grant, the clouds' permission refusals, and the obstacles a cloud
+// puts in a deploy's way (a quota, a size or zone it can't give, a name it
+// already holds, something still in use, the cloud not having finished). It exists for the failures a module
 // cannot rephrase itself. An HCL module can only speak in a precondition or
 // postcondition, which run on a data source's RESULT; when the read itself
 // fails (a repository host that does not resolve, an API server that answers
@@ -114,6 +116,11 @@ var explainers = []explainer{
 	{signature: signatureCloudRefusal, explain: explainCloudflareRefusal},
 	{signature: signatureCloudRefusal, explain: explainDigitalOceanRefusal},
 	{signature: signatureCloudRefusal, explain: explainAuth0Refusal},
+	{signature: signatureCloudObstacle, explain: explainQuota},
+	{signature: signatureCloudObstacle, explain: explainCapacity},
+	{signature: signatureCloudObstacle, explain: explainInUse},
+	{signature: signatureCloudObstacle, explain: explainNameTaken},
+	{signature: signatureCloudObstacle, explain: explainNotReady},
 }
 
 // collapse removes the engines' presentation from a diagnostic: OpenTofu and

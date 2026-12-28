@@ -33,6 +33,12 @@ type Failure struct {
 	// (Cloudflare refusing a Worker version older than a secret change), so a
 	// reader offers the way past it without parsing the text. Nil otherwise.
 	Deployment *DeploymentRefusal
+	// Obstacle is set when a cloud stopped the deploy for a reason that is
+	// not a missing permission (a quota, a size or zone it can't give, a name
+	// it already holds, something still using what is deleted, or the cloud
+	// not having finished), so a reader offers that obstacle's way out without
+	// parsing the text. Nil otherwise.
+	Obstacle *CloudObstacle
 }
 
 func (f *Failure) Error() string {
