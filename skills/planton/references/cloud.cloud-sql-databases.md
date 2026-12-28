@@ -76,7 +76,7 @@ planton cloudsql backups booking-db --env staging
 planton cloudsql maintenance booking-db --env staging
 ```
 
-- `backups` says how far back a point-in-time restore reaches (any second in the window, a few minutes behind now), how automated backups are set up (daily start, how many kept, where), and plainly what survives deleting the instance (nothing, unless it keeps its backups or takes a final backup). Then its backups newest first in Cloud SQL's words, failed, skipped and overdue ones too, each with who made it: Cloud SQL's daily backup, one made through Planton (with its Access Log line), or one made outside Planton.
+- `backups` says how far back a point-in-time restore reaches (any second in the window, a few minutes behind now), how automated backups are set up (daily start, how many kept, where), and plainly what survives deleting the instance (nothing, unless it keeps its backups or takes a final backup). Then its backups newest first in Cloud SQL's words, failed, skipped and overdue ones too, each with who made it: Cloud SQL's daily backup, one made through Planton (with who asked for it and its Access Log line), or one made outside Planton.
 - A read replica has no backups of its own: its primary's are what restore it.
 - `maintenance` says the weekly window and release track, what Google has scheduled, the maintenance version and the newer ones, and the spans Google may not maintain it. The window and deny periods are the component's (`spec.maintenanceWindow`, `spec.denyMaintenancePeriod`); rescheduling one scheduled maintenance is done in Google Cloud.
 - **Restoring makes a new instance, never a change to this one.** Write a new GcpCloudSql component from the source's spec with a new `instanceName` and one restore source: `spec.clone` with `sourceInstanceName` (the source's `instance_name` output) and `pointInTime` (RFC 3339, inside the window) for a moment, or `spec.restoreBackupContext` with `backupRunId` (a backup's id from `backups`) and `instanceId` (the source's `instance_name`) for a backup. Leave out the source's replica and read-pool fields and any restore source it carries; keep its disk at least as large as the source's. A name Cloud SQL deleted holds for about a week. Never set a restore source on an existing instance: adding one there runs a restore over it.
@@ -93,7 +93,7 @@ planton cloudsql backup booking-db --env staging --description "before migration
 
 - `restart` restarts the database server; every connection drops until it is back, usually within a minute or two. `failover` makes a highly available instance's standby the primary, in the standby's zone; it has no standby on a zonal instance or a replica, and waits for the standby to be ready. `backup` takes an on-demand backup (not on a replica). None changes what the instance declares.
 - Each asks first; `--yes` is that yes ahead of time, and without a terminal the CLI refuses and prints the command with `--yes`. A protected environment asks why: the CLI prints your command with `--reason` added.
-- Each is a line in the organization's Access Log before Google is asked, and the instance's operations (and its backups) name it as done through Planton. Cloud SQL refusing an act in the instance's state now (another operation running) is said in Cloud SQL's words.
+- Each is a line in the organization's Access Log before Google is asked, and the instance's operations (and its backups) name it as done through Planton. An act made through Planton (a restart, a failover, a backup) names who made it, or the coding agent that acted for them, to anyone who may look at the instance; why they did it stays on its Access Log line. Cloud SQL refusing an act in the instance's state now (another operation running) is said in Cloud SQL's words.
 - There is no MCP tool for these: an agent runs them through the CLI.
 
 ## Who may look, read logs and act
@@ -119,7 +119,7 @@ Planton writes each look, log read and act as an Access Log line before Google i
 
 Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the instance page's header has **Access Log**, narrowed to that instance.
 
-This is the answer to "who restarted it?": Cloud SQL's operations name only the account Planton reads as, so an act through Planton reads "Restarted through Planton" with its Access Log line, and the line names the person and why. An operation started outside Planton names the Google account that started it; Planton can't say more.
+This is the answer to "who restarted it?": Cloud SQL's operations name only the account Planton reads as, so an act through Planton reads "Restarted through Planton by Sarah Chen" (or "by Sarah Chen (via Claude Code)") with its Access Log line, and the line also says why. An operation started outside Planton names the Google account that started it; Planton can't say more.
 
 ## When Google refuses
 
