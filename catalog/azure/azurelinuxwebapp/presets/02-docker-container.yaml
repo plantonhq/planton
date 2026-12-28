@@ -31,6 +31,7 @@ spec:
     containerRegistryManagedIdentityClientId:
       value: "<your-user-assigned-identity-client-id>"
     healthCheckPath: /health
+    healthCheckEvictionTimeInMin: 10
     alwaysOn: true
     minimumTlsVersion: TLS_1_2
     ftpsState: DISABLED

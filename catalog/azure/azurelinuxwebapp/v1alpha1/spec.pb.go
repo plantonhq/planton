@@ -1434,13 +1434,14 @@ type AzureLinuxWebAppSiteConfig struct {
 	// Unhealthy instances are removed from the load balancer rotation.
 	//
 	// Recommended for production deployments. Common paths: "/health",
-	// "/healthz", "/api/health".
+	// "/healthz", "/api/health". Set together with
+	// health_check_eviction_time_in_min.
 	HealthCheckPath string `protobuf:"bytes,7,opt,name=health_check_path,json=healthCheckPath,proto3" json:"health_check_path,omitempty"`
 	// Time in minutes after which an unhealthy instance is evicted.
 	// Azure monitors the health check path and removes instances that
 	// have been continuously unhealthy for this duration.
 	//
-	// Range: 2 to 10 minutes. Requires health_check_path.
+	// Range: 2 to 10 minutes. Set together with health_check_path.
 	HealthCheckEvictionTimeInMin *int32 `protobuf:"varint,8,opt,name=health_check_eviction_time_in_min,json=healthCheckEvictionTimeInMin,proto3,oneof" json:"health_check_eviction_time_in_min,omitempty"`
 	// Minimum TLS version for incoming HTTPS requests. Unset deploys
 	// TLS_1_2 (the industry floor; TLS_1_3 for maximum security).
@@ -4910,7 +4911,7 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x18_vnet_image_pull_enabledB)\n" +
 	"'_virtual_network_backup_restore_enabledB1\n" +
 	"/_webdeploy_publish_basic_authentication_enabledB+\n" +
-	")_ftp_publish_basic_authentication_enabled\"\xcc \n" +
+	")_ftp_publish_basic_authentication_enabled\"\xb0!\n" +
 	"\x1aAzureLinuxWebAppSiteConfig\x12z\n" +
 	"\x11application_stack\x18\x01 \x01(\v2M.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationStackR\x10applicationStack\x12 \n" +
 	"\talways_on\x18\x02 \x01(\bH\x00R\balwaysOn\x88\x01\x01\x12(\n" +
@@ -4946,8 +4947,8 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"'container_registry_use_managed_identity\x18\x1c \x01(\bB\t\x8a\xa6\x1d\x05falseH\n" +
 	"R#containerRegistryUseManagedIdentity\x88\x01\x01\x12\xb6\x01\n" +
 	"-container_registry_managed_identity_client_id\x18\x1d \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB!\x88\xd4a\x8c\x10\x92\xd4a\x18status.outputs.client_idR(containerRegistryManagedIdentityClientId\x12x\n" +
-	"\x11auto_heal_setting\x18\x1e \x01(\v2L.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSettingR\x0fautoHealSetting:\xe4\x01\xbaH\xe0\x01\x1a\xdd\x01\n" +
-	"%web_app_health_eviction_requires_path\x12fhealth_check_eviction_time_in_min requires health_check_path (there is no probe to evict on otherwise)\x1aL!has(this.health_check_eviction_time_in_min) || this.health_check_path != ''B\f\n" +
+	"\x11auto_heal_setting\x18\x1e \x01(\v2L.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSettingR\x0fautoHealSetting:\xc8\x02\xbaH\xc4\x02\x1a\xc1\x02\n" +
+	"/web_app_health_check_path_and_eviction_together\x12\xbe\x01health_check_path and health_check_eviction_time_in_min are set together: App Service evicts an instance only on a path it probes, and the provider refuses a probe path with no eviction time\x1aMhas(this.health_check_eviction_time_in_min) == (this.health_check_path != '')B\f\n" +
 	"\n" +
 	"_always_onB$\n" +
 	"\"_health_check_eviction_time_in_minB\x0f\n" +

@@ -461,7 +461,7 @@ image-slot contract): a Web App runs one container, so the slot is
 filled whatever the manifest holds there.
 
 - rule: {"required":true}
-- rule: health_check_eviction_time_in_min requires health_check_path (there is no probe to evict on otherwise)
+- rule: health_check_path and health_check_eviction_time_in_min are set together: App Service evicts an instance only on a path it probes, and the provider refuses a probe path with no eviction time
 
 ### spec.siteConfig.applicationStack
 
@@ -683,7 +683,8 @@ as unhealthy if it doesn't respond with a 200-299 status code.
 Unhealthy instances are removed from the load balancer rotation.
 
 Recommended for production deployments. Common paths: "/health",
-"/healthz", "/api/health".
+"/healthz", "/api/health". Set together with
+health_check_eviction_time_in_min.
 
 ### spec.siteConfig.healthCheckEvictionTimeInMin
 
@@ -693,7 +694,7 @@ Time in minutes after which an unhealthy instance is evicted.
 Azure monitors the health check path and removes instances that
 have been continuously unhealthy for this duration.
 
-Range: 2 to 10 minutes. Requires health_check_path.
+Range: 2 to 10 minutes. Set together with health_check_path.
 
 - rule: {"int32":{"lte":10,"gte":2}}
 

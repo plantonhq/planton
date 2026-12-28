@@ -43,6 +43,7 @@ spec:
         image: mcr.microsoft.com/k8se/quickstart:latest@sha256:3a4d93c34c6753f24765ab17a36f1754aee9b02082b7d9553d17697b9e8252c4
     alwaysOn: true
     healthCheckPath: /
+    healthCheckEvictionTimeInMin: 5
     minimumTlsVersion: TLS_1_2
     ftpsState: DISABLED
   tags:

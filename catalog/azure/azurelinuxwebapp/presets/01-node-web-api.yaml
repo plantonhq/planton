@@ -19,6 +19,7 @@ spec:
     applicationStack:
       nodeVersion: "22-lts"
     healthCheckPath: /health
+    healthCheckEvictionTimeInMin: 10
     http2Enabled: true
     # TLS_1_2 is the spec default -- stated here for clarity.
     minimumTlsVersion: TLS_1_2

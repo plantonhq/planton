@@ -809,6 +809,12 @@ var _ = ginkgo.Describe("AzureLinuxWebAppSpec Validation Tests", func() {
 				gomega.Expect(err).ToNot(gomega.BeNil())
 			})
 
+			ginkgo.It("should return a validation error for a health check path without an eviction time", func() {
+				input := minimalSpec()
+				input.Spec.SiteConfig.HealthCheckPath = "/healthz"
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+			})
+
 			ginkgo.It("should return a validation error for health check eviction out of range", func() {
 				input := minimalSpec()
 				input.Spec.SiteConfig.HealthCheckPath = "/healthz"

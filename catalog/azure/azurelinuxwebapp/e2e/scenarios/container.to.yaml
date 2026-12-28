@@ -13,6 +13,7 @@ metadata:
     e2e-catalog-kind: azurelinuxwebapp
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: container.yaml
   tags:
     - planton-e2e
 spec:
@@ -37,6 +38,7 @@ spec:
         image: mcr.microsoft.com/azuredocs/aci-helloworld:latest@sha256:456a1150aa41340a14c7be1342deda2cde9e6e7df9fde6b8a69de0ae04f92fad
     alwaysOn: true
     healthCheckPath: /
+    healthCheckEvictionTimeInMin: 5
     minimumTlsVersion: TLS_1_2
     ftpsState: DISABLED
   tags:
