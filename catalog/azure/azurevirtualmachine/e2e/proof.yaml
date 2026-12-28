@@ -12,8 +12,6 @@ spec:
               reach: target
             - key: JoinNetworkInterfaces
               reach: target
-            - key: AssignUserManagedIdentities
-              reach: target
             - key: UpdateVirtualMachineInPlace
               reach: target
             - key: ManageExtensions
@@ -33,7 +31,6 @@ spec:
             - Microsoft.Compute/virtualMachines/start/action
             - Microsoft.Compute/virtualMachines/vmSizes/read
             - Microsoft.Compute/virtualMachines/write
-            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
             - Microsoft.Network/networkInterfaces/join/action
             - Microsoft.Network/networkInterfaces/read
           import:
@@ -42,9 +39,9 @@ spec:
             recipe_digest: 60287b8d3fe6000d65d86c3d6d4036ac00ac35868baee56a989c486230c319c1
             result: round_tripped
           module_digest: 68a75865084596cf54d051cc8be3d8d2b51c9881711076ac6d44d5711ad8828f
-          proven_on: "2026-12-27"
+          proven_on: "2026-12-28"
           scenarios:
             - entra-ssh-login
             - minimal
-          source: e2e-prove run on 2026-12-27T22:56:52Z
-          update_act: none
+          source: e2e-prove run on 2026-12-28T15:13:48Z
+          update_act: in_place
