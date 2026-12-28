@@ -1048,11 +1048,13 @@ type AzureVirtualMachineSpec struct {
 	// Whether extension operations are allowed on the VM. Azure's default
 	// is true; false hard-locks the VM against any extension install.
 	AllowExtensionOperations *bool `protobuf:"varint,26,opt,name=allow_extension_operations,json=allowExtensionOperations,proto3,oneof" json:"allow_extension_operations,omitempty"`
-	// The disk controller the VM presents to the OS. Unspecified applies
-	// Azure's default for the size/image (SCSI today). NVME requires a
-	// supported size + Gen2 image and delivers higher disk throughput.
-	// Changing it deallocates the VM, then starts it again if it was
-	// running.
+	// The disk controller the VM presents to the OS. Unspecified lets
+	// Azure choose: on a Generation 2 image it picks the controller the
+	// size and the OS disk support (NVME on NVMe-only sizes such as the
+	// v6 series, which need an NVMe-tagged image); a Generation 1 image
+	// gets SCSI. NVME requires a supported size and a Gen2 image, and
+	// delivers higher disk throughput. Changing it deallocates the VM,
+	// then starts it again if it was running.
 	DiskControllerType AzureVirtualMachineDiskControllerType `protobuf:"varint,27,opt,name=disk_controller_type,json=diskControllerType,proto3,enum=dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineDiskControllerType" json:"disk_controller_type,omitempty"`
 	// Niche capability toggles: Ultra SSD attachability and hibernation
 	// support.

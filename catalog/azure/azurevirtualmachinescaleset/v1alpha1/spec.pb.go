@@ -1331,7 +1331,9 @@ type AzureVirtualMachineScaleSetSpec struct {
 	// "Standard_B2s". On a FLEXIBLE scale set the special value "Mix"
 	// activates sku_profile (mixed sizes with an allocation strategy).
 	// Resizing updates in place and rolls instances per the upgrade
-	// policy.
+	// policy. A scale set can't choose its disk controller: Azure picks
+	// it from the size and the image, so an NVMe-only size (the v6
+	// series) deploys with an NVMe-tagged Generation 2 image as is.
 	SkuName string `protobuf:"bytes,5,opt,name=sku_name,json=skuName,proto3" json:"sku_name,omitempty"`
 	// The number of instances, 0-1000. On a FLEXIBLE set, unset leaves the
 	// count to Azure, so an autoscaler can own it. On a UNIFORM set, unset

@@ -72,7 +72,9 @@ message AzureVirtualMachineScaleSetSpec {
   // "Standard_B2s". On a FLEXIBLE scale set the special value "Mix"
   // activates sku_profile (mixed sizes with an allocation strategy).
   // Resizing updates in place and rolls instances per the upgrade
-  // policy.
+  // policy. A scale set can't choose its disk controller: Azure picks
+  // it from the size and the image, so an NVMe-only size (the v6
+  // series) deploys with an NVMe-tagged Generation 2 image as is.
   string sku_name = 5 [
     (buf.validate.field).required = true,
     (buf.validate.field).string.min_len = 1
