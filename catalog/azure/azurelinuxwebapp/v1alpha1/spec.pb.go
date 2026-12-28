@@ -4987,16 +4987,16 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x05image\x18\x01 \x01(\tB\xb0\x03\xbaH\xac\x03\xba\x01\xa1\x03\n" +
 	"\x17web_app_image_reference\x12\xa9\x01image must be one container image reference: no scheme, no spaces, with a tag, a digest, or both (e.g. myregistry.azurecr.io/web/app:1.4 or ghcr.io/acme/site@sha256:...)\x1a\xd9\x01!this.contains('://') && !this.contains(' ') && this.matches('^[^@]+(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$') && (this.contains('@sha256:') || this.matches(':[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'))\xc8\x01\x01r\x02\x10\x01R\x05image\x12+\n" +
 	"\x11registry_username\x18\x02 \x01(\tR\x10registryUsername\x12e\n" +
-	"\x11registry_password\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x10registryPassword\"\x89\b\n" +
+	"\x11registry_password\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x10registryPassword\"\xfd\a\n" +
 	"\x17AzureLinuxWebAppSetting\x12\x1e\n" +
 	"\x04name\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x04name\x12&\n" +
 	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12d\n" +
 	"\fsecret_value\x18\x03 \x01(\tBA\xa0\xa6\x1d\x01\x82\xa7\x1d9\n" +
 	"\x14value_from_key_vault\x10\x02\x1a\x1fkey_vault_reference_identity_idR\vsecretValue\x12\x7f\n" +
-	"\x14value_from_key_vault\x18\x04 \x01(\v2N.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppKeyVaultReferenceR\x11valueFromKeyVault:\xbe\x05\xbaH\xba\x05\x1a\xec\x01\n" +
-	"\x1aweb_app_setting_one_source\x12^an app setting takes exactly one of a literal value, a secret_value, or a value_from_key_vault\x1an(this.value != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1\x1a\xc8\x03\n" +
-	"\"web_app_setting_not_registry_login\x12\x81\x02the registry settings App Service reserves for the image pull (DOCKER_REGISTRY_SERVER_URL, DOCKER_REGISTRY_SERVER_USERNAME, DOCKER_REGISTRY_SERVER_PASSWORD, DOCKER_CUSTOM_IMAGE_NAME) are written from site_config.application_stack.docker, not as app settings\x1a\x9d\x01!(this.name.upperAscii() in ['DOCKER_REGISTRY_SERVER_URL', 'DOCKER_REGISTRY_SERVER_USERNAME', 'DOCKER_REGISTRY_SERVER_PASSWORD', 'DOCKER_CUSTOM_IMAGE_NAME'])\"^\n" +
+	"\x14value_from_key_vault\x18\x04 \x01(\v2N.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppKeyVaultReferenceR\x11valueFromKeyVault:\xb2\x05\xbaH\xae\x05\x1a\xec\x01\n" +
+	"\x1aweb_app_setting_one_source\x12^an app setting takes exactly one of a literal value, a secret_value, or a value_from_key_vault\x1an(this.value != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1\x1a\xbc\x03\n" +
+	"\"web_app_setting_not_registry_login\x12\x81\x02the registry settings App Service reserves for the image pull (DOCKER_REGISTRY_SERVER_URL, DOCKER_REGISTRY_SERVER_USERNAME, DOCKER_REGISTRY_SERVER_PASSWORD, DOCKER_CUSTOM_IMAGE_NAME) are written from site_config.application_stack.docker, not as app settings\x1a\x91\x01!this.name.matches('(?i)^(DOCKER_REGISTRY_SERVER_URL|DOCKER_REGISTRY_SERVER_USERNAME|DOCKER_REGISTRY_SERVER_PASSWORD|DOCKER_CUSTOM_IMAGE_NAME)$')\"^\n" +
 	"!AzureLinuxWebAppKeyVaultReference\x129\n" +
 	"\x13key_vault_secret_id\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x10keyVaultSecretId\"\xf3\x03\n" +

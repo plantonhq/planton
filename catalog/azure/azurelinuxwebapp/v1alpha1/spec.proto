@@ -769,7 +769,7 @@ message AzureLinuxWebAppSetting {
   option (buf.validate.message).cel = {
     id: "web_app_setting_not_registry_login"
     message: "the registry settings App Service reserves for the image pull (DOCKER_REGISTRY_SERVER_URL, DOCKER_REGISTRY_SERVER_USERNAME, DOCKER_REGISTRY_SERVER_PASSWORD, DOCKER_CUSTOM_IMAGE_NAME) are written from site_config.application_stack.docker, not as app settings"
-    expression: "!(this.name.upperAscii() in ['DOCKER_REGISTRY_SERVER_URL', 'DOCKER_REGISTRY_SERVER_USERNAME', 'DOCKER_REGISTRY_SERVER_PASSWORD', 'DOCKER_CUSTOM_IMAGE_NAME'])"
+    expression: "!this.name.matches('(?i)^(DOCKER_REGISTRY_SERVER_URL|DOCKER_REGISTRY_SERVER_USERNAME|DOCKER_REGISTRY_SERVER_PASSWORD|DOCKER_CUSTOM_IMAGE_NAME)$')"
   };
 
   // The setting's name: the environment variable the app reads.
