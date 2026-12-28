@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package dev.planton.iac.catalogkindimportmap.v1;
+
+import "iac/catalogkindimportmap/v1/spec.proto";
+import "iac/providerimportcatalog/v1/spec.proto";
+
+// CatalogKindImportRecipe is everything an import of one kind needs, joined
+// once when the catalog bundle is built: the kind's own import map (where each
+// placeholder's value comes from) and the provider catalog's rows for exactly
+// the resource types the kind's module declares (each type's import-ID format,
+// or why it can't be imported). A platform that imports the kind reads this one
+// message from the bundle it already serves, at the catalog release it deploys,
+// and never a second copy that could lag it.
+//
+// The bundle carries one per kind with an import map, at
+// importrecipes/<provider>/<kinddir>.yaml.
+message CatalogKindImportRecipe {
+  // The kind's import map, as its iac/import-map.yaml declares it.
+  CatalogKindImportMapSpec map = 1;
+  // The provider catalog's rows for the resource types the kind's OpenTofu
+  // module declares. A row names the type for both engines (terraform_type,
+  // pulumi_type), so the same rows serve a Pulumi import of the kind.
+  repeated dev.planton.iac.providerimportcatalog.v1.ResourceTypeImportId resource_types = 2;
+  // Every value name the map declares: the names a person may give by hand
+  // when nothing derives a value. Sorted.
+  repeated string value_names = 3;
+  // The value names whose derivations read a cluster Secret. Their values are
+  // secret material: an importer reads them where the module deploys and
+  // never accepts one typed by a person, who would store it in plain text.
+  // Sorted.
+  repeated string secret_derived_names = 4;
+}

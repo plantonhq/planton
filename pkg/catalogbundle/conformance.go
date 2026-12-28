@@ -18,6 +18,7 @@ import (
 	costprofilev1 "github.com/plantonhq/planton/finops/catalogkindcostprofile/v1"
 	pricebookv1 "github.com/plantonhq/planton/finops/pricebook/v1"
 	assignablerolesv1 "github.com/plantonhq/planton/iac/assignableroles/v1"
+	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/conversion"
@@ -324,6 +325,12 @@ func cargoProblems(bundle *Bundle) []string {
 	parseTree(profilesPrefix, func(key string) proto.Message {
 		cargoAt(key).profile = &e2eprofilev1.CatalogKindE2EProfile{}
 		return cargoAt(key).profile
+	})
+	// Import recipes stand apart from the fact-sheets: a kind may carry one
+	// whatever its sidecars, so a recipe joins no kind's cargo here and is
+	// only held to its schema and its registry key.
+	parseTree(importRecipesPrefix, func(string) proto.Message {
+		return &kindv1.CatalogKindImportRecipe{}
 	})
 
 	// Whole-or-not-at-all per kind, and estimates only for covered

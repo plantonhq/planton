@@ -64,13 +64,40 @@ the value into a convention-named Kubernetes Secret
 (`<metadata.name><name_suffix>`, the `from_metadata_name_suffix` naming
 convention), and a cluster-connected resolving context reads the declared
 key from it — exactly the recipe the row's `where_to_find` gives a human.
-Contexts without cluster credentials leave the value unresolved and fall
-back to asking. The resolved value feeds the import operation and is never
-logged or persisted.
+It is read in an adoption as well (`ForAdoption` clears only Planton's
+recorded outputs), because the importer reads the cluster the resource runs
+in, as the `where_to_find` would. Secret material is never asked of a person:
+`PlanImport` drops a typed value for a Secret-derived name, and a row whose
+Secret can't be read says why. The resolved value feeds the import operation
+and is never logged or persisted.
 
 Both are proto-backed KRM documents (`iac.planton.dev/v1`, protos under
 `iac/`), parsed through `pkg/protobufyaml` like the E2E
 profiles.
+
+## One loop resolves every import
+
+`PlanImport` is the one place import IDs are worked out. A platform's import
+plan and its import, and the catalog's live round trip that proves each
+recipe, all run it, so a proven recipe vouches for the code a person's import
+runs. It takes a kind's `CatalogKindImportRecipe` (the map joined with the
+provider rows for its module's types, `NewRecipe`; the catalog bundle ships
+one per kind under `importrecipes/`), the rows an engine plans to create
+(`TofuRow` for an OpenTofu address; a Pulumi caller passes the type token and
+name it reads from the URN) and one `ResolveContext`, and answers each row in
+one of five states:
+
+| State | Meaning |
+|---|---|
+| `RowImports` | Every required value resolved; `ID` is the import ID, `Hidden` when built from secret material (never display, log or record it) |
+| `RowNeedsValues` | Values a person reads in their cloud are missing; `Plan.ValueRequests` names each once, with its `where_to_find` and whether an ARN fills it |
+| `RowRecreated` | The provider ships no importer and its create converges (`not_importable_upstream_reason`); the first deploy writes it again in place |
+| `RowGivesID` | No recipe answers the row (no row for its type, or its Secret couldn't be read); it imports only by an ID given for its address |
+| `RowCannotBeAdopted` | No importer and the cloud assigns the ID (`cloud_assigns_id`): re-creating it would make a second one, so the import must not go ahead (`Plan.Ready` is false) |
+
+`TofuRow` skips data sources, module-nested addresses and OpenTofu trackers
+(`terraform_data`), which an import creates on its own. `ArnParts` reads a
+pasted ARN into the parts `from_arn_part` names.
 
 ## Correctness is machine-proven, never review-trusted
 
@@ -162,8 +189,9 @@ manifest's secrets.
 The import-map file's presence is the single enrollment signal everywhere:
 the offline conformance guard auto-discovers every
 `{kind}/v1/iac/import-map.yaml` (`DiscoverCatalogKindImportMaps`), the
-E2E round-trip gate keys off the same file, and the platform's catalog
-pipeline bundles the same file into the import wizard's data. There is
+E2E round-trip gate keys off the same file, and the catalog bundle joins
+the same file into the kind's import recipe, which a platform's import
+resolves from. There is
 deliberately no allowlist: an authored map that ships to users while
 dodging validation — or passes validation while never shipping — is a
 divergence this single signal makes impossible.

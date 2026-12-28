@@ -14,6 +14,9 @@ import (
 	"google.golang.org/protobuf/reflect/protoregistry"
 	"google.golang.org/protobuf/types/descriptorpb"
 	"sigs.k8s.io/yaml"
+
+	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
+	"github.com/plantonhq/planton/pkg/protobufyaml"
 )
 
 // Bundle is a loaded, checksum-verified catalog bundle.
@@ -182,6 +185,27 @@ func (b *Bundle) Proofs() map[string][]byte {
 // not run live.
 func (b *Bundle) E2EProfiles() map[string][]byte {
 	return b.subtree(profilesPrefix)
+}
+
+// ImportRecipes returns the bundle's kind import recipes keyed by entry name
+// (importrecipes/<provider>/<kind>.yaml), sorted: how each kind's import IDs
+// are resolved.
+func (b *Bundle) ImportRecipes() map[string][]byte {
+	return b.subtree(importRecipesPrefix)
+}
+
+// ImportRecipe returns one kind's import recipe, parsed, and false when the
+// bundle carries none for it (the kind has no import map).
+func (b *Bundle) ImportRecipe(provider, kindDir string) (*kindv1.CatalogKindImportRecipe, bool, error) {
+	content, ok := b.entries[importRecipesPrefix+provider+"/"+kindDir+".yaml"]
+	if !ok {
+		return nil, false, nil
+	}
+	recipe := &kindv1.CatalogKindImportRecipe{}
+	if err := protobufyaml.LoadYamlBytes(content, recipe); err != nil {
+		return nil, false, fmt.Errorf("the bundle's import recipe for %s/%s does not parse: %w", provider, kindDir, err)
+	}
+	return recipe, true, nil
 }
 
 // AssignableRoles returns the bundle's list of roles a connection may let

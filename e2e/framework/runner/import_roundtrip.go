@@ -220,14 +220,12 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 	// sub-paths pruned, so an undeclared sibling drift still fails.
 	formats := map[string]string{}
 	notImportableReasons := map[string]string{}
-	cloudAssignsID := map[string]bool{}
 	toleratedAttributes := map[string]map[string]bool{}
 	toleratedSubPaths := map[string][][]string{}
 	for _, rt := range catalog.GetSpec().GetResourceTypes() {
 		formats[rt.GetTerraformType()] = rt.GetIdFormat()
 		if reason := rt.GetNotImportableUpstreamReason(); reason != "" {
 			notImportableReasons[rt.GetTerraformType()] = reason
-			cloudAssignsID[rt.GetTerraformType()] = rt.GetCloudAssignsId()
 		}
 		declared := append(append([]string{}, rt.GetConfigOnlyAttributes()...), rt.GetWriteNormalizedAttributes()...)
 		for _, attr := range declared {
@@ -285,84 +283,82 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 		return nil, 0, err
 	}
 
+	// One recipe, resolved by the same loop a platform's import runs
+	// (importmap.PlanImport): the round trip proves the code every person's
+	// import goes through, not a copy of it.
+	recipe := importmap.NewRecipe(kindMap, catalog.GetSpec().GetResourceTypes())
+
 	skippedNotImportable := 0
 	var supplied, trackers []string
 	for _, address := range addresses {
-		resourceType, logicalName, instanceKey, parsed := importmap.ParseTofuAddress(address)
+		// OpenTofu's own trackers hold nothing in the cloud and cannot be
+		// imported; they are created before the plan (3b below).
+		if strings.HasPrefix(address, "terraform_data.") {
+			lanef(tc.T, "  [import-rt] skipping %s: an OpenTofu tracker, created before the plan", address)
+			skippedNotImportable++
+			trackers = append(trackers, address)
+			continue
+		}
+		row, parsed := importmap.TofuRow(address)
 		if !parsed {
 			return nil, 0, errors.Errorf("address %q is not mappable (module-nested?)", address)
 		}
-		// Types the upstream provider ships no importer for cannot enter the
-		// re-imported state. Their proof is the adopter's contract instead:
-		// the oracle below expects the plan to propose re-CREATING exactly
-		// these addresses, and the reconcile-apply executes it -- honest only
-		// because the catalog admits the reason solely for upsert-convergent
-		// create paths.
-		if reason, declared := notImportableReasons[resourceType]; declared {
-			if cloudAssignsID[resourceType] {
-				// Re-creating it would make a second one beside the
-				// survivor, never converge on it: nothing can adopt it.
-				return nil, 0, &notAdoptableError{address: address, reason: strings.TrimSpace(reason)}
-			}
-			lanef(tc.T, "  [import-rt] skipping %s: %s not importable upstream (%s)", address, resourceType, reason)
-			skippedNotImportable++
-			if resourceType == "terraform_data" {
-				trackers = append(trackers, address)
-			}
-			continue
-		}
-		idFormat, mapped := formats[resourceType]
-		if !mapped {
-			return nil, 0, errors.Errorf("no id_format for %s (address %s) -- the conformance guard should have caught this", resourceType, address)
-		}
-		addressIndex, hasAddressIndex := importmap.ParseTofuAddressIndex(address)
 		rctx := importmap.ResolveContext{
 			MetadataName:    metadataName,
 			Spec:            spec,
 			Outputs:         tc.FlatOutputs,
-			AddressKey:      instanceKey,
-			AddressIndex:    addressIndex,
-			HasAddressIndex: hasAddressIndex,
+			AddressKey:      row.AddressKey,
+			AddressIndex:    row.AddressIndex,
+			HasAddressIndex: row.HasAddressIndex,
 			ConnectionFacts: connectionFacts,
-			LogicalName:     logicalName,
+			LogicalName:     row.LogicalName,
 			ArnParts:        accountArnParts,
 			// The round-trip holds cluster credentials (the harness
-			// exports KUBECONFIG), so it can serve secret-material
-			// import IDs the way the human recipe does: by reading the
-			// materialized Secret. The value feeds `tofu import` only
-			// and is never printed.
+			// exports KUBECONFIG), so it reads secret-material import IDs
+			// where the module deployed them, as a platform's import does.
+			// The value feeds `tofu import` only and is never printed.
 			ReadClusterSecret: func(secretName, key string) (string, error) {
 				return readClusterSecretKey(tc.FlatOutputs["namespace"], secretName, key)
 			},
 		}
-		names := importmap.Placeholders(idFormat)
-		if ProveMode() {
-			adoption, attributes, err := adoptionContext(kindMap, idFormat, names, rctx, deployedAttributes[address])
+		if idFormat, mapped := formats[row.Type]; ProveMode() && mapped && notImportableReasons[row.Type] == "" {
+			adoption, attributes, err := adoptionContext(kindMap, idFormat, importmap.Placeholders(idFormat), rctx, deployedAttributes[address])
 			if err != nil {
 				return nil, 0, errors.Wrapf(err, "address %s", address)
 			}
 			rctx = adoption
 			supplied = appendUnique(supplied, attributes...)
 		}
-		resolved, unresolved := importmap.ResolveValues(kindMap, names, rctx)
-		// Only required placeholders abort the blind import -- optional
-		// ("{name?}") segments are provider-documented as legitimately empty
-		// for some variants and render as "".
-		if missing := requiredUnresolved(idFormat, unresolved); len(missing) > 0 {
-			return nil, 0, errors.Errorf("address %s: values %v not derivable from spec/metadata/outputs -- blind import impossible", address, missing)
-		}
-		importID, err := importmap.RenderID(idFormat, resolved)
-		if err != nil {
-			return nil, 0, errors.Wrapf(err, "address %s", address)
+
+		entry := importmap.PlanImport(recipe, []importmap.Row{row}, rctx, importmap.PlanOptions{}).Entries[0]
+		switch entry.State {
+		case importmap.RowCannotBeAdopted:
+			// Re-creating it would make a second one beside the survivor,
+			// never converge on it: nothing can adopt it.
+			return nil, 0, &notAdoptableError{address: address, reason: entry.Reason}
+		case importmap.RowRecreated:
+			// Types the upstream provider ships no importer for cannot
+			// enter the re-imported state. Their proof is the adopter's
+			// contract instead: the oracle below expects the plan to
+			// propose re-CREATING exactly these addresses, and the
+			// reconcile-apply executes it -- honest only because the
+			// catalog admits the reason solely for upsert-convergent create
+			// paths.
+			lanef(tc.T, "  [import-rt] skipping %s: %s not importable upstream (%s)", address, row.Type, entry.Reason)
+			skippedNotImportable++
+			continue
+		case importmap.RowGivesID:
+			return nil, 0, errors.Errorf("address %s: %s -- the conformance guard should have caught this", address, entry.Reason)
+		case importmap.RowNeedsValues:
+			return nil, 0, errors.Errorf("address %s: values %v not derivable from spec/metadata/outputs -- blind import impossible", address, entry.Needs)
 		}
 
-		// An ID carrying a cluster-Secret-derived value IS secret
-		// material: redact it from the progress line, silence
-		// terratest's command echo (it prints full argv), and keep it
-		// out of error wraps.
-		displayID := importID
+		// An ID carrying secret material is redacted from the progress
+		// line, terratest's command echo is silenced (it prints full
+		// argv), and it stays out of error wraps.
+		displayID := entry.ID
 		importOpts := opts
-		if idContainsSecret(idFormat, importmap.SecretDerivedNames(kindMap)) {
+		if entry.Hidden {
 			displayID = "[redacted secret-material import ID]"
 			silenced := *opts
 			silenced.Logger = logger.Discard
@@ -373,7 +369,7 @@ func importRoundTrip(tc *provider.KindTestContext) ([]string, int, error) {
 		for _, varFile := range opts.VarFiles {
 			args = append(args, "-var-file="+varFile)
 		}
-		args = append(args, address, importID)
+		args = append(args, address, entry.ID)
 		if _, err := tt.RunTerraformCommandE(tc.T, importOpts, args...); err != nil {
 			return nil, 0, errors.Wrapf(err, "importing %s as %q", address, displayID)
 		}
@@ -548,23 +544,6 @@ func accountLevelArnParts(flatOutputs map[string]string) map[string]string {
 	return parts
 }
 
-// requiredUnresolved filters the unresolved placeholder names down to the
-// ones the id_format marks required -- the only ones that block a blind
-// import.
-func requiredUnresolved(idFormat string, unresolved []string) []string {
-	required := map[string]bool{}
-	for _, name := range importmap.RequiredPlaceholders(idFormat) {
-		required[name] = true
-	}
-	var missing []string
-	for _, name := range unresolved {
-		if required[name] {
-			missing = append(missing, name)
-		}
-	}
-	return missing
-}
-
 // changeCoveredBySubPaths reports whether the drift on ONE changed top-level
 // attribute is fully explained by the declared dotted sub-paths: both sides
 // are re-compared with those sub-paths pruned, and only if the remainder is
@@ -703,17 +682,6 @@ func loadManifestMetadataAndSpec(kindDir, manifestPath string) (string, proto.Me
 	metadataName := reflected.Get(metadataField).Message().Get(nameField).String()
 	spec := reflected.Get(specField).Message().Interface()
 	return metadataName, spec, nil
-}
-
-// idContainsSecret reports whether any placeholder of the id_format is a
-// secret-derived value (per the kind map's declarations).
-func idContainsSecret(idFormat string, secretNames map[string]bool) bool {
-	for _, name := range importmap.Placeholders(idFormat) {
-		if secretNames[name] {
-			return true
-		}
-	}
-	return false
 }
 
 // readClusterSecretKey reads one data key of a Kubernetes Secret through

@@ -4,11 +4,13 @@ go_library(
     name = "catalogkindimportmap",
     srcs = [
         "api.pb.go",
+        "recipe.pb.go",
         "spec.pb.go",
     ],
     importpath = "github.com/plantonhq/planton/iac/catalogkindimportmap/v1",
     visibility = ["//visibility:public"],
     deps = [
+        "//iac/providerimportcatalog/v1:providerimportcatalog",
         "//shared",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//runtime/protoimpl",

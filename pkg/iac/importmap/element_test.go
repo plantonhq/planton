@@ -190,7 +190,9 @@ func TestValidateAdoptable(t *testing.T) {
 		value *kindv1.ImportValue
 		ok    bool
 	}{
-		{"deploy outputs only, no where_to_find", &kindv1.ImportValue{Name: "cluster_id", Derivations: []*kindv1.ImportValueDerivation{fromOutput, keyedOutput, clusterSecret}}, false},
+		{"deploy outputs only, no where_to_find", &kindv1.ImportValue{Name: "cluster_id", Derivations: []*kindv1.ImportValueDerivation{fromOutput, keyedOutput}}, false},
+		// A cluster Secret is read where the module deploys, adopting or not.
+		{"a cluster Secret, no where_to_find", &kindv1.ImportValue{Name: "password", Derivations: []*kindv1.ImportValueDerivation{clusterSecret}}, true},
 		{"deploy outputs only, with where_to_find", &kindv1.ImportValue{Name: "cluster_id", Derivations: []*kindv1.ImportValueDerivation{fromOutput}, WhereToFind: "The cluster's page, its ID"}, true},
 		{"one derivation a person's resource still has", &kindv1.ImportValue{Name: "cluster_id", Derivations: []*kindv1.ImportValueDerivation{fromOutput, fromName}}, true},
 		{"no derivations, no where_to_find", &kindv1.ImportValue{Name: "cluster_id"}, false},

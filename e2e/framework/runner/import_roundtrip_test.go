@@ -178,15 +178,3 @@ func TestAccountLevelArnParts(t *testing.T) {
 		})
 	}
 }
-
-// Optional ("{name?}") placeholders never block a blind import; required ones
-// always do.
-func TestRequiredUnresolved(t *testing.T) {
-	missing := requiredUnresolved(
-		"name:{table_name}/index:{index_name?}/{account_id}",
-		[]string{"index_name", "account_id"},
-	)
-	if !reflect.DeepEqual(missing, []string{"account_id"}) {
-		t.Fatalf("requiredUnresolved = %v, want [account_id]", missing)
-	}
-}

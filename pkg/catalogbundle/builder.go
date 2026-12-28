@@ -77,6 +77,9 @@ func Build(input BuildInput) (*Manifest, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := collectImportRecipes(input.CatalogDir, entries); err != nil {
+		return nil, err
+	}
 
 	// Catalog entries are projected from the tree plus the compiled kind
 	// registry -- the projection itself refuses missing kinds, dead
