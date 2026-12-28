@@ -226,6 +226,21 @@ planton ecs exec <service> --env <env>            # a person's shell; an agent n
 
 `-r <env>/<Kind>/<slug>` names the infra component instead (`-r staging/AwsEcsExpressGatewayService/quotes-staging`; the kind is AwsEcsService or AwsEcsExpressGatewayService). Every act asks first (`--yes` answers ahead); the whole craft, the roles and `planton grant ecs-operator --to <who> --env <env>` are `cloud.ecs-services.md`.
 
+## An Azure container app Planton deployed (reads, except the acts marked)
+
+```bash
+planton containerapp show <service> --env <env>            # read: serving, scaled to zero, or why not
+planton containerapp revision list <service> --env <env>     # read: revisions, traffic, the run behind each
+planton containerapp logs <service> --env <env> --since 2h   # read: the app's output and Azure's events
+planton containerapp ingress traffic set <service> --env <env> --revision-weight 0000002=90 latest=10   # act: through the Planton service
+planton containerapp revision restart <service> --env <env> --revision <suffix>   # act
+planton containerapp job start <job> --env <env>           # act: Run Now
+planton containerapp access-log <service> --env <env>        # read: who did what
+planton containerapp exec <service> --env <env>              # a person's console; an agent never runs it
+```
+
+Every act asks first (`--yes` answers ahead), asks why in a protected environment, and an agent acts only where the environment isn't protected; the whole craft, the roles and `planton grant container-apps-responder --to <who> --env <env>` are `cloud.container-apps.md`.
+
 ## Checking out real files (charts and deployed stacks)
 
 What already exists on the platform is checked out, never re-typed:

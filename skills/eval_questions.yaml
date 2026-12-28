@@ -2778,3 +2778,69 @@ questions:
       - skill: planton
         file: references/cloud.azure-mysql-servers.md
         pattern: '`read_azure_mysql_logs` reads a log \(`log` slow, audit or error'
+  - id: container-apps-agent-restart-in-production
+    persona: coding agent
+    question: >
+      Arjun asks you to restart the vehicle-lookup-api revision 0000003 in
+      production after a Key Vault secret changed. Production is a protected
+      environment. What do you do?
+    answer: >
+      A coding agent acts on a container app only in an environment that isn't
+      protected, so in production it gives Arjun the command to run himself,
+      `planton containerapp revision restart vehicle-lookup-api --env production
+      --revision 0000003`, which asks him why. Restart is the remedy after a
+      Key Vault secret changes: its replicas read their secrets again.
+    checks:
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: '(?s)In\s+a\s+protected\s+environment\s+you\s+never\s+act:\s+give\s+the\s+person\s+the\s+command'
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: '(?s)Restart\s+is\s+the\s+remedy\s+after\s+a\s+Key\s+Vault\s+secret\s+changes'
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: 'planton containerapp revision restart\|activate\|deactivate <service> --env <env> --revision <suffix>'
+  - id: container-apps-who-may-open-a-console
+    persona: platform engineer
+    question: >
+      Divya wants her integrations team to open consoles in their container
+      apps in staging, and only look at them in production. Which role, and
+      how is it granted?
+    answer: >
+      Container Apps Responder granted on staging itself (look, logs, console
+      and change), with Container Apps Viewer (look and logs) where only looking
+      is wanted. An Access Admin or Owner runs `planton grant
+      container-apps-responder --to team/integrations --env staging`; a grant
+      on the whole organization is held back from consoles and changes in a
+      protected environment.
+    checks:
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: '\| Container Apps Responder \| Yes \| Yes \| Yes \| Yes \|'
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: 'planton grant container-apps-responder --to team/integrations --env staging'
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: '(?s)A\s+protected\s+environment\s+stops\s+organization-wide\s+consoles\s+and\s+changes'
+  - id: container-apps-who-restarted-it
+    persona: developer
+    question: >
+      Someone restarted vehicle-lookup-api's revision in dev last night. How
+      do I find out who, and can I find the same act in Azure's Activity Log?
+    answer: >
+      `planton containerapp access-log vehicle-lookup-api --env dev --act
+      change` lists every act through Planton with who did it and the agent
+      that acted for them; each act's line names the id Azure's Activity Log
+      keeps it under, its correlation id. The agent's tool is
+      list_container_app_access_entries.
+    checks:
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: 'planton containerapp access-log vehicle-lookup-api --env dev --act change'
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: '(?s)An\s+act.s\s+line\s+names\s+the\s+id\s+Azure.s\s+Activity\s+Log\s+keeps\s+it\s+under'
+      - skill: planton
+        file: references/cloud.container-apps.md
+        pattern: '`list_container_app_access_entries` reads the same lines'
