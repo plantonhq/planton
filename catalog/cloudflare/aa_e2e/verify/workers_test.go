@@ -93,3 +93,44 @@ func TestWorkerVerifier_InheritedBindingsMustBeOnTheUploadedVersion(t *testing.T
 		t.Fatalf("a lost secret must be named, got %v", err)
 	}
 }
+
+func TestWorkerVerifier_WorkersLogsMustBeWhatTheManifestDeclares(t *testing.T) {
+	deployments := `{"deployments":[{"id":"d1","versions":[{"version_id":"0e0d00f1-9ead-4883-926f-b303366c5dd0","percentage":100}]}]}`
+	held := func(enabled, logs bool) *fakeAPI {
+		worker, _ := json.Marshal(map[string]any{"observability": map[string]any{"enabled": enabled, "logs": map[string]any{"enabled": logs}}})
+		return &fakeAPI{results: map[string]string{
+			"accounts/acct/workers/scripts/probe/deployments": deployments,
+			"accounts/acct/workers/workers/w1":                string(worker),
+		}}
+	}
+	v := verifiers["cloudflareworker"]
+	for _, tc := range []struct {
+		name     string
+		manifest string
+		enabled  bool
+		logs     bool
+		wantErr  string
+	}{
+		// Observability on with no logs block means Workers Logs on: what Kiln29's
+		// site met, where Cloudflare kept logs off.
+		{"no logs block, logs off in Cloudflare", "spec:\n  observability:\n    enabled: true\n", true, false, "Workers Logs false, the manifest declares observability true and Workers Logs true"},
+		{"no logs block, logs on in Cloudflare", "spec:\n  observability:\n    enabled: true\n", true, true, ""},
+		{"logs turned off explicitly", "spec:\n  observability:\n    enabled: true\n    logs:\n      enabled: false\n", true, false, ""},
+		{"no observability in the manifest", "spec: {}\n", false, false, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			manifest := filepath.Join(t.TempDir(), "worker.yaml")
+			if err := os.WriteFile(manifest, []byte(tc.manifest), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			ctx := context.WithValue(context.Background(), provider.ManifestPathKey{}, manifest)
+			err := v.VerifyExists(ctx, held(tc.enabled, tc.logs), workerOutputs("d1"))
+			if tc.wantErr == "" && err != nil {
+				t.Fatalf("want no error, got %v", err)
+			}
+			if tc.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tc.wantErr)) {
+				t.Fatalf("want %q, got %v", tc.wantErr, err)
+			}
+		})
+	}
+}

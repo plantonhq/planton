@@ -1,0 +1,32 @@
+# The second act of observability-defaults.yaml: observability turned on with
+# no logs block, which means Workers Logs on. Not a scenario of its own: the
+# second-act annotation keeps discovery from running it as a lane.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-observability-defaults
+  id: planton-oss-e2e-cloudflareworker-observability-defaults
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: observability-defaults.yaml
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-obsdef-${E2E_RUN_ID}
+  content: |
+    export default {
+      async fetch() {
+        return new Response("logged");
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true
+  observability:
+    enabled: true

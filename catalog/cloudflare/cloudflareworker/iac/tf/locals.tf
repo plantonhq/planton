@@ -187,6 +187,18 @@ locals {
       # persist is sent only when the manifest sets it: null keeps
       # Cloudflare's default (true), and an explicit false is honored.
       persist = try(var.spec.observability.logs.persist, null)
+      } : try(var.spec.observability.enabled, false) ? {
+      # Observability on with no logs block means Workers Logs on: the spec's
+      # own word for enabled, and wrangler's `[observability] enabled = true`.
+      # Left out, the provider sends the logs Cloudflare last held, and
+      # Cloudflare keeps a Worker whose logs are off entirely off, observability
+      # included, when only enabled flips (measured live: a PUT of enabled true
+      # with logs.enabled false reads back both false). Sending logs on says it.
+      enabled            = true
+      invocation_logs    = true
+      destinations       = null
+      head_sampling_rate = null
+      persist            = null
     } : null
     traces = try(var.spec.observability.traces, null) != null ? {
       destinations       = length(try(var.spec.observability.traces.destinations, [])) > 0 ? var.spec.observability.traces.destinations : null

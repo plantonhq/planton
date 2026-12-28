@@ -287,6 +287,18 @@ func workerObservability(o *cloudflareworkerv1alpha1.CloudflareWorkerObservabili
 			logsArgs.Persist = pulumi.Bool(l.GetPersist())
 		}
 		obsArgs.Logs = logsArgs
+	} else if o.Enabled {
+		// Observability on with no logs block means Workers Logs on: the spec's
+		// own word for enabled, and wrangler's `[observability] enabled = true`.
+		// Left out, the provider sends the logs Cloudflare last held, and
+		// Cloudflare keeps a Worker whose logs are off entirely off,
+		// observability included, when only enabled flips (measured live: a PUT
+		// of enabled true with logs.enabled false reads back both false).
+		// Sending logs on says it.
+		obsArgs.Logs = &cfworker.WorkerObservabilityLogsArgs{
+			Enabled:        pulumi.Bool(true),
+			InvocationLogs: pulumi.Bool(true),
+		}
 	}
 	if t := o.Traces; t != nil {
 		tracesArgs := &cfworker.WorkerObservabilityTracesArgs{Enabled: pulumi.Bool(t.Enabled)}

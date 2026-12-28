@@ -111,7 +111,7 @@ Any binding, or the code, changing uploads a new version. Every empty list is se
 
 ## Observability
 
-`enabled` + `headSamplingRate` set the Worker's switch and default sampling. Nested `logs` and `traces` add destinations, invocation logs, persist, and (on traces) `propagationPolicy`; `agents` does the same for the Agents SDK (its `headSamplingRate` of 0 inherits the Worker's); `issues.enabled` turns real-time Issues on or off; `redactQueryString` strips query strings from logged and traced URLs.
+`enabled` + `headSamplingRate` set the Worker's switch and default sampling. `enabled` with no `logs` block turns Workers Logs on, invocation logs included: that is what wrangler's `[observability] enabled = true` means, and a Worker whose logs were off gets them on at its next apply. Set `logs.enabled: false` to keep observability on without Workers Logs. Nested `logs` and `traces` add destinations, invocation logs, persist, and (on traces) `propagationPolicy`; `agents` does the same for the Agents SDK (its `headSamplingRate` of 0 inherits the Worker's); `issues.enabled` turns real-time Issues on or off; `redactQueryString` strips query strings from logged and traced URLs.
 
 Each `persist` is sent only when you set it. Unset keeps Cloudflare's default, which is to persist; `false` stops persisting that data (useful when logs or traces only go to `destinations`). `redactQueryString` is always sent with the block, so a value toggled in the dashboard is reset to the manifest's on the next apply.
 

@@ -1034,7 +1034,9 @@ Fraction of requests sampled for logging, 0.0–1.0. Leave 0 for the default
 
 Nested log export / persistence settings. Distinct from the top-level
 enabled + head_sampling_rate pair — Cloudflare lets you turn logs on
-independently of the overall observability switch.
+independently of the overall observability switch. Left unset while
+enabled is true, Workers Logs is on with invocation logs, as wrangler's
+`[observability] enabled = true` means.
 
 ### spec.observability.logs.enabled
 
@@ -2497,7 +2499,9 @@ Fraction of requests sampled for logging, 0.0–1.0. Leave 0 for the default
 
 Nested log export / persistence settings. Distinct from the top-level
 enabled + head_sampling_rate pair — Cloudflare lets you turn logs on
-independently of the overall observability switch.
+independently of the overall observability switch. Left unset while
+enabled is true, Workers Logs is on with invocation logs, as wrangler's
+`[observability] enabled = true` means.
 
 ### spec.previewsBaseConfig.observability.logs.enabled
 

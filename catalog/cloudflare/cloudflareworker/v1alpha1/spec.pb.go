@@ -2154,7 +2154,9 @@ type CloudflareWorkerObservability struct {
 	HeadSamplingRate float64 `protobuf:"fixed64,2,opt,name=head_sampling_rate,json=headSamplingRate,proto3" json:"head_sampling_rate,omitempty"`
 	// Nested log export / persistence settings. Distinct from the top-level
 	// enabled + head_sampling_rate pair — Cloudflare lets you turn logs on
-	// independently of the overall observability switch.
+	// independently of the overall observability switch. Left unset while
+	// enabled is true, Workers Logs is on with invocation logs, as wrangler's
+	// `[observability] enabled = true` means.
 	Logs *CloudflareWorkerObservabilityLogs `protobuf:"bytes,3,opt,name=logs,proto3" json:"logs,omitempty"`
 	// Nested trace export / persistence settings.
 	Traces *CloudflareWorkerObservabilityTraces `protobuf:"bytes,4,opt,name=traces,proto3" json:"traces,omitempty"`

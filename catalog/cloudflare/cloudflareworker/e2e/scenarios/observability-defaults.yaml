@@ -1,0 +1,38 @@
+# Workers Logs turned on later, the first act: a Worker deployed with no
+# observability block, as a wrangler.toml without `[observability]` renders.
+# Its second act (observability-defaults.to.yaml) turns observability on with
+# no logs block, as adding `[observability] enabled = true` renders, and
+# the spec defines as "Enable Workers Logs". The verifier reads the Worker back
+# from Cloudflare after each act and holds Workers Logs to what that act
+# declares.
+#
+# A Worker created with observability already on gets logs on from Cloudflare
+# itself; turning it on later is the case every other live scenario missed,
+# since each sets a logs block from its first act.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareWorker
+metadata:
+  name: planton-oss-e2e-cloudflareworker-observability-defaults
+  id: planton-oss-e2e-cloudflareworker-observability-defaults
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflareworker
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: observability-defaults.to.yaml # Workers Logs turned on later
+  tags:
+    - planton-e2e
+spec:
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  workerName: e2e-cfw-obsdef-${E2E_RUN_ID}
+  content: |
+    export default {
+      async fetch() {
+        return new Response("logged");
+      }
+    };
+  compatibilityDate: "2025-01-15"
+  workersDev:
+    enabled: true

@@ -13,6 +13,10 @@
 //     secret set outside the manifest is proven kept across an upload. The
 //     expectation comes from the manifest under test, as an upgrade's
 //     verifier reads what the second act declared.
+//   - What the manifest says about Workers Logs is what Cloudflare holds:
+//     observability on or off, and logs on or off. A spec that turns
+//     observability on and sets no logs block means Workers Logs on (the
+//     spec's own words, and wrangler's), so Cloudflare must read logs on.
 package verify
 
 import (
@@ -39,7 +43,87 @@ func (v *workerVerifier) VerifyExists(ctx context.Context, api API, outputs map[
 	if err := verifyWorkerServesItsDeployment(ctx, api, outputs); err != nil {
 		return err
 	}
-	return verifyWorkerKeptItsInheritedBindings(ctx, api, outputs)
+	if err := verifyWorkerKeptItsInheritedBindings(ctx, api, outputs); err != nil {
+		return err
+	}
+	return verifyWorkerObservability(ctx, api, outputs)
+}
+
+// verifyWorkerObservability holds the Worker Cloudflare keeps to what the
+// manifest under test says about Workers Logs.
+func verifyWorkerObservability(ctx context.Context, api API, outputs map[string]string) error {
+	manifestPath, _ := ctx.Value(provider.ManifestPathKey{}).(string)
+	if manifestPath == "" {
+		return nil
+	}
+	want, err := declaredObservability(manifestPath)
+	if err != nil || want == nil {
+		return err
+	}
+	if outputs["worker_id"] == "" {
+		return errors.New("cloudflareworker outputs carry no worker_id -- cannot read the Worker's observability")
+	}
+	path := "accounts/" + api.AccountID() + "/workers/workers/" + outputs["worker_id"]
+	raw, err := api.GetResult(ctx, path)
+	if err != nil {
+		return errors.Wrap(err, "cloudflareworker: reading the Worker")
+	}
+	var worker struct {
+		Observability struct {
+			Enabled bool `json:"enabled"`
+			Logs    struct {
+				Enabled bool `json:"enabled"`
+			} `json:"logs"`
+		} `json:"observability"`
+	}
+	if err := json.Unmarshal(raw, &worker); err != nil {
+		return errors.Wrapf(err, "cloudflareworker: GET %s returned an unparseable Worker", path)
+	}
+	held := worker.Observability
+	if held.Enabled != want.enabled || held.Logs.Enabled != want.logs {
+		return errors.Errorf("cloudflareworker %s: Cloudflare holds observability %t and Workers Logs %t, the manifest declares observability %t and Workers Logs %t",
+			outputs["script_name"], held.Enabled, held.Logs.Enabled, want.enabled, want.logs)
+	}
+	return nil
+}
+
+// observabilityWant is what the manifest declares about Workers Logs.
+type observabilityWant struct {
+	enabled bool
+	logs    bool
+}
+
+// declaredObservability reads spec.observability from the manifest under
+// test; nil when the manifest says nothing about it. With no logs block,
+// logs follow observability, as the spec defines enabled ("Enable Workers
+// Logs").
+func declaredObservability(manifestPath string) (*observabilityWant, error) {
+	raw, err := os.ReadFile(manifestPath)
+	if err != nil {
+		return nil, errors.Wrapf(err, "cloudflareworker: reading the manifest %s", manifestPath)
+	}
+	var manifest struct {
+		Spec struct {
+			Observability *struct {
+				Enabled bool `json:"enabled"`
+				Logs    *struct {
+					Enabled bool `json:"enabled"`
+				} `json:"logs"`
+			} `json:"observability"`
+		} `json:"spec"`
+	}
+	if err := yaml.Unmarshal(raw, &manifest); err != nil {
+		return nil, errors.Wrapf(err, "cloudflareworker: parsing the manifest %s", manifestPath)
+	}
+	o := manifest.Spec.Observability
+	if o == nil {
+		return nil, nil
+	}
+	want := &observabilityWant{enabled: o.Enabled, logs: o.Enabled}
+	if o.Logs != nil {
+		want.logs = o.Logs.Enabled
+	}
+	return want, nil
 }
 
 // verifyWorkerServesItsDeployment holds the newest live deployment to the
