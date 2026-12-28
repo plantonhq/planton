@@ -119,7 +119,7 @@ Planton writes each look, log read and act as an Access Log line before Google i
 
 Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the instance page's header has **Access Log**, narrowed to that instance.
 
-This is the answer to "who restarted it?": Cloud SQL's operations name only the account Planton reads as, so an act through Planton reads "Restarted through Planton by Sarah Chen" (or "by Sarah Chen (via Claude Code)") with its Access Log line, and the line also says why. An operation started outside Planton names the Google account that started it; Planton can't say more.
+This is the answer to "who restarted it?": Cloud SQL's operations name only the account Planton reads as, so an act through Planton reads "Restarted through Planton" with who made it ("by Sarah Chen", or "by Sarah Chen (via Claude Code)") and its Access Log line, and the line also says why. An operation started outside Planton names the Google account that started it; Planton can't say more.
 
 ## When Google refuses
 
