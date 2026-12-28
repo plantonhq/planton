@@ -68,7 +68,7 @@ Each setting says how it compares with Planton's record ("As in Planton's Record
 planton blob capacity https://acmequotesdev.blob.core.windows.net/ --range 30d
 ```
 
-`planton blob capacity` (`--range 24h|7d|30d|93d`, or `get_storage_account_capacity`) reads Azure Monitor's own metrics, live and never stored: Used Capacity (the whole account), Blob Capacity, Blob Count, Container Count and Transactions per period. Azure updates capacity a few times a day, so it says when Azure last computed it; a new account with no point yet says "No capacity yet", which is not 0.
+`planton blob capacity` (`--range 24h|7d|30d|93d`, or `get_storage_account_capacity`) reads Azure Monitor's own metrics, live and never stored: Used Capacity (the whole account), Blob Capacity, Blob Count, Container Count and Transactions per period. How big the account is now comes from Azure's newest hourly reading whatever the range (the CLI's rows marked "now", MCP's `capacity.now`), never a line's last point: a 30d or 93d line is 6-hourly or daily, so its last point can be hours older. Azure recomputes capacity a few times a day, so the answer says how old that reading is; a new account Azure hasn't measured says "No capacity yet", which is not 0, and a figure Azure gave no reading for is left out, never 0.
 
 ## Who did what
 
