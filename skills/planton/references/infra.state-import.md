@@ -1,12 +1,17 @@
-# State Import — Importing Provider Resources That Exist but Aren't in State
+# State Import — Bringing Resources That Already Exist Under Planton
 
-Read this when a deploy fails saying something **already exists** — the
-signature of a resource the state never recorded: an earlier run created it
-on its provider, then died before the IaC state recorded it (an auth failure or crash mid-way
-through a long create). The cloud has the resource; the state file does not;
-every rerun tries to create it again and collides.
+Read this in two situations:
+- **The person has resources built outside Planton** (by hand, by another tool) and wants
+  Planton to manage them without creating them again: adopt them.
+- **A deploy fails saying something already exists** — the signature of a resource the state
+  never recorded: an earlier run created it on its provider, then died before the IaC state
+  recorded it (an auth failure or crash mid-way through a long create). The cloud has the
+  resource; the state file does not; every rerun tries to create it again and collides.
 
-Planton repairs one engine's case itself; the other still needs an import:
+Both are the same repair: import, which writes the existing resources into the component's IaC
+state and changes nothing in the cloud.
+
+For a failed deploy, Planton repairs one engine's case itself; the other still needs an import:
 - **OpenTofu:** when an apply changes the cloud but cannot save its state,
   Planton keeps that state and the resource's next run stores it before
   anything else runs, so the rerun does not collide. If that kept state can no
@@ -32,7 +37,61 @@ resource into the InfraComponent's IaC state — **the provider is never
 touched, only the state file is updated** — and then a fresh deploy brings
 the resource to its declared configuration.
 
-## The commands
+## The import door (the usual path)
+
+Planton works the IDs out itself, from the manifest, the connection and the cloud, and asks only
+for a value it cannot find. It is two steps, the same in the CLI, MCP and the console's import
+wizard: a plan that says how each resource imports, then the import of exactly that plan.
+
+**0. The component must be saved.** An import fills the state of a component Planton already holds.
+For resources built outside Planton, write the manifest to match the resource as it is (`planton
+explain <Kind>` for each field; whatever differs, the first deploy changes), then save it without
+deploying — never apply it, which would try to create a second copy. Saving creates a record:
+ask first, as for any change.
+
+```
+planton apply -f <manifest> --without-deploying            # CLI
+apply_infra_component  { catalog_object, without_deploying: true }   # MCP
+```
+
+**1. Plan the import.**
+
+```
+planton tofu state import <IC_ID | Kind name> --env <env> --dry-run    # plan only; `planton pulumi state import` on Pulumi
+plan_infra_component { kind, org, env, slug, import: true }            # MCP (slug is the manifest's metadata.name); read the job with get_infra_job when it completes
+```
+
+Each resource the plan would create gets an answer (MCP: `snapshot.resource_row_map[*].import`):
+
+| Answer | What to do |
+|---|---|
+| **Adopt** (`imports`) by an ID | Nothing; `given` names any value the person supplied |
+| **Needs a Value** (`needs_values`) | Find the value where `import_value_requests` says, and plan again with it (`--set name=value` / `import_values`); a pasted ARN fills the values marked `arn_fills` (`--arn` / `import_arn`) |
+| **Give Its ID** (`gives_id`) | No recipe covers it: give its ID (`--give-id address=id` / `typed_ids` on the import) |
+| **Created on Deploy** (`recreated`) | Not imported; deploying it settles on the one already there, never a second |
+| **Waits for Its Secret** (`secret_unreadable`) | Its ID is read from a cluster Secret that can't be read; restore the Secret, or import that resource by hand (below). A secret-built ID is never typed into a plan |
+| **Can't Be Adopted** (`cannot_be_adopted`) | A deploy would make a second one; take it out of the configuration first |
+
+Plan again until nothing needs the person. The CLI prints the exact next command.
+
+**2. Import that plan.**
+
+```
+planton tofu state import <IC_ID | Kind name> --env <env> [--set ...]  # without --dry-run: plans, then imports what it showed
+import_infra_component { plan_job_id }                       # MCP
+```
+
+The control plane refuses a plan whose component changed since it was made: plan again. In a
+protected environment the import waits for an approver, who sees each resource, its ID and who
+supplied it; tell the person who must approve.
+
+**3. Then deploy, as its own yes**, after reading the import's preview: `planton tofu apply <Kind>
+<name> --env <env>` (`planton pulumi up` on Pulumi), or over MCP `plan_infra_component` then
+`apply_infra_component` with that plan's job id. It brings the resource to its manifest.
+
+## Importing one resource by hand (the native path)
+
+When the plan can't run, the runner is older than the door, or a resource's ID can only be typed:
 
 The provisioner family matters (check `.planton/stack.yaml` or the Infra
 Job record; OpenTofu and Terraform are interchangeable here):
@@ -61,8 +120,8 @@ planton pulumi state import <IC_ID | Kind name> \
   succeeds) and runs `init → import → refresh → preview → capture` as one
   Infra Job. Its preview shows how the imported resource differs from its
   declaration and applies nothing; the next deploy applies it.
-- One import command imports ONE resource; run it once per unrecorded
-  resource.
+- One `--address`/`--id` import imports ONE resource; run it once per unrecorded
+  resource. Without `--address`, the door above imports every resource the plan answered.
 
 Related state commands when the repair needs them: `planton <prov> state
 list <CR…>` (what the state tracks now — run it after the import to
@@ -81,7 +140,7 @@ state entry without touching the cloud).
 **The cloud ID** — the provider's identifier, in the format the provider's
 import documentation defines for that resource type. Look it up read-only
 with the provider's own CLI (the read-only regime in
-`cloud-exploration.md`; describe/list calls run freely):
+`cloud.exploration.md`; describe/list calls run freely):
 
 ```
 # GKE cluster → projects/<project>/locations/<location>/clusters/<name>

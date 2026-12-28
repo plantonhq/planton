@@ -21,7 +21,14 @@ In each case, the infrastructure exists on the provider but Planton's IaC state 
 
 ## How Import Works
 
-Every import operation runs as an [Infra Job](/docs/infrastructure/infra-jobs) with four stages:
+An import is two steps, the same in the console, the CLI and for coding agents over MCP:
+
+1. **A plan that says how each resource imports.** A read-only plan on your runner lists every resource your configuration would create and answers, for each one, the ID it imports by or the value Planton still needs from you, with where to find it. You plan again with the values until nothing is missing.
+2. **The import of exactly that plan.** The import takes the plan's resources and IDs as they stood, so what you read (and what an approver reads) is what runs. If your configuration changed since the plan, the import is refused and you plan again.
+
+Planton works the IDs out on your runner, from your configuration, your connection and, for a Kubernetes kind, the cluster it deploys into. An ID built from secret material, such as a generated password held in a cluster Secret, is read there and never shown, logged or typed.
+
+The import itself runs as an [Infra Job](/docs/infrastructure/infra-jobs) with four stages:
 
 1. **Initialize** — Set up the IaC module, download providers, and configure the state backend. This is the same initialization step that runs for every Infra Job.
 2. **Import** — Read the resource from the cloud provider using the identifiers you provide and write it into the IaC state file. Each resource is imported individually. If any import fails, the operation stops — no partial state corruption occurs.
@@ -67,17 +74,17 @@ Import requires different identifiers depending on which IaC provisioner manages
 
 **Provider ID** is the cloud provider's unique identifier for the resource — the value you would see in the provider's console or API. For a Cloudflare DNS zone, this is the zone ID. For an AWS VPC, it is the VPC ID.
 
-On Google Cloud, use your project's **ID** in a provider ID, not its number. Google often shows names with the number in them, such as `projects/123456789012/secrets/api-key/versions/1`. Imported that way, some resources look like they belong to another project, and the next preview plans to replace them. When the wizard works out the ID for you, it already uses the project's ID.
+On Google Cloud, use your project's **ID** in a provider ID, not its number. Google often shows names with the number in them, such as `projects/123456789012/secrets/api-key/versions/1`. Imported that way, some resources look like they belong to another project, and the next preview plans to replace them. When Planton works out the ID for you, it already uses the project's ID.
 
 ## Using the Web Console
 
-The import wizard works out as much as it can and asks you only for the rest.
+The import wizard works out as much as it can and asks you only for the rest. Usually you type nothing.
 
-1. **Introduction** — Explains what import does and which state backend will be written to, so you can check the target before you go on.
-2. **Discovery** — A read-only preview lists every resource your configuration defines that is not in the state yet. Planton then works out each provider ID from what you already wrote: the resource's name and its settings. If a value can't be worked out, the wizard asks for it and says where to find it. For AWS you can paste the resource's ARN instead.
-3. **Confirmation** — Shows the resources and the IDs they will be imported by, along with the Infra Component and state backend. **View Import Commands** shows the commands themselves.
+1. **Overview** — Explains what import does and which state backend will be written to, so you can check the target before you go on.
+2. **Discover** — The plan runs on your runner and lists each resource Planton found, with how it imports: **Adopt** by its ID, **Needs a Value** (asked once, with where to find it; for AWS you can paste the resource's ARN instead), **Created on Deploy** (no importer; the first deploy settles on the one that exists), **Waits for Its Secret**, or **Can't Be Adopted** (take it out of the configuration first). **Check Again** plans with what you gave. When every resource imports as it is, the wizard goes straight on.
+3. **Confirm** — Shows each resource and the ID it will be imported by, and marks the IDs that came from what you gave. In a protected environment the import waits for an approver, who reads the same list; Confirm names who approves and asks you to describe the import.
 
-Discovery needs an import recipe: Planton's record of how a kind's resources are identified on their provider. If a kind has no recipe, the wizard shows a form for the resource address and provider ID, or, for Pulumi, the resource type, logical name and provider ID. The same form is there if discovery can't run.
+If a kind has no import recipe, or the plan can't run, **Enter Details Manually** opens a form for each resource's address and provider ID, or, for Pulumi, its type, logical name and provider ID.
 
 To start an import, open the Infra Component's **IaC** tab and click **Import** on the **Import Resources** row of its **State** section. An Infra Component that no job has run for yet also shows a **Not Deployed Yet** callout whose **Import Existing** opens the same wizard.
 
@@ -97,31 +104,52 @@ To start an import, open the Infra Component's **IaC** tab and click **Import** 
 
 ## Using the CLI
 
-Each provisioner has its own import command. One command imports one resource:
+A resource built outside Planton is saved first, without deploying it, so nothing tries to create a second copy:
+
+```bash
+planton apply -f orders-vpc.yaml --without-deploying
+```
+
+Then import it. With no `--address`, the command plans the import, prints each resource and how it imports, and imports what the plan showed:
+
+```bash
+planton tofu state import AwsVpc orders-vpc
+```
+
+When the plan needs a value, it says where to find it, prints the command to run next and stops:
+
+```bash
+planton tofu state import AwsVpc orders-vpc --set vpc_id=vpc-0abc123def456
+# or the resource's ARN, which carries it
+planton tofu state import AwsVpc orders-vpc --arn arn:aws:ec2:us-east-1:123456789012:vpc/vpc-0abc123def456
+```
+
+Give the ID of a resource no recipe covers with `--give-id <address>=<id>`. Use `planton terraform` or `planton pulumi` for those provisioners.
+
+To import one resource by an ID you already have, name it yourself:
 
 ```bash
 # Pulumi: resource type, logical name and provider ID
 planton pulumi state import AwsS3Bucket my-data-bucket \
   --type "aws:s3/bucket:Bucket" --name "data" --id "my-data-bucket"
 
-# Terraform: resource address and provider ID
-planton terraform state import AwsS3Bucket my-data-bucket \
-  --address "aws_s3_bucket.data" --id "my-data-bucket"
-
-# OpenTofu: same flags as Terraform
+# Terraform or OpenTofu: resource address and provider ID
 planton tofu state import AwsS3Bucket my-data-bucket \
   --address "aws_s3_bucket.data" --id "my-data-bucket"
 ```
 
 Name the Infra Component by its kind and name, as above, or by its ID. To use a manifest file instead, pass it with `-f`.
 
+## Using a Coding Agent
+
+An agent connected to Planton's MCP server takes the same steps: `apply_infra_component` with `without_deploying: true` saves a resource that already exists; `plan_infra_component` with `import: true` (and `import_values` or `import_arn` on a later plan) answers how each resource imports; `import_infra_component` with that plan's job id imports it.
+
 ### Dry run
 
-Add `--dry-run` to print the equivalent native command without creating an Infra Job. Use it to check your arguments first:
+Add `--dry-run` to stop after the plan (with no `--address`), or to print the equivalent native command without creating an Infra Job (with `--address`):
 
 ```bash
-planton tofu state import AwsS3Bucket my-data-bucket \
-  --address "aws_s3_bucket.data" --id "my-data-bucket" --dry-run
+planton tofu state import AwsVpc orders-vpc --dry-run
 ```
 
 ### Provisioner Mismatch Warning
@@ -130,7 +158,7 @@ If you run a provisioner-specific command that does not match the Infra Componen
 
 ## After Import
 
-A successful import means the resource is in the IaC state file. Your configuration may still differ from the resource's real settings. The preview at the end of the import shows each difference. Change your configuration to match the resource, or run an **Update** to change the resource.
+A successful import means the resource is in the IaC state file. Your configuration may still differ from the resource's real settings. The preview at the end of the import shows each difference. Change your configuration to match the resource, or deploy the component to change the resource.
 
 Read that preview before you update. If it says a resource will be **replaced**, stop: an update would delete the resource you imported and create a new one. The preview names the setting that causes it. Usually the configuration differs from the real resource and you can correct it. Sometimes the provider never returns a setting, such as a certificate's private key, and it can't be imported cleanly.
 

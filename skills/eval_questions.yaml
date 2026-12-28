@@ -23,6 +23,36 @@
 #     the exact words the product prints -- never to an example's numbers.
 
 questions:
+  - id: platform-engineer-adopts-a-vpc-built-by-hand
+    persona: platform-engineer
+    question: >
+      We built our orders VPC by hand in the AWS console. Bring it under Planton without creating a
+      second one.
+    answer: >
+      Save the declaration without deploying it (`planton apply -f <manifest> --without-deploying`,
+      or `apply_infra_component` with `without_deploying: true`), never apply it. Then plan the
+      import (`planton tofu state import AwsVpc <name> --dry-run`, or `plan_infra_component` with
+      `import: true`): each resource reads Adopt by its ID, or Needs a Value with where to find it.
+      A VPC's ID is picked by AWS, so the plan asks for `vpc_id`; find it in the VPC console or
+      `aws ec2 describe-vpcs`, plan again with `--set vpc_id=...` (or `import_values`, or the ARN),
+      then import that plan (`planton tofu state import` without `--dry-run`, or
+      `import_infra_component` with the plan's job id). The cloud is never changed.
+    checks:
+      - skill: planton
+        file: references/infra.state-import.md
+        pattern: 'planton apply -f <manifest> --without-deploying'
+      - skill: planton
+        file: references/infra.state-import.md
+        pattern: 'without_deploying: true'
+      - skill: planton
+        file: references/infra.state-import.md
+        pattern: 'plan_infra_component \{ kind, org, env, slug, import: true \}'
+      - skill: planton
+        file: references/infra.state-import.md
+        pattern: 'import_infra_component \{ plan_job_id \}'
+      - skill: planton
+        file: references/infra.state-import.md
+        pattern: '--set name=value'
   - id: developer-permission-refused-mid-deploy
     persona: developer
     question: >
