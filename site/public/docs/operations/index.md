@@ -105,7 +105,7 @@ Cloud Ops extends beyond Kubernetes with resource listing operations across thre
 | Provider | Operations |
 |----------|-----------|
 | **AWS** | List EC2 instances (with filters); browse, read, upload and delete objects in an S3 bucket Planton deployed |
-| **GCP** | List Compute Engine instances, list Cloud Storage buckets |
+| **GCP** | List Compute Engine instances, open the Cloud Storage buckets Planton deployed |
 | **Azure** | List Virtual Machines; browse, read, upload, delete and undelete blobs in a storage account Planton deployed, and see who can reach it |
 
 These operations currently support admin mode only. Developer mode for non-Kubernetes providers will be available as the infra catalog expands to cover more resource kinds.
