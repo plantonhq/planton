@@ -63,5 +63,13 @@ Each look and each read of logs is a line in the organization's Access Log, and 
 
 - **Look and read logs:** Cloud Run Observer, Cloud Run Operator and a Developer seat on the environment; Infrastructure Admins, Auditors and Release Approvers look.
 - **Execute a job:** Cloud Run Operator and a Developer seat, in an environment nothing protects; on a protected one only when the role is granted on that environment itself (an organization-wide grant stops at its edge), with a reason.
-- **A coding agent** looks and reads logs wherever its person may, and executes a job only where nothing is protected. It asks for traffic or instance changes like any run, and never approves one.
+- **A coding agent** looks and reads logs wherever its person may, and executes a job only where nothing is protected. It asks for traffic or instance changes like any run, and never approves one. A refusal says so; do not look for another way in.
+- **Granting a role.** Granting is the person's: it takes the right to manage access (an Access Admin or an Organization Owner). Give them the command, which shows the role's rules and asks before it saves:
+
+  ```bash
+  planton grant cloud-run-observer --to priya@acme.com --env staging
+  planton grant cloud-run-operator --to team/data --env production
+  ```
+
+  `--to` takes an email, `team/<slug>` or a principal id. Without `--env` the grant covers the whole organization, which a protected environment stops for executing jobs. `planton can-i update cloud_run_resource --env production` says whether the person may execute jobs there; `planton role get cloud-run-operator` shows a role's rules. In the console, a person grants these roles from Grant Access on the environment's Access tab or on a member's page.
 - "Google refused … logging.logEntries.list" means the connection's grant lacks Cloud Run Operations, and "Google refused … run.jobs.run" (or any other Cloud Run permission) that it lacks its newest permissions: apply its grant again; no Planton role fixes it. "Google Cloud's Cloud Monitoring API … is turned off in project …" names an API off in the connection's own project: applying the grant again turns it on.
