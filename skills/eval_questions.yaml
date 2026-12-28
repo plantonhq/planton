@@ -2655,3 +2655,88 @@ questions:
       - skill: planton
         file: references/cloud.cloud-sql-databases.md
         pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
+  - id: developer-asks-why-the-app-cant-sign-in-to-azure-postgresql
+    persona: developer
+    question: >
+      Our app can't sign in to quotes-db, our Azure PostgreSQL server, since
+      the last deploy. Can you show me what the database logged, and keep
+      watching while I redeploy?
+    answer: >
+      `planton azure-postgres logs quotes-db --env staging --since 1h --show
+      errors -f` prints the server log from the Log Analytics workspace its
+      diagnostic setting sends it to: a failed password is a FATAL with
+      SQLSTATE 28P01. Azure keeps no live tail, so -f follows as Azure takes
+      rows in and says how far behind they arrive. If no diagnostic setting
+      sends the log, it says so in Azure's words and Planton turns nothing on;
+      --server-logs reads the Server logs files, about 10 minutes behind.
+      Reading the log is Read Logs; an agent reads it only outside protected
+      environments.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: 'planton azure-postgres logs quotes-db --env staging --since 1h --show errors -f'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: 'SQLSTATE \(28P01 is a failed password\)'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: '\*\*Azure keeps no live tail of the log\.\*\*'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: 'no diagnostic setting sending the log to a workspace'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: '`--server-logs` reads the server''s Server logs files instead'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: 'reads SQL text and logs only in an environment that isn''t protected'
+  - id: security-lead-asks-for-failed-sign-ins-on-azure-mysql
+    persona: security lead
+    question: >
+      Someone may be guessing passwords on our Azure MySQL server shop-db.
+      Can Planton list the refused sign-ins of the last day, and who on my
+      team can see them?
+    answer: >
+      `planton azure-mysql logs shop-db --env prod --log audit --show
+      failed-sign-ins --since 24h` reads the audit log from the workspace; a
+      refused sign-in (error 1045) reads "failed sign-in" with the user and
+      the client's address. It needs audit_log_enabled on with CONNECTION in
+      audit_log_events and a diagnostic setting sending MySqlAuditLogs; a
+      switch that's off is said, never turned on. Read Logs is held by Azure
+      MySQL Viewer, a Developer seat and the Owner; the Auditor sees the
+      numbers only. Every read is an Access Log line.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: '--log audit --show failed-sign-ins'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: 'A sign-in MySQL refused \(error 1045\) reads "failed sign-in"\.'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: '`audit_log_events` without CONNECTION when you ask for sign-ins'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: 'Read SQL Text and Read Logs: Azure MySQL Viewer, a Developer seat or the Owner'
+  - id: developer-asks-for-the-azure-mysql-error-log
+    persona: developer
+    question: >
+      Where do I find MySQL's error log for our Azure MySQL server, and why
+      can't I follow it like the slow log?
+    answer: >
+      `planton azure-mysql logs <server> --env <env> --log error` reads it
+      from the server's Server logs files, the only place MySQL keeps it, when
+      error_server_log_file is on. Those files run about 10 minutes behind
+      and are read once, never followed; the read lists the files and --file
+      <key> reads another. The agent's tool is read_azure_mysql_logs with
+      log=error.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: '`--log error` reads MySQL''s error log from the server''s Server logs files, the only place MySQL keeps it'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: 'about 10 minutes behind, read once, never followed'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: '`read_azure_mysql_logs` reads a log \(`log` slow, audit or error'
