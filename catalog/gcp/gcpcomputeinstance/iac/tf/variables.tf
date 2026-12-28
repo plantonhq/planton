@@ -384,8 +384,11 @@ variable "spec" {
     }))
 
     # Service account the VM's workloads authenticate as. When omitted, the
-    # Compute Engine default service account is used with its default
-    # scopes — prefer a dedicated least-privilege account for production.
+    # VM runs with no service account: it holds no Google credentials, the
+    # Ops Agent can't send metrics, and firewall rules that match by service
+    # account never match it. A block with no email attaches the Compute
+    # Engine default service account with the scopes it names; prefer a
+    # dedicated least-privilege account for production.
     service_account = optional(object({
       # Service account email, referenced as a GcpServiceAccount or a literal
       # email. Changing it stops and restarts the VM (requires
@@ -643,8 +646,9 @@ variable "spec" {
     deletion_protection = optional(bool, false)
 
     # Desired lifecycle status of the VM:
-    #   ""           -- same as "RUNNING"
-    #   "RUNNING"    -- started
+    #   ""           -- not controlled: a VM stopped or started outside
+    #                   Planton stays that way through the next deploy
+    #   "RUNNING"    -- started, and started again by the next deploy
     #   "SUSPENDED"  -- suspended to disk (fast resume; memory persisted)
     #   "TERMINATED" -- stopped (compute billing stops; disks keep billing)
     # Changing this starts/suspends/stops the VM in place.

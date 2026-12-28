@@ -510,9 +510,12 @@ type GcpComputeMigTemplate struct {
 	// NICs must each attach to a different VPC network. Changing
 	// interfaces rotates the template.
 	NetworkInterfaces []*GcpComputeMigTemplateNetworkInterface `protobuf:"bytes,5,rep,name=network_interfaces,json=networkInterfaces,proto3" json:"network_interfaces,omitempty"`
-	// Service account the VMs' workloads authenticate as. When omitted,
-	// the Compute Engine default service account is used with its default
-	// scopes — prefer a dedicated least-privilege account for production.
+	// Service account the VMs' workloads authenticate as. When omitted, the
+	// VMs run with no service account: they hold no Google credentials, the
+	// Ops Agent can't send metrics, and firewall rules that match by service
+	// account never match them. A block with no email attaches the Compute
+	// Engine default service account with the scopes it names; prefer a
+	// dedicated least-privilege account for production.
 	// Changing it rotates the template.
 	ServiceAccount *GcpComputeMigServiceAccount `protobuf:"bytes,6,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Scheduling policy: Spot vs standard provisioning, maintenance

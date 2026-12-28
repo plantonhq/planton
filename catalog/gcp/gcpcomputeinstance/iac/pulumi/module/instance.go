@@ -395,9 +395,9 @@ func computeInstance(
 	}
 	args.NetworkInterfaces = networkInterfaces
 
-	// Omitted block = Compute Engine default service account with its
-	// default scopes; an explicit block with no email pins scopes on the
-	// default account.
+	// Omitted block = no service account (no Google credentials on the VM);
+	// an explicit block with no email attaches the Compute Engine default
+	// service account with the scopes it names.
 	if spec.ServiceAccount != nil {
 		saArgs := &compute.InstanceServiceAccountArgs{
 			Scopes: pulumi.ToStringArray(spec.ServiceAccount.Scopes),

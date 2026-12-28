@@ -325,9 +325,12 @@ variable "spec" {
         internal_ipv6_prefix_length = optional(number)
       }))
 
-      # Service account the VMs' workloads authenticate as. When omitted,
-      # the Compute Engine default service account is used with its default
-      # scopes — prefer a dedicated least-privilege account for production.
+      # Service account the VMs' workloads authenticate as. When omitted, the
+      # VMs run with no service account: they hold no Google credentials, the
+      # Ops Agent can't send metrics, and firewall rules that match by service
+      # account never match them. A block with no email attaches the Compute
+      # Engine default service account with the scopes it names; prefer a
+      # dedicated least-privilege account for production.
       # Changing it rotates the template.
       service_account = optional(object({
         # Service account email, referenced as a GcpServiceAccount or a

@@ -93,8 +93,11 @@ type GcpComputeInstanceSpec struct {
 	// networks are immutable after creation.
 	NetworkInterfaces []*GcpComputeInstanceNetworkInterface `protobuf:"bytes,10,rep,name=network_interfaces,json=networkInterfaces,proto3" json:"network_interfaces,omitempty"`
 	// Service account the VM's workloads authenticate as. When omitted, the
-	// Compute Engine default service account is used with its default
-	// scopes — prefer a dedicated least-privilege account for production.
+	// VM runs with no service account: it holds no Google credentials, the
+	// Ops Agent can't send metrics, and firewall rules that match by service
+	// account never match it. A block with no email attaches the Compute
+	// Engine default service account with the scopes it names; prefer a
+	// dedicated least-privilege account for production.
 	ServiceAccount *GcpComputeInstanceServiceAccount `protobuf:"bytes,11,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Scheduling policy: Spot vs standard provisioning, maintenance
 	// behavior, run-duration limits, and sole-tenant node placement.
@@ -174,8 +177,9 @@ type GcpComputeInstanceSpec struct {
 	DeletionProtection bool `protobuf:"varint,29,opt,name=deletion_protection,json=deletionProtection,proto3" json:"deletion_protection,omitempty"`
 	// Desired lifecycle status of the VM:
 	//
-	//	""           -- same as "RUNNING"
-	//	"RUNNING"    -- started
+	//	""           -- not controlled: a VM stopped or started outside
+	//	                Planton stays that way through the next deploy
+	//	"RUNNING"    -- started, and started again by the next deploy
 	//	"SUSPENDED"  -- suspended to disk (fast resume; memory persisted)
 	//	"TERMINATED" -- stopped (compute billing stops; disks keep billing)
 	//

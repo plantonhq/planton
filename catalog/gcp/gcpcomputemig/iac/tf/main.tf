@@ -135,9 +135,9 @@ resource "google_compute_instance_template" "this" {
     }
   }
 
-  # Omitted block = Compute Engine default service account with its
-  # default scopes; an explicit block with no email pins scopes on the
-  # default account.
+  # Omitted block = no service account (no Google credentials on the VM);
+  # an explicit block with no email attaches the Compute Engine default
+  # service account with the scopes it names.
   dynamic "service_account" {
     for_each = var.spec.template.service_account != null ? [var.spec.template.service_account] : []
     content {
