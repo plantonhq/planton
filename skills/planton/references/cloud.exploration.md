@@ -213,7 +213,10 @@ login needs to exist where you run:
   prints what it printed to its console, serial port 1, oldest line first on
   stdout (the port and read time go to stderr), the newest 64 KB unless
   `--start` names a byte position; `--port 2` to `4` reads another port and
-  `--follow` keeps reading what it prints next. `planton gce screenshot --save
+  `--follow` keeps reading what it prints next. Compute Engine keeps a port's
+  output only while the VM runs: a stopped or suspended VM has nothing to read
+  and says so (exit 0; `unavailable: vm_not_running` from the MCP tool), and
+  `--follow` waits, then reads the new boot once it runs. `planton gce screenshot --save
   <file>` writes its display as an image; most VMs have no display device,
   which it says. Reading either is its own permission, Read Serial Port
   (Compute Engine Observer, a Developer seat, or the owner), because what a
