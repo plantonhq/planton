@@ -35,6 +35,16 @@ locals {
   linux_profile   = var.spec.os_profile.linux
   windows_profile = var.spec.os_profile.windows
 
+  # The provider reads an extension's settings back from Azure as Go's json.Marshal writes them
+  # (keys sorted, no spaces), and the extension block is a set, so settings written any other way
+  # read as a changed extension on every plan, right after a clean apply. Each extension's settings
+  # go to the provider in that same form.
+  extensions = [
+    for e in var.spec.extensions : merge(e, {
+      settings = e.settings != null && e.settings != "" ? jsonencode(jsondecode(e.settings)) : e.settings
+    })
+  ]
+
   # Enum values arrive as the FULL proto value name -- every map below
   # matches them verbatim (the DATA_ / PROBE_ style prefixes exist only
   # to keep proto enum value names unique within the package).

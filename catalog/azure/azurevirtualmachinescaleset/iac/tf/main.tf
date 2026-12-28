@@ -233,7 +233,7 @@ resource "azurerm_linux_virtual_machine_scale_set" "main" {
   }
 
   dynamic "extension" {
-    for_each = var.spec.extensions
+    for_each = local.extensions
     content {
       name                       = extension.value.name
       publisher                  = extension.value.publisher
@@ -540,7 +540,7 @@ resource "azurerm_windows_virtual_machine_scale_set" "main" {
   }
 
   dynamic "extension" {
-    for_each = var.spec.extensions
+    for_each = local.extensions
     content {
       name                       = extension.value.name
       publisher                  = extension.value.publisher
@@ -904,7 +904,7 @@ resource "azurerm_orchestrated_virtual_machine_scale_set" "main" {
   }
 
   dynamic "extension" {
-    for_each = var.spec.extensions
+    for_each = local.extensions
     content {
       name                               = extension.value.name
       publisher                          = extension.value.publisher

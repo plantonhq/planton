@@ -328,7 +328,7 @@ func createUniformLinux(ctx *pulumi.Context, locals *Locals, azureProvider pulum
 			AutomaticUpgradeEnabled: pulumi.BoolPtr(ext.AutomaticUpgradeEnabled),
 		}
 		if ext.Settings != "" {
-			extArgs.Settings = pulumi.StringPtr(ext.Settings)
+			extArgs.Settings = pulumi.StringPtr(canonicalJSON(ext.Settings))
 		}
 		if ext.ProtectedSettings != "" {
 			extArgs.ProtectedSettings = pulumi.StringPtr(ext.ProtectedSettings)

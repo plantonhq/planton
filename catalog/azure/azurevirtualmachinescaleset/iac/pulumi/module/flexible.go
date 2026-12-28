@@ -416,7 +416,7 @@ func createFlexible(ctx *pulumi.Context, locals *Locals, azureProvider pulumi.Pr
 			FailureSuppressionEnabled:      pulumi.BoolPtr(ext.FailureSuppressionEnabled),
 		}
 		if ext.Settings != "" {
-			extArgs.Settings = pulumi.StringPtr(ext.Settings)
+			extArgs.Settings = pulumi.StringPtr(canonicalJSON(ext.Settings))
 		}
 		if ext.ProtectedSettings != "" {
 			extArgs.ProtectedSettings = pulumi.StringPtr(ext.ProtectedSettings)

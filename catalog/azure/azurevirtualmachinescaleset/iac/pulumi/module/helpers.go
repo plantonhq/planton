@@ -1,6 +1,8 @@
 package module
 
 import (
+	"encoding/json"
+
 	azurevirtualmachinescalesetv1alpha1 "github.com/plantonhq/planton/catalog/azure/azurevirtualmachinescaleset/v1alpha1"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -282,4 +284,20 @@ func refValues(refs []*foreignkeyv1.StringValueOrRef) pulumi.StringArray {
 		}
 	}
 	return out
+}
+
+// canonicalJSON writes an extension's settings the way the provider reads them back from Azure
+// (Go's json.Marshal: keys sorted, no spaces). The extension block is a set, so settings written
+// any other way read as a changed extension on every plan, right after a clean apply. A value
+// that isn't JSON is passed as given, for Azure to refuse in its own words.
+func canonicalJSON(s string) string {
+	var v any
+	if err := json.Unmarshal([]byte(s), &v); err != nil {
+		return s
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		return s
+	}
+	return string(b)
 }
