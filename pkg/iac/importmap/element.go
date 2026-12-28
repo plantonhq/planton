@@ -54,6 +54,26 @@ func ValidatePattern(p *kindv1.ImportValuePattern) error {
 	return nil
 }
 
+// ValidateAdoptable refuses a value a person adopting a resource made
+// elsewhere could never give: every derivation reads only what a Planton
+// deploy produced (ClearedByAdoption), and no where_to_find tells the person
+// where to read it from their cloud. A value with no derivations at all is
+// the same case.
+func ValidateAdoptable(v *kindv1.ImportValue) error {
+	if v.GetWhereToFind() != "" {
+		return nil
+	}
+	for _, d := range v.GetDerivations() {
+		if !ClearedByAdoption(d) {
+			return nil
+		}
+	}
+	if len(v.GetDerivations()) == 0 {
+		return fmt.Errorf("value %q has no derivations and no where_to_find", v.GetName())
+	}
+	return fmt.Errorf("value %q comes only from what a Planton deploy produced; give where_to_find so a person can fill it from their cloud", v.GetName())
+}
+
 // patternGroup returns the named group's match of p over value, or "".
 func patternGroup(p *kindv1.ImportValuePattern, value string) string {
 	if p == nil || value == "" {

@@ -179,3 +179,29 @@ func TestAnUnsetEnumResolvesEmpty(t *testing.T) {
 		t.Fatalf("an enum left unset must resolve empty so the next derivation answers, got %q", got)
 	}
 }
+
+func TestValidateAdoptable(t *testing.T) {
+	fromOutput := &kindv1.ImportValueDerivation{Source: &kindv1.ImportValueDerivation_FromOutput{FromOutput: "cluster_id"}}
+	keyedOutput := &kindv1.ImportValueDerivation{Source: &kindv1.ImportValueDerivation_FromOutputKeyedByAddress{FromOutputKeyedByAddress: "ids"}}
+	clusterSecret := &kindv1.ImportValueDerivation{Source: &kindv1.ImportValueDerivation_FromClusterSecretKey{FromClusterSecretKey: &kindv1.FromClusterSecretKey{Key: "password"}}}
+	fromName := &kindv1.ImportValueDerivation{Source: &kindv1.ImportValueDerivation_FromMetadataName{FromMetadataName: true}}
+	cases := []struct {
+		name  string
+		value *kindv1.ImportValue
+		ok    bool
+	}{
+		{"deploy outputs only, no where_to_find", &kindv1.ImportValue{Name: "cluster_id", Derivations: []*kindv1.ImportValueDerivation{fromOutput, keyedOutput, clusterSecret}}, false},
+		{"deploy outputs only, with where_to_find", &kindv1.ImportValue{Name: "cluster_id", Derivations: []*kindv1.ImportValueDerivation{fromOutput}, WhereToFind: "The cluster's page, its ID"}, true},
+		{"one derivation a person's resource still has", &kindv1.ImportValue{Name: "cluster_id", Derivations: []*kindv1.ImportValueDerivation{fromOutput, fromName}}, true},
+		{"no derivations, no where_to_find", &kindv1.ImportValue{Name: "cluster_id"}, false},
+		{"no derivations, with where_to_find", &kindv1.ImportValue{Name: "cluster_id", WhereToFind: "The cluster's page"}, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			err := ValidateAdoptable(c.value)
+			if (err == nil) != c.ok {
+				t.Fatalf("ValidateAdoptable() = %v, want ok=%v", err, c.ok)
+			}
+		})
+	}
+}

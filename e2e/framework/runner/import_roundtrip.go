@@ -741,9 +741,7 @@ func readClusterSecretKey(namespace, secretName, key string) (string, error) {
 // that resolves nowhere stays empty. It returns the adoption context and the
 // names the person gave.
 func adoptionContext(m *kindv1.CatalogKindImportMap, idFormat string, names []string, full importmap.ResolveContext, deployed map[string]interface{}) (importmap.ResolveContext, []string, error) {
-	adoption := full
-	adoption.Outputs = nil
-	adoption.ReadClusterSecret = nil
+	adoption := importmap.ForAdoption(full)
 	withOutputs, _ := importmap.ResolveValues(m, names, full)
 	_, unresolved := importmap.ResolveValues(m, names, adoption)
 	if len(unresolved) == 0 {

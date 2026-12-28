@@ -54,7 +54,8 @@ address selects the entry (the flattened `<output>.<address key>` lookup).
 `from_output` cannot either (one static key cannot vary per
 instance). The offline guard requires the named output field to exist on
 the kind's Outputs AND be a map; keep a `where_to_find` paste fallback
-for fresh adoption, where no prior deploy's outputs exist.
+for fresh adoption, where no prior deploy's outputs exist. The offline
+guard refuses a value without one (`ValidateAdoptable`).
 
 An import ID that IS secret material — the canonical case is a
 `random_password` resource, whose provider import ID is the password value
@@ -909,7 +910,11 @@ absence is never mistaken for an oversight):
    eval harness (`pkg/iac/mappingeval`) translate through.
 2. Author `{kind}/v1/iac/import-map.yaml` naming each placeholder's
    derivations (prefer derivable sources; `where_to_find` is mandatory when
-   nothing derives). The file's presence enrolls the kind in every
+   nothing a person's own resource holds derives it: no derivations at all,
+   or only `from_output`, `from_output_keyed_by_address` and
+   `from_cluster_secret_key`, which read what a Planton deploy produced and
+   resolve empty on adoption. The offline guard refuses such a value,
+   `ValidateAdoptable` beside `ClearedByAdoption` and `ForAdoption`). The file's presence enrolls the kind in every
    check — nothing else to register.
 3. Run the live round-trip lane
    (`PLANTON_E2E_IMPORT_ROUNDTRIP=1 go test -tags=e2e -run Test<Kind>_Terraform ./e2e/...`)

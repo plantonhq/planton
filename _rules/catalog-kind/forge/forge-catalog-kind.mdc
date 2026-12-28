@@ -610,7 +610,10 @@ platform's guided import can derive identifiers instead of asking the user
 2. **Kind map** (the kind-root `iac/import-map.yaml`): the value source per
    `{placeholder}` -- prefer derivable sources (metadata.name, spec field,
    output, ARN part, address key); `where_to_find` is mandatory when
-   nothing derives. The file's presence IS enrollment: the offline conformance
+   nothing derives, and when every derivation reads only what a Planton
+   deploy produced (`from_output`, `from_output_keyed_by_address`,
+   `from_cluster_secret_key`), because a person adopting a resource made
+   elsewhere has none of those. The offline guard refuses both. The file's presence IS enrollment: the offline conformance
    guard (`TestImportMapConformance`, rides `make test`) auto-discovers it, and
    the platform bundles it into the import wizard's catalog data.
 3. **Live round-trip proof** (merge gate, non-negotiable): run the kind's

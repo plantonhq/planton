@@ -190,10 +190,12 @@ func TestImportMapConformance(t *testing.T) {
 						continue
 					}
 					declaredValues[v.GetName()] = v
-					// A value that cannot derive from anywhere MUST carry guidance --
-					// the empathy contract: when we must ask, show where to find it.
-					if len(v.GetDerivations()) == 0 && v.GetWhereToFind() == "" {
-						t.Errorf("value %q has no derivations and no where_to_find", v.GetName())
+					// A value a person adopting a resource made elsewhere must give
+					// carries guidance -- the empathy contract: when we must ask,
+					// show where to find it. That covers a value with no derivations
+					// and one whose every derivation reads a Planton deploy's output.
+					if err := ValidateAdoptable(v); err != nil {
+						t.Error(err)
 					}
 				}
 

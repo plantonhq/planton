@@ -1139,7 +1139,8 @@ Prove mode, in the runner (`e2e/framework/runner/prove.go`):
 - **The import round-trip runs as an adoption.** Planton's outputs are
   withheld; only the values whose recipe carries a `where_to_find` (what a
   person reads from their cloud) are supplied, from the lane's outputs. A value
-  only a Planton output can give fails the round-trip. An import failure never
+  only a Planton output can give fails the round-trip, and the offline
+  import-map guard (`TestImportMapConformance`) refuses it before any run. An import failure never
   fails the permission proof: the deployed state is put back and the lane goes
   on to update and destroy as its declared identity.
 - **A refused run is cleaned up as the harness**, since the declared identity

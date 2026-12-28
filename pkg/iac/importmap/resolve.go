@@ -129,6 +129,37 @@ func SecretDerivedNames(m *kindv1.CatalogKindImportMap) map[string]bool {
 	return names
 }
 
+// ForAdoption is the context a person adopting a resource made elsewhere
+// resolves in: everything a Planton deploy produced is gone. That is the
+// deploy's outputs (from_output, from_output_keyed_by_address) and the
+// Secrets its charts wrote into the cluster (from_cluster_secret_key). What
+// survives is what the person or their connection holds: the name, the spec,
+// literals, address keys, ARN parts and connection facts. ClearedByAdoption
+// names the same arms; the two sit together so neither drifts from the other.
+//
+// The import door may one day give adoption a reader for the Secrets a chart
+// creates in the adopter's own cluster; from_cluster_secret_key then leaves
+// both lists together.
+func ForAdoption(full ResolveContext) ResolveContext {
+	adoption := full
+	adoption.Outputs = nil
+	adoption.ReadClusterSecret = nil
+	return adoption
+}
+
+// ClearedByAdoption reports whether a derivation reads only what a Planton
+// deploy produced, and so resolves empty for a resource made elsewhere
+// (ForAdoption).
+func ClearedByAdoption(d *kindv1.ImportValueDerivation) bool {
+	switch d.GetSource().(type) {
+	case *kindv1.ImportValueDerivation_FromOutput,
+		*kindv1.ImportValueDerivation_FromOutputKeyedByAddress,
+		*kindv1.ImportValueDerivation_FromClusterSecretKey:
+		return true
+	}
+	return false
+}
+
 func resolveDerivation(d *kindv1.ImportValueDerivation, rctx ResolveContext) string {
 	switch source := d.GetSource().(type) {
 	case *kindv1.ImportValueDerivation_FromMetadataName:
