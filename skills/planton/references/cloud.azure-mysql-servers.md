@@ -1,6 +1,6 @@
 ---
 title: Working in an Azure MySQL Flexible Server Through Planton
-description: An Azure Database for MySQL flexible server Planton deployed (an AzureMysqlFlexibleServer, a source server or a read replica, each its own component), read without an Azure login. Covers its Overview with the health line, high availability and the zones serving now, its replicas' threads and lag, Azure Monitor's metrics, the activity log with who caused each entry, who may look, the MCP tools, and what a refusal means. Read when someone asks how an Azure MySQL database is doing, whether it failed over and which zone serves it now, why host CPU is pinned, whether a replica keeps up, or who restarted it.
+description: An Azure Database for MySQL flexible server Planton deployed (an AzureMysqlFlexibleServer, a source server or a read replica, each its own component), read without an Azure login. Covers its Overview with the health line, high availability and the zones serving now, its replicas' threads and lag, Azure Monitor's metrics, the activity log with who caused each entry, what is slow from the slow query log and its SQL text, who may look, the MCP tools, and what a refusal means. Read when someone asks how an Azure MySQL database is doing, whether it failed over and which zone serves it now, why host CPU is pinned and which statements are slow, whether a replica keeps up, or who restarted it.
 ---
 
 # Working in an Azure MySQL Flexible Server Through Planton
@@ -14,7 +14,7 @@ A server is named by the AzureMysqlFlexibleServer infra component that deploys i
 - `<slug> --env <env>`, or `-r AzureMysqlFlexibleServer/<slug> --env <env>`.
 - The whole `-r <org>/<env>/AzureMysqlFlexibleServer/<slug>`, or the component's id. In a script, write the whole form.
 
-An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_mysql_servers` lists the servers; `get_azure_mysql_server` takes `org`, `env` and `slug`, and `part` (overview, metrics or events).
+An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_mysql_servers` lists the servers; `get_azure_mysql_server` takes `org`, `env` and `slug`, and `part` (overview, metrics, events or slow_queries); `read_azure_mysql_sql_text` reads the statements.
 
 A component not deployed yet or torn down is said so, and Azure isn't asked. A server without Planton's planton_dev_id tag, or with another component's, is refused until its component is deployed again; one deleted or recreated outside Planton under the same name is said so.
 
@@ -34,13 +34,27 @@ planton azure-mysql events -r acme/staging/AzureMysqlFlexibleServer/orders-db --
 
 Planton stores no metrics or events: each answer is read live. `-o json` writes the answers whole.
 
+## What is slow: the slow query log
+
+```bash
+planton azure-mysql slow-queries quotes --env staging
+planton azure-mysql slow-queries quotes --env staging --range 24h --sql-text
+```
+
+- `slow-queries` reads MySQL's slow query log as the server's diagnostic setting sends it to Log Analytics (`MySqlSlowLogs`), since the server was created by default (`--range since-created|1h|24h|7d`), with Azure's Slow Queries metric above it. Planton never opens a database connection.
+- **Statements are grouped by their shape**, as pt-query-digest groups them: literals become `?`, so `WHERE id = 9` and `WHERE id = 10` are one row. It ranks them by times logged, with the longest and total time, rows examined, the database and the user (never the client's address). Only statements over the server's `long_query_time` are in the log.
+- **The statements are their own act.** The slow log keeps each statement with its values, so `--sql-text` is Read SQL Text, its own line in the Access Log, showing each group's shape and its slowest statement as MySQL logged it. Azure cuts a statement at 2,048 characters. Without it a group is its numbers alone.
+- **A switch that's off is said in Azure's words, and Planton never turns it on for you:** `slow_query_log` off, or no diagnostic setting sending the slow log to a workspace. Each changes through the component (`server_parameters`) or a diagnostic setting component.
+- A statement still running isn't in the log yet: MySQL writes it when it finishes, and it reaches the workspace a minute or two later.
+
 ## Who may look
 
 - Azure MySQL Viewer, a Developer or Infrastructure Admin seat in the component's environment, or a role that reads everything there (the Owner, the Auditor, the Release Approver).
-- A coding agent looks wherever its person may, and changes nothing: restarts, failovers, stops, the size, storage, version, high availability, parameters and replicas change through the component.
+- Read SQL Text: Azure MySQL Viewer, a Developer seat or the Owner; an organization-wide grant reaches a protected environment. The Infrastructure Admin, the Auditor and the Release Approver see the numbers only.
+- A coding agent looks wherever its person may, reads SQL text only in an environment that isn't protected, and changes nothing: restarts, failovers, stops, the size, storage, version, high availability, parameters and replicas change through the component.
 - A replica's own state shows on its source's page only where you may also look in the replica's environment.
 - Every look is a line in the organization's Access Log.
 
 ## When Azure refuses
 
-"Azure refused … Microsoft.DBforMySQL/flexibleServers/read" (or `Microsoft.Insights/Metrics/Read`, or the activity log's read) means the connection's grant lacks Azure MySQL Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Azure refused on its own (the replicas, the configuration that holds max_connections) is named while the rest still reads. A resource provider the subscription hasn't registered (Microsoft.DBforMySQL) is named, with `az provider register`; the subscription's owner registers it once. Azure throttling the subscription's reads is said; ask again shortly.
+"Azure refused … Microsoft.DBforMySQL/flexibleServers/read" (or `Microsoft.Insights/Metrics/Read`, the activity log's read, `Microsoft.Insights/DiagnosticSettings/Read` or `Microsoft.Insights/logs/*/read` for the slow log) means the connection's grant lacks Azure MySQL Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Azure refused on its own (the replicas, the configuration that holds max_connections) is named while the rest still reads. A resource provider the subscription hasn't registered (Microsoft.DBforMySQL) is named, with `az provider register`; the subscription's owner registers it once. Azure throttling the subscription's reads is said; ask again shortly.
