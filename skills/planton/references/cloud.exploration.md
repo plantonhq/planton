@@ -127,7 +127,10 @@ login needs to exist where you run:
   ls` lists the buckets you can see; `planton gcs ls -l gs://<bucket>/<prefix>`
   lists a folder as `gcloud storage ls` prints it (`-a` adds noncurrent
   generations, `--soft-deleted` lists what can still be restored with its hard
-  delete time, `--recursive` walks every name); `planton gcs objects describe
+  delete time, `--recursive` walks every name; with `-o json` each object
+  carries its retention, holds, `kmsKeyName` and encryption under Google's own
+  field names, and `list_gcs_objects` says how many on the page are retained
+  or held, so can't be deleted or replaced now); `planton gcs objects describe
   gs://<bucket>/<object>` reads an object's overview (size, storage class,
   retention and holds, encryption, hashes, generations, and the names of its
   custom metadata, never their values). To read an object's contents,
