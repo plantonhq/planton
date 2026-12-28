@@ -13,10 +13,12 @@ import (
 // Sharp edges, all taught by the API rather than invented here:
 //
 //   - zone, boot source, NIC count/networks, scratch disks, hostname,
-//     confidential mode, and reservation affinity are immutable — changing
-//     them replaces the VM. machine_type, service_account, and several
-//     others update via stop/start, which the provider performs only when
-//     allow_stopping_for_update is true.
+//     confidential mode, reservation affinity, the egress bandwidth tier,
+//     the key revocation action and a declared guest OS feature list are
+//     immutable — changing them replaces the VM. machine_type,
+//     service_account, enable_display and several others update via
+//     stop/start, which the module allows unless allow_stopping_for_update
+//     is false.
 //
 //   - Spot: provisioning_model = "SPOT" requires the API's legacy
 //     preemptible flag and no automatic restart — both derived here,
@@ -311,10 +313,12 @@ func computeInstance(
 		networkInterfaces = append(networkInterfaces, niArgs)
 	}
 
-	// SSH keys fold into the metadata "ssh-keys" key (newline-joined) —
-	// byte-identical to the Terraform module's fold. The startup script
-	// rides the dedicated MetadataStartupScript attribute, never plain
-	// metadata, so it re-runs on every boot exactly as GCP documents.
+	// SSH keys fold into the metadata "ssh-keys" key (newline-joined) and
+	// the startup script into the "startup-script" key, byte-identical to
+	// the OpenTofu module's folds. The guest agent runs "startup-script" on
+	// every boot. The provider's MetadataStartupScript writes the same key
+	// but replaces the VM whenever it changes, so the module never sends it:
+	// a script edit updates the metadata in place and the next boot runs it.
 	finalMetadata := map[string]string{}
 	for key, value := range spec.Metadata {
 		finalMetadata[key] = value
@@ -325,6 +329,9 @@ func computeInstance(
 			sshKeys = sshKeys + "\n" + key
 		}
 		finalMetadata["ssh-keys"] = sshKeys
+	}
+	if spec.StartupScript != "" {
+		finalMetadata["startup-script"] = spec.StartupScript
 	}
 
 	args := &compute.InstanceArgs{
@@ -360,8 +367,13 @@ func computeInstance(
 	if spec.DesiredStatus != "" {
 		args.DesiredStatus = pulumi.StringPtr(spec.DesiredStatus)
 	}
+	// Unset allows the stop: a change only a stopped VM accepts (machine
+	// type, service account, display) stops, applies and starts the VM, as
+	// Google's console does. An explicit false refuses such a change.
 	if spec.AllowStoppingForUpdate != nil {
 		args.AllowStoppingForUpdate = pulumi.BoolPtr(spec.GetAllowStoppingForUpdate())
+	} else {
+		args.AllowStoppingForUpdate = pulumi.BoolPtr(true)
 	}
 	if spec.KeyRevocationActionType != "" {
 		args.KeyRevocationActionType = pulumi.StringPtr(spec.KeyRevocationActionType)
@@ -374,9 +386,6 @@ func computeInstance(
 	}
 	if len(finalMetadata) > 0 {
 		args.Metadata = pulumi.ToStringMap(finalMetadata)
-	}
-	if spec.StartupScript != "" {
-		args.MetadataStartupScript = pulumi.StringPtr(spec.StartupScript)
 	}
 	if len(attachedDisks) > 0 {
 		args.AttachedDisks = attachedDisks
@@ -586,12 +595,11 @@ func computeInstance(
 		args.DeletionPolicy = pulumi.StringPtr(spec.DeletionPolicy)
 	}
 
-	createdInstance, err := compute.NewInstance(ctx,
-		locals.InstanceName,
-		args,
+	options := append([]pulumi.ResourceOption{
 		pulumi.Provider(gcpProvider),
 		pulumi.DependsOn([]pulumi.Resource{createdComputeApi}),
-	)
+	}, guestOsFeaturesOptions(spec)...)
+	createdInstance, err := compute.NewInstance(ctx, locals.InstanceName, args, options...)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create compute instance")
 	}

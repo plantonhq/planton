@@ -1,8 +1,9 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
     srcs = [
+        "guest_os_trigger.go",
         "instance.go",
         "locals.go",
         "main.go",
@@ -22,4 +23,11 @@ go_library(
         "@com_github_pulumi_pulumi_gcp_sdk_v9//go/gcp/projects",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["guest_os_trigger_test.go"],
+    embed = [":module"],
+    deps = ["//catalog/gcp/gcpcomputeinstance/v1alpha1"],
 )

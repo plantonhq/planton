@@ -33,11 +33,14 @@ const (
 // Important behavioral notes:
 //
 //   - zone, machine confidential mode, boot-disk source/encryption, NIC
-//     count and their networks, scratch disks, hostname, and reservation
-//     affinity are create-time decisions — changing them replaces the VM.
-//     Many other properties (machine_type, labels, metadata, service
-//     account, shielded config) are updated by stopping the VM, which the
-//     provider only does when allow_stopping_for_update is true.
+//     count and their networks, scratch disks, hostname, reservation
+//     affinity, total_egress_bandwidth_tier, key_revocation_action_type
+//     and a declared guest_os_features list are create-time decisions —
+//     changing them replaces the VM. Many other properties (machine_type,
+//     service account, shielded config, enable_display) are updated by
+//     stopping the VM, which the module allows unless
+//     allow_stopping_for_update is false. Labels, metadata and
+//     startup_script update in place.
 //   - Spot VMs (scheduling.provisioning_model = "SPOT") can be preempted
 //     at any time. Both engines set the API's legacy preemptible flag
 //     automatically for Spot; automatic restart is forced off.
@@ -117,19 +120,21 @@ type GcpComputeInstanceSpec struct {
 	// accelerators when the block is absent, so the GPUs stay attached.
 	GuestAccelerators []*GcpComputeInstanceGuestAccelerator `protobuf:"bytes,16,rep,name=guest_accelerators,json=guestAccelerators,proto3" json:"guest_accelerators,omitempty"`
 	// Reservation affinity — whether this VM consumes capacity from any
-	// matching reservation, a specific reservation, or none.
+	// matching reservation, a specific reservation, or none. Changing it
+	// replaces the VM.
 	ReservationAffinity *GcpComputeInstanceReservationAffinity `protobuf:"bytes,17,opt,name=reservation_affinity,json=reservationAffinity,proto3" json:"reservation_affinity,omitempty"`
 	// Per-VM egress bandwidth tier. "TIER_1" raises the bandwidth cap on
 	// supported machine shapes (N2/N2D/C2/C3 with >= 30 vCPUs and gVNIC);
-	// "DEFAULT" is the standard cap.
+	// "DEFAULT" is the standard cap. Changing it replaces the VM.
 	TotalEgressBandwidthTier string `protobuf:"bytes,18,opt,name=total_egress_bandwidth_tier,json=totalEgressBandwidthTier,proto3" json:"total_egress_bandwidth_tier,omitempty"`
 	// Custom metadata key/value pairs made available to the guest OS via the
 	// metadata server. Well-known keys configure agents and features (e.g.
 	// "enable-oslogin", "startup-script-url").
 	Metadata map[string]string `protobuf:"bytes,19,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Startup script executed by the guest agent on every boot. Maps to the
-	// metadata_startup_script surface, which keeps it distinct from user
-	// metadata and re-runs it on each start.
+	// Startup script the guest agent runs on every boot. It is written to the
+	// instance metadata's "startup-script" key, so editing it updates the VM
+	// in place and the next boot runs the new script; set it here or as the
+	// "startup-script" metadata key, never both.
 	StartupScript string `protobuf:"bytes,20,opt,name=startup_script,json=startupScript,proto3" json:"startup_script,omitempty"`
 	// SSH public keys in "username:ssh-rsa AAAA... user" format. Folded into
 	// the instance metadata "ssh-keys" key (newline-joined) identically on
@@ -176,13 +181,13 @@ type GcpComputeInstanceSpec struct {
 	//
 	// Changing this starts/suspends/stops the VM in place.
 	DesiredStatus string `protobuf:"bytes,30,opt,name=desired_status,json=desiredStatus,proto3" json:"desired_status,omitempty"`
-	// Allow the provider to stop and restart the VM when an update requires
-	// it (machine type, service account, network interface changes, ...).
-	// Without it those updates fail instead of causing downtime. Recommended
-	// true for instances whose brief restart is acceptable.
+	// Whether a change only a stopped VM accepts (machine type, service
+	// account, display, ...) may stop the VM, apply and start it again, as
+	// Google's console does. Unset allows it; false refuses such a change,
+	// for a VM whose every restart an operator schedules.
 	AllowStoppingForUpdate *bool `protobuf:"varint,31,opt,name=allow_stopping_for_update,json=allowStoppingForUpdate,proto3,oneof" json:"allow_stopping_for_update,omitempty"`
 	// Action GCP takes on the VM when a Cloud KMS key protecting it is
-	// revoked: "NONE" (default) or "STOP".
+	// revoked: "NONE" (default) or "STOP". Changing it replaces the VM.
 	KeyRevocationActionType string `protobuf:"bytes,32,opt,name=key_revocation_action_type,json=keyRevocationActionType,proto3" json:"key_revocation_action_type,omitempty"`
 	// Customer-managed encryption key (CMEK) for INSTANCE-LEVEL data —
 	// memory contents and other instance state, distinct from the per-disk
@@ -625,21 +630,15 @@ type GcpComputeInstanceBootDisk struct {
 	// to another instance (regional-disk failover takeover). Attempting to
 	// force-attach a zonal disk fails. Changing this replaces the VM.
 	ForceAttach bool `protobuf:"varint,18,opt,name=force_attach,json=forceAttach,proto3" json:"force_attach,omitempty"`
-	// Guest OS features to enable on the boot disk, e.g.
-	// ["UEFI_COMPATIBLE", "SECURE_BOOT", "GVNIC", "MULTI_IP_SUBNET",
-	// "WINDOWS"]. The accepted set evolves with GCP — see "Enabling guest
-	// operating system features" in the Compute Engine docs. Create-time
-	// only. When set, list the image's COMPLETE feature set, never just
-	// the additions: the API merges this list with the image's own
-	// features at create and the stored disk echoes the merged set, which
-	// the provider then compares authoritatively with replace-on-change
-	// semantics — a partial list plans a VM REPLACEMENT on every re-apply
-	// (live-verified: debian-12's ["UEFI_COMPATIBLE", "GVNIC"] echoed back
-	// ["UEFI_COMPATIBLE", "VIRTIO_SCSI_MULTIQUEUE", "GVNIC", "SEV_CAPABLE",
-	// "SEV_LIVE_MIGRATABLE_V2"]). An image family's feature set also grows
-	// between releases (debian-12 has since added "SUSPEND_SAFE_FPR"), so a
-	// complete list must follow every image change. Leave unset to follow the
-	// image's own features cleanly.
+	// Guest OS features to enable on the boot disk, for a custom image that
+	// needs them, e.g. ["UEFI_COMPATIBLE", "SECURE_BOOT", "GVNIC",
+	// "MULTI_IP_SUBNET", "WINDOWS"]. The accepted set evolves with GCP — see
+	// "Enabling guest operating system features" in the Compute Engine docs.
+	// Leave unset for a public image: the disk takes the image's own
+	// features. Google merges a declared list with the image's features at
+	// create, and an image's set grows between releases, so the module
+	// compares only what is declared here: changing this list replaces the
+	// VM, and a change in the image's own features never does.
 	GuestOsFeatures []string `protobuf:"bytes,19,rep,name=guest_os_features,json=guestOsFeatures,proto3" json:"guest_os_features,omitempty"`
 	// Zones for a REGIONAL boot disk (exactly two, one of which must be
 	// the instance's own zone; short names or self links). Setting this
@@ -2302,7 +2301,7 @@ var File_catalog_gcp_gcpcomputeinstance_v1alpha1_spec_proto protoreflect.FileDes
 
 const file_catalog_gcp_gcpcomputeinstance_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"2catalog/gcp/gcpcomputeinstance/v1alpha1/spec.proto\x12+dev.planton.gcp.gcpcomputeinstance.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x818\n" +
+	"2catalog/gcp/gcpcomputeinstance/v1alpha1/spec.proto\x12+dev.planton.gcp.gcpcomputeinstance.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc39\n" +
 	"\x16GcpComputeInstanceSpec\x12u\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x12\x88\x02\n" +
@@ -2358,14 +2357,15 @@ const file_catalog_gcp_gcpcomputeinstance_v1alpha1_spec_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
 	"\x18ResourceManagerTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xfe\x16\xbaH\xfa\x16\x1a\x9e\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xc0\x18\xbaH\xbc\x18\x1a\x9e\x02\n" +
 	" spot_takes_no_host_error_timeout\x12\x7fCompute Engine refuses scheduling.host_error_timeout_seconds on a Spot VM — remove it, or use the STANDARD provisioning model\x1ay!has(this.scheduling) || this.scheduling.provisioning_model != 'SPOT' || !has(this.scheduling.host_error_timeout_seconds)\x1a\xee\x02\n" +
 	"/reclaimable_models_require_no_automatic_restart\x12\x86\x01SPOT and FLEX_START VMs cannot automatically restart after reclamation — leave scheduling.automatic_restart unset or set it to false\x1a\xb1\x01!has(this.scheduling) || !(this.scheduling.provisioning_model in ['SPOT', 'FLEX_START']) || !has(this.scheduling.automatic_restart) || this.scheduling.automatic_restart == false\x1a\xe5\x03\n" +
 	"3termination_action_requires_reclaimable_or_timed_vm\x12\xc5\x01scheduling.instance_termination_action applies to SPOT/FLEX_START VMs and to timed-run VMs (max_run_duration_seconds or termination_time) — configure one of those or remove the termination action\x1a\xe5\x01!has(this.scheduling) || this.scheduling.instance_termination_action == '' || this.scheduling.provisioning_model in ['SPOT', 'FLEX_START'] || has(this.scheduling.max_run_duration_seconds) || this.scheduling.termination_time != ''\x1a\xf9\x01\n" +
 	"$flex_start_requires_max_run_duration\x12SFLEX_START VMs must bound their runtime — set scheduling.max_run_duration_seconds\x1a|!has(this.scheduling) || this.scheduling.provisioning_model != 'FLEX_START' || has(this.scheduling.max_run_duration_seconds)\x1a\x9e\x02\n" +
 	"\x1fflex_start_terminates_by_delete\x12tFLEX_START VMs are deleted when reclaimed — leave scheduling.instance_termination_action unset or set it to DELETE\x1a\x84\x01!has(this.scheduling) || this.scheduling.provisioning_model != 'FLEX_START' || this.scheduling.instance_termination_action != 'STOP'\x1a\xef\x02\n" +
 	"/reservation_bound_requires_specific_reservation\x12\x86\x01RESERVATION_BOUND VMs consume one named reservation — set reservation_affinity.type to SPECIFIC_RESERVATION and name the reservation\x1a\xb2\x01!has(this.scheduling) || this.scheduling.provisioning_model != 'RESERVATION_BOUND' || (has(this.reservation_affinity) && this.reservation_affinity.type == 'SPECIFIC_RESERVATION')\x1a\xb1\x02\n" +
-	"+confidential_requires_terminate_maintenance\x12\x88\x01confidential VMs cannot live-migrate — set scheduling.on_host_maintenance to TERMINATE when confidential_instance_config is configured\x1aw!has(this.confidential_instance_config) || (has(this.scheduling) && this.scheduling.on_host_maintenance == 'TERMINATE')\x1a\xb2\x02\n" +
+	"+confidential_requires_terminate_maintenance\x12\x88\x01confidential VMs cannot live-migrate — set scheduling.on_host_maintenance to TERMINATE when confidential_instance_config is configured\x1aw!has(this.confidential_instance_config) || (has(this.scheduling) && this.scheduling.on_host_maintenance == 'TERMINATE')\x1a\xbf\x01\n" +
+	"\x17startup_script_set_once\x12aset the startup script once: either startup_script or the \"startup-script\" metadata key, not both\x1aAthis.startup_script == '' || !('startup-script' in this.metadata)\x1a\xb2\x02\n" +
 	"*accelerators_require_terminate_maintenance\x12\x8f\x01VMs with guest accelerators (GPUs) cannot live-migrate — set scheduling.on_host_maintenance to TERMINATE when guest_accelerators are attached\x1arsize(this.guest_accelerators) == 0 || (has(this.scheduling) && this.scheduling.on_host_maintenance == 'TERMINATE')\x1a\x85\x02\n" +
 	"0max_run_duration_conflicts_with_termination_time\x12^max_run_duration_seconds and termination_time both bound the VM's lifetime — set at most one\x1aq!has(this.scheduling) || !has(this.scheduling.max_run_duration_seconds) || this.scheduling.termination_time == ''B\x1c\n" +
 	"\x1a_allow_stopping_for_update\"\x9f\x01\n" +

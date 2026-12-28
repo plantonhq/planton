@@ -971,6 +971,19 @@ var _ = Describe("GcpComputeInstanceSpec validations", func() {
 			spec.ResourceManagerTags = map[string]string{"tagKeys/1": "tagValues/2"}
 			Expect(protovalidate.Validate(spec)).To(BeNil())
 		})
+
+		It("accepts the startup script as the startup-script metadata key alone", func() {
+			spec := makeValidSpec()
+			spec.Metadata = map[string]string{"startup-script": "#!/bin/bash\necho hello"}
+			Expect(protovalidate.Validate(spec)).To(BeNil())
+		})
+
+		It("rejects the startup script set both as startup_script and the startup-script metadata key", func() {
+			spec := makeValidSpec()
+			spec.Metadata = map[string]string{"startup-script": "#!/bin/bash\necho one"}
+			spec.StartupScript = "#!/bin/bash\necho two"
+			Expect(protovalidate.Validate(spec)).NotTo(BeNil())
+		})
 	})
 
 	Context("production-grade composition", func() {

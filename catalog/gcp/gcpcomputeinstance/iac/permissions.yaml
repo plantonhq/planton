@@ -35,6 +35,7 @@ spec:
           - compute.instances.setDeletionProtection
           - compute.instances.updateShieldedInstanceConfig
           - compute.instances.updateNetworkInterface
+          - compute.instances.updateDisplayDevice
           - compute.instances.start
           - compute.instances.stop
           - compute.instances.suspend
@@ -45,7 +46,7 @@ spec:
         provenance: proven
         reach: target
         privilege: ordinary
-        notes: Covers google_compute_instance across its whole in-place update surface -- metadata/startup script, labels, tags, machine type, scheduling, service account, shielded config, deletion protection, NIC updates, desired_status start/stop/suspend/resume, and attached-disk changes -- plus polling the zone operation every mutation returns. GCP defines NO compute.instances.setShieldedInstanceConfig permission (verified against IAM's testable-permissions inventory); the shielded-config updater is compute.instances.updateShieldedInstanceConfig. Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
+        notes: Covers google_compute_instance across its whole in-place update surface -- metadata/startup script, labels, tags, machine type, scheduling, service account, shielded config, the display device (enable_display on an existing VM, either way), deletion protection, NIC updates, desired_status start/stop/suspend/resume, and attached-disk changes -- plus polling the zone operation every mutation returns. GCP defines NO compute.instances.setShieldedInstanceConfig permission (verified against IAM's testable-permissions inventory); the shielded-config updater is compute.instances.updateShieldedInstanceConfig. Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
       - purpose: ProvisionBootDisk
         permissions:
           - compute.disks.create

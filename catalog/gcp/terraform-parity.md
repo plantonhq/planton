@@ -132,7 +132,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpColabSchedule | 58 | 11 | 45 | 2 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpComputeDisk | 40 | 18 | 14 | 4 | 4 | ❌ | ✅ pulumi, terraform |
 | GcpComputeImage | 41 | 21 | 12 | 8 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpComputeInstance | 129 | 50 | 64 | 11 | 4 | ❌ | ✅ pulumi, terraform |
+| GcpComputeInstance | 129 | 50 | 63 | 12 | 4 | ❌ | ✅ pulumi, terraform |
 | GcpComputeMig | 423 | 70 | 316 | 29 | 10 | ❌ | ✅ pulumi, terraform |
 | GcpDataprocAutoscalingPolicy | 16 | 15 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpDataprocCluster | 172 | 89 | 77 | 0 | 12 | ❌ | ✅ pulumi, terraform |

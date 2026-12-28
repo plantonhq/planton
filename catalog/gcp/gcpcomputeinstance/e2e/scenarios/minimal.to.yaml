@@ -1,8 +1,11 @@
-# The second act of minimal.yaml: the same running VM with its e2e-act label
-# and metadata value changed from first to second -- a setLabels and a
-# setMetadata call that patch it in place without a stop (its name, zone and
-# boot disk image recreate it). Not a scenario of its own (the second-act
-# annotation keeps discovery from running it as a lane).
+# The second act of minimal.yaml: the same VM with its e2e-act label,
+# metadata value and startup script changed from first to second (setLabels
+# and setMetadata, in place), its machine type raised to e2-small and its
+# display turned on -- two changes Google accepts only on a stopped VM, so
+# the module stops it, applies both and starts it again, since
+# allow_stopping_for_update is left unset. The VM stays the same object (its
+# name, zone and boot disk image recreate it). Not a scenario of its own (the
+# second-act annotation keeps discovery from running it as a lane).
 apiVersion: gcp.planton.dev/v1alpha1
 kind: GcpComputeInstance
 metadata:
@@ -30,7 +33,8 @@ spec:
   # pinned to measured capacity reliability.
   instanceName: planton-oss-e2e-vm-minimal-${E2E_RUN_ID} # per kind and engine, so lanes side by side never share it
   zone: us-east1-b
-  machineType: e2-micro
+  machineType: e2-small
+  enableDisplay: true
   # Host-error detection tightened to two minutes (the 30-second grid) on a
   # standard VM; proves the dial round-trips and re-plans clean.
   scheduling:
@@ -54,3 +58,4 @@ spec:
     e2e-act: second
   metadata:
     e2e-act: second
+  startupScript: echo second-act

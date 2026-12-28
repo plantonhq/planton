@@ -51,3 +51,4 @@ spec:
     e2e-act: first
   metadata:
     e2e-act: first
+  startupScript: echo first-act

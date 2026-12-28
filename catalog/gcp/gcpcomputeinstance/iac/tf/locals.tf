@@ -44,17 +44,34 @@ locals {
     local.id_label,
   )
 
-  # SSH keys fold into the metadata "ssh-keys" key (newline-joined) —
-  # byte-identical to the Pulumi module's fold. The startup script rides
-  # the dedicated metadata_startup_script attribute, never plain metadata,
-  # so it re-runs on every boot exactly as GCP documents.
+  # SSH keys fold into the metadata "ssh-keys" key (newline-joined) and the
+  # startup script into the "startup-script" key, byte-identical to the
+  # Pulumi module's folds. The guest agent runs "startup-script" on every
+  # boot. The provider's metadata_startup_script attribute writes the same
+  # key but replaces the VM whenever it changes, so the module never sends
+  # it: a script edit updates the metadata in place and the next boot runs
+  # it.
   ssh_keys_metadata = (
     length(var.spec.ssh_keys) > 0
     ? { "ssh-keys" = join("\n", var.spec.ssh_keys) }
     : {}
   )
+  startup_script_metadata = (
+    var.spec.startup_script != ""
+    ? { "startup-script" = var.spec.startup_script }
+    : {}
+  )
 
-  final_metadata = merge(var.spec.metadata, local.ssh_keys_metadata)
+  final_metadata = merge(var.spec.metadata, local.ssh_keys_metadata, local.startup_script_metadata)
+
+  # The boot disk's guest OS features as the spec declares them, for the
+  # tracker that replaces the VM when they change (main.tf). Never null
+  # ("unset" when none are declared): a null input is no change to compare.
+  declared_guest_os_features = (
+    length(var.spec.boot_disk.guest_os_features) > 0
+    ? join(",", var.spec.boot_disk.guest_os_features)
+    : "unset"
+  )
 
   # Spot semantics: SPOT requires the API's legacy preemptible flag and
   # forbids automatic restart. Deriving both here (identically in the

@@ -16,14 +16,15 @@ resources:
         arg: name
       - spec: spec.project_id
         arg: project
-      - spec: spec.startup_script
-        arg: metadata_startup_script
-      # Fan-in: user metadata entries and ssh_keys (folded under the
-      # well-known "ssh-keys" key, newline-joined) both land in the
-      # provider's one metadata map.
+      # Fan-in: user metadata entries, ssh_keys (folded under the
+      # well-known "ssh-keys" key, newline-joined) and startup_script
+      # (folded under "startup-script") all land in the provider's one
+      # metadata map.
       - spec: spec.metadata
         arg: metadata
       - spec: spec.ssh_keys
+        arg: metadata
+      - spec: spec.startup_script
         arg: metadata
       # One-field blocks flattened: the tier IS the block.
       - spec: spec.total_egress_bandwidth_tier
@@ -127,6 +128,11 @@ resources:
       - spec: spec.instance_encryption_key.kms_key
         arg: instance_encryption_key.kms_key_self_link
     exclusions:
+      # The provider's dedicated startup-script argument writes the same
+      # metadata key as startup_script's fold, but replaces the VM whenever
+      # the script changes; the fold updates the metadata in place.
+      - arg: metadata_startup_script
+        reason: replaces the VM on every script edit; startup_script folds into the metadata "startup-script" key, which updates in place and runs on every boot
       # Customer-supplied encryption keys (CSEK): raw key material does
       # not belong in declarative manifests or state -- the provider's own
       # docs flag these args as stored in plain text. CMEK covers the
@@ -169,3 +175,10 @@ resources:
       API enablement plumbing -- the module enables compute.googleapis.com
       with fixed arguments (disable_on_destroy false so destroying one VM
       never disables the API project-wide); not spec surface.
+  terraform_data:
+    internal: >-
+      the module's tracker (OpenTofu's built-in store) -- it holds the
+      declared boot_disk.guest_os_features, which Google merges with the
+      image's own features and grows as the image grows, so the instance
+      ignores the stored list and a changed declaration replaces it while an
+      image change never does; it has no provider surface.

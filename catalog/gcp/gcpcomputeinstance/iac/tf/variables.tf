@@ -142,21 +142,15 @@ variable "spec" {
       # force-attach a zonal disk fails. Changing this replaces the VM.
       force_attach = optional(bool, false)
 
-      # Guest OS features to enable on the boot disk, e.g.
-      # ["UEFI_COMPATIBLE", "SECURE_BOOT", "GVNIC", "MULTI_IP_SUBNET",
-      # "WINDOWS"]. The accepted set evolves with GCP — see "Enabling guest
-      # operating system features" in the Compute Engine docs. Create-time
-      # only. When set, list the image's COMPLETE feature set, never just
-      # the additions: the API merges this list with the image's own
-      # features at create and the stored disk echoes the merged set, which
-      # the provider then compares authoritatively with replace-on-change
-      # semantics — a partial list plans a VM REPLACEMENT on every re-apply
-      # (live-verified: debian-12's ["UEFI_COMPATIBLE", "GVNIC"] echoed back
-      # ["UEFI_COMPATIBLE", "VIRTIO_SCSI_MULTIQUEUE", "GVNIC", "SEV_CAPABLE",
-      # "SEV_LIVE_MIGRATABLE_V2"]). An image family's feature set also grows
-      # between releases (debian-12 has since added "SUSPEND_SAFE_FPR"), so a
-      # complete list must follow every image change. Leave unset to follow the
-      # image's own features cleanly.
+      # Guest OS features to enable on the boot disk, for a custom image that
+      # needs them, e.g. ["UEFI_COMPATIBLE", "SECURE_BOOT", "GVNIC",
+      # "MULTI_IP_SUBNET", "WINDOWS"]. The accepted set evolves with GCP — see
+      # "Enabling guest operating system features" in the Compute Engine docs.
+      # Leave unset for a public image: the disk takes the image's own
+      # features. Google merges a declared list with the image's features at
+      # create, and an image's set grows between releases, so the module
+      # compares only what is declared here: changing this list replaces the
+      # VM, and a change in the image's own features never does.
       guest_os_features = optional(list(string), [])
 
       # Zones for a REGIONAL boot disk (exactly two, one of which must be
@@ -565,7 +559,8 @@ variable "spec" {
     })), [])
 
     # Reservation affinity — whether this VM consumes capacity from any
-    # matching reservation, a specific reservation, or none.
+    # matching reservation, a specific reservation, or none. Changing it
+    # replaces the VM.
     reservation_affinity = optional(object({
       # Reservation consumption mode:
       #   "ANY_RESERVATION"      -- consume any matching reservation (GCP
@@ -588,7 +583,7 @@ variable "spec" {
 
     # Per-VM egress bandwidth tier. "TIER_1" raises the bandwidth cap on
     # supported machine shapes (N2/N2D/C2/C3 with >= 30 vCPUs and gVNIC);
-    # "DEFAULT" is the standard cap.
+    # "DEFAULT" is the standard cap. Changing it replaces the VM.
     total_egress_bandwidth_tier = optional(string, "")
 
     # Custom metadata key/value pairs made available to the guest OS via the
@@ -596,9 +591,10 @@ variable "spec" {
     # "enable-oslogin", "startup-script-url").
     metadata = optional(map(string), {})
 
-    # Startup script executed by the guest agent on every boot. Maps to the
-    # metadata_startup_script surface, which keeps it distinct from user
-    # metadata and re-runs it on each start.
+    # Startup script the guest agent runs on every boot. It is written to the
+    # instance metadata's "startup-script" key, so editing it updates the VM
+    # in place and the next boot runs the new script; set it here or as the
+    # "startup-script" metadata key, never both.
     startup_script = optional(string, "")
 
     # SSH public keys in "username:ssh-rsa AAAA... user" format. Folded into
@@ -654,14 +650,14 @@ variable "spec" {
     # Changing this starts/suspends/stops the VM in place.
     desired_status = optional(string, "")
 
-    # Allow the provider to stop and restart the VM when an update requires
-    # it (machine type, service account, network interface changes, ...).
-    # Without it those updates fail instead of causing downtime. Recommended
-    # true for instances whose brief restart is acceptable.
+    # Whether a change only a stopped VM accepts (machine type, service
+    # account, display, ...) may stop the VM, apply and start it again, as
+    # Google's console does. Unset allows it; false refuses such a change,
+    # for a VM whose every restart an operator schedules.
     allow_stopping_for_update = optional(bool)
 
     # Action GCP takes on the VM when a Cloud KMS key protecting it is
-    # revoked: "NONE" (default) or "STOP".
+    # revoked: "NONE" (default) or "STOP". Changing it replaces the VM.
     key_revocation_action_type = optional(string, "")
 
     # Customer-managed encryption key (CMEK) for INSTANCE-LEVEL data —

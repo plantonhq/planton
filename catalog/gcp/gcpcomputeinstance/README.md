@@ -12,7 +12,7 @@ The spec covers the full single-instance surface:
 - **Security** — Shielded VM (secure boot, vTPM, integrity monitoring), Confidential VM (SEV / SEV_SNP / TDX; requires `onHostMaintenance: TERMINATE`), CMEK encryption at every level via `GcpKmsKey` (boot disk, attached disks, encrypted image/snapshot sources, and instance-level state), and a dedicated service-account identity referenced as `GcpServiceAccount`.
 - **Placement** — GPUs (also require `TERMINATE` maintenance), sole-tenant node affinities, reservation affinity, and minimum CPU platform.
 
-Zone, boot source, NIC count and their networks, scratch disks, hostname, confidential mode, and reservation affinity are create-time decisions — changing them replaces the VM. Machine type, service account, shielded config, and several others update by stopping the VM, which the provider only does when `allowStoppingForUpdate` is true (recommended).
+Zone, boot source, NIC count and their networks, scratch disks, hostname, confidential mode, reservation affinity, the egress bandwidth tier, the key revocation action and a declared guest OS feature list are create-time decisions — changing them replaces the VM. Machine type, service account, shielded config, the display and several others update by stopping the VM, applying and starting it again, unless `allowStoppingForUpdate` is `false`. Labels, metadata and the startup script update in place.
 
 `deletionProtection` defaults to false: it guards only the VM object. Data protection lives on the disks — the boot disk's `autoDelete` and each `GcpComputeDisk`'s own lifecycle.
 
@@ -76,7 +76,7 @@ This creates a Spot Debian 12 VM on the default network with an ephemeral extern
 | `reservationAffinity` | object | No | `ANY_RESERVATION` / `SPECIFIC_RESERVATION` / `NO_RESERVATION` |
 | `totalEgressBandwidthTier` | string | No | `DEFAULT` or `TIER_1` (gVNIC + ≥30 vCPUs on supported shapes) |
 | `metadata` | map | No | Guest metadata (e.g. `enable-oslogin`, `startup-script-url`) |
-| `startupScript` | string | No | Runs on every boot (dedicated metadata surface) |
+| `startupScript` | string | No | Runs on every boot; written to the metadata's `startup-script` key, so an edit updates the VM in place. Set it here or as that metadata key, never both |
 | `sshKeys[]` | list | No | `username:ssh-rsa ...` entries, folded into metadata `ssh-keys` identically on both engines. Ignored under OS Login |
 | `labels` | map | No | User labels, merged beneath platform attribution labels |
 | `tags[]` | list | No | Network tags used by firewall rules and routes |
@@ -87,7 +87,7 @@ This creates a Spot Debian 12 VM on the default network with an ephemeral extern
 | `enableDisplay` | bool | No | Virtual display device |
 | `deletionProtection` | bool | No | Guards the VM object only (default false — data levers live on disks) |
 | `desiredStatus` | string | No | `RUNNING`, `SUSPENDED`, or `TERMINATED` — starts/suspends/stops in place |
-| `allowStoppingForUpdate` | bool | No | Let the provider stop/restart for updates that need it (recommended true) |
+| `allowStoppingForUpdate` | bool | No | Unset or `true`: a change that needs a stop stops, applies and restarts the VM. `false`: such a change fails instead |
 | `keyRevocationActionType` | string | No | `NONE` or `STOP` when a protecting KMS key is revoked |
 | `instanceEncryptionKey` | object | No | Instance-level CMEK (`kmsKey` reference + optional `kmsKeyServiceAccount`), distinct from per-disk keys. Create-time only |
 | `deletionPolicy` | string | No | `DELETE` (default), `PREVENT` (destroy fails), or `ABANDON` (VM left running, removed from management) |

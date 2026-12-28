@@ -13,10 +13,12 @@ resource "google_project_service" "compute_api" {
 # than invented here:
 #
 #   - zone, boot source, NIC count/networks, scratch disks, hostname,
-#     confidential mode, and reservation affinity are ForceNew — changing
-#     them replaces the VM. machine_type, service_account, and several
-#     others update via stop/start, which the provider performs only when
-#     allow_stopping_for_update is true.
+#     confidential mode, reservation affinity, the egress bandwidth tier,
+#     the key revocation action and a declared guest OS feature list are
+#     ForceNew — changing them replaces the VM. machine_type,
+#     service_account, enable_display and several others update via
+#     stop/start, which the module allows unless allow_stopping_for_update
+#     is false.
 #
 #   - Spot: provisioning_model = "SPOT" requires the API's legacy
 #     preemptible flag and no automatic restart — both derived in locals,
@@ -42,9 +44,12 @@ resource "google_compute_instance" "this" {
   can_ip_forward   = var.spec.can_ip_forward
   enable_display   = var.spec.enable_display ? true : null
 
-  deletion_protection        = var.spec.deletion_protection
-  desired_status             = local.desired_status
-  allow_stopping_for_update  = var.spec.allow_stopping_for_update
+  deletion_protection = var.spec.deletion_protection
+  desired_status      = local.desired_status
+  # Unset allows the stop: a change only a stopped VM accepts (machine
+  # type, service account, display) stops, applies and starts the VM, as
+  # Google's console does. An explicit false refuses such a change.
+  allow_stopping_for_update  = var.spec.allow_stopping_for_update != null ? var.spec.allow_stopping_for_update : true
   key_revocation_action_type = local.key_revocation_action_type
 
   # Destroy behavior: null follows the provider default (DELETE);
@@ -54,8 +59,7 @@ resource "google_compute_instance" "this" {
 
   resource_policies = length(var.spec.resource_policies) > 0 ? var.spec.resource_policies : null
 
-  metadata                = length(local.final_metadata) > 0 ? local.final_metadata : null
-  metadata_startup_script = var.spec.startup_script != "" ? var.spec.startup_script : null
+  metadata = length(local.final_metadata) > 0 ? local.final_metadata : null
 
   # Boot disk: exactly one source, enforced pre-deploy by the spec's CEL.
   # An existing bootable disk attaches via source; image/snapshot create a
@@ -350,7 +354,26 @@ resource "google_compute_instance" "this" {
     }
   }
 
+  # Guest OS features merge with the image's own: Google adds a feature to
+  # a public image from time to time, and the stored list then differs
+  # from any list declared before, which the provider answers with a
+  # replacement on the next deploy. The instance ignores the stored list,
+  # and the tracker below carries what the spec declares, so the VM is
+  # replaced when a person changes the declared features and never
+  # because Google changed the image's. The same tracker is the Pulumi
+  # module's replacement trigger.
+  lifecycle {
+    ignore_changes       = [boot_disk[0].guest_os_features]
+    replace_triggered_by = [terraform_data.guest_os_features]
+  }
+
   depends_on = [
     google_project_service.compute_api,
   ]
+}
+
+# The declared guest OS features, whose change replaces the VM (the
+# instance's lifecycle above).
+resource "terraform_data" "guest_os_features" {
+  input = local.declared_guest_os_features
 }

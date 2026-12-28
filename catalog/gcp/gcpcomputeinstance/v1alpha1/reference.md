@@ -17,11 +17,14 @@ runtime.
 Important behavioral notes:
 
   - zone, machine confidential mode, boot-disk source/encryption, NIC
-    count and their networks, scratch disks, hostname, and reservation
-    affinity are create-time decisions — changing them replaces the VM.
-    Many other properties (machine_type, labels, metadata, service
-    account, shielded config) are updated by stopping the VM, which the
-    provider only does when allow_stopping_for_update is true.
+    count and their networks, scratch disks, hostname, reservation
+    affinity, total_egress_bandwidth_tier, key_revocation_action_type
+    and a declared guest_os_features list are create-time decisions —
+    changing them replaces the VM. Many other properties (machine_type,
+    service account, shielded config, enable_display) are updated by
+    stopping the VM, which the module allows unless
+    allow_stopping_for_update is false. Labels, metadata and
+    startup_script update in place.
   - Spot VMs (scheduling.provisioning_model = "SPOT") can be preempted
     at any time. Both engines set the API's legacy preemptible flag
     automatically for Spot; automatic restart is forced off.
@@ -51,18 +54,6 @@ spec:
       value: debian-cloud/debian-12
     sizeGb: 10
     type: pd-balanced
-    # When declaring guest OS features, list the image's COMPLETE
-    # feature set: the API merges the list with the image's own features
-    # at create, and the provider then compares the stored (merged) set
-    # against the config with replace-on-change semantics — a partial
-    # list plans a VM replacement on every re-apply. This is debian-12's
-    # full set.
-    guestOsFeatures:
-      - UEFI_COMPATIBLE
-      - VIRTIO_SCSI_MULTIQUEUE
-      - GVNIC
-      - SEV_CAPABLE
-      - SEV_LIVE_MIGRATABLE_V2
   networkInterfaces:
     - network:
         value: default
@@ -474,21 +465,15 @@ force-attach a zonal disk fails. Changing this replaces the VM.
 
 `[]string`
 
-Guest OS features to enable on the boot disk, e.g.
-["UEFI_COMPATIBLE", "SECURE_BOOT", "GVNIC", "MULTI_IP_SUBNET",
-"WINDOWS"]. The accepted set evolves with GCP — see "Enabling guest
-operating system features" in the Compute Engine docs. Create-time
-only. When set, list the image's COMPLETE feature set, never just
-the additions: the API merges this list with the image's own
-features at create and the stored disk echoes the merged set, which
-the provider then compares authoritatively with replace-on-change
-semantics — a partial list plans a VM REPLACEMENT on every re-apply
-(live-verified: debian-12's ["UEFI_COMPATIBLE", "GVNIC"] echoed back
-["UEFI_COMPATIBLE", "VIRTIO_SCSI_MULTIQUEUE", "GVNIC", "SEV_CAPABLE",
-"SEV_LIVE_MIGRATABLE_V2"]). An image family's feature set also grows
-between releases (debian-12 has since added "SUSPEND_SAFE_FPR"), so a
-complete list must follow every image change. Leave unset to follow the
-image's own features cleanly.
+Guest OS features to enable on the boot disk, for a custom image that
+needs them, e.g. ["UEFI_COMPATIBLE", "SECURE_BOOT", "GVNIC",
+"MULTI_IP_SUBNET", "WINDOWS"]. The accepted set evolves with GCP — see
+"Enabling guest operating system features" in the Compute Engine docs.
+Leave unset for a public image: the disk takes the image's own
+features. Google merges a declared list with the image's features at
+create, and an image's set grows between releases, so the module
+compares only what is declared here: changing this list replaces the
+VM, and a change in the image's own features never does.
 
 ### spec.bootDisk.replicaZones
 
@@ -1250,7 +1235,8 @@ Number of cards of this type.
 `GcpComputeInstanceReservationAffinity`
 
 Reservation affinity — whether this VM consumes capacity from any
-matching reservation, a specific reservation, or none.
+matching reservation, a specific reservation, or none. Changing it
+replaces the VM.
 
 - rule: specific_reservation must be set when (and only when) type is SPECIFIC_RESERVATION
 
@@ -1296,7 +1282,7 @@ reservation-name key).
 
 Per-VM egress bandwidth tier. "TIER_1" raises the bandwidth cap on
 supported machine shapes (N2/N2D/C2/C3 with >= 30 vCPUs and gVNIC);
-"DEFAULT" is the standard cap.
+"DEFAULT" is the standard cap. Changing it replaces the VM.
 
 - rule: total_egress_bandwidth_tier must be DEFAULT or TIER_1
 
@@ -1312,9 +1298,10 @@ metadata server. Well-known keys configure agents and features (e.g.
 
 `string`
 
-Startup script executed by the guest agent on every boot. Maps to the
-metadata_startup_script surface, which keeps it distinct from user
-metadata and re-runs it on each start.
+Startup script the guest agent runs on every boot. It is written to the
+instance metadata's "startup-script" key, so editing it updates the VM
+in place and the next boot runs the new script; set it here or as the
+"startup-script" metadata key, never both.
 
 ### spec.sshKeys
 
@@ -1407,10 +1394,10 @@ Changing this starts/suspends/stops the VM in place.
 
 `bool` · optional (explicit presence)
 
-Allow the provider to stop and restart the VM when an update requires
-it (machine type, service account, network interface changes, ...).
-Without it those updates fail instead of causing downtime. Recommended
-true for instances whose brief restart is acceptable.
+Whether a change only a stopped VM accepts (machine type, service
+account, display, ...) may stop the VM, apply and start it again, as
+Google's console does. Unset allows it; false refuses such a change,
+for a VM whose every restart an operator schedules.
 
 - default: `true`
 
@@ -1419,7 +1406,7 @@ true for instances whose brief restart is acceptable.
 `string`
 
 Action GCP takes on the VM when a Cloud KMS key protecting it is
-revoked: "NONE" (default) or "STOP".
+revoked: "NONE" (default) or "STOP". Changing it replaces the VM.
 
 - rule: key_revocation_action_type must be NONE or STOP
 
@@ -1504,6 +1491,7 @@ Immutable.
 - `flex_start_terminates_by_delete`: FLEX_START VMs are deleted when reclaimed — leave scheduling.instance_termination_action unset or set it to DELETE
 - `reservation_bound_requires_specific_reservation`: RESERVATION_BOUND VMs consume one named reservation — set reservation_affinity.type to SPECIFIC_RESERVATION and name the reservation
 - `confidential_requires_terminate_maintenance`: confidential VMs cannot live-migrate — set scheduling.on_host_maintenance to TERMINATE when confidential_instance_config is configured
+- `startup_script_set_once`: set the startup script once: either startup_script or the "startup-script" metadata key, not both
 - `accelerators_require_terminate_maintenance`: VMs with guest accelerators (GPUs) cannot live-migrate — set scheduling.on_host_maintenance to TERMINATE when guest_accelerators are attached
 - `max_run_duration_conflicts_with_termination_time`: max_run_duration_seconds and termination_time both bound the VM's lifetime — set at most one
 

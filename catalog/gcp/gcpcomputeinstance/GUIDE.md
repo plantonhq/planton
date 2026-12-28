@@ -2,21 +2,23 @@
 
 The judgment this guide protects: a VM is a COMPUTE node, not a data store.
 Its identity-shaping fields (zone, boot source, NICs and their networks,
-scratch disks, hostname, confidential mode, reservation affinity) are
-replace-on-change, and everything durable belongs on disks that outlive
+scratch disks, hostname, confidential mode, reservation affinity, egress
+bandwidth tier, key revocation action, a declared guest OS feature list)
+are replace-on-change, and everything durable belongs on disks that outlive
 it. Configure the instance as if it will be replaced — because sooner or
 later, it will be.
 
 ## The stop-to-update contract
 
-GCP updates fall into three classes: in-place (labels, metadata,
-`desiredStatus`), stop-and-restart (machine type, service account,
-shielded config — the provider performs these only when
-`allowStoppingForUpdate` is true), and replace (the identity fields
-above). The recommended posture is `allowStoppingForUpdate: true` for any
-VM whose brief restart is acceptable; without it, a machine-type change
-fails the apply instead of causing downtime, which is the right default
-only for VMs where an unplanned stop is worse than a failed deploy.
+GCP updates fall into three classes: in-place (labels, metadata, the
+startup script, `desiredStatus`), stop-and-restart (machine type, service
+account, shielded config, the display), and replace (the identity fields
+above). A stop-and-restart change stops the VM, applies and starts it
+again, as Google's console does, unless `allowStoppingForUpdate` is
+`false`; set `false` only for a VM whose every restart an operator
+schedules, and a machine-type change then fails the apply instead.
+The startup script lives in the metadata's `startup-script` key, so
+editing it changes the VM in place and the next boot runs it.
 `desiredStatus: TERMINATED` is the other lever worth knowing: it stops
 compute billing without destroying anything — disks keep billing, the
 VM's identity and addresses survive.
@@ -62,13 +64,12 @@ replaces the VM. Scratch disks are the opposite end of the spectrum:
 physically attached local SSDs whose contents vanish on stop or
 preemption — caches and temp space only.
 
-One boot-disk trap earns its own warning: `guestOsFeatures` is
-all-or-nothing. The API merges what you declare with the image's own
-features at create, but every later apply compares your list against the
-stored (merged) set and plans a full VM replacement on any difference —
-so declaring just the feature you wanted to add silently schedules your
-VM for recreation on the next apply. Either leave it unset (the image's
-features apply cleanly) or declare the image's complete feature set.
+`guestOsFeatures` is for a custom image that needs features its image
+doesn't carry; a public image brings its own, so leave it unset there.
+Google merges a declared list with the image's features at create, and a
+public image's set grows between releases, so the module compares only
+the list you declare: changing it replaces the VM, while a change in the
+image's own features never does.
 
 ## deletion_protection vs deletion_policy
 

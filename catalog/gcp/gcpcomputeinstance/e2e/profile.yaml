@@ -48,5 +48,10 @@ spec:
   # org-level tagKeys/tagValues — the standing org-fixture item).
   tier: 1
   status: green
+  # A refresh right after every apply must be clean. A declared guest OS
+  # feature list is compared only as declared (the image's own features are
+  # ignored), and the startup script rides the metadata map, so neither
+  # reads as a change.
+  assert_refresh_clean: true
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 30
