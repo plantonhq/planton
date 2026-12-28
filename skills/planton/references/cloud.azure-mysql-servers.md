@@ -1,11 +1,11 @@
 ---
 title: Working in an Azure MySQL Flexible Server Through Planton
-description: An Azure Database for MySQL flexible server Planton deployed (an AzureMysqlFlexibleServer, a source server or a read replica, each its own component), read without an Azure login. Covers its Overview with the health line, high availability and the zones serving now, its replicas' threads and lag, Azure Monitor's metrics, the activity log with who caused each entry, what is slow from the slow query log and its SQL text, its slow, audit and error logs line by line, who may look, the MCP tools, and what a refusal means. Read when someone asks how an Azure MySQL database is doing, whether it failed over and which zone serves it now, why host CPU is pinned and which statements are slow, why sign-ins fail, whether a replica keeps up, or who restarted it.
+description: An Azure Database for MySQL flexible server Planton deployed (an AzureMysqlFlexibleServer, a source server or a read replica, each its own component), read without an Azure login. Covers its Overview with the health line, high availability and the zones serving now, its replicas' threads and lag, Azure Monitor's metrics, the activity log with who caused each entry, what is slow from the slow query log and its SQL text, its slow, audit and error logs line by line, its backups and earliest restore point, its maintenance, restoring to a new server, the acts (restart, Forced failover, stop, start, an on-demand backup, moving maintenance), who may look and act, the MCP tools, and what a refusal means. Read when someone asks how an Azure MySQL database is doing, whether it failed over and which zone serves it now, why host CPU is pinned and which statements are slow, why sign-ins fail, whether a replica keeps up, who restarted it, how far back it can be restored, when Azure maintains it next, or to restart, fail over, stop, start or back it up.
 ---
 
 # Working in an Azure MySQL Flexible Server Through Planton
 
-A person asks how an Azure MySQL database is doing, whether it failed over and which zone serves it now, whether a replica keeps up, or who restarted it. Planton answers without an Azure login: through `planton azure-mysql` on the CLI arm, through the platform's Azure MySQL tools on the platform-tools arm. Each look is judged in the environment of the component that deploys the server and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read here obeys.
+A person asks how an Azure MySQL database is doing, whether it failed over and which zone serves it now, whether a replica keeps up, who restarted it, or how far back it can be restored; or asks to restart, fail over, stop, start or back it up. Planton answers and acts without an Azure login: through `planton azure-mysql` on the CLI arm, through the platform's Azure MySQL tools on the platform-tools arm. Each look and act is judged in the environment of the component that deploys the server and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read and act here obeys.
 
 ## Name the server once
 
@@ -14,7 +14,7 @@ A server is named by the AzureMysqlFlexibleServer infra component that deploys i
 - `<slug> --env <env>`, or `-r AzureMysqlFlexibleServer/<slug> --env <env>`.
 - The whole `-r <org>/<env>/AzureMysqlFlexibleServer/<slug>`, or the component's id. In a script, write the whole form.
 
-An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_mysql_servers` lists the servers; `get_azure_mysql_server` takes `org`, `env` and `slug`, and `part` (overview, metrics, events or slow_queries); `read_azure_mysql_sql_text` reads the statements; `read_azure_mysql_logs` reads a log (`log` slow, audit or error, `show`, `since`, `until`, `grep`, `file`, `max_lines` up to 500), a bounded range, never followed.
+An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_mysql_servers` lists the servers; `get_azure_mysql_server` takes `org`, `env` and `slug`, and `part` (overview, metrics, events, slow_queries, backups or maintenance); `read_azure_mysql_sql_text` reads the statements; `read_azure_mysql_logs` reads a log (`log` slow, audit or error, `show`, `since`, `until`, `grep`, `file`, `max_lines` up to 500), a bounded range, never followed.
 
 A component not deployed yet or torn down is said so, and Azure isn't asked. A server without Planton's planton_dev_id tag, or with another component's, is refused until its component is deployed again; one deleted or recreated outside Planton under the same name is said so.
 
@@ -28,7 +28,7 @@ planton azure-mysql events -r acme/staging/AzureMysqlFlexibleServer/orders-db --
 
 - `show` (the verb `az mysql flexible-server show` uses) answers in Azure's own words, every value as Azure writes it: its state (Ready, Updating, Restarting, Stopped and the rest), then the one thing that matters now with the figure that proves it: restarting, failing over, a standby being created, stopped with the day Azure starts it again (30 days after it stopped), host CPU pinned, or storage nearly full. Then high availability with the zones serving now (after a failover, the former standby's zone, whatever the component declares, and that is not drift), the compute, the version as declared beside the one Azure runs (8.0.21 running 8.0.46), storage with its redundancy, auto-growth, auto IO scaling and Accelerated Logs, connections against the server's live max_connections, how to connect (the endpoint and port, the administrator login, never a password), its read replicas, and its newest events.
 - **Replicas:** MySQL names no replication state, so each replica reads from Azure Monitor: its IO and SQL threads running or stopped (Replica IO Status, Replica SQL Status) and its lag (Replication Lag In Seconds).
-- **Who caused each event:** a Planton run (the person and the run), Planton's connection with no run, Automatic (Azure on its own: a health event, maintenance, a backup), or the caller Azure names, outside Planton. Azure logs a failover as "Restart MySQL Server", the same entry as a restart.
+- **Who caused each event:** one of Planton's acts, named as the act ("Forced failover through Planton", with its Access Log line), a Planton run (the person and the run), Planton's connection with no run, Automatic (Azure on its own: a health event, maintenance, a backup), or the caller Azure names, outside Planton. Azure logs a failover as "Restart MySQL Server", the same entry as a restart; only an act made through Planton says which it was, because Planton hands Azure its Access Log line's id as the request's correlation id.
 - `metrics` (`--range 1h|6h|12h|1d|7d|30d`, 1h by default) prints Azure Monitor's charts by MySQL's own names (Host CPU Percent, Storage IO Percent, Slow Queries), grouped as compute and memory, connections, storage and IO, and replication and high availability, from the moment the server was created: a server made again under the same name keeps the earlier one's metrics.
 - `events` (`--range 1h|6h|1d|7d|30d`, 1d by default) lists the activity log, newest first, at most 500 entries.
 
@@ -67,14 +67,49 @@ planton azure-mysql logs -r AzureMysqlFlexibleServer/quotes --env staging --log 
 
 Reading a log is its own permission, Read Logs, because a log holds failed sign-ins and statements with their values.
 
-## Who may look
+## Backups, maintenance and restoring
+
+```bash
+planton azure-mysql backups orders-db --env staging
+planton azure-mysql maintenance orders-db --env staging
+```
+
+- `backups` says the earliest restore point (a point-in-time restore reaches any moment from it to a few minutes ago), the retention, how often Azure takes a full backup and geo-redundancy, and plainly what survives deleting the server: nothing, its backups go with it (Azure can restore a deleted server for 5 days, outside Planton). Then its backups newest first in Azure's words (FULL; Automatic, Customer), each with who made it: Azure's automatic backup, one made through Planton (with its Access Log line), or one made outside Planton. After a forced or automatic failover Azure may list fewer, as its portal warns.
+- A read replica has no backups of its own: its source's are what restore it. A new server reads "Not yet" until its first backup completes.
+- `maintenance` says the custom maintenance window or Azure's own, how Azure patches the server (Regular, or VirtualCanary early, as Burstable servers are enrolled) and its batch, then the maintenance Azure has planned or run in Azure's words (RoutineMaintenance, MinorVersionUpgrade, SecurityPatches, HotFixes; Scheduled, ReScheduled, InPreparation, Processing, Completed, Canceled), each with the span it can be moved within, and the command that moves the next one that can be. Times are in UTC. A Burstable server's maintenance can't be moved. The window, retention and geo-redundancy are the component's (`spec.maintenanceWindow`, `spec.backupRetentionDays`, `spec.geoRedundantBackupEnabled`).
+- **Restoring makes a new server, never a change to this one.** Write a new AzureMysqlFlexibleServer component from the source's spec with a new name and `serverName` (Azure's names are global), `createMode: POINT_IN_TIME_RESTORE`, `sourceServerId` (the source's `server_id` output) and `pointInTimeRestoreTimeInUtc` (RFC 3339, from the earliest restore point to a few minutes ago: MySQL's newest restorable moment lags now). Leave out the source's replication role and its databases; keep its storage at least as large as the source's live storage. In the console, Restore to a New Server opens the create wizard filled in this way.
+
+On the platform-tools arm, `get_azure_mysql_server` with `part: backups` returns the same answer whole, and `part: maintenance` its maintenance half.
+
+## Restart, fail over, stop, start, back up, move maintenance
+
+```bash
+planton azure-mysql restart orders-db --env staging
+planton azure-mysql failover orders-db --env prod --reason "connections stuck after deploy 412"
+planton azure-mysql stop orders-db --env dev
+planton azure-mysql start orders-db --env dev
+planton azure-mysql backup orders-db --env staging --name before-migration-0042
+planton azure-mysql reschedule-maintenance orders-db _T9Q-P8Z --env staging --to 2027-01-14T02:00:00Z
+```
+
+- `restart` restarts MySQL; every connection drops until it is back, usually within a minute. `failover` is the portal's Forced failover, the only one MySQL offers: a highly available server's standby becomes the primary at once, in the standby's zone. Azure refuses a failover with no standby (high availability off, a read replica) or while the standby isn't healthy.
+- `stop` stops the server: its compute isn't billed, storage and backups go on, and Azure starts it again by itself after 30 days. Azure refuses to stop a server that has read replicas. `start` starts it sooner. A stop isn't drift.
+- `backup` takes an on-demand backup, named with `--name` or after the server and the minute in UTC. Azure keeps at most 50, and a read replica takes none; Azure says so in its words.
+- `reschedule-maintenance <name> --to <time>` moves a planned maintenance (by the name `maintenance` lists, after the server) to another start inside the span Azure allows for it.
+- None changes what the server declares.
+- Each asks first; `--yes` is that yes ahead of time, and without a terminal the CLI refuses and prints the command with `--yes`. A protected environment asks why: the CLI prints your command with `--reason` added.
+- Each is a line in the organization's Access Log before Azure is asked, and Azure keeps the act under that line's id as its correlation id, so the server's Events name the act. The command returns once Azure accepted it, with the line and the correlation id, and points at the read that follows it. Azure refusing an act in the server's state now is said in Azure's words.
+- There is no MCP tool for these: an agent runs them through the CLI, only in an environment that isn't protected.
+
+## Who may look and act
 
 - Azure MySQL Viewer, a Developer or Infrastructure Admin seat in the component's environment, or a role that reads everything there (the Owner, the Auditor, the Release Approver).
 - Read SQL Text and Read Logs: Azure MySQL Viewer, a Developer seat or the Owner; an organization-wide grant reaches a protected environment. The Infrastructure Admin, the Auditor and the Release Approver see the numbers only, and the Logs tab tells them who holds Read Logs.
-- A coding agent looks wherever its person may, reads SQL text and logs only in an environment that isn't protected, and changes nothing: restarts, failovers, stops, the size, storage, version, high availability, parameters and replicas change through the component.
+- Restarting, failing over, stopping, starting, backing up and moving maintenance is Operate: Azure MySQL Operator, a Developer seat or the Owner in the component's environment; an organization-wide grant stops at a protected environment, where only a grant made there acts. The Infrastructure Admin, the Auditor and the Release Approver don't act.
+- A coding agent looks wherever its person may, and reads SQL text and logs and acts only in an environment that isn't protected. The size, storage, version, high availability, parameters, backups setup, maintenance window and replicas change through the component.
 - A replica's own state shows on its source's page only where you may also look in the replica's environment.
-- Every look is a line in the organization's Access Log.
+- Every look and act is a line in the organization's Access Log.
 
 ## When Azure refuses
 
-"Azure refused … Microsoft.DBforMySQL/flexibleServers/read" (or `Microsoft.Insights/Metrics/Read`, the activity log's read, `Microsoft.Insights/DiagnosticSettings/Read` `Microsoft.Insights/logs/*/read` for the slow and audit logs, or `Microsoft.DBforMySQL/flexibleServers/logFiles/read` for the error log's Server logs files) means the connection's grant lacks Azure MySQL Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Azure refused on its own (the replicas, the configuration that holds max_connections) is named while the rest still reads. A resource provider the subscription hasn't registered (Microsoft.DBforMySQL) is named, with `az provider register`; the subscription's owner registers it once. Azure throttling the subscription's reads is said; ask again shortly.
+"Azure refused … Microsoft.DBforMySQL/flexibleServers/read" (or `Microsoft.Insights/Metrics/Read`, the activity log's read, `Microsoft.Insights/DiagnosticSettings/Read` `Microsoft.Insights/logs/*/read` for the slow and audit logs, `Microsoft.DBforMySQL/flexibleServers/logFiles/read` for the error log's Server logs files, `backupsv2/read` and `maintenances/read` for backups and maintenance, or `restart/action`, `failover/action`, `stop/action`, `start/action`, `backupsv2/write` and `maintenances/write` for the acts) means the connection's grant lacks Azure MySQL Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Azure refused on its own (the replicas, the configuration that holds max_connections, the backups, the maintenance) is named while the rest still reads. A resource provider the subscription hasn't registered (Microsoft.DBforMySQL) is named, with `az provider register`; the subscription's owner registers it once. Azure throttling the subscription's reads is said; ask again shortly.

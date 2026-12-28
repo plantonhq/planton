@@ -1,11 +1,11 @@
 ---
 title: Working in an Azure PostgreSQL Flexible Server Through Planton
-description: An Azure Database for PostgreSQL flexible server Planton deployed (an AzurePostgresqlFlexibleServer, a primary or a read replica, each its own component), read without an Azure login. Covers its Overview with the health line, high availability and the zones serving now, its replicas, Azure Monitor's metrics, the activity log with who caused each entry, what is slow from Query Store and its SQL text, the server's log (followed, grepped, or from its Server logs files), who may look, the MCP tools, and what a refusal means. Read when someone asks how an Azure PostgreSQL database is doing, whether it failed over and which zone serves it now, why it is slow to answer and which query costs the most, why sign-ins fail or what a lock wait held up, whether a replica keeps up, or who restarted it.
+description: An Azure Database for PostgreSQL flexible server Planton deployed (an AzurePostgresqlFlexibleServer, a primary or a read replica, each its own component), read without an Azure login. Covers its Overview with the health line, high availability and the zones serving now, its replicas, Azure Monitor's metrics, the activity log with who caused each entry, what is slow from Query Store and its SQL text, the server's log (followed, grepped, or from its Server logs files), its backups and earliest restore point, its maintenance, restoring to a new server, the acts (restart, Planned or Forced failover, stop, start, an on-demand backup, moving or applying maintenance now), who may look and act, the MCP tools, and what a refusal means. Read when someone asks how an Azure PostgreSQL database is doing, whether it failed over and which zone serves it now, why it is slow to answer and which query costs the most, why sign-ins fail or what a lock wait held up, whether a replica keeps up, who restarted it, how far back it can be restored, when Azure maintains it next, or to restart, fail over, stop, start or back it up.
 ---
 
 # Working in an Azure PostgreSQL Flexible Server Through Planton
 
-A person asks how an Azure PostgreSQL database is doing, whether it failed over and which zone serves it now, whether a replica keeps up, or who restarted it. Planton answers without an Azure login: through `planton azure-postgres` on the CLI arm, through the platform's Azure PostgreSQL tools on the platform-tools arm. Each look is judged in the environment of the component that deploys the server and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read here obeys.
+A person asks how an Azure PostgreSQL database is doing, whether it failed over and which zone serves it now, whether a replica keeps up, who restarted it, or how far back it can be restored; or asks to restart, fail over, stop, start or back it up. Planton answers and acts without an Azure login: through `planton azure-postgres` on the CLI arm, through the platform's Azure PostgreSQL tools on the platform-tools arm. Each look and act is judged in the environment of the component that deploys the server and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read and act here obeys.
 
 ## Name the server once
 
@@ -14,7 +14,7 @@ A server is named by the AzurePostgresqlFlexibleServer infra component that depl
 - `<slug> --env <env>`, or `-r AzurePostgresqlFlexibleServer/<slug> --env <env>`.
 - The whole `-r <org>/<env>/AzurePostgresqlFlexibleServer/<slug>`, or the component's id. In a script, write the whole form.
 
-An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_postgresql_servers` lists the servers; `get_azure_postgresql_server` takes `org`, `env` and `slug`, and `part` (overview, metrics, events or insights); `read_azure_postgresql_sql_text` reads the statements; `read_azure_postgresql_logs` reads the log (`show`, `since`, `until`, `grep`, `server_logs`, `file`, `max_lines` up to 500), a bounded range, never followed.
+An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_postgresql_servers` lists the servers; `get_azure_postgresql_server` takes `org`, `env` and `slug`, and `part` (overview, metrics, events, insights, backups or maintenance); `read_azure_postgresql_sql_text` reads the statements; `read_azure_postgresql_logs` reads the log (`show`, `since`, `until`, `grep`, `server_logs`, `file`, `max_lines` up to 500), a bounded range, never followed.
 
 A component not deployed yet or torn down is said so, and Azure isn't asked. A server without Planton's planton_dev_id tag, or with another component's, is refused until its component is deployed again; one deleted or recreated outside Planton under the same name is said so.
 
@@ -27,7 +27,7 @@ planton azure-postgres events -r acme/staging/AzurePostgresqlFlexibleServer/quot
 ```
 
 - `show` (the verb `az postgres flexible-server show` uses) answers in Azure's own words, every value as Azure writes it: its state (Ready, Updating, Restarting, Stopped and the rest), then the one thing that matters now with the figure that proves it: restarting, failing over, a standby being recreated while it still serves, stopped with the day Azure starts it again (7 days after it stopped), the database not answering though Azure reads it Ready, CPU pinned, or storage nearly full. Then high availability with the zones serving now (after a failover, the former standby's zone, whatever the component declares, and that is not drift), the compute, version and storage, connections against the server's live max_connections, how to connect (the administrator login, never a password), its read replicas with Azure's replication state and their lag, and its newest events.
-- **Who caused each event:** a Planton run (the person and the run), Planton's connection with no run, Automatic (Azure on its own: a health event, maintenance, a backup), or the caller Azure names, outside Planton. Azure logs a failover as "Restart PostgreSQL server", the same entry as a restart.
+- **Who caused each event:** one of Planton's acts, named as the act ("Planned failover through Planton", with its Access Log line), a Planton run (the person and the run), Planton's connection with no run, Automatic (Azure on its own: a health event, maintenance, a backup), or the caller Azure names, outside Planton. Azure logs a failover as "Restart PostgreSQL server", the same entry as a restart; only an act made through Planton says which it was, because Planton hands Azure its Access Log line's id as the request's correlation id.
 - `metrics` (`--range 1h|6h|12h|1d|7d|30d`, 1h by default) prints Azure Monitor's charts by their own names, grouped as compute and memory, connections, storage and IO, and replication and high availability, from the moment the server was created: a server made again under the same name keeps the earlier one's metrics.
 - `events` (`--range 1h|6h|1d|7d|30d`, 1d by default) lists the activity log, newest first, at most 500 entries.
 
@@ -67,14 +67,51 @@ planton azure-postgres logs quotes-db --env staging --server-logs
 
 Reading the log is its own permission, Read Logs, because a log holds failed sign-ins and statements with their values.
 
-## Who may look
+## Backups, maintenance and restoring
+
+```bash
+planton azure-postgres backups quotes-db --env staging
+planton azure-postgres maintenance quotes-db --env staging
+```
+
+- `backups` says the earliest restore point (a point-in-time restore reaches any moment from it to now), the retention and geo-redundancy, and plainly what survives deleting the server: nothing, its backups go with it (Azure can restore a deleted server for 5 days, outside Planton). Then its backups newest first in Azure's words (Full, Customer On-Demand), each with who made it: Azure's automatic backup, one made through Planton (with its Access Log line), or one made outside Planton.
+- A read replica has no backups of its own: its source's are what restore it. A new server reads "Not yet" until its first backup completes.
+- `maintenance` says the custom maintenance window or Azure's own, then the maintenance events Azure has planned or run in Azure's words (PlannedMaintenance; Planned, Rescheduled, InProgress, Complete, Canceled), each with the downtime Azure expects and until when it can be moved, and the commands that move the next planned event or apply it now. Times are in UTC. Only a server with a custom window lets an event be moved. The window, retention and geo-redundancy are the component's (`spec.maintenanceWindow`, `spec.backupRetentionDays`, `spec.geoRedundantBackupEnabled`).
+- **Restoring makes a new server, never a change to this one.** Write a new AzurePostgresqlFlexibleServer component from the source's spec with a new name and `serverName` (Azure's names are global), `createMode: POINT_IN_TIME_RESTORE`, `sourceServerId` (the source's `server_id` output) and `pointInTimeRestoreTimeInUtc` (RFC 3339, from the earliest restore point to now). Leave out the source's replication role, its databases and its cluster; keep its storage at least as large as the source's live storage. In the console, Restore to a New Server opens the create wizard filled in this way.
+
+On the platform-tools arm, `get_azure_postgresql_server` with `part: backups` returns the same answer whole, and `part: maintenance` its maintenance half.
+
+## Restart, fail over, stop, start, back up, move maintenance
+
+```bash
+planton azure-postgres restart quotes-db --env staging
+planton azure-postgres failover quotes-db --env prod --reason "connections stuck after deploy 412"
+planton azure-postgres failover quotes-db --env staging --forced
+planton azure-postgres stop quotes-db --env dev
+planton azure-postgres start quotes-db --env dev
+planton azure-postgres backup quotes-db --env staging --name before-migration-0042
+planton azure-postgres reschedule-maintenance quotes-db 8V6R-9DG --env staging --to 2027-01-14T02:00:00Z
+planton azure-postgres apply-maintenance-now quotes-db 8V6R-9DG --env staging
+```
+
+- `restart` restarts PostgreSQL; every connection drops until it is back, usually within two minutes. `failover` makes a highly available server's standby the primary, in the standby's zone, and Azure recreates a standby: Planned by default (Azure waits for the standby to catch up, so nothing written is lost), `--forced` at once, as Azure would if the primary failed. Azure refuses a failover with no standby (high availability off, a read replica) or while the standby isn't healthy.
+- `stop` stops the server: its compute isn't billed, storage and backups go on, and Azure starts it again by itself after 7 days. `start` starts it sooner. A stop isn't drift.
+- `backup` takes an on-demand backup, named with `--name` or after the server and the minute in UTC. Azure keeps at most 7, and a Burstable server or a read replica takes none; Azure says so in its words.
+- `reschedule-maintenance <event> --to <time>` moves a planned event (by the id `maintenance` lists, after the server) to a later start, no later than its deferral deadline; `apply-maintenance-now <event>` has Azure start it within minutes.
+- None changes what the server declares.
+- Each asks first; `--yes` is that yes ahead of time, and without a terminal the CLI refuses and prints the command with `--yes`. A protected environment asks why: the CLI prints your command with `--reason` added.
+- Each is a line in the organization's Access Log before Azure is asked, and Azure keeps the act under that line's id as its correlation id, so the server's Events name the act. The command returns once Azure accepted it, with the line and the correlation id, and points at the read that follows it. Azure refusing an act in the server's state now is said in Azure's words.
+- There is no MCP tool for these: an agent runs them through the CLI, only in an environment that isn't protected.
+
+## Who may look and act
 
 - Azure PostgreSQL Viewer, a Developer or Infrastructure Admin seat in the component's environment, or a role that reads everything there (the Owner, the Auditor, the Release Approver).
 - Read SQL Text and Read Logs: Azure PostgreSQL Viewer, a Developer seat or the Owner; an organization-wide grant reaches a protected environment. The Infrastructure Admin, the Auditor and the Release Approver see the numbers only, and the Logs tab tells them who holds Read Logs.
-- A coding agent looks wherever its person may, reads SQL text and logs only in an environment that isn't protected, and changes nothing: restarts, failovers, stops, the size, storage, version, high availability, parameters and replicas change through the component.
+- Restarting, failing over, stopping, starting, backing up and moving or applying maintenance is Operate: Azure PostgreSQL Operator, a Developer seat or the Owner in the component's environment; an organization-wide grant stops at a protected environment, where only a grant made there acts. The Infrastructure Admin, the Auditor and the Release Approver don't act.
+- A coding agent looks wherever its person may, and reads SQL text and logs and acts only in an environment that isn't protected. The size, storage, version, high availability, parameters, backups setup, maintenance window and replicas change through the component.
 - A replica's own state shows on its primary's page only where you may also look in the replica's environment.
-- Every look is a line in the organization's Access Log.
+- Every look and act is a line in the organization's Access Log.
 
 ## When Azure refuses
 
-"Azure refused … Microsoft.DBforPostgreSQL/flexibleServers/read" (or `Microsoft.Insights/Metrics/Read`, the activity log's read, `Microsoft.Insights/DiagnosticSettings/Read` `Microsoft.Insights/logs/*/read` for Query Store and the log, or `Microsoft.DBforPostgreSQL/flexibleServers/logFiles/read` for the Server logs files) means the connection's grant lacks Azure PostgreSQL Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Azure refused on its own (the replicas, the configuration that holds max_connections) is named while the rest still reads. A resource provider the subscription hasn't registered (Microsoft.DBforPostgreSQL) is named, with `az provider register`; the subscription's owner registers it once. Azure throttling the subscription's reads is said; ask again shortly.
+"Azure refused … Microsoft.DBforPostgreSQL/flexibleServers/read" (or `Microsoft.Insights/Metrics/Read`, the activity log's read, `Microsoft.Insights/DiagnosticSettings/Read` `Microsoft.Insights/logs/*/read` for Query Store and the log, `Microsoft.DBforPostgreSQL/flexibleServers/logFiles/read` for the Server logs files, `backups/read` and `maintenanceEvents/GetMaintenanceEvent/read` for backups and maintenance, or `restart/action`, `stop/action`, `start/action`, `backups/write`, `maintenanceEvents/reschedule/action` and `maintenanceEvents/applyNow/action` for the acts; a failover is `restart/action`) means the connection's grant lacks Azure PostgreSQL Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Azure refused on its own (the replicas, the configuration that holds max_connections, the backups, the maintenance events) is named while the rest still reads. A resource provider the subscription hasn't registered (Microsoft.DBforPostgreSQL) is named, with `az provider register`; the subscription's owner registers it once. Azure throttling the subscription's reads is said; ask again shortly.

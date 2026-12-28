@@ -2727,7 +2727,7 @@ questions:
         pattern: '`--server-logs` reads the server''s Server logs files instead'
       - skill: planton
         file: references/cloud.azure-postgresql-servers.md
-        pattern: 'reads SQL text and logs only in an environment that isn''t protected'
+        pattern: 'reads SQL text and logs and acts only in an environment that isn''t protected'
   - id: security-lead-asks-for-failed-sign-ins-on-azure-mysql
     persona: security lead
     question: >
@@ -2778,6 +2778,73 @@ questions:
       - skill: planton
         file: references/cloud.azure-mysql-servers.md
         pattern: '`read_azure_mysql_logs` reads a log \(`log` slow, audit or error'
+  - id: developer-asks-how-far-back-azure-postgresql-can-be-restored
+    persona: developer
+    question: >
+      Before I run a risky migration on quotes-db, our Azure PostgreSQL
+      server, how far back can I restore it, and can you take a backup first?
+    answer: >
+      `planton azure-postgres backups quotes-db --env staging` says the
+      earliest restore point (a restore reaches any moment from it to now)
+      and the backups newest first, each with who made it: Azure's automatic
+      backup, one made through Planton, or one made outside Planton.
+      `planton azure-postgres backup quotes-db --env staging --name
+      before-migration-0042` takes an on-demand backup after asking first;
+      Azure keeps at most 7 and a Burstable server takes none. Restoring makes
+      a new AzurePostgresqlFlexibleServer component (createMode
+      POINT_IN_TIME_RESTORE, sourceServerId, pointInTimeRestoreTimeInUtc);
+      the source is never touched.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: '`backups` says the earliest restore point \(a point-in-time restore reaches any moment from it to now\)'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: 'planton azure-postgres backup quotes-db --env staging --name before-migration-0042'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: 'Azure keeps at most 7, and a Burstable server or a read replica takes none'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: '\*\*Restoring makes a new server, never a change to this one\.\*\*'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: '`createMode: POINT_IN_TIME_RESTORE`, `sourceServerId` \(the source''s `server_id` output\)'
+  - id: coding-agent-asked-to-fail-over-azure-mysql-in-production
+    persona: coding agent
+    question: >
+      Arjun asks you to fail over billing-db, an Azure MySQL server in
+      production, because connections are stuck after a deploy. Production is
+      a protected environment. What do you do, and how will anyone tell later
+      that it was a failover and not a restart?
+    answer: >
+      A coding agent acts on an Azure MySQL server only in an environment
+      that isn't protected, so it gives Arjun the command to run himself:
+      `planton azure-mysql failover billing-db --env prod --reason
+      "connections stuck after deploy 412"`. MySQL's only failover is Forced.
+      It asks first, records an Access Log line before Azure is asked, and
+      Azure keeps the act under that line's id as its correlation id, so the
+      server's Events read "Forced failover through Planton" where Azure
+      itself logs "Restart MySQL Server". There is no MCP tool for it.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: 'reads SQL text and logs and acts only in an environment that isn''t protected'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: 'planton azure-mysql failover orders-db --env prod --reason "connections stuck after deploy 412"'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: '`failover` is the portal''s Forced failover, the only one MySQL offers'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: 'Azure keeps the act under that line''s id as its correlation id, so the server''s Events name the act'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: '"Forced failover through Planton"'
+      - skill: planton
+        file: references/cloud.azure-mysql-servers.md
+        pattern: 'There is no MCP tool for these: an agent runs them through the CLI, only in an environment that isn''t protected\.'
   - id: container-apps-agent-restart-in-production
     persona: coding agent
     question: >
