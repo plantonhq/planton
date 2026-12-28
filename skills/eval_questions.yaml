@@ -2316,6 +2316,44 @@ questions:
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
         pattern: 'loginAsAdmin'
+  - id: azure-vm-scale-set-instance-replaced
+    persona: platform engineer
+    question: >
+      An instance of the scale set quote-pdf-workers in dev has a new name this
+      morning, and its health reads unknown. Why, and what do I change?
+    answer: >
+      Read `planton azure-vm activity quote-pdf-workers --env dev`: automatic
+      repairs replaced the old instance. Unknown is not healthy: repairs treat it
+      as unhealthy once the grace period ends, so the replacement keeps being
+      replaced until the probe answers {"ApplicationHealthState":"Healthy"}. The
+      probe is the component's extensions entry and changes through the component.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: 'planton azure-vm activity quote-pdf-workers --env dev'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: '(?s)Unknown\s+is\s+not\s+healthy'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: 'ApplicationHealthState'
+  - id: azure-vm-grant-operator-staging
+    persona: platform engineer
+    question: >
+      The integrations team needs to restart and get a shell on our Azure VMs in
+      staging, and nowhere else. What do I give them?
+    answer: >
+      Azure VM Operator on the staging environment:
+      `planton grant azure-vm-operator --to team/integrations --env staging`. It
+      asks before it saves. Without --env it covers the whole organization, which
+      a protected environment stops for power and shells.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: 'planton grant azure-vm-operator --to team/integrations --env staging'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: '(?s)A\s+protected\s+environment\s+stops\s+organization-wide\s+Power\s+and\s+shells'
   - id: azure-vm-developer-wont-answer
     persona: developer
     question: >

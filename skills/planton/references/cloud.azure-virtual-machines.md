@@ -1,20 +1,21 @@
 ---
 title: Working in an Azure Virtual Machine Through Planton
-description: An Azure virtual machine Planton deployed (an AzureVirtualMachine component), read without an Azure login. Covers its power state, the VM agent and when it last reported, Resource Health, its network interfaces and the security rules Azure applies to them, its disks, Azure Monitor's host metrics, boot diagnostics (the serial log and the screenshot), a person's shell through Azure Bastion and why one won't open, starting, restarting and stopping it, its size, who may look, read, power it and open a shell, the MCP tools, and what a refusal means. Read when someone asks whether an Azure VM is up, why it stopped answering, why it won't boot, what reaches it on a port, how busy it is, or how to get a shell on it.
+description: An Azure virtual machine (an AzureVirtualMachine component) or virtual machine scale set (an AzureVirtualMachineScaleSet) Planton deployed, read without an Azure login. Covers a VM's power state, the VM agent and when it last reported, Resource Health, its network interfaces and the security rules Azure applies to them, its disks, Azure Monitor's host metrics, boot diagnostics (the serial log and the screenshot), a person's shell through Azure Bastion and why one won't open, starting, restarting and stopping it, its size, a scale set's instances and their application health, its automatic repairs, upgrade policy and the repairs and scale-ins Azure made, its instance count, the Access Log, the MCP tools, who may do what (Azure VM Viewer, Azure VM Operator, Developer, the protected edge, the agent rule, granting a role), and what a refusal means. Read when someone asks whether an Azure VM is up, why it stopped answering, why it won't boot, what reaches it on a port, how busy it is, how to get a shell on it, whether a scale set's instances are healthy or why an instance was replaced, who did what to a VM, or who may do what on one.
 ---
 
 # Working in an Azure Virtual Machine Through Planton
 
-A person asks whether an Azure VM is up, why it stopped answering, why it won't boot, what can reach it on a port, or how busy it is. Planton answers without an Azure login: through `planton azure-vm` on the CLI arm, through the platform's Azure VM tools on the platform-tools arm. Each look and each read of boot diagnostics is judged in the environment of the component that deploys the VM and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read here obeys.
+A person asks whether an Azure VM is up, why it stopped answering, why it won't boot, what can reach it on a port, how busy it is, whether a scale set's instances are healthy, or why one was replaced. Planton answers without an Azure login: through `planton azure-vm` on the CLI arm, through the platform's Azure VM tools on the platform-tools arm. Each look and each read of boot diagnostics is judged in the environment of the component that deploys the VM and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read here obeys.
 
 ## Name the VM once
 
-A VM is named by the AzureVirtualMachine infra component that deploys it.
+A VM is named by the AzureVirtualMachine infra component that deploys it, a scale set by its AzureVirtualMachineScaleSet component.
 
-- `<slug> --env <env>`, or `-r AzureVirtualMachine/<slug> --env <env>`.
+- `<slug> --env <env>`, or `-r AzureVirtualMachine/<slug> --env <env>`. A bare slug is a VM, or a scale set when no VM has it; it means a scale set on `instances` and `activity`.
+- One of a scale set's Flexible instances by the scale set and the instance's name: `quote-pdf-workers --instance quote-pdf-workers_f7ae8025 --env dev`. It is read and acted on only while Azure says it belongs to the scale set, and judged as the scale set.
 - The whole `-r <org>/<env>/AzureVirtualMachine/<slug>`, or the component's id. In a script, write the whole form.
 
-An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_vms` lists the VMs; `get_azure_vm` takes `org`, `env` and `slug`, and `part` (overview, network or disks); `get_azure_vm_metrics` reads the charts and `read_azure_vm_boot_log` the serial log.
+An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_vms` lists VMs and scale sets, each row with its `kind`; `get_azure_vm` takes `org`, `env` and `slug`, plus `instance` for a scale set's instance, and `part` (overview, network, disks or connect); `get_azure_vm_metrics` reads the charts, `read_azure_vm_boot_log` the serial log, `get_azure_vm_scale_set` a scale set (`part`: overview, instances, health, upgrades or activity), and `list_azure_vm_access_entries` the Access Log.
 
 A component not deployed yet or torn down is said so, and Azure isn't asked. A VM deleted outside Planton is said so; one deleted and made again under the same name keeps its name and ARM id but not its vmId, and reads as recreated outside Planton until its component is deployed again.
 
@@ -71,12 +72,54 @@ planton azure-vm restart -r acme/prod/AzureVirtualMachine/quote-pdf-renderer --r
 - None changes what the VM declares, so a stopped VM isn't drift and its next deploy leaves it stopped.
 - **A size changes through the component**: its `size` field, deployed as every change is (the console's Resize lists the sizes Azure offers in the region with their monthly price, and greys the ones the VM can't take with Azure's reason). A running VM restarts to change size, and a dynamic public address may change.
 
-## Who may look and read
+## A scale set: are its instances healthy?
 
-- Azure VM Viewer looks and reads boot diagnostics; Azure VM Operator also starts, restarts, stops and opens a shell; a Developer seat in the component's environment does all of it; an Infrastructure Admin seat looks; the Owner, the Auditor and the Release Approver read everything there by class. A grant on the organization powers a VM and opens a shell outside protected environments only.
-- A coding agent looks and reads boot diagnostics wherever its person may, never starts, restarts, stops or opens a shell, and changes the size, image, disks, extensions and boot diagnostics only through the component, as every deploy is judged.
-- Every look, read and act is a line in the organization's Access Log; a person following one VM's serial log is one line for ten minutes, and a screenshot is a line of its own.
+```bash
+planton azure-vm instances quote-pdf-workers --env dev
+planton azure-vm activity quote-pdf-workers --env dev --days 7
+planton azure-vm show quote-pdf-workers --env dev
+```
+
+- `instances` lists each instance with its power state and its application health in Azure's own words ("The VM is reporting itself as healthy", "The VM health is unknown"), whether it runs the latest model where Azure says, and its protection; then how the scale set monitors health (the Application Health extension, a load balancer probe, or nothing) and whether automatic repairs are on. A Flexible instance is a virtual machine of its own: every VM verb reads it with `--instance`.
+- **Unknown is not healthy.** The Application Health extension reads Unknown when the app's answer says neither healthy nor unhealthy (a 200 with no body, for its rich health states), and automatic repairs treat Unknown as unhealthy once the grace period ends: they replace the instance, and the replacement reads Unknown again until the probe answers `{"ApplicationHealthState":"Healthy"}`. The probe is the component's `extensions` entry; its fix goes through the component.
+- `activity` prints what Azure did to the instances, newest first, from Azure's activity log (90 days; `--days` up to 90, 7 by default): each repair and the instance it replaced, and the instances created or deleted after a change to the scale set, with who changed it. A change Planton's connection made names the Planton change that applied at that moment, as a match by time, never as proof.
+- `show` on a scale set prints its size, capacity, zones, health monitor, automatic repairs, upgrade policy (Manual, Automatic or Rolling) and its latest rolling upgrade, and what it costs a month.
+- **A scale set's instance is restarted, not stopped, while automatic repairs are on.** Azure marks an instance whose health endpoint can't be reached Unhealthy and repairs replace it, so Start and Stop on one are refused then; `restart` still works. Change the instance count instead.
+- **The instance count changes through the component** (its `instances` field, the console's Scale…). Azure, not Planton, picks which instance a scale-in removes, and its policy doesn't prefer an unhealthy one: on Northmere it removed the healthy instance and kept the unknown one.
+
+## Who may do what
+
+Each act is its own permission on Azure VMs, held in an environment, for VMs and scale sets alike: **look** (a VM's state, health, network, disks and charts; a scale set's instances, health, repairs, upgrades and activity), **Read Boot Diagnostics**, **Power** (start, restart, stop) and **shell**.
+
+| Role | Look | Read Boot Diagnostics | Power | Shell |
+|---|---|---|---|---|
+| Azure VM Viewer | Yes | Yes | | |
+| Azure VM Operator | Yes | Yes | Yes | Yes |
+| Developer | Yes | Yes | Yes | Yes |
+| Organization Owner | Yes | Yes | Yes | Yes |
+| Infrastructure Admin, Auditor, Release Approver | Yes | | | |
+
+- **A protected environment stops organization-wide Power and shells.** A role granted on the organization still looks and reads boot diagnostics there, but powers a VM and opens a shell only when it is granted on that environment itself, and the person is asked why.
+- **A key made for a coding agent** looks and reads boot diagnostics wherever its holder may, and never starts, restarts, stops or opens a shell. A refusal says so; do not look for another way in.
+- **A size or instance count change** asks what any change to the component asks (update on the infra component), not an Azure VM role.
+- **Granting a role** is the person's (an Access Admin or an Organization Owner). Give them the command, which shows the role's rules and asks before it saves:
+
+  ```bash
+  planton grant azure-vm-viewer --to priya@acme.com --env staging
+  planton grant azure-vm-operator --to team/integrations --env staging
+  ```
+
+  Without `--env` the grant covers the whole organization, which a protected environment stops for Power and shells. In the console, a person grants these roles from Grant Access on the environment's Access tab or on a member's page.
+
+## Who did what: the Access Log
+
+```bash
+planton azure-vm access-log quote-pdf-renderer --env dev --act power
+planton azure-vm access-log quote-pdf-workers --instance quote-pdf-workers_f7ae8025 --env dev --act shell
+```
+
+Every look, read and act is a line in the organization's Access Log before Azure is asked; a person following one VM's serial log is one line for ten minutes, and a screenshot is a line of its own. A power act's line id is the correlation id Azure's own Activity Log keeps it under. A line on one of a scale set's instances names the scale set. On the platform-tools arm, `list_azure_vm_access_entries` reads the same lines.
 
 ## When Azure refuses
 
-"Azure refused … Microsoft.Compute/virtualMachines/read" (or another action the answer names: the instance view, the disks, the network interfaces, `effectiveNetworkSecurityGroups/action`, `Microsoft.Insights/Metrics/Read`, `retrieveBootDiagnosticsData/action`, `start/action`, `restart/action`, `deallocate/action`, `Microsoft.Compute/skus/read`) means the connection's grant lacks Virtual Machines Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Azure refused on its own is named while the rest still reads. Resource Health in a subscription that hasn't registered `Microsoft.ResourceHealth` is said in Azure's words with `az provider register --namespace Microsoft.ResourceHealth`; the subscription's owner registers it once, and Planton never registers a provider. Azure throttling the subscription's reads is said; ask again shortly.
+"Azure refused … Microsoft.Compute/virtualMachines/read" (or another action the answer names: the instance view, the disks, the network interfaces, `effectiveNetworkSecurityGroups/action`, `Microsoft.Insights/Metrics/Read`, `retrieveBootDiagnosticsData/action`, `start/action`, `restart/action`, `deallocate/action`, `Microsoft.Compute/skus/read`, a scale set's `Microsoft.Compute/virtualMachineScaleSets/read` and its instances' and rolling upgrade's reads, `Microsoft.Insights/eventtypes/values/Read` for its activity) means the connection's grant lacks Virtual Machines Operations: an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. A part Azure refused on its own is named while the rest still reads. Resource Health in a subscription that hasn't registered `Microsoft.ResourceHealth` is said in Azure's words with `az provider register --namespace Microsoft.ResourceHealth`; the subscription's owner registers it once, and Planton never registers a provider. Azure throttling the subscription's reads is said; ask again shortly.
