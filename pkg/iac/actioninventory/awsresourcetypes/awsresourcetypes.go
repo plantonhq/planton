@@ -99,16 +99,26 @@ func Load() (*Snapshot, error) { return parsed() }
 // newer than this build, or a snapshot that failed to load); the answer is
 // then meaningless and the caller keeps the reading it has without it.
 //
-// The match leans towards "applies". A format's placeholder stands for any
-// text, empty included, without a ":" (the ARN's own field separator), and in the
-// ARN's first five fields (partition, service, region, account) without a
-// "/" either: so two types are told apart by the literal text that follows
-// the account ("service/" against "cluster/"), while a resource name may
-// hold a path. That is why S3's bucket format reads as overlapping an object
-// pattern ("arn:aws:s3:::*/*"): a pattern read as applying when it does not
-// is judged exactly as it would be without this package, while a pattern
-// read as not applying when it does would let an ungranted resource go
-// unasked, so the match never risks that.
+// Two types are told apart by the literal text that follows the account
+// ("service/" against "cluster/"), so the match keeps the ARN's first five
+// fields (partition, service, region, account) in step on both sides. A
+// format's placeholder stands for any text, empty included, without a ":"
+// (the ARN's own field separator), and in those fields without a "/" either,
+// while a resource name may hold a path. A pattern's wildcard in those fields
+// stays in its field when the pattern writes all five, as every pattern the
+// catalog writes does; inside the resource it crosses ":" as IAM's does, so a
+// log group's pattern reaches its streams. A pattern that skips fields
+// ("arn:aws:ecs:*:task-definition/*", which IAM accepts) lets its wildcard
+// span them, as IAM does.
+//
+// Past that the match leans towards "applies", as with S3's bucket format and
+// an object pattern ("arn:aws:s3:::*/*"): a pattern read as not applying when
+// it does would let an ungranted resource go unasked. Leaning is not free
+// either way: a pattern read as applying when it does not is asked, AWS
+// answers it denied by type, and a held action reads as not held. A
+// wildcard that slid from the region into the resource once read the runner's
+// cluster pattern as a task definition, whose revision adds a sixth colon,
+// and so read its ecs:RegisterTaskDefinition as not held.
 func Applies(action, pattern string) (applies, known bool) {
 	snapshot, err := Load()
 	if err != nil {
@@ -231,8 +241,9 @@ const (
 type token struct {
 	kind tokenKind
 	char byte
-	// inPrefix marks a placeholder in the ARN's first five fields, which
-	// never holds a "/".
+	// inPrefix marks a token in the ARN's first five fields: a format's
+	// placeholder there never holds a "/", and a pattern's wildcard there
+	// never holds a ":" when the pattern writes all five fields.
 	inPrefix bool
 }
 
@@ -247,24 +258,33 @@ func compatible(p, f token) bool {
 	case p.kind == literal:
 		return p.char == f.char
 	default:
-		// A pattern wildcard against a format literal.
-		return true
+		// A pattern wildcard against a format literal: anything but the field
+		// separator of a field the wildcard is held to.
+		return !(p.inPrefix && f.char == ':')
 	}
 }
 
+// patternTokens reads a pattern. When it writes all five of the ARN's leading
+// fields, a wildcard among them is held to its own field (inPrefix).
 func patternTokens(pattern string) []token {
+	writesEveryField := strings.Count(pattern, ":") >= 5
 	tokens := make([]token, 0, len(pattern))
+	colons := 0
 	for i := 0; i < len(pattern); i++ {
+		held := writesEveryField && colons < 5
 		switch pattern[i] {
 		case '*':
 			// Consecutive stars are one run.
 			if len(tokens) > 0 && tokens[len(tokens)-1].kind == anyRun {
 				continue
 			}
-			tokens = append(tokens, token{kind: anyRun})
+			tokens = append(tokens, token{kind: anyRun, inPrefix: held})
 		case '?':
-			tokens = append(tokens, token{kind: anyOne})
+			tokens = append(tokens, token{kind: anyOne, inPrefix: held})
 		default:
+			if pattern[i] == ':' {
+				colons++
+			}
 			tokens = append(tokens, token{kind: literal, char: pattern[i]})
 		}
 	}

@@ -105,6 +105,13 @@ func TestAnActionAppliesOnlyToItsOwnResourceTypes(t *testing.T) {
 		{"iam:CreateRole", "arn:aws:iam::*:policy/*", false},
 		// IAM matches action names case-insensitively.
 		{"ECS:createservice", "arn:aws:ecs:*:*:service/*/*", true},
+		// A task definition's ARN carries one more colon (family:revision), so a
+		// region wildcard that slid into the next field would read the runner's
+		// cluster and service patterns as task definitions.
+		{"ecs:RegisterTaskDefinition", "arn:aws:ecs:*:*:task-definition/*:*", true},
+		{"ecs:RegisterTaskDefinition", "arn:aws:ecs:*:*:task-definition/*", true},
+		{"ecs:RegisterTaskDefinition", "arn:aws:ecs:*:*:cluster/*", false},
+		{"ecs:RegisterTaskDefinition", "arn:aws:ecs:*:*:service/*/*", false},
 	}
 	for _, c := range cases {
 		applies, known := Applies(c.action, c.pattern)
@@ -127,10 +134,11 @@ func TestAnActionTheSnapshotDoesNotHoldIsUnknown(t *testing.T) {
 }
 
 // TestOverlapLeansTowardsApplies pins the matching rule: a placeholder
-// never holds a ":", and in the ARN's first five fields never a "/", so the
-// literal text after the account tells two types apart while a resource
-// name may hold a path. S3's bucket format therefore overlaps an object
-// pattern -- read as applying, exactly as without this package -- rather
+// never holds a ":", and in the ARN's first five fields never a "/"; a
+// pattern's wildcard in those fields stays in its field when the pattern
+// writes all five. So the literal text after the account tells two types
+// apart while a resource name may hold a path. Past that the match leans
+// towards applying: S3's bucket format overlaps an object pattern rather
 // than risk reading a pattern as not applying when it does.
 func TestOverlapLeansTowardsApplies(t *testing.T) {
 	cases := []struct {
@@ -148,6 +156,17 @@ func TestOverlapLeansTowardsApplies(t *testing.T) {
 		{"arn:aws:ecs:*:*:cluster/?", "arn:${Partition}:ecs:${Region}:${Account}:cluster/${ClusterName}", true},
 		// An AWS-owned resource's account field is empty.
 		{"arn:aws:ssm:*::document/*", "arn:${Partition}:ssm:${Region}:${Account}:document/${DocumentName}", true},
+		// A pattern that writes all five fields keeps each wildcard in its field:
+		// the region's "*" never reaches into the resource, so "cluster/" is never
+		// read inside a task definition's revision.
+		{"arn:aws:ecs:*:*:cluster/*", "arn:${Partition}:ecs:${Region}:${Account}:task-definition/${TaskDefinitionFamilyName}:${TaskDefinitionRevisionNumber}", false},
+		{"arn:aws:ecs:*:*:service/*/*", "arn:${Partition}:ecs:${Region}:${Account}:task-definition/${TaskDefinitionFamilyName}:${TaskDefinitionRevisionNumber}", false},
+		// Inside the resource a wildcard still crosses ":", as IAM's does: a
+		// log group's pattern reaches its streams.
+		{"arn:aws:logs:*:*:log-group:*", "arn:${Partition}:logs:${Region}:${Account}:log-group:${LogGroupName}:log-stream:${LogStreamName}", true},
+		// A pattern that skips fields is IAM-legal (AWS allows a task definition on
+		// it), and its wildcard spans them.
+		{"arn:aws:ecs:*:task-definition/*", "arn:${Partition}:ecs:${Region}:${Account}:task-definition/${TaskDefinitionFamilyName}:${TaskDefinitionRevisionNumber}", true},
 	}
 	for _, c := range cases {
 		if got := overlap(c.pattern, c.format); got != c.overlaps {
