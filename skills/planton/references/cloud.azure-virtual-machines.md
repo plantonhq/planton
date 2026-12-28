@@ -1,6 +1,6 @@
 ---
 title: Working in an Azure Virtual Machine Through Planton
-description: An Azure virtual machine Planton deployed (an AzureVirtualMachine component), read without an Azure login. Covers its power state, the VM agent and when it last reported, Resource Health, its network interfaces and the security rules Azure applies to them, its disks, Azure Monitor's host metrics, and boot diagnostics (the serial log and the screenshot), who may look and read, the MCP tools, and what a refusal means. Read when someone asks whether an Azure VM is up, why it stopped answering, why it won't boot, what reaches it on a port, or how busy it is.
+description: An Azure virtual machine Planton deployed (an AzureVirtualMachine component), read without an Azure login. Covers its power state, the VM agent and when it last reported, Resource Health, its network interfaces and the security rules Azure applies to them, its disks, Azure Monitor's host metrics, boot diagnostics (the serial log and the screenshot), a person's shell through Azure Bastion and why one won't open, who may look, read and open a shell, the MCP tools, and what a refusal means. Read when someone asks whether an Azure VM is up, why it stopped answering, why it won't boot, what reaches it on a port, how busy it is, or how to get a shell on it.
 ---
 
 # Working in an Azure Virtual Machine Through Planton
@@ -46,10 +46,22 @@ planton azure-vm screenshot quote-pdf-renderer --env dev --save quote-pdf-render
 - "Boot diagnostics is off" means the component doesn't turn it on: set its boot diagnostics and deploy (it turns on in place, with no reboot). "Nothing written yet" means it is on but the VM hasn't booted since. A VM that isn't running has no screenshot; its serial log keeps what it printed.
 - Reading boot diagnostics is its own act, because what a machine prints can hold data: looking never covers it.
 
+## Get in: a person's shell
+
+```bash
+planton azure-vm ssh quote-pdf-renderer --env dev --check
+planton azure-vm ssh quote-pdf-renderer --env dev
+```
+
+- A person opens a shell through the Azure Bastion host that serves the VM's network (or one peered with it), with no Azure login, SSH key or open port: Planton signs in as the connection's identity with a Microsoft Entra SSH certificate made for that session, and writes nothing to the VM. The shell is an administrator, and the command ends with the shell's own exit code. The console's Connect tab does the same.
+- **You never open a shell; read why one won't open.** `--check` (or `get_azure_vm` with `part` connect on the platform-tools arm) names the first thing in the way and who fixes it: the VM not running; `AADSSHLoginForLinux` or the VM's system-assigned identity missing (added in the component); no Bastion host in the network, the Developer or Basic SKU, or native client support off (Bastion Standard, about $212 a month for a network, with native client on); the connection's grant lacking the sign-in data action `Microsoft.Compute/virtualMachines/loginAsAdmin/action` (whoever manages the connection applies its grant again); a security rule keeping the Bastion subnet from port 22, named with its priority. Tell your person that, and leave the shell to them.
+- Azure publishes no VM's host key: the first shell records the one the VM presents, and a later one is refused when it differs, until the person trusts the new key (`--trust-host-key`), a choice the Access Log keeps.
+- A protected environment asks the person why (`--reason`). Every shell is a line in the Access Log before Azure is asked, with its recording (what the terminal showed, never keystrokes), the Bastion host it went through and the Linux user Azure signed in.
+
 ## Who may look and read
 
-- Azure VM Viewer looks and reads boot diagnostics; a Developer seat in the component's environment does both; an Infrastructure Admin seat looks; the Owner, the Auditor and the Release Approver read everything there by class.
-- A coding agent looks and reads boot diagnostics wherever its person may, and changes nothing: power, the size, the image, disks, extensions and boot diagnostics change through the component or by the person.
+- Azure VM Viewer looks and reads boot diagnostics; Azure VM Operator also opens a shell; a Developer seat in the component's environment does all three; an Infrastructure Admin seat looks; the Owner, the Auditor and the Release Approver read everything there by class. A grant on the organization opens a shell outside protected environments only.
+- A coding agent looks and reads boot diagnostics wherever its person may, never opens a shell, and changes nothing: power, the size, the image, disks, extensions and boot diagnostics change through the component or by the person.
 - Every look and every read is a line in the organization's Access Log; a person following one VM's serial log is one line for ten minutes, and a screenshot is a line of its own.
 
 ## When Azure refuses

@@ -2271,6 +2271,29 @@ questions:
       - skill: planton
         file: references/cloud.ec2-instances.md
         pattern: '(?s)An\s+agent\s+is\s+refused\s+them,\s+so\s+when\s+its\s+person\s+wants\s+one,\s+give\s+them\s+the\s+command'
+  - id: azure-vm-agent-why-no-shell
+    persona: coding agent
+    question: >
+      Arjun can't get a shell on the Azure VM quote-pdf-renderer in dev, and he
+      has no Azure login. Can you open one for him, and if not, how do you tell
+      him what is in the way?
+    answer: >
+      A coding agent never opens a shell; a person opens it from the VM's Connect
+      tab or with `planton azure-vm ssh`. Read why it won't open with
+      `planton azure-vm ssh quote-pdf-renderer --env dev --check` (or `get_azure_vm`
+      with part connect): it names the first blocker, such as no Bastion host,
+      the Developer SKU, the missing sign-in data action or a security rule on
+      port 22, and who fixes it.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: 'planton azure-vm ssh quote-pdf-renderer --env dev --check'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: '(?s)You\s+never\s+open\s+a\s+shell'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: 'loginAsAdmin'
   - id: azure-vm-developer-wont-answer
     persona: developer
     question: >
