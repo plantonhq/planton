@@ -42,7 +42,7 @@ spec:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
         condition:
           spec_field_set: identity.identity_ids
-        provenance: proven
+        provenance: derived
         privilege: uses_identity
         notes: Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities -- ARM checks assign/action on every identity referenced in the scale-set payload, service-side.
       - purpose: ReadSecretsFromKeyVault
