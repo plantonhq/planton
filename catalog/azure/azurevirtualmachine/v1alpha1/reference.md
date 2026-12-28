@@ -105,6 +105,23 @@ spec:
   bootDiagnostics:
     enabled: true
 
+  # VM extensions: Entra ID sign-in (needs the system-assigned identity
+  # above) and a custom script that runs after it, with public settings.
+  extensions:
+    - name: AADSSHLoginForLinux
+      publisher: Microsoft.Azure.ActiveDirectory
+      type: AADSSHLoginForLinux
+      typeHandlerVersion: "1.0"
+    - name: bootstrap
+      publisher: Microsoft.Azure.Extensions
+      type: CustomScript
+      typeHandlerVersion: "2.1"
+      settings: '{"commandToExecute": "hostname"}'
+      provisionAfterExtensions:
+        - AADSSHLoginForLinux
+      tags:
+        owner: platform
+
   # User tags merged with the metadata-derived tags.
   tags:
     cost-center: platform
