@@ -2907,15 +2907,15 @@ const file_catalog_azure_azurecontainerapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04args\x18\a \x03(\tR\x04args\x12o\n" +
 	"\rvolume_mounts\x18\b \x03(\v2J.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppVolumeMountR\fvolumeMountsB\x06\n" +
 	"\x04_cpuB\t\n" +
-	"\a_memory\"\xf8\x04\n" +
+	"\a_memory\"\x9d\x05\n" +
 	"\x17AzureContainerAppEnvVar\x12\x1e\n" +
 	"\x04name\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x04name\x12&\n" +
 	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12\x1f\n" +
 	"\vsecret_name\x18\x03 \x01(\tR\n" +
-	"secretName\x12C\n" +
-	"\fsecret_value\x18\x04 \x01(\tB \xa0\xa6\x1d\x01\x82\xa7\x1d\x18\n" +
-	"\x14value_from_key_vault\x10\x02R\vsecretValue\x12\x84\x01\n" +
+	"secretName\x12h\n" +
+	"\fsecret_value\x18\x04 \x01(\tBE\xa0\xa6\x1d\x01\x82\xa7\x1d=\n" +
+	"\x14value_from_key_vault\x10\x02\x1a#identity.user_assigned_identity_idsR\vsecretValue\x12\x84\x01\n" +
 	"\x14value_from_key_vault\x18\x05 \x01(\v2S.dev.planton.azure.azurecontainerapp.v1alpha1.AzureContainerAppKeyVaultSecretSourceR\x11valueFromKeyVault:\xa7\x02\xbaH\xa3\x02\x1a\xa0\x02\n" +
 	"\x12env_var_one_source\x12van environment variable takes exactly one of a literal value, a secret_name, a secret_value, or a value_from_key_vault\x1a\x91\x01(this.value != '' ? 1 : 0) + (this.secret_name != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1\"\xdd\x01\n" +
 	"%AzureContainerAppKeyVaultSecretSource\x129\n" +

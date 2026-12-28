@@ -1,0 +1,43 @@
+# Upgrade act of the container scenario: the same app, the same settings,
+# a new image pinned by digest -- what a deployment pipeline writes on every
+# push. The app is updated in place.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureLinuxWebApp
+metadata:
+  name: planton-oss-e2e-azurelinuxwebapp-container
+  id: planton-oss-e2e-azurelinuxwebapp-container
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurelinuxwebapp
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  # centralus: the app lives in its plan's region (the fixture plan's).
+  region: centralus
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  webAppName: pltn-oss-e2e-azweb-container
+  servicePlanId:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-plan
+  httpsOnly: true
+  appSettings:
+    - name: WEBSITES_PORT
+      value: "80"
+    - name: E2E_SECRET
+      secretValue: planton-e2e-not-a-real-secret
+  siteConfig:
+    applicationStack:
+      docker:
+        image: mcr.microsoft.com/azuredocs/aci-helloworld:latest@sha256:456a1150aa41340a14c7be1342deda2cde9e6e7df9fde6b8a69de0ae04f92fad
+    alwaysOn: true
+    healthCheckPath: /
+    minimumTlsVersion: TLS_1_2
+    ftpsState: DISABLED
+  tags:
+    e2e-suite: azure

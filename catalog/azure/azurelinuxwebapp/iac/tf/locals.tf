@@ -32,9 +32,53 @@ locals {
     APPLICATIONINSIGHTS_CONNECTION_STRING = var.spec.application_insights_connection_string
   } : {}
 
+  # Each app setting takes one source. A value_from_key_vault becomes an App
+  # Service Key Vault reference, which App Service resolves with the app's
+  # key_vault_reference_identity_id; a secret_value is written as the
+  # setting's value and marked sensitive, which hides the whole settings map
+  # in the plan (App Service takes the settings as one map); a value is
+  # written as is.
+  authored_app_settings = {
+    for setting in var.spec.app_settings : setting.name => (
+      setting.value_from_key_vault != null
+      ? "@Microsoft.KeyVault(SecretUri=${setting.value_from_key_vault.key_vault_secret_id})"
+      : (setting.secret_value != null && setting.secret_value != ""
+        ? sensitive(setting.secret_value)
+      : coalesce(setting.value, ""))
+    )
+  }
+
   merged_app_settings = merge(
-    var.spec.app_settings,
+    local.authored_app_settings,
     local.ai_settings,
+  )
+
+  # The container image is one reference (host/path:tag, host/path@digest,
+  # or both); App Service takes it as a registry URL and an image name. A
+  # reference whose first segment is not a host (no dot, no port, not
+  # localhost) is a Docker Hub image. A digest, when present, is what runs:
+  # the image name carries it in place of the tag.
+  docker_image          = try(var.spec.site_config.application_stack.docker.image, null)
+  docker_image_parts    = local.docker_image == null ? [] : split("@", local.docker_image)
+  docker_image_named    = local.docker_image == null ? "" : local.docker_image_parts[0]
+  docker_image_digest   = length(local.docker_image_parts) > 1 ? local.docker_image_parts[1] : ""
+  docker_image_segments = split("/", local.docker_image_named)
+  docker_image_has_host = (
+    length(local.docker_image_segments) > 1
+    && (can(regex("[.:]", local.docker_image_segments[0])) || local.docker_image_segments[0] == "localhost")
+  )
+  docker_registry_url = local.docker_image == null ? null : (
+    local.docker_image_has_host ? "https://${local.docker_image_segments[0]}" : "https://index.docker.io"
+  )
+  docker_image_path = (
+    local.docker_image_has_host
+    ? join("/", slice(local.docker_image_segments, 1, length(local.docker_image_segments)))
+    : local.docker_image_named
+  )
+  docker_image_name = local.docker_image == null ? null : (
+    local.docker_image_digest != ""
+    ? "${replace(local.docker_image_path, "/:[^:/]+$/", "")}@${local.docker_image_digest}"
+    : local.docker_image_path
   )
 
   # Spec enum name strings -> Azure's wire values. Spelled out row by

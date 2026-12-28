@@ -181,10 +181,15 @@ func secretByNameSentence(f Field, quote string) string {
 	sibling := quote + f.SecretByName + quote
 	switch f.SecretByNameStore {
 	case options.SecretByNameStore_azure_key_vault.String():
-		return "when the secret a reference names already lives in the organization's own Azure Key Vault and the " +
-			"workload names exactly one user-assigned identity, a platform may put the secret's Key Vault URI and that " +
-			"identity in " + sibling + " instead, which the identity reads (so it must be allowed to read the secret), " +
-			"so the value never passes through the platform or the module"
+		reader := quote + f.SecretByNameReader + quote
+		what := "the secret's Key Vault URI"
+		if f.SecretByNameSiblingNamesIdentity {
+			what += " and that identity"
+		}
+		return "when the secret a reference names already lives in the organization's own Azure Key Vault and " +
+			reader + " names exactly one user-assigned identity, a platform may put " + what + " in " + sibling +
+			" instead, which that identity reads (so it must be allowed to read the secret), so the value never " +
+			"passes through the platform or the module"
 	case options.SecretByNameStore_aws_secrets_manager.String():
 		return "when the secret a reference names already lives in the organization's own AWS Secrets Manager, a " +
 			"platform may put the secret's ARN (and the JSON key to read, if any) in " + sibling + " instead, which the " +

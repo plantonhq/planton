@@ -33,7 +33,8 @@ spec:
       name: planton-oss-e2e-azure-fixture-plan
   httpsOnly: true
   appSettings:
-    E2E_MARKER: smoke
+    - name: E2E_MARKER
+      value: smoke
   siteConfig:
     applicationStack:
       pythonVersion: "3.12"

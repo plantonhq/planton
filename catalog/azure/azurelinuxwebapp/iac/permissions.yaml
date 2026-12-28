@@ -39,3 +39,15 @@ spec:
         provenance: proven
         privilege: ordinary
         notes: "Needed only when the spec sets virtual_network_subnet_id (regional VNet integration): Microsoft documents these three actions on the subnet's scope (or higher) as the minimum to set the virtualNetworkSubnetId site property. The subnet must already be delegated to Microsoft.Web/serverFarms -- delegation is subnet-side state on the referenced AzureSubnet component, so subnets/write is deliberately NOT granted here."
+      - purpose: AssignUserManagedIdentities
+        actions:
+          - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+        provenance: derived
+        privilege: uses_identity
+        notes: "Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities -- ARM checks assign/action on every identity referenced in the site payload, service-side; the modules only pass the resolved identity IDs. The identity the app pulls images with (container_registry_managed_identity_client_id) and the one it reads Key Vault references with (key_vault_reference_identity_id) must already be attached in the identity block, so they add no separate grant."
+      - purpose: ReadContainerStart
+        actions:
+          - Microsoft.Web/sites/containerlogs/action
+        provenance: derived
+        privilege: ordinary
+        notes: "The modules never read the container log; a deploying platform's online check does, with this kind's own reads: a container that fails to start (an image it cannot pull, a port that never answers App Service's HTTP ping) leaves the site's state Running, and App Service writes its start verdict only to the container log. The check reads the site and its config with the ManageWebApp reads above."

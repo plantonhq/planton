@@ -131,15 +131,60 @@ var _ = ginkgo.Describe("AzureLinuxWebAppSpec Validation Tests", func() {
 				input := minimalSpec()
 				input.Spec.SiteConfig.ApplicationStack = &AzureLinuxWebAppApplicationStack{
 					Docker: &AzureLinuxWebAppDockerConfig{
-						RegistryUrl:      "https://myregistry.azurecr.io",
-						ImageName:        "myorg/my-web-app",
-						ImageTag:         "v1.2.3",
+						Image:            "myregistry.azurecr.io/myorg/my-web-app:v1.2.3",
 						RegistryUsername: "puller",
 						RegistryPassword: literalRef("secret-password"),
 					},
 				}
 				err := protovalidate.Validate(input)
 				gomega.Expect(err).To(gomega.BeNil())
+			})
+
+			ginkgo.It("should accept an image a build stamped with its tag and digest, or a digest alone", func() {
+				digest := "@sha256:a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4"
+				for _, image := range []string{
+					"myregistry.azurecr.io/web/quote-api:1.4.2" + digest,
+					"ghcr.io/acme/site" + digest,
+					"localhost:5000/app:dev",
+					"nginx:1.27",
+				} {
+					input := minimalSpec()
+					input.Spec.SiteConfig.ApplicationStack = &AzureLinuxWebAppApplicationStack{
+						Docker: &AzureLinuxWebAppDockerConfig{Image: image},
+					}
+					gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed(), image)
+				}
+			})
+
+			ginkgo.It("should accept app settings from a value, a secret value and a Key Vault reference read by the app's identity", func() {
+				input := minimalSpec()
+				input.Spec.Identity = &AzureLinuxWebAppIdentity{
+					Type:        AzureLinuxWebAppIdentityType_USER_ASSIGNED,
+					IdentityIds: []*foreignkeyv1.StringValueOrRef{valueFromRef("app-identity")},
+				}
+				input.Spec.KeyVaultReferenceIdentityId = valueFromRef("app-identity")
+				input.Spec.AppSettings = []*AzureLinuxWebAppSetting{
+					{Name: "WEBSITES_PORT", Value: "8080"},
+					{Name: "API_KEY", SecretValue: "s3cret"},
+					{Name: "DB_PASSWORD", ValueFromKeyVault: &AzureLinuxWebAppKeyVaultReference{
+						KeyVaultSecretId: "https://kv-northmere.vault.azure.net/secrets/db-password",
+					}},
+				}
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
+			})
+
+			ginkgo.It("should accept a pull by a user-assigned identity that names its client id by reference", func() {
+				input := minimalSpec()
+				input.Spec.Identity = &AzureLinuxWebAppIdentity{
+					Type:        AzureLinuxWebAppIdentityType_USER_ASSIGNED,
+					IdentityIds: []*foreignkeyv1.StringValueOrRef{valueFromRef("app-identity")},
+				}
+				input.Spec.SiteConfig.ContainerRegistryUseManagedIdentity = boolPtr(true)
+				input.Spec.SiteConfig.ContainerRegistryManagedIdentityClientId = valueFromRef("app-identity")
+				input.Spec.SiteConfig.ApplicationStack = &AzureLinuxWebAppApplicationStack{
+					Docker: &AzureLinuxWebAppDockerConfig{Image: "myregistry.azurecr.io/web/app:1"},
+				}
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.Succeed())
 			})
 
 			ginkgo.It("should not return a validation error with full site config dials", func() {
@@ -633,6 +678,72 @@ var _ = ginkgo.Describe("AzureLinuxWebAppSpec Validation Tests", func() {
 	})
 
 	ginkgo.Describe("When invalid input is passed", func() {
+
+		ginkgo.Context("app settings, the image and the pull identity", func() {
+
+			ginkgo.It("should refuse a setting with two sources", func() {
+				input := minimalSpec()
+				input.Spec.AppSettings = []*AzureLinuxWebAppSetting{{Name: "API_KEY", Value: "a", SecretValue: "b"}}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+			})
+
+			ginkgo.It("should refuse two settings of one name", func() {
+				input := minimalSpec()
+				input.Spec.AppSettings = []*AzureLinuxWebAppSetting{{Name: "A", Value: "1"}, {Name: "A", Value: "2"}}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+			})
+
+			ginkgo.It("should refuse a Key Vault reference with no identity named to read it", func() {
+				input := minimalSpec()
+				input.Spec.AppSettings = []*AzureLinuxWebAppSetting{{Name: "DB_PASSWORD", ValueFromKeyVault: &AzureLinuxWebAppKeyVaultReference{
+					KeyVaultSecretId: "https://kv.vault.azure.net/secrets/db",
+				}}}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+			})
+
+			ginkgo.It("should refuse the registry settings App Service reserves for the image pull", func() {
+				input := minimalSpec()
+				input.Spec.AppSettings = []*AzureLinuxWebAppSetting{{Name: "docker_registry_server_password", Value: "x"}}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+			})
+
+			ginkgo.It("should refuse an image with a scheme, or with neither a tag nor a digest", func() {
+				for _, image := range []string{"https://myregistry.azurecr.io/app:1", "myregistry.azurecr.io/app"} {
+					input := minimalSpec()
+					input.Spec.SiteConfig.ApplicationStack = &AzureLinuxWebAppApplicationStack{
+						Docker: &AzureLinuxWebAppDockerConfig{Image: image},
+					}
+					gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed(), image)
+				}
+			})
+
+			ginkgo.It("should refuse an application stack with two runtimes, or none", func() {
+				for _, stack := range []*AzureLinuxWebAppApplicationStack{
+					{PythonVersion: "3.12", Docker: &AzureLinuxWebAppDockerConfig{Image: "nginx:1.27"}},
+					{},
+				} {
+					input := minimalSpec()
+					input.Spec.SiteConfig.ApplicationStack = stack
+					gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+				}
+			})
+
+			ginkgo.It("should refuse a pull by identity on an app with no identity", func() {
+				input := minimalSpec()
+				input.Spec.SiteConfig.ContainerRegistryUseManagedIdentity = boolPtr(true)
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+			})
+
+			ginkgo.It("should refuse a pull by identity on a user-assigned-only app that names no client id", func() {
+				input := minimalSpec()
+				input.Spec.Identity = &AzureLinuxWebAppIdentity{
+					Type:        AzureLinuxWebAppIdentityType_USER_ASSIGNED,
+					IdentityIds: []*foreignkeyv1.StringValueOrRef{valueFromRef("app-identity")},
+				}
+				input.Spec.SiteConfig.ContainerRegistryUseManagedIdentity = boolPtr(true)
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.Succeed())
+			})
+		})
 		ginkgo.Context("azure_linux_web_app", func() {
 
 			ginkgo.It("should return a validation error when region is missing", func() {

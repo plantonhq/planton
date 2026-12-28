@@ -7,6 +7,7 @@ import (
 	awsecsexpressgatewayservicev1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecsexpressgatewayservice/v1alpha1"
 	awsecstaskdefinitionv1alpha1 "github.com/plantonhq/planton/catalog/aws/awsecstaskdefinition/v1alpha1"
 	azurecontainerappv1alpha1 "github.com/plantonhq/planton/catalog/azure/azurecontainerapp/v1alpha1"
+	azurelinuxwebappv1alpha1 "github.com/plantonhq/planton/catalog/azure/azurelinuxwebapp/v1alpha1"
 	gcpcloudrunv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpcloudrun/v1alpha1"
 	gcpcloudrunworkerpoolv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpcloudrunworkerpool/v1alpha1"
 	"github.com/plantonhq/planton/catalog/kubernetes"
@@ -235,6 +236,9 @@ func TestReceiverKindsCarryTheirSlots(t *testing.T) {
 	if got := slot(&azurecontainerappv1alpha1.AzureContainerApp{}, "containers"); got != "image" {
 		t.Fatalf("AzureContainerApp slot = %q", got)
 	}
+	if got := slot(&azurelinuxwebappv1alpha1.AzureLinuxWebApp{}, "site_config"); got != "application_stack.docker.image" {
+		t.Fatalf("AzureLinuxWebApp slot = %q", got)
+	}
 	if got := slot(&kubernetesdeploymentv1alpha1.KubernetesDeployment{}, "container"); got != "app.image" {
 		t.Fatalf("KubernetesDeployment slot = %q", got)
 	}
@@ -256,5 +260,25 @@ func TestSanitizeVersion(t *testing.T) {
 		if got := SanitizeVersion(tc.in); got != tc.want {
 			t.Errorf("%q -> %q, want %q", tc.in, got, tc.want)
 		}
+	}
+}
+
+// A Linux Web App runs one container, so its singular slot is filled on every
+// deploy through the nested path, creating the docker block when the
+// manifest leaves it out.
+func TestInject_LinuxWebAppFillsItsOneContainer(t *testing.T) {
+	manifest := &azurelinuxwebappv1alpha1.AzureLinuxWebApp{Spec: &azurelinuxwebappv1alpha1.AzureLinuxWebAppSpec{
+		SiteConfig: &azurelinuxwebappv1alpha1.AzureLinuxWebAppSiteConfig{},
+	}}
+	reference := "northmere1887.azurecr.io/quote-api:abc123@sha256:" + strings.Repeat("ab", 32)
+	injections, err := Inject(manifest, reference, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := manifest.GetSpec().GetSiteConfig().GetApplicationStack().GetDocker().GetImage(); got != reference {
+		t.Fatalf("image = %q, want %q", got, reference)
+	}
+	if len(injections) != 1 || injections[0].FieldPath != "spec.site_config.application_stack.docker.image" {
+		t.Fatalf("injections = %+v", injections)
 	}
 }

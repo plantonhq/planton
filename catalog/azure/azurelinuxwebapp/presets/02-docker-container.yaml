@@ -10,19 +10,26 @@ spec:
   servicePlanId:
     value: "<your-premium-plan-id>"
   httpsOnly: true
+  # A user-assigned identity exists before the app, so it can hold AcrPull
+  # on the registry before the first pull (a system-assigned identity cannot).
   identity:
-    type: SYSTEM_ASSIGNED
+    type: USER_ASSIGNED
+    identityIds:
+      - value: "<your-user-assigned-identity-id>"
   appSettings:
-    WEBSITES_PORT: "8080"
+    # The port the container listens on; App Service sends requests to 80
+    # unless this names another.
+    - name: WEBSITES_PORT
+      value: "8080"
   siteConfig:
     applicationStack:
       docker:
-        registryUrl: https://<your-registry>.azurecr.io
-        imageName: <your-org>/<your-web-app>
-        imageTag: latest
+        image: <your-registry>.azurecr.io/<your-org>/<your-web-app>:1.0.0
     # Managed-identity image pulls: no registry password to manage.
-    # Grant the app's identity AcrPull on the registry.
+    # Grant the identity AcrPull on the registry.
     containerRegistryUseManagedIdentity: true
+    containerRegistryManagedIdentityClientId:
+      value: "<your-user-assigned-identity-client-id>"
     healthCheckPath: /health
     alwaysOn: true
     minimumTlsVersion: TLS_1_2

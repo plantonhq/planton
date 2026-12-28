@@ -51,7 +51,7 @@ spec:
       evidence:
         type: spec_default
         reference: "Unset means no managed identity. Configuring SYSTEM_ASSIGNED or USER_ASSIGNED gives application code short-lived Entra tokens for Azure APIs, with the keyless paths wired in the spec: site_config.container_registry_use_managed_identity for image pulls and key_vault_reference_identity_id for Key Vault references in app settings."
-      notes: "The 02-docker preset uses SYSTEM_ASSIGNED for keyless ACR pulls; the 03-enterprise preset pairs the identity with a Key Vault reference in app_settings."
+      notes: "The 02-docker preset pulls from ACR with a user-assigned identity; the 03-enterprise preset reads a Key Vault reference in app_settings with a user-assigned key_vault_reference_identity_id."
     - control_id: no-legacy-auth
       status: configurable
       field_path: webdeploy_publish_basic_authentication_enabled

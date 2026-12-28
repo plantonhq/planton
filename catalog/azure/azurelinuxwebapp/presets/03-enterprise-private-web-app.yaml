@@ -15,15 +15,25 @@ spec:
   publicNetworkAccessEnabled: true
   virtualNetworkSubnetId:
     value: "<your-vnet-subnet-id>"
+  # The user-assigned identity reads the app's Key Vault references: it can
+  # hold Key Vault Secrets User before the app exists, so the first start
+  # resolves them.
   identity:
-    type: SYSTEM_ASSIGNED
+    type: USER_ASSIGNED
+    identityIds:
+      - value: "<your-user-assigned-identity-id>"
+  keyVaultReferenceIdentityId:
+    value: "<your-user-assigned-identity-id>"
   # Basic-auth publishing disabled: deployments go through
   # identity-based paths only.
   webdeployPublishBasicAuthenticationEnabled: false
   ftpPublishBasicAuthenticationEnabled: false
   appSettings:
-    ENVIRONMENT: production
-    DB_CONNECTION: "@Microsoft.KeyVault(SecretUri=https://<your-keyvault>.vault.azure.net/secrets/db-connection)"
+    - name: ENVIRONMENT
+      value: production
+    - name: DB_CONNECTION
+      valueFromKeyVault:
+        keyVaultSecretId: https://<your-keyvault>.vault.azure.net/secrets/db-connection
   logs:
     applicationLogs:
       fileSystemLevel: INFORMATION

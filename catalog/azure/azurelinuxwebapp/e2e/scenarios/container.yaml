@@ -1,0 +1,49 @@
+# Container AzureLinuxWebApp scenario: a public container image pinned by
+# digest on the fixture Basic B1 plan -- proving the one-reference image
+# (the module splits it into App Service's registry URL and an image name
+# carrying the digest), the app settings' sources (a plain WEBSITES_PORT
+# and a secret_value the engines keep out of their plans), and, in the
+# upgrade act, an in-place image move: the act a deployment pipeline makes
+# on every push. The name is its own, so it never collides with the
+# minimal scenario's app.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureLinuxWebApp
+metadata:
+  name: planton-oss-e2e-azurelinuxwebapp-container
+  id: planton-oss-e2e-azurelinuxwebapp-container
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurelinuxwebapp
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: container.to.yaml # the image move in place
+  tags:
+    - planton-e2e
+spec:
+  # centralus: the app lives in its plan's region (the fixture plan's).
+  region: centralus
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  webAppName: pltn-oss-e2e-azweb-container
+  servicePlanId:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-plan
+  httpsOnly: true
+  appSettings:
+    - name: WEBSITES_PORT
+      value: "80"
+    - name: E2E_SECRET
+      secretValue: planton-e2e-not-a-real-secret
+  siteConfig:
+    applicationStack:
+      docker:
+        image: mcr.microsoft.com/k8se/quickstart:latest@sha256:3a4d93c34c6753f24765ab17a36f1754aee9b02082b7d9553d17697b9e8252c4
+    alwaysOn: true
+    healthCheckPath: /
+    minimumTlsVersion: TLS_1_2
+    ftpsState: DISABLED
+  tags:
+    e2e-suite: azure

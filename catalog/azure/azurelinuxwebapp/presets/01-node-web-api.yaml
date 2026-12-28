@@ -13,7 +13,8 @@ spec:
     value: "<your-app-insights-connection-string>"
   httpsOnly: true
   appSettings:
-    NODE_ENV: production
+    - name: NODE_ENV
+      value: production
   siteConfig:
     applicationStack:
       nodeVersion: "22-lts"

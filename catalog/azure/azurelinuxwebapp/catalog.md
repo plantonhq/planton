@@ -107,7 +107,7 @@ The InfraPipeline resolves the dependency graph, deploys the resource group, ser
 
 These are the most important decisions when configuring a Linux Web App. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Application stack** — Exactly one runtime must be selected: Node.js (`nodeVersion`), Python (`pythonVersion`), .NET (`dotnetVersion`), PHP (`phpVersion`), Java (`javaVersion` + `javaServer` + `javaServerVersion`), or Docker (`docker` block with registry URL, image name, and tag). For custom or multi-language applications, use the Docker stack.
+**Application stack** — Exactly one runtime must be selected: Node.js (`nodeVersion`), Python (`pythonVersion`), .NET (`dotnetVersion`), PHP (`phpVersion`), Java (`javaVersion` + `javaServer` + `javaServerVersion`), or Docker (`docker` block with one image reference, such as `myregistry.azurecr.io/web/app:1.4` or with an `@sha256:` digest). For custom or multi-language applications, use the Docker stack; a container listens on port 80 unless the `WEBSITES_PORT` app setting names another.
 
 **Always-on and health checks** — Enable `alwaysOn` on Standard+ plans to prevent cold starts. Set `healthCheckPath` to an endpoint returning 200-299; Azure removes unhealthy instances from the load balancer after `healthCheckEvictionTimeInMin` minutes of continuous failure.
 
@@ -115,7 +115,7 @@ These are the most important decisions when configuring a Linux Web App. Explore
 
 **Public vs. private access** — By default, the Web App is publicly accessible. Set `publicNetworkAccessEnabled: false` for Private Endpoint-only access. Use `ipRestrictions` with `ipRestrictionDefaultAction: Deny` for allow-list-based access control.
 
-**Managed identity and Key Vault references** — Configure a system-assigned identity to authenticate with Azure services without credentials. Use `@Microsoft.KeyVault(SecretUri=...)` syntax in `appSettings` to fetch secrets from Key Vault at runtime using the managed identity or a dedicated `keyVaultReferenceIdentityId`.
+**Managed identity and Key Vault references** — A managed identity authenticates the app with Azure services without credentials. Each app setting takes one source: a `value`, a `secretValue`, or a `valueFromKeyVault`, which App Service resolves from Key Vault at runtime with the app's `keyVaultReferenceIdentityId`. Use a user-assigned identity for it, and for image pulls: it exists before the app, so it can hold Key Vault Secrets User and AcrPull before the first start.
 
 ## Outputs and Dependencies
 

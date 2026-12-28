@@ -95,11 +95,13 @@ which:
   reference names already lives in a store the workload reads itself, a
   platform may deliver it by name instead, through the named sibling, so
   the value never passes through the platform or the module. On Cloud Run
-  the sibling takes the Google Secret Manager secret's name; on a Container
-  App whose variable's secret lives in the organization's own Azure Key
-  Vault, the sibling takes the secret's Key Vault URI and the app's one
-  user-assigned identity, which reads it. The author writes the reference
-  in the marked field either way.
+  the sibling takes the Google Secret Manager secret's name. Where the
+  secret lives in the organization's own Azure Key Vault, the sibling takes
+  the secret's Key Vault URI, read by the app's one user-assigned identity:
+  a Container App's variable names that identity in the sibling too, while
+  an App Service app reads every reference with its
+  `keyVaultReferenceIdentityId`. The author writes the reference in the
+  marked field either way.
 
 For example, on a Cloud Run container a credential goes in `secretValue`,
 not `value`:

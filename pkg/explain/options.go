@@ -1,6 +1,8 @@
 package explain
 
 import (
+	"strings"
+
 	"github.com/plantonhq/planton/pkg/refannotations"
 	"github.com/plantonhq/planton/shared/catalogkind"
 	"github.com/plantonhq/planton/shared/options"
@@ -43,7 +45,11 @@ func SharedOptions(fd protoreflect.FieldDescriptor, f *Field) {
 			f.SecretByNameStore = byName.GetStore().String()
 			if sibling := fd.ContainingMessage().Fields().ByName(protoreflect.Name(byName.GetSibling())); sibling != nil {
 				f.SecretByName = sibling.JSONName()
+				if message := sibling.Message(); message != nil && message.Fields().ByName("identity") != nil {
+					f.SecretByNameSiblingNamesIdentity = true
+				}
 			}
+			f.SecretByNameReader = jsonPathOf(byName.GetReaderField())
 		}
 	}
 	if proto.HasExtension(opts, options.E_Essential) {
@@ -65,4 +71,25 @@ func SharedOptions(fd protoreflect.FieldDescriptor, f *Field) {
 			f.RefTargets = append(f.RefTargets, RefTarget{Kind: key.Kind.String(), FieldPath: key.FieldPath})
 		}
 	}
+}
+
+// jsonPathOf spells a dotted proto field path in the JSON names a manifest
+// author writes ("key_vault_reference_identity_id" becomes
+// "keyVaultReferenceIdentityId"), the way every other path explain prints
+// reads.
+func jsonPathOf(path string) string {
+	if path == "" {
+		return ""
+	}
+	segments := strings.Split(path, ".")
+	for i, segment := range segments {
+		words := strings.Split(segment, "_")
+		for j := 1; j < len(words); j++ {
+			if words[j] != "" {
+				words[j] = strings.ToUpper(words[j][:1]) + words[j][1:]
+			}
+		}
+		segments[i] = strings.Join(words, "")
+	}
+	return strings.Join(segments, ".")
 }

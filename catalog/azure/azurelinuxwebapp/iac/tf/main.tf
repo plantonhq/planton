@@ -70,9 +70,9 @@ resource "azurerm_linux_web_app" "main" {
     container_registry_managed_identity_client_id = var.spec.site_config.container_registry_managed_identity_client_id
 
     # --- Application Stack ---
-    # The spec's nested docker message maps onto azurerm's flattened
-    # docker_* attributes; image and tag combine into the single
-    # docker_image_name argument.
+    # The spec's one image reference maps onto azurerm's flattened docker_*
+    # attributes: the registry URL and the image name are derived from it
+    # (locals.tf).
     dynamic "application_stack" {
       for_each = var.spec.site_config.application_stack != null ? [var.spec.site_config.application_stack] : []
       content {
@@ -84,8 +84,8 @@ resource "azurerm_linux_web_app" "main" {
         java_server_version      = application_stack.value.java_server_version
         php_version              = application_stack.value.php_version
         go_version               = application_stack.value.go_version
-        docker_image_name        = application_stack.value.docker != null ? "${application_stack.value.docker.image_name}:${application_stack.value.docker.image_tag}" : null
-        docker_registry_url      = application_stack.value.docker != null ? application_stack.value.docker.registry_url : null
+        docker_image_name        = application_stack.value.docker != null ? local.docker_image_name : null
+        docker_registry_url      = application_stack.value.docker != null ? local.docker_registry_url : null
         docker_registry_username = application_stack.value.docker != null ? application_stack.value.docker.registry_username : null
         docker_registry_password = application_stack.value.docker != null ? application_stack.value.docker.registry_password : null
       }

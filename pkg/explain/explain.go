@@ -128,6 +128,16 @@ type Field struct {
 	// "google_secret_manager", "azure_key_vault"): it decides what the
 	// platform puts in the sibling and what the workload needs to read it.
 	SecretByNameStore string `json:"secretByNameStore,omitempty"`
+	// SecretByNameReader is where the identity that reads a by-name secret
+	// is named (the mark's reader_field, as dotted JSON names from the spec,
+	// e.g. "keyVaultReferenceIdentityId"); empty for a store whose grant
+	// rides in the sibling.
+	SecretByNameReader string `json:"secretByNameReader,omitempty"`
+	// SecretByNameSiblingNamesIdentity is whether the sibling itself names
+	// the identity that reads the secret (a Container App's Key Vault
+	// reference names it per secret; an App Service setting's does not, the
+	// app reads every reference with one identity).
+	SecretByNameSiblingNamesIdentity bool `json:"secretByNameSiblingNamesIdentity,omitempty"`
 	// Essential marks a setting most engineers set (the essential option):
 	// surfaces list these first. It never changes validation or rendering.
 	Essential bool `json:"essential,omitempty"`

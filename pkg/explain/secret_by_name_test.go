@@ -7,11 +7,12 @@
 // What this pins: the walk reaches every kind's spec (a floor on the marked
 // fields found), and each mark's sibling has its store's shape: on Google
 // Secret Manager a message holding the secret's name, version and grant; on
-// Azure Key Vault a message holding the secret's URI and the identity that
-// reads it; on AWS Secrets Manager a message holding the secret's ARN and the
-// JSON key to read, and a reader_field naming, from the spec's root, the
-// role field whose role reads it. A store with no contract here fails the
-// law.
+// Azure Key Vault a message holding the secret's URI -- and the identity that
+// reads it where the cloud names one per secret -- and a reader_field naming
+// the workload's identity; on AWS Secrets Manager a message holding the
+// secret's ARN and the JSON key to read, and a reader_field naming, from the
+// spec's root, the role field whose role reads it. A store with no contract
+// here fails the law.
 package explain
 
 import (
@@ -26,9 +27,9 @@ import (
 
 // byNameFieldsFloor is the number of secret_by_name fields the catalog
 // carries (the secret_value of a Cloud Run service, worker pool and job, of a
-// Container App's variables, and of an ECS Express service's variables); the
-// walk must find at least that many.
-const byNameFieldsFloor = 5
+// Container App's variables, of an ECS Express service's variables, and of a
+// Linux Web App's app settings); the walk must find at least that many.
+const byNameFieldsFloor = 6
 
 // byNameShapes is each store's sibling contract: the fields the sibling
 // message must carry, and their kinds. A message-kind field is a typed
@@ -41,7 +42,6 @@ var byNameShapes = map[options.SecretByNameStore]map[protoreflect.Name]protorefl
 	},
 	options.SecretByNameStore_azure_key_vault: {
 		"key_vault_secret_id": protoreflect.StringKind,
-		"identity":            protoreflect.MessageKind,
 	},
 	options.SecretByNameStore_aws_secrets_manager: {
 		"secret":   protoreflect.MessageKind,
@@ -49,11 +49,23 @@ var byNameShapes = map[options.SecretByNameStore]map[protoreflect.Name]protorefl
 	},
 }
 
-// readerFieldStores are the stores read by a role named elsewhere in the
-// spec, whose mark must say where (reader_field); every other store's mark
-// must leave it empty.
+// byNameOptional is each store's sibling fields that a kind carries only
+// where its cloud names them: an Azure Key Vault reference names the identity
+// that reads it per secret on Container Apps, and not on App Service, where
+// one identity of the app reads every reference. When present, a field must
+// have the kind given here.
+var byNameOptional = map[options.SecretByNameStore]map[protoreflect.Name]protoreflect.Kind{
+	options.SecretByNameStore_azure_key_vault: {
+		"identity": protoreflect.MessageKind,
+	},
+}
+
+// readerFieldStores are the stores read by an identity named elsewhere in the
+// spec (an AWS role, an Azure managed identity), whose mark must say where
+// (reader_field); every other store's mark must leave it empty.
 var readerFieldStores = map[options.SecretByNameStore]bool{
 	options.SecretByNameStore_aws_secrets_manager: true,
+	options.SecretByNameStore_azure_key_vault:     true,
 }
 
 func TestEverySecretByNameNamesASiblingOfItsStoresShape(t *testing.T) {
@@ -122,11 +134,20 @@ func checkSecretByName(t *testing.T, message protoreflect.MessageDescriptor, fie
 			t.Errorf("%s's by-name sibling %s needs a singular %s field %q for store %s", field.FullName(), sibling.Message().FullName(), kind, name, byName.GetStore())
 		}
 	}
+	for name, kind := range byNameOptional[byName.GetStore()] {
+		got := sibling.Message().Fields().ByName(name)
+		if got != nil && (got.Kind() != kind || got.IsList()) {
+			t.Errorf("%s's by-name sibling %s carries %q, which store %s takes only as a singular %s", field.FullName(), sibling.Message().FullName(), name, byName.GetStore(), kind)
+		}
+	}
 }
 
 // checkReaderField holds reader_field to its store: required, and resolving
-// from the spec's root to a singular field, for a store read by a role;
-// empty for every other store.
+// from the spec's root through singular messages to the reader's field, for a
+// store read by an identity named elsewhere; empty for every other store. The
+// reader's field is singular, or a list read as its one element (a Container
+// App attaches its user-assigned identities as a list, and a secret is
+// delivered by name only when it attaches exactly one).
 func checkReaderField(t *testing.T, spec protoreflect.MessageDescriptor, field protoreflect.FieldDescriptor, byName *options.SecretByName) {
 	t.Helper()
 	path := byName.GetReaderField()
@@ -137,24 +158,26 @@ func checkReaderField(t *testing.T, spec protoreflect.MessageDescriptor, field p
 		return
 	}
 	if path == "" {
-		t.Errorf("%s's store %s is read by a role, so its mark must name that role's field (reader_field)", field.FullName(), byName.GetStore())
+		t.Errorf("%s's store %s is read by an identity named in the spec, so its mark must name that identity's field (reader_field)", field.FullName(), byName.GetStore())
 		return
 	}
 	message := spec
 	var reader protoreflect.FieldDescriptor
-	for _, name := range strings.Split(path, ".") {
+	segments := strings.Split(path, ".")
+	for i, name := range segments {
 		if message == nil {
 			reader = nil
 			break
 		}
 		reader = message.Fields().ByName(protoreflect.Name(name))
-		if reader == nil {
+		if reader == nil || (i < len(segments)-1 && (reader.IsList() || reader.IsMap())) {
+			reader = nil
 			break
 		}
 		message = reader.Message()
 	}
-	if reader == nil || reader.IsList() || reader.IsMap() {
-		t.Errorf("%s names reader_field %q, which is not a singular field of %s", field.FullName(), path, spec.FullName())
+	if reader == nil || reader.IsMap() {
+		t.Errorf("%s names reader_field %q, which does not reach a singular or list field of %s through singular messages", field.FullName(), path, spec.FullName())
 	}
 }
 

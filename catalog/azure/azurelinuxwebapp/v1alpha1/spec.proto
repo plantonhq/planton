@@ -112,16 +112,28 @@ message AzureLinuxWebAppSpec {
   // Site configuration for the Web App.
   // Contains the application stack (runtime), security settings,
   // networking behavior, auto-heal rules, and operational configuration.
-  AzureLinuxWebAppSiteConfig site_config = 5 [(buf.validate.field).required = true];
-
-  // Application settings (environment variables) for the Web App.
-  // Key-value pairs that are available to the application at runtime via
-  // environment variables.
   //
-  // Common use cases: database connection strings, API keys, feature flags,
-  // third-party service configuration, and the app-setting-named secrets
+  // Deployment pipelines write the built image into
+  // site_config.application_stack.docker.image on every deploy (the
+  // image-slot contract): a Web App runs one container, so the slot is
+  // filled whatever the manifest holds there.
+  AzureLinuxWebAppSiteConfig site_config = 5 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.options.artifact_image_slot) = "application_stack.docker.image"
+  ];
+
+  // Application settings: the environment variables App Service hands the
+  // app at runtime. Each setting takes exactly one source -- a literal
+  // value, a secret value, or a Key Vault reference the app reads itself.
+  //
+  // Common use cases: configuration, feature flags, the port a custom
+  // container listens on (WEBSITES_PORT), and the app-setting-named secrets
   // that auth_settings_v2 providers reference.
-  map<string, string> app_settings = 6;
+  //
+  // App Service takes one list of settings and encrypts every one at rest;
+  // anyone allowed to list the app's settings reads them all. A credential
+  // goes in secret_value or value_from_key_vault, never in value.
+  repeated AzureLinuxWebAppSetting app_settings = 6;
 
   // Named connection strings for database and service connections.
   // Each connection string has a name, type, and value. The type determines
@@ -234,12 +246,16 @@ message AzureLinuxWebAppSpec {
   // as outputs.
   AzureLinuxWebAppIdentity identity = 20;
 
-  // User Assigned Identity ID for accessing Key Vault references.
-  // When the Web App uses Key Vault references in app_settings
-  // (e.g., `@Microsoft.KeyVault(SecretUri=...)`), this identity is used
-  // to authenticate with Key Vault.
+  // The user-assigned identity App Service reads every Key Vault reference
+  // of the app with (keyVaultReferenceIdentity): each app setting's
+  // value_from_key_vault, and any `@Microsoft.KeyVault(...)` reference
+  // elsewhere. The identity must also be attached in the identity block, and
+  // must hold read access to the vault (Key Vault Secrets User on the vault,
+  // in a vault that uses Azure RBAC).
   //
-  // If not specified, the system-assigned identity is used.
+  // If not specified, the system-assigned identity is used, which exists
+  // only once the app does and so cannot read a secret the app's first
+  // start needs.
   dev.planton.shared.foreignkey.v1.StringValueOrRef key_vault_reference_identity_id = 21 [
     (dev.planton.shared.foreignkey.v1.default_kind) = AzureUserAssignedIdentity,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.identity_id"
@@ -298,6 +314,26 @@ message AzureLinuxWebAppSpec {
   // Policy governance rules that filter or group by them. Updatable in place.
   map<string, string> tags = 29;
 
+  option (buf.validate.message).cel = {
+    id: "web_app_setting_names_unique"
+    message: "app_settings names must be unique: App Service keeps one value per setting name"
+    expression: "this.app_settings.all(s, this.app_settings.filter(o, o.name == s.name).size() == 1)"
+  };
+  option (buf.validate.message).cel = {
+    id: "web_app_key_vault_reference_needs_identity"
+    message: "an app setting read from Key Vault (value_from_key_vault) needs key_vault_reference_identity_id: App Service reads every Key Vault reference of the app with that one identity, and a user-assigned identity is the one that can read the vault before the app exists"
+    expression: "!this.app_settings.exists(s, has(s.value_from_key_vault)) || has(this.key_vault_reference_identity_id)"
+  };
+  option (buf.validate.message).cel = {
+    id: "web_app_pull_identity_needs_identity_block"
+    message: "site_config.container_registry_use_managed_identity pulls the image with the app's managed identity, so the app needs an identity block"
+    expression: "!(has(this.site_config) && has(this.site_config.container_registry_use_managed_identity) && this.site_config.container_registry_use_managed_identity) || has(this.identity)"
+  };
+  option (buf.validate.message).cel = {
+    id: "web_app_user_assigned_pull_names_client_id"
+    message: "an app with only user-assigned identities pulls by identity with one of them: set site_config.container_registry_managed_identity_client_id to its client id"
+    expression: "!(has(this.site_config) && has(this.site_config.container_registry_use_managed_identity) && this.site_config.container_registry_use_managed_identity && has(this.identity) && this.identity.type == 2) || has(this.site_config.container_registry_managed_identity_client_id)"
+  };
   option (buf.validate.message).cel = {
     id: "web_app_vnet_image_pull_requires_subnet"
     message: "vnet_image_pull_enabled requires virtual_network_subnet_id (the image pull rides the VNet integration)"
@@ -514,10 +550,16 @@ message AzureLinuxWebAppSiteConfig {
   // Default: false
   optional bool container_registry_use_managed_identity = 28 [(dev.planton.shared.options.default) = "false"];
 
-  // Client ID of the managed identity used for ACR image pulls.
-  // Only used when container_registry_use_managed_identity is true and
-  // a user-assigned identity (not system-assigned) should be used.
-  string container_registry_managed_identity_client_id = 29;
+  // Client ID of the user-assigned identity the app pulls images with,
+  // when container_registry_use_managed_identity is true. Unset, the app
+  // pulls with its system-assigned identity -- which has no AcrPull until
+  // the app exists, so a first pull with it fails. A literal client id or a
+  // reference to an AzureUserAssignedIdentity's client_id output; the
+  // identity must also be attached in the identity block.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef container_registry_managed_identity_client_id = 29 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AzureUserAssignedIdentity,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.client_id"
+  ];
 
   // Auto-heal: recycle the app automatically when a trigger condition is
   // met (request volume, status-code patterns, or slow requests). The
@@ -535,10 +577,8 @@ message AzureLinuxWebAppSiteConfig {
 
 // AzureLinuxWebAppApplicationStack defines the runtime for the Web App.
 //
-// Exactly one runtime must be specified. This maps to the `application_stack`
-// block within `site_config` in the Terraform provider. The constraint is
-// documented (not enforced via proto) because protobuf lacks native oneOf-with-
-// optional semantics for this pattern.
+// Exactly one runtime is specified (a rule holds it). This maps to the
+// `application_stack` block within `site_config` in the Terraform provider.
 //
 // Web Apps support a broader set of runtimes compared to Function Apps,
 // including PHP, Go, and Java with configurable application servers.
@@ -550,7 +590,7 @@ message AzureLinuxWebAppSiteConfig {
 // - PHP: php_version
 // - Go: go_version (deprecated, limited support)
 // - Java: java_version + java_server + java_server_version
-// - Container: docker (registry_url + image_name + image_tag)
+// - Container: docker (one image reference)
 //
 // Ruby is deliberately not modeled: Azure retired Ruby on App Service,
 // and the provider no longer accepts a Ruby runtime. Run Ruby apps as
@@ -647,10 +687,16 @@ message AzureLinuxWebAppApplicationStack {
 
   // Docker container configuration.
   // Runs a custom container image as the Web App runtime.
-  // Any web server that listens on the configured port (default 8080)
-  // can be deployed as a containerized Web App.
+  // Any web server that listens on one HTTP port can run as a
+  // containerized Web App: App Service sends requests to port 80 unless the
+  // WEBSITES_PORT app setting names another.
   AzureLinuxWebAppDockerConfig docker = 10;
 
+  option (buf.validate.message).cel = {
+    id: "application_stack_exactly_one_runtime"
+    message: "application_stack takes exactly one runtime: one of dotnet_version, node_version, python_version, php_version, go_version, java_version (with java_server and java_server_version), or docker"
+    expression: "(this.dotnet_version != '' ? 1 : 0) + (this.node_version != '' ? 1 : 0) + (this.python_version != '' ? 1 : 0) + (this.php_version != '' ? 1 : 0) + (this.go_version != '' ? 1 : 0) + (this.java_version != '' ? 1 : 0) + (has(this.docker) ? 1 : 0) == 1"
+  };
   option (buf.validate.message).cel = {
     id: "java_fields_together"
     message: "java_version, java_server, and java_server_version must be set together"
@@ -676,40 +722,103 @@ enum AzureLinuxWebAppJavaServer {
 // AzureLinuxWebAppDockerConfig defines the container configuration for
 // running the Web App as a custom Docker container.
 //
-// The container image must run a web server that listens on the port
-// specified by the WEBSITES_PORT environment variable (default: 8080).
+// The container image must run a web server that listens on one HTTP port:
+// port 80, or the port the WEBSITES_PORT app setting names.
 message AzureLinuxWebAppDockerConfig {
-  // The URL of the container registry.
-  // Examples: "https://myregistry.azurecr.io", "https://ghcr.io"
-  string registry_url = 1 [
+  // The full image reference, as `docker pull` and
+  // `az webapp config container set --container-image-name` take it: the
+  // registry host, the repository path, and a tag, a digest, or both.
+  // Examples: "myregistry.azurecr.io/web/quote-api:1.4.2",
+  // "ghcr.io/acme/site@sha256:<64 hex>", "nginx:1.27" (Docker Hub).
+  //
+  // The module hands App Service the registry (`https://<host>`, Docker
+  // Hub when the reference names no host) and the image name with its tag
+  // or digest. A digest pins exactly what runs; a tag pushed again with new
+  // content is not a change to this manifest.
+  string image = 1 [
     (buf.validate.field).required = true,
-    (buf.validate.field).string.min_len = 1
-  ];
-
-  // The container image name (without tag).
-  // Example: "myorg/my-web-app"
-  string image_name = 2 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).string.min_len = 1
-  ];
-
-  // The container image tag.
-  // Example: "latest", "v1.2.3", "sha-abc123"
-  string image_tag = 3 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).string.min_len = 1
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).cel = {
+      id: "web_app_image_reference"
+      message: "image must be one container image reference: no scheme, no spaces, with a tag, a digest, or both (e.g. myregistry.azurecr.io/web/app:1.4 or ghcr.io/acme/site@sha256:...)"
+      expression: "!this.contains('://') && !this.contains(' ') && this.matches('^[^@]+(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$') && (this.contains('@sha256:') || this.matches(':[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'))"
+    }
   ];
 
   // Username for authenticating with the container registry.
   // Not needed when using managed identity for ACR authentication
   // (set container_registry_use_managed_identity in site_config).
-  string registry_username = 4;
+  string registry_username = 2;
 
   // Password for authenticating with the container registry.
   // This is a sensitive credential. Provide directly or via StringValueOrRef.
   //
   // Not needed when using managed identity for ACR authentication.
-  dev.planton.shared.foreignkey.v1.StringValueOrRef registry_password = 5 [(dev.planton.shared.options.sensitive) = true];
+  dev.planton.shared.foreignkey.v1.StringValueOrRef registry_password = 3 [(dev.planton.shared.options.sensitive) = true];
+}
+
+// AzureLinuxWebAppSetting is one application setting: a name and exactly one
+// source for its value.
+message AzureLinuxWebAppSetting {
+  option (buf.validate.message).cel = {
+    id: "web_app_setting_one_source"
+    message: "an app setting takes exactly one of a literal value, a secret_value, or a value_from_key_vault"
+    expression: "(this.value != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1"
+  };
+  option (buf.validate.message).cel = {
+    id: "web_app_setting_not_registry_login"
+    message: "the registry settings App Service reserves for the image pull (DOCKER_REGISTRY_SERVER_URL, DOCKER_REGISTRY_SERVER_USERNAME, DOCKER_REGISTRY_SERVER_PASSWORD, DOCKER_CUSTOM_IMAGE_NAME) are written from site_config.application_stack.docker, not as app settings"
+    expression: "!(this.name.upperAscii() in ['DOCKER_REGISTRY_SERVER_URL', 'DOCKER_REGISTRY_SERVER_USERNAME', 'DOCKER_REGISTRY_SERVER_PASSWORD', 'DOCKER_CUSTOM_IMAGE_NAME'])"
+  };
+
+  // The setting's name: the environment variable the app reads.
+  string name = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // A literal value. Fine for configuration; never a credential -- a
+  // credential goes in secret_value or value_from_key_vault.
+  string value = 2 [(dev.planton.shared.options.secret_home) = "secret_value"];
+
+  // A secret value this component writes as the setting's value. App
+  // Service encrypts it at rest with the app's other settings, and anyone
+  // allowed to list the app's settings reads it; the engines keep it out of
+  // their plans and output. A secret kept in Azure Key Vault can be read by
+  // the app itself instead (value_from_key_vault), so nothing but the
+  // reference is written here.
+  string secret_value = 3 [
+    (dev.planton.shared.options.sensitive) = true,
+    (dev.planton.shared.options.secret_by_name) = {
+      sibling: "value_from_key_vault"
+      store: azure_key_vault
+      reader_field: "key_vault_reference_identity_id"
+    }
+  ];
+
+  // A Key Vault secret the app reads itself: the module writes the setting
+  // as an App Service Key Vault reference,
+  // `@Microsoft.KeyVault(SecretUri=<key_vault_secret_id>)`, which App
+  // Service resolves with the app's key_vault_reference_identity_id. With a
+  // versionless URI, a new version reaches the app within 24 hours, and at
+  // once on any change to the app's configuration. A reference App Service
+  // cannot resolve reaches the app as the literal reference string.
+  AzureLinuxWebAppKeyVaultReference value_from_key_vault = 4;
+}
+
+// AzureLinuxWebAppKeyVaultReference points an app setting at a Key Vault
+// secret. The app reads every reference with one identity, its
+// key_vault_reference_identity_id, which needs read access to the secret
+// (Key Vault Secrets User on the vault, in a vault that uses Azure RBAC).
+message AzureLinuxWebAppKeyVaultReference {
+  // Key Vault secret URI:
+  // https://{vault-name}.vault.azure.net/secrets/{secret-name}
+  // (versionless -- tracks the latest version) or with an explicit version:
+  // https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+  string key_vault_secret_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1
+  ];
 }
 
 // AzureLinuxWebAppIdentity configures managed identity for the Web App.

@@ -505,6 +505,7 @@ message AzureContainerAppEnvVar {
     (dev.planton.shared.options.secret_by_name) = {
       sibling: "value_from_key_vault"
       store: azure_key_vault
+      reader_field: "identity.user_assigned_identity_ids"
     }
   ];
 

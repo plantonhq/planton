@@ -36,18 +36,8 @@ func Resources(ctx *pulumi.Context, iacInput *azurelinuxwebappv1alpha1.AzureLinu
 		Tags:              pulumi.ToStringMap(locals.AzureTags),
 	}
 
-	// Merge Application Insights connection string into app settings --
-	// the connection-string form is how the App Service agent discovers
-	// the telemetry destination.
-	appSettings := make(map[string]string)
-	for k, v := range spec.AppSettings {
-		appSettings[k] = v
-	}
-	if spec.ApplicationInsightsConnectionString != nil {
-		appSettings["APPLICATIONINSIGHTS_CONNECTION_STRING"] = spec.ApplicationInsightsConnectionString.GetValue()
-	}
-	if len(appSettings) > 0 {
-		webAppArgs.AppSettings = pulumi.ToStringMap(appSettings)
+	if appSettings := appSettingsMap(spec); len(appSettings) > 0 {
+		webAppArgs.AppSettings = appSettings
 	}
 
 	if len(spec.ConnectionStrings) > 0 {
@@ -394,8 +384,8 @@ func buildSiteConfig(spec *azurelinuxwebappv1alpha1.AzureLinuxWebAppSpec) *appse
 	}
 	siteConfig.ContainerRegistryUseManagedIdentity = pulumi.BoolPtr(useManagedIdentityAcr)
 
-	if sc.ContainerRegistryManagedIdentityClientId != "" {
-		siteConfig.ContainerRegistryManagedIdentityClientId = pulumi.StringPtr(sc.ContainerRegistryManagedIdentityClientId)
+	if clientID := sc.ContainerRegistryManagedIdentityClientId.GetValue(); clientID != "" {
+		siteConfig.ContainerRegistryManagedIdentityClientId = pulumi.StringPtr(clientID)
 	}
 
 	if sc.AutoHealSetting != nil {
@@ -485,9 +475,9 @@ func buildAutoHealSetting(spec *azurelinuxwebappv1alpha1.AzureLinuxWebAppAutoHea
 // Application Stack
 // ---------------------------------------------------------------------------
 
-// buildApplicationStack maps the spec's nested docker message onto the
-// provider's flattened docker_* attributes; image and tag combine into
-// the single docker_image_name argument.
+// buildApplicationStack maps the spec's runtime onto the provider's
+// application_stack; the docker block's one image reference becomes the
+// flattened docker_registry_url and docker_image_name (docker_image.go).
 func buildApplicationStack(stack *azurelinuxwebappv1alpha1.AzureLinuxWebAppApplicationStack) *appservice.LinuxWebAppSiteConfigApplicationStackArgs {
 	appStack := &appservice.LinuxWebAppSiteConfigApplicationStackArgs{}
 
@@ -518,8 +508,9 @@ func buildApplicationStack(stack *azurelinuxwebappv1alpha1.AzureLinuxWebAppAppli
 
 	if stack.Docker != nil {
 		docker := stack.Docker
-		appStack.DockerImageName = pulumi.StringPtr(docker.ImageName + ":" + docker.ImageTag)
-		appStack.DockerRegistryUrl = pulumi.StringPtr(docker.RegistryUrl)
+		image := splitDockerImage(docker.Image)
+		appStack.DockerImageName = pulumi.StringPtr(image.ImageName)
+		appStack.DockerRegistryUrl = pulumi.StringPtr(image.RegistryURL)
 		if docker.RegistryUsername != "" {
 			appStack.DockerRegistryUsername = pulumi.StringPtr(docker.RegistryUsername)
 		}

@@ -585,7 +585,7 @@ app's own secrets (stored by Container Apps, never in the revision). The
 revision carries a reference, never the value; a changed value starts a
 new revision.
 
-- by name: when the secret a reference names already lives in the organization's own Azure Key Vault and the workload names exactly one user-assigned identity, a platform may put the secret's Key Vault URI and that identity in `valueFromKeyVault` instead, which the identity reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
+- by name: when the secret a reference names already lives in the organization's own Azure Key Vault and `identity.userAssignedIdentityIds` names exactly one user-assigned identity, a platform may put the secret's Key Vault URI and that identity in `valueFromKeyVault` instead, which that identity reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
 ### spec.containers[].env[].valueFromKeyVault
 
 `AzureContainerAppKeyVaultSecretSource`
@@ -1139,7 +1139,7 @@ app's own secrets (stored by Container Apps, never in the revision). The
 revision carries a reference, never the value; a changed value starts a
 new revision.
 
-- by name: when the secret a reference names already lives in the organization's own Azure Key Vault and the workload names exactly one user-assigned identity, a platform may put the secret's Key Vault URI and that identity in `valueFromKeyVault` instead, which the identity reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
+- by name: when the secret a reference names already lives in the organization's own Azure Key Vault and `identity.userAssignedIdentityIds` names exactly one user-assigned identity, a platform may put the secret's Key Vault URI and that identity in `valueFromKeyVault` instead, which that identity reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
 ### spec.initContainers[].env[].valueFromKeyVault
 
 `AzureContainerAppKeyVaultSecretSource`

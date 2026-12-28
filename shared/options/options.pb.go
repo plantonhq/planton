@@ -98,12 +98,14 @@ const (
 	SecretByNameStore_google_secret_manager SecretByNameStore = 1
 	// Azure Key Vault. The sibling is a message holding `key_vault_secret_id`
 	// (the secret's versionless URI, https://<vault>.vault.azure.net/secrets/<name>,
-	// so a version added in the vault reaches the next revision) and `identity`
-	// (the managed identity the workload reads the vault with). The workload's
-	// own identity reads the secret, so that identity must hold read access to
-	// it (the Key Vault Secrets User role on the vault, or on the secret); the
-	// module grants nothing for it. A text secret is read whole; Key Vault
-	// cannot serve one key of a key-value secret.
+	// so a version added in the vault reaches the workload's next start) and,
+	// where the cloud names the reading identity per secret (a Container App's
+	// secret), `identity`, which the platform fills with the identity at the
+	// mark's reader_field. The workload's own identity reads the secret, so
+	// that identity must hold read access to it (the Key Vault Secrets User
+	// role on the vault, or on the secret); the module grants nothing for it.
+	// A text secret is read whole; Key Vault cannot serve one key of a
+	// key-value secret.
 	SecretByNameStore_azure_key_vault SecretByNameStore = 2
 	// AWS Secrets Manager. The sibling is a message holding `secret` (the
 	// secret's ARN, a typed reference the platform writes as a literal) and
@@ -222,12 +224,18 @@ type SecretByName struct {
 	Sibling string `protobuf:"bytes,1,opt,name=sibling,proto3" json:"sibling,omitempty"`
 	// The store whose by-name contract the sibling follows.
 	Store SecretByNameStore `protobuf:"varint,2,opt,name=store,proto3,enum=dev.planton.shared.options.SecretByNameStore" json:"store,omitempty"`
-	// For a store the workload reads with a role named elsewhere in the spec
-	// (aws_secrets_manager): the dotted path, from the spec's root, of the field
-	// holding that role (e.g. "execution_role"). The secret's own policy must
-	// let that role read it, so a platform that keeps the secret reads the role
-	// here to name it as a reader. Empty for the other stores: Google's grant
-	// rides in the sibling, and Azure's sibling names its identity itself.
+	// For a store the workload reads with an identity named elsewhere in the
+	// spec (aws_secrets_manager, azure_key_vault): the dotted path, from the
+	// spec's root through singular messages, of the field holding that
+	// identity -- an AWS role ("execution_role"), or an Azure managed identity
+	// ("key_vault_reference_identity_id" on an App Service app, which reads
+	// every Key Vault reference with one identity). A list field is read as
+	// its one element ("identity.user_assigned_identity_ids" on a Container
+	// App): with none or several, the secret is not delivered by name and the
+	// module keeps the copy. A platform that keeps the secret gives that
+	// identity read access (a role in the secret's policy on AWS, Key Vault
+	// Secrets User on the vault on Azure). Empty for Google, whose grant rides
+	// in the sibling.
 	ReaderField   string `protobuf:"bytes,3,opt,name=reader_field,json=readerField,proto3" json:"reader_field,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -708,7 +716,8 @@ var (
 	// Marks a sensitive string field whose secret can also be delivered BY
 	// NAME: when the secret a platform's reference names already lives in a
 	// store the workload reads itself (a Google Secret Manager secret, for a
-	// Cloud Run revision; an Azure Key Vault secret, for a Container App), the
+	// Cloud Run revision; an Azure Key Vault secret, for a Container App or
+	// an App Service app), the
 	// platform may leave this field empty and fill the sibling field the mark
 	// names with the store's own name for the secret. The workload then reads
 	// the value from the store when it starts, and neither the platform nor
@@ -721,8 +730,9 @@ var (
 	// always does. So the mark never changes what a manifest author writes:
 	// they put the reference in the marked field, and where the secret lives
 	// decides the delivery. A store the workload reads with an identity of its
-	// own (Azure Key Vault) is read by name only where the workload names
-	// exactly one such identity; elsewhere the module keeps the copy.
+	// own (Azure Key Vault) is read by name only where the field at the mark's
+	// reader_field names exactly one identity; elsewhere the module keeps the
+	// copy.
 	//
 	// The value names the sibling and the store whose by-name contract the
 	// sibling follows (SecretByName). A catalog test proves every mark names a

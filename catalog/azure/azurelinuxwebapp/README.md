@@ -20,7 +20,7 @@ Every Web App requires:
 - **Built-in authentication (Easy Auth v2)**: Platform-level authentication against Microsoft Entra ID, Apple, Facebook, GitHub, Google, Microsoft account, Twitter, or any OpenID Connect provider -- validated before requests reach application code, with provider secrets referenced by app setting name
 - **Scheduled backups**: Content + configuration backups to a storage container with cadence and retention controls (Standard tier and above)
 - **Slot-swap safety**: `sticky_settings` pins named app settings and connection strings to the production slot during swaps
-- **Docker support**: Run custom container images as Web Apps via the `docker` application stack, over the public internet or the VNet (`vnet_image_pull_enabled`)
+- **Docker support**: Run custom container images as Web Apps via the `docker` application stack -- one image reference, as `docker pull` takes it, with a tag, a digest, or both -- over the public internet or the VNet (`vnet_image_pull_enabled`). A deployment pipeline writes its built image there on every deploy. App Service sends requests to port 80 unless the `WEBSITES_PORT` app setting names another
 - **Managed identity**: SYSTEM_ASSIGNED, USER_ASSIGNED, or both -- credential-free access to Azure services
 - **Deployment hardening**: Basic-auth publishing toggles (Web Deploy + FTP) close the classic credential-based deployment paths
 - **Connection strings**: Named, typed connection strings for database and service integrations
@@ -67,7 +67,7 @@ spec:
 | `web_app_name` | string | Yes | - | Globally unique name (`{web_app_name}.azurewebsites.net`) (ForceNew) |
 | `service_plan_id` | StringValueOrRef | Yes | - | App Service Plan ARM ID (AzureServicePlan ref) |
 | `site_config` | SiteConfig | Yes | - | Site configuration (runtime, scaling, security, auto-heal) |
-| `app_settings` | map | No | - | Environment variables (key-value pairs) |
+| `app_settings` | repeated | No | - | Environment variables, each `name` plus one of `value`, `secret_value`, or `value_from_key_vault` (an App Service Key Vault reference) |
 | `connection_strings` | repeated | No | - | Named connection strings (name, enum type, value) |
 | `sticky_settings` | StickySettings | No | - | Settings pinned to the production slot during swaps |
 | `application_insights_connection_string` | StringValueOrRef | No | - | Application Insights connection string |
@@ -82,7 +82,7 @@ spec:
 | `vnet_image_pull_enabled` | bool | No | `false` | Pull container images over the VNet |
 | `virtual_network_backup_restore_enabled` | bool | No | `false` | Route backup/restore traffic over the VNet |
 | `identity` | Identity | No | - | Managed identity (SYSTEM_ASSIGNED, USER_ASSIGNED, or both) |
-| `key_vault_reference_identity_id` | StringValueOrRef | No | - | Identity for Key Vault references |
+| `key_vault_reference_identity_id` | StringValueOrRef | No | - | The user-assigned identity App Service reads every Key Vault reference with; required when a setting uses `value_from_key_vault` |
 | `webdeploy_publish_basic_authentication_enabled` | bool | No | `true` | Basic-auth publishing over Web Deploy |
 | `ftp_publish_basic_authentication_enabled` | bool | No | `true` | Basic-auth publishing over FTP/FTPS |
 | `zip_deploy_file` | string | No | - | Local ZIP package to deploy on create/update |

@@ -19,7 +19,8 @@ spec:
     appSettingNames:
       - SLOT_MARKER
   appSettings:
-    SLOT_MARKER: production
+    - name: SLOT_MARKER
+      value: production
   connectionStrings:
     - name: Database
       type: POSTGRESQL

@@ -987,15 +987,24 @@ type AzureLinuxWebAppSpec struct {
 	// Site configuration for the Web App.
 	// Contains the application stack (runtime), security settings,
 	// networking behavior, auto-heal rules, and operational configuration.
-	SiteConfig *AzureLinuxWebAppSiteConfig `protobuf:"bytes,5,opt,name=site_config,json=siteConfig,proto3" json:"site_config,omitempty"`
-	// Application settings (environment variables) for the Web App.
-	// Key-value pairs that are available to the application at runtime via
-	// environment variables.
 	//
-	// Common use cases: database connection strings, API keys, feature flags,
-	// third-party service configuration, and the app-setting-named secrets
+	// Deployment pipelines write the built image into
+	// site_config.application_stack.docker.image on every deploy (the
+	// image-slot contract): a Web App runs one container, so the slot is
+	// filled whatever the manifest holds there.
+	SiteConfig *AzureLinuxWebAppSiteConfig `protobuf:"bytes,5,opt,name=site_config,json=siteConfig,proto3" json:"site_config,omitempty"`
+	// Application settings: the environment variables App Service hands the
+	// app at runtime. Each setting takes exactly one source -- a literal
+	// value, a secret value, or a Key Vault reference the app reads itself.
+	//
+	// Common use cases: configuration, feature flags, the port a custom
+	// container listens on (WEBSITES_PORT), and the app-setting-named secrets
 	// that auth_settings_v2 providers reference.
-	AppSettings map[string]string `protobuf:"bytes,6,rep,name=app_settings,json=appSettings,proto3" json:"app_settings,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	//
+	// App Service takes one list of settings and encrypts every one at rest;
+	// anyone allowed to list the app's settings reads them all. A credential
+	// goes in secret_value or value_from_key_vault, never in value.
+	AppSettings []*AzureLinuxWebAppSetting `protobuf:"bytes,6,rep,name=app_settings,json=appSettings,proto3" json:"app_settings,omitempty"`
 	// Named connection strings for database and service connections.
 	// Each connection string has a name, type, and value. The type determines
 	// how Azure exposes the connection in the runtime environment.
@@ -1085,12 +1094,16 @@ type AzureLinuxWebAppSpec struct {
 	// a system-assigned identity whose principal_id and tenant_id are exported
 	// as outputs.
 	Identity *AzureLinuxWebAppIdentity `protobuf:"bytes,20,opt,name=identity,proto3" json:"identity,omitempty"`
-	// User Assigned Identity ID for accessing Key Vault references.
-	// When the Web App uses Key Vault references in app_settings
-	// (e.g., `@Microsoft.KeyVault(SecretUri=...)`), this identity is used
-	// to authenticate with Key Vault.
+	// The user-assigned identity App Service reads every Key Vault reference
+	// of the app with (keyVaultReferenceIdentity): each app setting's
+	// value_from_key_vault, and any `@Microsoft.KeyVault(...)` reference
+	// elsewhere. The identity must also be attached in the identity block, and
+	// must hold read access to the vault (Key Vault Secrets User on the vault,
+	// in a vault that uses Azure RBAC).
 	//
-	// If not specified, the system-assigned identity is used.
+	// If not specified, the system-assigned identity is used, which exists
+	// only once the app does and so cannot read a secret the app's first
+	// start needs.
 	KeyVaultReferenceIdentityId *v1.StringValueOrRef `protobuf:"bytes,21,opt,name=key_vault_reference_identity_id,json=keyVaultReferenceIdentityId,proto3" json:"key_vault_reference_identity_id,omitempty"`
 	// Allow basic-auth (username/password) publishing over Web Deploy
 	// (msdeploy). Disabling both basic-auth toggles closes the classic
@@ -1206,7 +1219,7 @@ func (x *AzureLinuxWebAppSpec) GetSiteConfig() *AzureLinuxWebAppSiteConfig {
 	return nil
 }
 
-func (x *AzureLinuxWebAppSpec) GetAppSettings() map[string]string {
+func (x *AzureLinuxWebAppSpec) GetAppSettings() []*AzureLinuxWebAppSetting {
 	if x != nil {
 		return x.AppSettings
 	}
@@ -1537,10 +1550,13 @@ type AzureLinuxWebAppSiteConfig struct {
 	//
 	// Default: false
 	ContainerRegistryUseManagedIdentity *bool `protobuf:"varint,28,opt,name=container_registry_use_managed_identity,json=containerRegistryUseManagedIdentity,proto3,oneof" json:"container_registry_use_managed_identity,omitempty"`
-	// Client ID of the managed identity used for ACR image pulls.
-	// Only used when container_registry_use_managed_identity is true and
-	// a user-assigned identity (not system-assigned) should be used.
-	ContainerRegistryManagedIdentityClientId string `protobuf:"bytes,29,opt,name=container_registry_managed_identity_client_id,json=containerRegistryManagedIdentityClientId,proto3" json:"container_registry_managed_identity_client_id,omitempty"`
+	// Client ID of the user-assigned identity the app pulls images with,
+	// when container_registry_use_managed_identity is true. Unset, the app
+	// pulls with its system-assigned identity -- which has no AcrPull until
+	// the app exists, so a first pull with it fails. A literal client id or a
+	// reference to an AzureUserAssignedIdentity's client_id output; the
+	// identity must also be attached in the identity block.
+	ContainerRegistryManagedIdentityClientId *v1.StringValueOrRef `protobuf:"bytes,29,opt,name=container_registry_managed_identity_client_id,json=containerRegistryManagedIdentityClientId,proto3" json:"container_registry_managed_identity_client_id,omitempty"`
 	// Auto-heal: recycle the app automatically when a trigger condition is
 	// met (request volume, status-code patterns, or slow requests). The
 	// only heal action Linux supports is recycling the process -- the
@@ -1777,11 +1793,11 @@ func (x *AzureLinuxWebAppSiteConfig) GetContainerRegistryUseManagedIdentity() bo
 	return false
 }
 
-func (x *AzureLinuxWebAppSiteConfig) GetContainerRegistryManagedIdentityClientId() string {
+func (x *AzureLinuxWebAppSiteConfig) GetContainerRegistryManagedIdentityClientId() *v1.StringValueOrRef {
 	if x != nil {
 		return x.ContainerRegistryManagedIdentityClientId
 	}
-	return ""
+	return nil
 }
 
 func (x *AzureLinuxWebAppSiteConfig) GetAutoHealSetting() *AzureLinuxWebAppAutoHealSetting {
@@ -1793,10 +1809,8 @@ func (x *AzureLinuxWebAppSiteConfig) GetAutoHealSetting() *AzureLinuxWebAppAutoH
 
 // AzureLinuxWebAppApplicationStack defines the runtime for the Web App.
 //
-// Exactly one runtime must be specified. This maps to the `application_stack`
-// block within `site_config` in the Terraform provider. The constraint is
-// documented (not enforced via proto) because protobuf lacks native oneOf-with-
-// optional semantics for this pattern.
+// Exactly one runtime is specified (a rule holds it). This maps to the
+// `application_stack` block within `site_config` in the Terraform provider.
 //
 // Web Apps support a broader set of runtimes compared to Function Apps,
 // including PHP, Go, and Java with configurable application servers.
@@ -1808,7 +1822,7 @@ func (x *AzureLinuxWebAppSiteConfig) GetAutoHealSetting() *AzureLinuxWebAppAutoH
 // - PHP: php_version
 // - Go: go_version (deprecated, limited support)
 // - Java: java_version + java_server + java_server_version
-// - Container: docker (registry_url + image_name + image_tag)
+// - Container: docker (one image reference)
 //
 // Ruby is deliberately not modeled: Azure retired Ruby on App Service,
 // and the provider no longer accepts a Ruby runtime. Run Ruby apps as
@@ -1869,8 +1883,9 @@ type AzureLinuxWebAppApplicationStack struct {
 	JavaServerVersion string `protobuf:"bytes,9,opt,name=java_server_version,json=javaServerVersion,proto3" json:"java_server_version,omitempty"`
 	// Docker container configuration.
 	// Runs a custom container image as the Web App runtime.
-	// Any web server that listens on the configured port (default 8080)
-	// can be deployed as a containerized Web App.
+	// Any web server that listens on one HTTP port can run as a
+	// containerized Web App: App Service sends requests to port 80 unless the
+	// WEBSITES_PORT app setting names another.
 	Docker        *AzureLinuxWebAppDockerConfig `protobuf:"bytes,10,opt,name=docker,proto3" json:"docker,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1972,28 +1987,30 @@ func (x *AzureLinuxWebAppApplicationStack) GetDocker() *AzureLinuxWebAppDockerCo
 // AzureLinuxWebAppDockerConfig defines the container configuration for
 // running the Web App as a custom Docker container.
 //
-// The container image must run a web server that listens on the port
-// specified by the WEBSITES_PORT environment variable (default: 8080).
+// The container image must run a web server that listens on one HTTP port:
+// port 80, or the port the WEBSITES_PORT app setting names.
 type AzureLinuxWebAppDockerConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The URL of the container registry.
-	// Examples: "https://myregistry.azurecr.io", "https://ghcr.io"
-	RegistryUrl string `protobuf:"bytes,1,opt,name=registry_url,json=registryUrl,proto3" json:"registry_url,omitempty"`
-	// The container image name (without tag).
-	// Example: "myorg/my-web-app"
-	ImageName string `protobuf:"bytes,2,opt,name=image_name,json=imageName,proto3" json:"image_name,omitempty"`
-	// The container image tag.
-	// Example: "latest", "v1.2.3", "sha-abc123"
-	ImageTag string `protobuf:"bytes,3,opt,name=image_tag,json=imageTag,proto3" json:"image_tag,omitempty"`
+	// The full image reference, as `docker pull` and
+	// `az webapp config container set --container-image-name` take it: the
+	// registry host, the repository path, and a tag, a digest, or both.
+	// Examples: "myregistry.azurecr.io/web/quote-api:1.4.2",
+	// "ghcr.io/acme/site@sha256:<64 hex>", "nginx:1.27" (Docker Hub).
+	//
+	// The module hands App Service the registry (`https://<host>`, Docker
+	// Hub when the reference names no host) and the image name with its tag
+	// or digest. A digest pins exactly what runs; a tag pushed again with new
+	// content is not a change to this manifest.
+	Image string `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"`
 	// Username for authenticating with the container registry.
 	// Not needed when using managed identity for ACR authentication
 	// (set container_registry_use_managed_identity in site_config).
-	RegistryUsername string `protobuf:"bytes,4,opt,name=registry_username,json=registryUsername,proto3" json:"registry_username,omitempty"`
+	RegistryUsername string `protobuf:"bytes,2,opt,name=registry_username,json=registryUsername,proto3" json:"registry_username,omitempty"`
 	// Password for authenticating with the container registry.
 	// This is a sensitive credential. Provide directly or via StringValueOrRef.
 	//
 	// Not needed when using managed identity for ACR authentication.
-	RegistryPassword *v1.StringValueOrRef `protobuf:"bytes,5,opt,name=registry_password,json=registryPassword,proto3" json:"registry_password,omitempty"`
+	RegistryPassword *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=registry_password,json=registryPassword,proto3" json:"registry_password,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -2028,23 +2045,9 @@ func (*AzureLinuxWebAppDockerConfig) Descriptor() ([]byte, []int) {
 	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *AzureLinuxWebAppDockerConfig) GetRegistryUrl() string {
+func (x *AzureLinuxWebAppDockerConfig) GetImage() string {
 	if x != nil {
-		return x.RegistryUrl
-	}
-	return ""
-}
-
-func (x *AzureLinuxWebAppDockerConfig) GetImageName() string {
-	if x != nil {
-		return x.ImageName
-	}
-	return ""
-}
-
-func (x *AzureLinuxWebAppDockerConfig) GetImageTag() string {
-	if x != nil {
-		return x.ImageTag
+		return x.Image
 	}
 	return ""
 }
@@ -2061,6 +2064,144 @@ func (x *AzureLinuxWebAppDockerConfig) GetRegistryPassword() *v1.StringValueOrRe
 		return x.RegistryPassword
 	}
 	return nil
+}
+
+// AzureLinuxWebAppSetting is one application setting: a name and exactly one
+// source for its value.
+type AzureLinuxWebAppSetting struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The setting's name: the environment variable the app reads.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A literal value. Fine for configuration; never a credential -- a
+	// credential goes in secret_value or value_from_key_vault.
+	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// A secret value this component writes as the setting's value. App
+	// Service encrypts it at rest with the app's other settings, and anyone
+	// allowed to list the app's settings reads it; the engines keep it out of
+	// their plans and output. A secret kept in Azure Key Vault can be read by
+	// the app itself instead (value_from_key_vault), so nothing but the
+	// reference is written here.
+	SecretValue string `protobuf:"bytes,3,opt,name=secret_value,json=secretValue,proto3" json:"secret_value,omitempty"`
+	// A Key Vault secret the app reads itself: the module writes the setting
+	// as an App Service Key Vault reference,
+	// `@Microsoft.KeyVault(SecretUri=<key_vault_secret_id>)`, which App
+	// Service resolves with the app's key_vault_reference_identity_id. With a
+	// versionless URI, a new version reaches the app within 24 hours, and at
+	// once on any change to the app's configuration. A reference App Service
+	// cannot resolve reaches the app as the literal reference string.
+	ValueFromKeyVault *AzureLinuxWebAppKeyVaultReference `protobuf:"bytes,4,opt,name=value_from_key_vault,json=valueFromKeyVault,proto3" json:"value_from_key_vault,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AzureLinuxWebAppSetting) Reset() {
+	*x = AzureLinuxWebAppSetting{}
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AzureLinuxWebAppSetting) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AzureLinuxWebAppSetting) ProtoMessage() {}
+
+func (x *AzureLinuxWebAppSetting) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AzureLinuxWebAppSetting.ProtoReflect.Descriptor instead.
+func (*AzureLinuxWebAppSetting) Descriptor() ([]byte, []int) {
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *AzureLinuxWebAppSetting) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AzureLinuxWebAppSetting) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *AzureLinuxWebAppSetting) GetSecretValue() string {
+	if x != nil {
+		return x.SecretValue
+	}
+	return ""
+}
+
+func (x *AzureLinuxWebAppSetting) GetValueFromKeyVault() *AzureLinuxWebAppKeyVaultReference {
+	if x != nil {
+		return x.ValueFromKeyVault
+	}
+	return nil
+}
+
+// AzureLinuxWebAppKeyVaultReference points an app setting at a Key Vault
+// secret. The app reads every reference with one identity, its
+// key_vault_reference_identity_id, which needs read access to the secret
+// (Key Vault Secrets User on the vault, in a vault that uses Azure RBAC).
+type AzureLinuxWebAppKeyVaultReference struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Key Vault secret URI:
+	// https://{vault-name}.vault.azure.net/secrets/{secret-name}
+	// (versionless -- tracks the latest version) or with an explicit version:
+	// https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+	KeyVaultSecretId string `protobuf:"bytes,1,opt,name=key_vault_secret_id,json=keyVaultSecretId,proto3" json:"key_vault_secret_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AzureLinuxWebAppKeyVaultReference) Reset() {
+	*x = AzureLinuxWebAppKeyVaultReference{}
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AzureLinuxWebAppKeyVaultReference) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AzureLinuxWebAppKeyVaultReference) ProtoMessage() {}
+
+func (x *AzureLinuxWebAppKeyVaultReference) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AzureLinuxWebAppKeyVaultReference.ProtoReflect.Descriptor instead.
+func (*AzureLinuxWebAppKeyVaultReference) Descriptor() ([]byte, []int) {
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AzureLinuxWebAppKeyVaultReference) GetKeyVaultSecretId() string {
+	if x != nil {
+		return x.KeyVaultSecretId
+	}
+	return ""
 }
 
 // AzureLinuxWebAppIdentity configures managed identity for the Web App.
@@ -2084,7 +2225,7 @@ type AzureLinuxWebAppIdentity struct {
 
 func (x *AzureLinuxWebAppIdentity) Reset() {
 	*x = AzureLinuxWebAppIdentity{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2096,7 +2237,7 @@ func (x *AzureLinuxWebAppIdentity) String() string {
 func (*AzureLinuxWebAppIdentity) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2109,7 +2250,7 @@ func (x *AzureLinuxWebAppIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppIdentity.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppIdentity) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *AzureLinuxWebAppIdentity) GetType() AzureLinuxWebAppIdentityType {
@@ -2147,7 +2288,7 @@ type AzureLinuxWebAppConnectionString struct {
 
 func (x *AzureLinuxWebAppConnectionString) Reset() {
 	*x = AzureLinuxWebAppConnectionString{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2159,7 +2300,7 @@ func (x *AzureLinuxWebAppConnectionString) String() string {
 func (*AzureLinuxWebAppConnectionString) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppConnectionString) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2172,7 +2313,7 @@ func (x *AzureLinuxWebAppConnectionString) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppConnectionString.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppConnectionString) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *AzureLinuxWebAppConnectionString) GetName() string {
@@ -2212,7 +2353,7 @@ type AzureLinuxWebAppStickySettings struct {
 
 func (x *AzureLinuxWebAppStickySettings) Reset() {
 	*x = AzureLinuxWebAppStickySettings{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2224,7 +2365,7 @@ func (x *AzureLinuxWebAppStickySettings) String() string {
 func (*AzureLinuxWebAppStickySettings) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppStickySettings) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2237,7 +2378,7 @@ func (x *AzureLinuxWebAppStickySettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppStickySettings.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppStickySettings) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AzureLinuxWebAppStickySettings) GetAppSettingNames() []string {
@@ -2291,7 +2432,7 @@ type AzureLinuxWebAppIpRestriction struct {
 
 func (x *AzureLinuxWebAppIpRestriction) Reset() {
 	*x = AzureLinuxWebAppIpRestriction{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2303,7 +2444,7 @@ func (x *AzureLinuxWebAppIpRestriction) String() string {
 func (*AzureLinuxWebAppIpRestriction) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppIpRestriction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2316,7 +2457,7 @@ func (x *AzureLinuxWebAppIpRestriction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppIpRestriction.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppIpRestriction) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *AzureLinuxWebAppIpRestriction) GetName() string {
@@ -2404,7 +2545,7 @@ type AzureLinuxWebAppIpRestrictionHeaders struct {
 
 func (x *AzureLinuxWebAppIpRestrictionHeaders) Reset() {
 	*x = AzureLinuxWebAppIpRestrictionHeaders{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2416,7 +2557,7 @@ func (x *AzureLinuxWebAppIpRestrictionHeaders) String() string {
 func (*AzureLinuxWebAppIpRestrictionHeaders) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppIpRestrictionHeaders) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2429,7 +2570,7 @@ func (x *AzureLinuxWebAppIpRestrictionHeaders) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use AzureLinuxWebAppIpRestrictionHeaders.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppIpRestrictionHeaders) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AzureLinuxWebAppIpRestrictionHeaders) GetXForwardedFor() []string {
@@ -2480,7 +2621,7 @@ type AzureLinuxWebAppCorsSettings struct {
 
 func (x *AzureLinuxWebAppCorsSettings) Reset() {
 	*x = AzureLinuxWebAppCorsSettings{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2492,7 +2633,7 @@ func (x *AzureLinuxWebAppCorsSettings) String() string {
 func (*AzureLinuxWebAppCorsSettings) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppCorsSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2505,7 +2646,7 @@ func (x *AzureLinuxWebAppCorsSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppCorsSettings.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppCorsSettings) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AzureLinuxWebAppCorsSettings) GetAllowedOrigins() []string {
@@ -2550,7 +2691,7 @@ type AzureLinuxWebAppStorageMount struct {
 
 func (x *AzureLinuxWebAppStorageMount) Reset() {
 	*x = AzureLinuxWebAppStorageMount{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2562,7 +2703,7 @@ func (x *AzureLinuxWebAppStorageMount) String() string {
 func (*AzureLinuxWebAppStorageMount) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppStorageMount) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2575,7 +2716,7 @@ func (x *AzureLinuxWebAppStorageMount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppStorageMount.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppStorageMount) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AzureLinuxWebAppStorageMount) GetName() string {
@@ -2657,7 +2798,7 @@ type AzureLinuxWebAppLogs struct {
 
 func (x *AzureLinuxWebAppLogs) Reset() {
 	*x = AzureLinuxWebAppLogs{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2669,7 +2810,7 @@ func (x *AzureLinuxWebAppLogs) String() string {
 func (*AzureLinuxWebAppLogs) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppLogs) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2682,7 +2823,7 @@ func (x *AzureLinuxWebAppLogs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppLogs.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppLogs) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AzureLinuxWebAppLogs) GetApplicationLogs() *AzureLinuxWebAppApplicationLogs {
@@ -2730,7 +2871,7 @@ type AzureLinuxWebAppApplicationLogs struct {
 
 func (x *AzureLinuxWebAppApplicationLogs) Reset() {
 	*x = AzureLinuxWebAppApplicationLogs{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2742,7 +2883,7 @@ func (x *AzureLinuxWebAppApplicationLogs) String() string {
 func (*AzureLinuxWebAppApplicationLogs) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppApplicationLogs) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2755,7 +2896,7 @@ func (x *AzureLinuxWebAppApplicationLogs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppApplicationLogs.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppApplicationLogs) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AzureLinuxWebAppApplicationLogs) GetFileSystemLevel() AzureLinuxWebAppLogLevel {
@@ -2788,7 +2929,7 @@ type AzureLinuxWebAppBlobStorageLogs struct {
 
 func (x *AzureLinuxWebAppBlobStorageLogs) Reset() {
 	*x = AzureLinuxWebAppBlobStorageLogs{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2800,7 +2941,7 @@ func (x *AzureLinuxWebAppBlobStorageLogs) String() string {
 func (*AzureLinuxWebAppBlobStorageLogs) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppBlobStorageLogs) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2813,7 +2954,7 @@ func (x *AzureLinuxWebAppBlobStorageLogs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppBlobStorageLogs.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppBlobStorageLogs) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AzureLinuxWebAppBlobStorageLogs) GetLevel() AzureLinuxWebAppLogLevel {
@@ -2852,7 +2993,7 @@ type AzureLinuxWebAppHttpLogs struct {
 
 func (x *AzureLinuxWebAppHttpLogs) Reset() {
 	*x = AzureLinuxWebAppHttpLogs{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2864,7 +3005,7 @@ func (x *AzureLinuxWebAppHttpLogs) String() string {
 func (*AzureLinuxWebAppHttpLogs) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppHttpLogs) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2877,7 +3018,7 @@ func (x *AzureLinuxWebAppHttpLogs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppHttpLogs.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppHttpLogs) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AzureLinuxWebAppHttpLogs) GetFileSystem() *AzureLinuxWebAppHttpLogsFileSystem {
@@ -2916,7 +3057,7 @@ type AzureLinuxWebAppHttpLogsFileSystem struct {
 
 func (x *AzureLinuxWebAppHttpLogsFileSystem) Reset() {
 	*x = AzureLinuxWebAppHttpLogsFileSystem{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2928,7 +3069,7 @@ func (x *AzureLinuxWebAppHttpLogsFileSystem) String() string {
 func (*AzureLinuxWebAppHttpLogsFileSystem) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppHttpLogsFileSystem) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2941,7 +3082,7 @@ func (x *AzureLinuxWebAppHttpLogsFileSystem) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use AzureLinuxWebAppHttpLogsFileSystem.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppHttpLogsFileSystem) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *AzureLinuxWebAppHttpLogsFileSystem) GetRetentionInMb() int32 {
@@ -2972,7 +3113,7 @@ type AzureLinuxWebAppHttpLogsBlobStorage struct {
 
 func (x *AzureLinuxWebAppHttpLogsBlobStorage) Reset() {
 	*x = AzureLinuxWebAppHttpLogsBlobStorage{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2984,7 +3125,7 @@ func (x *AzureLinuxWebAppHttpLogsBlobStorage) String() string {
 func (*AzureLinuxWebAppHttpLogsBlobStorage) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppHttpLogsBlobStorage) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2997,7 +3138,7 @@ func (x *AzureLinuxWebAppHttpLogsBlobStorage) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use AzureLinuxWebAppHttpLogsBlobStorage.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppHttpLogsBlobStorage) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *AzureLinuxWebAppHttpLogsBlobStorage) GetSasUrl() *v1.StringValueOrRef {
@@ -3037,7 +3178,7 @@ type AzureLinuxWebAppBackup struct {
 
 func (x *AzureLinuxWebAppBackup) Reset() {
 	*x = AzureLinuxWebAppBackup{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3049,7 +3190,7 @@ func (x *AzureLinuxWebAppBackup) String() string {
 func (*AzureLinuxWebAppBackup) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppBackup) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3062,7 +3203,7 @@ func (x *AzureLinuxWebAppBackup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppBackup.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppBackup) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AzureLinuxWebAppBackup) GetName() string {
@@ -3120,7 +3261,7 @@ type AzureLinuxWebAppBackupSchedule struct {
 
 func (x *AzureLinuxWebAppBackupSchedule) Reset() {
 	*x = AzureLinuxWebAppBackupSchedule{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3132,7 +3273,7 @@ func (x *AzureLinuxWebAppBackupSchedule) String() string {
 func (*AzureLinuxWebAppBackupSchedule) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppBackupSchedule) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3145,7 +3286,7 @@ func (x *AzureLinuxWebAppBackupSchedule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppBackupSchedule.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppBackupSchedule) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AzureLinuxWebAppBackupSchedule) GetFrequencyInterval() int32 {
@@ -3202,7 +3343,7 @@ type AzureLinuxWebAppAutoHealSetting struct {
 
 func (x *AzureLinuxWebAppAutoHealSetting) Reset() {
 	*x = AzureLinuxWebAppAutoHealSetting{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3214,7 +3355,7 @@ func (x *AzureLinuxWebAppAutoHealSetting) String() string {
 func (*AzureLinuxWebAppAutoHealSetting) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAutoHealSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3227,7 +3368,7 @@ func (x *AzureLinuxWebAppAutoHealSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAutoHealSetting.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAutoHealSetting) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AzureLinuxWebAppAutoHealSetting) GetTrigger() *AzureLinuxWebAppAutoHealTrigger {
@@ -3266,7 +3407,7 @@ type AzureLinuxWebAppAutoHealTrigger struct {
 
 func (x *AzureLinuxWebAppAutoHealTrigger) Reset() {
 	*x = AzureLinuxWebAppAutoHealTrigger{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3278,7 +3419,7 @@ func (x *AzureLinuxWebAppAutoHealTrigger) String() string {
 func (*AzureLinuxWebAppAutoHealTrigger) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAutoHealTrigger) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3291,7 +3432,7 @@ func (x *AzureLinuxWebAppAutoHealTrigger) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAutoHealTrigger.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAutoHealTrigger) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AzureLinuxWebAppAutoHealTrigger) GetRequests() *AzureLinuxWebAppAutoHealRequestsTrigger {
@@ -3335,7 +3476,7 @@ type AzureLinuxWebAppAutoHealRequestsTrigger struct {
 
 func (x *AzureLinuxWebAppAutoHealRequestsTrigger) Reset() {
 	*x = AzureLinuxWebAppAutoHealRequestsTrigger{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[21]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3347,7 +3488,7 @@ func (x *AzureLinuxWebAppAutoHealRequestsTrigger) String() string {
 func (*AzureLinuxWebAppAutoHealRequestsTrigger) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAutoHealRequestsTrigger) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[21]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3360,7 +3501,7 @@ func (x *AzureLinuxWebAppAutoHealRequestsTrigger) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use AzureLinuxWebAppAutoHealRequestsTrigger.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAutoHealRequestsTrigger) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *AzureLinuxWebAppAutoHealRequestsTrigger) GetCount() int32 {
@@ -3402,7 +3543,7 @@ type AzureLinuxWebAppAutoHealStatusCodeTrigger struct {
 
 func (x *AzureLinuxWebAppAutoHealStatusCodeTrigger) Reset() {
 	*x = AzureLinuxWebAppAutoHealStatusCodeTrigger{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[22]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3414,7 +3555,7 @@ func (x *AzureLinuxWebAppAutoHealStatusCodeTrigger) String() string {
 func (*AzureLinuxWebAppAutoHealStatusCodeTrigger) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAutoHealStatusCodeTrigger) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[22]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3427,7 +3568,7 @@ func (x *AzureLinuxWebAppAutoHealStatusCodeTrigger) ProtoReflect() protoreflect.
 
 // Deprecated: Use AzureLinuxWebAppAutoHealStatusCodeTrigger.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAutoHealStatusCodeTrigger) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *AzureLinuxWebAppAutoHealStatusCodeTrigger) GetStatusCodeRange() string {
@@ -3488,7 +3629,7 @@ type AzureLinuxWebAppAutoHealSlowRequestTrigger struct {
 
 func (x *AzureLinuxWebAppAutoHealSlowRequestTrigger) Reset() {
 	*x = AzureLinuxWebAppAutoHealSlowRequestTrigger{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[23]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3500,7 +3641,7 @@ func (x *AzureLinuxWebAppAutoHealSlowRequestTrigger) String() string {
 func (*AzureLinuxWebAppAutoHealSlowRequestTrigger) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAutoHealSlowRequestTrigger) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[23]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3513,7 +3654,7 @@ func (x *AzureLinuxWebAppAutoHealSlowRequestTrigger) ProtoReflect() protoreflect
 
 // Deprecated: Use AzureLinuxWebAppAutoHealSlowRequestTrigger.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAutoHealSlowRequestTrigger) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{23}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *AzureLinuxWebAppAutoHealSlowRequestTrigger) GetTimeTaken() string {
@@ -3554,7 +3695,7 @@ type AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger struct {
 
 func (x *AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger) Reset() {
 	*x = AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[24]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3566,7 +3707,7 @@ func (x *AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger) String() string {
 func (*AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[24]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3579,7 +3720,7 @@ func (x *AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger) ProtoReflect() prot
 
 // Deprecated: Use AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{24}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger) GetTimeTaken() string {
@@ -3691,7 +3832,7 @@ type AzureLinuxWebAppAuthSettingsV2 struct {
 
 func (x *AzureLinuxWebAppAuthSettingsV2) Reset() {
 	*x = AzureLinuxWebAppAuthSettingsV2{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[25]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3703,7 +3844,7 @@ func (x *AzureLinuxWebAppAuthSettingsV2) String() string {
 func (*AzureLinuxWebAppAuthSettingsV2) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthSettingsV2) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[25]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3716,7 +3857,7 @@ func (x *AzureLinuxWebAppAuthSettingsV2) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthSettingsV2.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthSettingsV2) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{25}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AzureLinuxWebAppAuthSettingsV2) GetAuthEnabled() bool {
@@ -3921,7 +4062,7 @@ type AzureLinuxWebAppAuthV2Login struct {
 
 func (x *AzureLinuxWebAppAuthV2Login) Reset() {
 	*x = AzureLinuxWebAppAuthV2Login{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[26]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3933,7 +4074,7 @@ func (x *AzureLinuxWebAppAuthV2Login) String() string {
 func (*AzureLinuxWebAppAuthV2Login) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2Login) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[26]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3946,7 +4087,7 @@ func (x *AzureLinuxWebAppAuthV2Login) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthV2Login.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2Login) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{26}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *AzureLinuxWebAppAuthV2Login) GetLogoutEndpoint() string {
@@ -4040,7 +4181,7 @@ type AzureLinuxWebAppAuthV2Apple struct {
 
 func (x *AzureLinuxWebAppAuthV2Apple) Reset() {
 	*x = AzureLinuxWebAppAuthV2Apple{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[27]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4052,7 +4193,7 @@ func (x *AzureLinuxWebAppAuthV2Apple) String() string {
 func (*AzureLinuxWebAppAuthV2Apple) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2Apple) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[27]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4065,7 +4206,7 @@ func (x *AzureLinuxWebAppAuthV2Apple) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthV2Apple.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2Apple) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{27}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *AzureLinuxWebAppAuthV2Apple) GetClientId() string {
@@ -4121,7 +4262,7 @@ type AzureLinuxWebAppAuthV2ActiveDirectory struct {
 
 func (x *AzureLinuxWebAppAuthV2ActiveDirectory) Reset() {
 	*x = AzureLinuxWebAppAuthV2ActiveDirectory{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[28]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4133,7 +4274,7 @@ func (x *AzureLinuxWebAppAuthV2ActiveDirectory) String() string {
 func (*AzureLinuxWebAppAuthV2ActiveDirectory) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2ActiveDirectory) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[28]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4146,7 +4287,7 @@ func (x *AzureLinuxWebAppAuthV2ActiveDirectory) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use AzureLinuxWebAppAuthV2ActiveDirectory.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2ActiveDirectory) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{28}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *AzureLinuxWebAppAuthV2ActiveDirectory) GetClientId() string {
@@ -4244,7 +4385,7 @@ type AzureLinuxWebAppAuthV2StaticWebApp struct {
 
 func (x *AzureLinuxWebAppAuthV2StaticWebApp) Reset() {
 	*x = AzureLinuxWebAppAuthV2StaticWebApp{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[29]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4256,7 +4397,7 @@ func (x *AzureLinuxWebAppAuthV2StaticWebApp) String() string {
 func (*AzureLinuxWebAppAuthV2StaticWebApp) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2StaticWebApp) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[29]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4269,7 +4410,7 @@ func (x *AzureLinuxWebAppAuthV2StaticWebApp) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use AzureLinuxWebAppAuthV2StaticWebApp.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2StaticWebApp) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{29}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *AzureLinuxWebAppAuthV2StaticWebApp) GetClientId() string {
@@ -4303,7 +4444,7 @@ type AzureLinuxWebAppAuthV2CustomOidc struct {
 
 func (x *AzureLinuxWebAppAuthV2CustomOidc) Reset() {
 	*x = AzureLinuxWebAppAuthV2CustomOidc{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[30]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4315,7 +4456,7 @@ func (x *AzureLinuxWebAppAuthV2CustomOidc) String() string {
 func (*AzureLinuxWebAppAuthV2CustomOidc) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2CustomOidc) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[30]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4328,7 +4469,7 @@ func (x *AzureLinuxWebAppAuthV2CustomOidc) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthV2CustomOidc.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2CustomOidc) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{30}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *AzureLinuxWebAppAuthV2CustomOidc) GetName() string {
@@ -4384,7 +4525,7 @@ type AzureLinuxWebAppAuthV2Facebook struct {
 
 func (x *AzureLinuxWebAppAuthV2Facebook) Reset() {
 	*x = AzureLinuxWebAppAuthV2Facebook{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[31]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4396,7 +4537,7 @@ func (x *AzureLinuxWebAppAuthV2Facebook) String() string {
 func (*AzureLinuxWebAppAuthV2Facebook) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2Facebook) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[31]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4409,7 +4550,7 @@ func (x *AzureLinuxWebAppAuthV2Facebook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthV2Facebook.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2Facebook) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{31}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *AzureLinuxWebAppAuthV2Facebook) GetAppId() string {
@@ -4456,7 +4597,7 @@ type AzureLinuxWebAppAuthV2Github struct {
 
 func (x *AzureLinuxWebAppAuthV2Github) Reset() {
 	*x = AzureLinuxWebAppAuthV2Github{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[32]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4468,7 +4609,7 @@ func (x *AzureLinuxWebAppAuthV2Github) String() string {
 func (*AzureLinuxWebAppAuthV2Github) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2Github) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[32]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4481,7 +4622,7 @@ func (x *AzureLinuxWebAppAuthV2Github) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthV2Github.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2Github) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{32}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *AzureLinuxWebAppAuthV2Github) GetClientId() string {
@@ -4523,7 +4664,7 @@ type AzureLinuxWebAppAuthV2Google struct {
 
 func (x *AzureLinuxWebAppAuthV2Google) Reset() {
 	*x = AzureLinuxWebAppAuthV2Google{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[33]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4535,7 +4676,7 @@ func (x *AzureLinuxWebAppAuthV2Google) String() string {
 func (*AzureLinuxWebAppAuthV2Google) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2Google) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[33]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4548,7 +4689,7 @@ func (x *AzureLinuxWebAppAuthV2Google) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthV2Google.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2Google) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{33}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *AzureLinuxWebAppAuthV2Google) GetClientId() string {
@@ -4597,7 +4738,7 @@ type AzureLinuxWebAppAuthV2Microsoft struct {
 
 func (x *AzureLinuxWebAppAuthV2Microsoft) Reset() {
 	*x = AzureLinuxWebAppAuthV2Microsoft{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[34]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4609,7 +4750,7 @@ func (x *AzureLinuxWebAppAuthV2Microsoft) String() string {
 func (*AzureLinuxWebAppAuthV2Microsoft) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2Microsoft) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[34]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4622,7 +4763,7 @@ func (x *AzureLinuxWebAppAuthV2Microsoft) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthV2Microsoft.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2Microsoft) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{34}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *AzureLinuxWebAppAuthV2Microsoft) GetClientId() string {
@@ -4667,7 +4808,7 @@ type AzureLinuxWebAppAuthV2Twitter struct {
 
 func (x *AzureLinuxWebAppAuthV2Twitter) Reset() {
 	*x = AzureLinuxWebAppAuthV2Twitter{}
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[35]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4679,7 +4820,7 @@ func (x *AzureLinuxWebAppAuthV2Twitter) String() string {
 func (*AzureLinuxWebAppAuthV2Twitter) ProtoMessage() {}
 
 func (x *AzureLinuxWebAppAuthV2Twitter) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[35]
+	mi := &file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4692,7 +4833,7 @@ func (x *AzureLinuxWebAppAuthV2Twitter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AzureLinuxWebAppAuthV2Twitter.ProtoReflect.Descriptor instead.
 func (*AzureLinuxWebAppAuthV2Twitter) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{35}
+	return file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *AzureLinuxWebAppAuthV2Twitter) GetConsumerKey() string {
@@ -4713,7 +4854,7 @@ var File_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto protoreflect.FileDes
 
 const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"2catalog/azure/azurelinuxwebapp/v1alpha1/spec.proto\x12+dev.planton.azure.azurelinuxwebapp.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x88$\n" +
+	"2catalog/azure/azurelinuxwebapp/v1alpha1/spec.proto\x12+dev.planton.azure.azurelinuxwebapp.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x88/\n" +
 	"\x14AzureLinuxWebAppSpec\x12\"\n" +
 	"\x06region\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x06region\x12\x8c\x01\n" +
@@ -4721,10 +4862,10 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\fweb_app_name\x18\x03 \x01(\tB\xdd\x01\xbaH\xd9\x01\xba\x01\xcc\x01\n" +
 	"\x13web_app_name_format\x12yweb_app_name must contain only alphanumeric characters and hyphens, and must start and end with an alphanumeric character\x1a:this.matches('^[a-zA-Z0-9][a-zA-Z0-9-]{0,58}[a-zA-Z0-9]$')\xc8\x01\x01r\x04\x10\x02\x18<R\n" +
 	"webAppName\x12\x89\x01\n" +
-	"\x0fservice_plan_id\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB-\xbaH\x03\xc8\x01\x01\x88\xd4a\xfa\x0f\x92\xd4a\x1estatus.outputs.service_plan_idR\rservicePlanId\x12p\n" +
-	"\vsite_config\x18\x05 \x01(\v2G.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfigB\x06\xbaH\x03\xc8\x01\x01R\n" +
-	"siteConfig\x12u\n" +
-	"\fapp_settings\x18\x06 \x03(\v2R.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.AppSettingsEntryR\vappSettings\x12|\n" +
+	"\x0fservice_plan_id\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB-\xbaH\x03\xc8\x01\x01\x88\xd4a\xfa\x0f\x92\xd4a\x1estatus.outputs.service_plan_idR\rservicePlanId\x12\x92\x01\n" +
+	"\vsite_config\x18\x05 \x01(\v2G.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfigB(\xbaH\x03\xc8\x01\x01\xba\xa6\x1d\x1eapplication_stack.docker.imageR\n" +
+	"siteConfig\x12g\n" +
+	"\fapp_settings\x18\x06 \x03(\v2D.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSettingR\vappSettings\x12|\n" +
 	"\x12connection_strings\x18\a \x03(\v2M.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionStringR\x11connectionStrings\x12t\n" +
 	"\x0fsticky_settings\x18\b \x01(\v2K.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStickySettingsR\x0estickySettings\x12\xd8\x02\n" +
 	"&application_insights_connection_string\x18\t \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xce\x01\xaa\xa6\x1d\xa0\x01Foreign-key reference to an AzureApplicationInsights output (the connection string is sourced from the referenced resource, not a user-supplied secret literal).\x88\xd4a\x83\x10\x92\xd4a status.outputs.connection_stringR#applicationInsightsConnectionString\x12,\n" +
@@ -4749,13 +4890,14 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04logs\x18\x1a \x01(\v2A.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogsR\x04logs\x12[\n" +
 	"\x06backup\x18\x1b \x01(\v2C.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupR\x06backup\x12u\n" +
 	"\x10auth_settings_v2\x18\x1c \x01(\v2K.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2R\x0eauthSettingsV2\x12_\n" +
-	"\x04tags\x18\x1d \x03(\v2K.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.TagsEntryR\x04tags\x1a>\n" +
-	"\x10AppSettingsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a7\n" +
+	"\x04tags\x18\x1d \x03(\v2K.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.TagsEntryR\x04tags\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xf5\x06\xbaH\xf1\x06\x1a\xfe\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xa0\x12\xbaH\x9c\x12\x1a\xc4\x01\n" +
+	"\x1cweb_app_setting_names_unique\x12Oapp_settings names must be unique: App Service keeps one value per setting name\x1aSthis.app_settings.all(s, this.app_settings.filter(o, o.name == s.name).size() == 1)\x1a\x9c\x03\n" +
+	"*web_app_key_vault_reference_needs_identity\x12\x85\x02an app setting read from Key Vault (value_from_key_vault) needs key_vault_reference_identity_id: App Service reads every Key Vault reference of the app with that one identity, and a user-assigned identity is the one that can read the vault before the app exists\x1af!this.app_settings.exists(s, has(s.value_from_key_vault)) || has(this.key_vault_reference_identity_id)\x1a\xe4\x02\n" +
+	"*web_app_pull_identity_needs_identity_block\x12\x87\x01site_config.container_registry_use_managed_identity pulls the image with the app's managed identity, so the app needs an identity block\x1a\xab\x01!(has(this.site_config) && has(this.site_config.container_registry_use_managed_identity) && this.site_config.container_registry_use_managed_identity) || has(this.identity)\x1a\xdb\x03\n" +
+	"*web_app_user_assigned_pull_names_client_id\x12\x9c\x01an app with only user-assigned identities pulls by identity with one of them: set site_config.container_registry_managed_identity_client_id to its client id\x1a\x8d\x02!(has(this.site_config) && has(this.site_config.container_registry_use_managed_identity) && this.site_config.container_registry_use_managed_identity && has(this.identity) && this.identity.type == 2) || has(this.site_config.container_registry_managed_identity_client_id)\x1a\xfe\x01\n" +
 	"'web_app_vnet_image_pull_requires_subnet\x12fvnet_image_pull_enabled requires virtual_network_subnet_id (the image pull rides the VNet integration)\x1ak!(has(this.vnet_image_pull_enabled) && this.vnet_image_pull_enabled) || has(this.virtual_network_subnet_id)\x1a\xb0\x02\n" +
 	"+web_app_vnet_backup_restore_requires_subnet\x12uvirtual_network_backup_restore_enabled requires virtual_network_subnet_id (backup traffic rides the VNet integration)\x1a\x89\x01!(has(this.virtual_network_backup_restore_enabled) && this.virtual_network_backup_restore_enabled) || has(this.virtual_network_subnet_id)\x1a\xba\x02\n" +
 	"&web_app_vnet_route_all_requires_subnet\x12ssite_config.vnet_route_all_enabled requires virtual_network_subnet_id (there is no VNet to route through otherwise)\x1a\x9a\x01!(has(this.site_config) && has(this.site_config.vnet_route_all_enabled) && this.site_config.vnet_route_all_enabled) || has(this.virtual_network_subnet_id)B\r\n" +
@@ -4768,7 +4910,7 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x18_vnet_image_pull_enabledB)\n" +
 	"'_virtual_network_backup_restore_enabledB1\n" +
 	"/_webdeploy_publish_basic_authentication_enabledB+\n" +
-	")_ftp_publish_basic_authentication_enabled\"\xf4\x1f\n" +
+	")_ftp_publish_basic_authentication_enabled\"\xcc \n" +
 	"\x1aAzureLinuxWebAppSiteConfig\x12z\n" +
 	"\x11application_stack\x18\x01 \x01(\v2M.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationStackR\x10applicationStack\x12 \n" +
 	"\talways_on\x18\x02 \x01(\bH\x00R\balwaysOn\x88\x01\x01\x12(\n" +
@@ -4802,8 +4944,8 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x13scm_ip_restrictions\x18\x1a \x03(\v2J.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionR\x11scmIpRestrictions\x12\xa4\x01\n" +
 	"!scm_ip_restriction_default_action\x18\x1b \x01(\x0e2P.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionActionB\b\xbaH\x05\x82\x01\x02\x10\x01R\x1dscmIpRestrictionDefaultAction\x12d\n" +
 	"'container_registry_use_managed_identity\x18\x1c \x01(\bB\t\x8a\xa6\x1d\x05falseH\n" +
-	"R#containerRegistryUseManagedIdentity\x88\x01\x01\x12_\n" +
-	"-container_registry_managed_identity_client_id\x18\x1d \x01(\tR(containerRegistryManagedIdentityClientId\x12x\n" +
+	"R#containerRegistryUseManagedIdentity\x88\x01\x01\x12\xb6\x01\n" +
+	"-container_registry_managed_identity_client_id\x18\x1d \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB!\x88\xd4a\x8c\x10\x92\xd4a\x18status.outputs.client_idR(containerRegistryManagedIdentityClientId\x12x\n" +
 	"\x11auto_heal_setting\x18\x1e \x01(\v2L.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSettingR\x0fautoHealSetting:\xe4\x01\xbaH\xe0\x01\x1a\xdd\x01\n" +
 	"%web_app_health_eviction_requires_path\x12fhealth_check_eviction_time_in_min requires health_check_path (there is no probe to evict on otherwise)\x1aL!has(this.health_check_eviction_time_in_min) || this.health_check_path != ''B\f\n" +
 	"\n" +
@@ -4817,7 +4959,7 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x14_local_mysql_enabledB\x1b\n" +
 	"\x19_remote_debugging_enabledB\x1e\n" +
 	"\x1c_scm_use_main_ip_restrictionB*\n" +
-	"(_container_registry_use_managed_identity\"\xdd\r\n" +
+	"(_container_registry_use_managed_identity\"\xc2\x11\n" +
 	" AzureLinuxWebAppApplicationStack\x12\xd3\x01\n" +
 	"\x0edotnet_version\x18\x01 \x01(\tB\xab\x01\xbaH\xa7\x01\xba\x01\xa3\x01\n" +
 	"\x14dotnet_version_valid\x12Adotnet_version must be one of: 3.1, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0\x1aHthis == '' || this in ['3.1', '5.0', '6.0', '7.0', '8.0', '9.0', '10.0']R\rdotnetVersion\x12\xf3\x01\n" +
@@ -4837,18 +4979,26 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"javaServer\x12.\n" +
 	"\x13java_server_version\x18\t \x01(\tR\x11javaServerVersion\x12a\n" +
 	"\x06docker\x18\n" +
-	" \x01(\v2I.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfigR\x06docker:\x95\x02\xbaH\x91\x02\x1a\x8e\x02\n" +
-	"\x14java_fields_together\x12Gjava_version, java_server, and java_server_version must be set together\x1a\xac\x01(this.java_version == '' && this.java_server == 0 && this.java_server_version == '') || (this.java_version != '' && this.java_server != 0 && this.java_server_version != '')J\x04\b\x05\x10\x06R\fruby_version\"\xb5\x02\n" +
-	"\x1cAzureLinuxWebAppDockerConfig\x12-\n" +
-	"\fregistry_url\x18\x01 \x01(\tB\n" +
-	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\vregistryUrl\x12)\n" +
-	"\n" +
-	"image_name\x18\x02 \x01(\tB\n" +
-	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\timageName\x12'\n" +
-	"\timage_tag\x18\x03 \x01(\tB\n" +
-	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\bimageTag\x12+\n" +
-	"\x11registry_username\x18\x04 \x01(\tR\x10registryUsername\x12e\n" +
-	"\x11registry_password\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x10registryPassword\"\xf3\x03\n" +
+	" \x01(\v2I.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfigR\x06docker:\xfa\x05\xbaH\xf6\x05\x1a\xe2\x03\n" +
+	"%application_stack_exactly_one_runtime\x12\xbd\x01application_stack takes exactly one runtime: one of dotnet_version, node_version, python_version, php_version, go_version, java_version (with java_server and java_server_version), or docker\x1a\xf8\x01(this.dotnet_version != '' ? 1 : 0) + (this.node_version != '' ? 1 : 0) + (this.python_version != '' ? 1 : 0) + (this.php_version != '' ? 1 : 0) + (this.go_version != '' ? 1 : 0) + (this.java_version != '' ? 1 : 0) + (has(this.docker) ? 1 : 0) == 1\x1a\x8e\x02\n" +
+	"\x14java_fields_together\x12Gjava_version, java_server, and java_server_version must be set together\x1a\xac\x01(this.java_version == '' && this.java_server == 0 && this.java_server_version == '') || (this.java_version != '' && this.java_server != 0 && this.java_server_version != '')J\x04\b\x05\x10\x06R\fruby_version\"\xfc\x04\n" +
+	"\x1cAzureLinuxWebAppDockerConfig\x12\xc7\x03\n" +
+	"\x05image\x18\x01 \x01(\tB\xb0\x03\xbaH\xac\x03\xba\x01\xa1\x03\n" +
+	"\x17web_app_image_reference\x12\xa9\x01image must be one container image reference: no scheme, no spaces, with a tag, a digest, or both (e.g. myregistry.azurecr.io/web/app:1.4 or ghcr.io/acme/site@sha256:...)\x1a\xd9\x01!this.contains('://') && !this.contains(' ') && this.matches('^[^@]+(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$') && (this.contains('@sha256:') || this.matches(':[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'))\xc8\x01\x01r\x02\x10\x01R\x05image\x12+\n" +
+	"\x11registry_username\x18\x02 \x01(\tR\x10registryUsername\x12e\n" +
+	"\x11registry_password\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x04\xa0\xa6\x1d\x01R\x10registryPassword\"\x89\b\n" +
+	"\x17AzureLinuxWebAppSetting\x12\x1e\n" +
+	"\x04name\x18\x01 \x01(\tB\n" +
+	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x04name\x12&\n" +
+	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12d\n" +
+	"\fsecret_value\x18\x03 \x01(\tBA\xa0\xa6\x1d\x01\x82\xa7\x1d9\n" +
+	"\x14value_from_key_vault\x10\x02\x1a\x1fkey_vault_reference_identity_idR\vsecretValue\x12\x7f\n" +
+	"\x14value_from_key_vault\x18\x04 \x01(\v2N.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppKeyVaultReferenceR\x11valueFromKeyVault:\xbe\x05\xbaH\xba\x05\x1a\xec\x01\n" +
+	"\x1aweb_app_setting_one_source\x12^an app setting takes exactly one of a literal value, a secret_value, or a value_from_key_vault\x1an(this.value != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1\x1a\xc8\x03\n" +
+	"\"web_app_setting_not_registry_login\x12\x81\x02the registry settings App Service reserves for the image pull (DOCKER_REGISTRY_SERVER_URL, DOCKER_REGISTRY_SERVER_USERNAME, DOCKER_REGISTRY_SERVER_PASSWORD, DOCKER_CUSTOM_IMAGE_NAME) are written from site_config.application_stack.docker, not as app settings\x1a\x9d\x01!(this.name.upperAscii() in ['DOCKER_REGISTRY_SERVER_URL', 'DOCKER_REGISTRY_SERVER_USERNAME', 'DOCKER_REGISTRY_SERVER_PASSWORD', 'DOCKER_CUSTOM_IMAGE_NAME'])\"^\n" +
+	"!AzureLinuxWebAppKeyVaultReference\x129\n" +
+	"\x13key_vault_secret_id\x18\x01 \x01(\tB\n" +
+	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x10keyVaultSecretId\"\xf3\x03\n" +
 	"\x18AzureLinuxWebAppIdentity\x12j\n" +
 	"\x04type\x18\x01 \x01(\x0e2I.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentityTypeB\v\xbaH\b\xc8\x01\x01\x82\x01\x02\x10\x01R\x04type\x12z\n" +
 	"\fidentity_ids\x18\x02 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\x8c\x10\x92\xd4a\x1astatus.outputs.identity_idR\videntityIds:\xee\x01\xbaH\xea\x01\x1a\xe7\x01\n" +
@@ -5230,7 +5380,7 @@ func file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDescGZIP() []byt
 }
 
 var file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 15)
-var file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_goTypes = []any{
 	(AzureLinuxWebAppJavaServer)(0),                            // 0: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppJavaServer
 	(AzureLinuxWebAppIdentityType)(0),                          // 1: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentityType
@@ -5251,121 +5401,124 @@ var file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_goTypes = []any{
 	(*AzureLinuxWebAppSiteConfig)(nil),                         // 16: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig
 	(*AzureLinuxWebAppApplicationStack)(nil),                   // 17: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationStack
 	(*AzureLinuxWebAppDockerConfig)(nil),                       // 18: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfig
-	(*AzureLinuxWebAppIdentity)(nil),                           // 19: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentity
-	(*AzureLinuxWebAppConnectionString)(nil),                   // 20: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionString
-	(*AzureLinuxWebAppStickySettings)(nil),                     // 21: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStickySettings
-	(*AzureLinuxWebAppIpRestriction)(nil),                      // 22: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction
-	(*AzureLinuxWebAppIpRestrictionHeaders)(nil),               // 23: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionHeaders
-	(*AzureLinuxWebAppCorsSettings)(nil),                       // 24: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppCorsSettings
-	(*AzureLinuxWebAppStorageMount)(nil),                       // 25: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMount
-	(*AzureLinuxWebAppLogs)(nil),                               // 26: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogs
-	(*AzureLinuxWebAppApplicationLogs)(nil),                    // 27: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationLogs
-	(*AzureLinuxWebAppBlobStorageLogs)(nil),                    // 28: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBlobStorageLogs
-	(*AzureLinuxWebAppHttpLogs)(nil),                           // 29: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogs
-	(*AzureLinuxWebAppHttpLogsFileSystem)(nil),                 // 30: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsFileSystem
-	(*AzureLinuxWebAppHttpLogsBlobStorage)(nil),                // 31: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsBlobStorage
-	(*AzureLinuxWebAppBackup)(nil),                             // 32: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackup
-	(*AzureLinuxWebAppBackupSchedule)(nil),                     // 33: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupSchedule
-	(*AzureLinuxWebAppAutoHealSetting)(nil),                    // 34: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSetting
-	(*AzureLinuxWebAppAutoHealTrigger)(nil),                    // 35: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger
-	(*AzureLinuxWebAppAutoHealRequestsTrigger)(nil),            // 36: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealRequestsTrigger
-	(*AzureLinuxWebAppAutoHealStatusCodeTrigger)(nil),          // 37: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealStatusCodeTrigger
-	(*AzureLinuxWebAppAutoHealSlowRequestTrigger)(nil),         // 38: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSlowRequestTrigger
-	(*AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger)(nil), // 39: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger
-	(*AzureLinuxWebAppAuthSettingsV2)(nil),                     // 40: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2
-	(*AzureLinuxWebAppAuthV2Login)(nil),                        // 41: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Login
-	(*AzureLinuxWebAppAuthV2Apple)(nil),                        // 42: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Apple
-	(*AzureLinuxWebAppAuthV2ActiveDirectory)(nil),              // 43: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory
-	(*AzureLinuxWebAppAuthV2StaticWebApp)(nil),                 // 44: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2StaticWebApp
-	(*AzureLinuxWebAppAuthV2CustomOidc)(nil),                   // 45: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2CustomOidc
-	(*AzureLinuxWebAppAuthV2Facebook)(nil),                     // 46: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Facebook
-	(*AzureLinuxWebAppAuthV2Github)(nil),                       // 47: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Github
-	(*AzureLinuxWebAppAuthV2Google)(nil),                       // 48: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Google
-	(*AzureLinuxWebAppAuthV2Microsoft)(nil),                    // 49: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Microsoft
-	(*AzureLinuxWebAppAuthV2Twitter)(nil),                      // 50: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Twitter
-	nil,                                                        // 51: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.AppSettingsEntry
-	nil,                                                        // 52: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.TagsEntry
-	nil,                                                        // 53: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory.LoginParametersEntry
-	(*v1.StringValueOrRef)(nil),                                // 54: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*AzureLinuxWebAppSetting)(nil),                            // 19: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSetting
+	(*AzureLinuxWebAppKeyVaultReference)(nil),                  // 20: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppKeyVaultReference
+	(*AzureLinuxWebAppIdentity)(nil),                           // 21: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentity
+	(*AzureLinuxWebAppConnectionString)(nil),                   // 22: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionString
+	(*AzureLinuxWebAppStickySettings)(nil),                     // 23: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStickySettings
+	(*AzureLinuxWebAppIpRestriction)(nil),                      // 24: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction
+	(*AzureLinuxWebAppIpRestrictionHeaders)(nil),               // 25: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionHeaders
+	(*AzureLinuxWebAppCorsSettings)(nil),                       // 26: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppCorsSettings
+	(*AzureLinuxWebAppStorageMount)(nil),                       // 27: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMount
+	(*AzureLinuxWebAppLogs)(nil),                               // 28: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogs
+	(*AzureLinuxWebAppApplicationLogs)(nil),                    // 29: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationLogs
+	(*AzureLinuxWebAppBlobStorageLogs)(nil),                    // 30: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBlobStorageLogs
+	(*AzureLinuxWebAppHttpLogs)(nil),                           // 31: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogs
+	(*AzureLinuxWebAppHttpLogsFileSystem)(nil),                 // 32: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsFileSystem
+	(*AzureLinuxWebAppHttpLogsBlobStorage)(nil),                // 33: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsBlobStorage
+	(*AzureLinuxWebAppBackup)(nil),                             // 34: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackup
+	(*AzureLinuxWebAppBackupSchedule)(nil),                     // 35: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupSchedule
+	(*AzureLinuxWebAppAutoHealSetting)(nil),                    // 36: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSetting
+	(*AzureLinuxWebAppAutoHealTrigger)(nil),                    // 37: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger
+	(*AzureLinuxWebAppAutoHealRequestsTrigger)(nil),            // 38: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealRequestsTrigger
+	(*AzureLinuxWebAppAutoHealStatusCodeTrigger)(nil),          // 39: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealStatusCodeTrigger
+	(*AzureLinuxWebAppAutoHealSlowRequestTrigger)(nil),         // 40: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSlowRequestTrigger
+	(*AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger)(nil), // 41: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger
+	(*AzureLinuxWebAppAuthSettingsV2)(nil),                     // 42: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2
+	(*AzureLinuxWebAppAuthV2Login)(nil),                        // 43: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Login
+	(*AzureLinuxWebAppAuthV2Apple)(nil),                        // 44: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Apple
+	(*AzureLinuxWebAppAuthV2ActiveDirectory)(nil),              // 45: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory
+	(*AzureLinuxWebAppAuthV2StaticWebApp)(nil),                 // 46: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2StaticWebApp
+	(*AzureLinuxWebAppAuthV2CustomOidc)(nil),                   // 47: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2CustomOidc
+	(*AzureLinuxWebAppAuthV2Facebook)(nil),                     // 48: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Facebook
+	(*AzureLinuxWebAppAuthV2Github)(nil),                       // 49: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Github
+	(*AzureLinuxWebAppAuthV2Google)(nil),                       // 50: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Google
+	(*AzureLinuxWebAppAuthV2Microsoft)(nil),                    // 51: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Microsoft
+	(*AzureLinuxWebAppAuthV2Twitter)(nil),                      // 52: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Twitter
+	nil,                                                        // 53: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.TagsEntry
+	nil,                                                        // 54: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory.LoginParametersEntry
+	(*v1.StringValueOrRef)(nil),                                // 55: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_depIdxs = []int32{
-	54, // 0: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.resource_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	54, // 1: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.service_plan_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	55, // 0: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.resource_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	55, // 1: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.service_plan_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	16, // 2: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.site_config:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig
-	51, // 3: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.app_settings:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.AppSettingsEntry
-	20, // 4: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.connection_strings:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionString
-	21, // 5: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.sticky_settings:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStickySettings
-	54, // 6: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.application_insights_connection_string:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	19, // 3: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.app_settings:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSetting
+	22, // 4: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.connection_strings:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionString
+	23, // 5: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.sticky_settings:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStickySettings
+	55, // 6: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.application_insights_connection_string:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	7,  // 7: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.client_certificate_mode:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppClientCertificateMode
-	54, // 8: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.virtual_network_subnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	19, // 9: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.identity:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentity
-	54, // 10: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.key_vault_reference_identity_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	25, // 11: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.storage_mounts:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMount
-	26, // 12: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.logs:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogs
-	32, // 13: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.backup:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackup
-	40, // 14: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.auth_settings_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2
-	52, // 15: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.tags:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.TagsEntry
+	55, // 8: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.virtual_network_subnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	21, // 9: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.identity:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentity
+	55, // 10: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.key_vault_reference_identity_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	27, // 11: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.storage_mounts:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMount
+	28, // 12: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.logs:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogs
+	34, // 13: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.backup:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackup
+	42, // 14: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.auth_settings_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2
+	53, // 15: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.tags:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSpec.TagsEntry
 	17, // 16: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.application_stack:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationStack
 	8,  // 17: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.minimum_tls_version:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppTlsVersion
 	8,  // 18: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.scm_minimum_tls_version:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppTlsVersion
 	9,  // 19: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.ftps_state:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppFtpsState
 	10, // 20: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.load_balancing_mode:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLoadBalancingMode
 	11, // 21: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.managed_pipeline_mode:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppManagedPipelineMode
-	24, // 22: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.cors:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppCorsSettings
-	22, // 23: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.ip_restrictions:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction
+	26, // 22: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.cors:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppCorsSettings
+	24, // 23: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.ip_restrictions:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction
 	3,  // 24: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.ip_restriction_default_action:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionAction
-	22, // 25: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.scm_ip_restrictions:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction
+	24, // 25: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.scm_ip_restrictions:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction
 	3,  // 26: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.scm_ip_restriction_default_action:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionAction
-	34, // 27: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.auto_heal_setting:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSetting
-	0,  // 28: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationStack.java_server:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppJavaServer
-	18, // 29: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationStack.docker:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfig
-	54, // 30: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfig.registry_password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1,  // 31: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentity.type:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentityType
-	54, // 32: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentity.identity_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	2,  // 33: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionString.type:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionStringType
-	54, // 34: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionString.value:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	3,  // 35: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction.action:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionAction
-	54, // 36: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction.virtual_network_subnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	23, // 37: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction.headers:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionHeaders
-	54, // 38: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionHeaders.x_azure_fdid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	4,  // 39: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMount.type:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMountType
-	54, // 40: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMount.access_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	27, // 41: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogs.application_logs:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationLogs
-	29, // 42: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogs.http_logs:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogs
-	5,  // 43: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationLogs.file_system_level:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogLevel
-	28, // 44: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationLogs.azure_blob_storage:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBlobStorageLogs
-	5,  // 45: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBlobStorageLogs.level:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogLevel
-	54, // 46: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBlobStorageLogs.sas_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	30, // 47: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogs.file_system:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsFileSystem
-	31, // 48: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogs.azure_blob_storage:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsBlobStorage
-	54, // 49: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsBlobStorage.sas_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	54, // 50: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackup.storage_account_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	33, // 51: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackup.schedule:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupSchedule
-	6,  // 52: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupSchedule.frequency_unit:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupFrequencyUnit
-	35, // 53: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSetting.trigger:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger
-	36, // 54: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger.requests:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealRequestsTrigger
-	37, // 55: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger.status_codes:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealStatusCodeTrigger
-	38, // 56: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger.slow_request:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSlowRequestTrigger
-	39, // 57: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger.slow_request_with_path:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger
-	12, // 58: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.unauthenticated_action:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppUnauthenticatedAction
-	13, // 59: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.forward_proxy_convention:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppForwardProxyConvention
-	41, // 60: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.login:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Login
-	42, // 61: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.apple_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Apple
-	43, // 62: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.active_directory_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory
-	44, // 63: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.azure_static_web_app_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2StaticWebApp
-	45, // 64: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.custom_oidc_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2CustomOidc
-	46, // 65: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.facebook_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Facebook
-	47, // 66: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.github_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Github
-	48, // 67: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.google_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Google
-	49, // 68: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.microsoft_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Microsoft
-	50, // 69: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.twitter_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Twitter
-	14, // 70: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Login.cookie_expiration_convention:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppCookieExpirationConvention
-	53, // 71: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory.login_parameters:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory.LoginParametersEntry
-	72, // [72:72] is the sub-list for method output_type
-	72, // [72:72] is the sub-list for method input_type
-	72, // [72:72] is the sub-list for extension type_name
-	72, // [72:72] is the sub-list for extension extendee
-	0,  // [0:72] is the sub-list for field type_name
+	55, // 27: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.container_registry_managed_identity_client_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	36, // 28: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSiteConfig.auto_heal_setting:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSetting
+	0,  // 29: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationStack.java_server:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppJavaServer
+	18, // 30: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationStack.docker:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfig
+	55, // 31: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfig.registry_password:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	20, // 32: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppSetting.value_from_key_vault:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppKeyVaultReference
+	1,  // 33: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentity.type:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentityType
+	55, // 34: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIdentity.identity_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	2,  // 35: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionString.type:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionStringType
+	55, // 36: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppConnectionString.value:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	3,  // 37: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction.action:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionAction
+	55, // 38: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction.virtual_network_subnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	25, // 39: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestriction.headers:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionHeaders
+	55, // 40: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppIpRestrictionHeaders.x_azure_fdid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	4,  // 41: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMount.type:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMountType
+	55, // 42: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppStorageMount.access_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	29, // 43: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogs.application_logs:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationLogs
+	31, // 44: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogs.http_logs:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogs
+	5,  // 45: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationLogs.file_system_level:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogLevel
+	30, // 46: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppApplicationLogs.azure_blob_storage:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBlobStorageLogs
+	5,  // 47: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBlobStorageLogs.level:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppLogLevel
+	55, // 48: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBlobStorageLogs.sas_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	32, // 49: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogs.file_system:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsFileSystem
+	33, // 50: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogs.azure_blob_storage:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsBlobStorage
+	55, // 51: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppHttpLogsBlobStorage.sas_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	55, // 52: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackup.storage_account_url:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	35, // 53: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackup.schedule:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupSchedule
+	6,  // 54: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupSchedule.frequency_unit:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppBackupFrequencyUnit
+	37, // 55: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSetting.trigger:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger
+	38, // 56: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger.requests:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealRequestsTrigger
+	39, // 57: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger.status_codes:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealStatusCodeTrigger
+	40, // 58: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger.slow_request:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSlowRequestTrigger
+	41, // 59: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealTrigger.slow_request_with_path:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAutoHealSlowRequestWithPathTrigger
+	12, // 60: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.unauthenticated_action:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppUnauthenticatedAction
+	13, // 61: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.forward_proxy_convention:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppForwardProxyConvention
+	43, // 62: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.login:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Login
+	44, // 63: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.apple_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Apple
+	45, // 64: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.active_directory_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory
+	46, // 65: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.azure_static_web_app_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2StaticWebApp
+	47, // 66: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.custom_oidc_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2CustomOidc
+	48, // 67: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.facebook_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Facebook
+	49, // 68: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.github_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Github
+	50, // 69: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.google_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Google
+	51, // 70: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.microsoft_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Microsoft
+	52, // 71: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthSettingsV2.twitter_v2:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Twitter
+	14, // 72: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2Login.cookie_expiration_convention:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppCookieExpirationConvention
+	54, // 73: dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory.login_parameters:type_name -> dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppAuthV2ActiveDirectory.LoginParametersEntry
+	74, // [74:74] is the sub-list for method output_type
+	74, // [74:74] is the sub-list for method input_type
+	74, // [74:74] is the sub-list for extension type_name
+	74, // [74:74] is the sub-list for extension extendee
+	0,  // [0:74] is the sub-list for field type_name
 }
 
 func init() { file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_init() }
@@ -5375,25 +5528,25 @@ func file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_init() {
 	}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
-	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[7].OneofWrappers = []any{}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[9].OneofWrappers = []any{}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[11].OneofWrappers = []any{}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[13].OneofWrappers = []any{}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[15].OneofWrappers = []any{}
-	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[16].OneofWrappers = []any{}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[17].OneofWrappers = []any{}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[18].OneofWrappers = []any{}
-	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[22].OneofWrappers = []any{}
-	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[25].OneofWrappers = []any{}
-	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[26].OneofWrappers = []any{}
+	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[19].OneofWrappers = []any{}
+	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[20].OneofWrappers = []any{}
+	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[24].OneofWrappers = []any{}
+	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[27].OneofWrappers = []any{}
 	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[28].OneofWrappers = []any{}
+	file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_msgTypes[30].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc), len(file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      15,
-			NumMessages:   39,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

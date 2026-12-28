@@ -18,8 +18,8 @@ This preset deploys a production-grade Python web application on a Premium App S
 - **VNet integration** (`virtual_network_subnet_id` + `vnet_route_all_enabled: true`) -- All outbound traffic routes through the VNet for network inspection and private resource access
 - **IP restrictions with default deny** -- Only corporate office and VPN CIDRs can access the Web App; all other traffic is denied
 - **SCM mirrors main restrictions** (`scm_use_main_ip_restriction: true`) -- Kudu/SCM endpoint uses the same IP restrictions as the main site
-- **Key Vault references** (`@Microsoft.KeyVault(...)` in `app_settings`) -- Secrets are fetched from Key Vault at runtime using the managed identity
-- **System-assigned identity** (`type: SystemAssigned`) -- Credential-free access to Key Vault and other Azure services
+- **Key Vault references** (an app setting's `value_from_key_vault`) -- App Service fetches the secret from Key Vault with the app's `key_vault_reference_identity_id`; nothing but the reference is written
+- **User-assigned identity** (`type: USER_ASSIGNED`) -- Credential-free access to Key Vault and other Azure services; it can hold Key Vault Secrets User before the app exists, so the first start resolves the references
 - **Comprehensive logging** -- Application logs at Information level, HTTP logs with 7-day retention, and failed request tracing for diagnostics
 - **Health check with eviction** (`health_check_eviction_time_in_min: 5`) -- Unhealthy instances are evicted after 5 minutes of continuous failure
 - **HTTP/2** (`http2_enabled: true`) -- Multiplexing and header compression for improved performance
@@ -34,6 +34,7 @@ This preset deploys a production-grade Python web application on a Premium App S
 | `<your-app-insights-connection-string>` | Application Insights connection string | Azure portal or `AzureApplicationInsights` status outputs |
 | `<your-vnet-subnet-id>` | ARM ID of the subnet delegated to Microsoft.Web/serverFarms | Azure portal or `AzureSubnet` status outputs (`subnet_id`) |
 | `<your-keyvault>.vault.azure.net` | Key Vault hostname for secret references | Azure portal -> Key Vault -> Overview |
+| `<your-user-assigned-identity-id>` | ARM ID of the identity that reads the Key Vault references (it needs Key Vault Secrets User on the vault) | Azure portal or `AzureUserAssignedIdentity` status outputs (`identity_id`) |
 | `ip_address: 203.0.113.0/24` | Your corporate office CIDR | Network administrator |
 | `ip_address: 198.51.100.0/24` | Your VPN gateway CIDR | Network administrator |
 | `allowed_origins: https://portal.example.com` | Your frontend domain for CORS | Your application domain |

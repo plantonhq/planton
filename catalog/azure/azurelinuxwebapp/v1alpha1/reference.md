@@ -84,7 +84,8 @@ spec:
     appSettingNames:
       - SLOT_MARKER
   appSettings:
-    SLOT_MARKER: production
+    - name: SLOT_MARKER
+      value: production
   connectionStrings:
     - name: Database
       type: POSTGRESQL
@@ -174,9 +175,7 @@ spec:
 | `spec.siteConfig.applicationStack.javaServer` | `enum` |  |  |  |
 | `spec.siteConfig.applicationStack.javaServerVersion` | `string` |  |  |  |
 | `spec.siteConfig.applicationStack.docker` | `AzureLinuxWebAppDockerConfig` |  |  |  |
-| `spec.siteConfig.applicationStack.docker.registryUrl` | `string` | yes |  |  |
-| `spec.siteConfig.applicationStack.docker.imageName` | `string` | yes |  |  |
-| `spec.siteConfig.applicationStack.docker.imageTag` | `string` | yes |  |  |
+| `spec.siteConfig.applicationStack.docker.image` | `string` | yes |  |  |
 | `spec.siteConfig.applicationStack.docker.registryUsername` | `string` |  |  |  |
 | `spec.siteConfig.applicationStack.docker.registryPassword` | `string \| valueFrom` (sensitive) |  |  |  |
 | `spec.siteConfig.alwaysOn` | `bool` |  |  |  |
@@ -232,7 +231,7 @@ spec:
 | `spec.siteConfig.scmIpRestrictions[].headers.xFdHealthProbe` | `[]string` |  |  |  |
 | `spec.siteConfig.scmIpRestrictionDefaultAction` | `enum` |  |  |  |
 | `spec.siteConfig.containerRegistryUseManagedIdentity` | `bool` |  | `false` |  |
-| `spec.siteConfig.containerRegistryManagedIdentityClientId` | `string` |  |  |  |
+| `spec.siteConfig.containerRegistryManagedIdentityClientId` | `string \| valueFrom` |  |  | AzureUserAssignedIdentity (`status.outputs.client_id`) |
 | `spec.siteConfig.autoHealSetting` | `AzureLinuxWebAppAutoHealSetting` |  |  |  |
 | `spec.siteConfig.autoHealSetting.trigger` | `AzureLinuxWebAppAutoHealTrigger` | yes |  |  |
 | `spec.siteConfig.autoHealSetting.trigger.requests` | `AzureLinuxWebAppAutoHealRequestsTrigger` |  |  |  |
@@ -255,7 +254,12 @@ spec:
 | `spec.siteConfig.autoHealSetting.trigger.slowRequestWithPath[].count` | `int32` | yes |  |  |
 | `spec.siteConfig.autoHealSetting.trigger.slowRequestWithPath[].path` | `string` |  |  |  |
 | `spec.siteConfig.autoHealSetting.minimumProcessExecutionTime` | `string` |  |  |  |
-| `spec.appSettings` | `map<string, string>` |  |  |  |
+| `spec.appSettings` | `[]AzureLinuxWebAppSetting` |  |  |  |
+| `spec.appSettings[].name` | `string` | yes |  |  |
+| `spec.appSettings[].value` | `string` (no secrets: use `secretValue`) |  |  |  |
+| `spec.appSettings[].secretValue` | `string` (sensitive) (by name: `valueFromKeyVault`) |  |  |  |
+| `spec.appSettings[].valueFromKeyVault` | `AzureLinuxWebAppKeyVaultReference` |  |  |  |
+| `spec.appSettings[].valueFromKeyVault.keyVaultSecretId` | `string` | yes |  |  |
 | `spec.connectionStrings` | `[]AzureLinuxWebAppConnectionString` |  |  |  |
 | `spec.connectionStrings[].name` | `string` | yes |  |  |
 | `spec.connectionStrings[].type` | `enum` | yes |  |  |
@@ -451,6 +455,11 @@ Site configuration for the Web App.
 Contains the application stack (runtime), security settings,
 networking behavior, auto-heal rules, and operational configuration.
 
+Deployment pipelines write the built image into
+site_config.application_stack.docker.image on every deploy (the
+image-slot contract): a Web App runs one container, so the slot is
+filled whatever the manifest holds there.
+
 - rule: {"required":true}
 - rule: health_check_eviction_time_in_min requires health_check_path (there is no probe to evict on otherwise)
 
@@ -463,6 +472,7 @@ Exactly one runtime must be specified: dotnet_version, node_version,
 python_version, php_version, go_version, java_version
 (with java_server + java_server_version), or docker.
 
+- rule: application_stack takes exactly one runtime: one of dotnet_version, node_version, python_version, php_version, go_version, java_version (with java_server and java_server_version), or docker
 - rule: java_version, java_server, and java_server_version must be set together
 
 ### spec.siteConfig.applicationStack.dotnetVersion
@@ -576,34 +586,26 @@ RequiredWith: java_version, java_server
 
 Docker container configuration.
 Runs a custom container image as the Web App runtime.
-Any web server that listens on the configured port (default 8080)
-can be deployed as a containerized Web App.
+Any web server that listens on one HTTP port can run as a
+containerized Web App: App Service sends requests to port 80 unless the
+WEBSITES_PORT app setting names another.
 
-### spec.siteConfig.applicationStack.docker.registryUrl
-
-`string` · required
-
-The URL of the container registry.
-Examples: "https://myregistry.azurecr.io", "https://ghcr.io"
-
-- rule: {"required":true,"string":{"minLen":"1"}}
-
-### spec.siteConfig.applicationStack.docker.imageName
+### spec.siteConfig.applicationStack.docker.image
 
 `string` · required
 
-The container image name (without tag).
-Example: "myorg/my-web-app"
+The full image reference, as `docker pull` and
+`az webapp config container set --container-image-name` take it: the
+registry host, the repository path, and a tag, a digest, or both.
+Examples: "myregistry.azurecr.io/web/quote-api:1.4.2",
+"ghcr.io/acme/site@sha256:<64 hex>", "nginx:1.27" (Docker Hub).
 
-- rule: {"required":true,"string":{"minLen":"1"}}
+The module hands App Service the registry (`https://<host>`, Docker
+Hub when the reference names no host) and the image name with its tag
+or digest. A digest pins exactly what runs; a tag pushed again with new
+content is not a change to this manifest.
 
-### spec.siteConfig.applicationStack.docker.imageTag
-
-`string` · required
-
-The container image tag.
-Example: "latest", "v1.2.3", "sha-abc123"
-
+- rule: image must be one container image reference: no scheme, no spaces, with a tag, a digest, or both (e.g. myregistry.azurecr.io/web/app:1.4 or ghcr.io/acme/site@sha256:...)
 - rule: {"required":true,"string":{"minLen":"1"}}
 
 ### spec.siteConfig.applicationStack.docker.registryUsername
@@ -1216,11 +1218,17 @@ Default: false
 
 ### spec.siteConfig.containerRegistryManagedIdentityClientId
 
-`string`
+`string | valueFrom`
 
-Client ID of the managed identity used for ACR image pulls.
-Only used when container_registry_use_managed_identity is true and
-a user-assigned identity (not system-assigned) should be used.
+Client ID of the user-assigned identity the app pulls images with,
+when container_registry_use_managed_identity is true. Unset, the app
+pulls with its system-assigned identity -- which has no AcrPull until
+the app exists, so a first pull with it fails. A literal client id or a
+reference to an AzureUserAssignedIdentity's client_id output; the
+identity must also be attached in the identity block.
+
+- references: AzureUserAssignedIdentity (`status.outputs.client_id`)
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.client_id}}
 
 ### spec.siteConfig.autoHealSetting
 
@@ -1408,15 +1416,73 @@ fire -- prevents recycle loops on a crashing process. Example:
 
 ### spec.appSettings
 
-`map<string, string>`
+`[]AzureLinuxWebAppSetting`
 
-Application settings (environment variables) for the Web App.
-Key-value pairs that are available to the application at runtime via
-environment variables.
+Application settings: the environment variables App Service hands the
+app at runtime. Each setting takes exactly one source -- a literal
+value, a secret value, or a Key Vault reference the app reads itself.
 
-Common use cases: database connection strings, API keys, feature flags,
-third-party service configuration, and the app-setting-named secrets
+Common use cases: configuration, feature flags, the port a custom
+container listens on (WEBSITES_PORT), and the app-setting-named secrets
 that auth_settings_v2 providers reference.
+
+App Service takes one list of settings and encrypts every one at rest;
+anyone allowed to list the app's settings reads them all. A credential
+goes in secret_value or value_from_key_vault, never in value.
+
+- rule: an app setting takes exactly one of a literal value, a secret_value, or a value_from_key_vault
+- rule: the registry settings App Service reserves for the image pull (DOCKER_REGISTRY_SERVER_URL, DOCKER_REGISTRY_SERVER_USERNAME, DOCKER_REGISTRY_SERVER_PASSWORD, DOCKER_CUSTOM_IMAGE_NAME) are written from site_config.application_stack.docker, not as app settings
+
+### spec.appSettings[].name
+
+`string` · required
+
+The setting's name: the environment variable the app reads.
+
+- rule: {"required":true,"string":{"minLen":"1"}}
+
+### spec.appSettings[].value
+
+`string` · no secrets
+
+A literal value. Fine for configuration; never a credential -- a
+credential goes in secret_value or value_from_key_vault.
+
+- secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `secretValue`, which keeps it in a secret store the workload reads by reference
+### spec.appSettings[].secretValue
+
+`string` · sensitive
+
+A secret value this component writes as the setting's value. App
+Service encrypts it at rest with the app's other settings, and anyone
+allowed to list the app's settings reads it; the engines keep it out of
+their plans and output. A secret kept in Azure Key Vault can be read by
+the app itself instead (value_from_key_vault), so nothing but the
+reference is written here.
+
+- by name: when the secret a reference names already lives in the organization's own Azure Key Vault and `keyVaultReferenceIdentityId` names exactly one user-assigned identity, a platform may put the secret's Key Vault URI in `valueFromKeyVault` instead, which that identity reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
+### spec.appSettings[].valueFromKeyVault
+
+`AzureLinuxWebAppKeyVaultReference`
+
+A Key Vault secret the app reads itself: the module writes the setting
+as an App Service Key Vault reference,
+`@Microsoft.KeyVault(SecretUri=<key_vault_secret_id>)`, which App
+Service resolves with the app's key_vault_reference_identity_id. With a
+versionless URI, a new version reaches the app within 24 hours, and at
+once on any change to the app's configuration. A reference App Service
+cannot resolve reaches the app as the literal reference string.
+
+### spec.appSettings[].valueFromKeyVault.keyVaultSecretId
+
+`string` · required
+
+Key Vault secret URI:
+https://{vault-name}.vault.azure.net/secrets/{secret-name}
+(versionless -- tracks the latest version) or with an explicit version:
+https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+
+- rule: {"required":true,"string":{"minLen":"1"}}
 
 ### spec.connectionStrings
 
@@ -1690,12 +1756,16 @@ Can be literal ARM resource IDs or references to AzureUserAssignedIdentity outpu
 
 `string | valueFrom`
 
-User Assigned Identity ID for accessing Key Vault references.
-When the Web App uses Key Vault references in app_settings
-(e.g., `@Microsoft.KeyVault(SecretUri=...)`), this identity is used
-to authenticate with Key Vault.
+The user-assigned identity App Service reads every Key Vault reference
+of the app with (keyVaultReferenceIdentity): each app setting's
+value_from_key_vault, and any `@Microsoft.KeyVault(...)` reference
+elsewhere. The identity must also be attached in the identity block, and
+must hold read access to the vault (Key Vault Secrets User on the vault,
+in a vault that uses Azure RBAC).
 
-If not specified, the system-assigned identity is used.
+If not specified, the system-assigned identity is used, which exists
+only once the app does and so cannot read a secret the app's first
+start needs.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
@@ -2668,6 +2738,10 @@ Policy governance rules that filter or group by them. Updatable in place.
 
 ## Validation Rules
 
+- `web_app_setting_names_unique`: app_settings names must be unique: App Service keeps one value per setting name
+- `web_app_key_vault_reference_needs_identity`: an app setting read from Key Vault (value_from_key_vault) needs key_vault_reference_identity_id: App Service reads every Key Vault reference of the app with that one identity, and a user-assigned identity is the one that can read the vault before the app exists
+- `web_app_pull_identity_needs_identity_block`: site_config.container_registry_use_managed_identity pulls the image with the app's managed identity, so the app needs an identity block
+- `web_app_user_assigned_pull_names_client_id`: an app with only user-assigned identities pulls by identity with one of them: set site_config.container_registry_managed_identity_client_id to its client id
 - `web_app_vnet_image_pull_requires_subnet`: vnet_image_pull_enabled requires virtual_network_subnet_id (the image pull rides the VNet integration)
 - `web_app_vnet_backup_restore_requires_subnet`: virtual_network_backup_restore_enabled requires virtual_network_subnet_id (backup traffic rides the VNet integration)
 - `web_app_vnet_route_all_requires_subnet`: site_config.vnet_route_all_enabled requires virtual_network_subnet_id (there is no VNet to route through otherwise)
@@ -2702,6 +2776,7 @@ Fields that can point at another resource's outputs:
 | `spec.siteConfig.ipRestrictions[].headers.xAzureFdid` | AzureFrontDoorProfile | `status.outputs.resource_guid` |
 | `spec.siteConfig.scmIpRestrictions[].virtualNetworkSubnetId` | AzureSubnet | `status.outputs.subnet_id` |
 | `spec.siteConfig.scmIpRestrictions[].headers.xAzureFdid` | AzureFrontDoorProfile | `status.outputs.resource_guid` |
+| `spec.siteConfig.containerRegistryManagedIdentityClientId` | AzureUserAssignedIdentity | `status.outputs.client_id` |
 | `spec.applicationInsightsConnectionString` | AzureApplicationInsights | `status.outputs.connection_string` |
 | `spec.virtualNetworkSubnetId` | AzureSubnet | `status.outputs.subnet_id` |
 | `spec.identity.identityIds` | AzureUserAssignedIdentity | `status.outputs.identity_id` |

@@ -1,8 +1,10 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
     srcs = [
+        "app_settings.go",
+        "docker_image.go",
         "locals.go",
         "main.go",
         "outputs.go",
@@ -19,4 +21,10 @@ go_library(
         "@com_github_pulumi_pulumi_azure_sdk_v6//go/azure/appservice",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["docker_image_test.go"],
+    embed = [":module"],
 )

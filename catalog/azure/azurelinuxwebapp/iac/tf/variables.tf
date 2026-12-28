@@ -59,12 +59,12 @@ variable "spec" {
         # Go runtime version (legacy).
         go_version = optional(string)
 
-        # Custom container. The registry password is a resolved secret
-        # literal by the time the module runs.
+        # Custom container: one image reference (host/path:tag,
+        # host/path@digest, or both), split into App Service's registry
+        # URL and image name in locals.tf. The registry password is a
+        # resolved secret literal by the time the module runs.
         docker = optional(object({
-          registry_url      = string
-          image_name        = string
-          image_tag         = string
+          image             = string
           registry_username = optional(string)
           registry_password = optional(string)
         }))
@@ -225,8 +225,17 @@ variable "spec" {
       }))
     })
 
-    # Application settings (environment variables) as key-value pairs.
-    app_settings = optional(map(string), {})
+    # Application settings, each a name and one source: a literal value, a
+    # secret value (a resolved secret literal by the time the module runs),
+    # or a Key Vault secret URI the app reads itself.
+    app_settings = optional(list(object({
+      name         = string
+      value        = optional(string)
+      secret_value = optional(string)
+      value_from_key_vault = optional(object({
+        key_vault_secret_id = string
+      }))
+    })), [])
 
     # Named connection strings. type arrives as the spec enum's name
     # string (e.g. SQL_AZURE, CUSTOM); values are resolved secrets.

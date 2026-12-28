@@ -21,6 +21,7 @@ go_test(
         "//catalog/aws/awsecsexpressgatewayservice/v1alpha1",
         "//catalog/aws/awsecstaskdefinition/v1alpha1",
         "//catalog/azure/azurecontainerapp/v1alpha1",
+        "//catalog/azure/azurelinuxwebapp/v1alpha1",
         "//catalog/gcp/gcpcloudrun/v1alpha1",
         "//catalog/gcp/gcpcloudrunworkerpool/v1alpha1",
         "//catalog/kubernetes",
