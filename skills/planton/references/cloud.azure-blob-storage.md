@@ -60,7 +60,7 @@ planton blob access https://acmequotesdev.blob.core.windows.net/
 - the roles with data access: who, the role and where it is assigned, inherited or not. While key access is allowed, the roles that can list the account's keys count too, since a key reads everything. A person or group granted outside Planton shows by kind and object id;
 - transport and data protection, and the lifecycle rules, each as a sentence.
 
-Each setting says how it compares with Planton's record ("As in Planton's record", "Differs from Planton's record", "Not set by Planton"). Whether the account changed outside Planton is the component's own drift check, which the answer carries. A change always goes through the component, never the account. A container's access is its account's: ask the account.
+Each setting says how it compares with Planton's record ("As in Planton's Record", "Differs From Planton's Record", "Not Set by Planton"). Whether the account changed outside Planton is the component's own drift check, which the answer carries. A change always goes through the component, never the account. A container's access is its account's: ask the account.
 
 ## Capacity and transactions
 
