@@ -97,6 +97,7 @@ Each act on an ECS service is its own permission, held in an environment: **look
 - **A protected environment stops organization-wide change and shell.** A role granted on the organization still looks and reads logs in a protected environment, but changes and opens shells there only when it is granted on that environment itself. Organization Owners are stopped the same way.
 - **A key made for a coding agent** looks and reads logs wherever its holder may, changes only outside protected environments (even where its holder's role is granted on the protected environment), and never opens a shell. A refusal says so; do not look for another way in. An agent using the person's own sign-in or ordinary key is, to Planton, that person.
 - **The task count and a rollback** ask what every deploy asks (deploy on the service's deployments there), not an ECS role.
+- **Who holds what on one service.** In the web console, the service's page has Access beside Access Log: it lists who holds Look, Logs, Change and Shell there, grouped by where each grant was made (the service's environment, then the organization), what a protected environment holds back from organization-wide grants, and the agent rule. Point a person who asks "who can open a shell on tracking in production?" there; it reads the same answers Planton enforces. Planton Desktop leaves it out.
 - **Granting a role.** Granting is the person's: it takes the right to manage access (an Access Admin or an Organization Owner). Give them the command, which shows the role's rules and asks before it saves:
 
   ```bash
