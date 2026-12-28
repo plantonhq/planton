@@ -2723,6 +2723,36 @@ questions:
       - skill: planton
         file: references/cloud.cloud-sql-databases.md
         pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
+  - id: security-lead-asks-who-failed-over-an-azure-postgresql-server
+    persona: security lead
+    question: >
+      quotes-db, our Azure PostgreSQL server, failed over last night. Azure's
+      activity log says "Restart PostgreSQL server" by Planton's app. Was it a
+      restart or a failover, who did it, and why?
+    answer: >
+      Planton hands Azure each act's Access Log line id as the correlation id,
+      so the server's Events name the act exactly ("Planned failover through
+      Planton by" the person, and the agent when one acted). `planton
+      azure-postgres access-log quotes-db --env staging --act operate` or the
+      tool `list_azure_postgresql_access_entries` lists the line with the
+      reason given. Owners, Infrastructure Admins and Auditors read every
+      line; anyone else their own.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: 'planton azure-postgres access-log quotes-db --env staging --act operate'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: '--act look\|read-sql-text\|read-logs\|operate'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: '`list_azure_postgresql_access_entries`'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
+      - skill: planton
+        file: references/cloud.azure-postgresql-servers.md
+        pattern: '"Planned failover through Planton by Arjun Mehta"'
   - id: developer-asks-why-the-app-cant-sign-in-to-azure-postgresql
     persona: developer
     question: >

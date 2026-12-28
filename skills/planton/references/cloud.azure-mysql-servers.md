@@ -93,7 +93,7 @@ planton azure-mysql reschedule-maintenance orders-db _T9Q-P8Z --env staging --to
 ```
 
 - `restart` restarts MySQL; every connection drops until it is back, usually within a minute. `failover` is the portal's Forced failover, the only one MySQL offers: a highly available server's standby becomes the primary at once, in the standby's zone. Azure refuses a failover with no standby (high availability off, a read replica) or while the standby isn't healthy.
-- `stop` stops the server: its compute isn't billed, storage and backups go on, and Azure starts it again by itself after 30 days. Azure refuses to stop a server that has read replicas. `start` starts it sooner. A stop isn't drift.
+- `stop` stops the server: its compute isn't billed, storage and backups go on, and Azure starts it again by itself after 30 days. A server that has a read replica, or is one, can't be stopped: Planton refuses it before Azure is asked, in Azure's words, since Azure would accept the stop and fail it a minute later. `start` starts it sooner. A stop isn't drift.
 - `backup` takes an on-demand backup, named with `--name` or after the server and the minute in UTC. Azure keeps at most 50, and a read replica takes none; Azure says so in its words.
 - `reschedule-maintenance <name> --to <time>` moves a planned maintenance (by the name `maintenance` lists, after the server) to another start inside the span Azure allows for it.
 - None changes what the server declares.
@@ -109,6 +109,22 @@ planton azure-mysql reschedule-maintenance orders-db _T9Q-P8Z --env staging --to
 - A coding agent looks wherever its person may, and reads SQL text and logs and acts only in an environment that isn't protected. The size, storage, version, high availability, parameters, backups setup, maintenance window and replicas change through the component.
 - A replica's own state shows on its source's page only where you may also look in the replica's environment.
 - Every look and act is a line in the organization's Access Log.
+
+## Who did what: the Access Log
+
+```bash
+planton azure-mysql access-log orders-db --env staging --act operate --since 168h
+planton azure-mysql access-log -r AzureMysqlFlexibleServer/orders-db --env staging --person arjun@acme.example
+planton azure-mysql access-log --env prod --act read-sql-text --since 2026-12-01
+```
+
+Planton writes each look, SQL text read, log read and act as an Access Log line before Azure is asked, and an act whose line can't be written doesn't happen. Refusals are lines too. Each line says who acted and with which agent, the act (Restart, Failover, Stop, Start, Take Backup or Reschedule Maintenance for an Operate), the server and its resource group, when, how it ended, and for an act the reason given and the correlation id Azure's activity log keeps it under (a backup also its name). A Read SQL Text line names the slow-log range read, and a Read Logs line the log, the kinds of line, the range and the search, never a statement or a line.
+
+`planton azure-mysql access-log` lists the lines, newest first. It narrows by server (its slug with `--env`, or `-r`, as every `planton azure-mysql` verb names it, or nothing for every server), act (`--act look|read-sql-text|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_azure_mysql_access_entries`.
+
+Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the server page's header has **Access Log**, narrowed to that server.
+
+This is the answer to "who restarted it?": Azure's activity log names only the identity Planton acts as, and logs a failover as "Restart MySQL Server", the same entry as a restart. Because Planton hands Azure the line's id as the correlation id, the server's Events name the act exactly and who made it ("Forced failover through Planton by Arjun Mehta", or "by Arjun Mehta (via Claude Code)"), and the line also says why. An entry made outside Planton names the identity Azure saw; Planton can't say more.
 
 ## When Azure refuses
 

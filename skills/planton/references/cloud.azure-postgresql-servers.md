@@ -100,7 +100,7 @@ planton azure-postgres apply-maintenance-now quotes-db 8V6R-9DG --env staging
 - `reschedule-maintenance <event> --to <time>` moves a planned event (by the id `maintenance` lists, after the server) to a later start, no later than its deferral deadline; `apply-maintenance-now <event>` has Azure start it within minutes.
 - None changes what the server declares.
 - Each asks first; `--yes` is that yes ahead of time, and without a terminal the CLI refuses and prints the command with `--yes`. A protected environment asks why: the CLI prints your command with `--reason` added.
-- Each is a line in the organization's Access Log before Azure is asked, and Azure keeps the act under that line's id as its correlation id, so the server's Events name the act. The command returns once Azure accepted it, with the line and the correlation id, and points at the read that follows it. Azure refusing an act in the server's state now is said in Azure's words.
+- Each is a line in the organization's Access Log before Azure is asked, and Azure keeps the act under that line's id as its correlation id, so the server's Events name the act. The command returns once Azure accepted it, with the line and the correlation id, and points at the read that follows it. Azure refusing an act in the server's state now is said in Azure's words. Azure accepts a maintenance act first and settles it afterwards, so one it can't carry out (an event it no longer holds) shows as Failed in the server's Events, under the act.
 - There is no MCP tool for these: an agent runs them through the CLI, only in an environment that isn't protected.
 
 ## Who may look and act
@@ -111,6 +111,22 @@ planton azure-postgres apply-maintenance-now quotes-db 8V6R-9DG --env staging
 - A coding agent looks wherever its person may, and reads SQL text and logs and acts only in an environment that isn't protected. The size, storage, version, high availability, parameters, backups setup, maintenance window and replicas change through the component.
 - A replica's own state shows on its primary's page only where you may also look in the replica's environment.
 - Every look and act is a line in the organization's Access Log.
+
+## Who did what: the Access Log
+
+```bash
+planton azure-postgres access-log quotes-db --env staging --act operate --since 168h
+planton azure-postgres access-log -r AzurePostgresqlFlexibleServer/quotes-db --env staging --person arjun@acme.example
+planton azure-postgres access-log --env prod --act read-sql-text --since 2026-12-01
+```
+
+Planton writes each look, SQL text read, log read and act as an Access Log line before Azure is asked, and an act whose line can't be written doesn't happen. Refusals are lines too. Each line says who acted and with which agent, the act (Restart, Planned or Forced Failover, Stop, Start, Take Backup, Reschedule Maintenance or Apply Maintenance Now for an Operate), the server and its resource group, when, how it ended, and for an act the reason given and the correlation id Azure's activity log keeps it under (a backup also its name). A Read SQL Text line names the Query Store window or range read, and a Read Logs line the log, the kinds of line, the range and the search, never a statement or a line.
+
+`planton azure-postgres access-log` lists the lines, newest first. It narrows by server (its slug with `--env`, or `-r`, as every `planton azure-postgres` verb names it, or nothing for every server), act (`--act look|read-sql-text|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_azure_postgresql_access_entries`.
+
+Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the server page's header has **Access Log**, narrowed to that server.
+
+This is the answer to "who restarted it?": Azure's activity log names only the identity Planton acts as, and logs a failover as "Restart PostgreSQL server", the same entry as a restart. Because Planton hands Azure the line's id as the correlation id, the server's Events name the act exactly and who made it ("Planned failover through Planton by Arjun Mehta", or "by Arjun Mehta (via Claude Code)"), and the line also says why. An entry made outside Planton names the identity Azure saw; Planton can't say more.
 
 ## When Azure refuses
 
