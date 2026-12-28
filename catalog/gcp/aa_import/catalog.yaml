@@ -518,7 +518,9 @@ spec:
     - terraform_type: google_compute_instance
       pulumi_type: gcp:compute/instance:Instance
       id_format: "projects/{project_id}/zones/{zone}/instances/{instance_name}"
-      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection]
+      # allow_stopping_for_update is the provider's own permission to stop the
+      # VM for an update; Google never stores it, so an import reads it unset.
+      config_only_attributes: [deletion_policy, labels, terraform_labels, deletion_protection, allow_stopping_for_update]
     - terraform_type: google_compute_instance_group_manager
       pulumi_type: gcp:compute/instanceGroupManager:InstanceGroupManager
       id_format: "projects/{project_id}/zones/{zone}/instanceGroupManagers/{mig_name}"
