@@ -2628,3 +2628,30 @@ questions:
       - skill: planton
         file: references/cloud.rds-databases.md
         pattern: 'People and agents never get AWS credentials from Planton'
+  - id: security-lead-asks-who-restarted-a-cloud-sql-instance
+    persona: security lead
+    question: >
+      booking-db restarted at 14:00 today. Cloud SQL's operations only name
+      Planton's service account. Can Planton tell me who did it, and why?
+    answer: >
+      Yes. Every act through Planton is an Access Log line written before
+      Google is asked, naming the person, the agent and the reason, with
+      Google's operation name. `planton cloudsql access-log booking-db --env
+      staging --act operate` or the tool `list_cloud_sql_access_entries`
+      lists it; the instance's operations read "Restarted through Planton"
+      with the line. Owners, Infrastructure Admins and Auditors read every
+      line; anyone else their own. A restart outside Planton names the Google
+      account that started it.
+    checks:
+      - skill: planton
+        file: references/cloud.cloud-sql-databases.md
+        pattern: '"Restarted through Planton"'
+      - skill: planton
+        file: references/cloud.cloud-sql-databases.md
+        pattern: '--act look\|read-logs\|operate'
+      - skill: planton
+        file: references/cloud.cloud-sql-databases.md
+        pattern: '`list_cloud_sql_access_entries`'
+      - skill: planton
+        file: references/cloud.cloud-sql-databases.md
+        pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'

@@ -1,6 +1,6 @@
 ---
 title: Working in a Cloud SQL Instance Through Planton
-description: A Cloud SQL instance Planton deployed (a GcpCloudSql, a primary or a read replica, each its own component), read without a Google Cloud login. Covers its status, metrics and operations with who started each, what is slow (Query insights: the load and what it is, the normalized queries, databases, users, tags and client addresses), its logs (each error with its statement, restarts and failovers placed), the Access Log, who may look or read logs, the MCP tools, and what a refusal means. Read when someone asks how a Cloud SQL database is doing, whether it failed over, who restarted it, what is slow, which query holds the lock, which app sends the load, or what the database logged.
+description: A Cloud SQL instance Planton deployed (a GcpCloudSql, a primary or a read replica, each its own component), read without a Google Cloud login. Covers its status, metrics and operations with who started each, what is slow (Query insights: the load and what it is, the normalized queries, databases, users, tags and client addresses), its logs (each error with its statement, restarts and failovers placed), backups, maintenance and restoring to a new instance, restarting, failing over and backing up as recorded acts, who did what (the Access Log), who may look, read logs or act, the MCP tools, and what a refusal means. Read when someone asks how a Cloud SQL database is doing, whether it failed over, who restarted it, what is slow, which query holds the lock, which app sends the load, what the database logged, whether and to when it can be restored, or to restart, fail over or back it up.
 ---
 
 # Working in a Cloud SQL Instance Through Planton
@@ -103,7 +103,23 @@ planton cloudsql backup booking-db --env staging --description "before migration
 - Restarting, failing over and backing up is Operate: Cloud SQL Operator, a Developer seat or the Owner in the component's environment; an organization-wide grant stops at a protected environment, where only a grant made there acts. The Infrastructure Admin, the Auditor and the Release Approver don't act.
 - A coding agent looks wherever its person may, and reads logs and acts only in an environment that isn't protected. The machine, flags, backups setup, windows and replicas change through the component.
 - A replica's own state shows on its primary's page only where you may also look in the replica's environment.
-- Every look, log read and act is a line in the organization's Access Log; a log read's line names the log, the kinds of line, the range and the search, never a line; an act's names the act and why.
+- Every look, log read and act is a line in the organization's Access Log ([below](#who-did-what-the-access-log)).
+
+## Who did what: the Access Log
+
+```bash
+planton cloudsql access-log booking-db --env staging --act operate --since 168h
+planton cloudsql access-log -r GcpCloudSql/booking-db --env staging --person sarah@acme.example
+planton cloudsql access-log --env prod --act read-logs --since 2026-12-01
+```
+
+Planton writes each look, log read and act as an Access Log line before Google is asked, and an act whose line can't be written doesn't happen. Refusals are lines too. Each line says who acted and with which agent, the act (Restart, Failover or Create Backup for an Operate), the instance and its project, when, how it ended, and for an act the reason given and Google's operation name (a backup also its run id). A Read Logs line names the log, the kinds of line, the range and the search, never a line.
+
+`planton cloudsql access-log` lists the Cloud SQL lines, newest first. It narrows by instance (its slug with `--env`, or `-r`, as every `planton cloudsql` verb names it, or nothing for every instance), act (`--act look|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_cloud_sql_access_entries`.
+
+Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the instance page's header has **Access Log**, narrowed to that instance.
+
+This is the answer to "who restarted it?": Cloud SQL's operations name only the account Planton reads as, so an act through Planton reads "Restarted through Planton" with its Access Log line, and the line names the person and why. An operation started outside Planton names the Google account that started it; Planton can't say more.
 
 ## When Google refuses
 
