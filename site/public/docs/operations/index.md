@@ -110,6 +110,18 @@ The Cloud Run services, jobs and worker pools Planton deployed open from the ser
 
 See [Cloud Run Operations](/docs/operations/cloud-run-operations) for the full reference.
 
+### Amazon S3
+
+The S3 buckets Planton deployed open from the component that deploys them, with nobody needing an AWS login:
+
+- **Objects** — Folders and objects as the S3 console lists them, versions included, with a preview of text, JSON, CSV and logs
+- **Files** — Download, upload and delete, a whole folder included, on links that go straight between your machine and S3
+- **Who can reach it** — S3's own answer to whether the bucket is public, its policy in plain words, and each setting beside what Planton applied
+- **Size over time** — S3's daily size and object count, and the largest folders
+- **Who may do what** — S3 Viewer, S3 Reader and S3 Editor by environment, and every act in the Access Log
+
+See [Amazon S3 Buckets](/docs/operations/s3-operations) for the full reference.
+
 ### AWS, GCP, and Azure (Resource Browsing)
 
 Cloud Ops extends beyond Kubernetes with resource listing operations across three major cloud providers:
@@ -120,7 +132,7 @@ Cloud Ops extends beyond Kubernetes with resource listing operations across thre
 | **GCP** | List Compute Engine instances, open the Cloud Storage buckets Planton deployed |
 | **Azure** | List Virtual Machines; browse, read, upload, delete and undelete blobs in a storage account Planton deployed, and see who can reach it |
 
-These operations currently support admin mode only. Developer mode for non-Kubernetes providers will be available as the infra catalog expands to cover more resource kinds.
+An S3 bucket, a Cloud Storage bucket and an Azure storage account Planton deployed open in developer mode: each person acts by their role in the bucket's environment. The other listings support admin mode only.
 
 See [Resource Browser](/docs/operations/resource-browser) for the full reference.
 
