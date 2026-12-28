@@ -13,7 +13,7 @@ tags:
 
 # Resource Browser
 
-Beyond Kubernetes, Cloud Ops provides resource listing operations across AWS, GCP, and Azure. List EC2 instances, Compute Engine VMs, Azure VMs, and Blob Storage containers, and open the Amazon S3 and Cloud Storage buckets Planton deployed — all from the Planton CLI, all routed through the secure tunnel without distributing cloud console credentials.
+Beyond Kubernetes, Cloud Ops provides resource listing operations across AWS, GCP, and Azure. List EC2 instances, Compute Engine VMs and Azure VMs, and open the Amazon S3 buckets, Cloud Storage buckets and Azure storage accounts Planton deployed — all from the Planton CLI, all routed through the secure tunnel without distributing cloud console credentials.
 
 ## Why It Matters
 
@@ -144,26 +144,20 @@ The `list` command (also aliased as `ls`) accepts the following flags:
 | `-g, --resource-group` | No | — | Filter VMs to a specific resource group |
 | `--output` | No | table | Output format: `table`, `json`, `yaml` |
 
-### List Blob Storage Containers
+### Azure Blob Storage
 
-List blob containers in an Azure Storage account:
+A storage account Planton deployed opens from its component's page with **Open in Blob Storage**, and from the terminal:
 
 ```bash
-planton azure storage container list --connection azure-prod \
-  --subscription my-subscription-id \
-  -g my-resource-group \
-  --storage-account mystorageaccount
+planton blob list https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/
+planton blob download https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/Q-1001/quote.pdf ./quote.pdf
+planton blob upload ./quote.pdf https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/Q-1001/quote.pdf
+planton blob delete https://acmequotesdev.blob.core.windows.net/quote-documents/drafts/old-quote.pdf
+planton blob undelete https://acmequotesdev.blob.core.windows.net/quote-documents/drafts/old-quote.pdf
+planton blob access https://acmequotesdev.blob.core.windows.net
 ```
 
-| Flag | Required | Default | Description |
-|------|----------|---------|-------------|
-| `--subscription` | Yes | — | Azure subscription ID |
-| `-g, --resource-group` | Yes | — | Resource group containing the storage account |
-| `--storage-account` | Yes | — | Azure Storage Account name |
-| `--connection` | No | — | Azure connection slug (uses default if empty) |
-| `--env` | No | — | Environment slug for default connection resolution |
-| `--prefix` | No | — | Filter container names by prefix |
-| `--output` | No | table | Output format: `table`, `json`, `yaml` |
+Looking at an account needs Blob Storage Viewer; reading a blob needs Blob Storage Reader; uploading, deleting and undeleting need Blob Storage Editor, in the account's environment. Each act is recorded in your organization's Access Log before it runs. Planton reads with Microsoft Entra ID and never uses the account's keys. Storage accounts Planton didn't deploy aren't listed.
 
 ## Connection Resolution
 
