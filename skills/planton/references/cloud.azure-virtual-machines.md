@@ -12,7 +12,7 @@ A person asks whether an Azure VM is up, why it stopped answering, why it won't 
 A VM is named by the AzureVirtualMachine infra component that deploys it, a scale set by its AzureVirtualMachineScaleSet component.
 
 - `<slug> --env <env>`, or `-r AzureVirtualMachine/<slug> --env <env>`. A bare slug is a VM, or a scale set when no VM has it; it means a scale set on `instances` and `activity`.
-- One of a scale set's Flexible instances by the scale set and the instance's name: `quote-pdf-workers --instance quote-pdf-workers_f7ae8025 --env dev`. It is read and acted on only while Azure says it belongs to the scale set, and judged as the scale set.
+- One of a scale set's Flexible instances by the scale set and the instance's name: `quote-pdf-workers --instance-name quote-pdf-workers_f7ae8025 --env dev`. It is read and acted on only while Azure says it belongs to the scale set, and judged as the scale set.
 - The whole `-r <org>/<env>/AzureVirtualMachine/<slug>`, or the component's id. In a script, write the whole form.
 
 An environment left out is found among those the component lives in. On the platform-tools arm, `find_azure_vms` lists VMs and scale sets, each row with its `kind`; `get_azure_vm` takes `org`, `env` and `slug`, plus `instance` for a scale set's instance, and `part` (overview, network, disks or connect); `get_azure_vm_metrics` reads the charts, `read_azure_vm_boot_log` the serial log, `get_azure_vm_scale_set` a scale set (`part`: overview, instances, health, upgrades or activity), and `list_azure_vm_access_entries` the Access Log.
@@ -80,9 +80,9 @@ planton azure-vm activity quote-pdf-workers --env dev --days 7
 planton azure-vm show quote-pdf-workers --env dev
 ```
 
-- `instances` lists each instance with its power state and its application health in Azure's own words ("The VM is reporting itself as healthy", "The VM health is unknown"), whether it runs the latest model where Azure says, and its protection; then how the scale set monitors health (the Application Health extension, a load balancer probe, or nothing) and whether automatic repairs are on. A Flexible instance is a virtual machine of its own: every VM verb reads it with `--instance`.
+- `instances` lists each instance with its power state and its application health in Azure's own words ("The VM is reporting itself as healthy", "The VM health is unknown"), whether it runs the latest model where Azure says, and its protection; then how the scale set monitors health (the Application Health extension, a load balancer probe, or nothing) and whether automatic repairs are on. A Flexible instance is a virtual machine of its own: every VM verb reads it with `--instance-name`.
 - **Unknown is not healthy.** The Application Health extension reads Unknown when the app's answer says neither healthy nor unhealthy (a 200 with no body, for its rich health states), and automatic repairs treat Unknown as unhealthy once the grace period ends: they replace the instance, and the replacement reads Unknown again until the probe answers `{"ApplicationHealthState":"Healthy"}`. The probe is the component's `extensions` entry; its fix goes through the component.
-- `activity` prints what Azure did to the instances, newest first, from Azure's activity log (90 days; `--days` up to 90, 7 by default): each repair and the instance it replaced, and the instances created or deleted after a change to the scale set, with who changed it. A change Planton's connection made names the Planton change that applied at that moment, as a match by time, never as proof.
+- `activity` prints what Azure did to the instances, newest first, from Azure's activity log (90 days; `--days` up to 90, 7 by default): each repair and the instance it replaced, and the instances created or deleted after a change to the scale set, with who changed it: a person by their handle, an application that changed it while a Planton run applied the scale set as that run ("divya's run"), any other application as "an Azure application" (its object id is in `-o json`), and Azure itself for a repair. A change Planton's connection made names the Planton change that applied at that moment, as a match by time, never as proof.
 - `show` on a scale set prints its size, capacity, zones, health monitor, automatic repairs, upgrade policy (Manual, Automatic or Rolling) and its latest rolling upgrade, and what it costs a month.
 - **A scale set's instance is restarted, not stopped, while automatic repairs are on.** Azure marks an instance whose health endpoint can't be reached Unhealthy and repairs replace it, so Start and Stop on one are refused then; `restart` still works. Change the instance count instead.
 - **The instance count changes through the component** (its `instances` field, the console's Scale…). Azure, not Planton, picks which instance a scale-in removes, and its policy doesn't prefer an unhealthy one: on Northmere it removed the healthy instance and kept the unknown one.
@@ -115,7 +115,7 @@ Each act is its own permission on Azure VMs, held in an environment, for VMs and
 
 ```bash
 planton azure-vm access-log quote-pdf-renderer --env dev --act power
-planton azure-vm access-log quote-pdf-workers --instance quote-pdf-workers_f7ae8025 --env dev --act shell
+planton azure-vm access-log quote-pdf-workers --instance-name quote-pdf-workers_f7ae8025 --env dev --act shell
 ```
 
 Every look, read and act is a line in the organization's Access Log before Azure is asked; a person following one VM's serial log is one line for ten minutes, and a screenshot is a line of its own. A power act's line id is the correlation id Azure's own Activity Log keeps it under. A line on one of a scale set's instances names the scale set. On the platform-tools arm, `list_azure_vm_access_entries` reads the same lines.
