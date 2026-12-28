@@ -12,7 +12,12 @@ spec:
               reach: target
             - key: JoinVnetIntegrationSubnet
               reach: target
+            - key: AssignUserManagedIdentities
+              reach: target
+            - key: ReadContainerStart
+              reach: target
           granted_permissions:
+            - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
             - Microsoft.Network/virtualNetworks/read
             - Microsoft.Network/virtualNetworks/subnets/join/action
             - Microsoft.Network/virtualNetworks/subnets/read
@@ -27,14 +32,16 @@ spec:
             - Microsoft.Web/sites/config/Write
             - Microsoft.Web/sites/config/delete
             - Microsoft.Web/sites/config/list/Action
+            - Microsoft.Web/sites/containerlogs/action
           import:
             attributes_supplied:
                 - web_app_id
             recipe_digest: 1f23e720379f81c4930f82c5d63d3dd9cd6a6ec93895408d2ad3a65a47a7c549
             result: round_tripped
-          module_digest: 9c0606440e721cad2e6121a211bce795e6a2776df278391a1e5c761708e47ad2
-          proven_on: "2026-12-22"
+          module_digest: 5860aabeb5d0291e3669e93a5146971e960e690f6c4a87cc33fbe104207f713b
+          proven_on: "2026-12-28"
           scenarios:
+            - container
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since bb8f3c3dec; last live run 2026-12-22'
-          update_act: none
+          source: e2e-prove run on 2026-12-28T19:02:21Z
+          update_act: in_place

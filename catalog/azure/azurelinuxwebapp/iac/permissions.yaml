@@ -42,12 +42,12 @@ spec:
       - purpose: AssignUserManagedIdentities
         actions:
           - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
-        provenance: derived
+        provenance: proven
         privilege: uses_identity
         notes: "Required only when identity carries USER_ASSIGNED / SYSTEM_AND_USER_ASSIGNED identities -- ARM checks assign/action on every identity referenced in the site payload, service-side; the modules only pass the resolved identity IDs. The identity the app pulls images with (container_registry_managed_identity_client_id) and the one it reads Key Vault references with (key_vault_reference_identity_id) must already be attached in the identity block, so they add no separate grant."
       - purpose: ReadContainerStart
         actions:
           - Microsoft.Web/sites/containerlogs/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         notes: "The modules never read the container log; a deploying platform's online check does, with this kind's own reads: a container that fails to start (an image it cannot pull, a port that never answers App Service's HTTP ping) leaves the site's state Running, and App Service writes its start verdict only to the container log. The check reads the site and its config with the ManageWebApp reads above."
