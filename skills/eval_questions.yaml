@@ -2272,6 +2272,27 @@ questions:
       - skill: planton
         file: references/cloud.ec2-instances.md
         pattern: '(?s)An\s+agent\s+is\s+refused\s+them,\s+so\s+when\s+its\s+person\s+wants\s+one,\s+give\s+them\s+the\s+command'
+  - id: azure-vm-agent-stop-for-weekend
+    persona: coding agent
+    question: >
+      Divya asks you to stop the Azure VM quote-pdf-renderer in dev for the
+      weekend so it stops billing. Its status reads Stopped. What do you do?
+    answer: >
+      A coding agent never starts, restarts or stops a VM: name the command for
+      Divya to run, `planton azure-vm deallocate quote-pdf-renderer --env dev`.
+      Stopped is not deallocated: a VM the guest shut down still bills compute,
+      and deallocate (the portal's Stop) ends it. There is no stop command,
+      because az vm stop keeps the bill.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: 'planton azure-vm deallocate quote-pdf-renderer --env dev'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: '(?s)You\s+never\s+start,\s+restart\s+or\s+stop\s+a\s+VM'
+      - skill: planton
+        file: references/cloud.azure-virtual-machines.md
+        pattern: '(?s)Deallocate\s+is\s+the\s+portal.s\s+Stop'
   - id: azure-vm-agent-why-no-shell
     persona: coding agent
     question: >
