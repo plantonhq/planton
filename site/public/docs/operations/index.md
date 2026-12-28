@@ -98,6 +98,18 @@ Both modes work for looking, logs, shells and changes. Placing a namespace, Team
 
 See [Kubernetes Operations](/docs/operations/kubernetes-operations) for the full reference.
 
+### Cloud Run
+
+The Cloud Run services, jobs and worker pools Planton deployed open from the service or component that deploys them, with nobody needing a Google login:
+
+- **Is it serving** — The URL, where traffic goes, each revision's readiness in Cloud Run's words, and the Planton change behind it
+- **Logs** — Cloud Logging, live, for a service, a revision, an instance, or a job's execution, task and attempt
+- **Traffic and instances** — Moved through the service's own environment, so every later deploy keeps the move
+- **Jobs** — Each execution's tasks and attempts, and Execute, as declared or with its own task count and timeout
+- **Who may do what** — Cloud Run Observer and Cloud Run Operator by environment, and every act in the Access Log
+
+See [Cloud Run Operations](/docs/operations/cloud-run-operations) for the full reference.
+
 ### AWS, GCP, and Azure (Resource Browsing)
 
 Cloud Ops extends beyond Kubernetes with resource listing operations across three major cloud providers:
@@ -139,6 +151,7 @@ This architecture means:
 ## Related Documentation
 
 - [Kubernetes Operations](/docs/operations/kubernetes-operations) — The cluster dashboard, logs, shells, changes, sharing a cluster and the access log
+- [Cloud Run Operations](/docs/operations/cloud-run-operations) — Cloud Run services, jobs and worker pools: serving, logs, traffic, executions, who may do what and the access log
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
 - [Runner](/docs/runner) — The secure execution agent that Cloud Ops routes operations through
 - [Connections](/docs/connections) — Credential and integration management, including default connection resolution
