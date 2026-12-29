@@ -30,13 +30,13 @@ spec:
             - opentelemetry.io/opentelemetrycollectors:update
             - opentelemetry.io/opentelemetrycollectors:watch
           import:
-            recipe_digest: efc02d67bded6f885142492b6f0284e639818fbd52d884e0a88227a0486b8875
+            recipe_digest: 6db7a80f2c08e2e5d83538fcc9c401f0911e87d8aa88abacf12fb24fb71b4f1e
             result: round_tripped
-          module_digest: c4a4ddb1c55ae271894397389782ebcbfd965d80951d81630375ec220261b743
+          module_digest: 4e62d2a941bb989290656ea4127a54597880822456db7ee91f397410b3c47ccc
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-pipeline
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-26T17:19:12Z
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

@@ -30,13 +30,13 @@ spec:
             - flink.apache.org/flinkdeployments:update
             - flink.apache.org/flinkdeployments:watch
           import:
-            recipe_digest: 3dc8807e46699af2a10efa03406df00c7be8e40501c172df99c656f1b0729335
+            recipe_digest: b7b63eef000055083c31a7f48fdd352951649de5b9d3ce0483bfd8fd81190e8d
             result: round_tripped
-          module_digest: eb4c79c73c04b52c19028f29f73e05ea9b6250f6e3c6afcd820817aa23bbfc1b
+          module_digest: 8a9051657e7fba26a75e8f3779fdbd43890d02dfa76c5b7ab44cc6d7c952dc1a
           proven_on: "2026-12-26"
           scenarios:
             - application
             - behavioral-recovery
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

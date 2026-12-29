@@ -137,13 +137,13 @@ spec:
             attributes_supplied:
                 - bytes_value
                 - password_value
-            recipe_digest: b5d07fd3ae255d83a087509c038df9ac2680ed90bd5f7b610ab0a64c40664513
+            recipe_digest: 89e5fc8f81dcd56a011beaf780f6fd3b68cf40e2ceb9ad3cadc53bb7e0dfa769
             result: round_tripped
-          module_digest: 5cffafa6b88a4595954216d9dbb8725890459860db8f15ac2289b9346b850c88
+          module_digest: eccf66509099c69fc028b27ec63380c01d85f0fa1b2e901cb6801c4fa10511ce
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-dag-delivery
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

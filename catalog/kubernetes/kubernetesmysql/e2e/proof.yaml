@@ -41,13 +41,13 @@ spec:
             - pxc.percona.com/perconaxtradbclusters:update
             - pxc.percona.com/perconaxtradbclusters:watch
           import:
-            recipe_digest: 7da5ad420ec04dd5625478380fe75b461662751ef4c86173bb2c21e6d1c8cdf5
+            recipe_digest: f3aa7440577f58c6d6449780b3a49898ac6a08425cb5ce257847053a2fbce5cc
             result: round_tripped
-          module_digest: 56f72c37a86ba46a97744d62596c9240f9784ecf7e8790e18354ba40a25a782d
+          module_digest: 891bc9d0d331a19ab91f7ebadf0a74cc0988db1f9b8a3d07419bde5f21b818b8
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-durability
             - minimal
             - with-backup
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

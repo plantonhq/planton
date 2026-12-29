@@ -30,13 +30,13 @@ spec:
             - opensearch.opster.io/opensearchclusters:update
             - opensearch.opster.io/opensearchclusters:watch
           import:
-            recipe_digest: 87439f4e495dfe38984ddbde407494b276ee86e50f61e4f81f8cebb4348d7ec4
+            recipe_digest: 43320f11cf23f81fdc1eae78badf9c23b926357045f4e2736d3b970506c5fe3f
             result: round_tripped
-          module_digest: a098f37152b411ced41b71d3cd04f18e1564a459939283150362304f8b88f5af
+          module_digest: 4969ad24ea46a70b905249540af267397a64a95bf0c66c6e16428b45e7ce6492
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-durability
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

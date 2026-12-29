@@ -92,13 +92,13 @@ spec:
             - monitoring.coreos.com/servicemonitors:update
             - monitoring.coreos.com/servicemonitors:watch
           import:
-            recipe_digest: f1aa0b77972a4725d2eb04ca1cc41fe3a3c0b60718b84623bcda569a18e802c3
+            recipe_digest: 9f43a5f71ae95653398186d89ca9e47966d92af330c97a7ad358f683acd84ccd
             result: round_tripped
-          module_digest: 2da2f5976a69f482b52b3ab58fc93efff3b95e12afb2bef38c8fd1d0c437659a
+          module_digest: 3bd9e77f19c761c599cb48b66f264a70c832a58d95e1325f04d82aa904f5c451
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-state
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-26T18:25:10Z
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

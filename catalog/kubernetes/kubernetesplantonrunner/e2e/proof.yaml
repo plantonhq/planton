@@ -60,11 +60,11 @@ spec:
             - apps/deployments:watch
             - apps/replicasets:list
           import:
-            recipe_digest: e7e94ce6a7591b40de714df3ec407ac380a1e0eb233192f5f611276f9d98e50c
+            recipe_digest: a2356eb84c39958967770ec52c480434fd2578b5ac104c3aea93f4d91a4385e2
             result: round_tripped
-          module_digest: 2bd4c30e892204046717d6d8477b4e0e06ca4d8be4d59aef70508ef3949145d0
+          module_digest: 8c43e18a7d2beed62bab7a8508c5cfda447ebb886046299e02011aaba4b27484
           proven_on: "2026-12-26"
           scenarios:
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

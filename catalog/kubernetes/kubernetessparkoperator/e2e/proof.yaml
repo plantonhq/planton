@@ -111,12 +111,12 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: 06e946ac957aa4ce3fff42ba80e0b2e07e1cf0b2aac9e17e93eebe5154428a9f
+            recipe_digest: 0eb261e03df882a8bf317f5ddae96c8c57cc2da148f1e58e6d7e12cded8a3f27
             result: round_tripped
-          module_digest: 1055015170ea7f21f3b5ec810d536f9cba68d3385f224a9ed87413038144fe0b
+          module_digest: ca2a16a886801ef1a4c00e9ae6e7777b88995a574ae690e6c21f510fc0713a55
           proven_on: "2026-12-26"
           scenarios:
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

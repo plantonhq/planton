@@ -41,13 +41,13 @@ spec:
             - kafka.strimzi.io/kafkaconnects:update
             - kafka.strimzi.io/kafkaconnects:watch
           import:
-            recipe_digest: a668d565fbd0bec72406926ddd0dd5b09f27fa31b39273e7c0c80873a8224579
+            recipe_digest: dfd4c71dc55a8db70f3abf3634400cf338c781171adbfb8643823c1bb10c1be3
             result: round_tripped
-          module_digest: fb67d5ea84a4b6992e16ad9bfb4f3aa02867b9081f34a3d25c09da2daf7bb70d
+          module_digest: ffefa3b5603d21d5408e9508940d491c3a22938dfccb846d11288ec34fa1601d
           proven_on: "2026-12-26"
           scenarios:
             - minimal
             - oci-plugins
             - tuned-full
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

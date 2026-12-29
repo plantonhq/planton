@@ -24,9 +24,9 @@ spec:
             - /namespaces:patch
             - /namespaces:update
           import:
-            recipe_digest: 4de491b88b280d37cbe807949932e2b5ebdfa1d19528515f3447f79b5d9ad407
+            recipe_digest: d21932030f284991dff688195ddff8c83cc3170ebf81eee5ce85dd00287ed8dd
             result: round_tripped
-          module_digest: b6b89369b1e440dbdba05a4500e5647992467bbf257a83473921f3e1c918abd5
+          module_digest: 54c42f6e140313248df16a9f0556d59b7c990a2c2ac2c192b6953b2207ec00f2
           proven_on: "2026-12-25"
           scenarios:
             - cluster-crd-instance
@@ -34,5 +34,5 @@ spec:
             - minimal
             - multi-doc
             - namespace-defaulting
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since a61be53ca6; last live run 2026-12-25'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-25'
           update_act: none

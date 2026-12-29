@@ -79,12 +79,12 @@ spec:
             - rbac.authorization.k8s.io/rolebindings:patch
             - rbac.authorization.k8s.io/rolebindings:update
           import:
-            recipe_digest: fbd42f3e57b8b69ebefcbffdb1f907fb3df33c3efdd1ad126c66a086d3f47fad
+            recipe_digest: 86db22c18711382c017f549d0b1be85602cda85a19ad53a55e4ea688d157c5c1
             result: round_tripped
-          module_digest: 2eeb7294ac25e551e2956f604618185a7be0ba8add71f879d2ac22832518d5f7
+          module_digest: 0e1b2b93d47fcd13ee12863c773ed95f4f10a2b39f49e13adf17e01f5cae6b26
           proven_on: "2026-12-26"
           scenarios:
             - minimal
             - tuned-full
-          source: e2e-prove run on 2026-12-26T17:19:12Z
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

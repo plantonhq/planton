@@ -68,13 +68,13 @@ spec:
             - postgresql.cnpg.io/scheduledbackups:update
             - postgresql.cnpg.io/scheduledbackups:watch
           import:
-            recipe_digest: c4f4fd1fe123a00b944e465156b61fecbd35549050aa1e3065fb75010be8cc47
+            recipe_digest: 884c959ceb8576786231171569e9f0926fd3872963ea220b0569bf2f1d9cfe27
             result: round_tripped
-          module_digest: 74e5f81e9d30b99645db2625764ad644174be1a2e605c2d8db430ed607679c4b
+          module_digest: bb964ef0cbfb052951b17963b6599e6bf5f200084b788723c9a9a50386c1e59d
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-failover
             - minimal
             - with-backup
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since ac06ee5548; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

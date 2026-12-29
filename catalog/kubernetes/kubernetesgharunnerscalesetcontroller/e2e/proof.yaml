@@ -97,12 +97,12 @@ spec:
             - rbac.authorization.k8s.io/roles:update
             - rbac.authorization.k8s.io/roles:watch
           import:
-            recipe_digest: 75cdbaa7ee78733a44ab66fa47936910bc3b862f72b2ea2a64ea12667a93b644
+            recipe_digest: 52e9c05d63e3bd85910ab836c41e499b0b6954b9d257abcf830c8944d21ec12f
             result: round_tripped
-          module_digest: fbdd67d294ec97643aafbb4ef301527a219efd0393bffbe52c7f65673afb26ba
+          module_digest: 10aee8f1fde89e882ff6b789cccec4e085fe04494c143d3d442d3c6a6b8ec6a9
           proven_on: "2026-12-26"
           scenarios:
             - full-surface
             - minimal
-          source: e2e-prove run on 2026-12-26T17:19:12Z
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

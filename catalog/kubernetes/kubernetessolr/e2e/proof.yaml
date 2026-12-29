@@ -28,12 +28,12 @@ spec:
             - solr.apache.org/solrclouds:update
             - solr.apache.org/solrclouds:watch
           import:
-            recipe_digest: 217d1d693519c11c0327278cc770d6512d26dbf975d8cac7a419ab73bd40cfda
+            recipe_digest: e7a21a38e08371e68afbe8ede8617253f9c292b75c38e59045422567e0447432
             result: round_tripped
-          module_digest: a9a3822b8f2c4ca66d03a20bb4a45dd85a381ee70058ad41c5d63b481ec857a4
+          module_digest: 6ea302efa713769fc0ff2c5c25ec74f0ae3019db65317c4f0d5ca382bd65d6d7
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-collection
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

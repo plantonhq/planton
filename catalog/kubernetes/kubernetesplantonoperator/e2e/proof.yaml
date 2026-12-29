@@ -93,15 +93,15 @@ spec:
           import:
             attributes_supplied:
                 - release_name
-            recipe_digest: 325b7771b2d193a9f62c4873d76efae6d4af5309ee6385e3ad17ad8023c4875e
+            recipe_digest: d9bfa7753f61ac88c7a269122e4c708f97d628ce1834962cb17bb9e9a3d0864c
             result: round_tripped
-          module_digest: 7e0f0a42cae24d3f8497186f15f1cd63f31a664b2678e5bb9b281a704ab07818
+          module_digest: 9d827f4177dee559e2d797667b9032aaefaeceadb8d0f9daf80bbaabfea6767a
           proven_on: "2026-12-26"
           scenarios:
             - full-surface
             - least-privilege
             - minimal
-          source: e2e-prove run on 2026-12-26T17:19:12Z
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: updated
         - engine: pulumi
           granted:

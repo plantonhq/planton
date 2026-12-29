@@ -125,9 +125,9 @@ spec:
             - rbac.authorization.k8s.io/roles:watch
           import:
             reason: 'plan after blind re-import updates kubernetes_job_v1.agent_reader[0].spec (changed: [spec timeouts wait_for_completion]) -- not a declared config-only/write-normalized attribute of kubernetes_job_v1 nor an import-normalized sub-path of the kind map'
-            recipe_digest: f02657b86e5ab2fa2e457f3ac6bd3ec84b845f92c702babac4fd4266a9f5a557
+            recipe_digest: 799c0f4488c22e5f45d619c989020f276c47c6f1ece8b73d1673644602de206a
             result: failed
-          module_digest: 6478ba63e39f09f80ef4068ee688004e2d5cd5f39010ffb1cf10a0b950f048af
+          module_digest: 1b3a6e886a4dabfff7216f9380c0ecd9caa67090598fdba4dac1227eedde1444
           proven_on: "2026-12-25"
           scenarios:
             - behavioral-agent-reader
@@ -136,5 +136,5 @@ spec:
             - behavioral-sso
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 4e061d56a1; last live run 2026-12-25'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-25'
           update_act: updated

@@ -30,13 +30,13 @@ spec:
             - ray.io/rayclusters:update
             - ray.io/rayclusters:watch
           import:
-            recipe_digest: b21bc477d957606704e8f3230cfd4d80c54fe142e84d612de84d6f878a13446f
+            recipe_digest: 172c9c105ff997097a95587bd83c30769b886ecbefd90a225b93c040970ea1f5
             result: round_tripped
-          module_digest: 696fc794fbd05da237744192379f1c5e8b424a64bf28c0fc6fc81ab274c8e12b
+          module_digest: a6445c977cdd8ddd107cfacb4caf6f26fe373aaa0c0e57cbe181ac1c6c2bc429
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-state
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

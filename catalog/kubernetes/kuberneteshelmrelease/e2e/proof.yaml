@@ -38,9 +38,9 @@ spec:
             - /secrets:watch
             - apps/replicasets:list
           import:
-            recipe_digest: 746bc449e9b2f0a2c7e0d8ac4d71813dfd22b0244585043298a3daff56539be7
+            recipe_digest: 0e8b81273c311c9e62c8f44fe2211194aaacbde456482d4dce1d8013f9b9c831
             result: round_tripped
-          module_digest: 726bb206c225a6d8bd77a59ea45b2e1acb2e5e0d7cfe2c7e6b08cc79c40c7b0e
+          module_digest: a77060325962650644d2d16497a71fd9ee234a3427bccc92b473b7deb290cc11
           proven_on: "2026-12-26"
           scenarios:
             - crds-cleanup
@@ -49,5 +49,5 @@ spec:
             - minimal
             - oci-registry
             - values-override
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: updated

@@ -30,13 +30,13 @@ spec:
             - k8s.keycloak.org/keycloaks:update
             - k8s.keycloak.org/keycloaks:watch
           import:
-            recipe_digest: 51cf4be316f1b4437b7b4bc12cbd9f2a069a7585b52b35e412ab6adb50a6a66f
+            recipe_digest: 61d190fa0ad7f568593f0274131ffea9fa28bb6ebbff3e2237927e890de73ef4
             result: round_tripped
-          module_digest: a455f2a6d69e964044db7fb7303f2e8e7be7c3438bd1b2022d7980d58210015c
+          module_digest: 4348fd8244b6d611bc695b94ce939b7172e9b44be917ee8ba58d306b00357fe6
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-durability
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

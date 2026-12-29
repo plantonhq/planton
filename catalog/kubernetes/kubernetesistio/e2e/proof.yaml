@@ -168,12 +168,12 @@ spec:
           import:
             attributes_supplied:
                 - release_name
-            recipe_digest: 3e824bc913b62e95b078a2d5f10f29ddc08483434c4dbec097438a3785efceaf
+            recipe_digest: 39c331e99e237316ba8305f9d158eaf5bd20225e53622a461b5a1c9700dc6700
             result: round_tripped
-          module_digest: e6471d51539d52c8a85c9e22436917faf9e755ced9ddf34f34174e258404be3b
+          module_digest: c1c58f4e039939366896579125889d9dc3dadbc379ce6b72b73cf010fb0c0bf9
           proven_on: "2026-12-26"
           scenarios:
             - ambient
             - minimal
-          source: e2e-prove run on 2026-12-26T17:19:12Z
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

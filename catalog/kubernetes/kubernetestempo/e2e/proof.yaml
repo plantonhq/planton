@@ -84,13 +84,13 @@ spec:
             - monitoring.coreos.com/servicemonitors:patch
             - monitoring.coreos.com/servicemonitors:update
           import:
-            recipe_digest: 57399ada9870fe8b023a4f27f6a045b58c1b3f0fd921609b9cdcc338c5c36245
+            recipe_digest: d7d0724d286686799b3b22afd9f31dacc6bf430edecc780ce34ea0c22fad3744
             result: round_tripped
-          module_digest: 93135b2fce0049f6d8e2107fa322094257cfec7bffcf56ffce2ce8fd8b93a68f
+          module_digest: 1152787184cb53fdb2d1a265f10bf3c13a112a80694b153502c7111553b36b91
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-persistence
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

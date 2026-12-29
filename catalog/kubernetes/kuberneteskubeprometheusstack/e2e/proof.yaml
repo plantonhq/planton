@@ -178,9 +178,9 @@ spec:
             - rbac.authorization.k8s.io/roles:update
           import:
             reason: 'plan after blind re-import updates kubernetes_secret_v1.alertmanager_notifications[0].data (changed: [data wait_for_service_account_token]) -- not a declared config-only/write-normalized attribute of kubernetes_secret_v1 nor an import-normalized sub-path of the kind map'
-            recipe_digest: edd989460c5cc80bc8a42cfca33a6a08eba23ce5f339a0214d1c6b4e5f53a399
+            recipe_digest: 936226dcf85e1194f2a55b4e1fde4111f5518eb632483efec37aeeab53c447ca
             result: failed
-          module_digest: 1e4c46518b7df72b2b58ea9eb99d9bc35f1f874a5ac3c717134081d737570733
+          module_digest: fdd8cd0b641f774f9275ab2fcb7ef522f58f9d201a0eb6e71750f5836cc32c45
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-alerting
@@ -188,5 +188,5 @@ spec:
             - default-rules-tuned
             - minimal
             - tuned-full
-          source: e2e-prove run on 2026-12-26T17:57:06Z
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none

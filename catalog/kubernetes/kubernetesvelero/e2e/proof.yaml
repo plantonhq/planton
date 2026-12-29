@@ -156,12 +156,12 @@ spec:
           import:
             attributes_supplied:
                 - release_name
-            recipe_digest: ead40a0f0d7259a9f25412da14d85e59f19c743c70dbd3a298517fe3f9ba8c26
+            recipe_digest: d263bd66ebfcf41d6c2a664539d5bc11a6a9e396d38318e5f9da16b059023c95
             result: round_tripped
-          module_digest: cdc1e8339a408e662fde34e9348182e0046617ba6df9426a7562b0e0d27eeabb
+          module_digest: 09c62480345c1b45ffc2c260eb04ccfe382e9b9c37d4907ce7a6739a7fb7be22
           proven_on: "2026-12-26"
           scenarios:
             - behavioral-backup-restore
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: 're-attested 2026-12-29: the module changed only by how long OpenTofu waits on a resource (a timeouts block) since 6276c3a451; last live run 2026-12-26'
           update_act: none
