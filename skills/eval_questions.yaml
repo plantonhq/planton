@@ -61,8 +61,8 @@ questions:
       Its key is the staging secret ratecard-api-key.
     answer: >
       Write one AzureLinuxWebApp for staging with the docker block empty (the deploy writes the built
-      image), the plan's ARM id in servicePlanId with App Service's own casing
-      (`/providers/Microsoft.Web/serverFarms/<plan>`), the port as the WEBSITES_PORT setting, and the
+      image), the plan's ARM id in servicePlanId (`/providers/Microsoft.Web/serverFarms/<plan>`, the
+      type in any casing), the port as the WEBSITES_PORT setting, and the
       key as an appSettings entry's secretValue. The app runs as a user-assigned identity that pulls
       the image (containerRegistryUseManagedIdentity with its client_id) and holds AcrPull from an
       AzureRoleAssignment the app depends_on, scoped to the registry's own ARM id, never the
@@ -74,7 +74,7 @@ questions:
         pattern: 'Microsoft\.Web/serverFarms/<plan>'
       - skill: planton
         file: references/service.configuring-deployments.md
-        pattern: 'refuses `serverfarms`'
+        pattern: 'with the type in any casing'
       - skill: planton
         file: references/service.pulling-private-images.md
         pattern: 'Microsoft\.ContainerRegistry/registries/<name>`, never the subscription'
