@@ -55,6 +55,7 @@ spec:
     applicationStack:
       pythonVersion: "3.12"
     healthCheckPath: /health
+    healthCheckEvictionTimeInMin: 10
   httpsOnly: true
 ```
 

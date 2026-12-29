@@ -60,6 +60,7 @@ spec:
       nodeVersion: "22-lts"
     alwaysOn: true
     healthCheckPath: "/health"
+    healthCheckEvictionTimeInMin: 10
 ```
 
 ```shell
