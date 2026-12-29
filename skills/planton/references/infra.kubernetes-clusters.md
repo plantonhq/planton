@@ -86,7 +86,7 @@ Creating a cluster spends money in the person's own account and grants add-ons p
 3. **Ask once, for exactly this plan.** Their yes is to this plan, by its digest. Under their word to carry on without asking, apply and afterwards say exactly what was destroyed or replaced.
 4. **Apply.** `planton infra cluster apply -f cluster.yaml --plan-digest <d> -m "<why, in their words>"`, or `apply_kubernetes_cluster_plan` with the same manifest, the `plan_digest` and `confirm: true`. The platform plans again and applies only while the fresh plan is the one they saw; otherwise plan again and show the new plan.
 5. **Narrate the steps.** The CLI follows the cluster's steps in the cloud's own words until it is Ready. On the tool arm, call `get_kubernetes_cluster` every minute or two and tell the person the step that runs and how long it usually takes ("Creating cluster, 9m so far, usually 13m"). A first create takes tens of minutes; Connecting is always the last step.
-6. **Explain the result.** Ready means the run reached the cluster through the Kubernetes connection it published. Say where services will answer (`https://<name>.<servicesDomain>`), the connection's name, and how the person reaches it themselves (below).
+6. **Explain the result.** Ready means the cluster and its add-ons run. Services answer at their addresses once the services domain is delegated: read `serving.delegation`, and while it says `missing`, give the person the one NS record it names. Say where services will answer (`https://<name>.<servicesDomain>`), the connection's name, and how the person reaches it themselves (below).
 
 `planton apply -f cluster.yaml` is the one-call door: it applies at once only a plan that destroys, replaces and adopts nothing, and never in a protected environment. For a new cluster, still plan first and show it: the person should see the cost before the money is spent.
 
@@ -139,7 +139,7 @@ So a service deployed into that environment answers at `https://<service>.<servi
             port: 8080
 ```
 
-The certificate is the cluster's wildcard, and it issues only once the services domain is delegated. Read `serving.delegation` from `get_kubernetes_cluster` (or `planton infra cluster status`): `delegated` means the only wait is the record ExternalDNS writes, about a minute; `missing` or `elsewhere` means the person adds the one NS record it gives (`record_name` under `parent_zone`, the values in `name_servers`) where that zone's DNS is managed, and the certificate issues after; `not_yet_public` means the record is in, and public resolvers catch up by `clears_at`. Never a workaround. Read the deployment's `domain_serving` check as `service.serving-domains.md` teaches. Only the environment the cluster lives in gets its address: other environments that deploy to the cluster by default get no address of their own (`serving.deploys_here` names them), because two environments under one wildcard would give a service the same name twice.
+The certificate is the cluster's wildcard, and it issues only once the services domain is delegated. Read `serving.delegation` from `get_kubernetes_cluster` (or `planton infra cluster status`): `delegated` means the only wait is the record ExternalDNS writes, about a minute; `missing` means the person adds the one NS record it gives (`record_name` under `parent_zone`, the values in `name_servers`) where that zone's DNS is managed, and the certificate issues after. When `serving.delegation` says `elsewhere`, the parent zone hands the domain to other name servers. The person replaces that NS record with the ones `serving` names; never add a second. `not_yet_public` means the record is in, and public resolvers catch up by `clears_at`. Never a workaround. Read the deployment's `domain_serving` check as `service.serving-domains.md` teaches. Only the environment the cluster lives in gets its address: other environments that deploy to the cluster by default get no address of their own (`serving.deploys_here` names them), because two environments under one wildcard would give a service the same name twice.
 
 ## Later: change, update, reconcile, destroy, delete, let go, retry
 
@@ -182,7 +182,7 @@ planton apply -f <file>                              # one call; nothing destroy
 |---|---|
 | `plan_kubernetes_cluster` | `org`, `env`, `name`, and `manifest` (the document or its spec) or `source` (`chart_move`, `reconcile`, `removal`). Read-only |
 | `apply_kubernetes_cluster_plan` | The same inputs, `plan_digest`, `confirm`, `message` when an approver reviews it, `keep` and `adopt` rows. Destructive: their yes first |
-| `get_kubernetes_cluster` | By `id`, or `org`, `env` and `name`: the phase, steps, failure, waiting request, connection, version, chart, `kubectl_command`. Call it again to follow; there is no streaming tool |
+| `get_kubernetes_cluster` | By `id`, or `org`, `env` and `name`: the phase, steps, failure, waiting request, connection, version, chart, `kubectl_command`, `serving`. Call it again to follow; there is no streaming tool |
 
 ## What Planton creates
 
@@ -192,7 +192,7 @@ planton apply -f <file>                              # one call; nothing destroy
 | GKE | A VPC network and subnet with Cloud NAT, a regional Standard cluster with private nodes, Dataplane V2 and Workload Identity, a node pool the autoscaler grows, and the edge: GKE's Gateway controller, cert-manager with a Let's Encrypt wildcard certificate, ExternalDNS writing the cluster's own Cloud DNS zone |
 | AKS | A resource group, a virtual network with a NAT gateway, a Log Analytics workspace for Container Insights, the cluster with a system and a user node pool across zones and Entra ID sign-in through the admin group, and the edge: Istio on Gateway API, cert-manager with a Let's Encrypt wildcard certificate, ExternalDNS writing the cluster's own Azure DNS zone |
 
-Every cluster publishes a Kubernetes connection, which Planton's dashboard, `planton kubectl` and service deploys reach it through. It becomes the default Kubernetes connection for environments that have none; the plan's `reaches` names them.
+Every cluster publishes a Kubernetes connection, which Planton's dashboard, `planton kubectl` and service deploys reach it through. A cluster becomes the Kubernetes default of the environment it's built in, unless that environment already has its own; the plan's reaches name any services that move.
 
 ## The common worries, answered truthfully
 
