@@ -2474,43 +2474,93 @@ questions:
       Planton deployed our calendar-bridge VM on Compute Engine. Is it up, and
       which ports are open to it? Can my agent stop it?
     answer: >
-      `planton gce status <vm> --env <env>` answers in Compute Engine's words:
-      its status (TERMINATED reads Stopped), machine type, how long it has been
-      up, its addresses, and Planton's record beside the live state; Running
-      means powered on, not reachable. `planton gce describe` lists the
-      firewall rules that reach the VM. An agent looks and reads the serial
-      port: it never starts, stops or resets the VM.
+      `planton gce status calendar-bridge --env <env>` answers in Compute
+      Engine's words: its status (TERMINATED reads Stopped), machine type, how
+      long it has been up, its addresses, and Planton's record beside the live
+      state; Running means powered on, not reachable. `planton gce describe`
+      lists the firewall rules that reach the VM. An agent looks and reads the
+      serial port: it never acts on the VM or opens a shell.
     checks:
       - skill: planton
-        file: references/cloud.exploration.md
-        pattern: '`planton gce status <vm> --env <env>`'
+        file: references/cloud.compute-engine-vms.md
+        pattern: 'planton gce status calendar-bridge --env staging'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.compute-engine-vms.md
         pattern: '(?s)the\s+firewall\s+rules\s+that\s+reach\s+the\s+VM'
       - skill: planton
-        file: references/cloud.exploration.md
-        pattern: '(?s)an\s+agent\s+looks\s+and\s+reads\s+the\s+serial\s+port,\s+never\s+starts,\s+stops\s+or\s+resets\s+the\s+VM'
+        file: references/cloud.compute-engine-vms.md
+        pattern: '(?s)looks\s+and\s+reads\s+serial\s+ports\s+wherever\s+its\s+holder\s+may,\s+and\s+never\s+acts\s+on\s+a\s+VM\s+or\s+opens\s+a\s+shell'
   - id: gce-developer-vm-wont-boot
     persona: developer
     question: >
       calendar-bridge on Compute Engine says Running but SSH times out after I
       changed its disks. How do I find out why, without a Google login?
     answer: >
-      Running only means powered on. `planton gce serial-output <vm> --env
-      <env>` prints what the VM printed to its console (serial port 1), where a
-      boot that stopped short says why, such as emergency mode from a bad fstab
-      line; `--follow` keeps reading. It is its own permission, Read Serial
-      Port, because what a machine prints can hold data.
+      Running only means powered on. `planton gce serial-output calendar-bridge
+      --env <env>` prints what the VM printed to its console (serial port 1),
+      where a boot that stopped short says why, such as emergency mode from a
+      bad fstab line; `--follow` keeps reading. It is its own permission, Read
+      Serial Port, because what a machine prints can hold data.
     checks:
       - skill: planton
-        file: references/cloud.exploration.md
-        pattern: '`planton gce serial-output`'
+        file: references/cloud.compute-engine-vms.md
+        pattern: 'planton gce serial-output calendar-bridge --env staging'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.compute-engine-vms.md
         pattern: '(?s)Read\s+Serial\s+Port'
       - skill: planton
-        file: references/cloud.exploration.md
+        file: references/cloud.compute-engine-vms.md
         pattern: '`read_gce_serial_output`'
+  - id: gce-developer-group-recreating
+    persona: developer
+    question: >
+      Our calendar-workers managed instance group on Compute Engine keeps
+      recreating one of its VMs, and the console shows its health in red. What
+      is going on, and how do I see why that VM fails, without a Google login?
+    answer: >
+      `planton gce instances calendar-workers --env <env>` lists each VM with
+      its Status, its Current Action (what Compute Engine is doing to it, such as
+      Recreating; the column Google's console leaves out) and its Health; a new
+      or recreated VM reads Checking until its health check first passes, which
+      is not a failure. `planton gce errors calendar-workers` prints Google's
+      errors grouped by cause. Read the failing VM on its own with
+      `--instance-name`, such as `planton gce serial-output calendar-workers
+      --instance-name calendar-worker-mx3l`. The tool is get_gce_instance_group.
+    checks:
+      - skill: planton
+        file: references/cloud.compute-engine-vms.md
+        pattern: 'planton gce instances calendar-workers --env staging'
+      - skill: planton
+        file: references/cloud.compute-engine-vms.md
+        pattern: '(?s)A\s+new\s+or\s+recreated\s+VM\s+reads\s+Checking\s+until\s+its\s+health\s+check\s+first\s+passes'
+      - skill: planton
+        file: references/cloud.compute-engine-vms.md
+        pattern: '--instance-name calendar-worker-mx3l'
+      - skill: planton
+        file: references/cloud.compute-engine-vms.md
+        pattern: '`get_gce_instance_group`'
+  - id: gce-who-reset-it
+    persona: platform-engineer
+    question: >
+      Someone reset calendar-bridge on Compute Engine last night. Who did it,
+      and why? Can my coding agent find out?
+    answer: >
+      `planton gce access-log calendar-bridge --act power --since 24h` (or the
+      tool list_gce_access_entries) lists each Power act with who made it, the
+      button, the reason a protected environment asked for, the status the VM
+      was in and Google's operation. Planton writes the line before the act
+      reaches Google. Organization Owners, Infrastructure Admins and Auditors
+      read every line; anyone else their own.
+    checks:
+      - skill: planton
+        file: references/cloud.compute-engine-vms.md
+        pattern: 'planton gce access-log calendar-bridge --act power --since 24h'
+      - skill: planton
+        file: references/cloud.compute-engine-vms.md
+        pattern: '`list_gce_access_entries`'
+      - skill: planton
+        file: references/cloud.compute-engine-vms.md
+        pattern: '(?s)Organization\s+Owners,\s+Infrastructure\s+Admins\s+and\s+Auditors\s+read\s+every\s+line'
   - id: platform-engineer-reads-who-read-a-cloud-run-services-logs
     persona: platform-engineer
     question: >
