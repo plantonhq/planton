@@ -46,7 +46,7 @@ func Resources(ctx *pulumi.Context, iacInput *kubernetesstigmerv1alpha1.Kubernet
 				Name:   pulumi.String(locals.OperatorNamespace),
 				Labels: pulumi.ToStringMap(locals.Labels),
 			},
-		}, pulumi.Provider(provider))
+		}, pulumi.Provider(provider), pulumi.Timeouts(&pulumi.CustomTimeouts{Delete: "45m"}))
 		if err != nil {
 			return errors.Wrapf(err, "failed to create the operator's namespace %s", locals.OperatorNamespace)
 		}

@@ -30,7 +30,7 @@ func watchNamespaces(ctx *pulumi.Context, locals *Locals,
 						Name:   pulumi.String(ns),
 						Labels: pulumi.ToStringMap(locals.Labels),
 					}),
-			}, pulumi.Provider(kubernetesProvider))
+			}, pulumi.Provider(kubernetesProvider), pulumi.Timeouts(&pulumi.CustomTimeouts{Delete: "45m"}))
 		if err != nil {
 			return nil, errors.Wrapf(err, "failed to create watch namespace %q", ns)
 		}

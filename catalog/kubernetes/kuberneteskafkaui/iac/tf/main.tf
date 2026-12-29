@@ -23,6 +23,13 @@ resource "kubernetes_namespace_v1" "kafka_ui" {
     name   = local.namespace
     labels = local.labels
   }
+
+  # A namespace is gone only once every finalizer in it is released; some
+  # clusters release theirs on their own schedule (GKE frees a Gateway-routed
+  # service's network endpoint group about 25 minutes after the delete).
+  timeouts {
+    delete = "45m"
+  }
 }
 
 # The LITERAL credentials the spec declares, materialized as an Opaque

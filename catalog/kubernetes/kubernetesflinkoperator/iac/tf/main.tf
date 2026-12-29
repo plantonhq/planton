@@ -51,6 +51,13 @@ resource "kubernetes_namespace_v1" "flink_operator" {
     name   = local.namespace
     labels = local.labels
   }
+
+  # A namespace is gone only once every finalizer in it is released; some
+  # clusters release theirs on their own schedule (GKE frees a Gateway-routed
+  # service's network endpoint group about 25 minutes after the delete).
+  timeouts {
+    delete = "45m"
+  }
 }
 
 # Watch namespaces MUST exist before the Helm release: the chart plants
@@ -65,6 +72,13 @@ resource "kubernetes_namespace_v1" "watch" {
   metadata {
     name   = each.value
     labels = local.labels
+  }
+
+  # A namespace is gone only once every finalizer in it is released; some
+  # clusters release theirs on their own schedule (GKE frees a Gateway-routed
+  # service's network endpoint group about 25 minutes after the delete).
+  timeouts {
+    delete = "45m"
   }
 }
 

@@ -27,6 +27,13 @@ resource "kubernetes_namespace_v1" "gha_runner_scale_set_controller" {
     name   = local.namespace
     labels = local.labels
   }
+
+  # A namespace is gone only once every finalizer in it is released; some
+  # clusters release theirs on their own schedule (GKE frees a Gateway-routed
+  # service's network endpoint group about 25 minutes after the delete).
+  timeouts {
+    delete = "45m"
+  }
 }
 
 resource "helm_release" "gha_runner_scale_set_controller" {

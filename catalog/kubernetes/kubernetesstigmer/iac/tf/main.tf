@@ -24,6 +24,13 @@ resource "kubernetes_namespace_v1" "operator" {
   }
 
   depends_on = [terraform_data.preflight]
+
+  # A namespace is gone only once every finalizer in it is released; some
+  # clusters release theirs on their own schedule (GKE frees a Gateway-routed
+  # service's network endpoint group about 25 minutes after the delete).
+  timeouts {
+    delete = "45m"
+  }
 }
 
 # The operator. The release waits for the operator to be Available: an
