@@ -189,9 +189,43 @@ func TestAnObstacleSaysWhatToDoInThreeParts(t *testing.T) {
 		t.Fatalf("want one explanation, got %d", len(failures))
 	}
 	text := failures[0].Error()
-	for _, want := range []string{"observed: Google Cloud stopped the deploy", "CPUS quota in us-central1 is used up", "next step: ask Google Cloud for a higher CPUS quota"} {
+	for _, want := range []string{"observed: Google Cloud stopped the deploy", "CPUs quota in us-central1 is used up", "next step: ask Google Cloud for a higher CPUs quota"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("%q lacks %q", text, want)
 		}
+	}
+}
+
+// What an obstacle names is said as the cloud's console says it; the obstacle keeps the cloud's own
+// string, which an import or a quota request takes.
+func TestAnObstacleNamesWhatTheCloudNamedInItsConsolesWords(t *testing.T) {
+	cases := map[[2]string]string{
+		{"aws", "AddressLimitExceeded"}:   "Elastic IP addresses",
+		{"aws", "ServiceQuotaExceeded"}:   "ServiceQuotaExceeded",
+		{"gcp", "CPUS"}:                   "CPUs",
+		{"gcp", "CPUS_ALL_REGIONS"}:       "CPUs (all regions)",
+		{"gcp", "N2_CPUS"}:                "N2 CPUs",
+		{"azure", "Total Regional Cores"}: "Total Regional vCPUs",
+		{"azure", "regional vcpu"}:        "Total Regional vCPUs",
+	}
+	for in, want := range cases {
+		if got := quotaName(in[0], in[1]); got != want {
+			t.Errorf("quotaName(%q, %q) = %q, want %q", in[0], in[1], got, want)
+		}
+	}
+	for in, want := range map[string]string{
+		"/subscriptions/s/resourceGroups/aks7-rg":                                              "Resource Group aks7-rg",
+		"/subscriptions/s/resourceGroups/rg/providers/Microsoft.Network/publicIPAddresses/pip": "Public IP Address pip",
+		"projects/p/global/networks/gke1":                                                      "Network gke1",
+		"vpc-0a1b":                                                                             "vpc-0a1b",
+		"eks1:general":                                                                         "eks1:general",
+	} {
+		if got := resourceName(in); got != want {
+			t.Errorf("resourceName(%q) = %q, want %q", in, got, want)
+		}
+	}
+	text := Explain("Error: A resource with the ID \"/subscriptions/s/resourceGroups/aks7-rg\" already exists - to be managed via Terraform this resource needs to be imported into the State.")[0].Error()
+	if !strings.Contains(text, "Resource Group aks7-rg already exists") {
+		t.Errorf("%q names the resource group by its ID", text)
 	}
 }

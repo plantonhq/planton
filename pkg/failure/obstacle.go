@@ -124,9 +124,10 @@ func CloudObstacleMet(o *CloudObstacle, cloudName, raw string) *Failure {
 	observed := fmt.Sprintf("%s %s (%s answered: %s)", cloudName, signatureCloudObstacle, cloudName, raw)
 	switch o.Kind {
 	case ObstacleQuota:
+		quota := nonEmpty(quotaName(o.Cloud, o.Resource), "compute")
 		return &Failure{Observed: observed, Obstacle: o,
-			Meaning:  fmt.Sprintf("the account's %s quota%s is used up, so the cloud won't make what the deploy asked for", o.Resource, where),
-			NextStep: fmt.Sprintf("ask %s for a higher %s quota%s, or ask for less (a smaller size or fewer nodes), then apply again", cloudName, o.Resource, where)}
+			Meaning:  fmt.Sprintf("the account's %s quota%s is used up, so the cloud won't make what the deploy asked for", quota, where),
+			NextStep: fmt.Sprintf("ask %s for a higher %s quota%s, or ask for less (a smaller size or fewer nodes), then apply again", cloudName, quota, where)}
 	case ObstacleCapacity:
 		return &Failure{Observed: observed, Obstacle: o,
 			Meaning:  fmt.Sprintf("%s can't give %s%s right now", cloudName, o.Resource, where),
@@ -134,14 +135,14 @@ func CloudObstacleMet(o *CloudObstacle, cloudName, raw string) *Failure {
 	case ObstacleNameTaken:
 		what := "what the deploy creates"
 		if o.Resource != "" {
-			what = o.Resource
+			what = resourceName(o.Resource)
 		}
 		return &Failure{Observed: observed, Obstacle: o,
 			Meaning:  fmt.Sprintf("%s already exists, left from an earlier attempt or made outside this deploy, so creating it again is refused", what),
 			NextStep: "if it is this deploy's own, import it into the state instead of creating it; otherwise delete it in the cloud or choose another name, then apply again"}
 	case ObstacleInUse:
 		return &Failure{Observed: observed, Obstacle: o,
-			Meaning:  fmt.Sprintf("%s is still used by something the deploy didn't make (often a load balancer or network interface a workload created), so the cloud won't delete it", nonEmpty(o.Resource, "what the deploy deletes")),
+			Meaning:  fmt.Sprintf("%s is still used by something the deploy didn't make (often a load balancer or network interface a workload created), so the cloud won't delete it", nonEmpty(resourceName(o.Resource), "what the deploy deletes")),
 			NextStep: "remove what still uses it (the cloud's answer names it), then run the delete again"}
 	}
 	return &Failure{Observed: observed, Obstacle: o,

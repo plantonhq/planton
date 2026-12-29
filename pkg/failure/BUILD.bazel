@@ -10,6 +10,7 @@ go_library(
         "helm.go",
         "kubernetes.go",
         "obstacle.go",
+        "obstacle_names.go",
         "refusal.go",
     ],
     importpath = "github.com/plantonhq/planton/pkg/failure",
