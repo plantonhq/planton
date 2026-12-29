@@ -38,10 +38,10 @@ spec:
                 - web_app_id
             recipe_digest: 1f23e720379f81c4930f82c5d63d3dd9cd6a6ec93895408d2ad3a65a47a7c549
             result: round_tripped
-          module_digest: 5860aabeb5d0291e3669e93a5146971e960e690f6c4a87cc33fbe104207f713b
-          proven_on: "2026-12-28"
+          module_digest: b474d7e309b401630616772d2c2fc5335f89c0839b0d5dfd1ff380d22db23bc0
+          proven_on: "2026-12-29"
           scenarios:
             - container
             - minimal
-          source: e2e-prove run on 2026-12-28T19:02:21Z
+          source: e2e-prove run on 2026-12-29T19:21:42Z
           update_act: in_place
