@@ -99,14 +99,14 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: d531e60cfd9cb3e05860fd5904896625b4e05d83f07b23e0b7171cf62ffc36ac
+            recipe_digest: a6e8857dff56e51b5e574b11deabb31094f2a4daff639a75f0748a27e5d35720
             result: round_tripped
-          module_digest: 394974b3c03283237b684b3d01710abafa78c1fad8829f37fccd541c5ca225ac
-          proven_on: "2026-12-26"
+          module_digest: eb0e46f77a4eec785cf947a23ff8a89db0cdf47b29f0ab88c7699d359abf3a64
+          proven_on: "2026-12-29"
           scenarios:
             - aws-keyless
             - listener-sets
             - minimal
             - tuned
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: e2e-prove run on 2026-12-29T15:13:29Z
           update_act: none

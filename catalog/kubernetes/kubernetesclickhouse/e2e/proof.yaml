@@ -52,15 +52,13 @@ spec:
             - clickhouse.altinity.com/clickhouseinstallations:update
             - clickhouse.altinity.com/clickhouseinstallations:watch
           import:
-            attributes_supplied:
-                - password_value
-            recipe_digest: 442d0a07c926af4ab8807a6f27dd1a429e3e6fa858de810e0654bb961d50fc06
+            recipe_digest: 6d026792699a7524435105370e6f9cbcf08cd2b445ef66767423c89e98cc238b
             result: round_tripped
-          module_digest: e8a16d0536e7ab9add73417146e4f3b87e76d923026e4ee1985cc31a1526af15
-          proven_on: "2026-12-26"
+          module_digest: 1176cc129546ae7ff978d28e82eb419bfdecf567030ca3193b0cf876e6013cdf
+          proven_on: "2026-12-29"
           scenarios:
             - behavioral-durability
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          source: e2e-prove run on 2026-12-29T15:13:29Z
           update_act: none

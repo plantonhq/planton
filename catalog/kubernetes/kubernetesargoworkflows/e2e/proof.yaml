@@ -113,13 +113,13 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            recipe_digest: c77f96b744cd8cb48777fea2f8cc4b85178f2e6a1d11cc9bda1668f4d327dfe3
+            recipe_digest: 862de8a0e72f0edb31a74268ac0f93987616cb18310594ec967df16fff555a57
             result: round_tripped
-          module_digest: 61268fa76d29ee4ed65f7c1bf9824c536907dacd96219a972d4d6d36e23fd66b
-          proven_on: "2026-12-26"
+          module_digest: 91d2dddb26cc4c5e4f3cc877f1ffa71b85dc6ccc95e6f5e8bdc4a352c4d9e85b
+          proven_on: "2026-12-29"
           scenarios:
             - behavioral-resilience
             - full-surface
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          source: e2e-prove run on 2026-12-29T15:13:29Z
           update_act: none

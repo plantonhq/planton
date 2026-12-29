@@ -107,11 +107,11 @@ spec:
           import:
             attributes_supplied:
                 - release_name
-            recipe_digest: 9499fef5b8c64306cc1d4d13a127ca75515227b8121b2234ac7e245bab4c1b5a
+            recipe_digest: ef93817ad88df15ae845bac2a5b98908c4ed949877c17921e7f493e41da5b9db
             result: round_tripped
-          module_digest: 39b6b1de94ea0f6cb367fc4d56ab4eeca8483480974e950de8ecb9b4cae6cf02
-          proven_on: "2026-12-26"
+          module_digest: 5861ac43756d3adac6c1fee5175af160491b326d69a04d05ff91fd2b7613a97a
+          proven_on: "2026-12-29"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-26T17:57:05Z
+          source: e2e-prove run on 2026-12-29T15:13:29Z
           update_act: none

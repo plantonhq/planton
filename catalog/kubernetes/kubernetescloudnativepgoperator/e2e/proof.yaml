@@ -113,15 +113,13 @@ spec:
             - rbac.authorization.k8s.io/roles:patch
             - rbac.authorization.k8s.io/roles:update
           import:
-            reason: |-
-                Error: Error upgrading chart
-                with helm_release.cloudnative_pg,
-                on main.tf line 34, in resource "helm_release" "cloudnative_pg":
-            recipe_digest: a4ea152581e4d0fcdf9277364e9dc19f9fbfc9ec0e547eaeb7921ff335fda0b5
-            result: failed
-          module_digest: f996aa93633c54617475689ae849612038e496942d8e824b1a47ea01b5d355a2
-          proven_on: "2026-12-26"
+            attributes_supplied:
+                - release_name
+            recipe_digest: 5b878f5d141c57c39f1b40dc399974515bc1cfa4705c2aa5002d6bbdf7697158
+            result: round_tripped
+          module_digest: 352f81869790f8dee63779b644a1ffad0b767d3d8e3504472fd1d07f5bff6757
+          proven_on: "2026-12-29"
           scenarios:
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since abef3f812d; last live run 2026-12-26'
+          source: e2e-prove run on 2026-12-29T15:13:29Z
           update_act: none
