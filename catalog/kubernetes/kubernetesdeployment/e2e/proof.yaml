@@ -95,10 +95,10 @@ spec:
                 - api_version
                 - kind
                 - name
-            recipe_digest: 5e74be8d02301e68895f95525512ddd3b91cfc212813e38c03804917b10ccf58
+            recipe_digest: 27dfedbb8ff579024ec7d0429669c6dea0ebd7d7aef311605f1a51d4c3dcf916
             result: round_tripped
-          module_digest: b2461128ea0606a1bccacc009ea69e74f61d2c7cfdb7586cca2bc3ee513899b2
-          proven_on: "2026-12-25"
+          module_digest: f63e0942ab3ccb6142fd592a0f7ef20e724d90e622e103f39f4e62756c3503d8
+          proven_on: "2026-12-29"
           scenarios:
             - behavioral-external-scaler-keeps-size
             - behavioral-hpa-enable-keeps-size
@@ -121,5 +121,5 @@ spec:
             - with-secrets
             - with-strategy
             - with-substrate-identity
-          source: e2e-prove run on 2026-12-25T14:53:47Z
-          update_act: updated
+          source: e2e-prove run on 2026-12-29T14:23:57Z
+          update_act: replaced

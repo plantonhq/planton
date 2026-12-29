@@ -80,10 +80,10 @@ spec:
                 - api_version
                 - kind
                 - name
-            recipe_digest: 947946c0802cd75ebfbbf9550fc56ceeb694f144154ba48bfc3c592b9f44b3a5
+            recipe_digest: defee14e39d0a70d6794c9784faeef9a141239f87ee78d8ae87af4335b7112dc
             result: round_tripped
-          module_digest: 8bee4fa96de6adad58ec6e7a0c5a507b46e1a2c4adeb5c6444cdff908d13af0c
-          proven_on: "2026-12-25"
+          module_digest: 48843ce36ab832bb757188049621ab7dad90531d785ab5f014e7b212b48dca99
+          proven_on: "2026-12-29"
           scenarios:
             - behavioral-external-scaler-keeps-size
             - hardened-with-sidecar
@@ -100,5 +100,5 @@ spec:
             - with-pvc-retention
             - with-secrets
             - with-update-strategy
-          source: e2e-prove run on 2026-12-25T14:53:47Z
-          update_act: updated
+          source: e2e-prove run on 2026-12-29T14:23:57Z
+          update_act: replaced

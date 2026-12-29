@@ -58,15 +58,15 @@ spec:
                 - api_version
                 - kind
                 - name
-            recipe_digest: 5e47b7f8dcf5fcc4ffdb397ec6deec2715c974f632bcfa4c059f13072ce14da1
+            recipe_digest: ccba8559efe896205a911def3c7ecb9e9e38add75ef99d7808a0864624fb75c0
             result: round_tripped
-          module_digest: fb86479217fe13c84b842000d3d2e6ec35bab834b7f05c5b43f04d5ffb985214
-          proven_on: "2026-12-26"
+          module_digest: d78073a6f74f71f58cc63c3bf41ad27186340b77b183b1c82977ef0665c98670
+          proven_on: "2026-12-29"
           scenarios:
             - hardened
             - minimal
             - with-configmap
             - with-external-secret-delivery
             - with-tolerations-and-hostpath
-          source: e2e-prove run on 2026-12-26T04:09:31Z
+          source: e2e-prove run on 2026-12-29T14:23:57Z
           update_act: none

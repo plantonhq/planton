@@ -50,15 +50,15 @@ spec:
             - external-secrets.io/externalsecrets:update
             - external-secrets.io/externalsecrets:watch
           import:
-            recipe_digest: 7322e0e9ff9173243ae5a3f6c43ff72b5a52549a5a6f628431a7884ba9081225
+            recipe_digest: f278ab3b88f15f95c00b1d59fd7ad2429796d688f398ae3aa9358813ef0935ec
             result: round_tripped
-          module_digest: 12eedeedc2449f180a28b6b8023cbe3ea17db77aeb0d13d288a85641b3445887
-          proven_on: "2026-12-26"
+          module_digest: 7c0216fd4a22c40b522362e1c91270468ce3e72029d14f047d879d6284adac4d
+          proven_on: "2026-12-29"
           scenarios:
             - indexed-template
             - minimal
             - suspended
             - with-external-secret-delivery
             - with-timezone
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since f9c0287c84; last live run 2026-12-26'
+          source: e2e-prove run on 2026-12-29T14:23:57Z
           update_act: none
