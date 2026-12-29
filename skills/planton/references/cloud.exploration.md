@@ -255,6 +255,18 @@ login needs to exist where you run:
   grant again), or, on a VM that runs as a service account, the connection
   unable to act as it (the grant that deploys such a VM holds it). Name that
   blocker to the person with its fix and the command to run once it is fixed.
+  Starting, stopping, suspending, resuming and resetting a VM are the person's
+  acts, never an agent's: name `planton gce start|stop|suspend|resume|reset
+  <vm>` (it asks first, and `--reason` answers a protected environment). Power
+  is its own permission (Compute Engine Operator, a Developer seat outside a
+  protected environment, or the owner); `get_gce_instance` says whether the
+  person holds it (`caller_may.power`), who made the act behind the VM's state
+  (`last_act`, or Google's own words when it accepted a start it then couldn't
+  do, such as no capacity in the zone), and the Desired Status its component
+  declares (`declared`). When the component declares one, an act that would
+  leave the VM unlike it is refused, since the next deploy would undo it: the
+  Desired Status changes in the component and deploys. A new machine type also
+  changes through the component, never through these commands.
 - **A Cloud SQL instance Planton deployed** (a GcpCloudSql, a primary or a read replica, each its own component): `planton cloudsql status <slug> --env <env>`, or the tools `find_cloud_sql_instances` and `get_cloud_sql_instance`, answer in Cloud SQL's own words whether the instance is healthy and which zone serves it now; `references/cloud.cloud-sql-databases.md` is the craft for everything else: metrics, operations and who started each, what is slow (Query insights), the Access Log, and who may look.
 - **An Azure storage account Planton deployed** (an AzureStorageAccount, or an AzureStorageContainer with its own component): `planton blob list <url>` browses it in the portal's words, `planton blob download` is the only way to read a blob's contents, `planton blob access` answers who can reach it, and upload, delete and undelete are the person's acts; `references/cloud.azure-blob-storage.md` is the craft for all of it.
 - **An Azure PostgreSQL flexible server Planton deployed** (an AzurePostgresqlFlexibleServer, a primary or a read replica, each its own component): `planton azure-postgres show <slug> --env <env>`, or the tools `find_azure_postgresql_servers` and `get_azure_postgresql_server`, answer in Azure's own words whether the server is healthy and which zone serves it now; `references/cloud.azure-postgresql-servers.md` is the craft for everything else: metrics, the activity log and who caused each entry, replicas and their lag, backups and the earliest restore point, maintenance, restoring to a new server, the acts (restart, failover, stop, start, backup, moving maintenance, each behind the consent prompt), and who may look and act.
