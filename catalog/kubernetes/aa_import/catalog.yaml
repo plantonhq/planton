@@ -62,6 +62,9 @@ spec:
       # also marks the server-kept generation and resource_version unknown,
       # so both are pruned with it.
       write_normalized_attributes: [metadata.annotations, metadata.generation, metadata.resource_version]
+      # The delete wait every module declares lives only in configuration:
+      # an imported namespace has none in its state until the first apply.
+      config_only_attributes: [timeouts]
     - terraform_type: kubernetes_storage_class_v1
       pulumi_type: kubernetes:storage.k8s.io/v1:StorageClass
       id_format: "{storage_class_name}"
