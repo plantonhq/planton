@@ -103,6 +103,8 @@ This kind includes both **Pulumi** (Go) and **Terraform** (HCL) modules that:
 
 Both IaC implementations have feature parity and follow the same logic, ensuring consistent behavior regardless of which tool you use.
 
+Destroying the namespace waits up to 45 minutes for it to be gone, on both engines. A namespace is gone only once every finalizer in it is released, and some clusters release theirs on their own schedule: on GKE, a Gateway-routed service leaves a network endpoint group that Google's controller lets go about 25 minutes after the delete begins. A namespace nothing holds still goes in seconds.
+
 ## When to Use
 
 Use **KubernetesNamespace** when you need:

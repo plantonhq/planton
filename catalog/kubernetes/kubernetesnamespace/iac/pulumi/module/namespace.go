@@ -20,6 +20,12 @@ func createNamespace(ctx *pulumi.Context, locals *Locals, provider pulumi.Provid
 			},
 		},
 		pulumi.Provider(provider),
+		// A namespace is gone only once every finalizer in it is released. On GKE a
+		// Gateway-routed service leaves a network endpoint group whose finalizer
+		// Google's controller releases about 25 minutes after the delete begins, so
+		// the wait matches the OpenTofu module's. A namespace nothing holds still goes
+		// in seconds.
+		pulumi.Timeouts(&pulumi.CustomTimeouts{Delete: "45m"}),
 	)
 	if err != nil {
 		return nil, errors.Wrapf(err, "failed to create namespace %s", locals.NamespaceName)

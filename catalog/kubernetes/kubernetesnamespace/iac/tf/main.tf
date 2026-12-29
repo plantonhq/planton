@@ -7,6 +7,15 @@ resource "kubernetes_namespace_v1" "namespace" {
     labels      = local.labels
     annotations = local.annotations
   }
+
+  # A namespace is gone only once every finalizer in it is released. On GKE a
+  # Gateway-routed service leaves a network endpoint group whose finalizer
+  # Google's controller releases about 25 minutes after the delete begins; the
+  # provider's default five-minute wait would fail the destroy in the middle of
+  # that. A namespace nothing holds still goes in seconds.
+  timeouts {
+    delete = "45m"
+  }
 }
 
 # Resource Quota

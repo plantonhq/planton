@@ -44,6 +44,10 @@ namespace:
 - `spec.name` is the actual Kubernetes namespace name (`metadata.name` is
   the Planton resource's name); the two often match, but only `spec.name`
   reaches the cluster.
+- A destroy waits up to 45 minutes for the namespace to be gone, because a
+  cluster's own controllers may hold it with a finalizer (GKE releases a
+  Gateway-routed service's network endpoint group about 25 minutes after the
+  delete begins). Expect a slow destroy there, never a failed one.
 
 ## On the diagram
 

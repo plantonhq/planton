@@ -13,6 +13,8 @@ When you deploy this Infra Component, the IaC module provisions:
 - **NetworkPolicy (egress restriction)** — created only when `networkConfig.restrictEgress` is `true`; blocks all egress except to kube-system (DNS) and the Kubernetes API, plus any CIDRs in `allowedEgressCidrs`
 - **Kubernetes Labels** — resource metadata labels (resource name, kind, organization, environment) applied automatically for tracking
 
+Destroying it waits up to 45 minutes for the namespace to be gone: a cluster may hold it until its own controllers release their finalizers (on GKE, a Gateway-routed service's network endpoint group takes about 25 minutes). A namespace nothing holds goes in seconds.
+
 ## Before You Deploy
 
 ### Planton Setup
