@@ -37,10 +37,11 @@ func main() {
 	tofuDir := flag.String("tofu", "", "a directory holding the tofu binary the lanes run, put first on their PATH (the release customers' runners pin)")
 	restamp := flag.Bool("restamp-import-digests", false, "rewrite every committed proof's import recipe digest from the files in the commit that wrote it, then exit")
 	recordFromDir := flag.String("record-from", "", "record a finished run again from its folder (build/e2e-prove/<run>), with this recorder and every usual check, then exit")
-	reattestRename := flag.String("reattest-label-rename", "", "a label-key rename map (keys, prefixes, dropped): re-record against today's modules every proof whose module changed only by that rename, list the rest, then exit")
+	reattestRule := flag.String("reattest", "", "an inert change (delete-wait, label-rename): re-record against today's modules every proof whose module changed only by it, list the rest, then exit; --kinds scopes it")
+	renameMap := flag.String("rename-map", "", "with --reattest label-rename, the label-key rename map (keys, prefixes, dropped) it applies")
 	backfillActs := flag.Bool("backfill-update-acts", false, "record on every committed OpenTofu proof that predates update acts whether its run updated the kind, from its scenarios as they stood when the run began, then exit")
 	scrubReasons := flag.Bool("scrub-import-reasons", false, "remove the proving machine's paths from every committed proof's import reason, keeping every date and digest, then exit")
-	dryRun := flag.Bool("dry-run", false, "with --reattest-label-rename, print what would change and write nothing")
+	dryRun := flag.Bool("dry-run", false, "with --reattest, print what would change and write nothing")
 	flag.Parse()
 	// The tool is prove mode: the profile rule it applies to pick kinds is
 	// the one the lanes apply under it.
@@ -70,8 +71,12 @@ func main() {
 		}
 		return
 	}
-	if *reattestRename != "" {
-		if err := reattestLabelRename(root, *provider, *reattestRename, *dryRun); err != nil {
+	if *reattestRule != "" {
+		change, err := inertChangeNamed(*reattestRule, *renameMap, *provider)
+		if err != nil {
+			fail(err)
+		}
+		if err := reattest(root, *provider, change, splitList(*kinds), *dryRun); err != nil {
 			fail(err)
 		}
 		return

@@ -1126,6 +1126,22 @@ so the proof is made on the engine they run. A Kubernetes run deploys into its
 own kind cluster, `planton-e2e-prove`, apart from the `planton-e2e` default
 the platform's testbed shares; delete it when the last batch is done.
 
+**A change that asks the cloud for nothing new is re-attested, not re-run.**
+`go run ./tools/e2eprove --provider <provider> --reattest <rule> [--kinds a,b]
+[--dry-run]` reads each kind's module at the commit that wrote its proof and
+today's, undoes the named change on both, and compares them file by file
+(whitespace and comments aside). A kind they match keeps its proof against
+today's module, its import recipe re-attested the same way, and its `source`
+says it was re-attested, by which change, and when it last ran live. Any other
+difference is listed as live, with the first line that differs, and goes to
+`make e2e-prove`. The rules (`tools/e2eprove/reattest.go`, `inertChange`):
+`delete-wait` (a `timeouts` block, and the import catalog's `timeouts`
+config-only entry) and `label-rename` (an identity-key rename, its key map
+given by `--rename-map`). A rule may only undo a construct that makes no call
+to the cloud; a new kind of harmless change gets a rule and its tests the day
+it is needed. One live batch confirms a new rule's change on a provider before
+the rest are re-attested. A proof is never re-stamped by hand.
+
 **Pending kinds.** A kind whose profile reads `pending_proof` runs in prove
 mode (`runner.ProfileSkipReason`): this is the first live run it waits for.
 Prove mode runs OpenTofu only, so the closing summary lists such kinds and

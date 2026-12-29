@@ -20,7 +20,7 @@ import (
 
 // labelKeyRename is a rename of the identity keys modules stamp on what they
 // create, as data: exact keys renamed, key prefixes renamed, and keys
-// dropped. It is the whole of what a re-attestation may forgive; any other
+// dropped. It is the whole of what the label-rename rule forgives; any other
 // difference between the proven module and today's sends the kind to a
 // live run.
 type labelKeyRename struct {
@@ -166,52 +166,164 @@ func (r *labelKeyRename) apply(content string) string {
 	return content
 }
 
-// renamedSource reads another source with the rename applied to every file,
-// so a digest computed through it is the digest the rename alone produces.
-// With normalize, whitespace is normalized too (module files only: YAML
-// keeps its indentation).
-type renamedSource struct {
+// inertChange is a kind of module change that asks the cloud for nothing
+// new: re-attesting a proof across it needs no live run. A rule rewrites the
+// files of the module its proof ran (and of its provider's import catalog),
+// and today's, so that the change alone disappears; a kind whose two trees
+// then read the same file for file keeps its proof against today's module.
+// A rule may only remove or rewrite constructs that make no call to the
+// cloud: anything else would let a proof claim permissions no run held.
+type inertChange interface {
+	// name is the rule's name, as --reattest takes it.
+	name() string
+	// says is the change as the re-attested proof's source names it.
+	says() string
+	// proven rewrites a file of the module the proof ran.
+	proven(path, content string) string
+	// today rewrites a file of today's module.
+	today(path, content string) string
+}
+
+// labelRenameChange re-attests across a rename of the identity keys modules
+// stamp on what they create: the proven module is renamed, today's is read
+// as it is.
+type labelRenameChange struct{ rename *labelKeyRename }
+
+func (c labelRenameChange) name() string { return "label-rename" }
+func (c labelRenameChange) says() string {
+	return "the label-key rename (planton.ai to planton.dev)"
+}
+func (c labelRenameChange) proven(_, content string) string { return c.rename.apply(content) }
+func (c labelRenameChange) today(_, content string) string  { return content }
+
+// deleteWaitChange re-attests across a change to how long OpenTofu waits on
+// a resource: a timeouts block, added, removed or retuned, and the import
+// catalog's config_only_attributes entry that keeps a re-import from reading
+// it as drift. A timeout only bounds OpenTofu's own wait; it sends the cloud
+// nothing. Both trees lose every timeouts block, so a block inside a resource
+// the proven module did not have still leaves that resource to differ.
+type deleteWaitChange struct{}
+
+func (deleteWaitChange) name() string { return "delete-wait" }
+func (deleteWaitChange) says() string {
+	return "how long OpenTofu waits on a resource (a timeouts block)"
+}
+func (c deleteWaitChange) proven(path, content string) string { return c.strip(path, content) }
+func (c deleteWaitChange) today(path, content string) string  { return c.strip(path, content) }
+
+func (deleteWaitChange) strip(path, content string) string {
+	switch {
+	case strings.HasSuffix(path, ".tf"):
+		return withoutTimeoutsBlocks(content)
+	case strings.HasSuffix(path, "/aa_import/catalog.yaml"):
+		return withoutTimeoutsConfigOnly(content)
+	}
+	return content
+}
+
+var timeoutsBlockStart = regexp.MustCompile(`(?m)^[ \t]*timeouts[ \t]*\{`)
+
+// withoutTimeoutsBlocks removes every HCL timeouts block, one line or many,
+// by matching its braces.
+func withoutTimeoutsBlocks(content string) string {
+	for {
+		loc := timeoutsBlockStart.FindStringIndex(content)
+		if loc == nil {
+			return content
+		}
+		depth, end := 0, -1
+		for i := loc[1] - 1; i < len(content); i++ {
+			switch content[i] {
+			case '{':
+				depth++
+			case '}':
+				depth--
+			}
+			if depth == 0 {
+				end = i + 1
+				break
+			}
+		}
+		if end < 0 {
+			return content
+		}
+		if end < len(content) && content[end] == '\n' {
+			end++
+		}
+		content = content[:loc[0]] + content[end:]
+	}
+}
+
+var configOnlyFlow = regexp.MustCompile(`(?m)^([ \t]*config_only_attributes:[ \t]*)\[([^\]\n]*)\]`)
+var configOnlyItem = regexp.MustCompile(`(?m)^([ \t]*)-[ \t]*timeouts[ \t]*\n`)
+
+// withoutTimeoutsConfigOnly removes timeouts from every config_only_attributes
+// list, flow or block style; a list left empty reads as none.
+func withoutTimeoutsConfigOnly(content string) string {
+	content = configOnlyFlow.ReplaceAllStringFunc(content, func(line string) string {
+		m := configOnlyFlow.FindStringSubmatch(line)
+		var kept []string
+		for _, item := range strings.Split(m[2], ",") {
+			if item = strings.TrimSpace(item); item != "" && item != "timeouts" {
+				kept = append(kept, item)
+			}
+		}
+		return m[1] + "[" + strings.Join(kept, ", ") + "]"
+	})
+	return configOnlyItem.ReplaceAllString(content, "")
+}
+
+// inertChanges are the rules --reattest knows, by name. label-rename needs
+// its key map, so it is built from --rename-map.
+func inertChangeNamed(name, renameMap, provider string) (inertChange, error) {
+	switch name {
+	case "delete-wait":
+		return deleteWaitChange{}, nil
+	case "label-rename":
+		if renameMap == "" {
+			return nil, fmt.Errorf("--reattest label-rename needs --rename-map, the key map it applies")
+		}
+		rename, err := loadLabelKeyRename(renameMap)
+		if err != nil {
+			return nil, err
+		}
+		return labelRenameChange{rename: rename.forProvider(provider)}, nil
+	}
+	return nil, fmt.Errorf("no inert change named %q: --reattest takes delete-wait or label-rename", name)
+}
+
+// changedSource reads another source with one side of a change applied to
+// every file, so a digest computed through it is the digest of that tree
+// with the change undone. normalize also collapses whitespace and comments,
+// for the file-by-file comparison (a digest reads the file as it is).
+type changedSource struct {
 	base      modulefiles.Source
-	rename    *labelKeyRename
+	rewrite   func(path, content string) string
 	normalize bool
 }
 
-func (s renamedSource) Tracked(path string) ([]string, error) { return s.base.Tracked(path) }
+func (s changedSource) Tracked(path string) ([]string, error) { return s.base.Tracked(path) }
 
-func (s renamedSource) Read(path string) ([]byte, error) {
+func (s changedSource) Read(path string) ([]byte, error) {
 	content, err := s.base.Read(path)
 	if err != nil {
 		return nil, err
 	}
-	renamed := s.rename.apply(string(content))
+	changed := s.rewrite(path, string(content))
 	if s.normalize {
-		renamed = normalizeWhitespace(renamed)
+		changed = normalizeWhitespace(changed)
 	}
-	return []byte(renamed), nil
-}
-
-// normalizedSource reads another source with whitespace normalized, the same
-// way renamedSource leaves its files.
-type normalizedSource struct{ base modulefiles.Source }
-
-func (s normalizedSource) Tracked(path string) ([]string, error) { return s.base.Tracked(path) }
-
-func (s normalizedSource) Read(path string) ([]byte, error) {
-	content, err := s.base.Read(path)
-	if err != nil {
-		return nil, err
-	}
-	return []byte(normalizeWhitespace(string(content))), nil
+	return []byte(changed), nil
 }
 
 // moduleDifference reports the first difference between the proven module
-// with the rename applied and today's, or "" when there is none.
-func moduleDifference(proven, today modulefiles.Source, rename *labelKeyRename, dir string) (string, error) {
-	before, err := modulefiles.Executed(renamedSource{base: proven, rename: rename, normalize: true}, dir)
+// and today's, each with the change undone, or "" when there is none.
+func moduleDifference(proven, today modulefiles.Source, change inertChange, dir string) (string, error) {
+	before, err := modulefiles.Executed(changedSource{base: proven, rewrite: change.proven, normalize: true}, dir)
 	if err != nil {
 		return "", err
 	}
-	after, err := modulefiles.Executed(normalizedSource{base: today}, dir)
+	after, err := modulefiles.Executed(changedSource{base: today, rewrite: change.today, normalize: true}, dir)
 	if err != nil {
 		return "", err
 	}
@@ -240,6 +352,7 @@ func moduleDifference(proven, today modulefiles.Source, rename *labelKeyRename, 
 	return "", nil
 }
 
+// firstDifferentLine names the first line the two files disagree on.
 func firstDifferentLine(before, after string) string {
 	b, a := strings.Split(before, "\n"), strings.Split(after, "\n")
 	for i := 0; i < len(b) || i < len(a); i++ {
@@ -251,7 +364,7 @@ func firstDifferentLine(before, after string) string {
 			la = a[i]
 		}
 		if lb != la {
-			return fmt.Sprintf("line %d: the rename makes %q, today reads %q", i+1, lb, la)
+			return fmt.Sprintf("line %d: the proven module, with the change undone, reads %q; today reads %q", i+1, lb, la)
 		}
 	}
 	return "the same lines, in a different shape"
@@ -262,20 +375,20 @@ type reattestReport struct {
 	live, stale, skipped                    []string
 }
 
-// reattestLabelRename re-records, against today's modules, the proofs of
-// every kind whose module changed since its proof only by the rename. The
-// proof keeps its last live run date and says in its source that it was
-// re-attested. A kind whose module changed in any other way, or whose proof
-// was already stale, keeps its proof as it is and is listed.
-func reattestLabelRename(root, provider, renamePath string, dryRun bool) error {
-	all, err := loadLabelKeyRename(renamePath)
-	if err != nil {
-		return err
-	}
-	rename := all.forProvider(provider)
+// reattest re-records, against today's modules, the proofs of every kind
+// (of kinds, or of the provider when kinds is empty) whose module changed
+// since its proof only by the inert change. The proof keeps its last live run
+// date and says in its source that it was re-attested, and by which change.
+// A kind whose module changed in any other way, or whose proof was already
+// stale, keeps its proof as it is and is listed.
+func reattest(root, provider string, change inertChange, kinds []string, dryRun bool) error {
 	proofs, err := filepath.Glob(filepath.Join(root, "catalog", provider, "*", "e2e", "proof.yaml"))
 	if err != nil {
 		return err
+	}
+	only := map[string]bool{}
+	for _, kind := range kinds {
+		only[kind] = true
 	}
 	today := modulefiles.WorkingTree(root)
 	report := reattestReport{}
@@ -284,6 +397,9 @@ func reattestLabelRename(root, provider, renamePath string, dryRun bool) error {
 		rel, _ := filepath.Rel(root, path)
 		rel = filepath.ToSlash(rel)
 		kind := filepath.Base(filepath.Dir(filepath.Dir(path)))
+		if len(only) > 0 && !only[kind] {
+			continue
+		}
 		if dirty, err := gitOutput(root, "status", "--porcelain", "--", rel); err != nil || strings.TrimSpace(dirty) != "" {
 			report.skipped = append(report.skipped, kind+": its proof has uncommitted edits")
 			continue
@@ -320,15 +436,23 @@ func reattestLabelRename(root, provider, renamePath string, dryRun bool) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", kind, err)
 		}
-		if engine.GetModuleDigest() == todayDigest {
+		recipeChanged := false
+		if imp := engine.GetImport(); imp != nil && imp.GetRecipeDigest() != "" {
+			todayRecipe, err := catalogbundle.ImportRecipeDigest(filepath.Join(root, "catalog"), provider, kind)
+			if err != nil {
+				return fmt.Errorf("%s: %w", kind, err)
+			}
+			recipeChanged = imp.GetRecipeDigest() != todayRecipe
+		}
+		if engine.GetModuleDigest() == todayDigest && !recipeChanged {
 			report.alreadyCurrent++
 			continue
 		}
 		if engine.GetModuleDigest() != provenDigest {
-			report.stale = append(report.stale, kind+": its proof was already stale before the rename")
+			report.stale = append(report.stale, kind+": its proof was already stale before the change")
 			continue
 		}
-		difference, err := moduleDifference(proven, today, rename, dir)
+		difference, err := moduleDifference(proven, today, change, dir)
 		if err != nil {
 			return fmt.Errorf("%s: %w", kind, err)
 		}
@@ -337,15 +461,19 @@ func reattestLabelRename(root, provider, renamePath string, dryRun bool) error {
 			continue
 		}
 
-		// The module changed only by the rename. The import's recipe is
-		// re-attested by the same test: the recipe the rename alone makes of
-		// the proven one must be today's.
+		// The module changed only by the inert change. The import's recipe is
+		// re-attested by the same test: undone on both sides, the recipe the
+		// proof ran and today's must be the same.
 		if imp := engine.GetImport(); imp != nil && imp.GetRecipeDigest() != "" {
 			provenRecipe, err := catalogbundle.ImportRecipeDigestFrom(proven, provider, kind)
 			if err != nil {
 				return fmt.Errorf("%s: %w", kind, err)
 			}
-			renamedRecipe, err := catalogbundle.ImportRecipeDigestFrom(renamedSource{base: proven, rename: rename}, provider, kind)
+			provenUndone, err := catalogbundle.ImportRecipeDigestFrom(changedSource{base: proven, rewrite: change.proven}, provider, kind)
+			if err != nil {
+				return fmt.Errorf("%s: %w", kind, err)
+			}
+			todayUndone, err := catalogbundle.ImportRecipeDigestFrom(changedSource{base: today, rewrite: change.today}, provider, kind)
 			if err != nil {
 				return fmt.Errorf("%s: %w", kind, err)
 			}
@@ -355,17 +483,17 @@ func reattestLabelRename(root, provider, renamePath string, dryRun bool) error {
 			}
 			switch {
 			case imp.GetRecipeDigest() != provenRecipe:
-				// Already stale before the rename: left as it is.
-			case renamedRecipe == todayRecipe:
+				// Already stale before the change: left as it is.
+			case provenUndone == todayUndone:
 				imp.RecipeDigest = todayRecipe
 			default:
 				report.importsLive++
-				report.live = append(report.live, kind+": its import recipe changed since its proof, beyond the rename (the module is re-attested; the import needs a live run)")
+				report.live = append(report.live, kind+": its import recipe changed since its proof, beyond the change (the module is re-attested; the import needs a live run)")
 			}
 		}
 		engine.ModuleDigest = todayDigest
-		engine.Source = fmt.Sprintf("re-attested %s: the module changed only by the label-key rename (planton.ai to planton.dev) since %s; last live run %s",
-			date, commit[:10], engine.GetProvenOn())
+		engine.Source = fmt.Sprintf("re-attested %s: the module changed only by %s since %s; last live run %s",
+			date, change.says(), commit[:10], engine.GetProvenOn())
 		report.reattested++
 		if !dryRun {
 			if err := profile.WriteKindProof(root, provider, kind, record.GetSpec()); err != nil {
@@ -377,8 +505,8 @@ func reattestLabelRename(root, provider, renamePath string, dryRun bool) error {
 	if dryRun {
 		verb = "would re-attest"
 	}
-	fmt.Printf("%s: %s %d proofs; %d already current; %d already stale; %d to run live (%d of them for the import only); %d skipped\n",
-		provider, verb, report.reattested, report.alreadyCurrent, len(report.stale), len(report.live), report.importsLive, len(report.skipped))
+	fmt.Printf("%s (%s): %s %d proofs; %d already current; %d already stale; %d to run live (%d of them for the import only); %d skipped\n",
+		provider, change.name(), verb, report.reattested, report.alreadyCurrent, len(report.stale), len(report.live), report.importsLive, len(report.skipped))
 	for _, line := range report.live {
 		fmt.Println("  live:", line)
 	}
