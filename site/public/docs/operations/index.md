@@ -110,6 +110,18 @@ The Cloud Run services, jobs and worker pools Planton deployed open from the ser
 
 See [Cloud Run Operations](/docs/operations/cloud-run-operations) for the full reference.
 
+### Azure Container Apps
+
+The Azure container apps and Container Apps jobs Planton deployed open from the service or component that deploys them, with nobody needing an Azure login:
+
+- **Is it serving** — Whether the app serves or is scaled to zero, its revisions and the traffic each takes, replicas, and Azure's cause when a revision fails
+- **Logs and console** — Live or from Log Analytics for an app, a revision, a replica or a container, and a shell in a replica's container
+- **Traffic** — Send all traffic to a revision or split it, through the service's own environment, so every later deploy keeps the move
+- **Jobs** — Each execution with Azure's status and why it failed, Run Now and Stop Execution
+- **Who may do what** — Container Apps Viewer and Container Apps Responder by environment, and every act in the Access Log
+
+See [Container Apps Operations](/docs/operations/container-apps-operations) for the full reference.
+
 ### Amazon S3
 
 The S3 buckets Planton deployed open from the component that deploys them, with nobody needing an AWS login:
@@ -164,6 +176,7 @@ This architecture means:
 
 - [Kubernetes Operations](/docs/operations/kubernetes-operations) — The cluster dashboard, logs, shells, changes, sharing a cluster and the access log
 - [Cloud Run Operations](/docs/operations/cloud-run-operations) — Cloud Run services, jobs and worker pools: serving, logs, traffic, executions, who may do what and the access log
+- [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
 - [Runner](/docs/runner) — The secure execution agent that Cloud Ops routes operations through
 - [Connections](/docs/connections) — Credential and integration management, including default connection resolution

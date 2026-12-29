@@ -239,6 +239,8 @@ Each built-in role is named for a job, and says it in one sentence. The organiza
 | **Workers Viewer** | Sees the Cloudflare Workers Planton deployed: their versions, deployments, settings and metrics, and reads their logs; changes nothing |
 | **ECS Viewer** | Looks at the ECS services Planton deployed: tasks, deployments, events and metrics; changes nothing |
 | **RDS Viewer** | Looks at the RDS databases Planton deployed: status, instances, events and metrics; changes nothing |
+| **Container Apps Viewer** | Looks at the Azure container apps and Container Apps jobs Planton deployed: whether each app serves, its revisions and traffic, replicas, job executions, Azure's events, metrics and logs; changes nothing |
+| **Container Apps Responder** | Everything Container Apps Viewer does, and restarts, activates or deactivates a revision, runs a job now or stops an execution, and opens a console; a protected environment asks why first |
 
 Grant a role on the organization or on one environment. Organization Owner and Billing Manager act on the organization itself (its billing, its deletion), so grant them on the organization. `planton role` lists them with what each does, and `planton role get developer` shows one role's rules.
 
