@@ -31,6 +31,7 @@ spec:
           - Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write
         provenance: proven
         privilege: ordinary
+        resource_field: capture_description.destination.storage_account_id
         condition:
           spec_field_set: capture_description
         notes: Needed only when capture is configured. Event Hubs checks that whoever turns capture on can write blobs to the destination account -- both actions, on that ACCOUNT's scope, and the second is a data action that Contributor does not carry (Storage Blob Data Contributor does).

@@ -178,10 +178,20 @@ what it says:
   Granting, the kinds or uses to add, Cluster add-on permissions to turn
   on) and the `planton connect` command that makes it; whoever
   administers the cloud runs the grant's setup or one-click, then plan
-  again. Never suggest granting a permission by hand.
+  again. Never suggest granting a permission by hand, with one exception
+  the check itself names: on Azure, a permission that acts on a resource
+  the spec names (a Key Vault key's vault, an Event Hub capture's storage
+  account) is asked of Azure at that resource, and when it is missing there
+  the row names the resource, carries no grant change, and the entry's
+  `checkYourself` gives the `az role assignment` commands that check and
+  give the identity a role on that one resource. Relay them: a role on the
+  resource is the least-privilege fix, and the grant would widen it to the
+  whole subscription. A resource whose own role assignment the same plan
+  creates for the connection's identity is not asked until it exists.
 - `cant_tell`: the cloud won't tell Planton one thing (whether an Azure
-  connection's app is in a cluster's admin group). Relay the commands the
-  entry gives, which check it and fix it.
+  connection's app is in a cluster's admin group, or what a Key Vault still
+  on access policies, which Azure's role listing can't see, gives it).
+  Relay the commands the entry gives, which check it and fix it.
 - `not_checked`: nothing was asked, and the entry says why: the person
   may not apply in that environment, the runner didn't answer, or the
   connection signs in on someone's own machine. Nothing is blocked; say

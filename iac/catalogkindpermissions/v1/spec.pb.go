@@ -1433,8 +1433,9 @@ type AzureActionGroup struct {
 	// Absent: every deployment of the kind needs this entry.
 	Condition *PermissionCondition `protobuf:"bytes,6,opt,name=condition,proto3" json:"condition,omitempty"`
 	// What the actions let the principal do beyond managing resources. Azure
-	// entries carry no reach: every catalog kind is granted at the
-	// connection's subscription.
+	// entries carry no reach: a connection's grant gives every catalog kind's
+	// groups at its subscription. A group that acts on one resource the spec
+	// names can also be held on that resource alone (resource_field).
 	Privilege PermissionPrivilege `protobuf:"varint,7,opt,name=privilege,proto3,enum=dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilege" json:"privilege,omitempty"`
 	// Set when the group's access-granting actions only give roles, so a
 	// connection can limit them to the roles it allows. Absent: never limited.
@@ -1442,8 +1443,28 @@ type AzureActionGroup struct {
 	// Set when the group's access-granting actions may be held by a connection
 	// inside the cluster add-on fence. Absent: never fenced.
 	ClusterAddonFence *AzureClusterAddonFence `protobuf:"bytes,9,opt,name=cluster_addon_fence,json=clusterAddonFence,proto3" json:"cluster_addon_fence,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Set when the group's actions act on one resource the kind's spec names
+	// by ARM resource ID, rather than on the resource the kind creates: a Key
+	// Vault key's data-plane actions act on the vault its key_vault_id names.
+	// The value is the path of that spec field, in the dot-path grammar of
+	// PermissionCondition.spec_field_set ("key_vault_id",
+	// "capture_description.destination.storage_account_id").
+	//
+	// Azure holds such actions wherever a role on that resource, or on
+	// anything above it, gives them, and the least-privilege shape Azure
+	// recommends gives them on the resource alone (Key Vault Crypto Officer
+	// on one vault). So a check of what an identity holds asks Azure at the
+	// resource the field names when a deployment names it, and a check that
+	// names no resource (a connection's verify) never reads the group as
+	// missing: the identity may hold it on each resource it will use.
+	//
+	// Absent: the group acts where the kind's resources live, and is judged
+	// at the connection's subscription. The permissions gate proves the path
+	// names a StringValueOrRef in the kind's spec whose default kind is an
+	// Azure kind.
+	ResourceField string `protobuf:"bytes,10,opt,name=resource_field,json=resourceField,proto3" json:"resource_field,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AzureActionGroup) Reset() {
@@ -1537,6 +1558,13 @@ func (x *AzureActionGroup) GetClusterAddonFence() *AzureClusterAddonFence {
 		return x.ClusterAddonFence
 	}
 	return nil
+}
+
+func (x *AzureActionGroup) GetResourceField() string {
+	if x != nil {
+		return x.ResourceField
+	}
+	return ""
 }
 
 // AzureClusterAddonFence says a connection may hold an access-granting
@@ -2576,7 +2604,7 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	" \x01(\v2?.dev.planton.iac.catalogkindpermissions.v1.GcpClusterAddonFenceR\x11clusterAddonFence\"\x16\n" +
 	"\x14GcpClusterAddonFence\"g\n" +
 	"\x10AzurePermissions\x12S\n" +
-	"\x06groups\x18\x01 \x03(\v2;.dev.planton.iac.catalogkindpermissions.v1.AzureActionGroupR\x06groups\"\xe6\x04\n" +
+	"\x06groups\x18\x01 \x03(\v2;.dev.planton.iac.catalogkindpermissions.v1.AzureActionGroupR\x06groups\"\x8d\x05\n" +
 	"\x10AzureActionGroup\x12\x18\n" +
 	"\apurpose\x18\x01 \x01(\tR\apurpose\x12\x18\n" +
 	"\aactions\x18\x02 \x03(\tR\aactions\x12!\n" +
@@ -2588,7 +2616,9 @@ const file_iac_catalogkindpermissions_v1_spec_proto_rawDesc = "" +
 	"\tcondition\x18\x06 \x01(\v2>.dev.planton.iac.catalogkindpermissions.v1.PermissionConditionR\tcondition\x12\\\n" +
 	"\tprivilege\x18\a \x01(\x0e2>.dev.planton.iac.catalogkindpermissions.v1.PermissionPrivilegeR\tprivilege\x12_\n" +
 	"\x0eassigned_roles\x18\b \x01(\v28.dev.planton.iac.catalogkindpermissions.v1.AssignedRolesR\rassignedRoles\x12q\n" +
-	"\x13cluster_addon_fence\x18\t \x01(\v2A.dev.planton.iac.catalogkindpermissions.v1.AzureClusterAddonFenceR\x11clusterAddonFence\"\x18\n" +
+	"\x13cluster_addon_fence\x18\t \x01(\v2A.dev.planton.iac.catalogkindpermissions.v1.AzureClusterAddonFenceR\x11clusterAddonFence\x12%\n" +
+	"\x0eresource_field\x18\n" +
+	" \x01(\tR\rresourceField\"\x18\n" +
 	"\x16AzureClusterAddonFence\"p\n" +
 	"\x15CloudflarePermissions\x12W\n" +
 	"\x06groups\x18\x01 \x03(\v2?.dev.planton.iac.catalogkindpermissions.v1.CloudflareTokenGroupR\x06groups\"\xa5\x02\n" +

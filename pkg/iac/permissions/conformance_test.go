@@ -10,12 +10,14 @@ import (
 	"strings"
 	"testing"
 
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	permissionsv1 "github.com/plantonhq/planton/iac/catalogkindpermissions/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
 	"github.com/plantonhq/planton/pkg/kubernetes/manifestprojection"
 	"github.com/plantonhq/planton/shared/catalogkind"
+	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 )
 
 var (
@@ -163,6 +165,7 @@ func TestPermissionsConformance(t *testing.T) {
 				checkConditions(t, kindDir, spec)
 				checkAssignedRoles(t, kindDir, spec)
 				checkClusterAddonFence(t, spec)
+				checkResourceFields(t, kindDir, spec)
 			})
 		}
 	}
@@ -1095,6 +1098,57 @@ func checkAssignedRoles(t *testing.T, kindDir string, spec *permissionsv1.Catalo
 			t.Errorf("%s: grantee shape %s reads no trust_fields", e.where, shape)
 		}
 	}
+}
+
+// checkResourceFields holds every Azure group's resource_field to its
+// contract: the path exists in the kind's own spec, and it ends at a
+// StringValueOrRef whose default kind is an Azure kind -- the one shape that
+// carries an ARM resource ID a check can ask Azure about. A path naming
+// anything else would have a plan ask Azure at a value that is no resource,
+// or never ask at all, and the group would read as missing where a role on
+// the resource holds it.
+func checkResourceFields(t *testing.T, kindDir string, spec *permissionsv1.CatalogKindPermissionsSpec) {
+	t.Helper()
+	var specFields protoreflect.MessageDescriptor
+	for _, group := range spec.GetAzure().GetGroups() {
+		path := group.GetResourceField()
+		if path == "" {
+			continue
+		}
+		where := "azure " + group.GetPurpose()
+		if specFields == nil {
+			specFields = kindSpecDescriptor(t, kindDir)
+		}
+		field, err := specFieldAt(specFields, path)
+		if err != nil {
+			t.Errorf("%s: resource_field names spec field %q, which %s does not have (%v)", where, path, specFields.FullName(), err)
+			continue
+		}
+		if field.Message() == nil || field.Message().FullName() != stringValueOrRef || field.IsList() {
+			t.Errorf("%s: resource_field %q is not a single StringValueOrRef -- only a reference field carries the ARM resource ID a check asks Azure about", where, path)
+			continue
+		}
+		defaultKind, _ := proto.GetExtension(field.Options(), foreignkeyv1.E_DefaultKind).(catalogkind.CatalogKind)
+		if catalogkindreflect.GetProvider(defaultKind) != catalogkind.CatalogProvider_azure {
+			t.Errorf("%s: resource_field %q defaults to kind %s, not an Azure kind -- the field must name an Azure resource", where, path, defaultKind)
+		}
+	}
+}
+
+// stringValueOrRef is the reference type a resource_field must end at.
+const stringValueOrRef protoreflect.FullName = "dev.planton.shared.foreignkey.v1.StringValueOrRef"
+
+// specFieldAt walks a dot-separated path as specFieldExists does and returns
+// the field it ends at.
+func specFieldAt(message protoreflect.MessageDescriptor, path string) (protoreflect.FieldDescriptor, error) {
+	if err := specFieldExists(message, path); err != nil {
+		return nil, err
+	}
+	segments := strings.Split(path, ".")
+	for _, segment := range segments[:len(segments)-1] {
+		message = message.Fields().ByName(protoreflect.Name(segment)).Message()
+	}
+	return message.Fields().ByName(protoreflect.Name(segments[len(segments)-1])), nil
 }
 
 // checkClusterAddonFence holds every AWS fence's boundary to IAM's own

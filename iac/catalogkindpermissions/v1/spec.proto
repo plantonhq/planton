@@ -458,8 +458,9 @@ message AzureActionGroup {
   // Absent: every deployment of the kind needs this entry.
   PermissionCondition condition = 6;
   // What the actions let the principal do beyond managing resources. Azure
-  // entries carry no reach: every catalog kind is granted at the
-  // connection's subscription.
+  // entries carry no reach: a connection's grant gives every catalog kind's
+  // groups at its subscription. A group that acts on one resource the spec
+  // names can also be held on that resource alone (resource_field).
   PermissionPrivilege privilege = 7;
   // Set when the group's access-granting actions only give roles, so a
   // connection can limit them to the roles it allows. Absent: never limited.
@@ -467,6 +468,26 @@ message AzureActionGroup {
   // Set when the group's access-granting actions may be held by a connection
   // inside the cluster add-on fence. Absent: never fenced.
   AzureClusterAddonFence cluster_addon_fence = 9;
+  // Set when the group's actions act on one resource the kind's spec names
+  // by ARM resource ID, rather than on the resource the kind creates: a Key
+  // Vault key's data-plane actions act on the vault its key_vault_id names.
+  // The value is the path of that spec field, in the dot-path grammar of
+  // PermissionCondition.spec_field_set ("key_vault_id",
+  // "capture_description.destination.storage_account_id").
+  //
+  // Azure holds such actions wherever a role on that resource, or on
+  // anything above it, gives them, and the least-privilege shape Azure
+  // recommends gives them on the resource alone (Key Vault Crypto Officer
+  // on one vault). So a check of what an identity holds asks Azure at the
+  // resource the field names when a deployment names it, and a check that
+  // names no resource (a connection's verify) never reads the group as
+  // missing: the identity may hold it on each resource it will use.
+  //
+  // Absent: the group acts where the kind's resources live, and is judged
+  // at the connection's subscription. The permissions gate proves the path
+  // names a StringValueOrRef in the kind's spec whose default kind is an
+  // Azure kind.
+  string resource_field = 10;
 }
 
 // AzureClusterAddonFence says a connection may hold an access-granting
