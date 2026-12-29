@@ -102,7 +102,9 @@ message AzureLinuxWebAppSpec {
   // The App Service Plan that provides compute resources for this Web App.
   // Determines the pricing tier, scale behavior, and available features.
   // NOT ForceNew -- apps can move between plans in the same region and
-  // resource group.
+  // resource group. The plan's resource id is taken with its type in any
+  // casing, `serverfarms` as `az appservice plan show` and the portal print
+  // it or `serverFarms`; the modules hand the provider `serverFarms`.
   dev.planton.shared.foreignkey.v1.StringValueOrRef service_plan_id = 4 [
     (buf.validate.field).required = true,
     (dev.planton.shared.foreignkey.v1.default_kind) = AzureServicePlan,
@@ -597,11 +599,6 @@ message AzureLinuxWebAppSiteConfig {
 // and the provider no longer accepts a Ruby runtime. Run Ruby apps as
 // custom containers via the docker block.
 message AzureLinuxWebAppApplicationStack {
-  // Azure retired the Ruby runtime; the field that carried it is
-  // permanently reserved so the slot is never reused.
-  reserved 5;
-  reserved "ruby_version";
-
   // .NET runtime version.
   //
   // Valid values: "3.1", "5.0", "6.0", "7.0", "8.0", "9.0", "10.0"
@@ -647,7 +644,7 @@ message AzureLinuxWebAppApplicationStack {
   // via the docker block instead.
   //
   // Valid values: "1.18", "1.19"
-  string go_version = 6 [(buf.validate.field).cel = {
+  string go_version = 5 [(buf.validate.field).cel = {
     id: "go_version_valid"
     message: "go_version must be one of: 1.18, 1.19"
     expression: "this == '' || this in ['1.18', '1.19']"
@@ -660,7 +657,7 @@ message AzureLinuxWebAppApplicationStack {
   // Valid values: "8", "11", "17", "21"
   //
   // RequiredWith: java_server, java_server_version
-  string java_version = 7 [(buf.validate.field).cel = {
+  string java_version = 6 [(buf.validate.field).cel = {
     id: "java_version_valid"
     message: "java_version must be one of: 8, 11, 17, 21"
     expression: "this == '' || this in ['8', '11', '17', '21']"
@@ -671,7 +668,7 @@ message AzureLinuxWebAppApplicationStack {
   // also unset.
   //
   // RequiredWith: java_version, java_server_version
-  AzureLinuxWebAppJavaServer java_server = 8 [(buf.validate.field).enum.defined_only = true];
+  AzureLinuxWebAppJavaServer java_server = 7 [(buf.validate.field).enum.defined_only = true];
 
   // Java application server version.
   // The valid values depend on the selected java_server:
@@ -684,14 +681,14 @@ message AzureLinuxWebAppApplicationStack {
   // server types and Azure region availability are too numerous.
   //
   // RequiredWith: java_version, java_server
-  string java_server_version = 9;
+  string java_server_version = 8;
 
   // Docker container configuration.
   // Runs a custom container image as the Web App runtime.
   // Any web server that listens on one HTTP port can run as a
   // containerized Web App: App Service sends requests to port 80 unless the
   // WEBSITES_PORT app setting names another.
-  AzureLinuxWebAppDockerConfig docker = 10;
+  AzureLinuxWebAppDockerConfig docker = 9;
 
   option (buf.validate.message).cel = {
     id: "application_stack_exactly_one_runtime"

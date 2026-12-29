@@ -25,6 +25,9 @@ go_library(
 
 go_test(
     name = "module_test",
-    srcs = ["docker_image_test.go"],
+    srcs = [
+        "docker_image_test.go",
+        "locals_test.go",
+    ],
     embed = [":module"],
 )

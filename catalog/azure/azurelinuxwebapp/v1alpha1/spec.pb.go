@@ -982,7 +982,9 @@ type AzureLinuxWebAppSpec struct {
 	// The App Service Plan that provides compute resources for this Web App.
 	// Determines the pricing tier, scale behavior, and available features.
 	// NOT ForceNew -- apps can move between plans in the same region and
-	// resource group.
+	// resource group. The plan's resource id is taken with its type in any
+	// casing, `serverfarms` as `az appservice plan show` and the portal print
+	// it or `serverFarms`; the modules hand the provider `serverFarms`.
 	ServicePlanId *v1.StringValueOrRef `protobuf:"bytes,4,opt,name=service_plan_id,json=servicePlanId,proto3" json:"service_plan_id,omitempty"`
 	// Site configuration for the Web App.
 	// Contains the application stack (runtime), security settings,
@@ -1855,7 +1857,7 @@ type AzureLinuxWebAppApplicationStack struct {
 	// via the docker block instead.
 	//
 	// Valid values: "1.18", "1.19"
-	GoVersion string `protobuf:"bytes,6,opt,name=go_version,json=goVersion,proto3" json:"go_version,omitempty"`
+	GoVersion string `protobuf:"bytes,5,opt,name=go_version,json=goVersion,proto3" json:"go_version,omitempty"`
 	// Java runtime version.
 	// When using Java, you must also set java_server and java_server_version
 	// to specify the application server.
@@ -1863,13 +1865,13 @@ type AzureLinuxWebAppApplicationStack struct {
 	// Valid values: "8", "11", "17", "21"
 	//
 	// RequiredWith: java_server, java_server_version
-	JavaVersion string `protobuf:"bytes,7,opt,name=java_version,json=javaVersion,proto3" json:"java_version,omitempty"`
+	JavaVersion string `protobuf:"bytes,6,opt,name=java_version,json=javaVersion,proto3" json:"java_version,omitempty"`
 	// Java application server type. Specifies the servlet container or
 	// application server runtime. Unset is only valid when java_version is
 	// also unset.
 	//
 	// RequiredWith: java_version, java_server_version
-	JavaServer AzureLinuxWebAppJavaServer `protobuf:"varint,8,opt,name=java_server,json=javaServer,proto3,enum=dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppJavaServer" json:"java_server,omitempty"`
+	JavaServer AzureLinuxWebAppJavaServer `protobuf:"varint,7,opt,name=java_server,json=javaServer,proto3,enum=dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppJavaServer" json:"java_server,omitempty"`
 	// Java application server version.
 	// The valid values depend on the selected java_server:
 	//
@@ -1881,13 +1883,13 @@ type AzureLinuxWebAppApplicationStack struct {
 	// server types and Azure region availability are too numerous.
 	//
 	// RequiredWith: java_version, java_server
-	JavaServerVersion string `protobuf:"bytes,9,opt,name=java_server_version,json=javaServerVersion,proto3" json:"java_server_version,omitempty"`
+	JavaServerVersion string `protobuf:"bytes,8,opt,name=java_server_version,json=javaServerVersion,proto3" json:"java_server_version,omitempty"`
 	// Docker container configuration.
 	// Runs a custom container image as the Web App runtime.
 	// Any web server that listens on one HTTP port can run as a
 	// containerized Web App: App Service sends requests to port 80 unless the
 	// WEBSITES_PORT app setting names another.
-	Docker        *AzureLinuxWebAppDockerConfig `protobuf:"bytes,10,opt,name=docker,proto3" json:"docker,omitempty"`
+	Docker        *AzureLinuxWebAppDockerConfig `protobuf:"bytes,9,opt,name=docker,proto3" json:"docker,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4960,7 +4962,7 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x14_local_mysql_enabledB\x1b\n" +
 	"\x19_remote_debugging_enabledB\x1e\n" +
 	"\x1c_scm_use_main_ip_restrictionB*\n" +
-	"(_container_registry_use_managed_identity\"\xc2\x11\n" +
+	"(_container_registry_use_managed_identity\"\xae\x11\n" +
 	" AzureLinuxWebAppApplicationStack\x12\xd3\x01\n" +
 	"\x0edotnet_version\x18\x01 \x01(\tB\xab\x01\xbaH\xa7\x01\xba\x01\xa3\x01\n" +
 	"\x14dotnet_version_valid\x12Adotnet_version must be one of: 3.1, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0\x1aHthis == '' || this in ['3.1', '5.0', '6.0', '7.0', '8.0', '9.0', '10.0']R\rdotnetVersion\x12\xf3\x01\n" +
@@ -4972,17 +4974,16 @@ const file_catalog_azure_azurelinuxwebapp_v1alpha1_spec_proto_rawDesc = "" +
 	"\x11php_version_valid\x128php_version must be one of: 7.4, 8.0, 8.1, 8.2, 8.3, 8.4\x1a@this == '' || this in ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4']R\n" +
 	"phpVersion\x12\x86\x01\n" +
 	"\n" +
-	"go_version\x18\x06 \x01(\tBg\xbaHd\xba\x01a\n" +
+	"go_version\x18\x05 \x01(\tBg\xbaHd\xba\x01a\n" +
 	"\x10go_version_valid\x12%go_version must be one of: 1.18, 1.19\x1a&this == '' || this in ['1.18', '1.19']R\tgoVersion\x12\x98\x01\n" +
-	"\fjava_version\x18\a \x01(\tBu\xbaHr\xba\x01o\n" +
+	"\fjava_version\x18\x06 \x01(\tBu\xbaHr\xba\x01o\n" +
 	"\x12java_version_valid\x12*java_version must be one of: 8, 11, 17, 21\x1a-this == '' || this in ['8', '11', '17', '21']R\vjavaVersion\x12r\n" +
-	"\vjava_server\x18\b \x01(\x0e2G.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppJavaServerB\b\xbaH\x05\x82\x01\x02\x10\x01R\n" +
+	"\vjava_server\x18\a \x01(\x0e2G.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppJavaServerB\b\xbaH\x05\x82\x01\x02\x10\x01R\n" +
 	"javaServer\x12.\n" +
-	"\x13java_server_version\x18\t \x01(\tR\x11javaServerVersion\x12a\n" +
-	"\x06docker\x18\n" +
-	" \x01(\v2I.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfigR\x06docker:\xfa\x05\xbaH\xf6\x05\x1a\xe2\x03\n" +
+	"\x13java_server_version\x18\b \x01(\tR\x11javaServerVersion\x12a\n" +
+	"\x06docker\x18\t \x01(\v2I.dev.planton.azure.azurelinuxwebapp.v1alpha1.AzureLinuxWebAppDockerConfigR\x06docker:\xfa\x05\xbaH\xf6\x05\x1a\xe2\x03\n" +
 	"%application_stack_exactly_one_runtime\x12\xbd\x01application_stack takes exactly one runtime: one of dotnet_version, node_version, python_version, php_version, go_version, java_version (with java_server and java_server_version), or docker\x1a\xf8\x01(this.dotnet_version != '' ? 1 : 0) + (this.node_version != '' ? 1 : 0) + (this.python_version != '' ? 1 : 0) + (this.php_version != '' ? 1 : 0) + (this.go_version != '' ? 1 : 0) + (this.java_version != '' ? 1 : 0) + (has(this.docker) ? 1 : 0) == 1\x1a\x8e\x02\n" +
-	"\x14java_fields_together\x12Gjava_version, java_server, and java_server_version must be set together\x1a\xac\x01(this.java_version == '' && this.java_server == 0 && this.java_server_version == '') || (this.java_version != '' && this.java_server != 0 && this.java_server_version != '')J\x04\b\x05\x10\x06R\fruby_version\"\xfc\x04\n" +
+	"\x14java_fields_together\x12Gjava_version, java_server, and java_server_version must be set together\x1a\xac\x01(this.java_version == '' && this.java_server == 0 && this.java_server_version == '') || (this.java_version != '' && this.java_server != 0 && this.java_server_version != '')\"\xfc\x04\n" +
 	"\x1cAzureLinuxWebAppDockerConfig\x12\xc7\x03\n" +
 	"\x05image\x18\x01 \x01(\tB\xb0\x03\xbaH\xac\x03\xba\x01\xa1\x03\n" +
 	"\x17web_app_image_reference\x12\xa9\x01image must be one container image reference: no scheme, no spaces, with a tag, a digest, or both (e.g. myregistry.azurecr.io/web/app:1.4 or ghcr.io/acme/site@sha256:...)\x1a\xd9\x01!this.contains('://') && !this.contains(' ') && this.matches('^[^@]+(:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$') && (this.contains('@sha256:') || this.matches(':[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'))\xc8\x01\x01r\x02\x10\x01R\x05image\x12+\n" +

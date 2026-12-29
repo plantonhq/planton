@@ -441,7 +441,9 @@ Length: 2 to 60 characters.
 The App Service Plan that provides compute resources for this Web App.
 Determines the pricing tier, scale behavior, and available features.
 NOT ForceNew -- apps can move between plans in the same region and
-resource group.
+resource group. The plan's resource id is taken with its type in any
+casing, `serverfarms` as `az appservice plan show` and the portal print
+it or `serverFarms`; the modules hand the provider `serverFarms`.
 
 - references: AzureServicePlan (`status.outputs.service_plan_id`)
 - rule: {"required":true}

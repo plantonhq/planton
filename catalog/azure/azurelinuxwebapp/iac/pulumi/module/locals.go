@@ -1,6 +1,7 @@
 package module
 
 import (
+	"regexp"
 	"strings"
 
 	azurelinuxwebappv1alpha1 "github.com/plantonhq/planton/catalog/azure/azurelinuxwebapp/v1alpha1"
@@ -13,6 +14,18 @@ type Locals struct {
 	AzureLinuxWebApp  *azurelinuxwebappv1alpha1.AzureLinuxWebApp
 	ResourceGroupName string
 	AzureTags         map[string]string
+}
+
+// servicePlanTypeSegment matches a plan id's type in any casing.
+var servicePlanTypeSegment = regexp.MustCompile(`(?i)/providers/microsoft\.web/serverfarms/`)
+
+// servicePlanID is the plan's id in the provider's spelling. Azure prints a
+// plan's type as `serverfarms` (az, the portal's JSON view) and Resource
+// Manager reads any casing, but the provider parses only
+// `Microsoft.Web/serverFarms`, so the id is handed over spelled that way
+// whatever casing the manifest holds.
+func servicePlanID(id string) string {
+	return servicePlanTypeSegment.ReplaceAllLiteralString(id, "/providers/Microsoft.Web/serverFarms/")
 }
 
 // Spec enums -> Azure's wire values. Spelled out row by row so a

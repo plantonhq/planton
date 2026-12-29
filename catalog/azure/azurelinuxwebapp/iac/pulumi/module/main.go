@@ -31,7 +31,7 @@ func Resources(ctx *pulumi.Context, iacInput *azurelinuxwebappv1alpha1.AzureLinu
 		Name:              pulumi.String(spec.WebAppName),
 		Location:          pulumi.String(spec.Region),
 		ResourceGroupName: pulumi.String(locals.ResourceGroupName),
-		ServicePlanId:     pulumi.String(spec.ServicePlanId.GetValue()),
+		ServicePlanId:     pulumi.String(servicePlanID(spec.ServicePlanId.GetValue())),
 		SiteConfig:        buildSiteConfig(spec),
 		Tags:              pulumi.ToStringMap(locals.AzureTags),
 	}

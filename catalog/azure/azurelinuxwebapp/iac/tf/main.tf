@@ -5,7 +5,7 @@ resource "azurerm_linux_web_app" "main" {
   name                = var.spec.web_app_name
   location            = var.spec.region
   resource_group_name = var.spec.resource_group
-  service_plan_id     = var.spec.service_plan_id
+  service_plan_id     = local.service_plan_id
 
   enabled                 = var.spec.enabled
   client_affinity_enabled = var.spec.client_affinity_enabled

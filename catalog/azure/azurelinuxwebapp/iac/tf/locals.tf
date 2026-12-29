@@ -25,6 +25,12 @@ locals {
   # resource by them. Every other key (cost center, owner) is the user's.
   final_tags = merge(var.spec.tags, local.base_tags, local.org_tag, local.env_tag, local.id_tag)
 
+  # The plan's id in the provider's spelling. Azure prints a plan's type as
+  # `serverfarms` (az, the portal's JSON view) and Resource Manager reads any
+  # casing, but the provider parses only `Microsoft.Web/serverFarms`, so the
+  # id is handed over spelled that way whatever casing the manifest holds.
+  service_plan_id = replace(var.spec.service_plan_id, "/(?i)/providers/microsoft\\.web/serverfarms//", "/providers/Microsoft.Web/serverFarms/")
+
   # Merge Application Insights connection string into app settings --
   # the connection-string form is how the App Service agent discovers
   # the telemetry destination.
