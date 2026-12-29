@@ -53,6 +53,37 @@ questions:
       - skill: planton
         file: references/infra.state-import.md
         pattern: '--set name=value'
+  - id: developer-ships-a-service-to-azure-web-apps
+    persona: developer
+    question: >
+      Ship the ratecard service in our services repository to Azure Web Apps in staging, on the App
+      Service plan our platform team runs (planton-e2e-web-apps in the planton-e2e-web-apps group).
+      Its key is the staging secret ratecard-api-key.
+    answer: >
+      Write one AzureLinuxWebApp for staging with the docker block empty (the deploy writes the built
+      image), the plan's ARM id in servicePlanId with App Service's own casing
+      (`/providers/Microsoft.Web/serverFarms/<plan>`), the port as the WEBSITES_PORT setting, and the
+      key as an appSettings entry's secretValue. The app runs as a user-assigned identity that pulls
+      the image (containerRegistryUseManagedIdentity with its client_id) and holds AcrPull from an
+      AzureRoleAssignment the app depends_on, scoped to the registry's own ARM id, never the
+      subscription. Register it with `planton service register -f`, run it, and read Planton's check:
+      "App Service started <image> at <time>" is verified.
+    checks:
+      - skill: planton
+        file: references/service.configuring-deployments.md
+        pattern: 'Microsoft\.Web/serverFarms/<plan>'
+      - skill: planton
+        file: references/service.configuring-deployments.md
+        pattern: 'refuses `serverfarms`'
+      - skill: planton
+        file: references/service.pulling-private-images.md
+        pattern: 'Microsoft\.ContainerRegistry/registries/<name>`, never the subscription'
+      - skill: planton
+        file: references/setup.first-deployment.md
+        pattern: 'Web App \(`AzureLinuxWebApp`\)'
+      - skill: planton
+        file: SKILL.md
+        pattern: 'A service on Azure Web Apps'
   - id: developer-permission-refused-mid-deploy
     persona: developer
     question: >
