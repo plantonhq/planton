@@ -1,17 +1,17 @@
 ---
-title: Looking in a Cloudflare R2 Bucket Through Planton
-description: A Cloudflare R2 bucket Planton deployed (a CloudflareR2Bucket), looked in without a Cloudflare login. Covers naming the bucket, listing its folders and objects (a Service Hub build's folders named by their commit and run), an object's details, what is refused and why, and who may look.
+title: Working in a Cloudflare R2 Bucket Through Planton
+description: A Cloudflare R2 bucket Planton deployed (a CloudflareR2Bucket), worked in without a Cloudflare login. Covers naming the bucket, listing its folders and objects (a Service Hub build's folders named by their commit and run), an object's details, copying objects down and up, deleting them, who can reach the bucket, its settings and metrics, the Access Log, the MCP tools, what is refused and why, and who may do what.
 ---
 
-# Looking in a Cloudflare R2 Bucket Through Planton
+# Working in a Cloudflare R2 Bucket Through Planton
 
-A person asks whether a build's bundle landed in their R2 bucket, what a folder holds, or what an object is (its size, type, when it was written). Planton answers without a Cloudflare login through `planton r2` on the CLI arm. It reads with the connection Planton deploys the bucket through: REST calls with its API token, and objects through R2's S3 API with the key pair Cloudflare derives from that token.
+A person asks whether a build's bundle landed in their R2 bucket, what a folder holds, what an object is, to copy one down or up, to delete old builds, whether anyone on the internet can reach the bucket, or what it costs in operations. Planton answers without a Cloudflare login through `planton r2` on the CLI arm, and the looks through MCP tools too. It works with the connection Planton deploys the bucket through: REST calls with its API token, and objects through R2's S3 API with the key pair Cloudflare derives from that token. Bytes never pass through Planton: a copy travels on a link signed with a temporary credential Cloudflare mints for that one act, limited to its objects, for five minutes.
 
 ## Name the bucket once
 
 Name it as wrangler does, `bucket/key`: Planton finds the CloudflareR2Bucket component that deploys it. Or name the component with `-r`: `-r CloudflareR2Bucket/<slug> --env <env>`, after which the argument is a prefix or key inside its bucket. R2 names are unique per account and jurisdiction, so when two components record the same name, the name is refused as ambiguous and the answer names the `-r` form to use.
 
-Only buckets Planton deployed open. One deleted outside Planton is said so; one deleted and made again under the same name is refused as recreated outside Planton until its component is applied again, and Planton reads nothing of it.
+Only buckets Planton deployed open. One deleted outside Planton is said so; one deleted and made again under the same name is refused as recreated outside Planton until its component is applied again, and Planton reads and writes nothing of it.
 
 ## Look
 
@@ -26,12 +26,53 @@ planton r2 stat kiln29-builds/services/site/16f3e98/svcpipe_01m9c/production/ind
 
 Looking never reads what an object holds.
 
+## Who can reach it, how it is configured, what it does
+
+```bash
+planton r2 access kiln29-builds
+planton r2 settings kiln29-builds
+planton r2 metrics kiln29-builds --range 7d
+```
+
+- `access` answers first whether the bucket is public, and through which way in: its Public Development URL (r2.dev, rate-limited, for development only) and each custom domain with its ownership and certificate states. Each is set beside what Planton's record declares, and the component's drift verdict is said as its drift check gave it.
+- `settings` reads the bucket's configuration in Cloudflare's dashboard order: its CORS policy (and whether the web console may upload to it), object lifecycle rules (Cloudflare's own Default Multipart Abort Rule reads "Set by Cloudflare" on a bucket that declares none), bucket lock rules, event notifications and default storage class, each as recorded, differing, or not set by Planton. These change only through the component, never behind it.
+- `metrics` reads Cloudflare's analytics live over 24h, 7d or 30d: average storage, data retrieved, Class A and Class B operations split by operation, failed operations by what failed, and whether the month sits inside R2's free tier. The money is the component's Cost tab. It exits 1 when Cloudflare refuses both storage and operations.
+
+When r2.dev was turned on in Cloudflare's dashboard behind Planton's back, the drift check says "Changed Outside Planton". A person puts it back through the component: the console's Put Back replaces just the bucket's Public Development URL resource (OpenTofu-run components), which re-sends what Planton declares and never touches the bucket or its objects.
+
+## Copy and delete
+
+```bash
+planton r2 cp kiln29-builds/services/site/16f3e98/svcpipe_01m9c/production/index.js ./index.js
+planton r2 cp ./media/ kiln29-site-media/case-studies/ --recursive
+planton r2 rm kiln29-site-media/case-studies/old.png
+planton r2 rm kiln29-site-media/drafts/ --recursive
+```
+
+- `cp` copies both ways. The side on this machine is written as a path (`./`, `/`, `.`, `~/`); anything else is refused with the command to fix it. A download lands in a hidden file beside the destination at mode 0600, then moves into place, and never replaces a file already there without `--force`. An upload above 100 MiB goes in parts, four at a time, each bound to its CRC64NVME, and is read back before it is called done; overwriting an object asks first, since R2 keeps no earlier copy. `--content-type` names the type; by each file's extension when left out. No link ever appears in any output format.
+- `rm` asks first: R2 keeps no versions, so a deleted object is gone for good. Before asking, it names any Service Hub build among the keys that an environment serves or that a release waits on at a gate; it never blocks on them. It deletes 1,000 keys an act and prints each key's result. A key a bucket lock rule holds is refused on its own, naming the rule and when it can go; the command exits 1 when R2 refused any key. Several acts of one copy or delete are told once in Organization Activity.
+
+An Infrequent Access object's read is billed by Cloudflare as a retrieval: say so before copying many down.
+
+## What happened, and who did it
+
+```bash
+planton r2 access-log kiln29-builds --since 24h
+```
+
+Every look, read, change and delete through Planton is a line of the organization's Access Log, in one sentence each: who, which object or folder, and how it ended (a download is "Link Issued", since Planton never sees whether a link was used; an upload's checksum matched the file; a delete names what R2 refused). Cloudflare's own audit logs skip object operations, so this is the record of what was done through Planton. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else their own.
+
+## MCP tools
+
+`find_r2_buckets`, `get_r2_bucket`, `list_r2_objects`, `get_r2_object`, `get_r2_bucket_access`, `get_r2_bucket_settings`, `get_r2_bucket_metrics` and `list_r2_access_entries` answer the looks. None returns an object's contents, a custom metadata value or a link: an agent reads an object only through `planton r2 cp`, and uploading and deleting are a person's acts.
+
 ## What a refusal means
 
-- **Planton refused the look:** the person holds nothing that looks at R2 in the component's environment. The answer names who can grant R2 Viewer there.
-- **Cloudflare refused the read:** the connection's token lacks Workers R2 Storage Read. Someone edits the token in Cloudflare to add the group, then verifies the connection.
+- **Planton refused the act:** the person holds nothing that grants it in the component's environment. The answer names the role (R2 Viewer to look, R2 Reader to read, R2 Editor to upload and delete) and who can grant it there.
+- **A coding agent was refused an upload or delete:** those are a person's acts, whatever the person's role.
+- **Cloudflare refused:** the connection's token lacks a permission group: Workers R2 Storage Read (looks and reads), Workers R2 Storage Write (copies up, deletes, and every transfer link's credential) or Account Analytics Read (metrics). Someone edits the token in Cloudflare to add it, then verifies the connection; the connection's grant includes R2 Operations.
 - **R2 isn't turned on for the account,** or **Cloudflare is limiting the account's API calls** (1,200 per 5 minutes, the dashboard's own included): said as such; ask again in a few minutes.
 
-## Who may look
+## Who may do what
 
-Looking takes R2 Viewer, or a Developer, Infrastructure Admin, Auditor or Release Approver seat, in the environment of the component that deploys the bucket. A coding agent looks wherever its person may. Every look is a line in the organization's Access Log.
+In the environment of the component that deploys the bucket: R2 Viewer and the Infrastructure Admin, Auditor and Release Approver seats look; R2 Reader also reads (copies down, previews); R2 Editor, a Developer seat and the Organization Owner also upload and delete. A grant made on the whole organization reaches a protected environment for looking and reading, and stops there for uploading and deleting. A coding agent looks and reads wherever its person may, reads contents only through the CLI, and never uploads or deletes.
