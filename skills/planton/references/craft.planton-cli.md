@@ -241,6 +241,19 @@ planton containerapp exec <service> --env <env>              # a person's consol
 
 Every act asks first (`--yes` answers ahead), asks why in a protected environment, and an agent acts only where the environment isn't protected; the whole craft, the roles and `planton grant container-apps-responder --to <who> --env <env>` are `cloud.container-apps.md`.
 
+
+## An Azure web app Planton deployed (reads only)
+
+```bash
+planton webapp show <slug> --env <env>                  # whether it serves and why, the last start in App Service's steps
+planton webapp list-instances <slug> --env <env>        # the workers it runs on, under its App Service plan
+planton webapp activity <slug> --env <env> --range 7d   # what was done to it and who caused it
+planton webapp metrics <slug> --env <env> --range 1d    # requests, server errors, response time, failed starts
+planton webapp access-log <slug> --env <env>            # who looked through Planton
+```
+
+The whole craft and who may look are `cloud.web-apps.md`.
+
 ## Checking out real files (charts and deployed stacks)
 
 What already exists on the platform is checked out, never re-typed:

@@ -2354,6 +2354,25 @@ questions:
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
         pattern: '(?s)Deallocate\s+is\s+the\s+portal.s\s+Stop'
+  - id: web-apps-running-but-not-serving
+    persona: coding agent
+    question: >
+      The Azure portal says Rahul's web app claims-history-api-dev is Running,
+      but it doesn't answer. What do you tell him?
+    answer: >
+      Running is the site's state, not whether it serves: read
+      `planton webapp show claims-history-api-dev --env dev` (or get_web_app),
+      whose status line judges from App Service's last container start and its
+      health check. The commonest cause is a port mismatch: App Service probes
+      one port while the container listens on another. The fix is the port in
+      the service's configuration for that environment, then a deploy.
+    checks:
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'Trust the status line, not the site.s state'
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'the probe port differs from the port the container listens on'
   - id: azure-vm-agent-why-no-shell
     persona: coding agent
     question: >
