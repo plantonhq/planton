@@ -461,6 +461,24 @@ explicit cloud-name field holding the current name. Read the kind's schema
 for such a field before proposing a rename of anything deployed, and plan
 after it.
 
+## What shipped, counted
+
+```
+planton shipped yesterday --tz Asia/Kolkata -o json          # yesterday in that zone
+planton shipped 2026-12-01..2026-12-07 --tz America/New_York # a range of days
+planton shipped today --env prod                             # today so far, prod's deployments and infrastructure
+```
+
+`shipped` counts what shipped over whole days in a time zone, exactly, from
+the records: pushes received and what each did, runs by trigger and
+outcome, deployment attempts by environment and outcome, CI runs, and
+infrastructure changes with their monthly cost change. `--tz` takes a region
+name or `UTC` (without it, the machine's own zone); days are `today`,
+`yesterday`, a date, or `<from>..<to>`, at most 92. `-o json` is the shape
+the MCP tool `get_delivery_facts` returns. Read
+`references/craft.organization-activity.md` ("Count What Shipped") before
+reporting it.
+
 ## What changed, and who changed it
 
 ```

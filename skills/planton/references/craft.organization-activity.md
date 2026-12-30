@@ -13,6 +13,7 @@ reads and your answer:
 | What changed? | Organization activity, then the exact source or version | The requested window; default 24 hours for a briefing |
 | What failed that I have not inspected? | Activity filtered to unread failures, with its scoped unread count | All available history, independently of the changes window |
 | What waits for my decision? | The source domains' current queues and their `pending_decisions` | Current eligibility, independently of activity history |
+| What shipped, and how much? | The delivery facts: exact counts of pushes, runs, deployment attempts, CI runs and infrastructure changes | Whole days in the person's time zone |
 
 A failure is not an approval. Read means this authenticated account inspected
 that failure; it means neither fixed nor acknowledged by the team. A newer
@@ -90,6 +91,29 @@ page is `/<org>/infra/stack/<env>/<stack>/plan?run=<run>`. Preserve an unknown `
 as unknown; the run's start time is not the gate's wait time. A page is a
 snapshot, not a reservation: if the decision has already changed when opened,
 use the current source response.
+
+## Count What Shipped from the Delivery Facts
+
+"What shipped yesterday", "how many deploys this week" and a daily or weekly
+digest are counts, and the activity feed is not a counter: it shows changes
+as cards, leaves out what the platform started, and calls a run "deployed"
+whatever its outcome. Count from the delivery facts instead:
+`planton shipped yesterday --tz <zone> -o json` (MCP: `get_delivery_facts`
+with `org`, `time_zone`, `days`). Always pass the person's own time zone as
+a region name (`Asia/Kolkata`, `America/New_York`, or `UTC`): an
+organization has none, and yesterday is a different span of hours in each
+zone. Quote `window.statement` so the person sees which hours were counted.
+
+Report each section in its own words. A push that started nothing says why
+per service (`skip_cause`); a superseded run is a push a newer run overtook,
+not a failure; deployment attempts are counted per environment on the day
+they ended, and the environments a push never deploys are counted apart
+(`not_attempted`); CI runs are the repository's own and are never added to
+Planton's runs; infrastructure `checks` change nothing, and a cost in
+`cost_unknown` is unknown, never $0. A section whose `reach.not_readable` is
+true is one the person may not read: say so, never "nothing happened". To
+explain one push or run, follow its row to the run (`service_pipeline_id`)
+or the push's `services[].reason`.
 
 ## Read Failures and Changes Separately
 
