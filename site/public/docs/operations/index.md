@@ -98,6 +98,18 @@ Both modes work for looking, logs, shells and changes. Placing a namespace, Team
 
 See [Kubernetes Operations](/docs/operations/kubernetes-operations) for the full reference.
 
+### Amazon ECS
+
+The Amazon ECS services Planton deployed open from their service, run or infra component, in ECS's own words, with no AWS login:
+
+- **Look** — The service's status, tasks and why they stopped, deployments and rollbacks, events, target health and metrics, with 7 days of stopped tasks and events kept by Planton
+- **Logs** — What its containers wrote to CloudWatch Logs, by task and container
+- **Changes** — Force New Deployment and Stop Task, judged in the service's environment
+- **Shells** — A terminal in a running container through ECS Exec, recorded and replayable
+- **The Access Log** — Every act and every refusal, by person and agent
+
+See [ECS Operations](/docs/operations/ecs-operations) for the full reference.
+
 ### Cloud Run
 
 The Cloud Run services, jobs and worker pools Planton deployed open from the service or component that deploys them, with nobody needing a Google login:
@@ -188,6 +200,7 @@ This architecture means:
 ## Related Documentation
 
 - [Kubernetes Operations](/docs/operations/kubernetes-operations) — The cluster dashboard, logs, shells, changes, sharing a cluster and the access log
+- [ECS Operations](/docs/operations/ecs-operations) — The ECS service page: tasks, logs, metrics, changes, shells, who may do what and the Access Log
 - [Cloud Run Operations](/docs/operations/cloud-run-operations) — Cloud Run services, jobs and worker pools: serving, logs, traffic, executions, who may do what and the access log
 - [Compute Engine Operations](/docs/operations/compute-engine-operations) — Compute Engine VMs and managed instance groups: health, the serial port, a shell, power, a group's VMs, who may do what and the access log
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log

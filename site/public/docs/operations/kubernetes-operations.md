@@ -347,7 +347,7 @@ The guard judges the namespace a component deploys into. It doesn't judge object
 
 ## Give a Coding Agent Its Own Key
 
-When you make a key for a coding agent, your own or a service account's, choose **A coding agent** under "Who will use this key?" (or pass `--for-agent`). The key can then do at most what its holder's roles allow, and in clusters never more than this: look and read logs, change things outside protected environments, and never delete (except a pod its owner brings back) or open a shell. Every other runtime Planton opens live holds its own agent to the same idea, in its own acts: in Cloud Run, the key looks and reads logs wherever its holder may, and executes a job only in an environment nothing protects ([Cloud Run Operations](/docs/operations/cloud-run-operations#who-may-do-what)). Everywhere else in Planton the key acts with its holder's roles. A key not made for an agent acts with its holder's roles everywhere, clusters included. The Agent column of `planton api-key list` and `planton sa key list` shows which keys are an agent's.
+When you make a key for a coding agent, your own or a service account's, choose **A coding agent** under "Who will use this key?" (or pass `--for-agent`). The key can then do at most what its holder's roles allow, and in clusters never more than this: look and read logs, change things outside protected environments, and never delete (except a pod its owner brings back) or open a shell. Every other runtime Planton opens live holds its own agent to the same idea, in its own acts: in Cloud Run, the key looks and reads logs wherever its holder may, and executes a job only in an environment nothing protects ([Cloud Run Operations](/docs/operations/cloud-run-operations#who-may-do-what)); in ECS services, it looks and reads logs wherever its holder may, starts a new deployment or stops a task only outside protected environments, and never opens a shell ([ECS Operations](/docs/operations/ecs-operations#give-a-coding-agent-its-own-key)). Everywhere else in Planton the key acts with its holder's roles. A key not made for an agent acts with its holder's roles everywhere, clusters included. The Agent column of `planton api-key list` and `planton sa key list` shows which keys are an agent's.
 
 ## Who Did What: the Cluster Access Log
 
@@ -505,6 +505,7 @@ A key made for an agent is held, whatever its holder's roles, to what an agent m
 
 - [Operations Overview](/docs/operations) — What Cloud Ops is and which clouds it reads
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
+- [ECS Operations](/docs/operations/ecs-operations) — The same for the Amazon ECS services Planton deployed
 - [Runner](/docs/runner) — The secure execution agent that carries every operation into your network
 - [Connections > Kubernetes Clusters](/docs/connections/kubernetes-clusters) — How Kubernetes cluster connections are made
 - [Security](/docs/security) — Roles, audit trails, and what Planton's staff can reach

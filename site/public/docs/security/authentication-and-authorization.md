@@ -188,7 +188,7 @@ This means Planton does not store a flat list of "Alice can access Resource X." 
 
 The practical benefit is that you manage access at the right level of granularity and it propagates automatically:
 
-- Grant someone Developer on the **organization** → it holds in every environment and every resource within them (a protected environment excepted for changes, deploys and deletes, and in clusters for shells)
+- Grant someone Developer on the **organization** → it holds in every environment and every resource within them (a protected environment excepted for changes, deploys, deletes and shells)
 - Grant someone Cluster Viewer on an **environment** → they see what runs in that environment's namespaces of every cluster and read its logs, and no other environment's
 - Grant a **team** Developer on an environment → every member of that team (including members of nested sub-teams) holds Developer there
 
@@ -218,7 +218,7 @@ Each level inherits permissions from its parent. A role granted on the organizat
 | The organization | Every environment, and everything in them |
 | One environment | That environment's Infra Components and services, and the namespaces, in any cluster, that belong to it |
 
-A **protected environment** is the exception: an organization-wide grant stops at it for changes, deploys and deletes, and in a cluster for shells too; those need the role granted in that environment. Organization Owners are no exception. A deploy into it also waits for approval.
+A **protected environment** is the exception: an organization-wide grant stops at it for changes, deploys, deletes and shells; those need the role granted in that environment. Organization Owners are no exception. A deploy into it also waits for approval.
 
 ### Roles
 
@@ -228,7 +228,7 @@ Each built-in role is named for a job, and says it in one sentence. The organiza
 |------|--------------|
 | **Organization Owner** | Everything, including billing and deleting the organization |
 | **Infrastructure Admin** | Shapes the platform: environments, connections, state backends, runners, organization settings |
-| **Developer** | Builds and ships: registers, runs and configures services and creates infra stacks in the environments it is granted. In clusters it looks, reads logs, changes workloads and opens shells, but never deletes; granted on the organization, that reaches every environment that isn't protected |
+| **Developer** | Builds and ships: registers, runs and configures services and creates infra stacks in the environments it is granted. In clusters it looks, reads logs, changes workloads and opens shells, but never deletes. In ECS services it looks, reads logs, starts a new deployment, stops a task and opens a shell. Granted on the organization, that reaches every environment that isn't protected |
 | **Release Approver** | Approves deployments and promotions into protected environments; cannot deploy what it approves |
 | **Access Admin** | Manages people: invites, teams, role bindings and service accounts, and who holds what in the organization and its environments |
 | **Billing Manager** | The money side only: plan, payment methods, invoices, usage and cost; no infrastructure access |
@@ -237,7 +237,8 @@ Each built-in role is named for a job, and says it in one sentence. The organiza
 | **Cluster Operator** | Runs what is in the clusters: sees it, reads its logs, changes and deletes it, and opens a shell in it |
 | **Cloud Run Observer** | Sees the Cloud Run services Planton deployed: their revisions, traffic, metrics and logs; changes nothing |
 | **Workers Viewer** | Sees the Cloudflare Workers Planton deployed: their versions, deployments, settings and metrics, and reads their logs; changes nothing |
-| **ECS Viewer** | Looks at the ECS services Planton deployed: tasks, deployments, events and metrics; changes nothing |
+| **ECS Viewer** | Looks at the ECS services Planton deployed (tasks, deployments, events and metrics) and reads their logs; changes nothing, opens no shell |
+| **ECS Operator** | Runs the ECS services Planton deployed: sees them, reads their logs, starts a new deployment, stops a task and opens a shell in a running container. A service's image, size and task count change through the service |
 | **RDS Viewer** | Looks at the RDS databases Planton deployed: status, instances, events and metrics; changes nothing |
 | **Container Apps Viewer** | Looks at the Azure container apps and Container Apps jobs Planton deployed: whether each app serves, its revisions and traffic, replicas, job executions, Azure's events, metrics and logs; changes nothing |
 | **Container Apps Responder** | Everything Container Apps Viewer does, and restarts, activates or deactivates a revision, runs a job now or stops an execution, and opens a console; a protected environment asks why first |
