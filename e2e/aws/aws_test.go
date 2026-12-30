@@ -301,12 +301,25 @@ func TestAwsRedshiftServerlessWorkgroup_Terraform(t *testing.T) {
 	runAllScenariosForKind(t, "awsredshiftserverlessworkgroup", "terraform")
 }
 
-// --- AWS DynamoDB (true leaf; on-demand table with GSI, streams, PITR, folded satellites) ---
+// --- AWS DynamoDB (on-demand table with GSI, streams, PITR, folded
+// satellites; every create source -- a point-in-time restore by name and by
+// ARN, a backup restore and an S3 import -- from the standing fixtures the
+// harness ensures below; a replica and a strongly consistent pair with its
+// witness; see aa_e2e.EnsureDynamodbCreateSourceFixtures) ---
+
+func ensureDynamodbCreateSourceFixtures(t *testing.T) {
+	t.Helper()
+	if err := awse2e.EnsureDynamodbCreateSourceFixtures(context.Background()); err != nil {
+		t.Fatalf("DynamoDB create-source fixtures: %v", err)
+	}
+}
 
 func TestAwsDynamodb_Pulumi(t *testing.T) {
+	ensureDynamodbCreateSourceFixtures(t)
 	runAllScenariosForKind(t, "awsdynamodb", "pulumi")
 }
 func TestAwsDynamodb_Terraform(t *testing.T) {
+	ensureDynamodbCreateSourceFixtures(t)
 	runAllScenariosForKind(t, "awsdynamodb", "terraform")
 }
 

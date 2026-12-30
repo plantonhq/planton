@@ -85,8 +85,10 @@ func (h *Harness) Setup(ctx context.Context) error {
 }
 
 // Teardown is a no-op. Each scenario destroys its own resources in the DESTROY
-// phase and confirms removal in VERIFY-CLN; cross-run orphans are reclaimed by
-// the scheduled cloud-nuke janitor (CI), not here.
+// phase and confirms removal in VERIFY-CLN. Nothing sweeps the account after a
+// lane that was killed before its destroy: its resources, named after the
+// scenario's metadata.name (planton-oss-e2e-*), stay until a person removes
+// them.
 func (h *Harness) Teardown(ctx context.Context) error {
 	return nil
 }

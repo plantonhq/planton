@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "aa_e2e",
     srcs = [
+        "dynamodb_fixtures.go",
         "fixtures.go",
         "harness.go",
         "identity.go",
@@ -18,6 +19,8 @@ go_library(
         "@com_github_aws_aws_sdk_go_v2//aws",
         "@com_github_aws_aws_sdk_go_v2_config//:config",
         "@com_github_aws_aws_sdk_go_v2_credentials//:credentials",
+        "@com_github_aws_aws_sdk_go_v2_service_dynamodb//:dynamodb",
+        "@com_github_aws_aws_sdk_go_v2_service_dynamodb//types",
         "@com_github_aws_aws_sdk_go_v2_service_iam//:iam",
         "@com_github_aws_aws_sdk_go_v2_service_kms//:kms",
         "@com_github_aws_aws_sdk_go_v2_service_kms//types",

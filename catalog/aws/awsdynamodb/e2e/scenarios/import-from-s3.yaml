@@ -1,0 +1,32 @@
+# DynamoDB import from S3: a new table seeded with three items from the
+# standing import object (DynamoDB JSON lines under dynamodb-json/, which
+# the harness ensures). An import defines a brand-new table, so the key
+# schema is declared. Proves the ImportTable group.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsDynamodb
+metadata:
+  name: planton-oss-e2e-dyn-imp
+  id: planton-oss-e2e-dyn-imp
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsdynamodb
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  billingMode: PAY_PER_REQUEST
+  attributeDefinitions:
+    - name: pk
+      type: S
+  keySchema:
+    - attributeName: pk
+      keyType: HASH
+  importTable:
+    s3Bucket:
+      value: ${E2E_ENV:PLANTON_E2E_DDB_IMPORT_BUCKET}
+    s3KeyPrefix: dynamodb-json/
+    inputFormat: DYNAMODB_JSON

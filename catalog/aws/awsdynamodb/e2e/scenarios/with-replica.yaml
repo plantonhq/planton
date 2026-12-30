@@ -1,0 +1,31 @@
+# DynamoDB global table: one eventually consistent replica in a second
+# region (Global Tables v2 requires NEW_AND_OLD_IMAGES streams). Replica
+# create and destroy add about ten minutes to the lane. Proves the
+# ManageReplicas group.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsDynamodb
+metadata:
+  name: planton-oss-e2e-dyn-rep
+  id: planton-oss-e2e-dyn-rep
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsdynamodb
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  billingMode: PAY_PER_REQUEST
+  attributeDefinitions:
+    - name: pk
+      type: S
+  keySchema:
+    - attributeName: pk
+      keyType: HASH
+  streamEnabled: true
+  streamViewType: NEW_AND_OLD_IMAGES
+  replicas:
+    - regionName: us-east-2

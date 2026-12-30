@@ -5,20 +5,22 @@ metadata:
 spec:
   # A DynamoDB table under live E2E: the harness runs deploy ->
   # DescribeTable verify -> destroy -> verify-destroyed on both
-  # provisioners. The table is a true leaf (no prerequisites) and the
-  # scenario runs on-demand billing with zero data, so a full lane
-  # completes in minutes at negligible cost. The scenario exercises the
-  # folded satellites live (resource policy + contributor insights
+  # provisioners, for every way a table can start and every topology it
+  # can span. The full-surface and provisioned scenarios exercise the
+  # folded satellites live (resource policy and contributor insights
   # materialize as their own provider resources) alongside a GSI, TTL,
-  # streams, PITR, and SSE. Deliberately not in the live scenario:
-  # multi-region replicas (cross-region create/destroy adds ~10 minutes
-  # and proves no additional wiring) and the Kinesis streaming
-  # destination (it would force a prerequisite edge onto a kind that
-  # has none) -- both paths are proven by CEL spec tests and the
-  # offline gate.
+  # streams, PITR, SSE and Application Auto Scaling. The create-source
+  # scenarios restore by name, by ARN and from a backup, and import from
+  # S3, each from the standing fixtures the harness ensures
+  # (aa_e2e.EnsureDynamodbCreateSourceFixtures). The global-table
+  # scenarios add a replica in a second region, and a strongly consistent
+  # replica with its witness; replica create and destroy add about ten
+  # minutes each. Deliberately not live: the Kinesis streaming
+  # destination (it would force a prerequisite edge onto a kind that has
+  # none), proven by CEL spec tests and the offline gate.
   tier: 1
   status: green
   validated_provisioners:
     - pulumi
     - terraform
-  timeout_minutes: 20
+  timeout_minutes: 60

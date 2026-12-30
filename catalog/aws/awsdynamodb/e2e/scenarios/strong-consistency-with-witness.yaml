@@ -1,0 +1,34 @@
+# DynamoDB Multi-Region Strong Consistency, the cheaper topology: one
+# STRONG replica plus a witness region. All three regions sit in AWS's US
+# region set (us-west-2, us-east-2, us-east-1), as MRSC requires. Proves
+# the ManageGlobalTableWitness group beside ManageReplicas.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsDynamodb
+metadata:
+  name: planton-oss-e2e-dyn-mrsc
+  id: planton-oss-e2e-dyn-mrsc
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsdynamodb
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  billingMode: PAY_PER_REQUEST
+  attributeDefinitions:
+    - name: pk
+      type: S
+  keySchema:
+    - attributeName: pk
+      keyType: HASH
+  streamEnabled: true
+  streamViewType: NEW_AND_OLD_IMAGES
+  replicas:
+    - regionName: us-east-2
+      consistencyMode: STRONG
+  globalTableWitness:
+    regionName: us-east-1

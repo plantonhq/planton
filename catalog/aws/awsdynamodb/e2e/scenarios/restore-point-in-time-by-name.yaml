@@ -1,0 +1,26 @@
+# DynamoDB point-in-time restore by name: the table starts from the latest
+# recoverable state of the standing source table in the same account and
+# region (the harness ensures it, with its recovery window already open).
+# No key schema is declared -- a restored table inherits it -- which is the
+# path the create wizard's "Restore" source takes. Proves the
+# RestorePointInTimeByName group: the restore action on the source and
+# target, and the item writes AWS makes into the new table.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsDynamodb
+metadata:
+  name: planton-oss-e2e-dyn-rst-name
+  id: planton-oss-e2e-dyn-rst-name
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsdynamodb
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  billingMode: PAY_PER_REQUEST
+  restoreSourceName: ${E2E_ENV:PLANTON_E2E_DDB_RESTORE_SOURCE_NAME}
+  restoreToLatestTime: true

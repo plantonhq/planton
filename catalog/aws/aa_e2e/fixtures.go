@@ -33,8 +33,8 @@ import (
 // The fixture is a STANDING account fixture (the seeded-S3-bucket class):
 // S3 Vectors bills per use, so an empty bucket+index costs nothing at
 // rest, and reusing one across runs avoids create/delete churn. It is
-// intentionally NOT torn down per run; the account janitor policy governs
-// it like the other seeded fixtures.
+// intentionally NOT torn down per run, and nothing removes it: it stands
+// for as long as the lanes that read it.
 const (
 	// S3VectorsIndexArnEnvVar is the ${E2E_ENV:...} token variable the
 	// knowledge-base scenarios reference for the fixture index's ARN.
@@ -115,8 +115,8 @@ func isS3VectorsConflict(err error) bool {
 //
 // The fixture is a STANDING account fixture (the seeded-S3-bucket class):
 // one ~300-byte object costs nothing at rest, and reusing it across runs
-// avoids create/upload churn. It is intentionally NOT torn down per run;
-// the account janitor policy governs it like the other seeded fixtures.
+// avoids create/upload churn. It is intentionally NOT torn down per run,
+// and nothing removes it: it stands for as long as the lanes that read it.
 const (
 	// AgentCoreCodeBucketEnvVar is the ${E2E_ENV:...} token variable the
 	// agent-runtime scenarios reference for the fixture bucket's name.
@@ -238,8 +238,8 @@ func isS3BucketExists(err error) bool {
 // The fixture is a STANDING account fixture (the S3 Vectors class): one
 // symmetric key costs USD 1/month at rest, and the alias makes the
 // ensure idempotent (KMS keys are unnamed -- the alias is the findable
-// handle). It is intentionally NOT torn down per run; the account
-// janitor policy governs it like the other seeded fixtures. The ensure
+// handle). It is intentionally NOT torn down per run, and nothing removes
+// it: it stands for as long as the lanes that read it. The ensure
 // self-heals a key found disabled or inside its deletion window
 // (cancel + re-enable) -- the same rescue recipe the kind's GUIDE
 // teaches for a wedged vault.
