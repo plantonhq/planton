@@ -2,7 +2,9 @@
 
 Operational judgment for D1 databases. The README covers what each field is; this covers how the pieces interact.
 
-## Placement is fixed at creation
+## Placement and the name are fixed at creation
+
+The database's name is fixed: a new `databaseName` plans a REPLACE, which destroys the database and its data (previewed live 2026-12-30). Rename by creating a new database and migrating, never by editing the name.
 
 Both the region hint and the jurisdiction are creation-time decisions. They fail differently when edited later, and both protect your data (live-verified 2026-08-26). Editing `region` does nothing: Cloudflare never returns the hint, so both engines deliberately ignore post-create changes — the alternative was a plan that destroys the database (data included) to move a hint. Editing `jurisdiction` still plans a REPLACE, which destroys the data — treat it as the destructive event it is. Either way: pick placement before the database holds anything real; changing it for real means creating a new database and migrating.
 

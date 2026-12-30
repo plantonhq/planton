@@ -1,6 +1,6 @@
 # Cloudflare D1 Database
 
-Deploys a Cloudflare D1 serverless SQLite database with configurable region placement and optional read replication. The database is the container a Worker queries through a `d1` binding; schema (tables, indexes, migrations) is managed by the application via Wrangler, not at this layer. Placement is a creation-time decision: a later region edit is ignored, and a jurisdiction change replaces the database and destroys its data.
+Deploys a Cloudflare D1 serverless SQLite database with configurable region placement and optional read replication. The database is the container a Worker queries through a `d1` binding; schema (tables, indexes, migrations) is managed by the application via Wrangler, not at this layer. Placement and the name are creation-time decisions: a later region edit is ignored, and a jurisdiction or name change replaces the database and destroys its data.
 
 ## What Gets Created
 
@@ -53,7 +53,7 @@ This creates a D1 database named `app-cache` with Cloudflare selecting the defau
 
 These are the most important decisions when configuring a D1 database. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Placement is fixed at creation** — both `region` and `jurisdiction` are creation-time decisions. A later `region` edit is ignored (Cloudflare never returns the hint); a `jurisdiction` change replaces the database, which destroys its data. Pick placement before the database holds anything real, and treat a placement change in a plan as the destructive event it is.
+**Placement and the name are fixed at creation** — `region`, `jurisdiction` and `databaseName` are creation-time decisions; a new name replaces the database, data included. A later `region` edit is ignored (Cloudflare never returns the hint); a `jurisdiction` change replaces the database, which destroys its data. Pick placement before the database holds anything real, and treat a placement change in a plan as the destructive event it is.
 
 **Region (`region`)** — the primary location hint: `weur` (Western Europe), `eeur` (Eastern Europe), `apac` (Asia Pacific), `oc` (Oceania), `wnam` (Western North America), or `enam` (Eastern North America). Omit to let Cloudflare choose. Place the primary close to the Workers that write to it — reads can be replicated later, writes cannot.
 
