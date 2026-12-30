@@ -3,6 +3,9 @@ package module
 import (
 	"encoding/json"
 	"fmt"
+	"sort"
+	"strings"
+	"unicode"
 
 	"github.com/pkg/errors"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
@@ -82,5 +85,42 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider, cre
 		}
 	}
 
+	return sourceTags(ctx, locals, provider, createdTable)
+}
+
+// sourceTags writes the tags of a table started from a source (a restore
+// or an S3 import), one resource each: the AWS calls that create such a
+// table take no tags, so they are written after the table exists
+// (tableTags says why the table itself declares none then). Keys are
+// sorted so every run names the resources alike.
+func sourceTags(ctx *pulumi.Context, locals *Locals, provider *aws.Provider, createdTable *dynamodb.Table) error {
+	if !createdFromSource(locals) {
+		return nil
+	}
+	keys := make([]string, 0, len(locals.AwsTags))
+	for key := range locals.AwsTags {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		if _, err := dynamodb.NewTag(ctx, "source-tag-"+resourceNameOf(key), &dynamodb.TagArgs{
+			ResourceArn: createdTable.Arn,
+			Key:         pulumi.String(key),
+			Value:       pulumi.String(locals.AwsTags[key]),
+		}, pulumi.Provider(provider)); err != nil {
+			return errors.Wrapf(err, "failed to tag the table with %s", key)
+		}
+	}
 	return nil
+}
+
+// resourceNameOf is a tag key as a Pulumi resource name: its letters and
+// digits, everything else a dash (planton.dev/id is planton-dev-id).
+func resourceNameOf(key string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return r
+		}
+		return '-'
+	}, key)
 }

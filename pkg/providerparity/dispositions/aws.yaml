@@ -965,9 +965,6 @@ resources:
   - resource: aws_dynamodb_table_replica
     disposition: composed
     reason: "per-region alternative to the inline replicas AwsDynamodb already models (the standalone resource exists for multi-provider-block management); the spec's replicas cover the same AWS surface"
-  - resource: aws_dynamodb_tag
-    disposition: deferred
-    reason: "table items and tag helpers are data-plane content and imperative helpers, not infrastructure"
   - resource: aws_ebs_default_kms_key
     disposition: model-planned
     reason: "account-wide EBS security toggles fold into the planned AwsEc2AccountSettings kind"

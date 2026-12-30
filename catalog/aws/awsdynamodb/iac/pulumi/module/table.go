@@ -21,7 +21,11 @@ func table(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*dynamo
 		// The table name is metadata.name on both engines, so a
 		// manifest deploys the same table regardless of engine.
 		Name: pulumi.String(locals.TableName),
-		Tags: pulumi.ToStringMap(locals.AwsTags),
+		// A table started from a source (a restore or an S3 import) is
+		// created by an AWS call that takes no tags, and the provider never
+		// tags it after. So its tags are their own resources (sourceTags,
+		// satellites.go), and the table declares none.
+		Tags: pulumi.ToStringMap(tableTags(locals)),
 
 		DeletionProtectionEnabled: pulumi.Bool(spec.DeletionProtectionEnabled),
 	}
@@ -316,4 +320,23 @@ func importTableArgs(spec *awsdynamodbv1alpha1.AwsDynamodbImportTable) *dynamodb
 		}
 	}
 	return importArgs
+}
+
+// tableTags is the tags the table itself declares: Planton's and the
+// manifest's, or none for a table started from a source, whose tags are
+// written after it exists (sourceTags).
+func tableTags(locals *Locals) map[string]string {
+	if createdFromSource(locals) {
+		return map[string]string{}
+	}
+	return locals.AwsTags
+}
+
+// createdFromSource is whether the table is started from a source -- a
+// point-in-time restore by name or ARN, a backup restore, or an S3 import
+// (CEL allows at most one) -- whose AWS create call takes no tags.
+func createdFromSource(locals *Locals) bool {
+	spec := locals.AwsDynamodb.Spec
+	return spec.RestoreSourceName != "" || spec.RestoreSourceTableArn != "" || spec.RestoreBackupArn != "" ||
+		spec.ImportTable != nil
 }

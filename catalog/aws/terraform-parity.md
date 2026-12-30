@@ -29,7 +29,7 @@ how far that has progressed.
 |---|---|
 | Provider schema (parity baseline) | `aws@6.69.1` |
 | Kinds in the catalog | 202 |
-| Distinct provider resources consumed | 518 |
+| Distinct provider resources consumed | 519 |
 | Spec fields authored across all kinds | 7450 |
 | Module pins on `aws` | `~> 6.58` × 202 |
 | Module pins on `time` | `~> 0.13` × 2 |
@@ -278,12 +278,12 @@ All resources of `aws@6.69.1` land in exactly one class:
 
 | Disposition | Resources | Meaning |
 |---|---|---|
-| Modeled | 516 | consumed by a kind's Terraform module today |
+| Modeled | 517 | consumed by a kind's Terraform module today |
 | IAM-covered | 0 | authoritative per-resource IAM forms (binding, policy) of a resource a kind already grants on additively; deliberately not modeled |
 | IAM not offered per resource | 0 | per-resource IAM triplets for resources no kind grants on yet; access goes through a grant at a broader scope (the project or account) |
 | Composed | 35 | capability covered through an existing kind's surface rather than a kind of its own |
 | Planned | 459 | judged to be covered by a planned kind or planned composition, not built yet |
-| Deferred | 543 | deliberately not offered, each with the recorded reason |
+| Deferred | 542 | deliberately not offered, each with the recorded reason |
 | Excluded as deprecated | 138 | deprecated or superseded provider surface |
 | UNDISPOSITIONED | 44 | awaiting recorded judgment -- carried loudly in the CI baseline |
 | **Total** | **1735** | |
@@ -293,7 +293,7 @@ All resources of `aws@6.69.1` land in exactly one class:
 The full per-resource record, so the accounting above is verifiable
 rather than trusted.
 
-### Modeled (516)
+### Modeled (517)
 
 | Resource | Consuming kinds |
 |---|---|
@@ -497,6 +497,7 @@ rather than trusted.
 | `aws_dynamodb_kinesis_streaming_destination` | consumed by AwsDynamodb |
 | `aws_dynamodb_resource_policy` | consumed by AwsDynamodb |
 | `aws_dynamodb_table` | consumed by AwsDynamodb |
+| `aws_dynamodb_tag` | consumed by AwsDynamodb |
 | `aws_ebs_fast_snapshot_restore` | consumed by AwsEbsSnapshot |
 | `aws_ebs_snapshot` | consumed by AwsEbsSnapshot |
 | `aws_ebs_snapshot_copy` | consumed by AwsEbsSnapshot |
@@ -1318,7 +1319,7 @@ rather than trusted.
 | `aws_xray_sampling_rule` | judged as a planned AwsXraySettings kind (sampling rules, groups, indexing, encryption, trace destinations, resource policies) |
 | `aws_xray_trace_segment_destination` | judged as a planned AwsXraySettings kind (sampling rules, groups, indexing, encryption, trace destinations, resource policies) |
 
-### Deferred (543)
+### Deferred (542)
 
 | Resource | Recorded reason |
 |---|---|
@@ -1465,7 +1466,6 @@ rather than trusted.
 | `aws_drs_replication_configuration_template` | Elastic Disaster Recovery vertical; deferred pending demand |
 | `aws_dynamodb_table_export` | table exports are imperative one-shot operations, a poor declarative fit; deferred |
 | `aws_dynamodb_table_item` | table items and tag helpers are data-plane content and imperative helpers, not infrastructure |
-| `aws_dynamodb_tag` | table items and tag helpers are data-plane content and imperative helpers, not infrastructure |
 | `aws_ec2_carrier_gateway` | Wavelength carrier gateways; deferred pending demand |
 | `aws_ec2_fleet` | EC2 Fleet and dedicated hosts; deferred pending demand |
 | `aws_ec2_host` | EC2 Fleet and dedicated hosts; deferred pending demand |

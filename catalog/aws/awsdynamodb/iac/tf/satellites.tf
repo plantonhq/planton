@@ -43,3 +43,15 @@ resource "aws_dynamodb_contributor_insights" "index" {
   index_name = each.value
   mode       = var.spec.contributor_insights.mode != "" ? var.spec.contributor_insights.mode : null
 }
+
+# The tags of a table started from a source (a restore or an S3 import),
+# one resource each: the AWS calls that create such a table take no tags,
+# so they are written after the table exists (table.tf says why the table
+# itself declares none then).
+resource "aws_dynamodb_tag" "created_from_source" {
+  for_each = local.created_from_source ? local.aws_tags : {}
+
+  resource_arn = aws_dynamodb_table.this.arn
+  key          = each.key
+  value        = each.value
+}

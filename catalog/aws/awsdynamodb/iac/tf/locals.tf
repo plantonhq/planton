@@ -25,4 +25,10 @@ locals {
   insights_gsi_names = var.spec.contributor_insights == null ? [] : (
     var.spec.contributor_insights.enabled ? var.spec.contributor_insights.gsi_index_names : []
   )
+
+  # Whether the table is started from a source -- a point-in-time restore
+  # by name or ARN, a backup restore, or an S3 import (CEL allows at most
+  # one) -- whose AWS create call takes no tags (table.tf).
+  created_from_source = (var.spec.restore_source_name != "" || var.spec.restore_source_table_arn != "" ||
+  var.spec.restore_backup_arn != "" || var.spec.import_table != null)
 }
