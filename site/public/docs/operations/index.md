@@ -110,6 +110,19 @@ The Cloud Run services, jobs and worker pools Planton deployed open from the ser
 
 See [Cloud Run Operations](/docs/operations/cloud-run-operations) for the full reference.
 
+### Compute Engine
+
+The Compute Engine VMs and managed instance groups Planton deployed open from the component that deploys them, with nobody needing a Google login:
+
+- **Is it healthy** — Its status, machine type, addresses and the firewall rules that reach it, in Compute Engine's words, with Cloud Monitoring's charts
+- **Why it won't boot** — What it printed to its serial port, followed live, and its screenshot
+- **A shell** — In the browser or the terminal through Identity-Aware Proxy, signed in with OS Login, each thing it needs checked first
+- **Power** — Start, Stop, Suspend, Resume and Reset as the console's buttons; the machine type and a group's size change through the component
+- **A group's VMs** — Each VM with what Compute Engine is doing to it and its health, and the errors Compute Engine kept
+- **Who may do what** — Compute Engine Observer and Compute Engine Operator by environment, and every act in the Access Log
+
+See [Compute Engine Operations](/docs/operations/compute-engine-operations) for the full reference.
+
 ### Azure Container Apps
 
 The Azure container apps and Container Apps jobs Planton deployed open from the service or component that deploys them, with nobody needing an Azure login:
@@ -141,7 +154,7 @@ Cloud Ops extends beyond Kubernetes with resource listing operations across thre
 | Provider | Operations |
 |----------|-----------|
 | **AWS** | List EC2 instances (with filters); browse, read, upload and delete objects in an S3 bucket Planton deployed |
-| **GCP** | List Compute Engine instances, open the Cloud Storage buckets Planton deployed |
+| **GCP** | List Compute Engine instances; open the Cloud Storage buckets Planton deployed |
 | **Azure** | List Virtual Machines; browse, read, upload, delete and undelete blobs in a storage account Planton deployed, and see who can reach it |
 
 An S3 bucket, a Cloud Storage bucket and an Azure storage account Planton deployed open in developer mode: each person acts by their role in the bucket's environment. The other listings support admin mode only.
@@ -176,6 +189,7 @@ This architecture means:
 
 - [Kubernetes Operations](/docs/operations/kubernetes-operations) — The cluster dashboard, logs, shells, changes, sharing a cluster and the access log
 - [Cloud Run Operations](/docs/operations/cloud-run-operations) — Cloud Run services, jobs and worker pools: serving, logs, traffic, executions, who may do what and the access log
+- [Compute Engine Operations](/docs/operations/compute-engine-operations) — Compute Engine VMs and managed instance groups: health, the serial port, a shell, power, a group's VMs, who may do what and the access log
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
 - [Runner](/docs/runner) — The secure execution agent that Cloud Ops routes operations through
