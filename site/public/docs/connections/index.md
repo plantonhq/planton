@@ -185,6 +185,7 @@ planton connection default resolve --provider aws --env production
 - [Container Registries](/docs/connections/container-registries) — Connect image and package registries
 - [State Backends](/docs/connections/state-backends) — Configure Pulumi, Terraform, and OpenTofu state storage
 - [Kubernetes Clusters](/docs/connections/kubernetes-clusters) — Connect external Kubernetes clusters
+- [Messaging](/docs/connections/messaging) — Connect Slack and route Planton's failure and approval notices to your team's channels
 - [Environment Mappings](/docs/connections/environment-mappings) — Control which credentials can be used where
 - [Default Connections](/docs/connections/default-connections) — Configure automatic credential selection
 - [Runner](/docs/runner) — Deploy the secure execution agent for runner-delegated authentication
