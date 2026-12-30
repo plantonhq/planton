@@ -102,7 +102,7 @@ Each route shows what its last delivery did. When Slack refuses a post, the rout
 
 | What the route says | What to do |
 |---|---|
-| Planton isn't in the private channel | In Slack, type `/invite @Planton` in that channel |
+| Planton isn't in the private channel | In Slack, type `/invite @planton` in that channel |
 | The channel is gone or archived | Edit the route and choose another channel |
 | The app was removed from the workspace | Open the connection, run **Verify**, and choose **Add to Slack Again** |
 | Slack doesn't accept the token, or the workspace is deactivated | Verify the connection, and add Planton again or store a new token |
