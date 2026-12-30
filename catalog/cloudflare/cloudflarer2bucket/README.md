@@ -85,7 +85,7 @@ This creates an R2 bucket in Western Europe with private access (authentication 
 - **`storageClass`** (enum): Default storage class for new objects - Default: `Standard`
   - `Standard` for frequently accessed data; `InfrequentAccess` for cheaper, rarely accessed data
 
-- **`publicAccess`** (bool): Expose the bucket via Cloudflare's managed r2.dev public URL - Default: `false`
+- **`publicAccess`** (bool): Expose the bucket via Cloudflare's managed r2.dev public URL; `false` turns r2.dev off, also when it was turned on in the dashboard - Default: `false`
 - **`forceDestroy`** (bool): Let a destroy delete every object first (permanently); apply it before the destroy - Default: `false`
   - `false`: Bucket requires authentication (API keys or presigned URLs)
   - **Note**: r2.dev URLs are rate-limited; use a custom domain for production public buckets
@@ -103,7 +103,7 @@ This creates an R2 bucket in Western Europe with private access (authentication 
 
 - **`lifecycle`** (object): Object-lifecycle rules. `lifecycle.rules[]` automate storage-class transitions, object expiration, and cleanup of incomplete multipart uploads.
 
-- **`lock`** (object): Object-lock (retention) rules. `lock.rules[]` retain matching objects (write-once) for an age, until a date, or indefinitely.
+- **`lock`** (object): Bucket lock (retention) rules. `lock.rules[]` retain matching objects (write-once) for an age, until a date, or indefinitely. The bucket holds exactly the declared rules: a rule removed here is cleared in Cloudflare.
 
 ## Common Patterns
 

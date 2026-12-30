@@ -1,0 +1,37 @@
+# The bucket deleted in Cloudflare's dashboard, behind the stack's back. The
+# next plan sees the bucket gone and proposes making it again; the apply
+# makes it, and every setting the spec declares comes back with it,
+# including the Public Development URL (r2.dev), which the provider never
+# reads back and which reaches the new bucket only because the bucket's new
+# creation_date replaces it. The harness waits out R2's one-minute block on
+# same-name recreation before the recovery apply. The out-of-band act reads
+# the plan's exit code and edits state, which the runner does on OpenTofu
+# lanes only, so this scenario runs there.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareR2Bucket
+metadata:
+  name: planton-oss-e2e-cloudflarer2bucket-deleted-outside
+  id: planton-oss-e2e-cloudflarer2bucket-deleted-outside
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarer2bucket
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-engines: terraform
+    planton.dev/e2e-out-of-band-delete: recreates
+  tags:
+    - planton-e2e
+spec:
+  bucketName: planton-e2e-${E2E_RUN_ID}-r2-oob
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  publicAccess: true
+  cors:
+    rules:
+      - id: e2e-app-origin
+        allowed:
+          methods:
+            - GET
+          origins:
+            - https://e2e.planton.dev

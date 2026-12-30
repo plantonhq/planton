@@ -375,12 +375,14 @@ var verifiers = map[string]Verifier{
 	// a cf-r2-jurisdiction HEADER, not the path -- this probe is honest only
 	// for default-jurisdiction buckets, which is all the live scenarios
 	// create; a non-default arm would need a header-aware client extension.
-	"cloudflarer2bucket": &apiPathVerifier{
+	// Its own verifier also reads the settings the provider can't read back
+	// (r2bucket.go).
+	"cloudflarer2bucket": &r2BucketVerifier{apiPathVerifier{
 		kind:          "cloudflarer2bucket",
 		pathFormat:    "accounts/%s/r2/buckets/%s",
 		outputKeys:    []string{"bucket_name"},
 		accountScoped: true,
-	},
+	}},
 	"cloudflarehyperdriveconfig": &apiPathVerifier{
 		kind:          "cloudflarehyperdriveconfig",
 		pathFormat:    "accounts/%s/hyperdrive/configs/%s",

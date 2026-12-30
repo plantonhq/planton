@@ -18,4 +18,7 @@ const (
 	// OpS3Endpoint is the exported output containing the S3 API endpoint
 	// that serves the bucket's jurisdiction.
 	OpS3Endpoint = "s3_endpoint"
+	// OpCreationDate is the exported output containing when Cloudflare made
+	// the bucket; it changes when a bucket of the same name is made again.
+	OpCreationDate = "creation_date"
 )

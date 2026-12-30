@@ -1,0 +1,21 @@
+# Second act of public-access.yaml: the same bucket with public access off.
+# The verifier requires Cloudflare's r2.dev setting to read disabled.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareR2Bucket
+metadata:
+  name: planton-oss-e2e-cloudflarer2bucket-public-access
+  id: planton-oss-e2e-cloudflarer2bucket-public-access
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarer2bucket
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: public-access.yaml
+  tags:
+    - planton-e2e
+spec:
+  bucketName: planton-e2e-${E2E_RUN_ID}-r2-pub
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  publicAccess: false

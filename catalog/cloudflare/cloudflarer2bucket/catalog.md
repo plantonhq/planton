@@ -114,6 +114,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `account_id` | The owning Cloudflare account (same as `accountId`) | Composing the bucket into an S3-compatible client beside its name without repeating the account |
 | `jurisdiction` | The bucket's data-residency jurisdiction, normalized (`default`, `eu`, `fedramp`, `us`) | Selecting the S3 host; scoping an account API token to this bucket |
 | `s3_endpoint` | The S3 API endpoint that serves this bucket's jurisdiction — the only host that does (`https://<account>.r2.cloudflarestorage.com`, or `https://<account>.<jurisdiction>.r2.cloudflarestorage.com`) | Backup tools and databases that archive to R2 over the S3 API (region `auto`) |
+| `creation_date` | When Cloudflare made the bucket (RFC 3339); a bucket deleted and made again under the same name gets a new one | Telling the bucket a stack made from one recreated outside it |
 
 ## Common Patterns
 

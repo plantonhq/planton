@@ -16,11 +16,13 @@ The jurisdiction ("default", "eu", "fedramp", "us") is fixed at creation and joi
 
 ## r2.dev is for development; custom domains are for production
 
-The managed `r2.dev` public domain is rate-limited, and the provider cannot destroy or even re-read it once enabled — it stays until manually disabled in the dashboard. Serve production traffic from `custom_domains` on a zone in the same account, which also unlocks Cloudflare's cache and TLS controls.
+The managed `r2.dev` public domain (the Public Development URL) is rate-limited and meant for development. Serve production traffic from `custom_domains` on a zone in the same account, which also unlocks Cloudflare's cache and TLS controls.
 
-## Object lock is a commitment
+The module always manages the setting: `publicAccess: true` turns r2.dev on, and false turns it off, so turning public access off in the spec really closes the bucket. An adopted bucket keeps r2.dev only when the spec says true. The provider never reads the setting back, so turning r2.dev on in the dashboard is not seen by a plan, and an apply does not turn it off again on its own. When a bucket is deleted outside the stack and the next apply makes it again, the setting is sent to the new bucket (the bucket's `creation_date` changes, and the r2.dev setting is replaced with it).
 
-A lock rule retains matching objects for its whole window — nothing, including a bucket teardown, deletes them early. Locked objects also keep the bucket non-empty, which blocks destroy until the retention expires. Scope lock rules by prefix and keep retention as short as compliance allows.
+## Lock rules guard against mistakes
+
+While a lock rule stands, the objects it matches can't be deleted or overwritten before their window ends, and locked objects keep the bucket non-empty, which blocks destroy. The bucket holds exactly the rules the spec declares: removing a rule, or the whole `lock` block, clears it in Cloudflare, after which the objects it held can be deleted. An adopted bucket keeps its existing rules only when the spec declares them. Anyone who may edit the bucket can remove a rule, so treat lock rules as protection against an accidental delete, not as a compliance hold. Scope them by prefix and keep retention short.
 
 ## Event notifications ride the Queues entitlement
 

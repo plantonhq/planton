@@ -30,5 +30,10 @@ output "custom_domain_urls" {
 
 output "public_url" {
   description = "The Cloudflare-managed r2.dev public URL, when public access is enabled"
-  value       = local.public_access ? "https://${cloudflare_r2_managed_domain.main[0].domain}" : ""
+  value       = local.public_access ? "https://${cloudflare_r2_managed_domain.main.domain}" : ""
+}
+
+output "creation_date" {
+  description = "When Cloudflare made the bucket (RFC 3339). It changes when a bucket of the same name is made again, so it tells this bucket from one deleted and recreated outside the stack"
+  value       = cloudflare_r2_bucket.main.creation_date
 }

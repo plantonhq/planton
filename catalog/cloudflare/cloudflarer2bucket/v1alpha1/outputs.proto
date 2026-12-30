@@ -39,4 +39,12 @@ message CloudflareR2BucketOutputs {
   // than redirect. An S3 client configures this as its endpoint URL with region
   // "auto"; path-style and virtual-hosted addressing both work.
   string s3_endpoint = 7;
+
+  // When Cloudflare made the bucket, in RFC 3339 (e.g., 2026-12-29T22:45:39.612Z).
+  // R2 has no other id that outlives a name: a bucket deleted and made again
+  // under the same name gets a new creation date, so comparing this value with
+  // the live bucket's tells the bucket this stack made from one recreated
+  // outside it. Every apply reads it back, so a stack that makes the bucket
+  // again records the new date.
+  string creation_date = 8;
 }

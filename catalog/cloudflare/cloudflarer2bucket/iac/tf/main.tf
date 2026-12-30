@@ -14,16 +14,30 @@ resource "cloudflare_r2_bucket" "main" {
   force_destroy = var.spec.force_destroy
 }
 
-# Managed public access over the Cloudflare r2.dev domain. Created only when
-# public_access is true. The r2.dev domain is rate-limited (development-grade);
-# custom domains below are the production path.
+# The Public Development URL (r2.dev), always managed: on when public_access
+# is true, off when it is false. Cloudflare's PUT applies either, so turning
+# public access off in the spec turns r2.dev off in Cloudflare. The r2.dev
+# domain is rate-limited and development-grade; custom domains below are the
+# production path.
+#
+# The provider never reads this setting back (its Read and Delete are empty),
+# so a bucket made again under the same name would never receive it. The
+# bucket's creation_date changes exactly then, and replacing this resource on
+# that change sends the setting to the new bucket.
 resource "cloudflare_r2_managed_domain" "main" {
-  count = local.public_access ? 1 : 0
-
   account_id   = local.account_id
   bucket_name  = cloudflare_r2_bucket.main.name
   jurisdiction = local.jurisdiction
-  enabled      = true
+  enabled      = local.public_access
+
+  lifecycle {
+    replace_triggered_by = [cloudflare_r2_bucket.main.creation_date]
+  }
+}
+
+moved {
+  from = cloudflare_r2_managed_domain.main[0]
+  to   = cloudflare_r2_managed_domain.main
 }
 
 # Custom domains serving the bucket over your own hostnames. One resource per
@@ -102,10 +116,10 @@ resource "cloudflare_r2_bucket_lifecycle" "main" {
   }]
 }
 
-# Object lock (retention) configuration. Created only when at least one rule is provided.
+# Bucket lock rules, always managed: the rules the spec declares, and none when
+# it declares none, so a rule removed from the spec is cleared in Cloudflare
+# (an empty PUT clears every rule).
 resource "cloudflare_r2_bucket_lock" "main" {
-  count = length(local.lock_rules) > 0 ? 1 : 0
-
   account_id   = local.account_id
   bucket_name  = cloudflare_r2_bucket.main.name
   jurisdiction = local.jurisdiction
@@ -120,6 +134,11 @@ resource "cloudflare_r2_bucket_lock" "main" {
       date            = try(r.condition.date, null)
     }
   }]
+}
+
+moved {
+  from = cloudflare_r2_bucket_lock.main[0]
+  to   = cloudflare_r2_bucket_lock.main
 }
 
 # Event notifications. One resource per destination queue; created only for the

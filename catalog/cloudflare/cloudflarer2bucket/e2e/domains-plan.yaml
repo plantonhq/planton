@@ -1,12 +1,11 @@
-# Offline-only domains plan. The custom domain needs a zone (and whether a
-# PENDING undelegated fixture zone can serve one is unverified offline), and
-# the managed r2.dev public domain is an orphan class -- the provider's Read
-# AND Delete for cloudflare_r2_managed_domain are empty, so once enabled it
-# stays in the API until manually removed. Neither belongs in a live lane
-# that must end zero-orphan, so this file is NOT under e2e/scenarios/. tofu
-# plan against it proves the module sends the managed-domain toggle
-# (public_access) and the full custom-domain surface (zone, minTls, ciphers);
-# live proof is a proof-lane call under its own design authority.
+# Offline-only domains plan. The custom domain needs a zone, and whether a
+# PENDING undelegated fixture zone can serve one is unverified offline, so it
+# stays out of the live lanes and this file is NOT under e2e/scenarios/. tofu
+# plan against it proves the module sends the full custom-domain surface
+# (zone, minTls, ciphers) beside the r2.dev setting. The r2.dev setting itself
+# is proven live by the public-access and deleted-outside-planton scenarios:
+# the module always sends it, and a lane's bucket takes its r2.dev address
+# with it when the bucket is deleted.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareR2Bucket
 metadata:

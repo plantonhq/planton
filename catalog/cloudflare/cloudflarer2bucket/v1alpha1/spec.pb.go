@@ -269,10 +269,13 @@ type CloudflareR2BucketSpec struct {
 	// Cloudflare choose the optimal region; the hint is only honored when the
 	// bucket is first created and is best-effort, not a guarantee.
 	Location CloudflareR2Location `protobuf:"varint,3,opt,name=location,proto3,enum=dev.planton.cloudflare.cloudflarer2bucket.v1alpha1.CloudflareR2Location" json:"location,omitempty"`
-	// Expose the bucket publicly over Cloudflare's managed `r2.dev` domain. When
-	// true, a managed public domain is enabled and its URL is published as the
-	// `public_url` output. Custom domains (below) are the production-grade
-	// path; the r2.dev domain is rate-limited and intended for development.
+	// Expose the bucket publicly over Cloudflare's managed `r2.dev` domain (the
+	// Public Development URL). True turns it on and publishes its URL as the
+	// `public_url` output; false turns it off, including when it was turned on
+	// in Cloudflare's dashboard or by an earlier apply, so an adopted bucket
+	// keeps r2.dev only when this says true. Custom domains (below) are the
+	// production-grade path; the r2.dev domain is rate-limited and intended for
+	// development.
 	PublicAccess bool `protobuf:"varint,4,opt,name=public_access,json=publicAccess,proto3" json:"public_access,omitempty"`
 	// Custom domains that serve the bucket's objects over your own hostnames
 	// (e.g. "media.example.com"). A bucket may have multiple custom domains.
@@ -295,8 +298,12 @@ type CloudflareR2BucketSpec struct {
 	// Object lifecycle configuration: automatic storage-class transitions,
 	// object expiration, and cleanup of incomplete multipart uploads.
 	Lifecycle *CloudflareR2BucketLifecycleConfig `protobuf:"bytes,9,opt,name=lifecycle,proto3" json:"lifecycle,omitempty"`
-	// Object lock configuration: retention rules that prevent objects from being
-	// deleted or overwritten for a period (or indefinitely), for compliance.
+	// Bucket lock rules: retention rules that prevent objects from being deleted
+	// or overwritten for a period (or indefinitely). The bucket holds exactly
+	// the rules declared here: removing a rule, or the whole block, clears it in
+	// Cloudflare, and an adopted bucket keeps its existing rules only when they
+	// are declared. Anyone who may edit the bucket can remove a rule, so a lock
+	// rule is a guard against mistakes, not a compliance hold.
 	Lock *CloudflareR2BucketLockConfig `protobuf:"bytes,10,opt,name=lock,proto3" json:"lock,omitempty"`
 	// Event notifications: push object lifecycle events (uploads, deletions) to
 	// Cloudflare Queues for downstream processing by a Worker. A bucket may notify

@@ -65,19 +65,21 @@ func bucket(
 	}
 	dependsOnBucket := pulumi.DependsOn([]pulumi.Resource{createdBucket})
 
-	// 3. Managed public access over the r2.dev domain (development-grade; custom
-	// domains are the production path).
-	var managedDomain *r2manageddomain.R2ManagedDomain
-	if spec.GetPublicAccess() {
-		managedDomain, err = r2manageddomain.NewR2ManagedDomain(ctx, "managed-domain", &r2manageddomain.R2ManagedDomainArgs{
-			AccountId:    pulumi.String(spec.GetAccountId()),
-			BucketName:   createdBucket.Name,
-			Enabled:      pulumi.Bool(true),
-			Jurisdiction: jurisdiction,
-		}, pulumi.Provider(cloudflareProvider), dependsOnBucket)
-		if err != nil {
-			return nil, errors.Wrap(err, "failed to enable Cloudflare R2 managed (r2.dev) domain")
-		}
+	// 3. The Public Development URL (r2.dev), always managed: on when
+	// public_access is true, off when it is false, so turning public access off
+	// in the spec turns r2.dev off in Cloudflare. The provider never reads the
+	// setting back, so a bucket made again under the same name would never
+	// receive it; the bucket's creation date changes exactly then, and
+	// replacing this resource on that change sends the setting to the new
+	// bucket.
+	managedDomain, err := r2manageddomain.NewR2ManagedDomain(ctx, "managed-domain", &r2manageddomain.R2ManagedDomainArgs{
+		AccountId:    pulumi.String(spec.GetAccountId()),
+		BucketName:   createdBucket.Name,
+		Enabled:      pulumi.Bool(spec.GetPublicAccess()),
+		Jurisdiction: jurisdiction,
+	}, pulumi.Provider(cloudflareProvider), dependsOnBucket, pulumi.ReplacementTrigger(createdBucket.CreationDate))
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to manage Cloudflare R2 managed (r2.dev) domain")
 	}
 
 	// 4. Custom domains (one resource per enabled custom domain).
@@ -206,8 +208,10 @@ func bucket(
 		}
 	}
 
-	// 7. Lock (retention) configuration.
-	if spec.GetLock() != nil && len(spec.GetLock().GetRules()) > 0 {
+	// 7. Bucket lock rules, always managed: the rules the spec declares, and
+	// none when it declares none, so a rule removed from the spec is cleared in
+	// Cloudflare (an empty PUT clears every rule).
+	{
 		rules := r2bucketlock.R2BucketLockRuleArray{}
 		for _, r := range spec.GetLock().GetRules() {
 			c := r.GetCondition()
@@ -282,7 +286,8 @@ func bucket(
 	ctx.Export(OpS3Endpoint, pulumi.String(s3Endpoint))
 	ctx.Export(OpBucketUrl, pulumi.Sprintf("%s/%s", s3Endpoint, createdBucket.Name))
 	ctx.Export(OpCustomDomainUrls, customDomainUrls)
-	if managedDomain != nil {
+	ctx.Export(OpCreationDate, createdBucket.CreationDate)
+	if spec.GetPublicAccess() {
 		ctx.Export(OpPublicUrl, managedDomain.Domain.ApplyT(func(d string) string {
 			return "https://" + d
 		}).(pulumi.StringOutput))

@@ -1,0 +1,24 @@
+# Public access turned on, then off. The first act turns the bucket's
+# Public Development URL (r2.dev) on; the second act (public-access-off.yaml)
+# turns it off, and the verifier reads Cloudflare's own r2.dev setting back
+# after each, so "off" is proven off in Cloudflare, not only in state. The
+# name carries the run id; nothing writes an object, so destroy stays clean.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareR2Bucket
+metadata:
+  name: planton-oss-e2e-cloudflarer2bucket-public-access
+  id: planton-oss-e2e-cloudflarer2bucket-public-access
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarer2bucket
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: public-access-off.yaml
+  tags:
+    - planton-e2e
+spec:
+  bucketName: planton-e2e-${E2E_RUN_ID}-r2-pub
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  publicAccess: true

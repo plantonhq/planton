@@ -4,7 +4,8 @@
 # dependency. The lock rule is age-based and prefix-scoped, and no object is
 # ever written, so the lock never actually retains anything and destroy
 # stays clean. The name carries the run id (bucket names are unique within
-# an account).
+# an account). The second act (data-governance-unlocked.yaml) removes the
+# lock block, and the verifier requires Cloudflare to hold no lock rules.
 apiVersion: cloudflare.planton.dev/v1alpha1
 kind: CloudflareR2Bucket
 metadata:
@@ -17,6 +18,7 @@ metadata:
     e2e-catalog-kind: cloudflarer2bucket
   annotations:
     planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: data-governance-unlocked.yaml
   tags:
     - planton-e2e
 spec:

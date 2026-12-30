@@ -52,7 +52,14 @@ type CloudflareR2BucketOutputs struct {
 	// requests for a jurisdictional bucket against the default host fail rather
 	// than redirect. An S3 client configures this as its endpoint URL with region
 	// "auto"; path-style and virtual-hosted addressing both work.
-	S3Endpoint    string `protobuf:"bytes,7,opt,name=s3_endpoint,json=s3Endpoint,proto3" json:"s3_endpoint,omitempty"`
+	S3Endpoint string `protobuf:"bytes,7,opt,name=s3_endpoint,json=s3Endpoint,proto3" json:"s3_endpoint,omitempty"`
+	// When Cloudflare made the bucket, in RFC 3339 (e.g., 2026-12-29T22:45:39.612Z).
+	// R2 has no other id that outlives a name: a bucket deleted and made again
+	// under the same name gets a new creation date, so comparing this value with
+	// the live bucket's tells the bucket this stack made from one recreated
+	// outside it. Every apply reads it back, so a stack that makes the bucket
+	// again records the new date.
+	CreationDate  string `protobuf:"bytes,8,opt,name=creation_date,json=creationDate,proto3" json:"creation_date,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -136,11 +143,18 @@ func (x *CloudflareR2BucketOutputs) GetS3Endpoint() string {
 	return ""
 }
 
+func (x *CloudflareR2BucketOutputs) GetCreationDate() string {
+	if x != nil {
+		return x.CreationDate
+	}
+	return ""
+}
+
 var File_catalog_cloudflare_cloudflarer2bucket_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_cloudflare_cloudflarer2bucket_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"<catalog/cloudflare/cloudflarer2bucket/v1alpha1/outputs.proto\x122dev.planton.cloudflare.cloudflarer2bucket.v1alpha1\"\x8c\x02\n" +
+	"<catalog/cloudflare/cloudflarer2bucket/v1alpha1/outputs.proto\x122dev.planton.cloudflare.cloudflarer2bucket.v1alpha1\"\xb1\x02\n" +
 	"\x19CloudflareR2BucketOutputs\x12\x1f\n" +
 	"\vbucket_name\x18\x01 \x01(\tR\n" +
 	"bucketName\x12\x1d\n" +
@@ -153,7 +167,8 @@ const file_catalog_cloudflare_cloudflarer2bucket_v1alpha1_outputs_proto_rawDesc 
 	"account_id\x18\x05 \x01(\tR\taccountId\x12\"\n" +
 	"\fjurisdiction\x18\x06 \x01(\tR\fjurisdiction\x12\x1f\n" +
 	"\vs3_endpoint\x18\a \x01(\tR\n" +
-	"s3EndpointB\x9b\x03\n" +
+	"s3Endpoint\x12#\n" +
+	"\rcreation_date\x18\b \x01(\tR\fcreationDateB\x9b\x03\n" +
 	"6com.dev.planton.cloudflare.cloudflarer2bucket.v1alpha1B\fOutputsProtoP\x01Zfgithub.com/plantonhq/planton/catalog/cloudflare/cloudflarer2bucket/v1alpha1;cloudflarer2bucketv1alpha1\xa2\x02\x04DPCC\xaa\x022Dev.Planton.Cloudflare.Cloudflarer2bucket.V1alpha1\xca\x022Dev\\Planton\\Cloudflare\\Cloudflarer2bucket\\V1alpha1\xe2\x02>Dev\\Planton\\Cloudflare\\Cloudflarer2bucket\\V1alpha1\\GPBMetadata\xea\x026Dev::Planton::Cloudflare::Cloudflarer2bucket::V1alpha1b\x06proto3"
 
 var (

@@ -170,10 +170,13 @@ Allowed values (use exactly as shown):
 
 `bool`
 
-Expose the bucket publicly over Cloudflare's managed `r2.dev` domain. When
-true, a managed public domain is enabled and its URL is published as the
-`public_url` output. Custom domains (below) are the production-grade
-path; the r2.dev domain is rate-limited and intended for development.
+Expose the bucket publicly over Cloudflare's managed `r2.dev` domain (the
+Public Development URL). True turns it on and publishes its URL as the
+`public_url` output; false turns it off, including when it was turned on
+in Cloudflare's dashboard or by an earlier apply, so an adopted bucket
+keeps r2.dev only when this says true. Custom domains (below) are the
+production-grade path; the r2.dev domain is rate-limited and intended for
+development.
 
 ### spec.customDomains
 
@@ -487,8 +490,12 @@ e.g. "2027-01-01T00:00:00Z".
 
 `CloudflareR2BucketLockConfig`
 
-Object lock configuration: retention rules that prevent objects from being
-deleted or overwritten for a period (or indefinitely), for compliance.
+Bucket lock rules: retention rules that prevent objects from being deleted
+or overwritten for a period (or indefinitely). The bucket holds exactly
+the rules declared here: removing a rule, or the whole block, clears it in
+Cloudflare, and an adopted bucket keeps its existing rules only when they
+are declared. Anyone who may edit the bucket can remove a rule, so a lock
+rule is a guard against mistakes, not a compliance hold.
 
 ### spec.lock.rules
 
@@ -637,6 +644,7 @@ Reference an output from another manifest as `valueFrom: {kind: CloudflareR2Buck
 | `status.outputs.account_id` | `string` | The Cloudflare account that owns the bucket (same as spec.account_id). Exported so a consumer that composes this bucket into an S3-compatible client can reference the account beside the bucket name instead of repeating it. |
 | `status.outputs.jurisdiction` | `string` | The bucket's data-residency jurisdiction, normalized: "default" when the spec left it empty, otherwise "eu", "fedramp", or "us" as declared. Part of the bucket's identity and the selector for its S3 endpoint host. |
 | `status.outputs.s3_endpoint` | `string` | The S3 API endpoint that serves this bucket -- the only host that does. https://<account_id>.r2.cloudflarestorage.com for the default jurisdiction, https://<account_id>.<jurisdiction>.r2.cloudflarestorage.com otherwise; requests for a jurisdictional bucket against the default host fail rather than redirect. An S3 client configures this as its endpoint URL with region "auto"; path-style and virtual-hosted addressing both work. |
+| `status.outputs.creation_date` | `string` | When Cloudflare made the bucket, in RFC 3339 (e.g., 2026-12-29T22:45:39.612Z). R2 has no other id that outlives a name: a bucket deleted and made again under the same name gets a new creation date, so comparing this value with the live bucket's tells the bucket this stack made from one recreated outside it. Every apply reads it back, so a stack that makes the bucket again records the new date. |
 
 ## References
 

@@ -74,10 +74,13 @@ message CloudflareR2BucketSpec {
   // bucket is first created and is best-effort, not a guarantee.
   CloudflareR2Location location = 3 [(dev.planton.shared.options.recommended_default) = "auto"];
 
-  // Expose the bucket publicly over Cloudflare's managed `r2.dev` domain. When
-  // true, a managed public domain is enabled and its URL is published as the
-  // `public_url` output. Custom domains (below) are the production-grade
-  // path; the r2.dev domain is rate-limited and intended for development.
+  // Expose the bucket publicly over Cloudflare's managed `r2.dev` domain (the
+  // Public Development URL). True turns it on and publishes its URL as the
+  // `public_url` output; false turns it off, including when it was turned on
+  // in Cloudflare's dashboard or by an earlier apply, so an adopted bucket
+  // keeps r2.dev only when this says true. Custom domains (below) are the
+  // production-grade path; the r2.dev domain is rate-limited and intended for
+  // development.
   bool public_access = 4;
 
   // Custom domains that serve the bucket's objects over your own hostnames
@@ -113,8 +116,12 @@ message CloudflareR2BucketSpec {
   // object expiration, and cleanup of incomplete multipart uploads.
   CloudflareR2BucketLifecycleConfig lifecycle = 9;
 
-  // Object lock configuration: retention rules that prevent objects from being
-  // deleted or overwritten for a period (or indefinitely), for compliance.
+  // Bucket lock rules: retention rules that prevent objects from being deleted
+  // or overwritten for a period (or indefinitely). The bucket holds exactly
+  // the rules declared here: removing a rule, or the whole block, clears it in
+  // Cloudflare, and an adopted bucket keeps its existing rules only when they
+  // are declared. Anyone who may edit the bucket can remove a rule, so a lock
+  // rule is a guard against mistakes, not a compliance hold.
   CloudflareR2BucketLockConfig lock = 10;
 
   // Event notifications: push object lifecycle events (uploads, deletions) to

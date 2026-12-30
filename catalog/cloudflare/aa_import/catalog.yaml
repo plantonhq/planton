@@ -216,7 +216,9 @@ spec:
         does not currently support terraform import"). The create is a
         bucket-singleton PUT, idempotent for identical values, so an adopted
         bucket re-asserts its lock policy from configuration on the next
-        apply.
+        apply. The module always declares it (no rules when the spec has
+        none), so an adopted bucket keeps its existing lock rules only when
+        the spec declares them.
       notes: >-
         The API identity is the bucket
         (GET /accounts/{account_id}/r2/buckets/{bucket_name}/lock).
@@ -254,8 +256,14 @@ spec:
         No ImportState at v5.23.0, and the provider's Read AND Delete for
         this resource are EMPTY function bodies -- it never refreshes from
         the API and cannot be destroyed through terraform (the managed
-        r2.dev domain stays in the API until manually disabled). An adopted
-        bucket re-asserts the toggle from configuration on the next apply.
+        r2.dev domain stays in the API until manually disabled). The module
+        always declares it with enabled = public_access, so the toggle is
+        sent on create and whenever the spec changes it, and an adopted
+        bucket re-asserts it from configuration on the next apply: r2.dev
+        stays on only when the spec says publicAccess: true. A change made in
+        the dashboard is never read back; a bucket made again under the same
+        name receives the toggle because the module replaces it when the
+        bucket's creation_date changes.
       notes: >-
         The API identity is
         GET /accounts/{account_id}/r2/buckets/{bucket_name}/domains/managed.

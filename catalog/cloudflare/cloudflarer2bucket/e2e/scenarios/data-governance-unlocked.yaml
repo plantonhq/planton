@@ -1,0 +1,56 @@
+# Second act of data-governance.yaml: the same bucket with its lock block
+# removed. The verifier requires Cloudflare to hold no lock rules, so a rule
+# removed from the spec is proven cleared, not left live.
+apiVersion: cloudflare.planton.dev/v1alpha1
+kind: CloudflareR2Bucket
+metadata:
+  name: planton-oss-e2e-cloudflarer2bucket-data-governance
+  id: planton-oss-e2e-cloudflarer2bucket-data-governance
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: cloudflarer2bucket
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: data-governance.yaml
+  tags:
+    - planton-e2e
+spec:
+  bucketName: planton-e2e-${E2E_RUN_ID}-r2-gov
+  accountId: ${E2E_ENV:PLANTON_E2E_CLOUDFLARE_ACCOUNT_ID}
+  storageClass: Standard
+  cors:
+    rules:
+      - id: e2e-app-origin
+        allowed:
+          methods:
+            - GET
+            - HEAD
+          origins:
+            - https://e2e.planton.dev
+          headers:
+            - x-e2e-request
+        exposeHeaders:
+          - Content-Encoding
+        maxAgeSeconds: 300
+  lifecycle:
+    rules:
+      - id: e2e-expire-tmp
+        enabled: true
+        conditions:
+          prefix: tmp/
+        deleteObjectsTransition:
+          condition:
+            type: Age
+            maxAgeSeconds: 86400
+        abortMultipartUploadsTransition:
+          maxAgeSeconds: 3600
+      - id: e2e-tier-archive
+        enabled: true
+        conditions:
+          prefix: archive/
+        storageClassTransitions:
+          - condition:
+              type: Age
+              maxAgeSeconds: 604800
