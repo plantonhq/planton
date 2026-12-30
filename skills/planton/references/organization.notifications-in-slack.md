@@ -48,7 +48,7 @@ A rotating token (`xoxe.`) is refused: it expires within hours, and Slack can't 
 ## Routing notices: the loop
 
 1. **Find the connection.** `search_api_resources` with `api_resource_kind` `slack_connection`, or `planton get SlackConnection <slug> -o json`. None: send the person to connect Slack first.
-2. **Find the channel's id.** `list_slack_channels` with the org and the connection's slug answers every public channel and the private channels Planton was invited to. A private channel that isn't listed needs `/invite @Planton` in Slack first.
+2. **Find the channel's id.** `list_slack_channels` with the org and the connection's slug answers every public channel and the private channels Planton was invited to. A private channel that isn't listed needs `/invite @planton` in Slack first.
 3. **Show the route and ask for the yes:** the channel, which notices, which environments (none = every environment).
 4. **Apply it.** `apply_notification_route` (org, name, connection, channel_id, channel_name, categories, environments), or `planton apply -f route.yaml`:
 
@@ -78,7 +78,7 @@ The route's page in **Organization Settings → Notifications** shows what its l
 
 | The route says | Fix |
 |---|---|
-| Planton isn't in the private channel | In Slack, `/invite @Planton` in that channel |
+| Planton isn't in the private channel | In Slack, `/invite @planton` in that channel |
 | The channel is gone or archived | Apply the route with another channel |
 | The app was removed from the workspace | The person runs **Verify** on the connection and chooses **Add to Slack Again** |
 | Slack doesn't accept the token, or the workspace is deactivated | Verify the connection; add Planton again, or store a new token for their own app |

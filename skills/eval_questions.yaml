@@ -3082,7 +3082,7 @@ questions:
       sees people, and the bot token sits in the organization's secret store, read by Planton's
       server only when it posts. Then find the organization's Slack connection (none means the
       person connects Slack in the console first: Add to Slack is their step), find #prod-alerts'
-      id with list_slack_channels (a private channel needs /invite @Planton first), show the route
+      id with list_slack_channels (a private channel needs /invite @planton first), show the route
       -- failures and waiting_for_approval from prod -- and on the person's yes apply it with
       apply_notification_route or planton apply. It posts each matching run once, only runs that
       start after the route exists.
@@ -3098,7 +3098,7 @@ questions:
         pattern: '`list_slack_channels`'
       - skill: planton
         file: references/organization.notifications-in-slack.md
-        pattern: '/invite @Planton'
+        pattern: '/invite @planton'
       - skill: planton
         file: references/organization.notifications-in-slack.md
         pattern: 'only runs that start after the route exists'
