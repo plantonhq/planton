@@ -10,7 +10,7 @@ The **AwsEventBridgeRule** resource provides a standardized way to provision and
 - **description**: Human-readable description of the rule (max 512 characters).
 - **event_pattern**: JSON event pattern for matching incoming events. Expressed as a structured object in YAML. AWS caps the serialized pattern at 4096 characters. Mutually exclusive with `schedule_expression`.
 - **schedule_expression**: Cron or rate expression for time-based triggering. Mutually exclusive with `event_pattern`. Examples: `"rate(5 minutes)"`, `"cron(0 12 * * ? *)"`.
-- **state**: Rule state — `"ENABLED"`, `"DISABLED"`, or `"ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS"` (additionally matches read-only CloudTrail management events, which ENABLED rules never receive). Defaults to `"ENABLED"` when not set.
+- **state**: Rule state — `"ENABLED"`, `"DISABLED"`, or `"ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS"` (additionally matches read-only CloudTrail management events, which ENABLED rules never receive). Unset means `"ENABLED"`. The state is always applied, so a deploy puts back a rule someone disabled or enabled in the console. To adopt a rule that is disabled in AWS and keep it disabled, set `"DISABLED"`.
 - **role_arn**: Rule-level IAM role EventBridge assumes when invoking targets. Per-target `role_arn` takes precedence for its own target. Accepts a `valueFrom` reference to an AwsIamRole resource.
 - **force_destroy**: Force rule deletion even when out-of-band consumers attached extra targets (AWS refuses to delete a rule with targets unless forced). The module manages its own targets' teardown ordering either way; keep the default (false) so an unexpectedly shared rule fails loudly.
 
@@ -18,7 +18,7 @@ The **AwsEventBridgeRule** resource provides a standardized way to provision and
 
 - **targets[].name**: User-assigned name for the target (max 64 chars, alphanumeric plus `-`, `_`, `.`). Used as the EventBridge `target_id` and Pulumi resource name.
 - **targets[].arn**: ARN of the target resource (Lambda function, SQS queue, SNS topic, Step Functions state machine, ECS cluster, etc.). Accepts `valueFrom` references.
-- **targets[].role_arn**: IAM role for EventBridge to assume when invoking this target. Required for Step Functions, ECS, Kinesis, Batch. Not needed for Lambda, SQS, SNS (they use resource-based policies).
+- **targets[].role_arn**: IAM role for EventBridge to assume when invoking this target. Required for Step Functions, ECS, Kinesis, Batch. Leave it empty for Lambda, SQS and SNS: those targets admit EventBridge through their own resource policy, set on the target's component (see [Target permissions](#target-permissions)).
 
 ### Input Transformation (mutually exclusive)
 
@@ -61,6 +61,8 @@ When you define an AwsEventBridgeRule resource, Planton:
 4. **Configures Reliability**: Applies dead letter queues and retry policies to individual targets.
 5. **Applies Tags**: Tags the rule with Planton metadata (organization, environment, resource kind, resource ID).
 
+It creates nothing on the targets themselves: each target's grant to EventBridge lives on the target's own component (see [Target permissions](#target-permissions)).
+
 ## Use Cases
 
 ### Scheduled Lambda Invocation
@@ -85,9 +87,36 @@ Launch a containerized job per matched event with `ecs_target` — for example, 
 - For custom application events, create an AwsEventBridgeBus first, then attach rules to it.
 - Schedule rules only work on the DEFAULT bus — AWS rejects a `schedule_expression` on a custom bus at deploy time. This is documented rather than CEL-validated because `event_bus_name` accepts references that only resolve at deploy time.
 
-### Target IAM Permissions
-- **Lambda, SQS, SNS**: Use resource-based policies. EventBridge does NOT need a `role_arn` — but the target resource must grant EventBridge permission to invoke it.
-- **Step Functions, ECS, Kinesis, Batch**: Require `role_arn`. EventBridge assumes this role to invoke the target.
+### Target Permissions
+A rule creates no permission on its targets. Each target must let EventBridge deliver to it, or the rule deploys and every event it sends to that target fails with `NO_PERMISSIONS`, with no retry.
+
+- **SQS queue** (a target or a dead letter queue): the AwsSqsQueue's `policy` allows `sqs:SendMessage` to the `events.amazonaws.com` principal, with an `aws:SourceArn` condition naming this rule.
+- **SNS topic**: the AwsSnsTopic's `policy` allows `sns:Publish` to `events.amazonaws.com`, with the same condition.
+- **Lambda function**: an AwsLambda `invoke_permissions` entry with principal `events.amazonaws.com` and `source_arn` naming this rule.
+- **Step Functions, ECS, Kinesis, Batch and the other role-invoked targets**: `role_arn`. EventBridge assumes this role to invoke the target.
+
+The rule's ARN is `arn:aws:events:<region>:<account>:rule/<bus>/<rule>` on a custom bus and `arn:aws:events:<region>:<account>:rule/<rule>` on the default bus, where `<rule>` is the rule's `metadata.name`. Write it as text in the target's grant. A `valueFrom` reference to this rule's `rule_arn` would be a cycle, because the rule already references the target. A `rule/*` wildcard on the default bus would admit every rule in the account, AWS's own included.
+
+```yaml
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSqsQueue
+metadata:
+  name: order-events
+spec:
+  region: us-east-1
+  policy:
+    Version: "2012-10-17"
+    Statement:
+      - Sid: AllowTheOrderPlacedRule
+        Effect: Allow
+        Principal:
+          Service: events.amazonaws.com
+        Action: sqs:SendMessage
+        Resource: arn:aws:sqs:us-east-1:123456789012:order-events
+        Condition:
+          ArnEquals:
+            aws:SourceArn: arn:aws:events:us-east-1:123456789012:rule/orders/order-placed
+```
 
 ### Event Pattern vs Schedule
 - Exactly one of `event_pattern` or `schedule_expression` must be set.
@@ -103,7 +132,7 @@ Launch a containerized job per matched event with `ecs_target` — for example, 
 
 1. **Exactly one trigger**: Either `event_pattern` or `schedule_expression` must be set, not both.
 2. **At least one target**: The `targets` list must contain at least one entry.
-3. **State values**: Must be `"ENABLED"`, `"DISABLED"`, or `"ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS"` when set.
+3. **State values**: Must be `"ENABLED"`, `"DISABLED"`, or `"ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS"` when set; unset means `"ENABLED"`.
 4. **Target name format**: Max 64 chars, pattern `^[0-9A-Za-z_.-]+$`.
 5. **Input mutual exclusion**: Only one of `input`, `input_path`, or `input_transformer` per target.
 6. **Input template required**: When `input_transformer` is present, `input_template` is required.

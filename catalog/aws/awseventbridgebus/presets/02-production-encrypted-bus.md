@@ -13,7 +13,7 @@ This preset creates a production-grade EventBridge custom event bus with custome
 
 - **KMS encryption** (`kmsKeyIdentifier`) — customer-managed key for event encryption at rest; provides key rotation control, CloudTrail audit logging, and cross-account key sharing
 - **Dead letter queue** (`deadLetterConfig`) — routes events that fail delivery to any rule target to an SQS queue for investigation and reprocessing
-- **Error logging** (`logConfig.level: ERROR`) — logs delivery failures to CloudWatch Logs without the volume overhead of logging all events
+- **Error logging** (`logConfig.level: ERROR`) — the bus logs failures only (the `ERROR_LOGS` type), without the volume overhead of logging all events. A log delivery sends the records to a log group (see below)
 - **Exclude event detail** (`logConfig.includeDetail: NONE`) — reduces log volume by excluding full event payloads from log entries
 - **Event archive** (`archives`) — 90-day replay-able history of every event on the bus; replay via EventBridge StartReplay is the recovery lever after a consumer bug or outage (scope with `eventPattern` or shorten `retentionDays` to control storage cost)
 
@@ -40,9 +40,50 @@ deadLetterConfig:
       fieldPath: status.outputs.queue_arn
 ```
 
+## Delivering the Error Logs
+
+The level alone writes nothing. Deploy a log group and a log delivery whose vended source is this bus, of log type `ERROR_LOGS`. Creating the delivery writes the log group's resource policy that lets CloudWatch Logs deliver to it.
+
+```yaml
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogGroup
+metadata:
+  name: my-events-errors
+spec:
+  region: <aws-region>
+  retentionInDays: 30
+---
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogDelivery
+metadata:
+  name: my-events-errors
+spec:
+  region: <aws-region>
+  vended:
+    source:
+      name: my-events-errors
+      logType: ERROR_LOGS
+      resourceArn:
+        valueFrom:
+          kind: AwsEventBridgeBus
+          name: my-events
+          fieldPath: status.outputs.bus_arn
+    destinations:
+      - name: my-events-errors
+        deliveryDestinationType: CWL
+        destinationResourceArn:
+          valueFrom:
+            kind: AwsCloudwatchLogGroup
+            name: my-events-errors
+            fieldPath: status.outputs.log_group_arn
+    deliveries:
+      - name: my-events-errors
+        destinationName: my-events-errors
+```
+
 ## Common Additions
 
-- Increase `logConfig.level` to `TRACE` with `includeDetail: FULL` for debugging event routing during incident investigation
+- Increase `logConfig.level` to `TRACE` with `includeDetail: FULL` for debugging event routing during incident investigation, and add deliveries with `INFO_LOGS` and `TRACE_LOGS` sources so those records are kept
 - Add EventBridge rules (AwsEventBridgeRule) to route events from this bus to Lambda, SQS, or Step Functions targets
 
 ## Related Presets

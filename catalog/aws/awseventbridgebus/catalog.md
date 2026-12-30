@@ -9,7 +9,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **EventBridge Event Bus** — a custom event bus named from your manifest's `metadata.name`, with optional description and partner event source configuration
 - **KMS Encryption** — configured only when `kmsKeyIdentifier` is provided; encrypts events at rest with a customer-managed key instead of the default AWS-owned key
 - **Dead Letter Configuration** — configured only when `deadLetterConfig` is provided; routes events that fail delivery to any rule target to the specified SQS queue
-- **Log Configuration** — configured only when `logConfig` is provided; sends event delivery logs to CloudWatch Logs at the specified verbosity level
+- **Log Configuration** — configured only when `logConfig` is provided; sets which records the bus produces at the specified verbosity level. The records are delivered by a separate AWS CloudWatch Log Delivery whose source is this bus (see **Logging** below)
 - **Resource Policy** — configured only when `resourcePolicy` is provided; attaches an IAM policy document to the bus granting other accounts, organizations, or roles permission to put events
 - **Event Archives** — one archive per `archives` entry, recorded from this bus: replay-able event history (EventBridge StartReplay) with optional pattern scoping, retention window, and per-archive KMS encryption
 - **AWS Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically for tracking and governance
@@ -83,7 +83,7 @@ These are the most important decisions when configuring an EventBridge bus. Expl
 
 **Dead letter queue** — Configure `deadLetterConfig` with an SQS queue ARN to capture events that fail delivery to any rule target on this bus. Without a DLQ, failed events are silently dropped. Essential for production workloads where event loss is unacceptable.
 
-**Logging** — Set `logConfig.level` to control event delivery logging. Use `ERROR` for production (logs delivery failures only) or `TRACE` for debugging (logs all events including matched/unmatched). Set `logConfig.includeDetail` to `FULL` to include complete event payloads in log entries, or `NONE` to reduce log volume.
+**Logging** — Set `logConfig.level` to control what the bus logs. Use `ERROR` for production (failures only, the `ERROR_LOGS` type) or `TRACE` for debugging (every step of every event; `INFO` and `TRACE` add the `INFO_LOGS` and `TRACE_LOGS` types). Set `logConfig.includeDetail` to `FULL` to include complete event payloads in log entries, or `NONE` to reduce log volume. The level alone writes nothing: deploy an AWS CloudWatch Log Delivery whose vended source is this bus's `bus_arn`, one source per log type the level writes, with an AWS CloudWatch Log Group (or an S3 bucket or Firehose stream) as its destination. Creating the delivery writes the log group's resource policy for you. The **Production Encrypted Bus** preset shows the pair.
 
 **Partner event source** — Set `eventSourceName` only when creating a bus for a SaaS partner integration (Datadog, Zendesk, PagerDuty). The bus name must match the partner source name exactly. This field is immutable after creation.
 
@@ -123,3 +123,5 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 - [**AWS EventBridge Rule**](/infra/catalog/aws/event-bridge-rule) — attaches to this bus and routes matching events to Lambda, SQS, SNS, and Step Functions targets
 - [**AWS KMS Key**](/infra/catalog/aws/kms-key) — provides a customer-managed key for encrypting events at rest
 - [**AWS SQS Queue**](/infra/catalog/aws/sqs-queue) — provides a dead letter queue for events that fail delivery
+- [**AWS CloudWatch Log Delivery**](/infra/catalog/aws/cloudwatch-log-delivery) — delivers the bus's log records (its vended source is this bus's `bus_arn`)
+- [**AWS CloudWatch Log Group**](/infra/catalog/aws/cloudwatch-log-group) — receives the bus's log records as the delivery's destination

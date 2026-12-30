@@ -5,6 +5,7 @@ package dev.planton.aws.awseventbridgerule.v1alpha1;
 import "buf/validate/validate.proto";
 import "google/protobuf/struct.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
 
 // AwsEventBridgeRuleSpec defines the desired configuration for an AWS
 // EventBridge rule with bundled targets.
@@ -84,13 +85,18 @@ message AwsEventBridgeRuleSpec {
 
   // Rule state. Controls whether the rule is actively matching events.
   // Valid values:
-  // - "ENABLED"  — the rule matches events (IaC default when not set).
+  // - "ENABLED"  — the rule matches events. Unset means ENABLED.
   // - "DISABLED" — the rule exists but matches nothing.
   // - "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS" — additionally matches
   //   read-only CloudTrail management events (AWS API activity like Describe*
   //   calls), which ENABLED rules never receive. Only meaningful for rules
   //   whose pattern matches CloudTrail management events.
-  string state = 6;
+  //
+  // The state is always applied, so a deploy puts back a rule someone
+  // disabled or enabled in the console. To adopt a rule that is disabled in
+  // AWS and keep it disabled, set DISABLED; left unset, the first deploy
+  // enables it.
+  optional string state = 6 [(dev.planton.shared.options.default) = "ENABLED"];
 
   // ---------------------------------------------------------------------------
   // Invocation identity and teardown
@@ -142,7 +148,7 @@ message AwsEventBridgeRuleSpec {
   option (buf.validate.message).cel = {
     id: "state_valid_values"
     message: "state must be 'ENABLED', 'DISABLED', or 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' when set"
-    expression: "this.state == '' || this.state in ['ENABLED', 'DISABLED', 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS']"
+    expression: "!has(this.state) || this.state in ['ENABLED', 'DISABLED', 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS']"
   };
 
   // At least one target is required.
@@ -182,6 +188,11 @@ message AwsEventBridgeTarget {
   // (Lambda, SQS, SNS, etc.). Use `valueFrom` to reference specific
   // Planton resources.
   //
+  // The target must let EventBridge deliver to it: a Lambda function, an
+  // SQS queue or an SNS topic through its own resource policy (see
+  // `role_arn` for where that grant goes), every other target through
+  // `role_arn`.
+  //
   // Containment-exempt: a target is where matched events are DELIVERED,
   // never where the rule lives -- the rule belongs to its event bus. A
   // target that is itself a container (another event bus, for a
@@ -198,8 +209,23 @@ message AwsEventBridgeTarget {
   // Step Functions, ECS, Kinesis, Batch, CodeBuild, CodePipeline, and
   // cross-account event buses.
   //
-  // Not needed for targets that use resource-based policies:
-  // Lambda (function policy), SQS (queue policy), SNS (topic policy).
+  // Leave it empty for a Lambda function, an SQS queue or an SNS topic.
+  // Those targets admit EventBridge through their own resource policy, so
+  // the grant is set on the target's component, never on the rule:
+  // - SQS: the AwsSqsQueue's `policy` allows `sqs:SendMessage` to the
+  //   `events.amazonaws.com` principal.
+  // - SNS: the AwsSnsTopic's `policy` allows `sns:Publish` to the
+  //   `events.amazonaws.com` principal.
+  // - Lambda: an AwsLambda `invoke_permissions` entry with principal
+  //   `events.amazonaws.com`.
+  // Each grant names this rule's own ARN as its source (an `aws:SourceArn`
+  // condition, or the Lambda entry's `source_arn`):
+  // `arn:aws:events:<region>:<account>:rule/<bus>/<rule>` on a custom bus,
+  // `arn:aws:events:<region>:<account>:rule/<rule>` on the default bus.
+  // Write it as text, not a `valueFrom` reference to this rule: the rule
+  // already references the target, and a reference back would be a cycle.
+  // Without the grant the rule deploys, and every event it sends to the
+  // target fails with NO_PERMISSIONS and is not retried.
   dev.planton.shared.foreignkey.v1.StringValueOrRef role_arn = 3 [
     (dev.planton.shared.foreignkey.v1.default_kind) = AwsIamRole,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.role_arn"

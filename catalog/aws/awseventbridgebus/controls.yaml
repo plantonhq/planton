@@ -58,14 +58,14 @@ spec:
       field_path: log_config
       evidence:
         type: spec_default
-        reference: Unset means no delivery logs; the log_config block writes per-event delivery records (successes, failures, or full traces by level) to CloudWatch Logs -- the trail of what the bus actually did with each event. Management calls (bus create, policy change, archive change) land in CloudTrail by default regardless.
+        reference: Unset means no delivery logs. The log_config level decides which per-event records the bus produces (failures, successes, or full traces), and an AwsCloudwatchLogDelivery whose vended source is the bus (log types ERROR_LOGS, INFO_LOGS, TRACE_LOGS by level) delivers them to a log group, S3 or Firehose -- the trail of what the bus actually did with each event. log_config alone keeps no record anywhere. Management calls (bus create, policy change, archive change) land in CloudTrail by default regardless.
       notes: include_detail FULL captures event payloads in the log records -- an audit-completeness gain that is also a data-exposure decision for sensitive payloads.
     - control_id: monitoring-integration
       status: enforced_by_default
       evidence:
         type: provider_default
         reference: EventBridge publishes bus-level CloudWatch metrics (PutEvents counts, ingestion latency, and per-rule matched/invocation metrics for rules attached to the bus) automatically -- no configuration in this spec enables or disables them.
-      notes: log_config deepens observability from aggregate metrics to per-event delivery records.
+      notes: log_config, with a log delivery whose source is the bus, deepens observability from aggregate metrics to per-event delivery records.
     - control_id: backup-recovery
       status: configurable
       field_path: archives

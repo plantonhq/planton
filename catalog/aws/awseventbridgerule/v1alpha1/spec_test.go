@@ -24,6 +24,8 @@ func strRef(val string) *foreignkeyv1.StringValueOrRef {
 
 func int32Ptr(v int32) *int32 { return &v }
 
+func strPtr(v string) *string { return &v }
+
 // helper to create a minimal valid event pattern.
 func minimalEventPattern() *structpb.Struct {
 	s, _ := structpb.NewStruct(map[string]interface{}{
@@ -81,13 +83,13 @@ var _ = ginkgo.Describe("AwsEventBridgeRuleSpec validations", func() {
 	})
 
 	ginkgo.It("accepts a rule with state ENABLED", func() {
-		spec.State = "ENABLED"
+		spec.State = strPtr("ENABLED")
 		err := protovalidate.Validate(spec)
 		gomega.Expect(err).To(gomega.BeNil())
 	})
 
 	ginkgo.It("accepts a rule with state DISABLED", func() {
-		spec.State = "DISABLED"
+		spec.State = strPtr("DISABLED")
 		err := protovalidate.Validate(spec)
 		gomega.Expect(err).To(gomega.BeNil())
 	})
@@ -110,7 +112,7 @@ var _ = ginkgo.Describe("AwsEventBridgeRuleSpec validations", func() {
 	ginkgo.It("accepts a fully configured production rule", func() {
 		spec.Description = "Route order events to processing pipeline"
 		spec.EventBusName = strRef("order-events")
-		spec.State = "ENABLED"
+		spec.State = strPtr("ENABLED")
 		spec.Targets = []*AwsEventBridgeTarget{
 			{
 				Name:    "order-processor",
@@ -152,7 +154,19 @@ var _ = ginkgo.Describe("AwsEventBridgeRuleSpec validations", func() {
 	// -------------------------------------------------------------------------
 
 	ginkgo.It("fails when state has an invalid value", func() {
-		spec.State = "PAUSED"
+		spec.State = strPtr("PAUSED")
+		err := protovalidate.Validate(spec)
+		gomega.Expect(err).NotTo(gomega.BeNil())
+	})
+
+	ginkgo.It("accepts a rule with state unset (it means ENABLED)", func() {
+		spec.State = nil
+		err := protovalidate.Validate(spec)
+		gomega.Expect(err).To(gomega.BeNil())
+	})
+
+	ginkgo.It("fails when state is set to an empty string", func() {
+		spec.State = strPtr("")
 		err := protovalidate.Validate(spec)
 		gomega.Expect(err).NotTo(gomega.BeNil())
 	})
@@ -404,7 +418,7 @@ var _ = ginkgo.Describe("AwsEventBridgeRuleSpec validations", func() {
 	// -------------------------------------------------------------------------
 
 	ginkgo.It("accepts a rule with state ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS", func() {
-		spec.State = "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS"
+		spec.State = strPtr("ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS")
 		err := protovalidate.Validate(spec)
 		gomega.Expect(err).To(gomega.BeNil())
 	})

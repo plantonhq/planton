@@ -31,7 +31,7 @@ spec:
     - field_path: log_config.level
       sku_meter: CloudWatch Logs ingestion
       pricing_unit: GB
-      impact: Delivery logging writes records to CloudWatch Logs at that component's ingestion and storage rates -- billed under CloudWatch Logs, not EventBridge. TRACE logs every event including unmatched ones, so on a busy bus it meters more records than the rules deliver.
+      impact: The level decides how many records the bus produces; the AwsCloudwatchLogDelivery that delivers them bills vended-log ingestion and the destination's storage (a log group's rates, or S3 or Firehose) -- billed under CloudWatch Logs, not EventBridge, and nothing at all without a delivery. TRACE logs every step of every event, so on a busy bus it meters more records than the rules deliver.
     - field_path: log_config.include_detail
       sku_meter: CloudWatch Logs ingestion
       pricing_unit: GB

@@ -1,0 +1,24 @@
+# Consumer-scoped AwsEventBridgeBus install profile for the bus-logs
+# scenario: a bus logging at ERROR, whose records the scenario's delivery
+# sends to the log group fixture. The level decides what the bus writes;
+# the delivery is what keeps it.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEventBridgeBus
+metadata:
+  name: planton-oss-e2e-awscwld-bus
+  id: planton-oss-e2e-awscwld-bus
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awseventbridgebus
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E bus whose error logs the log delivery scenario delivers
+  logConfig:
+    level: ERROR
+    includeDetail: NONE

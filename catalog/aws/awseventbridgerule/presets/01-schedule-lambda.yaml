@@ -6,6 +6,9 @@ spec:
   region: <aws-region>
   description: Trigger Lambda function on a recurring schedule
   scheduleExpression: "rate(1 hour)"
+  # The function admits this rule through its own AwsLambda
+  # invokePermissions entry (principal events.amazonaws.com, sourceArn
+  # arn:aws:events:<aws-region>:<account-id>:rule/my-schedule).
   targets:
     - name: my-function
       arn:

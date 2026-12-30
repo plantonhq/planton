@@ -1,0 +1,21 @@
+# Consumer-scoped AwsCloudwatchLogGroup install profile for the bus-logs
+# scenario: the destination the bus's error logs are delivered to.
+# Creating the delivery writes the group's resource policy for
+# delivery.logs.amazonaws.com, so no policy fixture is composed.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogGroup
+metadata:
+  name: planton-oss-e2e-awscwld-bus-logs
+  id: planton-oss-e2e-awscwld-bus-logs
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchloggroup
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  retentionInDays: 1

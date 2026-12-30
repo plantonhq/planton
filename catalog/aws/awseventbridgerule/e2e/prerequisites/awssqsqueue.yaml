@@ -1,0 +1,36 @@
+# Consumer-scoped AwsSqsQueue install profile for the rule's scenario: the
+# queue the rule delivers to, with the policy that admits exactly that rule.
+# A rule creates no permission on its targets; the grant lives on the
+# target, scoped to the rule's own ARN (rule/<bus>/<rule> on a custom bus).
+# The verifier publishes one matching event and reads it back from this
+# queue, so a green lane means EventBridge really delivered. The queue is
+# this kind's alone: the shared AwsSqsQueue prerequisite has other
+# consumers, and a message they leave behind would blur the check.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSqsQueue
+metadata:
+  name: planton-oss-e2e-awseventbridgerule-target
+  id: planton-oss-e2e-awseventbridgerule-target
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssqsqueue
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  policy:
+    Version: "2012-10-17"
+    Statement:
+      - Sid: AllowTheScenarioRule
+        Effect: Allow
+        Principal:
+          Service: events.amazonaws.com
+        Action: sqs:SendMessage
+        Resource: arn:aws:sqs:us-west-2:${E2E_ENV:PLANTON_E2E_AWS_ACCOUNT_ID}:planton-oss-e2e-awseventbridgerule-target
+        Condition:
+          ArnEquals:
+            aws:SourceArn: arn:aws:events:us-west-2:${E2E_ENV:PLANTON_E2E_AWS_ACCOUNT_ID}:rule/planton-oss-e2e-awseventbridgebus-prereq/planton-oss-e2e-awseventbridgerule-pattern-sqs-targets

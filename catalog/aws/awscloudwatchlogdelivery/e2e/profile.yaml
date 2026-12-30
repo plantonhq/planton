@@ -3,9 +3,12 @@ kind: CatalogKindE2EProfile
 metadata:
   name: awscloudwatchlogdelivery
 spec:
-  # Two lanes: the vended pipeline (KB-fixture source -> owned S3
-  # destination -> delivery, the full modern arm) and the legacy
-  # cross-account Kinesis destination with its access policy. Both ~$0.
+  # Three lanes: the vended pipeline (KB-fixture source -> owned S3
+  # destination -> delivery, the full modern arm), an EventBridge bus's
+  # error logs delivered to a log group (eventbridge-bus-logs: the
+  # verifier also requires the bus's own log level to write the source's
+  # log type), and the legacy cross-account Kinesis destination with its
+  # access policy. All ~$0.
   #
   # Deliberately not exercised live:
   #   - the destination POLICY on the vended arm -- a cross-account

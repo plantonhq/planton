@@ -65,10 +65,10 @@ func rule(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*cloudwa
 		args.ScheduleExpression = pulumi.StringPtr(spec.ScheduleExpression)
 	}
 
-	// State (defaults to ENABLED when not set)
-	if spec.State != "" {
-		args.State = pulumi.StringPtr(spec.State)
-	}
+	// State is always sent, so a deploy puts back a rule someone disabled or
+	// enabled outside Planton. Left unset, the provider would keep whatever
+	// state AWS holds.
+	args.State = pulumi.StringPtr(locals.State)
 
 	// Rule-level invocation role (per-target role_arn takes precedence for
 	// its own target).

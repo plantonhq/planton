@@ -39,7 +39,7 @@ spec:
     arn:
       valueFrom:
         kind: AwsSqsQueue
-        name: planton-oss-e2e-awssqsqueue-prereq
+        name: planton-oss-e2e-awseventbridgerule-target
         fieldPath: status.outputs.queue_arn
     inputTransformer:
       inputPaths:

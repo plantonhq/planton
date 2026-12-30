@@ -4,11 +4,14 @@ metadata:
   name: awseventbridgerule
 spec:
   # An EventBridge rule under E2E: the scenario composes the custom bus and
-  # SQS queue fixtures via the e2e-prerequisites annotation, then runs
-  # deploy -> DescribeRule verify -> destroy -> verify-destroyed on both
-  # provisioners. The scenario is an event-pattern rule on a custom bus with
-  # one SQS target carrying an input_transformer block -- the
-  # smallest honest custom-bus routing surface. Deliberately not in the live
+  # this kind's own SQS queue fixture (its policy admits the rule by ARN) via
+  # the e2e-prerequisites annotation, then runs deploy -> verify (DescribeRule,
+  # then one PutEvents matching the pattern, received from the queue) ->
+  # destroy -> verify-destroyed on both provisioners. The scenario is an
+  # event-pattern rule on a custom bus with one SQS target carrying an
+  # input_transformer block -- the smallest honest custom-bus routing
+  # surface. The queue policy's ARNs expand
+  # ${E2E_ENV:PLANTON_E2E_AWS_ACCOUNT_ID}, so the lane needs it exported. Deliberately not in the live
   # scenario: schedule rules, multi-target fan-out, ECS/Batch typed targets,
   # per-target dead-letter queues (proven by CEL spec tests and the offline
   # gate), plus the four newest typed targets -- Redshift Data API, SSM Run
@@ -20,6 +23,11 @@ spec:
   status: green
   validated_provisioners: [pulumi, terraform]
   timeout_minutes: 15
+  # A refresh right after the apply is clean, and a rule disabled through the
+  # EventBridge API (aa_e2e/outofbandchange.go) reads as drift in its state
+  # and is enabled again by the next deploy: the module always sends the
+  # state, ENABLED when the spec leaves it unset.
+  assert_refresh_clean: true
   # 2026-08-13 tag-convergence sweep: the Pulumi identity-tag map gained the
   # canonical Name key, converging on the key set the Terraform module (and
   # this badge's live proof) already sends. Declared-set equality is now

@@ -185,11 +185,14 @@ type AwsVendedLogSource struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The log type this source vends, as the producing service names it
 	// (e.g. "ACCESS_LOGS" for CloudFront, "APPLICATION_LOGS" for
-	// Bedrock knowledge bases - each service's vended-logs docs list its
-	// types). Changing it replaces the source.
+	// Bedrock knowledge bases, "ERROR_LOGS", "INFO_LOGS" or "TRACE_LOGS"
+	// for an EventBridge event bus - one source per type the bus's log
+	// level writes; each service's vended-logs docs list its types).
+	// Changing it replaces the source.
 	LogType string `protobuf:"bytes,2,opt,name=log_type,json=logType,proto3" json:"log_type,omitempty"`
 	// ARN of the resource whose logs this source vends (a CloudFront
-	// distribution, a Bedrock knowledge base, ...). Any vended-logs
+	// distribution, a Bedrock knowledge base, an EventBridge event bus's
+	// `bus_arn` output, ...). Any vended-logs
 	// producer works - reference the producing kind's ARN output or
 	// pass a literal ARN. Changing it replaces the source.
 	ResourceArn   *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=resource_arn,json=resourceArn,proto3" json:"resource_arn,omitempty"`

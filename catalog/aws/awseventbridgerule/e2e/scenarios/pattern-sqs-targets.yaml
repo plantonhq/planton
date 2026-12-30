@@ -1,7 +1,12 @@
 # AwsEventBridgeRule scenario: event-pattern rule on the shared custom bus
-# prerequisite routing matching application events to the shared SQS queue
-# fixture with an input_transformer block. Full metadata is
-# supplied for tagging/orphan cleanup.
+# prerequisite routing matching application events to this kind's own SQS
+# queue fixture (e2e/prerequisites/awssqsqueue.yaml, whose policy admits
+# this rule by its ARN) with an input_transformer block. The verifier
+# publishes one event matching the pattern and receives it from the queue,
+# so a green lane means delivery, not only a rule that exists. The state is
+# left unset: it deploys as ENABLED, and the refresh-clean phase disables
+# the rule through the EventBridge API and proves a deploy enables it again.
+# Full metadata is supplied for tagging/orphan cleanup.
 #
 # The e2e-prerequisites annotation composes the custom bus and SQS queue
 # fixtures that the rule references.
@@ -42,7 +47,7 @@ spec:
       arn:
         valueFrom:
           kind: AwsSqsQueue
-          name: planton-oss-e2e-awssqsqueue-prereq
+          name: planton-oss-e2e-awseventbridgerule-target
           fieldPath: status.outputs.queue_arn
       inputTransformer:
         inputPaths:

@@ -15,8 +15,10 @@ The **AwsEventBridgeBus** resource provides a standardized way to provision and 
 
 ### Logging (Observability)
 
-- **log_config.level**: Logging level — `"OFF"`, `"ERROR"`, `"INFO"`, or `"TRACE"`. Required when `log_config` is set.
+- **log_config.level**: Logging level — `"OFF"`, `"ERROR"`, `"INFO"`, or `"TRACE"`. Required when `log_config` is set. It sets which records the bus produces: `ERROR` writes the `ERROR_LOGS` type, `INFO` adds `INFO_LOGS`, and `TRACE` adds `TRACE_LOGS`.
 - **log_config.include_detail**: Whether to include event detail in logs — `"NONE"` or `"FULL"`. Optional; defaults to `"NONE"`.
+
+The level alone writes nothing. EventBridge sends its records through CloudWatch Logs vended log delivery: an **AwsCloudwatchLogDelivery** whose vended source is this bus's `bus_arn`, one source per log type the level writes, delivered to a log group (**AwsCloudwatchLogGroup**), an S3 bucket or a Firehose stream. Without that delivery, no record is kept. See [Delivering the logs](#delivering-the-logs).
 
 ### Event Archives (Replay / Disaster Recovery)
 
@@ -41,8 +43,49 @@ When you define an AwsEventBridgeBus resource, Planton:
 1. **Creates Custom Bus**: Provisions an EventBridge custom event bus with the name from `metadata.name`.
 2. **Configures Encryption**: Applies the specified KMS key when `kms_key_identifier` is set.
 3. **Sets Up Dead Letter Queue**: Configures bus-level DLQ routing when `dead_letter_config` is provided.
-4. **Enables Logging**: Configures CloudWatch Logs delivery when `log_config` is provided.
+4. **Sets the Log Level**: Applies `log_config` to the bus, which decides what the bus logs. Where the records go is a separate AwsCloudwatchLogDelivery (see [Delivering the logs](#delivering-the-logs)).
 5. **Applies Tags**: Tags the bus with Planton metadata (organization, environment, resource kind, resource ID).
+
+## Delivering the Logs
+
+A bus with `log_config` produces records; an AwsCloudwatchLogDelivery delivers them. For a bus at level `ERROR`, one source of type `ERROR_LOGS` sends the records to a log group. At `INFO` or `TRACE`, add a delivery with an `INFO_LOGS` source, and one with a `TRACE_LOGS` source for `TRACE`, each to the same or another destination. Creating the delivery to a log group also writes the log group's resource policy that lets `delivery.logs.amazonaws.com` write to it, so no separate resource policy is needed.
+
+```yaml
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogGroup
+metadata:
+  name: my-events-errors
+spec:
+  region: <aws-region>
+  retentionInDays: 30
+---
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogDelivery
+metadata:
+  name: my-events-errors
+spec:
+  region: <aws-region>
+  vended:
+    source:
+      name: my-events-errors
+      logType: ERROR_LOGS
+      resourceArn:
+        valueFrom:
+          kind: AwsEventBridgeBus
+          name: my-events
+          fieldPath: status.outputs.bus_arn
+    destinations:
+      - name: my-events-errors
+        deliveryDestinationType: CWL
+        destinationResourceArn:
+          valueFrom:
+            kind: AwsCloudwatchLogGroup
+            name: my-events-errors
+            fieldPath: status.outputs.log_group_arn
+    deliveries:
+      - name: my-events-errors
+        destinationName: my-events-errors
+```
 
 ## Use Cases
 

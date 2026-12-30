@@ -14,6 +14,7 @@ This preset creates an event-pattern-based EventBridge rule that routes matching
 - **Event pattern** — matches EC2 instance state changes (running/stopped). Replace with your own pattern.
 - **SQS target** — events are enqueued for reliable, at-least-once processing.
 - **Dead letter queue** — events that fail delivery (e.g., SQS queue is full or permissions are wrong) are routed to a DLQ instead of being lost.
+- **Both queues admit the rule** — each queue's own `policy` lets EventBridge send to it (see below). The rule creates no permission on its targets.
 - **Default event bus** — AWS service events arrive on the default bus.
 
 ## Placeholders to Replace
@@ -32,6 +33,33 @@ arn:
     name: ec2-events
     fieldPath: status.outputs.queue_arn
 ```
+
+## The Queues' Grant
+
+Each queue, the target and the dead letter queue alike, admits the rule through its own AwsSqsQueue `policy`: `sqs:SendMessage` for the `events.amazonaws.com` principal, with an `aws:SourceArn` condition naming this rule. A rule on the default bus has the ARN `arn:aws:events:<region>:<account>:rule/<rule name>`.
+
+```yaml
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSqsQueue
+metadata:
+  name: ec2-events
+spec:
+  region: <aws-region>
+  policy:
+    Version: "2012-10-17"
+    Statement:
+      - Sid: AllowMyEventRule
+        Effect: Allow
+        Principal:
+          Service: events.amazonaws.com
+        Action: sqs:SendMessage
+        Resource: arn:aws:sqs:<aws-region>:<account-id>:ec2-events
+        Condition:
+          ArnEquals:
+            aws:SourceArn: arn:aws:events:<aws-region>:<account-id>:rule/my-event-rule
+```
+
+Write the rule's ARN as text. A `valueFrom` reference to the rule would be a cycle, because the rule already references the queue. Never use `rule/*`: on the default bus it admits every rule in the account, AWS's own included. Without the grant, the rule deploys and every event to that queue fails with `NO_PERMISSIONS`, with no retry.
 
 ## Common Additions
 

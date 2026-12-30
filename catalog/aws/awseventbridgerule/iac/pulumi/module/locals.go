@@ -14,12 +14,20 @@ type Locals struct {
 	Target  *awseventbridgerulev1alpha1.AwsEventBridgeRule
 	Spec    *awseventbridgerulev1alpha1.AwsEventBridgeRuleSpec
 	AwsTags map[string]string
+	State   string
 }
 
 func initializeLocals(ctx *pulumi.Context, in *awseventbridgerulev1alpha1.AwsEventBridgeRuleIacInput) *Locals {
 	locals := &Locals{}
 	locals.Target = in.Target
 	locals.Spec = in.Target.Spec
+
+	// The spec defaults state to ENABLED; an omitted value must deploy the
+	// same rule an explicit ENABLED would. Same basis as the OpenTofu module.
+	locals.State = "ENABLED"
+	if s := in.Target.Spec.GetState(); s != "" {
+		locals.State = s
+	}
 
 	locals.AwsTags = map[string]string{
 		awstagkeys.Name:         locals.Target.Metadata.Name,

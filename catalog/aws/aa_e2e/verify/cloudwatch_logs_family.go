@@ -2,6 +2,7 @@ package verify
 
 import (
 	"context"
+	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs"
@@ -59,6 +60,19 @@ func (v *logDeliveryVerifier) VerifyExistsFromOutputs(ctx context.Context, cfg a
 	if sourceName := stringOutput(outputs, "source_name"); sourceName != "" {
 		if err := v.VerifyExists(ctx, cfg, sourceName, region); err != nil {
 			return err
+		}
+		source, err := client.GetDeliverySource(ctx, &cloudwatchlogs.GetDeliverySourceInput{Name: aws.String(sourceName)})
+		if err != nil {
+			return pkgerrors.Wrapf(err, "GetDeliverySource(%s)", sourceName)
+		}
+		// A source on an event bus delivers only what the bus's log level
+		// writes; prove the pair, not just the source.
+		for _, resourceARN := range source.DeliverySource.ResourceArns {
+			if strings.Contains(resourceARN, ":event-bus/") {
+				if err := verifyEventBridgeBusLogDelivery(ctx, cfg, resourceARN, aws.ToString(source.DeliverySource.LogType)); err != nil {
+					return pkgerrors.Wrapf(err, "awscloudwatchlogdelivery source %q", sourceName)
+				}
+			}
 		}
 	}
 	for destinationName := range mapOutputValues(outputs, "destination_arns") {

@@ -31,10 +31,29 @@ arn:
     fieldPath: status.outputs.function_arn
 ```
 
+## The Function's Grant
+
+The rule creates no permission on the function. The function admits the rule through its own resource policy: on the AwsLambda, an `invokePermissions` entry for `events.amazonaws.com` whose `sourceArn` is this rule's ARN. A rule on the default bus has the ARN `arn:aws:events:<region>:<account>:rule/<rule name>`.
+
+```yaml
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsLambda
+metadata:
+  name: cleanup-function
+spec:
+  # ... the function's code, runtime and role ...
+  invokePermissions:
+    - statementId: allow-my-schedule-rule
+      principal: events.amazonaws.com
+      sourceArn: arn:aws:events:<aws-region>:<account-id>:rule/my-schedule
+```
+
+Write the ARN as text. A `valueFrom` reference to the rule would be a cycle, because the rule already references the function. Without the grant, the rule deploys and every invocation fails with `NO_PERMISSIONS`, with no retry.
+
 ## Common Additions
 
 - Add `input` with a constant JSON payload if the Lambda needs parameters
-- Add `deadLetterConfig` with an SQS queue to catch failed invocations
+- Add `deadLetterConfig` with an SQS queue to catch failed invocations; the queue's `policy` must admit the rule too (see the Event Pattern to SQS preset)
 - Add `retryPolicy` to tune retry behavior for critical scheduled tasks
 - Change to a cron expression (e.g., `"cron(0 2 * * ? *)"` for 2 AM daily)
 

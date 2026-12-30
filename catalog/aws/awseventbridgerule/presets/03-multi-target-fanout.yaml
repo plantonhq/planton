@@ -12,6 +12,9 @@ spec:
       - com.myapp.orders
     detail-type:
       - OrderCreated
+  # Every target admits this rule through its own component (the function's
+  # invokePermissions, each queue's policy), scoped to
+  # arn:aws:events:<aws-region>:<account-id>:rule/<custom-bus-name>/my-fanout-rule.
   targets:
     - name: order-processor
       arn:

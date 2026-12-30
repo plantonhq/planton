@@ -9,6 +9,7 @@ package awseventbridgerulev1alpha1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	_ "github.com/plantonhq/planton/shared/options"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	structpb "google.golang.org/protobuf/types/known/structpb"
@@ -89,13 +90,18 @@ type AwsEventBridgeRuleSpec struct {
 	ScheduleExpression string `protobuf:"bytes,5,opt,name=schedule_expression,json=scheduleExpression,proto3" json:"schedule_expression,omitempty"`
 	// Rule state. Controls whether the rule is actively matching events.
 	// Valid values:
-	//   - "ENABLED"  — the rule matches events (IaC default when not set).
+	//   - "ENABLED"  — the rule matches events. Unset means ENABLED.
 	//   - "DISABLED" — the rule exists but matches nothing.
 	//   - "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS" — additionally matches
 	//     read-only CloudTrail management events (AWS API activity like Describe*
 	//     calls), which ENABLED rules never receive. Only meaningful for rules
 	//     whose pattern matches CloudTrail management events.
-	State string `protobuf:"bytes,6,opt,name=state,proto3" json:"state,omitempty"`
+	//
+	// The state is always applied, so a deploy puts back a rule someone
+	// disabled or enabled in the console. To adopt a rule that is disabled in
+	// AWS and keep it disabled, set DISABLED; left unset, the first deploy
+	// enables it.
+	State *string `protobuf:"bytes,6,opt,name=state,proto3,oneof" json:"state,omitempty"`
 	// IAM role EventBridge assumes when invoking this rule's targets. Used when
 	// a single role should govern the whole rule (targets can also carry their
 	// own per-target `role_arn`, which takes precedence for that target).
@@ -187,8 +193,8 @@ func (x *AwsEventBridgeRuleSpec) GetScheduleExpression() string {
 }
 
 func (x *AwsEventBridgeRuleSpec) GetState() string {
-	if x != nil {
-		return x.State
+	if x != nil && x.State != nil {
+		return *x.State
 	}
 	return ""
 }
@@ -237,6 +243,11 @@ type AwsEventBridgeTarget struct {
 	// (Lambda, SQS, SNS, etc.). Use `valueFrom` to reference specific
 	// Planton resources.
 	//
+	// The target must let EventBridge deliver to it: a Lambda function, an
+	// SQS queue or an SNS topic through its own resource policy (see
+	// `role_arn` for where that grant goes), every other target through
+	// `role_arn`.
+	//
 	// Containment-exempt: a target is where matched events are DELIVERED,
 	// never where the rule lives -- the rule belongs to its event bus. A
 	// target that is itself a container (another event bus, for a
@@ -249,8 +260,24 @@ type AwsEventBridgeTarget struct {
 	// Step Functions, ECS, Kinesis, Batch, CodeBuild, CodePipeline, and
 	// cross-account event buses.
 	//
-	// Not needed for targets that use resource-based policies:
-	// Lambda (function policy), SQS (queue policy), SNS (topic policy).
+	// Leave it empty for a Lambda function, an SQS queue or an SNS topic.
+	// Those targets admit EventBridge through their own resource policy, so
+	// the grant is set on the target's component, never on the rule:
+	//   - SQS: the AwsSqsQueue's `policy` allows `sqs:SendMessage` to the
+	//     `events.amazonaws.com` principal.
+	//   - SNS: the AwsSnsTopic's `policy` allows `sns:Publish` to the
+	//     `events.amazonaws.com` principal.
+	//   - Lambda: an AwsLambda `invoke_permissions` entry with principal
+	//     `events.amazonaws.com`.
+	//
+	// Each grant names this rule's own ARN as its source (an `aws:SourceArn`
+	// condition, or the Lambda entry's `source_arn`):
+	// `arn:aws:events:<region>:<account>:rule/<bus>/<rule>` on a custom bus,
+	// `arn:aws:events:<region>:<account>:rule/<rule>` on the default bus.
+	// Write it as text, not a `valueFrom` reference to this rule: the rule
+	// already references the target, and a reference back would be a cycle.
+	// Without the grant the rule deploys, and every event it sends to the
+	// target fails with NO_PERMISSIONS and is not retried.
 	RoleArn *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=role_arn,json=roleArn,proto3" json:"role_arn,omitempty"`
 	// Constant JSON input to pass to the target instead of the matched event.
 	// Maximum 8192 characters. Mutually exclusive with `input_path` and
@@ -1642,20 +1669,21 @@ var File_catalog_aws_awseventbridgerule_v1alpha1_spec_proto protoreflect.FileDes
 
 const file_catalog_aws_awseventbridgerule_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"2catalog/aws/awseventbridgerule/v1alpha1/spec.proto\x12+dev.planton.aws.awseventbridgerule.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x8c\t\n" +
+	"2catalog/aws/awseventbridgerule/v1alpha1/spec.proto\x12+dev.planton.aws.awseventbridgerule.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xa8\t\n" +
 	"\x16AwsEventBridgeRuleSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12z\n" +
 	"\x0eevent_bus_name\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB \x88\xd4a\x83\b\x92\xd4a\x17status.outputs.bus_nameR\feventBusName\x12*\n" +
 	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x04R\vdescription\x12<\n" +
 	"\revent_pattern\x18\x04 \x01(\v2\x17.google.protobuf.StructR\feventPattern\x129\n" +
-	"\x13schedule_expression\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x12scheduleExpression\x12\x14\n" +
-	"\x05state\x18\x06 \x01(\tR\x05state\x12o\n" +
+	"\x13schedule_expression\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x12scheduleExpression\x12&\n" +
+	"\x05state\x18\x06 \x01(\tB\v\x8a\xa6\x1d\aENABLEDH\x00R\x05state\x88\x01\x01\x12o\n" +
 	"\brole_arn\x18\a \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB \x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\aroleArn\x12#\n" +
 	"\rforce_destroy\x18\b \x01(\bR\fforceDestroy\x12e\n" +
 	"\atargets\x18\t \x03(\v2A.dev.planton.aws.awseventbridgerule.v1alpha1.AwsEventBridgeTargetB\b\xbaH\x05\x92\x01\x02\x10\x05R\atargets:\x9c\x04\xbaH\x98\x04\x1a\xe2\x01\n" +
 	"\"event_pattern_or_schedule_required\x12?exactly one of event_pattern or schedule_expression must be set\x1a{(has(this.event_pattern) && this.schedule_expression == '') || (!has(this.event_pattern) && this.schedule_expression != '')\x1a\xe2\x01\n" +
-	"\x12state_valid_values\x12`state must be 'ENABLED', 'DISABLED', or 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' when set\x1ajthis.state == '' || this.state in ['ENABLED', 'DISABLED', 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS']\x1aL\n" +
-	"\x11targets_not_empty\x12\x1fat least one target is required\x1a\x16size(this.targets) > 0\"\xfa\x13\n" +
+	"\x12state_valid_values\x12`state must be 'ENABLED', 'DISABLED', or 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS' when set\x1aj!has(this.state) || this.state in ['ENABLED', 'DISABLED', 'ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS']\x1aL\n" +
+	"\x11targets_not_empty\x12\x1fat least one target is required\x1a\x16size(this.targets) > 0B\b\n" +
+	"\x06_state\"\xfa\x13\n" +
 	"\x14AwsEventBridgeTarget\x121\n" +
 	"\x04name\x18\x01 \x01(\tB\x1d\xbaH\x1a\xc8\x01\x01r\x15\x18@2\x11^[0-9A-Za-z_.-]+$R\x04name\x12P\n" +
 	"\x03arn\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\n" +
@@ -1872,6 +1900,7 @@ func file_catalog_aws_awseventbridgerule_v1alpha1_spec_proto_init() {
 	if File_catalog_aws_awseventbridgerule_v1alpha1_spec_proto != nil {
 		return
 	}
+	file_catalog_aws_awseventbridgerule_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
 	file_catalog_aws_awseventbridgerule_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

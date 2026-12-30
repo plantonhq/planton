@@ -22,8 +22,11 @@ locals {
 
   schedule_expression = var.spec.schedule_expression != "" ? var.spec.schedule_expression : null
 
-  # State — null lets AWS default to ENABLED.
-  state = var.spec.state != "" ? var.spec.state : null
+  # State is always sent, so a deploy puts back a rule someone disabled or
+  # enabled outside Planton (left null, the provider keeps whatever state AWS
+  # holds). The spec defaults it to ENABLED; an omitted value deploys the same
+  # rule an explicit ENABLED would.
+  state = var.spec.state != null && var.spec.state != "" ? var.spec.state : "ENABLED"
 
   # Targets keyed by name: each materializes as its own provider resource,
   # so list edits add/remove targets in place instead of churning neighbors.

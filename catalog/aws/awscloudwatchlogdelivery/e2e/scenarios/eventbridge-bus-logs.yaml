@@ -1,0 +1,44 @@
+# An EventBridge bus's logs delivered to CloudWatch Logs: the bus fixture
+# logs at ERROR, and this delivery's vended source is the bus (log type
+# ERROR_LOGS) with the log group fixture as its destination. A bus's
+# log_config writes nothing by itself; this pair is what keeps its records.
+# The verifier checks the source, destination and delivery, then that a
+# delivery source is on the bus's ARN and that the bus's level writes the
+# source's log type. ~$0: no events flow.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsCloudwatchLogDelivery
+metadata:
+  name: planton-oss-e2e-awscwld-bus
+  id: planton-oss-e2e-awscwld-bus
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awscloudwatchlogdelivery
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-prerequisites: "AwsEventBridgeBus,AwsCloudwatchLogGroup"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  vended:
+    source:
+      name: planton-oss-e2e-awscwld-bus-errors
+      logType: ERROR_LOGS
+      resourceArn:
+        valueFrom:
+          kind: AwsEventBridgeBus
+          name: planton-oss-e2e-awscwld-bus
+          fieldPath: status.outputs.bus_arn
+    destinations:
+      - name: planton-oss-e2e-awscwld-bus-logs
+        deliveryDestinationType: CWL
+        destinationResourceArn:
+          valueFrom:
+            kind: AwsCloudwatchLogGroup
+            name: planton-oss-e2e-awscwld-bus-logs
+            fieldPath: status.outputs.log_group_arn
+    deliveries:
+      - name: to-log-group
+        destinationName: planton-oss-e2e-awscwld-bus-logs

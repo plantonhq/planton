@@ -62,13 +62,18 @@ variable "spec" {
 
     # Rule state. Controls whether the rule is actively matching events.
     # Valid values:
-    # - "ENABLED"  — the rule matches events (IaC default when not set).
+    # - "ENABLED"  — the rule matches events. Unset means ENABLED.
     # - "DISABLED" — the rule exists but matches nothing.
     # - "ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS" — additionally matches
     #   read-only CloudTrail management events (AWS API activity like Describe*
     #   calls), which ENABLED rules never receive. Only meaningful for rules
     #   whose pattern matches CloudTrail management events.
-    state = optional(string, "")
+    #
+    # The state is always applied, so a deploy puts back a rule someone
+    # disabled or enabled in the console. To adopt a rule that is disabled in
+    # AWS and keep it disabled, set DISABLED; left unset, the first deploy
+    # enables it.
+    state = optional(string)
 
     # IAM role EventBridge assumes when invoking this rule's targets. Used when
     # a single role should govern the whole rule (targets can also carry their
@@ -108,6 +113,11 @@ variable "spec" {
       # (Lambda, SQS, SNS, etc.). Use `valueFrom` to reference specific
       # Planton resources.
       #
+      # The target must let EventBridge deliver to it: a Lambda function, an
+      # SQS queue or an SNS topic through its own resource policy (see
+      # `role_arn` for where that grant goes), every other target through
+      # `role_arn`.
+      #
       # Containment-exempt: a target is where matched events are DELIVERED,
       # never where the rule lives -- the rule belongs to its event bus. A
       # target that is itself a container (another event bus, for a
@@ -122,8 +132,23 @@ variable "spec" {
       # Step Functions, ECS, Kinesis, Batch, CodeBuild, CodePipeline, and
       # cross-account event buses.
       #
-      # Not needed for targets that use resource-based policies:
-      # Lambda (function policy), SQS (queue policy), SNS (topic policy).
+      # Leave it empty for a Lambda function, an SQS queue or an SNS topic.
+      # Those targets admit EventBridge through their own resource policy, so
+      # the grant is set on the target's component, never on the rule:
+      # - SQS: the AwsSqsQueue's `policy` allows `sqs:SendMessage` to the
+      #   `events.amazonaws.com` principal.
+      # - SNS: the AwsSnsTopic's `policy` allows `sns:Publish` to the
+      #   `events.amazonaws.com` principal.
+      # - Lambda: an AwsLambda `invoke_permissions` entry with principal
+      #   `events.amazonaws.com`.
+      # Each grant names this rule's own ARN as its source (an `aws:SourceArn`
+      # condition, or the Lambda entry's `source_arn`):
+      # `arn:aws:events:<region>:<account>:rule/<bus>/<rule>` on a custom bus,
+      # `arn:aws:events:<region>:<account>:rule/<rule>` on the default bus.
+      # Write it as text, not a `valueFrom` reference to this rule: the rule
+      # already references the target, and a reference back would be a cycle.
+      # Without the grant the rule deploys, and every event it sends to the
+      # target fails with NO_PERMISSIONS and is not retried.
       # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
       role_arn = optional(string, "")
 

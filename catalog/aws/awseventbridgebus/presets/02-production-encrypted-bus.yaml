@@ -10,6 +10,9 @@ spec:
   deadLetterConfig:
     arn:
       value: <dlq-queue-arn>
+  # The level decides what the bus logs; an AwsCloudwatchLogDelivery whose
+  # vended source is this bus (log type ERROR_LOGS) delivers the records to
+  # an AwsCloudwatchLogGroup. See this preset's notes for the pair.
   logConfig:
     level: ERROR
     includeDetail: NONE

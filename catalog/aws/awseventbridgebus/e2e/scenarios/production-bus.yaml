@@ -2,6 +2,12 @@
 # logging and a bus-level dead-letter queue composed from the shared SQS
 # fixture. Full metadata is supplied for tagging/orphan cleanup.
 #
+# The log level only decides what the bus writes; the log delivery that
+# keeps the records needs the bus to exist first, so a bus lane cannot
+# compose it. That pair is proven where the delivery is the kind under
+# test: awscloudwatchlogdelivery's eventbridge-bus-logs scenario, with a
+# bus fixture logging at ERROR and a log group as the destination.
+#
 # The e2e-prerequisites annotation composes the SQS queue that serves as
 # the bus-level DLQ target.
 apiVersion: aws.planton.dev/v1alpha1

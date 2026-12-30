@@ -156,9 +156,17 @@ Accepts a direct ARN or a reference to an AwsSqsQueue resource.
 
 `AwsEventBridgeBusLogConfig`
 
-Logging configuration for the event bus. When set, EventBridge writes
-event delivery logs to CloudWatch Logs. Useful for debugging event
-routing, monitoring delivery failures, and auditing event traffic.
+Logging configuration for the event bus: which records the bus
+produces (the level) and whether they carry the event (the detail).
+It writes nothing by itself. EventBridge sends its records through
+CloudWatch Logs vended log delivery: an AwsCloudwatchLogDelivery whose
+vended source is this bus (its `bus_arn` output), one source per log
+type the level writes ("ERROR_LOGS" for ERROR; "ERROR_LOGS" and
+"INFO_LOGS" for INFO; all three with "TRACE_LOGS" for TRACE), and whose
+destination is a log group (an AwsCloudwatchLogGroup's
+`log_group_arn`), an S3 bucket or a Firehose stream. Without that
+delivery, no record is kept anywhere. Useful for debugging event
+routing, finding delivery failures, and auditing event traffic.
 
 - rule: level must be one of: OFF, ERROR, INFO, TRACE
 - rule: include_detail must be one of: NONE, FULL
@@ -167,13 +175,20 @@ routing, monitoring delivery failures, and auditing event traffic.
 
 `string` · required
 
-Logging level. Controls which events are logged.
+Logging level. Controls which records the bus produces, each under
+its own vended log type.
 
 Valid values:
-- "OFF"   — no logging
-- "ERROR" — log only delivery failures
-- "INFO"  — log delivery successes and failures
-- "TRACE" — log all events including matched/unmatched (most verbose)
+- "OFF"   — no records
+- "ERROR" — failures only: events the bus refused and deliveries that
+  failed (log type "ERROR_LOGS")
+- "INFO"  — failures plus successful steps such as delivered
+  invocations ("ERROR_LOGS" and "INFO_LOGS")
+- "TRACE" — every step of every event, the most verbose ("ERROR_LOGS",
+  "INFO_LOGS" and "TRACE_LOGS")
+
+The records reach a destination only through a log delivery whose
+source is this bus (see `log_config`).
 
 When the log_config block is provided, this field is required.
 

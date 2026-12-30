@@ -9,7 +9,10 @@ spec:
   # verify-destroyed on both provisioners. The scenario enables error-level
   # logging, a bus-level DLQ, and one pattern-scoped event archive (free at
   # zero traffic; verify via DescribeArchive, not apply success alone) --
-  # the production posture without customer-managed KMS encryption.
+  # the production posture without customer-managed KMS encryption. The
+  # log level writes nothing by itself; the log delivery that keeps the
+  # records is proven in awscloudwatchlogdelivery's eventbridge-bus-logs
+  # scenario (a delivery source on the bus, of a type its level writes).
   # Deliberately not in the live scenario: partner event sources, KMS
   # encryption (bus-level and per-archive), and resource policies -- all
   # proven by CEL spec tests and the offline gate (the canonical manifest

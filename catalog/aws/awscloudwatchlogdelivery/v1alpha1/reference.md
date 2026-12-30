@@ -164,8 +164,10 @@ The source's name in AWS (its identity - renaming replaces it).
 
 The log type this source vends, as the producing service names it
 (e.g. "ACCESS_LOGS" for CloudFront, "APPLICATION_LOGS" for
-Bedrock knowledge bases - each service's vended-logs docs list its
-types). Changing it replaces the source.
+Bedrock knowledge bases, "ERROR_LOGS", "INFO_LOGS" or "TRACE_LOGS"
+for an EventBridge event bus - one source per type the bus's log
+level writes; each service's vended-logs docs list its types).
+Changing it replaces the source.
 
 - rule: {"string":{"minLen":"1","maxLen":"255"}}
 
@@ -174,7 +176,8 @@ types). Changing it replaces the source.
 `string | valueFrom` · required
 
 ARN of the resource whose logs this source vends (a CloudFront
-distribution, a Bedrock knowledge base, ...). Any vended-logs
+distribution, a Bedrock knowledge base, an EventBridge event bus's
+`bus_arn` output, ...). Any vended-logs
 producer works - reference the producing kind's ARN output or
 pass a literal ARN. Changing it replaces the source.
 

@@ -14,6 +14,9 @@ spec:
       state:
         - running
         - stopped
+  # Both queues admit this rule through their own AwsSqsQueue policy:
+  # sqs:SendMessage for events.amazonaws.com, with an aws:SourceArn
+  # condition of arn:aws:events:<aws-region>:<account-id>:rule/my-event-rule.
   targets:
     - name: event-queue
       arn:
