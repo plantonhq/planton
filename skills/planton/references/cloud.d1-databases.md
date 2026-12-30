@@ -1,11 +1,11 @@
 ---
 title: Working in a Cloudflare D1 Database Through Planton
-description: A Cloudflare D1 database Planton deployed (a CloudflareD1Database), read without a Cloudflare login. Covers whether it is healthy, what is slow (its statements by shape, D1's index recommendations), its tables and migrations, a page of a table's rows, what is refused and why, and who may look or read data.
+description: A Cloudflare D1 database Planton deployed (a CloudflareD1Database), read without a Cloudflare login. Covers whether it is healthy, what is slow (its statements by shape, D1's index recommendations), its tables and migrations, a page of a table's rows, how far back Time Travel can restore it and who restores (a person, never an agent), what is refused and why, and who may look, read data or restore.
 ---
 
 # Working in a Cloudflare D1 Database Through Planton
 
-A person asks whether their D1 database is healthy, which query costs them rows, what their migrations made, or what a row behind a bug holds. Planton answers without a Cloudflare login through `planton d1` on the CLI arm and the D1 tools on the MCP arm. It reads with the connection Planton deploys the database through, and never writes to the database.
+A person asks whether their D1 database is healthy, which query costs them rows, what their migrations made, what a row behind a bug holds, or how to take the database back before a bad change. Planton answers without a Cloudflare login through `planton d1` on the CLI arm and the D1 tools on the MCP arm. It reads with the connection Planton deploys the database through. Its one write is a Time Travel restore, which a person makes and a coding agent never does.
 
 ## Name the database once
 
@@ -44,12 +44,30 @@ planton d1 rows -r CloudflareD1Database/site-content --env staging case_studies
 
 Planton builds every statement it sends; a person's own SQL runs through `wrangler d1 execute`.
 
+## Taking it back to a minute (Time Travel)
+
+```bash
+planton d1 time-travel -r CloudflareD1Database/site-content --env staging
+planton d1 time-travel -r CloudflareD1Database/site-content --env staging --at 25m
+```
+
+`time-travel` says how far back the database can be restored (any minute from its creation, or as far back as D1 keeps: 30 days on Workers Paid, 7 on Workers Free; Cloudflare never says which plan an account is on), its current bookmark, and every restore made through Planton: who, when, to what moment, and whether the newest can be undone. `--at` (a time, or how long ago) also reads D1's bookmark for that minute. On MCP, `get_cloudflare_d1_database` with `part=time_travel` answers the same.
+
+A restore overwrites the whole database in place: writes since that minute are replaced and queries in flight are cancelled, and D1 can't restore into a new database. So it is a person's act, never an agent's. When the person asks to restore, explain that, then hand them the command to run themselves:
+
+```bash
+planton d1 restore -r CloudflareD1Database/site-content --env staging --at 25m
+planton d1 restore -r CloudflareD1Database/site-content --env staging --undo
+```
+
+It shows the bookmark the minute resolves to and asks before it runs; Planton keeps the bookmark that undoes it on the restore's Access Log line, and `--undo` takes the database back to just before the newest restore. In a protected environment it needs `--reason`. A restore Planton sent without hearing D1's answer reads as unheard in `time-travel`, and its undo says what Planton can't know.
+
 ## What a refusal means
 
 - **Planton refused the read:** the person holds nothing that looks at D1 (or reads its data) in the component's environment. The answer names who can grant D1 Viewer or D1 Reader there.
-- **Cloudflare refused a part:** the connection's token lacks D1 Read or Account Analytics Read. Include D1 Operations in the connection's grant, add the group to the token, then verify the connection. The parts Cloudflare answered still show.
+- **Cloudflare refused a part:** the connection's token lacks D1 Read, Account Analytics Read or (for a restore) D1 Write. Include D1 Operations in the connection's grant, add the group to the token, then verify the connection. The parts Cloudflare answered still show.
 - **Cloudflare is limiting the account's API calls,** or **D1 is busy:** said as such; ask again in a few minutes.
 
 ## Who may do what
 
-Looking takes D1 Viewer, or a Developer, Infrastructure Admin, Auditor or Release Approver seat, in the environment of the component that deploys the database. Reading data (statements' values, rows) takes D1 Reader or a Developer seat there; an organization-wide grant reaches production. A coding agent looks wherever its person may, and reads data only in an environment that isn't protected. Every look and every read is a line in the organization's Access Log (`planton d1 access-log`).
+Looking takes D1 Viewer, or a Developer, Infrastructure Admin, Auditor or Release Approver seat, in the environment of the component that deploys the database. Reading data (statements' values, rows) takes D1 Reader or a Developer seat there; an organization-wide grant reaches production. Restoring takes D1 Editor or a Developer seat there; an organization-wide grant stops at a protected environment, where only a grant made on that environment restores, with a reason. A coding agent looks wherever its person may, reads data only in an environment that isn't protected, and never restores. Every look, read and restore is a line in the organization's Access Log (`planton d1 access-log`, `--act restore` for the restores).
