@@ -8,6 +8,7 @@ go_library(
         "harness.go",
         "identity.go",
         "outofbandchange.go",
+        "outofbanddelete.go",
     ],
     importpath = "github.com/plantonhq/planton/catalog/cloudflare/aa_e2e",
     visibility = ["//visibility:public"],

@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "verify",
     srcs = [
+        "r2bucket.go",
         "verifier.go",
         "workers.go",
         "zone_settings.go",
@@ -18,7 +19,10 @@ go_library(
 
 go_test(
     name = "verify_test",
-    srcs = ["workers_test.go"],
+    srcs = [
+        "r2bucket_test.go",
+        "workers_test.go",
+    ],
     embed = [":verify"],
     deps = [
         "//e2e/framework/provider",
