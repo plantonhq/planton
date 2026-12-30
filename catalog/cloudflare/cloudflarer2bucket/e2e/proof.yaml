@@ -14,13 +14,15 @@ spec:
             - Workers R2 Storage Read@com.cloudflare.api.account
             - Workers R2 Storage Write@com.cloudflare.api.account
           import:
-            recipe_digest: beedd1ef6424d449181c8331c15a540fa9b71f8d5f89bdb7e0722495920ee65c
+            recipe_digest: cd6d02a267e011602cc74b3fb7d8e82507b6584dc7fe029d6ce8bb8745fb5121
             result: round_tripped
-          module_digest: e0f076af12daa4b6a93e9321c0c60cbdaa12587998de8832743d28d056db9bf3
-          proven_on: "2026-12-22"
+          module_digest: 7fd37482b9782c8e120f1556b01fb49cdca8c5ddb2885f9002c5ae22f4eb3bf4
+          proven_on: "2026-12-30"
           scenarios:
             - data-governance
+            - deleted-outside-planton
             - event-notification
             - minimal
-          source: e2e-prove run on 2026-12-22T11:27:05Z
-          update_act: none
+            - public-access
+          source: e2e-prove run on 2026-12-30T08:20:23Z
+          update_act: in_place
