@@ -210,15 +210,14 @@ resource "aws_dynamodb_table" "this" {
   }
 
   # A table started from a source -- a point-in-time restore, a backup
-  # restore or an S3 import -- is created by an AWS call that takes no
-  # tags (RestoreTableToPointInTime, RestoreTableFromBackup, ImportTable),
-  # and the provider never tags it after. So such a table's tags (Planton's
-  # identity keys among them) are their own resources
-  # (aws_dynamodb_tag.created_from_source, satellites.tf), and the table
-  # declares none -- otherwise every plan after the create would show the
-  # tags as a change, and a single deploy would leave the table without the
-  # planton.dev/id mark the live view confirms.
-  tags = local.created_from_source ? {} : local.aws_tags
+  # restore or an S3 import -- is created by an AWS call that takes no tags
+  # (RestoreTableToPointInTime, RestoreTableFromBackup, ImportTable), and
+  # the provider doesn't tag it after, so these tags alone would leave it
+  # untagged (Planton's planton.dev/id mark among them) until a second
+  # deploy. aws_dynamodb_tag.created_from_source (satellites.tf) writes the
+  # same tags right after such a create; once they are on the table, this
+  # declaration matches it and every later plan is clean.
+  tags = local.aws_tags
 
   # Live capacity is Application Auto Scaling's to manage on provisioned
   # tables (autoscaling.tf registers targets in BOTH modes: user bounds

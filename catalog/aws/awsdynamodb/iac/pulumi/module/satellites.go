@@ -89,10 +89,10 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider, cre
 }
 
 // sourceTags writes the tags of a table started from a source (a restore
-// or an S3 import), one resource each: the AWS calls that create such a
-// table take no tags, so they are written after the table exists
-// (tableTags says why the table itself declares none then). Keys are
-// sorted so every run names the resources alike.
+// or an S3 import) right after the create, one resource each: the AWS calls
+// that create such a table take no tags, and the provider doesn't tag it
+// after. They are the same tags the table declares, so the two never
+// disagree. Keys are sorted so every run names the resources alike.
 func sourceTags(ctx *pulumi.Context, locals *Locals, provider *aws.Provider, createdTable *dynamodb.Table) error {
 	if !createdFromSource(locals) {
 		return nil

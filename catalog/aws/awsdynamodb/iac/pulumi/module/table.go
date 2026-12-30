@@ -22,10 +22,10 @@ func table(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*dynamo
 		// manifest deploys the same table regardless of engine.
 		Name: pulumi.String(locals.TableName),
 		// A table started from a source (a restore or an S3 import) is
-		// created by an AWS call that takes no tags, and the provider never
-		// tags it after. So its tags are their own resources (sourceTags,
-		// satellites.go), and the table declares none.
-		Tags: pulumi.ToStringMap(tableTags(locals)),
+		// created by an AWS call that takes no tags, and the provider doesn't
+		// tag it after; sourceTags (satellites.go) writes these same tags
+		// right after such a create, and owns them from then on.
+		Tags: pulumi.ToStringMap(locals.AwsTags),
 
 		DeletionProtectionEnabled: pulumi.Bool(spec.DeletionProtectionEnabled),
 	}
@@ -217,8 +217,15 @@ func table(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*dynamo
 	// Terraform module's lifecycle ignore_changes. Declared capacity
 	// changes still land: the scalable targets carry them, and AWS moves
 	// out-of-range capacity into the target's bounds by contract.
+	ignored := []string{"readCapacity", "writeCapacity"}
+	if createdFromSource(locals) {
+		// Pulumi diffs against the table's recorded state, which holds no
+		// tags after a restore or an import created it; sourceTags owns
+		// such a table's tags, so the table's own tags are left to them.
+		ignored = append(ignored, "tags", "tagsAll")
+	}
 	createdTable, err := dynamodb.NewTable(ctx, "table", args, pulumi.Provider(provider),
-		pulumi.IgnoreChanges([]string{"readCapacity", "writeCapacity"}))
+		pulumi.IgnoreChanges(ignored))
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to create DynamoDB table")
 	}
@@ -320,16 +327,6 @@ func importTableArgs(spec *awsdynamodbv1alpha1.AwsDynamodbImportTable) *dynamodb
 		}
 	}
 	return importArgs
-}
-
-// tableTags is the tags the table itself declares: Planton's and the
-// manifest's, or none for a table started from a source, whose tags are
-// written after it exists (sourceTags).
-func tableTags(locals *Locals) map[string]string {
-	if createdFromSource(locals) {
-		return map[string]string{}
-	}
-	return locals.AwsTags
 }
 
 // createdFromSource is whether the table is started from a source -- a

@@ -45,9 +45,10 @@ resource "aws_dynamodb_contributor_insights" "index" {
 }
 
 # The tags of a table started from a source (a restore or an S3 import),
-# one resource each: the AWS calls that create such a table take no tags,
-# so they are written after the table exists (table.tf says why the table
-# itself declares none then).
+# written right after the create, one resource each: the AWS calls that
+# create such a table take no tags, and the provider doesn't tag it after
+# (table.tf). They are the same tags the table declares, so the two never
+# disagree.
 resource "aws_dynamodb_tag" "created_from_source" {
   for_each = local.created_from_source ? local.aws_tags : {}
 

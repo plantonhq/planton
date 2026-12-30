@@ -150,7 +150,7 @@ resources:
   # its consuming kinds' folded shapes.
   # ---------------------------------------------------------------------
   aws_dynamodb_tag:
-    internal: module-shaped plumbing -- the tags of a table started from a restore or an S3 import (those AWS create calls take none), one resource per key from the same identity and manifest tags every other table carries on its own tags argument; never user surface
+    internal: module-shaped plumbing -- the tags of a table started from a restore or an S3 import, written right after the create because those AWS create calls take none; the same identity and manifest tags the table's own tags argument declares; never user surface
   aws_appautoscaling_target:
     internal: module-shaped plumbing driven from spec.autoscaling and spec.provisioned_throughput (min/max capacity bounds on the table's two scalable dimensions); wider App Auto Scaling surface is deliberately out of this kind's scope
   aws_appautoscaling_policy:
