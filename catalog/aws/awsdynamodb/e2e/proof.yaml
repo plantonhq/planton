@@ -20,6 +20,22 @@ spec:
               reach: target
             - key: ManageResourcePolicy
               reach: target
+            - key: ImportTable
+              reach: target
+            - key: ImportTableFindLogGroup
+              reach: target
+            - key: RestoreFromBackup
+              reach: target
+            - key: RestorePointInTimeByArn
+              reach: target
+            - key: RestorePointInTimeByName
+              reach: target
+            - key: ManageReplicas
+              reach: target
+            - key: CreateReplicationServiceLinkedRole
+              reach: target
+            - key: ManageGlobalTableWitness
+              reach: target
           granted_permissions:
             - application-autoscaling:DeleteScalingPolicy
             - application-autoscaling:DeleteScheduledAction
@@ -33,41 +49,70 @@ spec:
             - application-autoscaling:RegisterScalableTarget
             - application-autoscaling:TagResource
             - application-autoscaling:UntagResource
+            - dynamodb:BatchWriteItem
+            - dynamodb:CreateGlobalTableWitness
             - dynamodb:CreateTable
+            - dynamodb:CreateTableReplica
+            - dynamodb:DeleteGlobalTableWitness
+            - dynamodb:DeleteItem
             - dynamodb:DeleteResourcePolicy
             - dynamodb:DeleteTable
+            - dynamodb:DeleteTableReplica
             - dynamodb:DescribeContinuousBackups
             - dynamodb:DescribeContributorInsights
+            - dynamodb:DescribeImport
             - dynamodb:DescribeKinesisStreamingDestination
             - dynamodb:DescribeTable
             - dynamodb:DescribeTimeToLive
             - dynamodb:DisableKinesisStreamingDestination
             - dynamodb:EnableKinesisStreamingDestination
+            - dynamodb:GetItem
             - dynamodb:GetResourcePolicy
+            - dynamodb:ImportTable
             - dynamodb:ListTagsOfResource
+            - dynamodb:PutItem
             - dynamodb:PutResourcePolicy
+            - dynamodb:Query
+            - dynamodb:RestoreTableFromBackup
+            - dynamodb:RestoreTableToPointInTime
+            - dynamodb:Scan
             - dynamodb:TagResource
             - dynamodb:UntagResource
             - dynamodb:UpdateContinuousBackups
             - dynamodb:UpdateContributorInsights
+            - dynamodb:UpdateItem
             - dynamodb:UpdateTable
             - dynamodb:UpdateTimeToLive
             - iam:CreateServiceLinkedRole
             - kinesis:DescribeStream
             - kms:CreateGrant
+            - kms:Decrypt
             - kms:DescribeKey
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:DescribeLogGroups
+            - logs:DescribeLogStreams
+            - logs:PutLogEvents
+            - logs:PutRetentionPolicy
+            - s3:GetObject
+            - s3:ListBucket
           import:
-            attributes_supplied:
-                - table_arn
-            recipe_digest: 5b508e62a91fe74114b7568d84da0c647191c1ac0afd33d78c5faec5f63087c4
-            result: round_tripped
-          module_digest: 45b62aacf063c6eece36c9d0b39a08985580966068232dfcce525eac186f6eb2
-          proven_on: "2026-12-24"
+            reason: 'address aws_dynamodb_tag.created_from_source["Name"]: Planton can''t work out this resource''s ID. Give the ID the provider shows for it. -- the conformance guard should have caught this'
+            recipe_digest: 8321e76b42c92fc04851047870139df37cccbb6263ffa1675d73ec9098ee5537
+            result: failed
+          module_digest: fa36e934f869fc9c5d7714311c14afc6bb7b963f73c7566bd9a5b9981da23d66
+          proven_on: "2026-12-30"
           scenarios:
+            - import-from-s3
             - on-demand-full-surface
             - provisioned-autoscaled
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 1952ec63a0; last live run 2026-12-24'
-          update_act: updated
+            - restore-from-backup
+            - restore-point-in-time-by-arn
+            - restore-point-in-time-by-name
+            - strong-consistency-with-witness
+            - with-replica
+          source: e2e-prove run on 2026-12-30T21:26:26Z
+          update_act: in_place
         - engine: pulumi
           granted:
             - key: ManageAutoscaling

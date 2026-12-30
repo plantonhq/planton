@@ -120,7 +120,7 @@ spec:
         resources:
           - arn:aws:dynamodb:*:*:table/*
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: A point-in-time restore of a source table in the same account and region. AWS asks the caller for the restore action on the source and the new table, and for the item actions on the new table, because the restore writes the source's items into it under the caller's own permissions. The KMS reads are needed only when the source is encrypted with a customer-managed key, which a restore reads through; the live scenarios restore AWS-owned-key sources, so they are taken from AWS's restore documentation, not measured.
@@ -141,7 +141,7 @@ spec:
         resources:
           - arn:aws:dynamodb:*:*:table/*
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: A point-in-time restore of a source table named by ARN, the cross-region and cross-account form. The same actions as a restore by name, the KMS reads included; a source in another account must also allow the caller in its resource policy.
@@ -163,7 +163,7 @@ spec:
           - arn:aws:dynamodb:*:*:table/*
           - arn:aws:dynamodb:*:*:table/*/backup/*
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: A restore from an on-demand backup. AWS asks for the restore action on the backup and the new table, and for the item actions on the new table, which the restore writes into as the caller. The KMS reads are for a backup of a table encrypted with a customer-managed key, as for a point-in-time restore.
@@ -195,7 +195,7 @@ spec:
           - arn:aws:s3:::*/*
           - arn:aws:logs:*:*:log-group:/aws-dynamodb/*
           - arn:aws:kms:*:*:key/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: An S3 import that seeds the new table. AWS asks the caller to read the source objects (kms:Decrypt only when they are SSE-KMS encrypted, which the live scenario does not measure), to write the import's error log under /aws-dynamodb/, and for the item actions on the new table.
@@ -206,7 +206,7 @@ spec:
           - logs:DescribeLogGroups
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: An S3 import looks for its error log group before writing it; AWS scopes DescribeLogGroups to no resource, so it stands apart from the import's scoped log writes.
@@ -225,7 +225,7 @@ spec:
           - dynamodb:BatchWriteItem
         resources:
           - arn:aws:dynamodb:*:*:table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: Global Tables v2 replicas. Adding or removing a replica is UpdateTable ReplicaUpdates, for which AWS also asks the caller for CreateTableReplica or DeleteTableReplica and the item actions on the replica's table in its region.
@@ -236,7 +236,7 @@ spec:
           - iam:CreateServiceLinkedRole
         resources:
           - arn:aws:iam::*:role/aws-service-role/replication.dynamodb.amazonaws.com/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The first global table in an account creates DynamoDB's replication service-linked role; scoped to exactly that role path.
@@ -248,7 +248,7 @@ spec:
           - dynamodb:DeleteGlobalTableWitness
         resources:
           - arn:aws:dynamodb:*:*:table/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         notes: The witness region of a Multi-Region Strong Consistency table, added and removed through UpdateTable GlobalTableWitnessUpdates.
