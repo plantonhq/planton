@@ -3083,3 +3083,32 @@ questions:
       - skill: planton
         file: references/organization.notifications-in-slack.md
         pattern: 'only runs that start after the route exists'
+  - id: developer-finds-the-slow-d1-query
+    persona: developer
+    question: >
+      Our D1 database on Cloudflare is eating our free daily reads. Which query is it, and can you
+      show me what it actually sends?
+    answer: >
+      Read `planton d1 queries -r CloudflareD1Database/<slug> --env <env>` (or
+      get_cloudflare_d1_database with part=queries): each statement by shape, values replaced by ?,
+      most rows read first, with rows read for each row returned. The top shape is the one; D1 bills
+      and caps by rows read, so an index on what it filters or sorts by usually fixes it. Its values
+      are Read Data: `--sql-text` (or read_cloudflare_d1_query_text) needs D1 Reader or a Developer
+      seat, is its own Access Log line, and a coding agent reads them only outside a protected
+      environment.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'references/cloud\.d1-databases\.md'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'planton d1 queries -r CloudflareD1Database/site-content --env staging --sql-text'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'every literal value replaced by `\?`'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: '`read_cloudflare_d1_query_text`'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'reads data only in an environment that isn''t protected'
