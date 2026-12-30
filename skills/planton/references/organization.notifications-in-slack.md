@@ -43,7 +43,7 @@ spec:
     secret: acme-slack-bot-token
 ```
 
-A rotating token (`xoxe.`) is refused: it expires within hours. Turn token rotation off in Slack and use the bot token. Never a user token (`xoxp-`): it would post as the person who made it.
+A rotating token (`xoxe.`) is refused: it expires within hours, and Slack can't turn rotation off once an app has it. The fix is a new app made from Planton's manifest (rotation off), and its bot token. Never a user token (`xoxp-`): it would post as the person who made it.
 
 ## Routing notices: the loop
 

@@ -45,7 +45,7 @@ On a self-hosted Planton or on Planton Desktop, where Planton's own Slack app is
 2. Install the app in your workspace, copy its **Bot User OAuth Token** (`xoxb-...`), and store it as a secret in Planton.
 3. Pick that secret in the wizard's **Bot Token** step. Planton asks Slack who the token belongs to and fills in the workspace.
 
-A token that rotates (one starting `xoxe.`) is refused, because it expires within hours. Turn token rotation off for your app in Slack, then use its bot token.
+A token that rotates (one starting `xoxe.`) is refused, because it expires within hours. Slack can't turn rotation off once an app has it, so create a new app from Planton's manifest, which keeps rotation off, and use its bot token.
 
 You can also apply the connection from a manifest:
 
