@@ -720,6 +720,27 @@ are: when the CLI says it has no such command, use the MCP tools or say
 agents aren't here. The loop, the rules and every refusal are
 `organization.agents.md`.
 
+## An organization's webhooks
+
+```
+planton get Webhook <name>                                # what was saved: events, environments, the secret holding the address
+planton webhook test <webhook>                            # send webhook.test now: the endpoint's status, latency and answer
+planton webhook deliveries <webhook> [--state failed] [--since 6h]   # how it delivers (Never Sent included), then each delivery
+planton webhook deliveries <webhook> <whd_...>            # one delivery: every attempt and the body sent
+planton webhook redeliver <webhook> --failed-since 6h     # send again what failed or was withheld (mutation)
+planton webhook pause <webhook> --yes                     # stop delivering (mutation: confirm first)
+planton webhook resume <webhook> --yes                    # start again; a stopped one sends a test first (mutation)
+planton webhook rotate-secret <webhook> --yes             # a new signing secret; the old one signs 24 hours more (mutation)
+```
+
+A webhook is made with its address in a secret, piped in
+(`printf '%s' "$URL" | planton secret set <webhook>-webhook-url --string`),
+then `planton apply -f webhook.yaml` with a `name` and a `slug`. Pass `--org`
+on every command when `planton context get` says no context is set. The
+signing secret is the person's to reveal (`planton webhook reveal-secret
+<webhook> --reveal` in their own terminal), never an agent's. The loop, the
+rules and every failure are `organization.webhooks.md`.
+
 ## Generic escape hatches
 
 Any resource, any kind: `planton get <kind> <id> -o json` (e.g.

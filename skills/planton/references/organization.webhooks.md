@@ -26,20 +26,25 @@ Say what will happen, then ask for the yes; narrate as you go; say the result af
 - **What it will send:** the events they pick, from the environments they pick, to the address they give, only what the person saving it may read. A refused event is withheld with the reason, never sent.
 - **Who can see it:** Owners and Infrastructure Admins manage webhooks and read their deliveries. Members don't read them.
 - **How to undo it:** pause it (nothing is sent and nothing is kept until it resumes), or delete it.
-- **Saving makes them the sender.** Any save (create, edit, pause, resume from pause) makes the person who saves it the one the webhook sends as, so what it may carry follows their access.
+- **Saving makes them the sender.** Any save (create, edit, pause, resume from pause) makes the person who saves it the one the webhook sends as, so what it may carry follows their access. When you save it with the person's sign-in, they are the sender, and its history names you beside them.
 
 ## Setting one up: the loop
 
+Every command takes `--org <org>` when `planton context get` says no context is set; the examples below assume a context.
+
+**What the person's words mean:** "deploys" is `service.deployed`; "failed runs" or "failures" is `service.run.failed`; "stack runs" and "infra jobs" are their own events. If a person says "deploys" and the organization runs infrastructure through stacks too, ask whether they also mean `infra_stack.run.succeeded`.
+
 1. **Get the endpoint's URL from the person.** It must be `https://`, with one exception: on Planton Desktop a receiver on the person's own computer may be plain `http://localhost` (or `127.0.0.1`, `[::1]`). Hosted and self-hosted Planton call public addresses only; Planton Desktop also calls private and loopback addresses. Redirects are never followed.
-2. **Keep the URL in a secret.** `apply_secret` (or `planton apply`) with an organization secret, for example `release-bot-webhook-url`. Never put the URL in the webhook itself.
-3. **Show the webhook and ask for the yes:** the events, the environments (none = every environment), the secret holding the address.
-4. **Apply it.** `apply_webhook`, or `planton apply -f webhook.yaml`:
+2. **Show everything and ask for one yes:** the secret that will hold the address (name it `<webhook>-webhook-url`, as the console does), the webhook's name, its events, its environments (none = every environment), and that the person becomes the one it sends as. One yes covers the secret and the webhook.
+3. **Keep the URL in a secret.** Pipe it in, so a URL holding a token never sits in a command line or its output: `printf '%s' "$URL" | planton secret set release-bot-webhook-url --string` (or `apply_secret`). Never put the URL in the webhook itself.
+4. **Apply the webhook.** `apply_webhook`, or `planton apply -f webhook.yaml`. Give it a `name` and a `slug`: the CLI reads a webhook back by its name.
 
 ```yaml
 apiVersion: notification.planton.ai/v1alpha1
 kind: Webhook
 metadata:
   org: acme
+  name: release-bot
   slug: release-bot
 spec:
   url:
@@ -53,9 +58,10 @@ spec:
   description: Deploy markers for Datadog through the release bot
 ```
 
-5. **Send a test.** `send_webhook_test`, or `planton webhook test release-bot`. It answers with what the endpoint did: its status code, how long it took, and the first 4 KB of its answer.
-6. **Hand the signing secret over through a person.** The receiver needs it to verify signatures. The person reveals it in **Organization Settings → Webhooks → release-bot → Reveal Signing Secret**, or with `planton webhook reveal-secret release-bot --reveal` in their own terminal. Every reveal is recorded in the secret's access history. Never ask for the value and never print it.
-7. **Say the result:** the webhook, the test's outcome, and that matching events now arrive.
+5. **Read it back:** `planton get Webhook release-bot` (or `get_webhook`) shows what was saved.
+6. **Hand the signing secret over through a person, before the test.** The receiver needs it to verify signatures. The person reveals it in **Organization Settings → Webhooks → release-bot → Reveal Signing Secret**, or with `planton webhook reveal-secret release-bot --reveal` in their own terminal. Every reveal is recorded in the secret's access history. Never ask for the value and never print it. Never read the secret Planton keeps it in (`<webhook>-webhook-signing-secret`) with `planton secret get --reveal` either: it is the person's to hand over.
+7. **Send a test.** `send_webhook_test`, or `planton webhook test release-bot`; asking you to prove it works is the yes for it. It answers with what the endpoint did: its status code, how long it took, and the first 4 KB of its answer. A `401` or `403` means the receiver checks signatures and doesn't have the current secret yet. A `2xx` from a receiver that was never given the secret means it doesn't check signatures: tell the person.
+8. **Say the result, and what the test does not prove:** the webhook, the test's outcome, and that matching events now arrive. The test proves Planton reaches the endpoint and the endpoint accepts; the first real event is proven by `planton webhook deliveries release-bot` after the next matching run. When nothing has run yet, say so.
 
 ## Verifying a delivery (for the receiver's code)
 
