@@ -3259,3 +3259,100 @@ questions:
       - skill: planton
         file: references/cloud.d1-databases.md
         pattern: 'reads data only in an environment that isn''t protected'
+  - id: developer-asks-for-an-agent-from-a-sentence
+    persona: developer
+    question: >
+      Make us an agent that emails me what shipped to production every weekday morning.
+    answer: >
+      Check that agents are offered (create_agent among the tools, or planton agent --help), then
+      make it with create_agent (or an Agent manifest and planton apply) with its schedule and
+      events written off. It is born reaching nothing: say what the job reads and let the person
+      choose and grant the role on its page (Access, Add Role); never name a role as its minimum
+      and never grant one. Once a role is granted, run a test that delivers nothing, and leave
+      turning the schedule on to the person (Turn On Schedule).
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'references/organization\.agents\.md'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: 'Your tools list `create_agent`'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: 'Never name a role as its minimum'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: 'Never grant it yourself\.'
+  - id: developer-tests-an-agent-before-it-sends
+    persona: developer
+    question: >
+      Try the digest agent once before it emails the team.
+    answer: >
+      Start a test run: start_agent_run with test true, or planton agent run digest-bot --test. It
+      does the whole job with its account's roles and spends like any run, but delivers nothing;
+      its receipt shows where each piece of work would have gone.
+    checks:
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: '`start_agent_run` with `agent_id` and `test: true` \(`planton agent run digest-bot --test`\)'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: 'delivers nothing: its receipt shows where each piece of work \*\*would\*\* have gone'
+  - id: developer-turns-on-an-agents-schedule
+    persona: developer
+    question: >
+      The test looked good. Turn the agent's schedule on.
+    answer: >
+      Only a person turns a schedule or event on; a coding agent's write that turns one on is
+      refused ("Only a person widens when digest-bot wakes on its own"). Send the person to Turn On
+      Schedule on the test's receipt, or the agent's page (When It Runs, Edit). The agent may turn
+      one off or narrow it.
+    checks:
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: 'Only a person turns a schedule or an event on'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: '"Only a person widens when digest-bot wakes on its own"'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: '\*\*Turn On Schedule\*\*'
+  - id: developer-reads-an-agents-last-run
+    persona: developer
+    question: >
+      What did deploy-watch do on its last run, and stop the one running now.
+    answer: >
+      list_agent_runs (planton agent runs deploy-watch) for its runs, newest first; get_agent_run by
+      agent and number for one run's receipt, or planton agent run follow deploy-watch 4 for one
+      still working. Stop one only on the person's word: cancel_agent_run, or planton agent run
+      cancel deploy-watch 4.
+    checks:
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: '`list_agent_runs` \(`planton agent runs digest-bot`\)'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: '`planton agent run follow digest-bot 4`'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: '`cancel_agent_run` \(`planton agent run cancel digest-bot 4`\), only on the person''s word'
+  - id: wary-engineer-asks-what-an-agent-can-touch
+    persona: wary platform engineer
+    question: >
+      If we make this agent, can it touch anything I didn't give it, and does it keep keys?
+    answer: >
+      No. Its own account reads nothing until a person grants a role, and it can only do what that
+      role allows; whatever role it holds, it never changes who has access, approves a change or
+      directs another agent. Each run gets a key made for that run alone, revoked when the run
+      ends, and nobody can mint a lasting key on its account. A test delivers nothing, its schedule
+      stays off until the person turns it on, and switching it off or deleting it stops it.
+    checks:
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: 'Its account reads nothing until you grant a role'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: 'Each run gets a key made for that run alone, revoked when the run ends'
+      - skill: planton
+        file: references/organization.agents.md
+        pattern: 'Nobody can mint a lasting key on its account'

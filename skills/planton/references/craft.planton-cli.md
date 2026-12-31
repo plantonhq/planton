@@ -679,6 +679,28 @@ Team plan, hosted Planton only; `--org` names the organization. `set` and
 `delete` are mutations: confirm first. The whole loop, every state's fix and
 the DNS change are `organization.custom-domain.md`.
 
+## An organization's agents
+
+```
+planton agent list                              # each agent: standing, last run, sponsor
+planton agent get <agent>                       # its schedule (on/off), next run, events, deliveries, skills, tools, page
+planton agent runs <agent>                      # its runs, newest first: kind, end, cost, key revoked
+planton agent run <agent> --test                # a test: the whole job, delivered nowhere (a run spends)
+planton agent run <agent> --note "<info>"       # a real run now (mutation: its work is delivered)
+planton agent run follow <agent> <number>       # follow one still working, then print what it wrote
+planton agent run cancel <agent> <number>       # stop one (mutation: confirm first)
+planton skill list                              # the skills an agent can be given, by name
+planton whoami                                  # your own account id (ida_...), for a delivery to you
+```
+
+An agent is made and changed with `planton apply -f agent.yaml`; `apply`
+prints only that it applied, so read `planton agent get` after it for the
+standing and the page. Pass `--org` on every command when `planton context
+get` says no context is set. `planton agent` is offered only where agents
+are: when the CLI says it has no such command, use the MCP tools or say
+agents aren't here. The loop, the rules and every refusal are
+`organization.agents.md`.
+
 ## Generic escape hatches
 
 Any resource, any kind: `planton get <kind> <id> -o json` (e.g.
