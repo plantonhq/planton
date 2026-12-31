@@ -157,7 +157,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpFirebaseWebApp | 17 | 9 | 5 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirestoreBackupSchedule | 6 | 4 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirestoreDatabase | 15 | 11 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpFirestoreField | 10 | 9 | 1 | 0 | 0 | ✅ | — |
+| GcpFirestoreField | 10 | 9 | 1 | 0 | 0 | ✅ | partial: terraform |
 | GcpFirestoreIndex | 18 | 16 | 1 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirewallRule | 20 | 13 | 7 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFolder | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |

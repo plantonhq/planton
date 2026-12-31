@@ -1,0 +1,31 @@
+api_version: qa.planton.dev/v1
+kind: CatalogKindProofRecord
+metadata:
+    name: gcpfirestorefield
+spec:
+    engines:
+        - engine: tofu
+          granted:
+            - key: EnableFirestoreApi
+              reach: target
+            - key: ManageField
+              reach: target
+          granted_permissions:
+            - datastore.operations.get
+            - datastore.schemas.get
+            - datastore.schemas.update
+            - resourcemanager.projects.get
+            - serviceusage.services.enable
+            - serviceusage.services.get
+            - serviceusage.services.list
+          import:
+            attributes_supplied:
+                - field_name
+            recipe_digest: 59dc8ee7f1b0a6e4fed0b350edfc38d0f80a55885914f97de215baee8e15f536
+            result: round_tripped
+          module_digest: da5668e595749d7ea99ac9f357d5e1d52192eff22d0181c445308db2ed90ff9c
+          proven_on: "2026-12-31"
+          scenarios:
+            - minimal
+          source: e2e-prove run on 2026-12-31T23:20:40Z
+          update_act: in_place
