@@ -17,6 +17,13 @@ type Locals struct {
 	Byodkim bool
 	// Policies maps policy name -> spec entry for per-name satellites.
 	Policies map[string]*awssesemailidentityv1alpha1.AwsSesEmailIdentityPolicy
+	// IsDomain is true for a domain identity; only a domain has DNS records.
+	IsDomain bool
+	// Route53ZoneId is the zone the identity's records are written into, or
+	// empty when the records are only listed in the outputs.
+	Route53ZoneId string
+	// WritesRecords is true when the module writes the records itself.
+	WritesRecords bool
 }
 
 func initializeLocals(_ *pulumi.Context, iacInput *awssesemailidentityv1alpha1.AwsSesEmailIdentityIacInput) *Locals {
@@ -34,6 +41,10 @@ func initializeLocals(_ *pulumi.Context, iacInput *awssesemailidentityv1alpha1.A
 	spec := locals.AwsSesEmailIdentity.Spec
 	locals.Dkim = spec.DkimSigning
 	locals.Byodkim = locals.Dkim != nil && locals.Dkim.GetDomainSigningPrivateKey() != ""
+
+	locals.IsDomain = isDomainIdentity(spec.EmailIdentity)
+	locals.Route53ZoneId = spec.GetRoute53HostedZoneId().GetValue()
+	locals.WritesRecords = locals.Route53ZoneId != "" && locals.IsDomain
 
 	locals.Policies = make(map[string]*awssesemailidentityv1alpha1.AwsSesEmailIdentityPolicy)
 	for _, policy := range spec.GetPolicies() {

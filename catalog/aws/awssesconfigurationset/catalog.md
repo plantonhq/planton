@@ -10,7 +10,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **Delivery Options** — TLS enforcement, the retry budget, and the dedicated IP pool binding, when configured
 - **Tracking Options** — the custom open/click tracking redirect domain, when configured
 - **VDM Overrides** — per-set Virtual Deliverability Manager positions overriding the account configuration, when configured
-- **Event Destinations** — one AWS sub-resource per named destination, each streaming its selected email events into CloudWatch metrics, an SNS topic, an EventBridge bus, a Kinesis Firehose stream, or a Pinpoint application
+- **Event Destinations** — one AWS sub-resource per named destination, each streaming its selected email events into CloudWatch metrics, an SNS topic, an EventBridge bus, or a Kinesis Firehose stream
 - **AWS Tags** — resource metadata tags (organization, environment, resource kind, resource ID) applied automatically for tracking and governance
 
 ## Before You Deploy
@@ -46,9 +46,10 @@ metadata:
 spec:
   region: us-west-2
   reputationMetricsEnabled: true
-  suppressedReasons:
-    - BOUNCE
-    - COMPLAINT
+  suppression:
+    reasons:
+      - BOUNCE
+      - COMPLAINT
   eventDestinations:
     - name: bounce-feedback
       matchingEventTypes:
@@ -115,7 +116,7 @@ These are the most important decisions when configuring a configuration set. Exp
 
 **Event destinations** — each named destination streams its selected events (sends, bounces, complaints, opens, clicks, ...) into exactly one service. The production baseline is a bounce/complaint feedback loop: CloudWatch metrics for alarms, or an SNS topic your application subscribes to so bounced addresses leave your lists automatically. Destinations are independent sub-resources — add and remove them without touching the set.
 
-**Suppression override** — an empty `suppressedReasons` list inherits the account-level default; listing BOUNCE and/or COMPLAINT takes an explicit per-set position. Both are strongly recommended for any non-transactional sender.
+**Suppression override** — omit `suppression` to inherit the account-level list; list BOUNCE and/or COMPLAINT in `suppression.reasons` to take this set's own position; set `suppression.enabled: false` to suppress nothing under this set, for transactional mail that must reach an address that once bounced. Both reasons are strongly recommended for any non-transactional sender.
 
 ## Outputs and Dependencies
 
@@ -128,7 +129,7 @@ These are the most important decisions when configuring a configuration set. Exp
 | **AWS Kinesis Firehose** (optional) | `eventDestinations[].firehose.deliveryStream` | `status.outputs.delivery_stream_arn` |
 | **AWS IAM Role** (optional) | `eventDestinations[].firehose.iamRole` | `status.outputs.role_arn` |
 
-Pinpoint destinations take a literal ARN (Pinpoint is not modeled in this catalog). A set with no event destinations is a leaf.
+A set with no event destinations is a leaf.
 
 ### What This Kind Provides
 

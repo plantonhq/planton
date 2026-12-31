@@ -55,3 +55,11 @@ resources:
         reason: wired by the module to the identity it creates -- never user surface
       - arg: region
         reason: wired by the module -- identity policies follow the identity's spec.region through the provider connection
+
+  aws_route53_record:
+    internal: narrow glue driven from spec.route53_hosted_zone_id -- the identity's own DKIM CNAMEs and MAIL FROM MX and SPF records (name, type and value come from SES's DKIM tokens, the region's DKIM domain and spec.mail_from; ttl and allow_overwrite are module decisions); the full Route53 record surface belongs to AwsRoute53DnsRecord, deliberately out of this kind's scope
+
+specExclusions:
+  # Drives the internal aws_route53_record glue above.
+  - field: spec.route53_hosted_zone_id
+    reason: selects the zone for the folded aws_route53_record glue (judged on that resource's internal entry); no aws_sesv2_email_identity argument corresponds

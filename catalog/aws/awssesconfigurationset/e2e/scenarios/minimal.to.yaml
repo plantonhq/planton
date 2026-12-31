@@ -1,5 +1,6 @@
-# The second act of minimal.yaml: the same object with one change in place:
-# the reputation metrics and the suppressed reasons. Not a scenario of its
+# The second act of minimal.yaml: the same object changed in place: the
+# reputation metrics off, and suppression turned off for this set
+# (suppress nothing, the transactional posture). Not a scenario of its
 # own: the second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsSesConfigurationSet
@@ -22,5 +23,5 @@ spec:
   reputationMetricsEnabled: false
   deliveryOptions:
     tlsPolicy: REQUIRE
-  suppressedReasons:
-  - BOUNCE
+  suppression:
+    enabled: false

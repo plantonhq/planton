@@ -18,8 +18,9 @@ per-name authorization policies.
 | `identity_arn` | ARN of the email identity |
 | `email_identity` | The identity string |
 | `identity_type` | `DOMAIN` or `EMAIL_ADDRESS` |
-| `verification_status` | Verification status at deploy time |
-| `dkim_tokens` | Easy DKIM CNAME tokens |
+| `verification_status` | Verification status at the last deploy (a snapshot) |
+| `dkim_tokens` | Easy DKIM tokens |
+| `dns_records` | Every DNS record the identity needs (DKIM CNAMEs, MAIL FROM MX and SPF) |
 
 ## Local Development
 

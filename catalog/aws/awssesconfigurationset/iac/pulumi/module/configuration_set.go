@@ -56,10 +56,16 @@ func configurationSet(
 		args.DeliveryOptions = delivery
 	}
 
-	// Suppression override: emitted only when the manifest lists reasons.
-	if len(spec.GetSuppressedReasons()) > 0 {
+	// Suppression override: an absent arm inherits the account's suppression
+	// list; a declared arm overrides it with its reasons, or with an empty
+	// list when `enabled: false` (suppress nothing under this set).
+	if spec.Suppression != nil {
+		reasons := pulumi.StringArray{}
+		if spec.Suppression.Enabled == nil || spec.Suppression.GetEnabled() {
+			reasons = pulumi.ToStringArray(spec.Suppression.GetReasons())
+		}
 		args.SuppressionOptions = &sesv2.ConfigurationSetSuppressionOptionsArgs{
-			SuppressedReasons: pulumi.ToStringArray(spec.GetSuppressedReasons()),
+			SuppressedReasons: reasons,
 		}
 	}
 
@@ -160,12 +166,6 @@ func createEventDestination(
 	if dest.SnsTopic != nil && dest.SnsTopic.GetValue() != "" {
 		eventDestArgs.SnsDestination = &sesv2.ConfigurationSetEventDestinationEventDestinationSnsDestinationArgs{
 			TopicArn: pulumi.String(dest.SnsTopic.GetValue()),
-		}
-	}
-
-	if dest.PinpointApplicationArn != "" {
-		eventDestArgs.PinpointDestination = &sesv2.ConfigurationSetEventDestinationEventDestinationPinpointDestinationArgs{
-			ApplicationArn: pulumi.String(dest.PinpointApplicationArn),
 		}
 	}
 

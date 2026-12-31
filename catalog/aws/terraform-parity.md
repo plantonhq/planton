@@ -30,7 +30,7 @@ how far that has progressed.
 | Provider schema (parity baseline) | `aws@6.69.1` |
 | Kinds in the catalog | 202 |
 | Distinct provider resources consumed | 519 |
-| Spec fields authored across all kinds | 7450 |
+| Spec fields authored across all kinds | 7451 |
 | Module pins on `aws` | `~> 6.58` × 202 |
 | Module pins on `time` | `~> 0.13` × 2 |
 
@@ -250,7 +250,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsSecurityGroup | 29 | 15 | 9 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsServerlessElasticache | 19 | 12 | 4 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSesAccountSettings | 6 | 0 | 6 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsSesConfigurationSet | 27 | 6 | 16 | 5 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsSesConfigurationSet | 27 | 6 | 15 | 6 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSesEmailIdentity | 19 | 7 | 5 | 7 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSnsSubscription | 13 | 11 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsSnsTopic | 34 | 10 | 18 | 5 | 1 | ❌ | ✅ pulumi, terraform |
@@ -696,7 +696,7 @@ rather than trusted.
 | `aws_route53_hosted_zone_dnssec` | consumed by AwsRoute53Zone |
 | `aws_route53_key_signing_key` | consumed by AwsRoute53Zone |
 | `aws_route53_query_log` | consumed by AwsRoute53Zone |
-| `aws_route53_record` | consumed by AwsAlb, AwsCertManagerCert, AwsNlb, AwsRoute53DnsRecord |
+| `aws_route53_record` | consumed by AwsAlb, AwsCertManagerCert, AwsNlb, AwsRoute53DnsRecord, AwsSesEmailIdentity |
 | `aws_route53_resolver_endpoint` | consumed by AwsRoute53ResolverEndpoint |
 | `aws_route53_resolver_firewall_domain_list` | consumed by AwsRoute53ResolverFirewall |
 | `aws_route53_resolver_firewall_rule` | consumed by AwsRoute53ResolverFirewall |

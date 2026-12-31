@@ -78,3 +78,42 @@ resource "aws_sesv2_email_identity_policy" "this" {
   # encode it to the JSON document the provider expects.
   policy = jsonencode(each.value.policy)
 }
+
+# The identity's own DNS records, written into route53_hosted_zone_id when
+# it is set: the three Easy DKIM CNAMEs, and the MAIL FROM domain's MX and
+# SPF records. allow_overwrite makes each an upsert, so a record left by an
+# earlier deploy (or published by hand before the zone was named) is
+# adopted rather than colliding ("InvalidChangeBatch ... already exists").
+# SES then verifies the domain on its own; nothing waits for it.
+resource "aws_route53_record" "dkim" {
+  for_each = local.writes_records && local.easy_dkim ? toset(["0", "1", "2"]) : toset([])
+
+  allow_overwrite = true
+  zone_id         = local.route53_zone
+  name            = "${local.dkim_tokens[tonumber(each.key)]}._domainkey.${var.spec.email_identity}"
+  type            = "CNAME"
+  ttl             = 1800
+  records         = ["${local.dkim_tokens[tonumber(each.key)]}.${local.dkim_domain}"]
+}
+
+resource "aws_route53_record" "mail_from_mx" {
+  count = local.writes_records && local.mail_from_domain != "" ? 1 : 0
+
+  allow_overwrite = true
+  zone_id         = local.route53_zone
+  name            = local.mail_from_domain
+  type            = "MX"
+  ttl             = 1800
+  records         = ["10 ${local.mail_from_mx}"]
+}
+
+resource "aws_route53_record" "mail_from_spf" {
+  count = local.writes_records && local.mail_from_domain != "" ? 1 : 0
+
+  allow_overwrite = true
+  zone_id         = local.route53_zone
+  name            = local.mail_from_domain
+  type            = "TXT"
+  ttl             = 1800
+  records         = [local.mail_from_spf]
+}

@@ -1,8 +1,10 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
     srcs = [
+        "dkim_domains.go",
+        "dns_records.go",
         "email_identity.go",
         "locals.go",
         "main.go",
@@ -17,7 +19,14 @@ go_library(
         "//shared/catalogkind",
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_aws_sdk_v7//go/aws",
+        "@com_github_pulumi_pulumi_aws_sdk_v7//go/aws/route53",
         "@com_github_pulumi_pulumi_aws_sdk_v7//go/aws/sesv2",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["dkim_domains_test.go"],
+    embed = [":module"],
 )

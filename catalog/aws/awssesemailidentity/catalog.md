@@ -1,6 +1,6 @@
 # AWS SES Email Identity
 
-Deploys an Amazon SES (SESv2) email identity — the verified domain or email address an application is allowed to send mail FROM. The identity is the trust anchor of the SES graph: nothing sends through SES without one. A DOMAIN identity is the production shape — it verifies through DNS (the `dkim_tokens` output composes directly into [AWS Route 53 DNS Record](/infra/catalog/aws/route53-dns-record) CNAMEs), signs mail with DKIM, covers every address at the domain, and unlocks a custom MAIL FROM domain for DMARC-aligned SPF. An EMAIL-ADDRESS identity verifies through a confirmation link — quick for testing. The identity inherits its default sending rules from an [AWS SES Configuration Set](/infra/catalog/aws/ses-configuration-set), and BYODKIM private keys stay in managed secrets — never in the manifest.
+Deploys an Amazon SES (SESv2) email identity — the verified domain or email address an application is allowed to send mail FROM. The identity is the trust anchor of the SES graph: nothing sends through SES without one. A DOMAIN identity is the production shape — it verifies through DNS (name an [AWS Route 53 Zone](/infra/catalog/aws/route53-zone) and the identity writes its own DKIM and MAIL FROM records; otherwise the `dns_records` output lists each one to publish), signs mail with DKIM, covers every address at the domain, and unlocks a custom MAIL FROM domain for DMARC-aligned SPF. An EMAIL-ADDRESS identity verifies through a confirmation link — quick for testing. The identity inherits its default sending rules from an [AWS SES Configuration Set](/infra/catalog/aws/ses-configuration-set), and BYODKIM private keys stay in managed secrets — never in the manifest.
 
 ## What Gets Created
 
@@ -23,7 +23,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### AWS Account
 
-- **DNS control** — a domain identity stays PENDING until its three DKIM CNAMEs are published; you need control of the domain's DNS (composable with [AWS Route 53 DNS Record](/infra/catalog/aws/route53-dns-record) when the zone lives in Route 53).
+- **DNS control** — a domain identity stays PENDING until its three DKIM CNAMEs are published; you need control of the domain's DNS. When the zone lives in Route 53, set `route53HostedZoneId` and the identity writes the records itself; for any other DNS host, publish the `dns_records` output.
 - **Mailbox access** — an email-address identity sends a confirmation link to that mailbox; someone must click it.
 - **Sandbox note** — new SES accounts start sandboxed per region (verified recipients only); request production access per region.
 
@@ -76,9 +76,14 @@ spec:
       kind: AwsSesConfigurationSet
       name: transactional-prod
       fieldPath: status.outputs.configuration_set_name
+  route53HostedZoneId:
+    valueFrom:
+      kind: AwsRoute53Zone
+      name: example-com
+      fieldPath: status.outputs.zone_id
 ```
 
-The InfraPipeline resolves the dependency graph, deploys the configuration set first, then the identity — and the AWS Route 53 DNS Record resources that publish the identity's `dkim_tokens` outputs as CNAMEs deploy after it, completing verification.
+The InfraPipeline resolves the dependency graph and deploys the configuration set and the zone first, then the identity, which writes its three DKIM CNAMEs and its MAIL FROM records into the zone. SES verifies the domain on its own once it sees them, usually within minutes.
 
 ## Key Configuration
 
@@ -90,6 +95,8 @@ These are the most important decisions when configuring an email identity. Explo
 
 **Custom MAIL FROM** — by default SES's own bounce domain is the envelope sender, which fails strict DMARC SPF alignment. A subdomain like `mail.example.com` (with its MX + SPF records) aligns the envelope with your domain. `REJECT_MESSAGE` is the strict posture: if the MX record breaks, nothing leaves unaligned.
 
+**Publishing the records** — set `route53HostedZoneId` to a public Route 53 zone authoritative for the domain, and the identity writes its DKIM CNAMEs and MAIL FROM MX and SPF records there as upserts (a record already published by hand is adopted). For a zone outside Route 53, publish the `dns_records` output. BYODKIM's selector record and the domain's DMARC policy stay yours to publish.
+
 **Authorization policies** — named resource-policy grants for cross-account sending (`ses:SendEmail` with this identity as the source). Grant to specific principals, never `"AWS": "*"`.
 
 ## Outputs and Dependencies
@@ -99,8 +106,9 @@ These are the most important decisions when configuring an email identity. Explo
 | Dependency | Field | Reference Path |
 |------------|-------|-------------------|
 | **AWS SES Configuration Set** (optional) | `configurationSet` | `status.outputs.configuration_set_name` |
+| **AWS Route 53 Zone** (optional) | `route53HostedZoneId` | `status.outputs.zone_id` |
 
-Without a configuration set reference, the identity is a leaf.
+Without either reference, the identity is a leaf.
 
 ### What This Kind Provides
 
@@ -111,8 +119,9 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 | `identity_arn` | Amazon Resource Name of the identity | Authorization policies; IAM statements scoping sending |
 | `email_identity` | The verified domain or address | Downstream automation composing DNS names |
 | `identity_type` | "DOMAIN" or "EMAIL_ADDRESS" | Conditional automation |
-| `verification_status` | "PENDING" until DNS/link verification, then "SUCCESS" | Deployment gating — a PENDING identity cannot send |
-| `dkim_tokens` | Easy DKIM's three CNAME names | AWS Route 53 DNS Record CNAMEs that complete domain verification |
+| `verification_status` | The status SES reported at the last deploy: "PENDING", then "SUCCESS" | A snapshot; SES usually verifies a domain within minutes of its records appearing |
+| `dkim_tokens` | Easy DKIM's three tokens | The names inside the DKIM CNAMEs |
+| `dns_records` | Every record the identity needs: DKIM CNAMEs, MAIL FROM MX and SPF | Publishing in a DNS host outside Route 53 |
 
 ## Common Patterns
 

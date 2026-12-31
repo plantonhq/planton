@@ -11,7 +11,7 @@ suppression for bounces and complaints, and enable reputation metrics.
 ## What It Configures
 
 - **`tlsPolicy: REQUIRE`** — deliver only over TLS-protected connections
-- **`suppressedReasons: [BOUNCE, COMPLAINT]`** — skip sends to suppressed addresses
+- **`suppression.reasons: [BOUNCE, COMPLAINT]`** — skip sends to suppressed addresses
 - **`reputationMetricsEnabled: true`** — publish bounce/complaint rates to CloudWatch
 
 ## What to Customize

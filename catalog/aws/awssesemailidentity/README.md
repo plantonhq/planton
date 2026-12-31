@@ -30,6 +30,7 @@ The identity's satellites are folded: the custom MAIL FROM domain, bounce/compla
 | `mailFrom.behaviorOnMxFailure` | string | No | USE_DEFAULT_VALUE | `USE_DEFAULT_VALUE` or `REJECT_MESSAGE`. |
 | `emailForwardingEnabled` | bool | No | unset | Tri-state: unset leaves the setting unmanaged (a fresh identity gets AWS's default, forwarding on); an explicit true/false pins the position (materializes the feedback sub-resource). SES retains the last-written value per identity name even across identity deletion, so unsetting the field on a previously-managed identity does not restore the default — set true explicitly to turn forwarding back on. |
 | `policies[]` | list | No | — | Named cross-account authorization policies (IAM policy JSON). |
+| `route53HostedZoneId` | ref | No | — | The public Route 53 zone the module writes the DKIM CNAMEs and MAIL FROM MX/SPF records into (ref to `AwsRoute53Zone` or a literal zone id). Domain identities only. |
 
 ## Outputs
 
@@ -38,8 +39,9 @@ The identity's satellites are folded: the custom MAIL FROM domain, bounce/compla
 | `identity_arn` | ARN for identity-policy grants and IAM statements. |
 | `email_identity` | The identity string — the join key for composing DNS record names. |
 | `identity_type` | `DOMAIN` or `EMAIL_ADDRESS`. |
-| `verification_status` | `PENDING` until DNS/mailbox verification completes, then `SUCCESS`. |
-| `dkim_tokens` | Easy DKIM's three CNAME tokens — publish each as `<token>._domainkey.<domain>` CNAME `<token>.dkim.amazonses.com` (composable with `AwsRoute53DnsRecord`). |
+| `verification_status` | The status SES reported at the last deploy (`PENDING`, then `SUCCESS`). A snapshot: SES usually verifies a domain within minutes of its records appearing. |
+| `dkim_tokens` | Easy DKIM's three tokens. |
+| `dns_records` | Every record the identity needs (name, type, value, priority): the three Easy DKIM CNAMEs, and the MAIL FROM MX and SPF records when `mailFrom` is set. Written into `route53HostedZoneId` when it is set; otherwise publish them in your DNS. |
 
 ## Minimal Example
 
@@ -58,7 +60,7 @@ spec:
 ## Related Kinds
 
 - [AwsSesConfigurationSet](../awssesconfigurationset/README.md) — The default sending rules and event destinations this identity opts into.
-- `AwsRoute53DnsRecord` — Publishes the DKIM CNAMEs and the MAIL FROM domain's MX/SPF records.
+- `AwsRoute53Zone` — The public zone the identity writes its DKIM and MAIL FROM records into (`route53HostedZoneId`).
 
 ---
 

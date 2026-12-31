@@ -1,7 +1,8 @@
 # Domain with Easy DKIM
 
-Verifies a sending domain with AWS-managed DKIM keys. The output
-`dkim_tokens` carries three CNAME names to publish via `AwsRoute53DnsRecord`.
+Verifies a sending domain with AWS-managed DKIM keys. The `dns_records`
+output lists the three DKIM CNAMEs to publish, or set `route53HostedZoneId`
+and the identity writes them itself.
 
 ## When to Use
 
@@ -16,4 +17,4 @@ Verifies a sending domain with AWS-managed DKIM keys. The output
 ## What to Customize
 
 - Replace `example.com` and `<aws-region>`
-- Publish the three `dkim_tokens` CNAMEs to complete verification
+- Set `route53HostedZoneId` to the domain's Route 53 zone, or publish the three `dns_records` CNAMEs in your DNS, to complete verification

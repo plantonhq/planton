@@ -30,16 +30,17 @@ const (
 // mail FROM.
 //
 // An identity is the trust anchor of the SES graph. A DOMAIN identity is
-// the production shape -- it verifies through DNS (the dkim_tokens
-// output composes directly into AwsRoute53DnsRecord CNAMEs), signs mail
-// with DKIM, covers every address at the domain, and unlocks a custom
-// MAIL FROM domain for aligned SPF. An EMAIL_ADDRESS identity verifies
+// the production shape -- it verifies through DNS (set
+// route53_hosted_zone_id and the identity writes its own DKIM and MAIL
+// FROM records; otherwise the dns_records output lists every record to
+// publish), signs mail with DKIM, covers every address at the domain, and
+// unlocks a custom MAIL FROM domain for aligned SPF. An EMAIL_ADDRESS identity verifies
 // through a confirmation link sent to the mailbox -- quick for testing,
 // but it cannot carry its own DKIM configuration.
 //
 // The identity composes with AwsSesConfigurationSet (its default sending
-// rules and event destinations) and with AwsRoute53DnsRecord (DKIM CNAMEs
-// and the MAIL FROM domain's MX/SPF records).
+// rules and event destinations) and with AwsRoute53Zone (the public zone
+// its DNS records are written into).
 type AwsSesEmailIdentitySpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The AWS region where the identity is created. SES identities are
@@ -66,8 +67,9 @@ type AwsSesEmailIdentitySpec struct {
 	// Custom MAIL FROM domain configuration. By default SES uses its own
 	// bounce domain (amazonses.com) as the envelope MAIL FROM, which fails
 	// strict DMARC alignment on SPF; a custom MAIL FROM subdomain (e.g.
-	// "mail.example.com" with its MX + SPF records, composable via
-	// AwsRoute53DnsRecord) aligns the envelope with the sending domain.
+	// "mail.example.com" with its MX + SPF records, written by the module
+	// when route53_hosted_zone_id is set) aligns the envelope with the
+	// sending domain.
 	MailFrom *AwsSesEmailIdentityMailFrom `protobuf:"bytes,5,opt,name=mail_from,json=mailFrom,proto3" json:"mail_from,omitempty"`
 	// Whether bounce and complaint notifications are forwarded by email to
 	// the identity's mailbox. Tri-state: leave UNSET to accept AWS's own
@@ -87,9 +89,24 @@ type AwsSesEmailIdentitySpec struct {
 	// identity (SendEmail with this identity as the source). Each policy is
 	// its own AWS sub-resource keyed by name, materialized per-name by the
 	// modules. Names must be unique.
-	Policies      []*AwsSesEmailIdentityPolicy `protobuf:"bytes,7,rep,name=policies,proto3" json:"policies,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Policies []*AwsSesEmailIdentityPolicy `protobuf:"bytes,7,rep,name=policies,proto3" json:"policies,omitempty"`
+	// The Route53 public hosted zone the identity's DNS records are written
+	// into. When set, the module creates the three Easy DKIM CNAMEs
+	// ("<token>._domainkey.<domain>" -> "<token>.<the region's DKIM
+	// domain>") and, when mail_from is set, the MAIL FROM domain's MX
+	// ("10 feedback-smtp.<region>.amazonses.com") and SPF TXT
+	// ("v=spf1 include:amazonses.com ~all") records, each written as an
+	// upsert, so a record left from an earlier deploy is adopted. SES then
+	// verifies the domain on its own, usually within minutes. When unset,
+	// nothing is written and the dns_records output lists the same records
+	// for you to publish in your own DNS. The zone must be public and
+	// authoritative for the domain (and for the MAIL FROM subdomain).
+	// BYODKIM's selector record is never written: its public key is yours.
+	// DMARC is a policy of the whole domain and stays yours to publish.
+	// Domain identities only.
+	Route53HostedZoneId *v1.StringValueOrRef `protobuf:"bytes,8,opt,name=route53_hosted_zone_id,json=route53HostedZoneId,proto3" json:"route53_hosted_zone_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *AwsSesEmailIdentitySpec) Reset() {
@@ -171,12 +188,20 @@ func (x *AwsSesEmailIdentitySpec) GetPolicies() []*AwsSesEmailIdentityPolicy {
 	return nil
 }
 
+func (x *AwsSesEmailIdentitySpec) GetRoute53HostedZoneId() *v1.StringValueOrRef {
+	if x != nil {
+		return x.Route53HostedZoneId
+	}
+	return nil
+}
+
 // AwsSesEmailIdentityDkimSigning selects how mail from this identity is
 // DKIM-signed. Exactly one arm:
 //
 //	Easy DKIM -- set next_signing_key_length (or nothing): AWS generates
-//	    and rotates the key pair; the dkim_tokens output carries the
-//	    three CNAME names to publish in DNS.
+//	    and rotates the key pair; the dns_records output carries the
+//	    three CNAMEs to publish (or the module writes them, with
+//	    route53_hosted_zone_id).
 //	BYODKIM   -- set domain_signing_private_key + domain_signing_selector:
 //	    you own the key pair and publish the public key yourself at
 //	    <selector>._domainkey.<domain>.
@@ -258,8 +283,9 @@ type AwsSesEmailIdentityMailFrom struct {
 	// The custom MAIL FROM domain. Must be a subdomain of the identity's
 	// domain (e.g. "mail.example.com" for "example.com"), must not be used
 	// to receive mail, and needs an MX record pointing at the regional SES
-	// feedback endpoint plus an SPF TXT record -- both composable with
-	// AwsRoute53DnsRecord.
+	// feedback endpoint plus an SPF TXT record -- both listed in the
+	// dns_records output, and written by the module when
+	// route53_hosted_zone_id is set.
 	MailFromDomain string `protobuf:"bytes,1,opt,name=mail_from_domain,json=mailFromDomain,proto3" json:"mail_from_domain,omitempty"`
 	// What SES does when the MAIL FROM domain's MX record is missing or
 	// broken:
@@ -381,7 +407,8 @@ var File_catalog_aws_awssesemailidentity_v1alpha1_spec_proto protoreflect.FileDe
 
 const file_catalog_aws_awssesemailidentity_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"3catalog/aws/awssesemailidentity/v1alpha1/spec.proto\x12,dev.planton.aws.awssesemailidentity.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xec\a\n" +
+	"3catalog/aws/awssesemailidentity/v1alpha1/spec.proto\x12,dev.planton.aws.awssesemailidentity.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xed\n" +
+	"\n" +
 	"\x17AwsSesEmailIdentitySpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x124\n" +
 	"\x0eemail_identity\x18\x02 \x01(\tB\r\xbaH\n" +
@@ -390,8 +417,10 @@ const file_catalog_aws_awssesemailidentity_v1alpha1_spec_proto_rawDesc = "" +
 	"\fdkim_signing\x18\x04 \x01(\v2L.dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityDkimSigningR\vdkimSigning\x12f\n" +
 	"\tmail_from\x18\x05 \x01(\v2I.dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityMailFromR\bmailFrom\x12=\n" +
 	"\x18email_forwarding_enabled\x18\x06 \x01(\bH\x00R\x16emailForwardingEnabled\x88\x01\x01\x12c\n" +
-	"\bpolicies\x18\a \x03(\v2G.dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityPolicyR\bpolicies:\xcd\x02\xbaH\xc9\x02\x1a\xc6\x01\n" +
-	"\x1ddkim_requires_domain_identity\x12fdkim_signing can only be set on a domain identity (email-address identities inherit the domain's DKIM)\x1a=!has(this.dkim_signing) || !this.email_identity.contains('@')\x1a~\n" +
+	"\bpolicies\x18\a \x03(\v2G.dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityPolicyR\bpolicies\x12\x8c\x01\n" +
+	"\x16route53_hosted_zone_id\x18\b \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\xf4\a\x92\xd4a\x16status.outputs.zone_id\x98\xd4a\x01R\x13route53HostedZoneId:\xbf\x04\xbaH\xbb\x04\x1a\xc6\x01\n" +
+	"\x1ddkim_requires_domain_identity\x12fdkim_signing can only be set on a domain identity (email-address identities inherit the domain's DKIM)\x1a=!has(this.dkim_signing) || !this.email_identity.contains('@')\x1a\xef\x01\n" +
+	"%route53_zone_requires_domain_identity\x12}route53_hosted_zone_id can only be set on a domain identity (an email-address identity verifies through its mailbox, not DNS)\x1aG!has(this.route53_hosted_zone_id) || !this.email_identity.contains('@')\x1a~\n" +
 	"\x13policy_names_unique\x12@each identity policy must have a unique name within the identity\x1a%this.policies.map(p, p.name).unique()B\x1b\n" +
 	"\x19_email_forwarding_enabled\"\x97\a\n" +
 	"\x1eAwsSesEmailIdentityDkimSigning\x12[\n" +
@@ -436,12 +465,13 @@ var file_catalog_aws_awssesemailidentity_v1alpha1_spec_proto_depIdxs = []int32{
 	1, // 1: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentitySpec.dkim_signing:type_name -> dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityDkimSigning
 	2, // 2: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentitySpec.mail_from:type_name -> dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityMailFrom
 	3, // 3: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentitySpec.policies:type_name -> dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityPolicy
-	5, // 4: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityPolicy.policy:type_name -> google.protobuf.Struct
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	4, // 4: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentitySpec.route53_hosted_zone_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	5, // 5: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityPolicy.policy:type_name -> google.protobuf.Struct
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_catalog_aws_awssesemailidentity_v1alpha1_spec_proto_init() }

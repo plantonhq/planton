@@ -60,7 +60,7 @@ var _ = ginkgo.Describe("AwsSesConfigurationSetSpec validations", func() {
 		input.Spec.DeliveryOptions = &AwsSesConfigurationSetDeliveryOptions{
 			TlsPolicy: stringPtr("REQUIRE"),
 		}
-		input.Spec.SuppressedReasons = []string{"BOUNCE", "COMPLAINT"}
+		input.Spec.Suppression = &AwsSesConfigurationSetSuppression{Reasons: []string{"BOUNCE", "COMPLAINT"}}
 		err := protovalidate.Validate(input)
 		gomega.Expect(err).To(gomega.BeNil())
 	})
@@ -171,26 +171,51 @@ var _ = ginkgo.Describe("AwsSesConfigurationSetSpec validations", func() {
 		})
 	})
 
-	ginkgo.Context("suppressed_reasons values", func() {
-		ginkgo.It("accepts BOUNCE and COMPLAINT", func() {
+	ginkgo.Context("suppression", func() {
+		ginkgo.It("accepts reasons with enabled left unset (on)", func() {
 			input := minimalConfigSet()
-			input.Spec.SuppressedReasons = []string{"BOUNCE", "COMPLAINT"}
-			err := protovalidate.Validate(input)
-			gomega.Expect(err).To(gomega.BeNil())
+			input.Spec.Suppression = &AwsSesConfigurationSetSuppression{Reasons: []string{"BOUNCE", "COMPLAINT"}}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
-		ginkgo.It("fails on an invalid suppressed reason", func() {
+		ginkgo.It("accepts enabled false with no reasons (suppress nothing)", func() {
 			input := minimalConfigSet()
-			input.Spec.SuppressedReasons = []string{"SPAM"}
-			err := protovalidate.Validate(input)
-			gomega.Expect(err).NotTo(gomega.BeNil())
+			input.Spec.Suppression = &AwsSesConfigurationSetSuppression{Enabled: boolPtr(false)}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 		})
 
-		ginkgo.It("fails when suppressed reasons are duplicated", func() {
+		ginkgo.It("accepts no suppression arm (inherit the account's list)", func() {
 			input := minimalConfigSet()
-			input.Spec.SuppressedReasons = []string{"BOUNCE", "BOUNCE"}
+			input.Spec.Suppression = nil
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("fails when suppression is on but names no reasons", func() {
+			input := minimalConfigSet()
+			input.Spec.Suppression = &AwsSesConfigurationSetSuppression{}
 			err := protovalidate.Validate(input)
 			gomega.Expect(err).NotTo(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("suppression is on but names no reasons"))
+		})
+
+		ginkgo.It("fails when suppression is off but still names reasons", func() {
+			input := minimalConfigSet()
+			input.Spec.Suppression = &AwsSesConfigurationSetSuppression{Enabled: boolPtr(false), Reasons: []string{"BOUNCE"}}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).NotTo(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("suppression is off but still names reasons"))
+		})
+
+		ginkgo.It("fails on an invalid reason", func() {
+			input := minimalConfigSet()
+			input.Spec.Suppression = &AwsSesConfigurationSetSuppression{Reasons: []string{"SPAM"}}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+		})
+
+		ginkgo.It("fails when reasons are duplicated", func() {
+			input := minimalConfigSet()
+			input.Spec.Suppression = &AwsSesConfigurationSetSuppression{Reasons: []string{"BOUNCE", "BOUNCE"}}
+			gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 		})
 	})
 

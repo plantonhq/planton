@@ -7,7 +7,7 @@ Event destinations are folded satellites: each named destination is its own AWS 
 ## When to Use
 
 - **Shared delivery posture** — Define TLS, suppression, and tracking once; every identity referencing the set inherits it.
-- **Bounce/complaint observability** — Publish email events to CloudWatch, EventBridge, Firehose, SNS, or Pinpoint.
+- **Bounce/complaint observability** — Publish email events to CloudWatch, EventBridge, Firehose, or SNS.
 - **Reputation monitoring** — Enable CloudWatch reputation metrics for production senders.
 - **Per-set kill switch** — Disable sending for every identity using the set without touching application config.
 
@@ -26,7 +26,7 @@ Event destinations are folded satellites: each named destination is its own AWS 
 | `deliveryOptions.sendingPoolName` | string | No | shared IP space | Dedicated IP pool name. |
 | `reputationMetricsEnabled` | bool | No | false | Publish bounce/complaint rates to CloudWatch. |
 | `sendingEnabled` | bool | No | true | Per-set sending kill switch. |
-| `suppressedReasons` | list | No | account default | `BOUNCE`, `COMPLAINT`. |
+| `suppression` | object | No | account default | Omit to inherit the account's list; `reasons` (`BOUNCE`, `COMPLAINT`) to override; `enabled: false` to suppress nothing. |
 | `trackingOptions` | object | No | — | Custom open/click tracking domain. |
 | `vdmOptions` | object | No | — | Virtual Deliverability Manager overrides. |
 | `eventDestinations[]` | list | No | — | Named event publishing destinations. |
@@ -49,9 +49,10 @@ spec:
   region: us-west-2
   deliveryOptions:
     tlsPolicy: REQUIRE
-  suppressedReasons:
-    - BOUNCE
-    - COMPLAINT
+  suppression:
+    reasons:
+      - BOUNCE
+      - COMPLAINT
 ```
 
 ## Related Kinds

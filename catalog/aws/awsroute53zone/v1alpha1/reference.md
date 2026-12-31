@@ -328,6 +328,7 @@ Fields on other kinds that can point at this resource:
 | AwsCertManagerCert | `spec.route53HostedZoneId` | `status.outputs.zone_id` |
 | AwsNlb | `spec.dns.route53ZoneId` | `status.outputs.zone_id` |
 | AwsRoute53DnsRecord | `spec.zoneId` | `status.outputs.zone_id` |
+| AwsSesEmailIdentity | `spec.route53HostedZoneId` | `status.outputs.zone_id` |
 | KubernetesExternalDns | `spec.awsRoute53.zoneIdFilters` | `status.outputs.zone_id` |
 
 ## See Also

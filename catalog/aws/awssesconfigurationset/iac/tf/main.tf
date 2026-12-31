@@ -37,13 +37,13 @@ resource "aws_sesv2_configuration_set" "this" {
   }
 
   # Suppression override: an ABSENT block inherits the account-level
-  # suppression configuration, which is different from an explicit empty
-  # list (suppress nothing) -- so the block is emitted only when the
-  # manifest lists reasons.
+  # suppression configuration; a declared arm overrides it with its
+  # reasons, or with an explicit empty list when `enabled: false`
+  # (suppress nothing under this set).
   dynamic "suppression_options" {
-    for_each = length(var.spec.suppressed_reasons) > 0 ? [1] : []
+    for_each = var.spec.suppression != null ? [var.spec.suppression] : []
     content {
-      suppressed_reasons = var.spec.suppressed_reasons
+      suppressed_reasons = suppression_options.value.enabled == false ? [] : suppression_options.value.reasons
     }
   }
 
@@ -129,11 +129,5 @@ resource "aws_sesv2_configuration_set_event_destination" "this" {
       }
     }
 
-    dynamic "pinpoint_destination" {
-      for_each = each.value.pinpoint_application_arn != "" ? [each.value.pinpoint_application_arn] : []
-      content {
-        application_arn = pinpoint_destination.value
-      }
-    }
   }
 }

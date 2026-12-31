@@ -15,7 +15,7 @@ resources:
         arg: reputation_options.reputation_metrics_enabled
       - spec: spec.sending_enabled
         arg: sending_options.sending_enabled
-      - spec: spec.suppressed_reasons
+      - spec: spec.suppression.reasons
         arg: suppression_options.suppressed_reasons
       # VDM: the provider nests one leaf per dashboard/guardian block; the
       # spec's vdm_options carries both as booleans (the modules render
@@ -52,8 +52,8 @@ resources:
         arg: event_destination.cloud_watch_destination.dimension_configuration.dimension_value_source
       - spec: spec.event_destinations.cloud_watch.dimensions.default_value
         arg: event_destination.cloud_watch_destination.dimension_configuration.default_dimension_value
-      # The four ARN-target arms: the spec carries chart-wirable refs (bus,
-      # topic, firehose pair) or a literal ARN (pinpoint).
+      # The ARN-target arms: the spec carries chart-wirable refs (bus,
+      # topic, firehose pair).
       - spec: spec.event_destinations.event_bus
         arg: event_destination.event_bridge_destination.event_bus_arn
       - spec: spec.event_destinations.firehose.delivery_stream
@@ -62,10 +62,17 @@ resources:
         arg: event_destination.kinesis_firehose_destination.iam_role_arn
       - spec: spec.event_destinations.sns_topic
         arg: event_destination.sns_destination.topic_arn
-      - spec: spec.event_destinations.pinpoint_application_arn
-        arg: event_destination.pinpoint_destination.application_arn
     exclusions:
       - arg: configuration_set_name
         reason: wired by the module to the configuration set it creates -- never user surface
+      - arg: event_destination.pinpoint_destination.application_arn
+        reason: Amazon Pinpoint reached end of support on 2026-10-30 (https://docs.aws.amazon.com/pinpoint/latest/userguide/migrate.html) -- a new destination there is a dead end; CloudWatch, EventBridge, Firehose and SNS carry the same events
       - arg: region
         reason: wired by the module -- destinations follow the configuration set's spec.region through the provider connection
+
+specExclusions:
+  # The suppression arm's own switch. SES spells "suppress nothing" as the
+  # empty reason list, so the module writes [] when the switch is off and the
+  # switch itself has no argument to reach.
+  - field: spec.suppression.enabled
+    reason: an explicit switch the module honors by writing the empty suppressed_reasons list when off -- SES has no enabled flag on a configuration set's suppression options

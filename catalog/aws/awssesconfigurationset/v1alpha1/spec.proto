@@ -21,7 +21,7 @@ import "shared/options/options.proto";
 // Event publishing is where SES becomes observable: each named event
 // destination streams a chosen set of email events (sends, bounces,
 // complaints, opens, clicks, ...) into CloudWatch metrics, EventBridge,
-// Kinesis Firehose, SNS, or Pinpoint. Bounce/complaint feedback loops --
+// Kinesis Firehose, or SNS. Bounce/complaint feedback loops --
 // the difference between a healthy sender reputation and a suspended
 // account -- are built from exactly these destinations.
 message AwsSesConfigurationSetSpec {
@@ -46,25 +46,16 @@ message AwsSesConfigurationSetSpec {
   // without touching identities or application config. Defaults to true.
   optional bool sending_enabled = 4 [(dev.planton.shared.options.default) = "true"];
 
-  // The account-level suppression-list reasons this set honors. When a
-  // recipient address is on the account suppression list for one of these
-  // reasons, SES silently skips sending to it under this set:
+  // Whether this set overrides the account's suppression list, and how.
+  // When a recipient address is on the account suppression list for a
+  // reason the set suppresses, SES skips sending to it under this set:
   //   BOUNCE    -- addresses that previously hard-bounced.
   //   COMPLAINT -- addresses whose owners marked mail as spam.
-  // Both are strongly recommended for any non-transactional sender; leave
-  // the list empty to inherit the account-level default instead of
-  // overriding it.
-  repeated string suppressed_reasons = 5 [(buf.validate.field).repeated = {
-    unique: true
-    items: {
-      string: {
-        in: [
-          "BOUNCE",
-          "COMPLAINT"
-        ]
-      }
-    }
-  }];
+  // Omit it to inherit the account's setting. Set it with reasons to
+  // override with this set's own reasons. Set it with `enabled: false` to
+  // suppress nothing under this set -- the transactional posture, where a
+  // password reset must reach an address that once bounced.
+  AwsSesConfigurationSetSuppression suppression = 5;
 
   // Custom open/click tracking configuration. SES rewrites links and
   // embeds a tracking pixel through its own domain by default; setting a
@@ -262,14 +253,10 @@ message AwsSesConfigurationSetEventDestination {
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.topic_arn"
   ];
 
-  // Send engagement events to an Amazon Pinpoint project (literal ARN --
-  // Pinpoint is not modeled in this catalog).
-  string pinpoint_application_arn = 8;
-
   option (buf.validate.message).cel = {
     id: "exactly_one_destination"
-    message: "exactly one destination must be set: cloud_watch, event_bus, firehose, sns_topic, or pinpoint_application_arn"
-    expression: "[has(this.cloud_watch), has(this.event_bus), has(this.firehose), has(this.sns_topic), this.pinpoint_application_arn != ''].filter(x, x).size() == 1"
+    message: "exactly one destination must be set: cloud_watch, event_bus, firehose, or sns_topic"
+    expression: "[has(this.cloud_watch), has(this.event_bus), has(this.firehose), has(this.sns_topic)].filter(x, x).size() == 1"
   };
 }
 
@@ -346,4 +333,44 @@ message AwsSesConfigurationSetEventDestinationFirehose {
     (dev.planton.shared.foreignkey.v1.default_kind) = AwsIamRole,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.role_arn"
   ];
+}
+
+// AwsSesConfigurationSetSuppression overrides the account's suppression
+// list for mail sent through this set: `enabled: true` (the default) with
+// the reasons that suppress, or `enabled: false` to suppress nothing.
+message AwsSesConfigurationSetSuppression {
+  // Suppression that is on must name its reasons; suppression that is off
+  // names none.
+  option (buf.validate.message).cel = {
+    id: "suppression_on_names_its_reasons"
+    message: "suppression is on but names no reasons - list BOUNCE and/or COMPLAINT in reasons, or set enabled: false to suppress nothing under this set"
+    expression: "(has(this.enabled) && !this.enabled) || this.reasons.size() > 0"
+  };
+  option (buf.validate.message).cel = {
+    id: "suppression_off_names_no_reasons"
+    message: "suppression is off but still names reasons - drop reasons, or set enabled: true to suppress on them"
+    expression: "!(has(this.enabled) && !this.enabled) || this.reasons.size() == 0"
+  };
+
+  // Which suppression-list reasons this set honors:
+  //   - "BOUNCE": skip addresses suppressed for a hard bounce.
+  //   - "COMPLAINT": skip addresses suppressed for a spam complaint.
+  // Both together is the recommended posture for anything but
+  // transactional mail.
+  repeated string reasons = 1 [(buf.validate.field).repeated = {
+    unique: true
+    items: {
+      string: {
+        in: [
+          "BOUNCE",
+          "COMPLAINT"
+        ]
+      }
+    }
+  }];
+
+  // Whether this set suppresses at all. Unset means on, with the listed
+  // reasons; `enabled: false` suppresses nothing under this set, whatever
+  // the account suppresses.
+  optional bool enabled = 2 [(dev.planton.shared.options.default) = "true"];
 }

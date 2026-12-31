@@ -18,6 +18,7 @@ spec:
   region: us-west-2
   deliveryOptions:
     tlsPolicy: REQUIRE
-  suppressedReasons:
-    - BOUNCE
-    - COMPLAINT
+  suppression:
+    reasons:
+      - BOUNCE
+      - COMPLAINT

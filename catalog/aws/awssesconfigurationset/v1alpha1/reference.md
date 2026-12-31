@@ -21,7 +21,7 @@ every sender inherits it.
 Event publishing is where SES becomes observable: each named event
 destination streams a chosen set of email events (sends, bounces,
 complaints, opens, clicks, ...) into CloudWatch metrics, EventBridge,
-Kinesis Firehose, SNS, or Pinpoint. Bounce/complaint feedback loops --
+Kinesis Firehose, or SNS. Bounce/complaint feedback loops --
 the difference between a healthy sender reputation and a suspended
 account -- are built from exactly these destinations.
 
@@ -40,9 +40,10 @@ spec:
   reputationMetricsEnabled: true
   deliveryOptions:
     tlsPolicy: REQUIRE
-  suppressedReasons:
-    - BOUNCE
-    - COMPLAINT
+  suppression:
+    reasons:
+      - BOUNCE
+      - COMPLAINT
   eventDestinations:
     - name: bounce-metrics
       matchingEventTypes:
@@ -67,7 +68,9 @@ spec:
 | `spec.deliveryOptions.sendingPoolName` | `string` |  |  |  |
 | `spec.reputationMetricsEnabled` | `bool` |  |  |  |
 | `spec.sendingEnabled` | `bool` |  | `true` |  |
-| `spec.suppressedReasons` | `[]string` |  |  |  |
+| `spec.suppression` | `AwsSesConfigurationSetSuppression` |  |  |  |
+| `spec.suppression.reasons` | `[]string` |  |  |  |
+| `spec.suppression.enabled` | `bool` |  | `true` |  |
 | `spec.trackingOptions` | `AwsSesConfigurationSetTrackingOptions` |  |  |  |
 | `spec.trackingOptions.customRedirectDomain` | `string` | yes |  |  |
 | `spec.trackingOptions.httpsPolicy` | `string` |  | `OPTIONAL` |  |
@@ -88,7 +91,6 @@ spec:
 | `spec.eventDestinations[].firehose.deliveryStream` | `string \| valueFrom` | yes |  | AwsKinesisFirehose (`status.outputs.delivery_stream_arn`) |
 | `spec.eventDestinations[].firehose.iamRole` | `string \| valueFrom` | yes |  | AwsIamRole (`status.outputs.role_arn`) |
 | `spec.eventDestinations[].snsTopic` | `string \| valueFrom` |  |  | AwsSnsTopic (`status.outputs.topic_arn`) |
-| `spec.eventDestinations[].pinpointApplicationArn` | `string` |  |  |  |
 
 ## Field Details
 
@@ -165,20 +167,44 @@ without touching identities or application config. Defaults to true.
 
 - default: `true`
 
-### spec.suppressedReasons
+### spec.suppression
+
+`AwsSesConfigurationSetSuppression`
+
+Whether this set overrides the account's suppression list, and how.
+When a recipient address is on the account suppression list for a
+reason the set suppresses, SES skips sending to it under this set:
+  BOUNCE    -- addresses that previously hard-bounced.
+  COMPLAINT -- addresses whose owners marked mail as spam.
+Omit it to inherit the account's setting. Set it with reasons to
+override with this set's own reasons. Set it with `enabled: false` to
+suppress nothing under this set -- the transactional posture, where a
+password reset must reach an address that once bounced.
+
+- rule: suppression is on but names no reasons - list BOUNCE and/or COMPLAINT in reasons, or set enabled: false to suppress nothing under this set
+- rule: suppression is off but still names reasons - drop reasons, or set enabled: true to suppress on them
+
+### spec.suppression.reasons
 
 `[]string`
 
-The account-level suppression-list reasons this set honors. When a
-recipient address is on the account suppression list for one of these
-reasons, SES silently skips sending to it under this set:
-  BOUNCE    -- addresses that previously hard-bounced.
-  COMPLAINT -- addresses whose owners marked mail as spam.
-Both are strongly recommended for any non-transactional sender; leave
-the list empty to inherit the account-level default instead of
-overriding it.
+Which suppression-list reasons this set honors:
+  - "BOUNCE": skip addresses suppressed for a hard bounce.
+  - "COMPLAINT": skip addresses suppressed for a spam complaint.
+Both together is the recommended posture for anything but
+transactional mail.
 
 - rule: {"repeated":{"unique":true,"items":{"string":{"in":["BOUNCE","COMPLAINT"]}}}}
+
+### spec.suppression.enabled
+
+`bool` · optional (explicit presence)
+
+Whether this set suppresses at all. Unset means on, with the listed
+reasons; `enabled: false` suppresses nothing under this set, whatever
+the account suppresses.
+
+- default: `true`
 
 ### spec.trackingOptions
 
@@ -252,7 +278,7 @@ services. Each destination is its own AWS sub-resource keyed by name,
 materialized per-name by the modules, so entries can be added and
 removed independently without touching the set. Names must be unique.
 
-- rule: exactly one destination must be set: cloud_watch, event_bus, firehose, sns_topic, or pinpoint_application_arn
+- rule: exactly one destination must be set: cloud_watch, event_bus, firehose, or sns_topic
 
 ### spec.eventDestinations[].name
 
@@ -400,13 +426,6 @@ Reference an AwsSnsTopic's topic_arn output or pass a literal ARN.
 
 - references: AwsSnsTopic (`status.outputs.topic_arn`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSnsTopic, name: <that resource's name>, fieldPath: status.outputs.topic_arn}}
-
-### spec.eventDestinations[].pinpointApplicationArn
-
-`string`
-
-Send engagement events to an Amazon Pinpoint project (literal ARN --
-Pinpoint is not modeled in this catalog).
 
 ## Validation Rules
 

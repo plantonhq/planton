@@ -8,6 +8,9 @@ spec:
   # verifies GetEmailIdentity on the domain string. The identity remains
   # PENDING (no DNS verification in E2E) but exists as an AWS resource --
   # SES has no verification waiter, so PENDING never blocks create/destroy.
+  # domain-route53-records writes the identity's DKIM and MAIL FROM records
+  # into the AwsRoute53Zone prerequisite; its verifier checks each record in
+  # the zone and each DKIM target against SES's live SigningHostedZone.
   # Deliberately not in the live scenario: identity policies -- AWS
   # requires the document's Resource to be the identity's own ARN (account
   # + region embedded), which a static committed manifest cannot carry;

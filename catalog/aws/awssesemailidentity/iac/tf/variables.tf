@@ -60,14 +60,16 @@ variable "spec" {
     # Custom MAIL FROM domain configuration. By default SES uses its own
     # bounce domain (amazonses.com) as the envelope MAIL FROM, which fails
     # strict DMARC alignment on SPF; a custom MAIL FROM subdomain (e.g.
-    # "mail.example.com" with its MX + SPF records, composable via
-    # AwsRoute53DnsRecord) aligns the envelope with the sending domain.
+    # "mail.example.com" with its MX + SPF records, written by the module
+    # when route53_hosted_zone_id is set) aligns the envelope with the
+    # sending domain.
     mail_from = optional(object({
       # The custom MAIL FROM domain. Must be a subdomain of the identity's
       # domain (e.g. "mail.example.com" for "example.com"), must not be used
       # to receive mail, and needs an MX record pointing at the regional SES
-      # feedback endpoint plus an SPF TXT record -- both composable with
-      # AwsRoute53DnsRecord.
+      # feedback endpoint plus an SPF TXT record -- both listed in the
+      # dns_records output, and written by the module when
+      # route53_hosted_zone_id is set.
       mail_from_domain = string
 
       # What SES does when the MAIL FROM domain's MX record is missing or
@@ -100,5 +102,22 @@ variable "spec" {
     # its own AWS sub-resource keyed by name, materialized per-name by the
     # modules. Names must be unique.
     policies = optional(any, [])
+
+    # The Route53 public hosted zone the identity's DNS records are written
+    # into. When set, the module creates the three Easy DKIM CNAMEs
+    # ("<token>._domainkey.<domain>" -> "<token>.<the region's DKIM
+    # domain>") and, when mail_from is set, the MAIL FROM domain's MX
+    # ("10 feedback-smtp.<region>.amazonses.com") and SPF TXT
+    # ("v=spf1 include:amazonses.com ~all") records, each written as an
+    # upsert, so a record left from an earlier deploy is adopted. SES then
+    # verifies the domain on its own, usually within minutes. When unset,
+    # nothing is written and the dns_records output lists the same records
+    # for you to publish in your own DNS. The zone must be public and
+    # authoritative for the domain (and for the MAIL FROM subdomain).
+    # BYODKIM's selector record is never written: its public key is yours.
+    # DMARC is a policy of the whole domain and stays yours to publish.
+    # Domain identities only.
+    # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
+    route53_hosted_zone_id = optional(string, "")
   })
 }

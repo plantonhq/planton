@@ -21,6 +21,7 @@ spec:
   reputationMetricsEnabled: true
   deliveryOptions:
     tlsPolicy: REQUIRE
-  suppressedReasons:
-    - BOUNCE
-    - COMPLAINT
+  suppression:
+    reasons:
+      - BOUNCE
+      - COMPLAINT

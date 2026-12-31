@@ -57,3 +57,26 @@ spec:
         reach: target
         privilege: ordinary
         notes: Tag-on-create plus later tag reconciliation and the tag read on every refresh. The service reference scopes all three to many SES resource types; only the identity ARN format is needed here.
+      - sid: WriteIdentityRecords
+        actions:
+          - route53:ChangeResourceRecordSets
+          - route53:ListResourceRecordSets
+        resources:
+          - arn:aws:route53:::hostedzone/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: route53_hosted_zone_id
+        notes: Only when route53_hosted_zone_id is set -- the modules then create and delete the identity's DKIM CNAMEs and MAIL FROM MX and SPF records in that zone (aws_route53_record with allow_overwrite in tf, route53.Record in pulumi). Hardened deployments should scope this to the specific hosted zone's ARN. Hosted-zone ARNs carry no region or account segment.
+      - sid: PollIdentityRecordChanges
+        actions:
+          - route53:GetChange
+        resources:
+          - arn:aws:route53:::change/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: route53_hosted_zone_id
+        notes: The Route 53 record resources wait for their change batches to reach INSYNC by polling GetChange, which authorizes on the change ARN only.

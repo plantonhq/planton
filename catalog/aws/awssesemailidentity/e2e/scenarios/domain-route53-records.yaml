@@ -1,0 +1,33 @@
+# Domain identity that writes its own DNS records: Easy DKIM's three CNAMEs
+# and a custom MAIL FROM domain's MX and SPF records, all into the AwsRoute53Zone
+# prerequisite (a public zone on the RFC-reserved .test TLD, never delegated, so
+# the identity stays PENDING, as the lane expects). The verifier checks every
+# listed record is in the zone with its value after deploy and gone after
+# destroy, and that each DKIM CNAME targets the zone SES itself signs under
+# (GetEmailIdentity's SigningHostedZone), which keeps the modules' regional
+# DKIM table honest.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSesEmailIdentity
+metadata:
+  name: planton-oss-e2e-awssesidentity-records
+  id: planton-oss-e2e-awssesidentity-records
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssesemailidentity
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-prerequisites: "AwsRoute53Zone"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  emailIdentity: ses-records.planton-oss-e2e-prereq.planton.test
+  mailFrom:
+    mailFromDomain: bounce.ses-records.planton-oss-e2e-prereq.planton.test
+  route53HostedZoneId:
+    valueFrom:
+      kind: AwsRoute53Zone
+      name: planton-oss-e2e-prereq.planton.test
+      fieldPath: status.outputs.zone_id

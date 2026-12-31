@@ -24,7 +24,7 @@ spec:
     - field_path: event_destinations
       sku_meter: CloudWatch custom metrics
       pricing_unit: metric-months
-      impact: SES publishes events from the set for free -- the destinations charge. A CloudWatch destination materializes one custom metric per event type per unique dimension value, billed under CloudWatch's own pricing; high-cardinality dimensions (per-campaign tags) multiply the metric count. Firehose, SNS, and Pinpoint destinations bill on those services likewise.
+      impact: SES publishes events from the set for free -- the destinations charge. A CloudWatch destination materializes one custom metric per event type per unique dimension value, billed under CloudWatch's own pricing; high-cardinality dimensions (per-campaign tags) multiply the metric count. Firehose and SNS destinations bill on those services likewise.
     - field_path: sending_enabled
       sku_meter: outbound email
       pricing_unit: emails
@@ -35,6 +35,6 @@ spec:
     - VDM per-email fees start only when vdm_options enables them, proportional to send volume
     - dedicated IP charges ($24.95 per month per standard IP; managed at $15 per month plus per-email fees) bill on the pool named by sending_pool_name, which is created and owned outside this catalog
     - CloudWatch custom metrics created by event destinations and by reputation_metrics_enabled bill under CloudWatch's pricing, per metric per month, in proportion to event-type and dimension cardinality
-    - Firehose ingestion for streamed events bills on the referenced AwsKinesisFirehose; SNS publishes on the referenced AwsSnsTopic; Pinpoint engagement data on that service
+    - Firehose ingestion for streamed events bills on the referenced AwsKinesisFirehose; SNS publishes on the referenced AwsSnsTopic
     - the tracking domain's DNS record (CNAME to the SES tracking endpoint) bills on the AwsRoute53DnsRecord that creates it
   notes: "A configuration set is the policy layer of the SES graph and costs nothing to exist -- TLS posture, suppression overrides, tracking domains, and the sending kill switch are all free configuration. Its cost story is routing: the mail sent under it bills on SES's per-1,000 outbound meter, the VDM override adds a per-email analytics fee, a dedicated IP pool reference points at committed monthly IP spend that lives on the pool, and every event destination hands the bill to the destination service (CloudWatch metrics, Firehose ingestion, SNS deliveries). Nothing on this spec commits a dollar at zero sends -- the fields decide how expensive each email is once sending starts."

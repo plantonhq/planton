@@ -55,7 +55,7 @@ spec:
       field_path: event_destinations
       evidence:
         type: spec_default
-        reference: "Empty means sends under this set emit nothing -- bounces and complaints accumulate invisibly. Each named destination streams chosen event types (SEND, BOUNCE, COMPLAINT, DELIVERY, OPEN, CLICK, ...) into CloudWatch metrics, EventBridge, Firehose, SNS, or Pinpoint; the bounce/complaint feedback loop that keeps a sender off suppression lists is built from exactly these."
+        reference: "Empty means sends under this set emit nothing -- bounces and complaints accumulate invisibly. Each named destination streams chosen event types (SEND, BOUNCE, COMPLAINT, DELIVERY, OPEN, CLICK, ...) into CloudWatch metrics, EventBridge, Firehose, or SNS; the bounce/complaint feedback loop that keeps a sender off suppression lists is built from exactly these."
       notes: reputation_metrics_enabled is the companion switch -- off by AWS default, it publishes the set's bounce and complaint rates to CloudWatch, the numbers SES suspends accounts over.
     - control_id: backup-recovery
       status: not_applicable

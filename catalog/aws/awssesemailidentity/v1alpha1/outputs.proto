@@ -17,17 +17,44 @@ message AwsSesEmailIdentityOutputs {
   // "EMAIL_ADDRESS".
   string identity_type = 3;
 
-  // The identity's verification status at deploy time: "PENDING" until
-  // the DKIM CNAMEs (domain) or the confirmation link (email address)
-  // have been acted on, then "SUCCESS". A PENDING identity exists but
-  // cannot send yet -- publish the dkim_tokens records to complete
-  // domain verification.
+  // The identity's verification status as SES reported it at the last
+  // deploy: "PENDING" until the DKIM CNAMEs (domain) or the confirmation
+  // link (email address) have been acted on, then "SUCCESS". A snapshot,
+  // never refreshed between deploys: SES usually verifies a domain within
+  // minutes of its records being published, so a PENDING here may well be
+  // SUCCESS now. Read the identity live for its current state.
   string verification_status = 4;
 
-  // Easy DKIM's three CNAME tokens. Publish each as
-  // "<token>._domainkey.<domain>" CNAME "<token>.dkim.amazonses.com"
-  // (composable with AwsRoute53DnsRecord); SES flips the identity to
-  // verified once it sees them. Empty for BYODKIM (you publish your own
+  // Easy DKIM's three tokens. Each becomes the CNAME
+  // "<token>._domainkey.<domain>" -> "<token>.<the region's DKIM domain>",
+  // listed whole in dns_records. Empty for BYODKIM (you publish your own
   // selector record) and for email-address identities.
   repeated string dkim_tokens = 5;
+
+  // Every DNS record the identity needs, ready to publish: the three Easy
+  // DKIM CNAMEs, and the MAIL FROM domain's MX and SPF TXT records when
+  // mail_from is set. Written into route53_hosted_zone_id when it is set;
+  // otherwise create them in your DNS, and SES verifies the domain once it
+  // sees them. Empty for email-address identities. BYODKIM's selector
+  // record is not listed (its public key is yours).
+  repeated AwsSesEmailIdentityDnsRecord dns_records = 6;
+}
+
+// One DNS record an SES domain identity needs.
+message AwsSesEmailIdentityDnsRecord {
+  // The fully qualified record name, without a trailing dot
+  // ("abc123._domainkey.example.com", "mail.example.com").
+  string name = 1;
+
+  // The record type: "CNAME" (DKIM), "MX" or "TXT" (MAIL FROM).
+  string type = 2;
+
+  // The record value: the DKIM CNAME's target
+  // ("abc123.dkim.amazonses.com"), the MX host without its priority
+  // ("feedback-smtp.us-west-2.amazonses.com"), or the TXT text without
+  // quotes ("v=spf1 include:amazonses.com ~all").
+  string value = 3;
+
+  // The MX priority (10); 0 for every other type.
+  int32 priority = 4;
 }

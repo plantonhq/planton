@@ -34,18 +34,25 @@ type AwsSesEmailIdentityOutputs struct {
 	// The identity type AWS classified this as: "DOMAIN" or
 	// "EMAIL_ADDRESS".
 	IdentityType string `protobuf:"bytes,3,opt,name=identity_type,json=identityType,proto3" json:"identity_type,omitempty"`
-	// The identity's verification status at deploy time: "PENDING" until
-	// the DKIM CNAMEs (domain) or the confirmation link (email address)
-	// have been acted on, then "SUCCESS". A PENDING identity exists but
-	// cannot send yet -- publish the dkim_tokens records to complete
-	// domain verification.
+	// The identity's verification status as SES reported it at the last
+	// deploy: "PENDING" until the DKIM CNAMEs (domain) or the confirmation
+	// link (email address) have been acted on, then "SUCCESS". A snapshot,
+	// never refreshed between deploys: SES usually verifies a domain within
+	// minutes of its records being published, so a PENDING here may well be
+	// SUCCESS now. Read the identity live for its current state.
 	VerificationStatus string `protobuf:"bytes,4,opt,name=verification_status,json=verificationStatus,proto3" json:"verification_status,omitempty"`
-	// Easy DKIM's three CNAME tokens. Publish each as
-	// "<token>._domainkey.<domain>" CNAME "<token>.dkim.amazonses.com"
-	// (composable with AwsRoute53DnsRecord); SES flips the identity to
-	// verified once it sees them. Empty for BYODKIM (you publish your own
+	// Easy DKIM's three tokens. Each becomes the CNAME
+	// "<token>._domainkey.<domain>" -> "<token>.<the region's DKIM domain>",
+	// listed whole in dns_records. Empty for BYODKIM (you publish your own
 	// selector record) and for email-address identities.
-	DkimTokens    []string `protobuf:"bytes,5,rep,name=dkim_tokens,json=dkimTokens,proto3" json:"dkim_tokens,omitempty"`
+	DkimTokens []string `protobuf:"bytes,5,rep,name=dkim_tokens,json=dkimTokens,proto3" json:"dkim_tokens,omitempty"`
+	// Every DNS record the identity needs, ready to publish: the three Easy
+	// DKIM CNAMEs, and the MAIL FROM domain's MX and SPF TXT records when
+	// mail_from is set. Written into route53_hosted_zone_id when it is set;
+	// otherwise create them in your DNS, and SES verifies the domain once it
+	// sees them. Empty for email-address identities. BYODKIM's selector
+	// record is not listed (its public key is yours).
+	DnsRecords    []*AwsSesEmailIdentityDnsRecord `protobuf:"bytes,6,rep,name=dns_records,json=dnsRecords,proto3" json:"dns_records,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -115,18 +122,109 @@ func (x *AwsSesEmailIdentityOutputs) GetDkimTokens() []string {
 	return nil
 }
 
+func (x *AwsSesEmailIdentityOutputs) GetDnsRecords() []*AwsSesEmailIdentityDnsRecord {
+	if x != nil {
+		return x.DnsRecords
+	}
+	return nil
+}
+
+// One DNS record an SES domain identity needs.
+type AwsSesEmailIdentityDnsRecord struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The fully qualified record name, without a trailing dot
+	// ("abc123._domainkey.example.com", "mail.example.com").
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The record type: "CNAME" (DKIM), "MX" or "TXT" (MAIL FROM).
+	Type string `protobuf:"bytes,2,opt,name=type,proto3" json:"type,omitempty"`
+	// The record value: the DKIM CNAME's target
+	// ("abc123.dkim.amazonses.com"), the MX host without its priority
+	// ("feedback-smtp.us-west-2.amazonses.com"), or the TXT text without
+	// quotes ("v=spf1 include:amazonses.com ~all").
+	Value string `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
+	// The MX priority (10); 0 for every other type.
+	Priority      int32 `protobuf:"varint,4,opt,name=priority,proto3" json:"priority,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AwsSesEmailIdentityDnsRecord) Reset() {
+	*x = AwsSesEmailIdentityDnsRecord{}
+	mi := &file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AwsSesEmailIdentityDnsRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AwsSesEmailIdentityDnsRecord) ProtoMessage() {}
+
+func (x *AwsSesEmailIdentityDnsRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AwsSesEmailIdentityDnsRecord.ProtoReflect.Descriptor instead.
+func (*AwsSesEmailIdentityDnsRecord) Descriptor() ([]byte, []int) {
+	return file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AwsSesEmailIdentityDnsRecord) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AwsSesEmailIdentityDnsRecord) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *AwsSesEmailIdentityDnsRecord) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *AwsSesEmailIdentityDnsRecord) GetPriority() int32 {
+	if x != nil {
+		return x.Priority
+	}
+	return 0
+}
+
 var File_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/aws/awssesemailidentity/v1alpha1/outputs.proto\x12,dev.planton.aws.awssesemailidentity.v1alpha1\"\xdd\x01\n" +
+	"6catalog/aws/awssesemailidentity/v1alpha1/outputs.proto\x12,dev.planton.aws.awssesemailidentity.v1alpha1\"\xca\x02\n" +
 	"\x1aAwsSesEmailIdentityOutputs\x12!\n" +
 	"\fidentity_arn\x18\x01 \x01(\tR\videntityArn\x12%\n" +
 	"\x0eemail_identity\x18\x02 \x01(\tR\remailIdentity\x12#\n" +
 	"\ridentity_type\x18\x03 \x01(\tR\fidentityType\x12/\n" +
 	"\x13verification_status\x18\x04 \x01(\tR\x12verificationStatus\x12\x1f\n" +
 	"\vdkim_tokens\x18\x05 \x03(\tR\n" +
-	"dkimTokensB\xf8\x02\n" +
+	"dkimTokens\x12k\n" +
+	"\vdns_records\x18\x06 \x03(\v2J.dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityDnsRecordR\n" +
+	"dnsRecords\"x\n" +
+	"\x1cAwsSesEmailIdentityDnsRecord\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04type\x18\x02 \x01(\tR\x04type\x12\x14\n" +
+	"\x05value\x18\x03 \x01(\tR\x05value\x12\x1a\n" +
+	"\bpriority\x18\x04 \x01(\x05R\bpriorityB\xf8\x02\n" +
 	"0com.dev.planton.aws.awssesemailidentity.v1alpha1B\fOutputsProtoP\x01Zagithub.com/plantonhq/planton/catalog/aws/awssesemailidentity/v1alpha1;awssesemailidentityv1alpha1\xa2\x02\x04DPAA\xaa\x02,Dev.Planton.Aws.Awssesemailidentity.V1alpha1\xca\x02,Dev\\Planton\\Aws\\Awssesemailidentity\\V1alpha1\xe2\x028Dev\\Planton\\Aws\\Awssesemailidentity\\V1alpha1\\GPBMetadata\xea\x020Dev::Planton::Aws::Awssesemailidentity::V1alpha1b\x06proto3"
 
 var (
@@ -141,16 +239,18 @@ func file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_rawDescGZIP() [
 	return file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_rawDescData
 }
 
-var file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
 var file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_goTypes = []any{
-	(*AwsSesEmailIdentityOutputs)(nil), // 0: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityOutputs
+	(*AwsSesEmailIdentityOutputs)(nil),   // 0: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityOutputs
+	(*AwsSesEmailIdentityDnsRecord)(nil), // 1: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityDnsRecord
 }
 var file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_depIdxs = []int32{
-	0, // [0:0] is the sub-list for method output_type
-	0, // [0:0] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	1, // 0: dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityOutputs.dns_records:type_name -> dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentityDnsRecord
+	1, // [1:1] is the sub-list for method output_type
+	1, // [1:1] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_init() }
@@ -164,7 +264,7 @@ func file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_rawDesc), len(file_catalog_aws_awssesemailidentity_v1alpha1_outputs_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

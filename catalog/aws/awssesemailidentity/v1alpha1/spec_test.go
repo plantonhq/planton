@@ -77,6 +77,33 @@ var _ = ginkgo.Describe("AwsSesEmailIdentitySpec validations", func() {
 		})
 	})
 
+	ginkgo.Context("CEL: route53_zone_requires_domain_identity", func() {
+		ginkgo.It("accepts a Route53 zone reference on a domain identity", func() {
+			input := minimalIdentity()
+			input.Spec.Route53HostedZoneId = &fkv1.StringValueOrRef{
+				LiteralOrRef: &fkv1.StringValueOrRef_ValueFrom{
+					ValueFrom: &fkv1.ValueFromRef{
+						Kind:      catalogkind.CatalogKind_AwsRoute53Zone,
+						Name:      "example-com",
+						FieldPath: "status.outputs.zone_id",
+					},
+				},
+			}
+			gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+		})
+
+		ginkgo.It("fails when a Route53 zone is set on an email-address identity", func() {
+			input := minimalIdentity()
+			input.Spec.EmailIdentity = "sender@example.com"
+			input.Spec.Route53HostedZoneId = &fkv1.StringValueOrRef{
+				LiteralOrRef: &fkv1.StringValueOrRef_Value{Value: "Z0123456789ABCDEFGHIJ"},
+			}
+			err := protovalidate.Validate(input)
+			gomega.Expect(err).NotTo(gomega.BeNil())
+			gomega.Expect(err.Error()).To(gomega.ContainSubstring("route53_hosted_zone_id can only be set on a domain identity"))
+		})
+	})
+
 	ginkgo.Context("CEL: policy_names_unique", func() {
 		ginkgo.It("fails when policy names are duplicated", func() {
 			policyDoc, err := structpb.NewStruct(map[string]any{

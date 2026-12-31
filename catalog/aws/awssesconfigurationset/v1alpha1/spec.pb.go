@@ -39,7 +39,7 @@ const (
 // Event publishing is where SES becomes observable: each named event
 // destination streams a chosen set of email events (sends, bounces,
 // complaints, opens, clicks, ...) into CloudWatch metrics, EventBridge,
-// Kinesis Firehose, SNS, or Pinpoint. Bounce/complaint feedback loops --
+// Kinesis Firehose, or SNS. Bounce/complaint feedback loops --
 // the difference between a healthy sender reputation and a suspended
 // account -- are built from exactly these destinations.
 type AwsSesConfigurationSetSpec struct {
@@ -61,17 +61,18 @@ type AwsSesConfigurationSetSpec struct {
 	// that use the set (e.g. when a compromised key is spraying spam)
 	// without touching identities or application config. Defaults to true.
 	SendingEnabled *bool `protobuf:"varint,4,opt,name=sending_enabled,json=sendingEnabled,proto3,oneof" json:"sending_enabled,omitempty"`
-	// The account-level suppression-list reasons this set honors. When a
-	// recipient address is on the account suppression list for one of these
-	// reasons, SES silently skips sending to it under this set:
+	// Whether this set overrides the account's suppression list, and how.
+	// When a recipient address is on the account suppression list for a
+	// reason the set suppresses, SES skips sending to it under this set:
 	//
 	//	BOUNCE    -- addresses that previously hard-bounced.
 	//	COMPLAINT -- addresses whose owners marked mail as spam.
 	//
-	// Both are strongly recommended for any non-transactional sender; leave
-	// the list empty to inherit the account-level default instead of
-	// overriding it.
-	SuppressedReasons []string `protobuf:"bytes,5,rep,name=suppressed_reasons,json=suppressedReasons,proto3" json:"suppressed_reasons,omitempty"`
+	// Omit it to inherit the account's setting. Set it with reasons to
+	// override with this set's own reasons. Set it with `enabled: false` to
+	// suppress nothing under this set -- the transactional posture, where a
+	// password reset must reach an address that once bounced.
+	Suppression *AwsSesConfigurationSetSuppression `protobuf:"bytes,5,opt,name=suppression,proto3" json:"suppression,omitempty"`
 	// Custom open/click tracking configuration. SES rewrites links and
 	// embeds a tracking pixel through its own domain by default; setting a
 	// custom redirect domain keeps tracking URLs on YOUR domain (a CNAME to
@@ -149,9 +150,9 @@ func (x *AwsSesConfigurationSetSpec) GetSendingEnabled() bool {
 	return false
 }
 
-func (x *AwsSesConfigurationSetSpec) GetSuppressedReasons() []string {
+func (x *AwsSesConfigurationSetSpec) GetSuppression() *AwsSesConfigurationSetSuppression {
 	if x != nil {
-		return x.SuppressedReasons
+		return x.Suppression
 	}
 	return nil
 }
@@ -430,12 +431,9 @@ type AwsSesConfigurationSetEventDestination struct {
 	// Publish each event as an SNS message -- the classic bounce/complaint
 	// feedback-loop wiring (subscribe a queue or webhook to the topic).
 	// Reference an AwsSnsTopic's topic_arn output or pass a literal ARN.
-	SnsTopic *v1.StringValueOrRef `protobuf:"bytes,7,opt,name=sns_topic,json=snsTopic,proto3" json:"sns_topic,omitempty"`
-	// Send engagement events to an Amazon Pinpoint project (literal ARN --
-	// Pinpoint is not modeled in this catalog).
-	PinpointApplicationArn string `protobuf:"bytes,8,opt,name=pinpoint_application_arn,json=pinpointApplicationArn,proto3" json:"pinpoint_application_arn,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	SnsTopic      *v1.StringValueOrRef `protobuf:"bytes,7,opt,name=sns_topic,json=snsTopic,proto3" json:"sns_topic,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AwsSesConfigurationSetEventDestination) Reset() {
@@ -515,13 +513,6 @@ func (x *AwsSesConfigurationSetEventDestination) GetSnsTopic() *v1.StringValueOr
 		return x.SnsTopic
 	}
 	return nil
-}
-
-func (x *AwsSesConfigurationSetEventDestination) GetPinpointApplicationArn() string {
-	if x != nil {
-		return x.PinpointApplicationArn
-	}
-	return ""
 }
 
 // AwsSesConfigurationSetEventDestinationCloudWatch publishes events as
@@ -706,17 +697,81 @@ func (x *AwsSesConfigurationSetEventDestinationFirehose) GetIamRole() *v1.String
 	return nil
 }
 
+// AwsSesConfigurationSetSuppression overrides the account's suppression
+// list for mail sent through this set: `enabled: true` (the default) with
+// the reasons that suppress, or `enabled: false` to suppress nothing.
+type AwsSesConfigurationSetSuppression struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Which suppression-list reasons this set honors:
+	//   - "BOUNCE": skip addresses suppressed for a hard bounce.
+	//   - "COMPLAINT": skip addresses suppressed for a spam complaint.
+	//
+	// Both together is the recommended posture for anything but
+	// transactional mail.
+	Reasons []string `protobuf:"bytes,1,rep,name=reasons,proto3" json:"reasons,omitempty"`
+	// Whether this set suppresses at all. Unset means on, with the listed
+	// reasons; `enabled: false` suppresses nothing under this set, whatever
+	// the account suppresses.
+	Enabled       *bool `protobuf:"varint,2,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AwsSesConfigurationSetSuppression) Reset() {
+	*x = AwsSesConfigurationSetSuppression{}
+	mi := &file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AwsSesConfigurationSetSuppression) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AwsSesConfigurationSetSuppression) ProtoMessage() {}
+
+func (x *AwsSesConfigurationSetSuppression) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AwsSesConfigurationSetSuppression.ProtoReflect.Descriptor instead.
+func (*AwsSesConfigurationSetSuppression) Descriptor() ([]byte, []int) {
+	return file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *AwsSesConfigurationSetSuppression) GetReasons() []string {
+	if x != nil {
+		return x.Reasons
+	}
+	return nil
+}
+
+func (x *AwsSesConfigurationSetSuppression) GetEnabled() bool {
+	if x != nil && x.Enabled != nil {
+		return *x.Enabled
+	}
+	return false
+}
+
 var File_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"6catalog/aws/awssesconfigurationset/v1alpha1/spec.proto\x12/dev.planton.aws.awssesconfigurationset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc4\a\n" +
+	"6catalog/aws/awssesconfigurationset/v1alpha1/spec.proto\x12/dev.planton.aws.awssesconfigurationset.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xea\a\n" +
 	"\x1aAwsSesConfigurationSetSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12\x81\x01\n" +
 	"\x10delivery_options\x18\x02 \x01(\v2V.dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetDeliveryOptionsR\x0fdeliveryOptions\x12<\n" +
 	"\x1areputation_metrics_enabled\x18\x03 \x01(\bR\x18reputationMetricsEnabled\x126\n" +
-	"\x0fsending_enabled\x18\x04 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x0esendingEnabled\x88\x01\x01\x12N\n" +
-	"\x12suppressed_reasons\x18\x05 \x03(\tB\x1f\xbaH\x1c\x92\x01\x19\x18\x01\"\x15r\x13R\x06BOUNCER\tCOMPLAINTR\x11suppressedReasons\x12\x81\x01\n" +
+	"\x0fsending_enabled\x18\x04 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\x0esendingEnabled\x88\x01\x01\x12t\n" +
+	"\vsuppression\x18\x05 \x01(\v2R.dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSuppressionR\vsuppression\x12\x81\x01\n" +
 	"\x10tracking_options\x18\x06 \x01(\v2V.dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetTrackingOptionsR\x0ftrackingOptions\x12r\n" +
 	"\vvdm_options\x18\a \x01(\v2Q.dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetVdmOptionsR\n" +
 	"vdmOptions\x12\x86\x01\n" +
@@ -738,7 +793,7 @@ const file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDesc = "" +
 	"\x1aengagement_metrics_enabled\x18\x01 \x01(\bB\t\x8a\xa6\x1d\x05falseH\x00R\x18engagementMetricsEnabled\x88\x01\x01\x12Y\n" +
 	"!optimized_shared_delivery_enabled\x18\x02 \x01(\bB\t\x8a\xa6\x1d\x05falseH\x01R\x1eoptimizedSharedDeliveryEnabled\x88\x01\x01B\x1d\n" +
 	"\x1b_engagement_metrics_enabledB$\n" +
-	"\"_optimized_shared_delivery_enabled\"\x8b\t\n" +
+	"\"_optimized_shared_delivery_enabled\"\x91\b\n" +
 	"&AwsSesConfigurationSetEventDestination\x122\n" +
 	"\x04name\x18\x01 \x01(\tB\x1e\xbaH\x1b\xc8\x01\x01r\x16\x10\x01\x18@2\x10^[a-zA-Z0-9_-]+$R\x04name\x12'\n" +
 	"\aenabled\x18\x02 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01\x12\xa9\x01\n" +
@@ -747,9 +802,8 @@ const file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDesc = "" +
 	"cloudWatch\x12t\n" +
 	"\tevent_bus\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\x83\b\x92\xd4a\x16status.outputs.bus_arn\x98\xd4a\x01R\beventBus\x12{\n" +
 	"\bfirehose\x18\x06 \x01(\v2_.dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationFirehoseR\bfirehose\x12r\n" +
-	"\tsns_topic\x18\a \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB!\x88\xd4a\x82\b\x92\xd4a\x18status.outputs.topic_arnR\bsnsTopic\x128\n" +
-	"\x18pinpoint_application_arn\x18\b \x01(\tR\x16pinpointApplicationArn:\xa5\x02\xbaH\xa1\x02\x1a\x9e\x02\n" +
-	"\x17exactly_one_destination\x12mexactly one destination must be set: cloud_watch, event_bus, firehose, sns_topic, or pinpoint_application_arn\x1a\x93\x01[has(this.cloud_watch), has(this.event_bus), has(this.firehose), has(this.sns_topic), this.pinpoint_application_arn != ''].filter(x, x).size() == 1B\n" +
+	"\tsns_topic\x18\a \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB!\x88\xd4a\x82\b\x92\xd4a\x18status.outputs.topic_arnR\bsnsTopic:\xe5\x01\xbaH\xe1\x01\x1a\xde\x01\n" +
+	"\x17exactly_one_destination\x12Sexactly one destination must be set: cloud_watch, event_bus, firehose, or sns_topic\x1an[has(this.cloud_watch), has(this.event_bus), has(this.firehose), has(this.sns_topic)].filter(x, x).size() == 1B\n" +
 	"\n" +
 	"\b_enabled\"\xcc\x01\n" +
 	"0AwsSesConfigurationSetEventDestinationCloudWatch\x12\x97\x01\n" +
@@ -764,7 +818,14 @@ const file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDesc = "" +
 	"\xc8\x01\x01r\x05\x10\x01\x18\x80\x02R\fdefaultValue\"\xb8\x02\n" +
 	".AwsSesConfigurationSetEventDestinationFirehose\x12\x8e\x01\n" +
 	"\x0fdelivery_stream\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB1\xbaH\x03\xc8\x01\x01\x88\xd4a\xa5\b\x92\xd4a\"status.outputs.delivery_stream_arnR\x0edeliveryStream\x12u\n" +
-	"\biam_role\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xbaH\x03\xc8\x01\x01\x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\aiamRoleB\x8a\x03\n" +
+	"\biam_role\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xbaH\x03\xc8\x01\x01\x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\aiamRole\"\xda\x04\n" +
+	"!AwsSesConfigurationSetSuppression\x129\n" +
+	"\areasons\x18\x01 \x03(\tB\x1f\xbaH\x1c\x92\x01\x19\x18\x01\"\x15r\x13R\x06BOUNCER\tCOMPLAINTR\areasons\x12'\n" +
+	"\aenabled\x18\x02 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x00R\aenabled\x88\x01\x01:\xc4\x03\xbaH\xc0\x03\x1a\xf0\x01\n" +
+	" suppression_on_names_its_reasons\x12\x8a\x01suppression is on but names no reasons - list BOUNCE and/or COMPLAINT in reasons, or set enabled: false to suppress nothing under this set\x1a?(has(this.enabled) && !this.enabled) || this.reasons.size() > 0\x1a\xca\x01\n" +
+	" suppression_off_names_no_reasons\x12csuppression is off but still names reasons - drop reasons, or set enabled: true to suppress on them\x1aA!(has(this.enabled) && !this.enabled) || this.reasons.size() == 0B\n" +
+	"\n" +
+	"\b_enabledB\x8a\x03\n" +
 	"3com.dev.planton.aws.awssesconfigurationset.v1alpha1B\tSpecProtoP\x01Zggithub.com/plantonhq/planton/catalog/aws/awssesconfigurationset/v1alpha1;awssesconfigurationsetv1alpha1\xa2\x02\x04DPAA\xaa\x02/Dev.Planton.Aws.Awssesconfigurationset.V1alpha1\xca\x02/Dev\\Planton\\Aws\\Awssesconfigurationset\\V1alpha1\xe2\x02;Dev\\Planton\\Aws\\Awssesconfigurationset\\V1alpha1\\GPBMetadata\xea\x023Dev::Planton::Aws::Awssesconfigurationset::V1alpha1b\x06proto3"
 
 var (
@@ -779,7 +840,7 @@ func file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDescGZIP() [
 	return file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_goTypes = []any{
 	(*AwsSesConfigurationSetSpec)(nil),                                // 0: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec
 	(*AwsSesConfigurationSetDeliveryOptions)(nil),                     // 1: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetDeliveryOptions
@@ -789,25 +850,27 @@ var file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_goTypes = []any{
 	(*AwsSesConfigurationSetEventDestinationCloudWatch)(nil),          // 5: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationCloudWatch
 	(*AwsSesConfigurationSetEventDestinationCloudWatchDimension)(nil), // 6: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationCloudWatchDimension
 	(*AwsSesConfigurationSetEventDestinationFirehose)(nil),            // 7: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationFirehose
-	(*v1.StringValueOrRef)(nil),                                       // 8: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*AwsSesConfigurationSetSuppression)(nil),                         // 8: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSuppression
+	(*v1.StringValueOrRef)(nil),                                       // 9: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_depIdxs = []int32{
 	1,  // 0: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec.delivery_options:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetDeliveryOptions
-	2,  // 1: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec.tracking_options:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetTrackingOptions
-	3,  // 2: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec.vdm_options:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetVdmOptions
-	4,  // 3: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec.event_destinations:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination
-	5,  // 4: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.cloud_watch:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationCloudWatch
-	8,  // 5: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.event_bus:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	7,  // 6: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.firehose:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationFirehose
-	8,  // 7: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.sns_topic:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	6,  // 8: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationCloudWatch.dimensions:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationCloudWatchDimension
-	8,  // 9: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationFirehose.delivery_stream:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	8,  // 10: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationFirehose.iam_role:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	8,  // 1: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec.suppression:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSuppression
+	2,  // 2: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec.tracking_options:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetTrackingOptions
+	3,  // 3: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec.vdm_options:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetVdmOptions
+	4,  // 4: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetSpec.event_destinations:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination
+	5,  // 5: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.cloud_watch:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationCloudWatch
+	9,  // 6: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.event_bus:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	7,  // 7: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.firehose:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationFirehose
+	9,  // 8: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.sns_topic:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	6,  // 9: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationCloudWatch.dimensions:type_name -> dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationCloudWatchDimension
+	9,  // 10: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationFirehose.delivery_stream:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	9,  // 11: dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestinationFirehose.iam_role:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_init() }
@@ -820,13 +883,14 @@ func file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_init() {
 	file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
 	file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
 	file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
+	file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDesc), len(file_catalog_aws_awssesconfigurationset_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

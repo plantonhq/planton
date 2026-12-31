@@ -12,16 +12,17 @@ import "shared/options/options.proto";
 // mail FROM.
 //
 // An identity is the trust anchor of the SES graph. A DOMAIN identity is
-// the production shape -- it verifies through DNS (the dkim_tokens
-// output composes directly into AwsRoute53DnsRecord CNAMEs), signs mail
-// with DKIM, covers every address at the domain, and unlocks a custom
-// MAIL FROM domain for aligned SPF. An EMAIL_ADDRESS identity verifies
+// the production shape -- it verifies through DNS (set
+// route53_hosted_zone_id and the identity writes its own DKIM and MAIL
+// FROM records; otherwise the dns_records output lists every record to
+// publish), signs mail with DKIM, covers every address at the domain, and
+// unlocks a custom MAIL FROM domain for aligned SPF. An EMAIL_ADDRESS identity verifies
 // through a confirmation link sent to the mailbox -- quick for testing,
 // but it cannot carry its own DKIM configuration.
 //
 // The identity composes with AwsSesConfigurationSet (its default sending
-// rules and event destinations) and with AwsRoute53DnsRecord (DKIM CNAMEs
-// and the MAIL FROM domain's MX/SPF records).
+// rules and event destinations) and with AwsRoute53Zone (the public zone
+// its DNS records are written into).
 message AwsSesEmailIdentitySpec {
   // The AWS region where the identity is created. SES identities are
   // regional: verify the same domain in each region you send from.
@@ -60,8 +61,9 @@ message AwsSesEmailIdentitySpec {
   // Custom MAIL FROM domain configuration. By default SES uses its own
   // bounce domain (amazonses.com) as the envelope MAIL FROM, which fails
   // strict DMARC alignment on SPF; a custom MAIL FROM subdomain (e.g.
-  // "mail.example.com" with its MX + SPF records, composable via
-  // AwsRoute53DnsRecord) aligns the envelope with the sending domain.
+  // "mail.example.com" with its MX + SPF records, written by the module
+  // when route53_hosted_zone_id is set) aligns the envelope with the
+  // sending domain.
   AwsSesEmailIdentityMailFrom mail_from = 5;
 
   // Whether bounce and complaint notifications are forwarded by email to
@@ -85,12 +87,40 @@ message AwsSesEmailIdentitySpec {
   // modules. Names must be unique.
   repeated AwsSesEmailIdentityPolicy policies = 7;
 
+  // The Route53 public hosted zone the identity's DNS records are written
+  // into. When set, the module creates the three Easy DKIM CNAMEs
+  // ("<token>._domainkey.<domain>" -> "<token>.<the region's DKIM
+  // domain>") and, when mail_from is set, the MAIL FROM domain's MX
+  // ("10 feedback-smtp.<region>.amazonses.com") and SPF TXT
+  // ("v=spf1 include:amazonses.com ~all") records, each written as an
+  // upsert, so a record left from an earlier deploy is adopted. SES then
+  // verifies the domain on its own, usually within minutes. When unset,
+  // nothing is written and the dns_records output lists the same records
+  // for you to publish in your own DNS. The zone must be public and
+  // authoritative for the domain (and for the MAIL FROM subdomain).
+  // BYODKIM's selector record is never written: its public key is yours.
+  // DMARC is a policy of the whole domain and stays yours to publish.
+  // Domain identities only.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef route53_hosted_zone_id = 8 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsRoute53Zone,
+    (dev.planton.shared.foreignkey.v1.containment_exempt) = true,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.zone_id"
+  ];
+
   // DKIM configuration only applies to DOMAIN identities -- AWS rejects
   // PutEmailIdentityDkimSigningAttributes for email-address identities.
   option (buf.validate.message).cel = {
     id: "dkim_requires_domain_identity"
     message: "dkim_signing can only be set on a domain identity (email-address identities inherit the domain's DKIM)"
     expression: "!has(this.dkim_signing) || !this.email_identity.contains('@')"
+  };
+
+  // An email-address identity has no DNS records of its own: it verifies
+  // through a confirmation link sent to the mailbox.
+  option (buf.validate.message).cel = {
+    id: "route53_zone_requires_domain_identity"
+    message: "route53_hosted_zone_id can only be set on a domain identity (an email-address identity verifies through its mailbox, not DNS)"
+    expression: "!has(this.route53_hosted_zone_id) || !this.email_identity.contains('@')"
   };
 
   // Identity policies are keyed by `name` -- each is its own AWS
@@ -105,8 +135,9 @@ message AwsSesEmailIdentitySpec {
 // AwsSesEmailIdentityDkimSigning selects how mail from this identity is
 // DKIM-signed. Exactly one arm:
 //   Easy DKIM -- set next_signing_key_length (or nothing): AWS generates
-//       and rotates the key pair; the dkim_tokens output carries the
-//       three CNAME names to publish in DNS.
+//       and rotates the key pair; the dns_records output carries the
+//       three CNAMEs to publish (or the module writes them, with
+//       route53_hosted_zone_id).
 //   BYODKIM   -- set domain_signing_private_key + domain_signing_selector:
 //       you own the key pair and publish the public key yourself at
 //       <selector>._domainkey.<domain>.
@@ -170,8 +201,9 @@ message AwsSesEmailIdentityMailFrom {
   // The custom MAIL FROM domain. Must be a subdomain of the identity's
   // domain (e.g. "mail.example.com" for "example.com"), must not be used
   // to receive mail, and needs an MX record pointing at the regional SES
-  // feedback endpoint plus an SPF TXT record -- both composable with
-  // AwsRoute53DnsRecord.
+  // feedback endpoint plus an SPF TXT record -- both listed in the
+  // dns_records output, and written by the module when
+  // route53_hosted_zone_id is set.
   string mail_from_domain = 1 [
     (buf.validate.field).required = true,
     (buf.validate.field).string.max_len = 253

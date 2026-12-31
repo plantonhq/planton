@@ -17,6 +17,7 @@ type EmailIdentityResult struct {
 	IdentityType       pulumi.StringOutput
 	VerificationStatus pulumi.StringOutput
 	DkimTokens         pulumi.StringArrayOutput
+	DnsRecords         pulumi.MapArrayOutput
 }
 
 // emailIdentity creates the SESv2 email identity and its mail-from, feedback,
@@ -130,11 +131,16 @@ func emailIdentity(
 		}
 	}
 
+	if err := writeDnsRecords(ctx, locals, createdIdentity, provider); err != nil {
+		return nil, err
+	}
+
 	return &EmailIdentityResult{
 		Arn:                createdIdentity.Arn,
 		EmailIdentity:      createdIdentity.EmailIdentity,
 		IdentityType:       createdIdentity.IdentityType,
 		VerificationStatus: createdIdentity.VerificationStatus,
 		DkimTokens:         createdIdentity.DkimSigningAttributes.Tokens(),
+		DnsRecords:         dnsRecords(locals, createdIdentity),
 	}, nil
 }

@@ -26,6 +26,7 @@ func Resources(ctx *pulumi.Context, iacInput *awssesemailidentityv1alpha1.AwsSes
 	ctx.Export(OpIdentityType, result.IdentityType)
 	ctx.Export(OpVerificationStatus, result.VerificationStatus)
 	ctx.Export(OpDkimTokens, result.DkimTokens)
+	ctx.Export(OpDnsRecords, result.DnsRecords)
 
 	return nil
 }

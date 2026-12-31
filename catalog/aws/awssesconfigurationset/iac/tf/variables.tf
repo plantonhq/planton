@@ -55,15 +55,28 @@ variable "spec" {
     # without touching identities or application config. Defaults to true.
     sending_enabled = optional(bool)
 
-    # The account-level suppression-list reasons this set honors. When a
-    # recipient address is on the account suppression list for one of these
-    # reasons, SES silently skips sending to it under this set:
+    # Whether this set overrides the account's suppression list, and how.
+    # When a recipient address is on the account suppression list for a
+    # reason the set suppresses, SES skips sending to it under this set:
     #   BOUNCE    -- addresses that previously hard-bounced.
     #   COMPLAINT -- addresses whose owners marked mail as spam.
-    # Both are strongly recommended for any non-transactional sender; leave
-    # the list empty to inherit the account-level default instead of
-    # overriding it.
-    suppressed_reasons = optional(list(string), [])
+    # Omit it to inherit the account's setting. Set it with reasons to
+    # override with this set's own reasons. Set it with `enabled: false` to
+    # suppress nothing under this set -- the transactional posture, where a
+    # password reset must reach an address that once bounced.
+    suppression = optional(object({
+      # Which suppression-list reasons this set honors:
+      #   - "BOUNCE": skip addresses suppressed for a hard bounce.
+      #   - "COMPLAINT": skip addresses suppressed for a spam complaint.
+      # Both together is the recommended posture for anything but
+      # transactional mail.
+      reasons = optional(list(string), [])
+
+      # Whether this set suppresses at all. Unset means on, with the listed
+      # reasons; `enabled: false` suppresses nothing under this set, whatever
+      # the account suppresses.
+      enabled = optional(bool)
+    }))
 
     # Custom open/click tracking configuration. SES rewrites links and
     # embeds a tracking pixel through its own domain by default; setting a
@@ -189,10 +202,6 @@ variable "spec" {
       # Reference an AwsSnsTopic's topic_arn output or pass a literal ARN.
       # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
       sns_topic = optional(string, "")
-
-      # Send engagement events to an Amazon Pinpoint project (literal ARN --
-      # Pinpoint is not modeled in this catalog).
-      pinpoint_application_arn = optional(string, "")
     })), [])
   })
 }

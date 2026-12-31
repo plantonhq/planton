@@ -106,6 +106,7 @@ go_library(
         "secretsmanager_secret.go",
         "security_group.go",
         "ses.go",
+        "ses_email_identity_records.go",
         "settings_singletons.go",
         "sns_subscription.go",
         "sns_topic.go",
