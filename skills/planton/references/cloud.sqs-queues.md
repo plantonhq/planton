@@ -44,7 +44,7 @@ planton sqs consumers orders-queue-url-or-arn
 - **Lambda triggers** (each with its state, batch size, batching window and whether it reports partial batch failures) and **EventBridge pipes**, each named by its Planton component when exactly one you may see deploys it. Workers on ECS, EC2 or Kubernetes poll SQS without SQS knowing them, so no tool can list them; the answer says so once.
 - **AWS's two recommendations, in AWS's numbers:** a visibility timeout at least six times the function's timeout, and a redrive limit of at least 5 with a Lambda consumer (throttled invocations alone can otherwise dead-letter valid messages). Only a failing check is named.
 - **"Lambda reports no errors."** With partial batch responses on, a failed message is a normal reply, so the function's Errors metric stays 0 while messages dead-letter. When the dead-letter queue fills and the function reports no errors, believe the dead-letter queue, and compare received with deleted.
-- **Producers:** the Planton components that send to the queue (an SNS subscription, an EventBridge rule, a pipe's target), each with whether the queue's policy lets it send. Producers outside Planton aren't guessed.
+- **Producers:** the Planton components that send to the queue (an SNS subscription, an EventBridge rule, a pipe's target), each with whether the queue lets it send: its policy first, then its KMS key, judged the same way the SNS view judges a subscribed queue. A queue under AWS's managed key for SQS (`alias/aws/sqs`) reads "the queue's key doesn't let it send" even when its policy admits the producer, because no service may use that key; when the queue refuses, the answer says what it is missing. Producers outside Planton aren't guessed.
 
 ## Metrics
 
