@@ -286,6 +286,24 @@ planton eventbridge send -r AwsEventBridgeBus/<slug> --env <env> --source <sourc
 
 Testing a pattern sends nothing. Sending a test event is the person's act, never an agent's: test it on the bus first and hand them the command. The whole craft and who may do what are `cloud.eventbridge.md`.
 
+## Amazon SNS topics Planton deployed
+
+```bash
+planton sns topic <topic-arn>                                    # the topic: type, encryption, SNS's subscription counts
+planton sns subscriptions -r AwsSnsTopic/<slug> --env <env>      # every subscription, and whether each will get its messages
+planton sns test-filter -r AwsSnsTopic/<slug> --env <env> --attribute <name>=String:<value>  # Reaches or Filtered out; nothing is sent
+planton sns metrics -r AwsSnsTopic/<slug> --env <env> --range 1d  # published, delivered, filtered out, failed
+planton sns delivery-logs -r AwsSnsTopic/<slug> --env <env> --range 3h  # whether it can log, then each delivery in AWS's words
+planton sns access-policy -r AwsSnsTopic/<slug> --env <env>      # who may publish and subscribe, in sentences
+planton sns settings -r AwsSnsTopic/<slug> --env <env>           # each setting beside Planton's record
+planton sns endpoint -r AwsSnsSubscription/<slug> --env <env>    # one whole endpoint: a recorded read
+planton sns access-log -r AwsSnsTopic/<slug> --env <env> --act publish  # who looked, read or published through Planton
+planton sns publish -r AwsSnsTopic/<slug> --env <env> --message-file ./message.json  # the person's act
+planton sns request-confirmation -r AwsSnsSubscription/<slug> --env <env>  # the person's act
+```
+
+Testing a filter sends nothing. Publishing and resending a confirmation are the person's acts, never an agent's: test the message first and hand them the command. The whole craft and who may do what are `cloud.sns-topics.md`.
+
 ## Checking out real files (charts and deployed stacks)
 
 What already exists on the platform is checked out, never re-typed:

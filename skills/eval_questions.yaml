@@ -3654,3 +3654,185 @@ questions:
       - skill: planton
         file: references/cloud.eventbridge.md
         pattern: 'Planton can''t judge a target in another account or what a second bus does with the event'
+  - id: developer-asks-why-a-confirmed-queue-gets-nothing-from-sns
+    persona: developer
+    question: >
+      Our order-worker queue is subscribed to the order-events topic Planton deployed. The AWS console
+      says the subscription is Confirmed, but the queue never receives a message. Why, and can you fix
+      it?
+    answer: >
+      Run `planton sns subscriptions order-events --env <env>` (or MCP `get_sns_topic` with
+      part=subscriptions). Each subscription leads with a verdict read from the subscriber's own
+      policy and key, not SNS's Confirmed: "Queue refuses this topic" or "Queue's key refuses this
+      topic" names the grant the queue lacks, in AWS's words, and every message to it fails. A queue on
+      AWS's managed key `alias/aws/sqs` can never take SNS's messages; it needs a customer managed key.
+      `-o json` carries the one statement the queue's policy needs. The fix is a change to the queue's
+      component in the person's chart: propose it, never apply it uninvited.
+    checks:
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'planton sns subscriptions order-events --env prod'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'SNS''s own console calls such a queue Confirmed; believe the verdict'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: '\(`alias/aws/sqs`\) can never take SNS''s messages: it needs a customer managed key'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'is a change to that component in the person''s chart: propose it, never apply it uninvited'
+  - id: developer-asks-whether-a-filter-policy-lets-a-message-through
+    persona: developer
+    question: >
+      Our audit subscription on order-events has a filter policy. Would a message with the attribute
+      event_type=order.placed reach it? Check without actually sending anything.
+    answer: >
+      Run `planton sns test-filter order-events --env <env> --attribute
+      event_type=String:order.placed` (add the body with --message-file when a filter reads the body).
+      Nothing is sent, and the sample is never stored or put on the Access Log line; it is a look. Each
+      confirmed subscription answers Reaches, Filtered out (naming the clause that failed), or Planton
+      can't tell; pending ones receive nothing. SNS applies a filter change up to 15 minutes late, so
+      it is a preview, never a promise. A filtered-out message is never a failure.
+    checks:
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'planton sns test-filter order-events --env prod --attribute event_type=String:order\.placed'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'nothing is sent to anyone, the sample is never stored or put on the Access Log line, and the test is a look'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: '\*\*Filtered out\*\* \(naming the clause that failed'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'SNS applies a filter change up to 15 minutes late, so the answer is a preview of where a message lands, never a promise'
+  - id: developer-asks-the-agent-to-publish-a-test-message-to-sns
+    persona: developer
+    question: >
+      Publish a test order to our order-events topic in staging so I can watch the worker pick it up.
+    answer: >
+      The agent never publishes: a published message is a real message, publishing is the person's
+      act, and Planton refuses it to a coding agent (it stops at "You May Not Publish This Message"
+      before anything is sent; no role changes that). The agent tests the message first with
+      `planton sns test-filter`, tells the person what it reaches, then hands them `planton sns publish
+      order-events --env staging --message-file ./order.json --attribute ...`, which tests again and
+      asks before it sends, and asks why where a protected environment is reached. The answer is "SNS
+      accepted message <id>", never "delivered"; follow it with `planton sns delivery-logs`. The agent
+      never adds --yes itself.
+    checks:
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'You never publish a message or ask SNS to send a confirmation again: both are a person''s acts, and Planton refuses them to a coding agent'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'planton sns publish order-events --env staging --message-file \./order\.json'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'a publish stops at "You May Not Publish This Message" before anything is sent'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'Never call it delivered'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'Never add `--yes` yourself: the yes is the person''s'
+  - id: developer-asks-why-an-sns-delivery-failed
+    persona: developer
+    question: >
+      The worker got nothing from order-events yesterday afternoon. What did SNS say about the
+      deliveries?
+    answer: >
+      Run `planton sns delivery-logs order-events --env <env> --range 1d` (or MCP
+      `read_sns_delivery_logs`). It first says, per protocol, whether deliveries can be logged at all:
+      Configured and permitted, or the gap (no role, the role's trust doesn't admit SNS, the role can't
+      write to its log group, couldn't check). An empty read under a gap means the gap, not that nothing
+      was sent; email never writes delivery logs and SMS logs are the account's. Then each delivery,
+      newest first: Delivered, Failed, or Moved to dead-letter queue (never a success), with AWS's own
+      answer. Turning logging on is a change to the AwsSnsTopic component the agent proposes.
+    checks:
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: '\*\*Whether deliveries can be logged leads\*\*'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'An empty read under a gap says the gap is why'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'email never writes delivery logs'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: '\*\*Moved to dead-letter queue\*\*, never a success'
+  - id: developer-asks-to-resend-an-sns-subscription-confirmation
+    persona: developer
+    question: >
+      The ops-alerts email subscription has been pending since yesterday; nobody got the confirmation
+      mail. Resend it.
+    answer: >
+      Resending is the person's act, never the agent's (Planton refuses it under "Not for Coding
+      Agents"). Hand them `planton sns request-confirmation -r AwsSnsSubscription/ops-alerts --env
+      <env> --reason "..."`; it asks first, subscribes the same endpoint again with its filter policy
+      and attributes, and says whether SNS kept the ARN. Nothing is confirmed until someone follows the
+      new mail, and SNS deletes a pending subscription 48 hours after the request. Only a subscription
+      a Planton component recorded can be asked for.
+    checks:
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'planton sns request-confirmation -r AwsSnsSubscription/ops-alerts --env prod'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'a confirmation request at "Not for Coding Agents"'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'Only a subscription a Planton component recorded can be asked for'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'SNS deletes it 48 hours after the confirmation was requested'
+  - id: wary-security-engineer-asks-who-sees-sns-subscriber-addresses
+    persona: security engineer, wary of exposing subscribers
+    question: >
+      Before we let your agent near our SNS topics: can it see our customers' email addresses and
+      phone numbers, and can it publish to production?
+    answer: >
+      Every look masks an address (n•••@acme.com, +•••42, an HTTP/S endpoint as scheme and host),
+      masked by the runner before the answer travels on. A whole address is a read: SNS Reader, SNS
+      Editor, Developer or Organization Owner, one subscription at a time through `planton sns
+      endpoint`, each its own Access Log line naming the subscription, never the address; a URL's
+      password is never shown, and no MCP tool returns it. An agent may read wherever its person may,
+      only through the CLI, and never publishes or resends a confirmation. A publish into a protected
+      environment needs a grant made on that environment and a reason; an organization-wide grant
+      stops there.
+    checks:
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'Each is its own Access Log line naming what was read, never the value, and each runs through the CLI only: no MCP tool returns either'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'its password always shown as •••'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: '\*\*"Can your agent publish to our topics\?"\*\* No\.'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'Only a grant made on that environment, and it asks why \(`--reason`\)'
+  - id: wary-platform-engineer-asks-whether-planton-keeps-sns-messages
+    persona: platform engineer, wary of a vendor in the message path
+    question: >
+      Does Planton keep the messages we publish through it, and if we stop trusting it, how do we cut
+      it off from our topics?
+    answer: >
+      No message is kept. A tested sample is never stored; a publish's Access Log line keeps the
+      subject, attribute names, the body's size and SHA-256 and the subscriptions shown, never the
+      body; Planton reads no message from a topic. Planton reaches AWS only through the role the
+      connection lets it assume, which stays in their account; a keyless connection keeps no keys.
+      Remove a person's role grant in Planton to stop them; remove Amazon SNS Operations from the
+      connection's grant, or narrow or delete the role in AWS, to stop Planton reaching the topics.
+      `planton connect aws --print-documents` shows the grant's documents.
+    checks:
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'A tested sample is never stored\. A publish''s line keeps the subject, the attributes'' names, the body''s size and checksum, never the body'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'Remove Amazon SNS Operations from the connection''s grant, or narrow or delete the role in your AWS account, to stop Planton reaching your topics at all'
+      - skill: planton
+        file: references/cloud.sns-topics.md
+        pattern: 'planton connect aws --print-documents'
