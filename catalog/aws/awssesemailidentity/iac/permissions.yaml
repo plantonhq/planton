@@ -60,6 +60,7 @@ spec:
       - sid: WriteIdentityRecords
         actions:
           - route53:ChangeResourceRecordSets
+          - route53:GetHostedZone
           - route53:ListResourceRecordSets
         resources:
           - arn:aws:route53:::hostedzone/*
@@ -68,7 +69,7 @@ spec:
         privilege: ordinary
         condition:
           spec_field_set: route53_hosted_zone_id
-        notes: Only when route53_hosted_zone_id is set -- the modules then create and delete the identity's DKIM CNAMEs and MAIL FROM MX and SPF records in that zone (aws_route53_record with allow_overwrite in tf, route53.Record in pulumi). Hardened deployments should scope this to the specific hosted zone's ARN. Hosted-zone ARNs carry no region or account segment.
+        notes: Only when route53_hosted_zone_id is set -- the modules then create and delete the identity's DKIM CNAMEs and MAIL FROM MX and SPF records in that zone (aws_route53_record with allow_overwrite in tf, route53.Record in pulumi). The provider reads the zone (GetHostedZone) before it writes a record into it. Hardened deployments should scope this to the specific hosted zone's ARN. Hosted-zone ARNs carry no region or account segment.
       - sid: PollIdentityRecordChanges
         actions:
           - route53:GetChange
