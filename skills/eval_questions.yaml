@@ -3496,3 +3496,44 @@ questions:
       - skill: planton
         file: references/organization.agents.md
         pattern: 'Nobody can mint a lasting key on its account'
+  - id: developer-asks-why-their-sqs-queue-fails-with-no-lambda-errors
+    persona: developer
+    question: >
+      Orders keep landing in orders-dlq, but my Lambda worker shows zero errors and the queue looks
+      empty. Is the queue fine, and why does Lambda say nothing failed?
+    answer: >
+      It isn't fine: a dead-letter queue that holds messages makes the verdict Failing, whatever the
+      source's own counts say, and `planton sqs get` shows the dead-letter queue's depth and age on the
+      source's own page. With partial batch responses on, a failed message is a normal reply, so the
+      function's Errors metric stays 0 while messages dead-letter; believe the dead-letter queue and
+      compare received with deleted (`planton sqs consumers`, `planton sqs metrics`).
+    checks:
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'It never reads healthy, whatever the source''s own counts say\.'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'so the function''s Errors metric stays 0 while messages dead-letter'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'planton sqs consumers orders-queue-url-or-arn'
+  - id: platform-engineer-lets-a-developer-look-at-sqs-in-one-environment
+    persona: platform-engineer
+    question: >
+      Let Priya look at our SQS queues in prod without making her a Developer. Can her coding agent
+      read the messages?
+    answer: >
+      Looking at a queue is one permission held in the component's environment: grant SQS Viewer on
+      prod with `planton grant sqs-viewer --to priya@acme.com --env prod`, which an Access Admin or an
+      Organization Owner gives. Nothing in the SQS view reads, receives or sends a message, so neither
+      Priya nor her coding agent reads one; the agent looks wherever its holder may.
+    checks:
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'planton grant sqs-viewer --to priya@acme\.com --env prod'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'Nothing here reads, receives or sends a message\.'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'A key made for a coding agent looks wherever its holder may\.'
