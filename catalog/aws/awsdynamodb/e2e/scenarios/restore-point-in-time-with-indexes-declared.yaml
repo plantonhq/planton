@@ -1,0 +1,60 @@
+# DynamoDB point-in-time restore of a table with indexes, declaring the
+# source's schema: the standing indexed source (the harness ensures it) is
+# restored to its latest recoverable state, and the manifest declares its
+# key schema, attributes, global secondary index and local secondary index
+# exactly as the source has them, which the provider passes to AWS as the
+# restore's index overrides. The lane holds that the table's second plan,
+# right after the restore, proposes nothing. Declaring them is what a
+# restored table with a local secondary index needs: the provider reads
+# back an undeclared global index and attributes as the table's own, but
+# not a local index, so a manifest that leaves the indexes out fails every
+# later plan on both engines ("all attributes must be indexed. Unused
+# attributes: [createdAt]"), and OpenTofu's destroy with it. The schema
+# here matches aa_e2e's dynamodbIndexedRestoreSource; change both together.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsDynamodb
+metadata:
+  name: planton-oss-e2e-dyn-rst-idx-dcl
+  id: planton-oss-e2e-dyn-rst-idx-dcl
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsdynamodb
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  billingMode: PAY_PER_REQUEST
+  attributeDefinitions:
+    - name: pk
+      type: S
+    - name: sk
+      type: S
+    - name: gsi1pk
+      type: S
+    - name: createdAt
+      type: S
+  keySchema:
+    - attributeName: pk
+      keyType: HASH
+    - attributeName: sk
+      keyType: RANGE
+  globalSecondaryIndexes:
+    - name: gsi1
+      keySchema:
+        - attributeName: gsi1pk
+          keyType: HASH
+        - attributeName: sk
+          keyType: RANGE
+      projection:
+        type: ALL
+  localSecondaryIndexes:
+    - name: by-created
+      rangeKey: createdAt
+      projection:
+        type: KEYS_ONLY
+  restoreSourceName: ${E2E_ENV:PLANTON_E2E_DDB_INDEXED_RESTORE_SOURCE_NAME}
+  restoreToLatestTime: true

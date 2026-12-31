@@ -101,7 +101,7 @@ spec:
             recipe_digest: 8321e76b42c92fc04851047870139df37cccbb6263ffa1675d73ec9098ee5537
             result: failed
           module_digest: fa36e934f869fc9c5d7714311c14afc6bb7b963f73c7566bd9a5b9981da23d66
-          proven_on: "2026-12-30"
+          proven_on: "2026-12-31"
           scenarios:
             - import-from-s3
             - on-demand-full-surface
@@ -109,9 +109,10 @@ spec:
             - restore-from-backup
             - restore-point-in-time-by-arn
             - restore-point-in-time-by-name
+            - restore-point-in-time-with-indexes-declared
             - strong-consistency-with-witness
             - with-replica
-          source: e2e-prove run on 2026-12-30T21:26:26Z
+          source: e2e-prove run on 2026-12-31T18:09:37Z
           update_act: in_place
         - engine: pulumi
           granted:

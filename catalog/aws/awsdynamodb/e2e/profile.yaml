@@ -10,8 +10,9 @@ spec:
   # folded satellites live (resource policy and contributor insights
   # materialize as their own provider resources) alongside a GSI, TTL,
   # streams, PITR, SSE and Application Auto Scaling. The create-source
-  # scenarios restore by name, by ARN and from a backup, and import from
-  # S3, each from the standing fixtures the harness ensures
+  # scenarios restore by name, by ARN and from a backup, restore a table
+  # with a global and a local index by name with its schema declared, and
+  # import from S3, each from the standing fixtures the harness ensures
   # (aa_e2e.EnsureDynamodbCreateSourceFixtures). The global-table
   # scenarios add a replica in a second region, and a strongly consistent
   # replica with its witness; replica create and destroy add about ten
