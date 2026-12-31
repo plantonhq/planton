@@ -254,7 +254,7 @@ planton webapp access-log <slug> --env <env>            # who looked through Pla
 
 The whole craft and who may look are `cloud.web-apps.md`.
 
-## Amazon SES Planton deployed (reads only)
+## Amazon SES Planton deployed
 
 ```bash
 planton ses account -r AwsSesEmailIdentity/<slug> --env <env>             # sandbox or production, health, quota used, send rate
@@ -262,10 +262,14 @@ planton ses identities -r AwsSesEmailIdentity/<slug> --env <env>          # the 
 planton ses identity -r AwsSesEmailIdentity/<slug> --env <env>            # verification, DKIM, MAIL FROM, and every DNS record's state
 planton ses configuration-sets -r AwsSesConfigurationSet/<slug> --env <env>  # where each set's events go
 planton ses metrics -r AwsSesEmailIdentity/<slug> --env <env> --range 7d  # sends, bounces, complaints, reputation
-planton ses access-log -r AwsSesEmailIdentity/<slug> --env <env>          # who looked through Planton
+planton ses access-log -r AwsSesEmailIdentity/<slug> --env <env>          # who looked or acted through Planton
+planton ses check-recipient <address> -r AwsSesEmailIdentity/<slug> --env <env>  # why someone didn't get mail: reach, suppression, events
+planton ses suppression-list -r AwsSesEmailIdentity/<slug> --env <env> --address <address>  # one address on the suppression list
+planton ses suppression-list remove <address> -r AwsSesEmailIdentity/<slug> --env <env>     # the person's act: SES sends to it again
+planton ses send-test-email -r AwsSesEmailIdentity/<slug> --env <env> --to bounce --subject "<words>"  # simulator or a verified address
 ```
 
-Any SES component opens the same account and region. The whole craft and who may look are `cloud.ses.md`.
+Any SES component opens the same account and region. Removing an address is the person's act, never an agent's, and an agent sends only to the simulator. The whole craft and who may do what are `cloud.ses.md`.
 
 ## Checking out real files (charts and deployed stacks)
 

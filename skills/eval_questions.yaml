@@ -23,6 +23,35 @@
 #     the exact words the product prints -- never to an example's numbers.
 
 questions:
+  - id: developer-asks-why-a-user-got-no-password-reset
+    persona: developer
+    question: >
+      A customer says our password reset email never arrived. We send it through SES from our
+      notify domain, which Planton deployed. Find out why, and fix it if you can.
+    answer: >
+      Run `planton ses check-recipient <their address> -r AwsSesEmailIdentity/<slug> --env <env>`
+      (or MCP `check_ses_recipient`). It answers in order: whether the account can reach the
+      address (in the sandbox only verified addresses and domains receive mail), whether the address
+      is on the suppression list and why (a bounce or a complaint, and when), and where the
+      account's events about it go. Reading the list needs SES Reader, SES Operator or a Developer
+      seat in every environment sharing the account, and an agent reads it only where none of them is
+      protected. If it is suppressed, removing it is the person's act, never the agent's: hand them
+      `planton ses suppression-list remove <address> ...`, once the cause is fixed, since SES adds it
+      back if it bounces again. To check delivery afterwards, an agent may send a test email only to
+      the mailbox simulator (`planton ses send-test-email ... --to success`).
+    checks:
+      - skill: planton
+        file: references/cloud.ses.md
+        pattern: 'planton ses check-recipient dana@acme\.com'
+      - skill: planton
+        file: references/cloud.ses.md
+        pattern: '(?s)Removing\s+an\s+address\*\*\s+is\s+the\s+person.s\s+act,\s+never\s+an\s+agent.s'
+      - skill: planton
+        file: references/cloud.ses.md
+        pattern: '(?s)bounces\s+or\s+complains\s+again,\s+SES\s+adds\s+it\s+back'
+      - skill: planton
+        file: references/cloud.ses.md
+        pattern: '(?s)never\s+removes\s+an\s+address\s+or\s+sends\s+to\s+a\s+real\s+inbox'
   - id: platform-engineer-adopts-a-vpc-built-by-hand
     persona: platform-engineer
     question: >
