@@ -10471,3 +10471,14 @@ assignable_roles:
       - ecr:GetDownloadUrlForLayer
       - logs:CreateLogStream
       - logs:PutLogEvents
+  - id: arn:aws:iam::aws:policy/service-role/AmazonSNSRole
+    name: AmazonSNSRole
+    source_url: https://iam.amazonaws.com/?Action=GetPolicyVersion&PolicyArn=arn%3Aaws%3Aiam%3A%3Aaws%3Apolicy%2Fservice-role%2FAmazonSNSRole&VersionId=v1
+    version: v1
+    retrieved_on: "2026-12-31"
+    actions:
+      - logs:CreateLogGroup
+      - logs:CreateLogStream
+      - logs:PutLogEvents
+      - logs:PutMetricFilter
+      - logs:PutRetentionPolicy

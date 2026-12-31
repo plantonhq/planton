@@ -70,6 +70,9 @@ spec:
     - name: AmazonEKS_CNI_Policy
       id: arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy
       sentence: Lets EKS pods get VPC addresses.
+    - name: AmazonSNSRole
+      id: arn:aws:iam::aws:policy/service-role/AmazonSNSRole
+      sentence: Lets SNS write a topic's delivery status logs to CloudWatch Logs.
     - name: AmazonSSMManagedInstanceCore
       id: arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
       sentence: Lets Session Manager reach an EC2 instance. It can also read the account's Systems Manager parameters.
