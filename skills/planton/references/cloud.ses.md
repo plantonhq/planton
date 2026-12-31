@@ -89,7 +89,7 @@ planton ses suppression-list -r AwsSesEmailIdentity/example-com --env prod --add
 planton ses suppression-list -r AwsSesEmailIdentity/example-com --env prod --suppressed-for bounce --since 168h
 ```
 
-`--address` looks one address up by its exact spelling (SES has no search). Without it, one page of the list, newest first, narrowed by `--suppressed-for bounce|complaint` and `--since`/`--until`; the next page is printed as a command. The list holds people's addresses: read it for the question in front of you, never to collect it.
+`--address` looks one address up by its exact spelling (SES has no search). Without it, one page of the list, newest first, narrowed by `--suppressed-for bounce|complaint` and `--since`/`--until`; the next page is printed as a command. The list holds people's addresses: read it for the question in front of you, never to collect it. Which reasons the account suppresses for is set by an `AwsSesAccountSettings` component; `planton ses account` names it under Suppression ("Set by …") when the person may see it, and that component is where the reasons change.
 
 **Removing an address** is the person's act, never an agent's:
 
@@ -137,10 +137,10 @@ Without `--env` the grant covers the whole organization.
 planton ses access-log -r AwsSesEmailIdentity/example-com --env prod --since 168h
 ```
 
-Every look, read and act is a line in the organization's Access Log before AWS is asked, with who (and whether a coding agent acted), the AWS account and region, the connection, and how it ended; one whose line can't be written doesn't happen. A read names the address or filter asked, never what came back; a removal names the address and SES's reason; a send names from, to and the set, never its body. Removals and sends are also cards in Organization Activity. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
+Every look, read and act is a line in the organization's Access Log before AWS is asked, with who (and whether a coding agent acted), the AWS account and region, the connection, and how it ended; one whose line can't be written doesn't happen. A read names the address or filter asked, never what came back; a removal names the address and SES's reason, or that SES held nothing for it; a send names from, to and the set, never its body. Removals that took an address off and sends are also cards in Organization Activity. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
 
 ## When AWS refuses
 
 "AWS refused … ses:GetAccount" (or `ses:GetEmailIdentity`, `ses:GetConfigurationSet`, `ses:GetConfigurationSetEventDestinations`, `ses:GetSuppressedDestination`, `ses:ListSuppressedDestinations`, `ses:DeleteSuppressedDestination`, `ses:SendEmail`, `cloudwatch:GetMetricData`) means the connection's grant lacks Amazon SES Operations (a grant made before SES's acts may lack the newer ones): an Owner or Infrastructure Admin updates the connection's grant. No Planton role fixes it. SES throttling reads is said in SES's words; its limits are the account's, shared with the person's own console, so ask again shortly.
 
-SES refusing an act is said in SES's own words: an address that isn't on the list, a sandboxed account refusing an unverified recipient, an account whose sending is paused. A recipient Planton won't send to (not the simulator, and not an email address identity Planton verified) is refused before SES is asked; nothing is sent.
+Removing an address SES holds no entry for isn't a failure: Planton says the address isn't on the list and nothing was removed, and the command exits 0. SES refusing an act is said in SES's own words: a sandboxed account refusing an unverified recipient, an account whose sending is paused. A recipient Planton won't send to (not the simulator, and not an email address identity Planton verified) is refused before SES is asked; nothing is sent.
