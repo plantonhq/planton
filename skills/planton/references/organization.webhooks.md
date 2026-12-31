@@ -30,7 +30,7 @@ Say what will happen, then ask for the yes; narrate as you go; say the result af
 
 ## Setting one up: the loop
 
-1. **Get the endpoint's URL from the person.** It must be `https://`. Hosted and self-hosted Planton call public addresses only; Planton Desktop also calls private and loopback addresses. Redirects are never followed.
+1. **Get the endpoint's URL from the person.** It must be `https://`, with one exception: on Planton Desktop a receiver on the person's own computer may be plain `http://localhost` (or `127.0.0.1`, `[::1]`). Hosted and self-hosted Planton call public addresses only; Planton Desktop also calls private and loopback addresses. Redirects are never followed.
 2. **Keep the URL in a secret.** `apply_secret` (or `planton apply`) with an organization secret, for example `release-bot-webhook-url`. Never put the URL in the webhook itself.
 3. **Show the webhook and ask for the yes:** the events, the environments (none = every environment), the secret holding the address.
 4. **Apply it.** `apply_webhook`, or `planton apply -f webhook.yaml`:
@@ -87,7 +87,7 @@ The Standard Webhooks libraries (JavaScript, Python, Go, Java, Ruby, PHP, Rust a
 
 1. Fix the receiver.
 2. Resume: `resume_webhook`, or `planton webhook resume release-bot`. It sends a test first and starts the webhook only if the endpoint accepts.
-3. Send what was missed: `redeliver_failed_webhook_deliveries` with a time, or `planton webhook redeliver release-bot --failed-since 6h`. Each goes again with its original `webhook-id`, so the receiver drops what it already has.
+3. Send what was missed. The webhook's health counts it (`failed_unsent` and `withheld_unsent`, the line `Never Sent` in `planton webhook deliveries release-bot`), counted exactly as redelivering chooses. Send it with `redeliver_failed_webhook_deliveries` with a time, or `planton webhook redeliver release-bot --failed-since 6h`. Each goes again with its original `webhook-id`, so the receiver drops what it already has. A delivery withheld because the saver may not read its record is withheld again.
 
 A single delivery goes again with `redeliver_webhook_delivery`, or `planton webhook redeliver release-bot <whd_…>`.
 

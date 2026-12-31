@@ -29,7 +29,7 @@ flowchart LR
 Open **Organization Settings**, then **Webhooks**, then **Add Webhook**.
 
 1. **Name** the webhook.
-2. **Endpoint URL:** the `https://` address Planton sends to. An address often carries a token, so Planton keeps it in a new organization secret, named after the webhook, and the webhook names that secret. **Use an Existing Secret** picks one you already keep.
+2. **Endpoint URL:** the `https://` address Planton sends to. On Planton Desktop, a receiver on your own computer can use plain `http://localhost`. An address often carries a token, so Planton keeps it in a new organization secret, named after the webhook, and the webhook names that secret. **Use an Existing Secret** picks one you already keep.
 3. **Events:** pick what it sends, by group: service runs, deploys, stack runs, infra jobs and approvals.
 4. **Environments:** every environment (including ones created later), or the ones you pick.
 5. Choose **Create Webhook**.
@@ -111,7 +111,7 @@ Every delivery and every attempt is kept for 30 days on the webhook's page: its 
 
 - **Retries:** after a failed attempt, Planton waits 1 minute, 5 minutes, 30 minutes, 2 hours, 5 hours, 10 hours, 10 hours, 24 hours and 24 hours.
 - **Redirects** are never followed.
-- **Addresses:** hosted and self-hosted Planton call public addresses only. Planton Desktop also calls private and loopback addresses. Link-local and cloud metadata addresses are refused everywhere. The address is checked when the webhook is saved and again before every attempt.
+- **Addresses:** an address is `https://`. Hosted and self-hosted Planton call public addresses only. Planton Desktop also calls private and loopback addresses, and plain `http://` when the address is your computer's own loopback (`http://localhost:3000/hooks`), so a receiver you're building needs no TLS. Link-local and cloud metadata addresses are refused everywhere. The address is checked when the webhook is saved and again before every attempt.
 - **Withheld:** a delivery is held back without trying when the person who last saved the webhook can no longer read the event, when the webhook is paused or stopped, or when it waited more than four days. Its reason says which.
 
 ```mermaid
