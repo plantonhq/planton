@@ -692,11 +692,13 @@ var File_catalog_gcp_gcpidentityplatformtenant_v1alpha1_spec_proto protoreflect.
 
 const file_catalog_gcp_gcpidentityplatformtenant_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"9catalog/gcp/gcpidentityplatformtenant/v1alpha1/spec.proto\x122dev.planton.gcp.gcpidentityplatformtenant.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xc9\b\n" +
+	"9catalog/gcp/gcpidentityplatformtenant/v1alpha1/spec.proto\x122dev.planton.gcp.gcpidentityplatformtenant.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x98\n" +
+	"\n" +
 	"\x1dGcpIdentityPlatformTenantSpec\x12u\n" +
 	"\n" +
-	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x12)\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\vdisplayName\x122\n" +
+	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x12\xf7\x01\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\xd3\x01\xbaH\xcf\x01\xba\x01\xc8\x01\n" +
+	"\x19valid_tenant_display_name\x12}display_name must start with a letter and only consist of letters, digits and hyphens with 4-20 characters — e.g. acme-corp\x1a,this.matches('^[a-zA-Z][a-zA-Z0-9-]{3,19}$')\xc8\x01\x01R\vdisplayName\x122\n" +
 	"\x15allow_password_signup\x18\x03 \x01(\bR\x13allowPasswordSignup\x127\n" +
 	"\x18enable_email_link_signin\x18\x04 \x01(\bR\x15enableEmailLinkSignin\x12!\n" +
 	"\fdisable_auth\x18\x05 \x01(\bR\vdisableAuth\x12\x8d\x01\n" +

@@ -9,9 +9,10 @@ message GcpIdentityPlatformConfigOutputs {
   string config_name = 1;
 
   // The auto-provisioned API key client apps initialize the Identity
-  // Platform / Firebase Auth SDK with. A live credential in the
-  // API-key sense (restrict it by domain/app in the console); the
-  // engines mark it secret in state.
+  // Platform / Firebase Auth SDK with. It ships inside every app that
+  // signs people in, so it is not a secret and is output as plain text;
+  // what keeps it from being abused is restricting it to the app's
+  // domains and bundles in the Google Cloud console.
   string api_key = 2;
 
   // The project's Firebase subdomain (e.g. "my-project" for

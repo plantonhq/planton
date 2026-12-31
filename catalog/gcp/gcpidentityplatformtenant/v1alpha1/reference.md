@@ -179,6 +179,7 @@ Human-readable tenant name (e.g. the customer organization) — shown
 in consoles and usable in sign-in UIs. The tenant's resource ID is
 server-generated and separate from this.
 
+- rule: display_name must start with a letter and only consist of letters, digits and hyphens with 4-20 characters — e.g. acme-corp
 - rule: {"required":true}
 
 ### spec.allowPasswordSignup

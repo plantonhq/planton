@@ -28,9 +28,10 @@ type GcpIdentityPlatformConfigOutputs struct {
 	// The configuration's resource name: projects/{project}/config.
 	ConfigName string `protobuf:"bytes,1,opt,name=config_name,json=configName,proto3" json:"config_name,omitempty"`
 	// The auto-provisioned API key client apps initialize the Identity
-	// Platform / Firebase Auth SDK with. A live credential in the
-	// API-key sense (restrict it by domain/app in the console); the
-	// engines mark it secret in state.
+	// Platform / Firebase Auth SDK with. It ships inside every app that
+	// signs people in, so it is not a secret and is output as plain text;
+	// what keeps it from being abused is restricting it to the app's
+	// domains and bundles in the Google Cloud console.
 	ApiKey string `protobuf:"bytes,2,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
 	// The project's Firebase subdomain (e.g. "my-project" for
 	// my-project.firebaseapp.com) — the default hosted sign-in domain.

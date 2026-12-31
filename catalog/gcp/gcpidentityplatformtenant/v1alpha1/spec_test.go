@@ -117,6 +117,22 @@ var _ = ginkgo.Describe("GcpIdentityPlatformTenantSpec", func() {
 		gomega.Expect(validator.Validate(target)).ToNot(gomega.Succeed())
 	})
 
+	ginkgo.It("should accept a display_name Google accepts, at both length bounds", func() {
+		for _, v := range []string{"acme-corp", "Acme", "a234567890123456789b", "Clinic-2"} {
+			target := minimal()
+			target.Spec.DisplayName = v
+			gomega.Expect(validator.Validate(target)).To(gomega.Succeed(), v)
+		}
+	})
+
+	ginkgo.It("should reject a display_name Google refuses", func() {
+		for _, v := range []string{"Acme Clinics", "abc", "a2345678901234567890b", "2acme", "-acme", "acme_corp"} {
+			target := minimal()
+			target.Spec.DisplayName = v
+			gomega.Expect(validator.Validate(target)).ToNot(gomega.Succeed(), v)
+		}
+	})
+
 	ginkgo.It("should reject an unknown default-supported IdP", func() {
 		target := minimal()
 		target.Spec.DefaultSupportedIdps = []*GcpIdentityPlatformTenantDefaultSupportedIdp{{

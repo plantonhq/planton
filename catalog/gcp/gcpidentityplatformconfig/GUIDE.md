@@ -72,9 +72,11 @@ function's latency is added to every user's authentication. Keep the
 function fast and regional to your users, and forward only the tokens
 (`forwardInboundCredentials`) its logic actually inspects.
 
-## The api_key output is a live credential
+## The api_key output is public, so restrict it
 
 It is what client apps bootstrap the Identity Platform / Firebase Auth
-SDK with — public by design but abusable when unrestricted. Restrict it
-by domain/app in the console before shipping; the engines already mark it
-sensitive, and Pulumi encrypts it in state.
+SDK with, and it ships inside every app that signs people in, so it is
+not a secret: Google documents Firebase API keys as identifiers, not
+credentials. Both engines output it as plain text. What keeps it from
+being abused is restricting it in the Google Cloud console to the app's
+own domains and bundle IDs before shipping.

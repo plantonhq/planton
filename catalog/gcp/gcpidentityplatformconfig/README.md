@@ -89,7 +89,7 @@ planton apply -f config.yaml
 | Output | Type | Description |
 |--------|------|-------------|
 | `config_name` | `string` | `projects/{project}/config` — the singleton's resource name |
-| `api_key` | `string` | The auto-provisioned API key client apps initialize the Identity Platform / Firebase Auth SDK with — a live credential; restrict it by domain/app in the console |
+| `api_key` | `string` | The auto-provisioned API key client apps initialize the Identity Platform / Firebase Auth SDK with — public by design, since it ships inside your apps; restrict it by domain and app in the Google Cloud console |
 | `firebase_subdomain` | `string` | The project's Firebase subdomain (e.g. `my-project` for `my-project.firebaseapp.com`) — the default hosted sign-in domain |
 
 ## Deployment Methods

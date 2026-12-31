@@ -34,7 +34,14 @@ message GcpIdentityPlatformTenantSpec {
   // Human-readable tenant name (e.g. the customer organization) — shown
   // in consoles and usable in sign-in UIs. The tenant's resource ID is
   // server-generated and separate from this.
-  string display_name = 2 [(buf.validate.field).required = true];
+  string display_name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "valid_tenant_display_name"
+      message: "display_name must start with a letter and only consist of letters, digits and hyphens with 4-20 characters — e.g. acme-corp"
+      expression: "this.matches('^[a-zA-Z][a-zA-Z0-9-]{3,19}$')"
+    }
+  ];
 
   // Whether users can sign up with email/password in this tenant.
   bool allow_password_signup = 3;
