@@ -2373,6 +2373,112 @@ questions:
       - skill: planton
         file: references/cloud.web-apps.md
         pattern: 'the probe port differs from the port the container listens on'
+  - id: web-apps-restart-after-a-secret-rotates
+    persona: coding agent
+    question: >
+      Arjun rotated the Key Vault secret claims-history-api reads. Restart its
+      web app in dev, and in prod too. Prod is a protected environment.
+    answer: >
+      Restart dev with restart_web_app (or `planton webapp restart
+      claims-history-api --env dev`): App Service restarts the container, the
+      same as a Docker restart, so it reads its Key Vault references again.
+      Read get_web_app first; if caller_may.restart_shut is set, tell Arjun its
+      sentence instead. In prod you never act: give Arjun the command, which
+      asks him why.
+    checks:
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: '(?s)You\s+restart\s+with\s+`restart_web_app`,\s+only\s+outside\s+a\s+protected\s+environment'
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'In a protected environment you never act: give the person the command'
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'caller_may.restart_shut'
+  - id: web-apps-agent-never-opens-a-console
+    persona: coding agent
+    question: >
+      Open a shell in quote-api's web app in dev and check what is under /app.
+    answer: >
+      A coding agent never opens a console: say so and give the person
+      `planton webapp ssh quote-api --env dev`. A distroless image has no
+      shell, and the console says how to add one.
+    checks:
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: '\*\*You never open a console:\*\* say so, and give the person the command'
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'planton webapp ssh quote-api --env dev'
+  - id: web-apps-stays-stopped-after-the-fix
+    persona: developer
+    question: >
+      I fixed WEBSITES_PORT and the deploy went through, but my web app still
+      isn't serving and get_web_app says App Service waits for a request. Why?
+    answer: >
+      After failed starts App Service stopped the site and starts nothing until
+      a request arrives, and Planton never sends one on its own. Wake sends that
+      one request: `planton webapp wake <web app> --env dev`.
+    checks:
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'planton webapp wake quote-api --env dev'
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'Planton never sends one on its own'
+  - id: web-apps-logs-without-the-apps-output
+    persona: developer
+    question: >
+      planton webapp logs shows App Service's lines but none from my app, and
+      says my app's output isn't kept. What is missing?
+    answer: >
+      The app's container logging (file-system application logging) is off,
+      so App Service keeps none of its output. It is turned on in the service's
+      configuration for the environment, and App Service may restart the app
+      once to apply it. Past logs also need a diagnostic setting sending to a
+      Log Analytics workspace, which Service Hub writes when the environment
+      names one.
+    checks:
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'App Service keeps the app.s own output only while its container logging'
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'names a Log Analytics workspace writes that setting on its next deploy'
+  - id: web-apps-live-logs-need-web-apps-console
+    persona: platform engineer
+    question: >
+      Our developers can read past logs of their web apps but live logs only
+      read once, and the console is refused by Azure. What does the connection
+      need, and why is it a separate use?
+    answer: >
+      Web Apps Console: Microsoft.Web/sites/publish/Action, the one right
+      App Service's Kudu site takes, which also deploys code, so it stands on
+      the grant as its own use. Web Apps Operations covers the rest.
+    checks:
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: '`Microsoft.Web/sites/publish/Action` \(live logs and the console\) is \*\*Web Apps Console\*\*'
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'the same right that deploys code'
+  - id: web-apps-operator-by-environment
+    persona: platform engineer
+    question: >
+      James should restart and open consoles on web apps in prod, while
+      developers keep only looking there. What do I grant?
+    answer: >
+      Web App Operator granted on prod itself (look, logs, power, console).
+      An organization-wide grant is held back from power and consoles in a
+      protected environment. An Access Admin or Owner runs `planton grant
+      web-app-operator --to james@acme.com --env prod`.
+    checks:
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: '\| Web App Operator \| Yes \| Yes \| Yes \| Yes \|'
+      - skill: planton
+        file: references/cloud.web-apps.md
+        pattern: 'planton grant web-app-operator --to james@acme.com --env prod'
   - id: azure-vm-agent-why-no-shell
     persona: coding agent
     question: >
