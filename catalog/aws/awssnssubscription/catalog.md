@@ -98,7 +98,7 @@ These are the most important decisions when configuring an SNS subscription. Exp
 
 **Archived-message replay (FIFO)** — When the topic is a FIFO topic with an `archivePolicy`, set `replayPolicy` (e.g. `{"PointType": "Timestamp", "StartingPoint": "2026-07-01T00:00:00Z"}`) to backfill this consumer from the archive before it receives live traffic — the mechanism for adding a consumer after launch without losing history. The topic's `beginning_archive_time` output reports the earliest valid starting point.
 
-**HTTP/S confirmation handshake** — HTTP/S endpoints must answer the SubscriptionConfirmation callback before deliveries start. Set `endpointAutoConfirms: true` when the endpoint confirms on its own, and `confirmationTimeoutMinutes` to bound how long deployment waits. A pending subscription delivers nothing — the `pending_confirmation` output shows the handshake state.
+**HTTP/S confirmation handshake** — HTTP/S endpoints must answer the SubscriptionConfirmation callback before deliveries start. Set `endpointAutoConfirms: true` when the endpoint confirms on its own, and `confirmationTimeoutMinutes` to bound how long deployment waits. A pending subscription delivers nothing. The `pending_confirmation` output records whether the subscription was still pending when it deployed; it is not read again, so it does not change when the endpoint confirms later.
 
 ## Outputs and Dependencies
 
@@ -121,7 +121,7 @@ After provisioning, `status.outputs` contains values that downstream Infra Compo
 |--------|-------------|----------------------|
 | `subscription_arn` | Amazon Resource Name of the subscription | IAM policies for `sns:Unsubscribe` / `sns:SetSubscriptionAttributes` |
 | `owner_id` | AWS account ID that owns the subscription | Cross-account auditing |
-| `pending_confirmation` | Whether the endpoint has yet to confirm (HTTP/S, email) | Answering "why is my endpoint not receiving messages?" |
+| `pending_confirmation` | Whether the endpoint had yet to confirm when the subscription last deployed (HTTP/S, email) | Knowing a new subscription still waits on its endpoint; it is not updated when the endpoint confirms later |
 | `confirmation_was_authenticated` | Whether the confirmation request was signed | Security auditing of the handshake |
 
 ## Common Patterns
