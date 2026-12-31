@@ -271,6 +271,21 @@ planton ses send-test-email -r AwsSesEmailIdentity/<slug> --env <env> --to bounc
 
 Any SES component opens the same account and region. Removing an address is the person's act, never an agent's, and an agent sends only to the simulator. The whole craft and who may do what are `cloud.ses.md`.
 
+## Amazon EventBridge Planton deployed
+
+```bash
+planton eventbridge buses -r AwsEventBridgeBus/<slug> --env <env>        # every rule, and whether each target accepts their events
+planton eventbridge rules -r AwsEventBridgeRule/<slug> --env <env>       # one rule whole: pattern, state, targets, retries, dead-letter queue
+planton eventbridge schedules -r AwsEventBridgeScheduler/<slug> --env <env>  # next runs in its own zone, and whether its role can deliver
+planton eventbridge test-pattern -r AwsEventBridgeRule/<slug> --env <env> --event ./event.json  # Matches or Doesn't Match; nothing is sent
+planton eventbridge metrics -r AwsEventBridgeRule/<slug> --env <env> --range 1d  # MatchedEvents, Invocations, FailedInvocations
+planton eventbridge logs -r AwsEventBridgeBus/<slug> --env <env> --failures      # the bus log's failures, never a payload
+planton eventbridge access-log -r AwsEventBridgeBus/<slug> --env <env>   # who looked, read or sent through Planton
+planton eventbridge send -r AwsEventBridgeBus/<slug> --env <env> --source <source> --detail-type <type> --detail ./detail.json  # the person's act
+```
+
+Testing a pattern sends nothing. Sending a test event is the person's act, never an agent's: test it on the bus first and hand them the command. The whole craft and who may do what are `cloud.eventbridge.md`.
+
 ## Checking out real files (charts and deployed stacks)
 
 What already exists on the platform is checked out, never re-typed:

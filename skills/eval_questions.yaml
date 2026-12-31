@@ -3593,3 +3593,64 @@ questions:
       - skill: planton
         file: references/organization.webhooks.md
         pattern: 'Never ask for the value and never print it\.'
+  - id: developer-eventbridge-rule-does-not-fire
+    persona: developer
+    question: >
+      Our order-placed EventBridge rule in prod never seems to fire; the fulfilment queue gets
+      nothing. Can you find out why, and send a test order through to check?
+    answer: >
+      Work it in order: read the rule with `planton eventbridge rules -r AwsEventBridgeRule/order-placed
+      --env prod` (or get_eventbridge_rule): is it ENABLED, was it changed outside Planton, and does
+      each target accept events from it (a queue whose policy lacks the grant, or one encrypted with
+      AWS's managed alias/aws/sqs key, refuses every event). Test a sample event written from the
+      pattern's source and detail-type with `planton eventbridge test-pattern -r
+      AwsEventBridgeRule/order-placed --env prod --event ./order-placed.json` (or
+      test_eventbridge_pattern): Matches or Doesn't Match, and nothing is sent. Check MatchedEvents,
+      Invocations and FailedInvocations with `planton eventbridge metrics`, and the bus log's
+      failures. The agent never sends a test event: it tests the event on the bus, says what the send
+      would reach, and hands the person `planton eventbridge send`, which asks first and is refused
+      to a coding agent.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'references/cloud\.eventbridge\.md'
+      - skill: planton
+        file: references/cloud.eventbridge.md
+        pattern: 'planton eventbridge test-pattern -r AwsEventBridgeRule/order-placed --env prod --event \./order-placed\.json'
+      - skill: planton
+        file: references/cloud.eventbridge.md
+        pattern: '`alias/aws/sqs`\) can never take EventBridge''s events'
+      - skill: planton
+        file: references/cloud.eventbridge.md
+        pattern: 'You never send a test event: a send is a person''s act, and Planton refuses a coding agent''s'
+      - skill: planton
+        file: references/cloud.eventbridge.md
+        pattern: 'MatchedEvents counts matches, Invocations deliveries'
+  - id: wary-platform-engineer-grants-eventbridge-editor-in-one-environment
+    persona: platform engineer, wary of granting a send
+    question: >
+      Priya should be able to send EventBridge test events in staging, but nowhere near production.
+      What do I grant her, and can a staging test event still reach something in prod?
+    answer: >
+      Grant EventBridge Editor on staging alone: `planton grant eventbridge-editor --to
+      priya@acme.com --env staging` (the person runs it; it shows the role's rules and asks before it
+      saves). Without --env it covers the whole organization and still stops at a protected
+      environment for sending. A send is judged where it reaches: the bus's environment and every
+      environment a matching rule or a target Planton links to a component lives in, so a staging rule
+      whose target is a production queue needs a grant on production and asks why. Every send asks
+      first, naming each rule and target it reaches, and is a line in the Access Log with the reason,
+      never the detail. A target in another account and a second bus's rules aren't judged, and the
+      question names them. Coding agents never send.
+    checks:
+      - skill: planton
+        file: references/cloud.eventbridge.md
+        pattern: 'planton grant eventbridge-editor --to priya@acme\.com --env staging'
+      - skill: planton
+        file: references/cloud.eventbridge.md
+        pattern: 'A staging rule whose target is a production queue makes the send production''s to allow'
+      - skill: planton
+        file: references/cloud.eventbridge.md
+        pattern: 'Only a grant made on that environment, and it asks why'
+      - skill: planton
+        file: references/cloud.eventbridge.md
+        pattern: 'Planton can''t judge a target in another account or what a second bus does with the event'
