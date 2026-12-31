@@ -3259,6 +3259,64 @@ questions:
       - skill: planton
         file: references/cloud.d1-databases.md
         pattern: 'reads data only in an environment that isn''t protected'
+  - id: developer-reads-a-kv-value-and-its-use
+    persona: developer
+    question: >
+      What's in the banner key of our staging site-settings KV namespace, and is our Worker even
+      reading that namespace? Also, are we close to the free plan's limits?
+    answer: >
+      Read the value to a file with `planton kv key get banner -r CloudflareKvNamespace/site-settings
+      --env staging --out ./banner.txt` (KV Reader or a Developer seat; a recorded read, never the
+      value in the conversation). For use, `planton kv namespace metrics -r
+      CloudflareKvNamespace/site-settings --env staging` (or get_cloudflare_kv_namespace_metrics):
+      reads by hot, cold and not found, writes, deletes and lists over time, and the account's
+      operations today against Workers Free's daily limits (100,000 reads, 1,000 each of writes,
+      deletes and lists, reset at 00:00 UTC). Cloudflare reports operations about an hour late, so
+      the last hour may not show yet and today's count is at least that; Planton's own browsing
+      counts too. Workers Paid has no daily limit, and Planton can't tell which plan the account is on.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'references/cloud\.kv-namespaces\.md'
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: 'planton kv key get banner -r CloudflareKvNamespace/site-settings --env staging --out \./banner\.txt'
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: 'planton kv namespace metrics -r CloudflareKvNamespace/site-settings --env staging'
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: 'Cloudflare reports KV operations about an hour after they happen'
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: 'Workers Paid has no daily limit'
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: '`get_cloudflare_kv_namespace_metrics`'
+  - id: wary-security-lead-asks-whether-an-agent-can-change-kv
+    persona: security lead, wary of granting access
+    question: >
+      If we let our coding agents use Planton, can one of them change or delete keys in our
+      production KV namespace, and does Planton keep a copy of what's stored there?
+    answer: >
+      No to both. A coding agent may look and read wherever its person may, reading a value only to a
+      file through `planton kv key get --out`; the MCP tools never return a value. Writing and deleting
+      keys are refused to coding agents whatever their person's role, and every look, read and refused
+      attempt is a line in the Access Log. Planton never keeps a value: it goes from Cloudflare to the
+      file that asked. The connection's token is the account owner's to narrow or delete in Cloudflare.
+    checks:
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: 'never writes or deletes a key'
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: 'Writing and deleting are refused to coding agents whatever their person may do'
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: 'Planton never keeps a value'
+      - skill: planton
+        file: references/cloud.kv-namespaces.md
+        pattern: 'None returns a value or what a key''s metadata says'
   - id: developer-asks-for-an-agent-from-a-sentence
     persona: developer
     question: >
