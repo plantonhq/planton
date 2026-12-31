@@ -1,0 +1,29 @@
+# Consumer-scoped GcpFirestoreDatabase install profile for the field
+# chain. Firestore reserves a deleted database's ID for several minutes, so
+# each consumer chain carries its OWN cloud-side database name: consecutive
+# chains in one run reusing the shared profile's name would collide with
+# the previous chain's just-deleted ghost. metadata.name stays fixed for FK
+# resolution.
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirestoreDatabase
+metadata:
+  name: planton-oss-e2e-gcpfsdb-prereq
+  id: planton-oss-e2e-gcpfsdb-prereq
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfirestoredatabase
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  # Scenario-scoped: this override redeploys for EVERY scenario of the kind,
+  # and Firestore reserves a deleted database name for minutes: without the
+  # scenario token the next scenario's create collides with the previous
+  # scenario's just-deleted ghost.
+  databaseName: e2e-fsfld-db-${E2E_SCENARIO}-${E2E_RUN_ID}
+  locationId: nam5
+  type: FIRESTORE_NATIVE
+  deleteProtectionState: DELETE_PROTECTION_DISABLED

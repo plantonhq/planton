@@ -83,7 +83,7 @@ The InfraPipeline resolves the dependency graph, deploys the project and KMS key
 
 These are the most important decisions when configuring a Firestore database. Explore the full field reference in the [API Explorer](#api-explorer) tab.
 
-**Database type** — Choose `FIRESTORE_NATIVE` for the modern Firestore API with real-time listeners and offline support, or `DATASTORE_MODE` for the legacy Datastore API with entity-group transactions. The type can be changed after creation, but this is a significant operational change affecting client library compatibility.
+**Database type** — Choose `FIRESTORE_NATIVE` for the modern Firestore API with real-time listeners and offline support, or `DATASTORE_MODE` for the legacy Datastore API with entity-group transactions. Decide it before writing data: Google changes the mode only while the database holds no documents. Once data is written, the mode is fixed, and moving to the other mode means exporting the data into a new database.
 
 **Location** — Set `locationId` to a multi-region (`nam5` for US, `eur3` for Europe) for higher availability, or a single region (e.g., `us-east1`) for lower latency and cost. Immutable after creation.
 
@@ -93,7 +93,7 @@ These are the most important decisions when configuring a Firestore database. Ex
 
 **Edition and encryption** — Set `databaseEdition` to `ENTERPRISE` for enhanced SLA and advanced security (requires `FIRESTORE_NATIVE` type). Add `kmsKeyName` for CMEK encryption. Both are immutable after creation.
 
-**App Engine integration** — Leave `appEngineIntegrationMode` unset (or `DISABLED`) unless the database serves a legacy App Engine application: `ENABLED` couples the database's lifecycle to the project's App Engine app, so disabling the app disables the database with it. Immutable after creation.
+**App Engine integration** — Leave `appEngineIntegrationMode` unset (or `DISABLED`) unless the database serves a legacy App Engine application: `ENABLED` couples the database's lifecycle to the project's App Engine app, so disabling the app disables the database with it. Changes in place.
 
 ## Outputs and Dependencies
 

@@ -585,6 +585,7 @@ import (
 	gcpfirebasewebappv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpfirebasewebapp/v1alpha1"
 	gcpfirestorebackupschedulev1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpfirestorebackupschedule/v1alpha1"
 	gcpfirestoredatabasev1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpfirestoredatabase/v1alpha1"
+	gcpfirestorefieldv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpfirestorefield/v1alpha1"
 	gcpfirestoreindexv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpfirestoreindex/v1alpha1"
 	gcpfirewallrulev1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpfirewallrule/v1alpha1"
 	gcpfolderv1alpha1 "github.com/plantonhq/planton/catalog/gcp/gcpfolder/v1alpha1"
@@ -1472,6 +1473,7 @@ var ProviderGcpMap = map[catalogkind.CatalogKind]proto.Message{
 	catalogkind.CatalogKind_GcpFirebaseWebApp:                      &gcpfirebasewebappv1alpha1.GcpFirebaseWebApp{},
 	catalogkind.CatalogKind_GcpFirestoreBackupSchedule:             &gcpfirestorebackupschedulev1alpha1.GcpFirestoreBackupSchedule{},
 	catalogkind.CatalogKind_GcpFirestoreDatabase:                   &gcpfirestoredatabasev1alpha1.GcpFirestoreDatabase{},
+	catalogkind.CatalogKind_GcpFirestoreField:                      &gcpfirestorefieldv1alpha1.GcpFirestoreField{},
 	catalogkind.CatalogKind_GcpFirestoreIndex:                      &gcpfirestoreindexv1alpha1.GcpFirestoreIndex{},
 	catalogkind.CatalogKind_GcpFirewallRule:                        &gcpfirewallrulev1alpha1.GcpFirewallRule{},
 	catalogkind.CatalogKind_GcpFolder:                              &gcpfolderv1alpha1.GcpFolder{},

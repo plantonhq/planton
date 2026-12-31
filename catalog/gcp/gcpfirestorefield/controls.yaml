@@ -1,0 +1,72 @@
+# Control profile: this component's posture against every control in the
+# central catalog (catalog/_compliance/controls-catalog.yaml). Every control
+# is examined; not_applicable states why. Evidence is verifiable against the
+# spec contract and the platform modules. Schema:
+# compliance/catalogkindcontrolprofile/v1.
+apiVersion: compliance.planton.dev/v1
+kind: CatalogKindControlProfile
+metadata:
+  name: gcpfirestorefield
+spec:
+  controls:
+    - control_id: enc-at-rest
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: Index entries and the documents a TTL policy governs are stored data inside Firestore, which encrypts everything at rest by default -- including index and metadata overhead; encryption cannot be disabled.
+    - control_id: enc-at-rest-cmk
+      status: not_applicable
+      notes: The encryption posture is the database's -- a CMEK database (GcpFirestoreDatabase kms_key_name) covers its index entries with the same key; a field's settings expose no KMS surface of their own.
+    - control_id: enc-in-transit
+      status: not_applicable
+      notes: A field's settings have no connection surface of their own -- they are managed over the TLS-only Firestore Admin API, and queries reach the data through the database's TLS-only API; the in-transit posture is assessed on GcpFirestoreDatabase.
+    - control_id: no-public-access
+      status: not_applicable
+      notes: A field's settings have no endpoint to expose; who can read or write the documents is decided by the database's IAM and Security Rules posture, assessed on GcpFirestoreDatabase.
+    - control_id: restricted-ingress
+      status: not_applicable
+      notes: No network ingress surface exists on a field's settings; network-source restriction of the Firestore API is a VPC Service Controls perimeter decision at the project level.
+    - control_id: edge-protection
+      status: not_applicable
+      notes: A field's settings serve no HTTP traffic; there is no request surface for a web application firewall to filter.
+    - control_id: rbac
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: Reading and changing a field's settings authorize against IAM datastore.schemas.get and datastore.schemas.update per Google's Firestore IAM reference; reading and writing documents authorizes against the database's own IAM and Security Rules.
+    - control_id: workload-identity
+      status: not_applicable
+      notes: A field's settings run no workloads and hold no credentials; TTL deletes run as Firestore's own service, and callers authenticate to the Firestore APIs with their own identities.
+    - control_id: no-legacy-auth
+      status: not_applicable
+      notes: A field's settings carry no authentication paths to disable.
+    - control_id: strong-user-auth
+      status: not_applicable
+      notes: The component itself enforces no end-user sign-in -- it packages no human sign-in surface; any credentials it carries are workload or administrative access, whose posture rbac and workload-identity carry.
+    - control_id: audit-logging
+      status: enforced_by_default
+      evidence:
+        type: provider_default
+        reference: Changes to a field's settings through the Firestore Admin API land in Cloud Audit Logs (Admin Activity) unconditionally; Admin Activity logging cannot be disabled.
+    - control_id: monitoring-integration
+      status: not_applicable
+      notes: A field's settings have no metric surface of their own -- index and TTL operations are observable through Firestore Admin operations, and the TTL deletion and storage metrics they influence are database-level signals in Cloud Monitoring.
+    - control_id: backup-recovery
+      status: not_applicable
+      notes: A field's settings are declarative configuration, fully re-creatable from source control; there is no primary data here to back up. A TTL policy deletes documents, which the database's backups and point-in-time recovery protect, and a clone or restore of the database does not carry the policy -- it is declared again against the new database.
+    - control_id: backup-retention-policy
+      status: not_applicable
+      notes: No backups exist to retain (see backup-recovery).
+    - control_id: multi-zone-ha
+      status: not_applicable
+      notes: A field's settings replicate with the database's location redundancy automatically; no failure-domain choice exists on them.
+    - control_id: deletion-protection
+      status: configurable
+      field_path: deletion_policy
+      evidence:
+        type: spec_default
+        reference: Empty defaults to DELETE (the field's settings are reset to its inherited indexes and no TTL policy); PREVENT makes destroy fail; ABANDON unmanages the resource while the field keeps its settings.
+      notes: Resetting a field touches no document, but a workload that relies on TTL to purge expired data stops being purged, and a removed exemption brings back the index writes it was avoiding -- the blast radius PREVENT guards against.
+    - control_id: managed-patching
+      status: not_applicable
+      notes: There is no software surface on a field's settings to patch; the Firestore fleet that applies them is Google's own infrastructure, patched as part of the platform with no version or channel exposed here.

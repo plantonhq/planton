@@ -4977,6 +4977,13 @@ enum CatalogKind {
     prerequisites: [GcpFirestoreDatabase]
     service_group: gcp_databases
   }];
+  GcpFirestoreField = 3045 [(kind_meta) = {
+    provider: gcp
+    version: "v1alpha1"
+    id_prefix: "gcpfstf"
+    prerequisites: [GcpFirestoreDatabase]
+    service_group: gcp_databases
+  }];
   GcpBigQueryDataset = 3050 [(kind_meta) = {
     provider: gcp
     version: "v1alpha1"

@@ -1,0 +1,34 @@
+# The second act of minimal.yaml: the same TTL field, now exempt from
+# single-field indexing, changed in place (the provider PATCHes the field's
+# index configuration alone). Not a scenario of its own (the second-act
+# annotation keeps discovery from running it as a lane).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirestoreField
+metadata:
+  name: planton-oss-e2e-gcpfsfld-ttl
+  id: planton-oss-e2e-gcpfsfld-ttl
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfirestorefield
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-second-act: minimal.yaml
+    planton.dev/e2e-expect-upgrade: in-place # judged from Google's audit log
+  tags:
+    - planton-e2e
+spec:
+  database:
+    valueFrom:
+      kind: GcpFirestoreDatabase
+      name: planton-oss-e2e-gcpfsdb-prereq
+      fieldPath: status.outputs.database_name
+  collection: e2e-sessions
+  field: expiresAt
+  ttlConfig: {}
+  indexConfig:
+    exempt: true
+  # Explicit DELETE (also the provider default): proves the modeled field
+  # round-trips with no diff.
+  deletionPolicy: DELETE

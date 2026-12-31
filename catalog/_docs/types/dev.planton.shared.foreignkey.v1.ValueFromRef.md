@@ -460,6 +460,7 @@ Allowed values (use exactly as shown):
 - `GcpBigtableTable`
 - `GcpFirestoreBackupSchedule`
 - `GcpFirestoreIndex`
+- `GcpFirestoreField`
 - `GcpBigQueryDataset`
 - `GcpDataprocCluster`
 - `GcpDataprocAutoscalingPolicy`

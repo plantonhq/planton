@@ -1,0 +1,15 @@
+apiVersion: qa.planton.dev/v1
+kind: CatalogKindE2EProfile
+metadata:
+  name: gcpfirestorefield
+spec:
+  # Composed scenario: deploys the GcpFirestoreDatabase prerequisite, turns
+  # TTL on for a timestamp field of an empty collection, then (second act)
+  # exempts the same field from single-field indexing in place. Fields are
+  # never deleted in Firestore: destroy resets the field's settings, and the
+  # verifier asserts the reset rather than absence. The chain cost is the
+  # database (~1-2 minutes) plus Google's TTL and index operations.
+  tier: 1
+  status: pending_proof
+  validated_provisioners: []
+  timeout_minutes: 30

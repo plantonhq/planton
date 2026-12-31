@@ -1,0 +1,4 @@
+name: gcpfirestorefield-pulumi-project
+runtime:
+  name: go
+description: Planton GcpFirestoreField Pulumi module

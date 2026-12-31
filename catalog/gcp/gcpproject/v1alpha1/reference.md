@@ -282,6 +282,7 @@ Fields on other kinds that can point at this resource:
 | GcpFirebaseProject | `spec.projectId` | `status.outputs.project_id` |
 | GcpFirestoreBackupSchedule | `spec.projectId` | `status.outputs.project_id` |
 | GcpFirestoreDatabase | `spec.projectId` | `status.outputs.project_id` |
+| GcpFirestoreField | `spec.projectId` | `status.outputs.project_id` |
 | GcpFirestoreIndex | `spec.projectId` | `status.outputs.project_id` |
 | GcpFirewallRule | `spec.projectId` | `status.outputs.project_id` |
 | GcpGcsBucket | `spec.projectId` | `status.outputs.project_id` |

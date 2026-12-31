@@ -883,6 +883,10 @@ spec:
       pulumi_type: gcp:firestore/database:Database
       id_format: "{database_name}"
       config_only_attributes: [deletion_policy]
+    - terraform_type: google_firestore_field
+      pulumi_type: gcp:firestore/field:Field
+      id_format: "{field_name}"
+      config_only_attributes: [deletion_policy]
     - terraform_type: google_firestore_index
       pulumi_type: gcp:firestore/index:Index
       id_format: "{index_name}"

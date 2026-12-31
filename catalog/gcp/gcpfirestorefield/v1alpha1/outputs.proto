@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package dev.planton.gcp.gcpfirestorefield.v1alpha1;
+
+// Outputs produced after deploying a Firestore field's settings.
+message GcpFirestoreFieldOutputs {
+  // The field's resource name,
+  // projects/{project}/databases/{database}/collectionGroups/{collection}/fields/{field}:
+  // the identifier Firestore Admin API calls address the field by.
+  string name = 1;
+}

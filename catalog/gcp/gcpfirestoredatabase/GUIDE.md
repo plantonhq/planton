@@ -64,8 +64,10 @@ environments keep the default so teardown actually tears down.
 
 ## Conventions and gotchas
 
-- `type` is technically mutable (Native ↔ Datastore Mode) but is a
-  data-model migration, not a config change — plan it like one.
+- `type` (Native ↔ Datastore Mode) changes only while the database holds
+  no documents. Once data is written the mode is fixed: Google refuses the
+  change, and the way across is an export into a new database. Decide it
+  before the first write.
 - Firestore has no labels; `resourceManagerTags` is the only
   org-governance surface, and it is create-time-only (mutating replaces
   the database).

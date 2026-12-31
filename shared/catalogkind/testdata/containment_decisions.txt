@@ -341,6 +341,7 @@ contained dev.planton.cloudflare.cloudflarehealthcheck.v1alpha1.CloudflareHealth
 contained dev.planton.cloudflare.cloudflareipaccessrule.v1alpha1.CloudflareIpAccessRuleSpec.zone_id -> CloudflareDnsZone
 contained dev.planton.cloudflare.cloudflareloadbalancer.v1alpha1.CloudflareLoadBalancerSpec.zone_id -> CloudflareDnsZone
 contained dev.planton.cloudflare.cloudflarelogpushjob.v1alpha1.CloudflareLogpushJobSpec.zone_id -> CloudflareDnsZone
+contained dev.planton.cloudflare.cloudflareorigincacertificate.v1alpha1.CloudflareOriginCaCertificateSpec.zone_id -> CloudflareDnsZone
 contained dev.planton.cloudflare.cloudflareruleset.v1alpha1.CloudflareRulesetSpec.zone_id -> CloudflareDnsZone
 contained dev.planton.cloudflare.cloudflaresnippet.v1alpha1.CloudflareSnippetSpec.zone_id -> CloudflareDnsZone
 contained dev.planton.cloudflare.cloudflaresnippetrules.v1alpha1.CloudflareSnippetRulesSpec.zone_id -> CloudflareDnsZone
@@ -474,6 +475,8 @@ contained dev.planton.gcp.gcpfirebasewebapp.v1alpha1.GcpFirebaseWebAppSpec.proje
 contained dev.planton.gcp.gcpfirestorebackupschedule.v1alpha1.GcpFirestoreBackupScheduleSpec.database -> GcpFirestoreDatabase
 contained dev.planton.gcp.gcpfirestorebackupschedule.v1alpha1.GcpFirestoreBackupScheduleSpec.project_id -> GcpProject
 contained dev.planton.gcp.gcpfirestoredatabase.v1alpha1.GcpFirestoreDatabaseSpec.project_id -> GcpProject
+contained dev.planton.gcp.gcpfirestorefield.v1alpha1.GcpFirestoreFieldSpec.database -> GcpFirestoreDatabase
+contained dev.planton.gcp.gcpfirestorefield.v1alpha1.GcpFirestoreFieldSpec.project_id -> GcpProject
 contained dev.planton.gcp.gcpfirestoreindex.v1alpha1.GcpFirestoreIndexSpec.database -> GcpFirestoreDatabase
 contained dev.planton.gcp.gcpfirestoreindex.v1alpha1.GcpFirestoreIndexSpec.project_id -> GcpProject
 contained dev.planton.gcp.gcpfirewallrule.v1alpha1.GcpFirewallRuleSpec.network -> GcpVpcNetwork
@@ -828,6 +831,7 @@ exempt    dev.planton.aws.awsroute53zone.v1alpha1.AwsRoute53ZoneVpcAssociation.v
 exempt    dev.planton.aws.awssagemakerdomain.v1alpha1.AwsSagemakerDomainEfsFileSystemConfig.file_system_id -> AwsElasticFileSystem
 exempt    dev.planton.aws.awssagemakerdomain.v1alpha1.AwsSagemakerDomainSpaceCustomFileSystem.file_system_id -> AwsElasticFileSystem
 exempt    dev.planton.aws.awssesconfigurationset.v1alpha1.AwsSesConfigurationSetEventDestination.event_bus -> AwsEventBridgeBus
+exempt    dev.planton.aws.awssesemailidentity.v1alpha1.AwsSesEmailIdentitySpec.route53_hosted_zone_id -> AwsRoute53Zone
 exempt    dev.planton.aws.awsvpcendpoint.v1alpha1.AwsVpcEndpointSpec.route_table_ids -> AwsSubnet
 exempt    dev.planton.azure.azureaifoundry.v1alpha1.AzureAiFoundryEncryption.key_vault_id -> AzureKeyVault
 exempt    dev.planton.azure.azureaifoundry.v1alpha1.AzureAiFoundrySpec.key_vault_id -> AzureKeyVault
@@ -939,6 +943,7 @@ exempt    dev.planton.azure.azurestorageobjectreplication.v1alpha1.AzureStorageO
 exempt    dev.planton.azure.azurestorageobjectreplication.v1alpha1.AzureStorageObjectReplicationSpec.source_storage_account_id -> AzureStorageAccount
 exempt    dev.planton.azure.azuretrafficmanagerendpoint.v1alpha1.AzureTrafficManagerNestedEndpoint.target_profile_id -> AzureTrafficManagerProfile
 exempt    dev.planton.azure.azurevirtualhubconnection.v1alpha1.AzureVirtualHubConnectionSpec.remote_virtual_network_id -> AzureVirtualNetwork
+exempt    dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineExtensionProtectedSettingsFromKeyVault.source_vault_id -> AzureKeyVault
 exempt    dev.planton.azure.azurevirtualmachine.v1alpha1.AzureVirtualMachineSecret.key_vault_id -> AzureKeyVault
 exempt    dev.planton.azure.azurevirtualmachinescaleset.v1alpha1.AzureVirtualMachineScaleSetExtensionProtectedSettingsFromKeyVault.source_vault_id -> AzureKeyVault
 exempt    dev.planton.azure.azurevirtualmachinescaleset.v1alpha1.AzureVirtualMachineScaleSetSecret.key_vault_id -> AzureKeyVault

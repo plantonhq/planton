@@ -12,11 +12,12 @@ import (
 // container for collections, documents, and indexes. A project supports
 // multiple named databases beside the special "(default)" one.
 //
-// locationId, name, databaseEdition, the CMEK key, and
-// appEngineIntegrationMode are immutable (ForceNew in the provider).
-// type is mutable but switching between Native and Datastore Mode is a
-// significant operational change. deleteProtectionState is GCP's own
-// guard — deletion by any client fails while ENABLED.
+// locationId, name, databaseEdition and the CMEK key are immutable
+// (ForceNew in the provider); appEngineIntegrationMode updates in place.
+// type updates in place only while the database holds no documents: once
+// data is written, Google refuses a change between Native and Datastore
+// Mode. deleteProtectionState is GCP's own guard — deletion by any client
+// fails while ENABLED.
 func firestoreDatabase(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider) error {
 	spec := locals.GcpFirestoreDatabase.Spec
 

@@ -66,6 +66,7 @@ go_library(
         "firebase_project.go",
         "firestore_backup_schedule.go",
         "firestore_database.go",
+        "firestore_field.go",
         "firestore_index.go",
         "firewall_rule.go",
         "folder.go",

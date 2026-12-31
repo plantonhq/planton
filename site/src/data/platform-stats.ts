@@ -4,11 +4,11 @@
  * reads it from here; the story records how each number was counted so the
  * next reconciliation repeats the method instead of guessing.
  *
- * Counted 2026-12-07 against plantonhq/planton:
- *   catalog kinds   = folders under catalog/<provider>/ carrying a spec.proto, internal aa_* folders excluded (849:
- *                     aws 202, gcp 186, azure 185, kubernetes 143, cloudflare 66, digitalocean 31, auth0 17, stripe 16, openfga 3)
+ * Counted 2027-01-01 against plantonhq/planton:
+ *   catalog kinds   = folders under catalog/<provider>/ carrying a spec.proto, internal aa_* folders excluded (853:
+ *                     aws 202, gcp 187, azure 185, kubernetes 146, cloudflare 66, digitalocean 31, auth0 17, stripe 16, openfga 3)
  *   providers         = the provider folders under catalog/ (aws, azure, gcp, kubernetes, cloudflare, digitalocean, auth0, stripe, openfga)
- *   control profiles  = kinds carrying a controls.yaml (848)
+ *   control profiles  = kinds carrying a controls.yaml (853)
  *   controls          = the control catalog's entries (17, in 6 categories)
  *
  * Planton ships no Infra Charts of its own: every chart belongs to an organization, so no chart count is kept.
@@ -46,10 +46,10 @@ export const CLOUD_PROVIDERS = [
 
 /** Exact counts behind the printed figures, for the record and for llms.txt. */
 export const PLATFORM_COUNTS = {
-  catalogKinds: 849,
+  catalogKinds: 853,
   providers: 9,
-  controlProfiles: 848,
+  controlProfiles: 853,
   controls: 17,
   controlCategories: 6,
-  countedOn: '2026-12-07',
+  countedOn: '2027-01-01',
 } as const;

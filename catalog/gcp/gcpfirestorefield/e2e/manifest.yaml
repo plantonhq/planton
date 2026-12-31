@@ -1,0 +1,25 @@
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirestoreField
+metadata:
+  name: sessions-expires-at
+spec:
+  # GCP project owning the database. Replace with your project ID.
+  projectId:
+    value: my-gcp-project-123
+
+  # Firestore database -- empty would fall back to "(default)".
+  database:
+    value: my-firestore-db
+
+  # The collection group and the timestamp field each document expires by.
+  collection: sessions
+  field: expiresAt
+
+  # TTL on: each session document is deleted in the background, typically
+  # within 24 hours after the moment its expiresAt holds.
+  ttlConfig: {}
+
+  # A TTL timestamp is a write hotspot when indexed and nobody filters on
+  # it: exempt it from single-field indexing.
+  indexConfig:
+    exempt: true

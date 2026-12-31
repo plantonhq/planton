@@ -1,0 +1,27 @@
+# Cost profile: what drives this component's bill. Field paths are
+# spec-relative proto field names, held to the served contract by the
+# catalog-data conformance gate. Schema: finops/catalogkindcostprofile/v1.
+apiVersion: finops.planton.dev/v1
+kind: CatalogKindCostProfile
+metadata:
+  name: gcpfirestorefield
+spec:
+  billing_model: usage_based
+  billed_on: the database it belongs to
+  cost_drivers:
+    - field_path: ttl_config
+      sku_meter: document deletes
+      pricing_unit: operations
+      impact: Every document Firestore deletes because its TTL expired is billed as an ordinary document delete on the database's delete meter, at the same rate as a delete the application sends; TTL deletes draw on no free quota of their own. A collection that expires documents at the rate it writes them adds one delete per written document. In exchange, expired documents stop accruing stored data, and the deletes need no job of your own to run.
+    - field_path: index_config
+      sku_meter: stored data
+      pricing_unit: GiB-months
+      impact: Single-field index entries are billed as stored data on the database. Exempting a field removes its entries (an ascending and a descending entry per document, plus one per array element for an array field) and the write work to maintain them; listing indexes keeps exactly the entries named, and a COLLECTION_GROUP index adds entries of its own.
+    - field_path: database
+      sku_meter: document reads
+      pricing_unit: operations
+      impact: The database's edition and location set the rates every meter above is billed at.
+  estimate_exclusions:
+    - the field's settings themselves are free -- the bill is the deletes and index entries they cause on the database
+    - how many documents expire, and how many index entries an exemption removes, follow the application's data, which no manifest declares
+  notes: "A field's settings trade one meter for another: TTL spends document deletes to stop paying stored data for expired documents, and an index exemption stops paying stored data and index writes at the cost of needing a composite index for any query on the field. The meters live on the GcpFirestoreDatabase; this resource decides what feeds them."

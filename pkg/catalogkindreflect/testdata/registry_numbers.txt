@@ -446,6 +446,7 @@ GcpSpannerBackupSchedule=3041
 GcpBigtableTable=3042
 GcpFirestoreBackupSchedule=3043
 GcpFirestoreIndex=3044
+GcpFirestoreField=3045
 GcpBigQueryDataset=3050
 GcpDataprocCluster=3051
 GcpDataprocAutoscalingPolicy=3052

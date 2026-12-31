@@ -3589,6 +3589,15 @@ func TestOutputsConformance(t *testing.T) {
 			mustPopulate: []string{"index_id", "collection"},
 		},
 		{
+			// GcpFirestoreField: the field's resource path.
+			name: "GcpFirestoreField",
+			kind: catalogkind.CatalogKind_GcpFirestoreField,
+			rawOutputs: map[string]interface{}{
+				"name": "projects/prod-project/databases/orders-db/collectionGroups/sessions/fields/expiresAt",
+			},
+			mustPopulate: []string{"name"},
+		},
+		{
 			// GcpDataprocCluster: the fully qualified cluster path (the
 			// composition handle downstream spark-history-server references
 			// consume), the short name, and the staging bucket in use.

@@ -1067,9 +1067,6 @@ resources:
   - resource: google_firestore_document
     disposition: deferred
     reason: "Firestore documents are data-plane content, not infrastructure"
-  - resource: google_firestore_field
-    disposition: deferred
-    reason: "judged to fold into the existing GcpFirestoreIndex and GcpFirestoreDatabase kinds' specs (single-field index configuration); the composition is not built"
   - resource: google_firestore_user_creds
     disposition: deferred
     reason: "Firestore user credentials are data-plane auth material, not infrastructure; deferred"

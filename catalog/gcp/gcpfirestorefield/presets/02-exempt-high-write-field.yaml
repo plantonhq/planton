@@ -1,0 +1,18 @@
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirestoreField
+metadata:
+  name: my-events-created-at
+spec:
+  # project_id omitted: falls back to the provider's default project.
+  database:
+    valueFrom:
+      kind: GcpFirestoreDatabase
+      name: my-firestore-db # replace with your database resource name
+      fieldPath: status.outputs.database_name
+  collection: events # replace with your collection group ID
+  field: createdAt # replace with the field to stop indexing
+  # No single-field index for this field: every write stops paying for an
+  # index entry, and a monotonically increasing value stops being a write
+  # hotspot. Queries filtering or ordering on it then need a composite index.
+  indexConfig:
+    exempt: true

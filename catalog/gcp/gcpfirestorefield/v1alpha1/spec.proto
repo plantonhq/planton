@@ -1,0 +1,257 @@
+syntax = "proto3";
+
+package dev.planton.gcp.gcpfirestorefield.v1alpha1;
+
+import "buf/validate/validate.proto";
+import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/options/options.proto";
+
+// GcpFirestoreFieldSpec declares the settings Firestore keeps for one field
+// of one collection group: its single-field indexes and its time-to-live
+// (TTL) policy.
+//
+// Firestore indexes every field of every document automatically (an
+// ascending and a descending index, plus an array-contains index for
+// arrays). A field override replaces those automatic indexes for one field:
+// it narrows them, adds a collection-group scope, or exempts the field from
+// single-field indexing altogether. A TTL policy names a timestamp field
+// whose value is the moment a document expires; Firestore then deletes
+// expired documents in the background.
+//
+// Behaviors a reader should know before declaring one:
+//
+//   - A field is never created or deleted in Firestore. Deploying this
+//     resource writes the field's settings; destroying it resets them: the
+//     field goes back to the database's automatic indexes and its TTL
+//     policy is turned off. Documents are never touched.
+//   - TTL works on every edition. Single-field index settings apply to
+//     Standard-edition databases; on an Enterprise-edition database,
+//     single-field indexes are declared as GcpFirestoreIndex resources
+//     instead.
+//   - A collection group has at most one TTL field.
+//   - Expired documents are typically deleted within 24 hours after their
+//     expiry, not at the instant they expire. Queries still return an
+//     expired document until it is deleted, so filter on the timestamp when
+//     an expired document must never be read.
+//   - A clone or a restore of a database does not carry its TTL policies:
+//     declare this resource again against the new database.
+//   - Changing project_id, database, collection, field, or
+//     ttl_config.expiration_offset (setting one included) replaces the
+//     resource: the old settings are reset, then the new ones are written.
+//     A change to index_config, or turning TTL on or off without an offset,
+//     updates the field in place.
+message GcpFirestoreFieldSpec {
+  // GCP project owning the database. Can be a literal project ID or a
+  // reference to a GcpProject resource. If omitted, the provider's default
+  // project is used. Changing it replaces the resource.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef project_id = 1 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = GcpProject,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.project_id"
+  ];
+
+  // The Firestore database the field belongs to: the database name (a
+  // GcpFirestoreDatabase reference resolves to it). Empty falls back to the
+  // project's "(default)" database. Changing it replaces the resource.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef database = 2 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = GcpFirestoreDatabase,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.database_name"
+  ];
+
+  // The collection group the field belongs to: the collection ID shared by
+  // every collection with that ID anywhere in the database (e.g.
+  // "sessions"). In a Datastore-mode database this is the kind. Changing it
+  // replaces the resource.
+  string collection = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "collection_is_one_id"
+      expression: "!this.contains('/')"
+      message: "collection is a collection group ID such as \"sessions\", not a path: drop every \"/\" and keep the last segment"
+    }
+  ];
+
+  // The field path within each document, dot-separated for a nested map
+  // field (e.g. "expiresAt" or "audit.updatedAt"); a segment holding
+  // characters other than letters, digits and underscores is quoted in
+  // backticks as Firestore field paths require. "*" names the collection
+  // group's wildcard field: index_config there sets the default
+  // single-field indexes for every field of the group that has no override
+  // of its own. Changing it replaces the resource.
+  string field = 4 [(buf.validate.field).required = true];
+
+  // The field's single-field index settings. Leave it unset and the field
+  // keeps the indexes it inherits (the database's automatic indexes, or
+  // the collection group's "*" override). Declare it and the field's
+  // indexes become exactly what it lists: either the indexes in `indexes`,
+  // or none at all with `exempt: true`.
+  //
+  // Standard-edition databases only: Enterprise-edition databases declare
+  // single-field indexes as GcpFirestoreIndex resources. Updates in place;
+  // Firestore rebuilds the field's indexes in the background.
+  GcpFirestoreFieldIndexConfig index_config = 5;
+
+  // The field's time-to-live policy. Declare it and the field becomes the
+  // collection group's TTL field: a document whose value for this field is
+  // a timestamp expires at that moment (plus expiration_offset, when set)
+  // and Firestore deletes it in the background, typically within 24 hours
+  // after expiry. A document whose value is missing or is not a timestamp
+  // never expires. Leave it unset and the field carries no TTL policy (an
+  // existing one is turned off).
+  //
+  // Works on every edition. A collection group has at most one TTL field,
+  // and the "*" wildcard field cannot carry one. Turning TTL on or off
+  // updates the field in place; Google then works through existing
+  // documents in the background (Google reports the policy CREATING
+  // until it finishes, then ACTIVE).
+  GcpFirestoreFieldTtlConfig ttl_config = 6;
+
+  // If true, the deploy returns as soon as Google accepts the change
+  // instead of waiting for the operation that applies it (an index build
+  // or a TTL rollout over existing documents can take a while on a large
+  // collection). The settings take effect only once that operation
+  // finishes; use it when the caller tracks readiness itself.
+  bool skip_wait = 7;
+
+  // Deletion policy - what happens when this resource is destroyed:
+  //   ""        -- same as "DELETE" (provider default)
+  //   "DELETE"  -- the field's settings are reset: it returns to the
+  //                inherited indexes and its TTL policy is turned off
+  //   "PREVENT" -- destroy FAILS; protects a TTL policy or an index
+  //                exemption that a production workload depends on
+  //   "ABANDON" -- the resource is removed from management and the field
+  //                keeps its settings in GCP
+  string deletion_policy = 8 [(buf.validate.field).cel = {
+    id: "valid_deletion_policy"
+    expression: "this == '' || this in ['DELETE', 'PREVENT', 'ABANDON']"
+    message: "deletion_policy must be one of: DELETE, PREVENT, ABANDON"
+  }];
+
+  // The wildcard field holds a collection group's default index settings
+  // and cannot be a TTL field: the Firestore Admin API takes no TTL
+  // configuration for "*".
+  option (buf.validate.message).cel = {
+    id: "wildcard_field_has_no_ttl"
+    expression: "this.field != '*' || !has(this.ttl_config) || (has(this.ttl_config.enabled) && !this.ttl_config.enabled)"
+    message: "the \"*\" wildcard field sets a collection group's default indexes and cannot carry a TTL policy: declare ttl_config on the timestamp field itself"
+  };
+}
+
+// GcpFirestoreFieldIndexConfig lists the single-field indexes a field
+// keeps, or exempts it from single-field indexing.
+message GcpFirestoreFieldIndexConfig {
+  // The single-field indexes the field keeps, replacing the inherited
+  // ones. Each index is one ordering (ASCENDING or DESCENDING) or the
+  // array-contains index, at collection or collection-group scope. List
+  // every index the field's queries need: an inherited index not listed
+  // here is dropped.
+  repeated GcpFirestoreFieldIndex indexes = 1;
+
+  // Exempts the field from single-field indexing: Firestore keeps no
+  // single-field index for it. The usual reasons are a large value (a
+  // long string or a big map) nobody filters on, which every write would
+  // otherwise index, and a monotonically increasing value (a timestamp,
+  // a counter) whose index becomes a write hotspot at high write rates. A
+  // TTL timestamp field is often both. A query that filters or orders on
+  // an exempt field then needs a composite index. Set it instead of
+  // indexes, never beside them.
+  optional bool exempt = 2 [(dev.planton.shared.options.manifest_only) = true];
+
+  // exempt is the manifest's word for "no indexes": both together
+  // contradict each other.
+  option (buf.validate.message).cel = {
+    id: "exempt_forbids_indexes"
+    expression: "!(has(this.exempt) && this.exempt) || size(this.indexes) == 0"
+    message: "exempt: true removes every single-field index from the field, so it cannot be set beside indexes: keep exempt or the list of indexes, not both"
+  };
+
+  // A declared index_config says what the field's indexes become; an empty
+  // one would say nothing.
+  option (buf.validate.message).cel = {
+    id: "index_config_says_which_indexes"
+    expression: "(has(this.exempt) && this.exempt) || size(this.indexes) > 0"
+    message: "index_config must say what the field's indexes become: list at least one index, or set exempt: true to remove them all (leave index_config out to keep the inherited indexes)"
+  };
+
+  // The provider holds indexes as a set, so a repeated entry would vanish
+  // silently. A query scope left empty is COLLECTION.
+  option (buf.validate.message).cel = {
+    id: "indexes_unique"
+    expression: "this.indexes.map(i, i.order + '|' + i.array_config + '|' + (i.query_scope == '' ? 'COLLECTION' : i.query_scope)).unique()"
+    message: "each index may appear only once: two entries name the same order or array_config at the same query_scope (an empty query_scope is COLLECTION)"
+  };
+}
+
+// GcpFirestoreFieldIndex is one single-field index. Exactly one of order
+// or array_config.
+message GcpFirestoreFieldIndex {
+  // An ordered index serving equality, range (<, <=, >, >=), != and
+  // orderBy queries on the field: ASCENDING or DESCENDING.
+  string order = 1 [(buf.validate.field).cel = {
+    id: "order_valid_value"
+    expression: "this == '' || this in ['ASCENDING', 'DESCENDING']"
+    message: "order must be ASCENDING or DESCENDING"
+  }];
+
+  // CONTAINS declares the array-contains index, serving array-contains
+  // and array-contains-any queries on an array field.
+  string array_config = 2 [(buf.validate.field).cel = {
+    id: "array_config_valid_value"
+    expression: "this == '' || this == 'CONTAINS'"
+    message: "array_config must be CONTAINS"
+  }];
+
+  // Which queries the index serves.
+  // COLLECTION: queries against one collection at a time (the default
+  //   when empty).
+  // COLLECTION_GROUP: collection-group queries across every collection
+  //   with this ID anywhere in the database. Firestore never creates these
+  //   automatically, so a collection-group query on the field needs one
+  //   declared here.
+  string query_scope = 3 [(buf.validate.field).cel = {
+    id: "query_scope_valid_value"
+    expression: "this == '' || this in ['COLLECTION', 'COLLECTION_GROUP']"
+    message: "query_scope must be COLLECTION or COLLECTION_GROUP"
+  }];
+
+  // Every index is either an ordering or the array-contains index.
+  option (buf.validate.message).cel = {
+    id: "exactly_one_index_kind"
+    expression: "(this.order != '') != (this.array_config != '')"
+    message: "each index sets exactly one of order (ASCENDING or DESCENDING) or array_config (CONTAINS)"
+  };
+}
+
+// GcpFirestoreFieldTtlConfig is the field's time-to-live policy. Declaring
+// the block turns TTL on.
+message GcpFirestoreFieldTtlConfig {
+  // Whether the TTL policy is on. Unset means on: declaring ttl_config
+  // turns TTL on, and this switch lets a manifest keep the block while
+  // saying the policy is off.
+  optional bool enabled = 1 [(dev.planton.shared.options.default) = "true"];
+
+  // Time added to the field's timestamp to get the document's expiry, as
+  // whole seconds followed by "s", from "1s" to "2147483647s" (about 68
+  // years); for example "2592000s" keeps each document 30 days past the
+  // timestamp it carries. Empty means no offset: the timestamp itself is
+  // the expiry.
+  //
+  // Changing it replaces the resource (the field's settings are reset,
+  // then written again). Once an offset is live, removing it from the
+  // manifest keeps the live offset, because the provider reads it back
+  // and treats an empty value as "keep what is there"; to clear it,
+  // apply once with TTL off (enabled: false), then turn TTL back on
+  // without an offset.
+  string expiration_offset = 2 [(buf.validate.field).cel = {
+    id: "expiration_offset_valid"
+    expression: "this == '' || (this.matches('^[0-9]{1,10}s$') && duration(this) >= duration('1s') && duration(this) <= duration('2147483647s'))"
+    message: "expiration_offset is whole seconds followed by \"s\", between \"1s\" and \"2147483647s\" (for example \"2592000s\" for 30 days)"
+  }];
+
+  // An offset only means something while TTL is on. The default stamped on
+  // `enabled` (true) is tolerated.
+  option (buf.validate.message).cel = {
+    id: "expiration_offset_requires_ttl_on"
+    expression: "this.expiration_offset == '' || !has(this.enabled) || this.enabled"
+    message: "expiration_offset only applies while TTL is on: remove it, or remove enabled: false"
+  };
+}

@@ -265,6 +265,7 @@ var verifiers = map[string]Verifier{
 	"gcpfirestoredatabase":                   &firestoreDatabaseVerifier{},
 	"gcpfirestorebackupschedule":             &firestoreBackupScheduleVerifier{},
 	"gcpfirestoreindex":                      &firestoreIndexVerifier{},
+	"gcpfirestorefield":                      &firestoreFieldVerifier{},
 	"gcpbigtableinstance":                    &bigtableInstanceVerifier{},
 	"gcpbigtabletable":                       &bigtableTableVerifier{},
 	"gcpfirewallrule":                        &firewallRuleVerifier{},

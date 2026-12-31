@@ -997,3 +997,29 @@ questions:
       - kind: KubernetesMongodb
         file: GUIDE.md
         pattern: 'whose\s+`bucket`\s+references\s+the\s+`GcpGcsBucket`'
+  - id: q39
+    class: field-semantics
+    question: >
+      A team wants Firestore to delete session documents automatically once
+      their expiresAt timestamp passes, and to stop indexing that field
+      because it is written on every document and never filtered on. Which
+      kind declares this, how is the manifest written, and how soon after
+      expiry is a document gone?
+    answer: >
+      GcpFirestoreField on collection sessions and field expiresAt, with
+      ttlConfig declared (an empty block turns TTL on) and indexConfig
+      exempt: true. Expired documents are typically deleted within 24 hours
+      after expiry, and queries still return them until then. Destroying the
+      component resets the field rather than deleting anything.
+    checks:
+      - provider: gcp
+        pattern: 'GcpFirestoreField'
+      - kind: GcpFirestoreField
+        file: reference.md
+        pattern: 'within\s+24\s+hours'
+      - kind: GcpFirestoreField
+        file: reference.md
+        pattern: 'exempt'
+      - kind: GcpFirestoreField
+        file: GUIDE.md
+        pattern: 'Destroy\s+resets\s+them'

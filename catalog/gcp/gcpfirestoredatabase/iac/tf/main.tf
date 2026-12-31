@@ -13,10 +13,10 @@ resource "google_project_service" "firestore_api" {
 # documents, and indexes. A project supports multiple named databases
 # beside the special "(default)" one.
 #
-# location_id, database_name, database_edition, kms_key_name, and
-# app_engine_integration_mode are immutable (ForceNew). type is mutable
-# but switching between Native and Datastore Mode is a significant
-# operational change. delete_protection_state is GCP's own guard —
+# location_id, database_name, database_edition and kms_key_name are
+# immutable (ForceNew). app_engine_integration_mode changes in place. Google
+# changes type between Native and Datastore Mode only while the database
+# holds no documents; once data is written the mode is fixed. delete_protection_state is GCP's own guard —
 # deletion by any client fails while ENABLED.
 resource "google_firestore_database" "this" {
   name        = local.database_name

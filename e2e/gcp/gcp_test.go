@@ -555,6 +555,13 @@ func TestGcpFirestoreIndex_Terraform(t *testing.T) {
 	runAllScenariosForKind(t, "gcpfirestoreindex", "terraform")
 }
 
+func TestGcpFirestoreField_Pulumi(t *testing.T) {
+	runAllScenariosForKind(t, "gcpfirestorefield", "pulumi")
+}
+func TestGcpFirestoreField_Terraform(t *testing.T) {
+	runAllScenariosForKind(t, "gcpfirestorefield", "terraform")
+}
+
 // --- GCP Dataproc Autoscaling Policy (the shareable scaling contract clusters attach by reference) ---
 
 func TestGcpDataprocAutoscalingPolicy_Pulumi(t *testing.T) {

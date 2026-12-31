@@ -22,8 +22,10 @@ Important behavioral notes:
     fields are immutable after creation. Changing them requires recreating
     the database.
 
-  - The type field can be changed between FIRESTORE_NATIVE and DATASTORE_MODE
-    after creation, but this is a significant operational change.
+  - The type field changes between FIRESTORE_NATIVE and DATASTORE_MODE
+    only while the database holds no documents. Once data is written, the
+    mode is fixed: Google refuses the change, and moving the data to the
+    other mode means exporting it into a new database.
 
   - Firestore databases do not support GCP labels. Resource Manager tags
     are supported at create time via resource_manager_tags.
@@ -348,6 +350,7 @@ Fields on other kinds that can point at this resource:
 | Kind | Field | Reads |
 |---|---|---|
 | GcpFirestoreBackupSchedule | `spec.database` | `status.outputs.database_name` |
+| GcpFirestoreField | `spec.database` | `status.outputs.database_name` |
 | GcpFirestoreIndex | `spec.database` | `status.outputs.database_name` |
 
 ## See Also

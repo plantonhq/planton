@@ -1814,6 +1814,7 @@ const (
 	CatalogKind_GcpBigtableTable              CatalogKind = 3042
 	CatalogKind_GcpFirestoreBackupSchedule    CatalogKind = 3043
 	CatalogKind_GcpFirestoreIndex             CatalogKind = 3044
+	CatalogKind_GcpFirestoreField             CatalogKind = 3045
 	CatalogKind_GcpBigQueryDataset            CatalogKind = 3050
 	CatalogKind_GcpDataprocCluster            CatalogKind = 3051
 	CatalogKind_GcpDataprocAutoscalingPolicy  CatalogKind = 3052
@@ -3325,6 +3326,7 @@ var (
 		3042:  "GcpBigtableTable",
 		3043:  "GcpFirestoreBackupSchedule",
 		3044:  "GcpFirestoreIndex",
+		3045:  "GcpFirestoreField",
 		3050:  "GcpBigQueryDataset",
 		3051:  "GcpDataprocCluster",
 		3052:  "GcpDataprocAutoscalingPolicy",
@@ -4182,6 +4184,7 @@ var (
 		"GcpBigtableTable":                               3042,
 		"GcpFirestoreBackupSchedule":                     3043,
 		"GcpFirestoreIndex":                              3044,
+		"GcpFirestoreField":                              3045,
 		"GcpBigQueryDataset":                             3050,
 		"GcpDataprocCluster":                             3051,
 		"GcpDataprocAutoscalingPolicy":                   3052,
@@ -5287,7 +5290,7 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x18KubernetesWorkloadObject\x12\x1f\n" +
 	"\vapi_version\x18\x01 \x01(\tR\n" +
 	"apiVersion\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind*\xfc\xa2\x03\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind*\xb6\xa3\x03\n" +
 	"\vCatalogKind\x12\x0f\n" +
 	"\vunspecified\x10\x00\x12`\n" +
 	"\x16TestCatalogKindGeneric\x10\x01\x1aD\xa2\xf7\x04@\b\x01\x12\bv1alpha2\"\x04tckgJ,\n" +
@@ -5774,7 +5777,8 @@ const file_shared_catalogkind_catalog_kind_proto_rawDesc = "" +
 	"\x18GcpSpannerBackupSchedule\x10\xe1\x17\x1a!\xa2\xf7\x04\x1d\b\x12\x12\bv1alpha1\"\x06gcpsbs:\x04\xd9\x17\xda\x17P\xaf\x02\x128\n" +
 	"\x10GcpBigtableTable\x10\xe2\x17\x1a!\xa2\xf7\x04\x1d\b\x12\x12\bv1alpha1\"\bgcpbttbl:\x02\xdb\x17P\xaf\x02\x12B\n" +
 	"\x1aGcpFirestoreBackupSchedule\x10\xe3\x17\x1a!\xa2\xf7\x04\x1d\b\x12\x12\bv1alpha1\"\bgcpfstbs:\x02\xd8\x17P\xaf\x02\x128\n" +
-	"\x11GcpFirestoreIndex\x10\xe4\x17\x1a \xa2\xf7\x04\x1c\b\x12\x12\bv1alpha1\"\agcpfsti:\x02\xd8\x17P\xaf\x02\x127\n" +
+	"\x11GcpFirestoreIndex\x10\xe4\x17\x1a \xa2\xf7\x04\x1c\b\x12\x12\bv1alpha1\"\agcpfsti:\x02\xd8\x17P\xaf\x02\x128\n" +
+	"\x11GcpFirestoreField\x10\xe5\x17\x1a \xa2\xf7\x04\x1c\b\x12\x12\bv1alpha1\"\agcpfstf:\x02\xd8\x17P\xaf\x02\x127\n" +
 	"\x12GcpBigQueryDataset\x10\xea\x17\x1a\x1e\xa2\xf7\x04\x1a\b\x12\x12\bv1alpha1\"\agcpbqds0\x01P\xb1\x02\x12@\n" +
 	"\x12GcpDataprocCluster\x10\xeb\x17\x1a'\xa2\xf7\x04#\b\x12\x12\bv1alpha1\"\x06gcpdpc:\n" +
 	"\xc2\x17\xc3\x17\xcc\x17\xc6\x17\xec\x17P\xb1\x02\x12@\n" +

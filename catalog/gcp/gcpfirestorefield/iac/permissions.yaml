@@ -1,0 +1,31 @@
+# Least-privilege permissions the IaC runner's GCP principal needs to
+# provision, update, and destroy this component with the platform modules.
+# Every entry is `derived` (static analysis of the module sources, cited in
+# notes) until the live capture lane upgrades it to `proven`. Schema:
+# iac/catalogkindpermissions/v1.
+apiVersion: iac.planton.dev/v1
+kind: CatalogKindPermissions
+metadata:
+  name: gcpfirestorefield
+spec:
+  gcp:
+    groups:
+      - purpose: EnableFirestoreApi
+        permissions:
+          - serviceusage.services.enable
+          - serviceusage.services.get
+          - serviceusage.services.list
+          - resourcemanager.projects.get
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Covers google_project_service enabling firestore.googleapis.com on the target project, the same group the GcpFirestoreIndex and GcpFirestoreBackupSchedule manifests prove. disable_on_destroy is false in both modules, so the disable permission is never needed. The provider reads the project with resourcemanager.projects.get before its services on every refresh, so a re-plan or destroy needs it.
+      - purpose: ManageField
+        permissions:
+          - datastore.operations.get
+          - datastore.schemas.get
+          - datastore.schemas.update
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        notes: Covers google_firestore_field. The provider never creates or deletes a field -- create, update and destroy each PATCH the field (collectionGroups.fields.patch, datastore.schemas.update; destroy PATCHes indexConfig and ttlConfig back to empty), and read GETs it (fields.get, datastore.schemas.get). It never lists fields, so datastore.schemas.list is not needed. Each PATCH returns a long-running operation the provider polls with datastore.operations.get unless skip_wait is set. Google's Firestore IAM reference files field and index administration under the datastore.schemas family; the predefined roles/datastore.indexAdmin carries all three permissions.

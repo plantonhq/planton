@@ -1,0 +1,32 @@
+# GcpFirestoreField scenario: a TTL policy on a timestamp field of the
+# prerequisite database. project_id is deliberately omitted (ambient
+# project). The collection holds no documents, so Google's TTL rollout has
+# nothing to work through. The second act exempts the same field from
+# single-field indexing, an in-place update of the index configuration.
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpFirestoreField
+metadata:
+  name: planton-oss-e2e-gcpfsfld-ttl
+  id: planton-oss-e2e-gcpfsfld-ttl
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpfirestorefield
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-upgrade-manifest: minimal.to.yaml # the in-place update: an index exemption on the TTL field
+  tags:
+    - planton-e2e
+spec:
+  database:
+    valueFrom:
+      kind: GcpFirestoreDatabase
+      name: planton-oss-e2e-gcpfsdb-prereq
+      fieldPath: status.outputs.database_name
+  collection: e2e-sessions
+  field: expiresAt
+  ttlConfig: {}
+  # Explicit DELETE (also the provider default): proves the modeled field
+  # round-trips with no diff.
+  deletionPolicy: DELETE
