@@ -28,7 +28,7 @@ planton d1 queries -r CloudflareD1Database/site-content --env staging --sort slo
 planton d1 queries -r CloudflareD1Database/site-content --env staging --sql-text
 ```
 
-Each statement is reduced to its shape: every literal value replaced by `?`, so a statement sent with many values is one row. Each row has its runs, rows read, rows read for each row returned, rows written, and p50 and p99. D1's rule for slow: a query reads many more rows than it returns, and D1 bills and caps by rows read, so an index on what it filters or sorts by usually fixes it, added with `wrangler d1 execute` or a migration. The numbers are D1's sampled estimates over at most seven days.
+Each statement is reduced to its shape: every literal value replaced by `?`, so a statement sent with many values is one row. Each row has its runs, rows read, rows read for each row returned, rows written, and p50 and p99. D1's rule for slow: a query reads many more rows than it returns, and D1 bills and caps by rows read, so an index on what it filters or sorts by usually fixes it, added with `wrangler d1 execute` or a migration. The numbers are D1's sampled estimates over at most seven days. A shape's share is of the database's own rows read, the figure `status` gives. The statements Planton itself sends to read the schema and pages of rows are said in one line apart, counted in the rows read and never listed as the database's queries.
 
 `--sql-text` reads each shape's statements with their values, as D1 captured them, and D1's index recommendations in full. Values can be anything an application sends, so this is Read Data, its own permission and its own line in the Access Log. On MCP, `get_cloudflare_d1_database` with `part=queries` gives the shapes, and `read_cloudflare_d1_query_text` the values.
 
@@ -51,7 +51,7 @@ planton d1 time-travel -r CloudflareD1Database/site-content --env staging
 planton d1 time-travel -r CloudflareD1Database/site-content --env staging --at 25m
 ```
 
-`time-travel` says how far back the database can be restored (any minute from its creation, or as far back as D1 keeps: 30 days on Workers Paid, 7 on Workers Free; Cloudflare never says which plan an account is on), its current bookmark, and every restore made through Planton: who, when, to what moment, and whether the newest can be undone. `--at` (a time, or how long ago) also reads D1's bookmark for that minute. On MCP, `get_cloudflare_d1_database` with `part=time_travel` answers the same.
+`time-travel` says how far back the database can be restored: any minute from the first one D1 answers, which is as far back as D1 keeps the database's history (30 days on Workers Paid, 7 on Workers Free), or, for a database younger than that, a minute or two after it was created, since D1 keeps no history of a database's first moments. It also gives the current bookmark, and every restore made through Planton: who, when, to what moment, and whether the newest can be undone. `--at` (a time, or how long ago) also reads D1's bookmark for that minute. On MCP, `get_cloudflare_d1_database` with `part=time_travel` answers the same.
 
 A restore overwrites the whole database in place: writes since that minute are replaced and queries in flight are cancelled, and D1 can't restore into a new database. So it is a person's act, never an agent's. When the person asks to restore, explain that, then hand them the command to run themselves:
 

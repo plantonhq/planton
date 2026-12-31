@@ -3259,6 +3259,88 @@ questions:
       - skill: planton
         file: references/cloud.d1-databases.md
         pattern: 'reads data only in an environment that isn''t protected'
+  - id: developer-takes-d1-back-before-a-bad-change
+    persona: developer
+    question: >
+      A migration just wiped a column in our staging D1 database. Can you put it back to how it was
+      ten minutes ago, and how far back could we go?
+    answer: >
+      `planton d1 time-travel -r CloudflareD1Database/<slug> --env staging` says how far back it can
+      go: from the first minute D1 answers, as far back as D1 keeps the database's history (30 days
+      on Workers Paid, 7 on Workers Free) or a minute or two after creation for a newer database,
+      with every restore made through Planton. A restore overwrites the whole database in place and
+      cancels queries in flight, so it is the person's act, never the agent's: the agent explains
+      that and hands over `planton d1 restore ... --at 10m` (D1 Editor or a Developer seat there;
+      `--reason` in a protected environment), and `--undo` takes it back to just before the newest
+      restore.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'a restore is a person''s act, never an agent''s'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'a minute or two after it was created'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'So it is a person''s act, never an agent''s'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'planton d1 restore -r CloudflareD1Database/site-content --env staging --undo'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'Restoring takes D1 Editor or a Developer seat there'
+  - id: platform-engineer-gives-a-team-look-at-d1
+    persona: platform
+    question: >
+      Our support team should see the production D1 database's health and slow queries, but never
+      the data in it and never restore it. And our coding agents: what can they do there?
+    answer: >
+      Grant D1 Viewer on production: it looks (health, statements by shape, the schema) and never
+      reads a statement's values or a row, which take D1 Reader or a Developer seat. Restoring takes
+      D1 Editor or a Developer seat, and an organization-wide grant stops at a protected environment,
+      where only a grant made on that environment restores. A coding agent looks wherever its person
+      may, reads data only outside a protected environment, and never restores. Every look, read and
+      restore is a line in the Access Log (`planton d1 access-log`).
+    checks:
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'Looking takes D1 Viewer'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'Reading data \(statements'' values, rows\) takes D1 Reader or a Developer seat there'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'an organization-wide grant stops at a protected environment'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'and never restores'
+      - skill: planton
+        file: references/cloud.d1-databases.md
+        pattern: 'planton d1 access-log'
+  - id: developer-sees-which-worker-version-serves
+    persona: developer
+    question: >
+      Is our Cloudflare Worker actually serving the build we just pushed, and if not, can we go back
+      to the last good one without the Cloudflare dashboard?
+    answer: >
+      The skill routes a Worker's live view to `references/service.cloudflare-workers.md`, "Versions,
+      and what serves": `planton workers status` says which version serves and the run behind it,
+      and `planton workers rollback --to <version|run-N>` serves a version Cloudflare still holds,
+      which is deploying the service (a Developer seat or the Owner); Workers Viewer only looks and
+      reads logs.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'For a Cloudflare Worker Planton deploys \(whether it serves, which version serves'
+      - skill: planton
+        file: SKILL.md
+        pattern: '`references/service\.cloudflare-workers\.md`, "Versions, and what serves" onward'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'planton workers rollback -r CloudflareWorker/<slug> --to <version\|run-6>'
+      - skill: planton
+        file: references/service.cloudflare-workers.md
+        pattern: 'Workers Viewer looks and reads logs but never changes which versions serve'
   - id: developer-reads-a-kv-value-and-its-use
     persona: developer
     question: >
