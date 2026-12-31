@@ -60,7 +60,7 @@ planton d1 restore -r CloudflareD1Database/site-content --env staging --at 25m
 planton d1 restore -r CloudflareD1Database/site-content --env staging --undo
 ```
 
-It shows the bookmark the minute resolves to and asks before it runs; Planton keeps the bookmark that undoes it on the restore's Access Log line, and `--undo` takes the database back to just before the newest restore. In a protected environment it needs `--reason`. A restore Planton sent without hearing D1's answer reads as unheard in `time-travel`, and its undo says what Planton can't know.
+A restore takes back everything in the database, Wrangler's `d1_migrations` table included, so a migration applied after that minute counts as not applied and the next `wrangler d1 migrations apply` runs it again: fix or remove the bad migration before that. It shows the bookmark the minute resolves to and asks before it runs; Planton keeps the bookmark that undoes it on the restore's Access Log line, and `--undo` takes the database back to just before the newest restore. In a protected environment it needs `--reason`. A restore Planton sent without hearing D1's answer reads as unheard in `time-travel`, and its undo says what Planton can't know.
 
 ## What a refusal means
 
@@ -71,3 +71,12 @@ It shows the bookmark the minute resolves to and asks before it runs; Planton ke
 ## Who may do what
 
 Looking takes D1 Viewer, or a Developer, Infrastructure Admin, Auditor or Release Approver seat, in the environment of the component that deploys the database. Reading data (statements' values, rows) takes D1 Reader or a Developer seat there; an organization-wide grant reaches production. Restoring takes D1 Editor or a Developer seat there; an organization-wide grant stops at a protected environment, where only a grant made on that environment restores, with a reason. A coding agent looks wherever its person may, reads data only in an environment that isn't protected, and never restores. Every look, read and restore is a line in the organization's Access Log (`planton d1 access-log`, `--act restore` for the restores).
+
+Granting is the person's: it takes the right to manage access (an Access Admin or an Organization Owner). Give them the command, which shows the role's rules and asks before it saves:
+
+```bash
+planton grant d1-viewer --to team/support --env production
+planton grant d1-editor --to priya@acme.com --env staging
+```
+
+`--to` takes an email, `team/<slug>` or a principal id. Without `--env` the grant covers the whole organization, which a protected environment stops for restores. `planton role get d1-reader` shows a role's rules. In the console, a person grants them from Access on the database's page (Grant Access starts on D1 Viewer), the environment's Access tab or a member's page.
