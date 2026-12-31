@@ -2479,6 +2479,28 @@ questions:
       - skill: planton
         file: references/cloud.web-apps.md
         pattern: 'planton grant web-app-operator --to james@acme.com --env prod'
+  - id: ses-domain-cannot-send-yet
+    persona: coding agent
+    question: >
+      Leo's password resets go through the SES domain identity example-com in
+      prod. The component's outputs still say PENDING. Can it send, and if not,
+      what is missing?
+    answer: >
+      The outputs' verification_status is a snapshot from the last deploy. Read
+      `planton ses identity -r AwsSesEmailIdentity/example-com --env prod` (or
+      get_ses_identity): it says from SES's live answer whether it can send, and
+      each DNS record it needs as In Planton, Published, Missing, Different value
+      or Couldn't confirm. Missing records are published by setting
+      route53_hosted_zone_id on the identity and deploying, or from its
+      dns_records outputs for a zone outside Route 53. In the sandbox it still
+      sends only to verified addresses.
+    checks:
+      - skill: planton
+        file: references/cloud.ses.md
+        pattern: 'not the deploy-time .verification_status.'
+      - skill: planton
+        file: references/cloud.ses.md
+        pattern: 'set .route53_hosted_zone_id. on the AwsSesEmailIdentity'
   - id: azure-vm-agent-why-no-shell
     persona: coding agent
     question: >

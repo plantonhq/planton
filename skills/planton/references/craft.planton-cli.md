@@ -254,6 +254,19 @@ planton webapp access-log <slug> --env <env>            # who looked through Pla
 
 The whole craft and who may look are `cloud.web-apps.md`.
 
+## Amazon SES Planton deployed (reads only)
+
+```bash
+planton ses account -r AwsSesEmailIdentity/<slug> --env <env>             # sandbox or production, health, quota used, send rate
+planton ses identities -r AwsSesEmailIdentity/<slug> --env <env>          # the identities Planton deployed, and whether each can send
+planton ses identity -r AwsSesEmailIdentity/<slug> --env <env>            # verification, DKIM, MAIL FROM, and every DNS record's state
+planton ses configuration-sets -r AwsSesConfigurationSet/<slug> --env <env>  # where each set's events go
+planton ses metrics -r AwsSesEmailIdentity/<slug> --env <env> --range 7d  # sends, bounces, complaints, reputation
+planton ses access-log -r AwsSesEmailIdentity/<slug> --env <env>          # who looked through Planton
+```
+
+Any SES component opens the same account and region. The whole craft and who may look are `cloud.ses.md`.
+
 ## Checking out real files (charts and deployed stacks)
 
 What already exists on the platform is checked out, never re-typed:
