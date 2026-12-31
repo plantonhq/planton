@@ -237,6 +237,9 @@ Each built-in role is named for a job, and says it in one sentence. The organiza
 | **Cluster Operator** | Runs what is in the clusters: sees it, reads its logs, changes and deletes it, and opens a shell in it |
 | **Cloud Run Observer** | Sees the Cloud Run services Planton deployed: their revisions, traffic, metrics and logs; changes nothing |
 | **Workers Viewer** | Sees the Cloudflare Workers Planton deployed: their versions, deployments, settings and metrics, and reads their logs; changes nothing |
+| **D1 Viewer** | Sees the Cloudflare D1 databases Planton deployed: their health, their statements by shape with every value hidden, their schema and how far back Time Travel reaches; reads no data and restores nothing |
+| **D1 Reader** | Everything D1 Viewer sees, and reads the data: statements with their values, and a table's rows |
+| **D1 Editor** | Everything D1 Reader does, and restores a database to an earlier minute with Time Travel, or undoes the newest restore; a grant on the whole organization stops at a protected environment |
 | **ECS Viewer** | Looks at the ECS services Planton deployed (tasks, deployments, events and metrics) and reads their logs; changes nothing, opens no shell |
 | **ECS Operator** | Runs the ECS services Planton deployed: sees them, reads their logs, starts a new deployment, stops a task and opens a shell in a running container. A service's image, size and task count change through the service |
 | **RDS Viewer** | Looks at the RDS databases Planton deployed: status, instances, events and metrics; changes nothing |

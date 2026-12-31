@@ -159,6 +159,18 @@ The S3 buckets Planton deployed open from the component that deploys them, with 
 
 See [Amazon S3 Buckets](/docs/operations/s3-operations) for the full reference.
 
+### Cloudflare D1
+
+The D1 databases Planton deployed open from the component that deploys them, with nobody needing a Cloudflare login:
+
+- **Is it healthy** — Read and write queries, rows read and written, latency and size, in D1's own words
+- **What is slow** — Each statement by its shape, sorted by rows read, slowest or most run, with D1's index recommendations
+- **What it holds** — Each table's columns, keys and indexes, and its rows a page at a time
+- **Time Travel** — How far back D1 keeps the database, Restore to a minute, and Undo of the newest restore
+- **Who may do what** — D1 Viewer, D1 Reader and D1 Editor by environment, and every act in the Access Log
+
+See [Cloudflare D1 Databases](/docs/operations/d1-operations) for the full reference.
+
 ### AWS, GCP, and Azure (Resource Browsing)
 
 Cloud Ops extends beyond Kubernetes with resource listing operations across three major cloud providers:
@@ -204,6 +216,7 @@ This architecture means:
 - [Cloud Run Operations](/docs/operations/cloud-run-operations) — Cloud Run services, jobs and worker pools: serving, logs, traffic, executions, who may do what and the access log
 - [Compute Engine Operations](/docs/operations/compute-engine-operations) — Compute Engine VMs and managed instance groups: health, the serial port, a shell, power, a group's VMs, who may do what and the access log
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
+- [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
 - [Runner](/docs/runner) — The secure execution agent that Cloud Ops routes operations through
 - [Connections](/docs/connections) — Credential and integration management, including default connection resolution
