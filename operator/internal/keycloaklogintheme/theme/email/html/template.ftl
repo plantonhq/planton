@@ -13,6 +13,7 @@
   .pl-muted, .pl-footer, .pl-fact-label, .pl-footer-link, .pl-link { color: #7d8590 !important; }
   .pl-panel, .pl-code { background-color: #21262d !important; border-color: #30363d !important; }
   .pl-quote { border-color: #30363d !important; }
+  .pl-table-head, .pl-table-row { border-color: #30363d !important; }
   .pl-notice-attention { border-left-color: #d29922 !important; }
   .pl-notice-failed { border-left-color: #f85149 !important; }
   .pl-notice-recovered { border-left-color: #3fb950 !important; }
