@@ -68,9 +68,10 @@ spec:
             recipe_digest: ce2146279c385939c2c1c4aa849caa273eff6a8b68e482e3ea576e7a2e927461
             result: round_tripped
           module_digest: 0d7bbcbafd543900d640eb303b09e7c2a764899cfa40762826a7631c51663bdb
-          proven_on: "2026-12-22"
+          proven_on: "2026-12-31"
           scenarios:
             - cross-account-sink
+            - eventbridge-bus-logs
             - vended-pipeline
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e38cdafce2; last live run 2026-12-22'
-          update_act: updated
+          source: e2e-prove run on 2026-12-31T03:37:26Z
+          update_act: in_place
