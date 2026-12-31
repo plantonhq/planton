@@ -245,6 +245,8 @@ Each built-in role is named for a job, and says it in one sentence. The organiza
 | **RDS Viewer** | Looks at the RDS databases Planton deployed: status, instances, events and metrics; changes nothing |
 | **Container Apps Viewer** | Looks at the Azure container apps and Container Apps jobs Planton deployed: whether each app serves, its revisions and traffic, replicas, job executions, Azure's events, metrics and logs; changes nothing |
 | **Container Apps Responder** | Everything Container Apps Viewer does, and restarts, activates or deactivates a revision, runs a job now or stops an execution, and opens a console; a protected environment asks why first |
+| **Web App Viewer** | Looks at the Azure App Service web apps Planton deployed: whether each serves and why, its last container start in App Service's own steps, its health check, instances and App Service plan, its settings as declared, its activity log, metrics and logs; never a setting's value, and changes nothing |
+| **Web App Operator** | Everything Web App Viewer does, and restarts, stops, starts or wakes a web app, and opens a console in its container; a protected environment asks why first. Its image, settings and plan change through its service or component |
 
 Grant a role on the organization or on one environment. Organization Owner and Billing Manager act on the organization itself (its billing, its deletion), so grant them on the organization. `planton role` lists them with what each does, and `planton role get developer` shows one role's rules.
 

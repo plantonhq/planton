@@ -147,6 +147,18 @@ The Azure container apps and Container Apps jobs Planton deployed open from the 
 
 See [Container Apps Operations](/docs/operations/container-apps-operations) for the full reference.
 
+### Azure App Service
+
+The Azure App Service web apps Planton deployed open from the service or component that deploys them, with nobody needing an Azure login:
+
+- **Is it serving** — Whether the app serves and the one reason, judged from its last container start and its health check, with that start in App Service's own steps
+- **Logs** — What App Service records and what your app writes, live from each instance or a range from Log Analytics, every setting's value masked
+- **Console** — A shell in the app's container on one instance, recorded, and a plain answer when the image has no shell
+- **Restart, stop, start and wake** — The portal's toolbar acts, and the one request App Service waits for after failed starts
+- **Who may do what** — Web App Viewer and Web App Operator by environment, and every act in the Access Log
+
+See [Web Apps Operations](/docs/operations/web-apps-operations) for the full reference.
+
 ### Amazon S3
 
 The S3 buckets Planton deployed open from the component that deploys them, with nobody needing an AWS login:
@@ -216,6 +228,7 @@ This architecture means:
 - [Cloud Run Operations](/docs/operations/cloud-run-operations) — Cloud Run services, jobs and worker pools: serving, logs, traffic, executions, who may do what and the access log
 - [Compute Engine Operations](/docs/operations/compute-engine-operations) — Compute Engine VMs and managed instance groups: health, the serial port, a shell, power, a group's VMs, who may do what and the access log
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
+- [Web Apps Operations](/docs/operations/web-apps-operations) — Azure App Service web apps: serving, instances, metrics, logs, console, restart, stop, start and wake, who may do what and the access log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
 - [Runner](/docs/runner) — The secure execution agent that Cloud Ops routes operations through
