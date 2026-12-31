@@ -14,7 +14,15 @@ spec:
               reach: target
             - key: TagIdentity
               reach: target
+            - key: WriteIdentityRecords
+              reach: target
+            - key: PollIdentityRecordChanges
+              reach: target
           granted_permissions:
+            - route53:ChangeResourceRecordSets
+            - route53:GetChange
+            - route53:GetHostedZone
+            - route53:ListResourceRecordSets
             - ses:CreateEmailIdentity
             - ses:CreateEmailIdentityPolicy
             - ses:DeleteEmailIdentity
@@ -30,11 +38,13 @@ spec:
             - ses:UntagResource
             - ses:UpdateEmailIdentityPolicy
           import:
-            recipe_digest: faa35cf3057af4218d3134636d186c67552b9ac03f8cfcb62a65e95ad3f40936
-            result: round_tripped
-          module_digest: d81b25f88ec853edd47da1bc1e3cfed21f2c020c8d977b6c7b85c56023c11801
-          proven_on: "2026-12-22"
+            reason: 'address aws_route53_record.dkim["0"]: values [hosted_zone_id record_name record_type set_identifier] need a Planton output: nobody adopting a resource made elsewhere could give them (add a where_to_find, or a derivation from the name or spec)'
+            recipe_digest: 013033b7bc268bd5f3bb2b8fd9a92e278460a8b5176e09fe58eace338c0a8b4b
+            result: failed
+          module_digest: 2cd6f1e7e70a3addf758045a3a4b2c6e36b167b23db6574a4ed49a26774822d3
+          proven_on: "2026-12-31"
           scenarios:
             - domain-easy-dkim
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since e38cdafce2; last live run 2026-12-22'
-          update_act: updated
+            - domain-route53-records
+          source: e2e-prove run on 2026-12-31T03:16:05Z
+          update_act: in_place

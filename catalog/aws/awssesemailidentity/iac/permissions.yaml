@@ -64,7 +64,7 @@ spec:
           - route53:ListResourceRecordSets
         resources:
           - arn:aws:route53:::hostedzone/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -75,7 +75,7 @@ spec:
           - route53:GetChange
         resources:
           - arn:aws:route53:::change/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
