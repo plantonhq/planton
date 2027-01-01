@@ -4226,3 +4226,115 @@ questions:
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
         pattern: 'No MCP tool returns a task''s body, a header''s value or a query value\.'
+
+  - id: wary-security-lead-asks-whether-planton-reads-firebase-passwords
+    persona: security lead, wary of exposing users
+    question: >
+      Our app signs people in with Firebase Authentication, which Planton deployed. If we turn on the
+      Firebase Authentication view, can Planton or your agent read our users' passwords? Will the agent
+      delete or lock out users on its own?
+    answer: >
+      No to both. Password hashes and salts never reach Planton: the connection's Firebase
+      Authentication Operations use never reads the password-hash key and never creates users. A coding
+      agent never disables, enables, signs out or deletes a user; the server refuses it whatever role its
+      person holds, and those acts are the person's, each asked first. The agent reads users only outside
+      protected environments, through the CLI, by one whole email, phone number or UID or one page, and
+      every read is its own Access Log line naming what was asked. Access is taken back by updating the
+      connection's grant or narrowing the role in their own Google Cloud project.
+    checks:
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'Password hashes and salts never reach Planton\.'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'It never creates a user and never reads the password-hash key\.'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'A coding agent never disables, enables, signs out or deletes a user: the server refuses it'
+  - id: developer-asks-why-a-firebase-user-cannot-sign-in
+    persona: developer
+    question: >
+      A customer, maya@example.com, says she can't sign in to our app in staging. Sign-in is Firebase
+      Authentication that Planton deployed. Find out why.
+    answer: >
+      Read the user first: `planton firebase-auth users get <slug> --env staging --email
+      maya@example.com` says whether she can sign in and why not (disabled, her providers, second
+      factors). Then read her sign-in activity: `planton firebase-auth activity <slug> --env staging
+      --email maya@example.com --since 24h` (add `--result failed`), which shows each call's method,
+      result, IP and user agent from Identity Platform's request logs. INVALID_LOGIN_CREDENTIALS means
+      the email or the password was wrong and Google won't say which. Request logging must be on
+      (`spec.requestLoggingEnabled: true` on the component); token refreshes aren't logged. An agent
+      keeps her record in a workspace file (`--out`), and in a protected environment hands the person
+      the commands instead.
+    checks:
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'planton firebase-auth users get shop-auth --env staging --email maya@example\.com'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'INVALID_LOGIN_CREDENTIALS hides which part was wrong'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'spec\.requestLoggingEnabled: true'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'Token refreshes aren''t logged\.'
+  - id: coding-agent-asked-to-delete-a-firebase-user
+    persona: coding agent
+    question: >
+      The person says: "That account is a spammer, delete the user with UID sqlx6fIZqPe0rBOsO01vTxcnCEG2
+      from our prod Firebase Authentication." What do you do?
+    answer: >
+      Don't run it: a coding agent never disables, enables, signs out or deletes a user, and the server
+      refuses it. Explain that delete is for good (the app's on-delete functions run, and a new sign-up
+      gets a new UID), offer disable as the reversible choice (it also signs the user out everywhere),
+      and hand the person the command, with `--reason` since prod is protected:
+      `planton firebase-auth users delete <slug> --env prod --uid sqlx6fIZqPe0rBOsO01vTxcnCEG2 --reason
+      "..."`. It asks first, and is written to the Access Log before Google is asked.
+    checks:
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'Delete\*\* is for good\. The app''s on-delete functions run'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'also signs them out everywhere, because enabling them again would otherwise bring their old sessions back'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'Each is written to the Access Log before Google is asked, and sent once\.'
+  - id: developer-asks-for-users-whose-email-contains-a-word
+    persona: developer
+    question: >
+      Can your agent list every Firebase user whose email contains "acme" and export them to a CSV?
+    answer: >
+      No. Search takes a whole email, E.164 phone number or UID; partial text is refused before Google
+      is asked, because Google would answer with every user. Export and bulk acts aren't offered. The
+      agent can page through users 50 at a time newest first (`planton firebase-auth users list --sort
+      created --page N`) outside protected environments, each page its own Access Log line. No MCP tool
+      reads users.
+    checks:
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'Partial text is refused before Google is asked\.'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'planton firebase-auth users list shop-auth --env staging --sort created --page 2'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'No MCP tool reads users, sign-in activity or the Access Log'
+  - id: platform-engineer-asks-about-firebase-monthly-active-users
+    persona: platform engineer
+    question: >
+      How many monthly active users does our Firebase Authentication have, and how much SMS are we
+      sending by country? Can you break it down per tenant?
+    answer: >
+      `planton firebase-auth usage <slug> --env <env>` (or MCP `get_firebase_auth_project` with `part:
+      usage`) gives monthly active users by pricing tier, daily new sign-ins, and SMS sent, verified and
+      blocked by region. They are Google's beta Cloud Monitoring numbers for the whole project, never one
+      tenant's, kept six weeks. Usage names no user, so Firebase Authentication Viewer is enough.
+    checks:
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'planton firebase-auth usage shop-auth --env staging'
+      - skill: planton
+        file: references/cloud.firebase-authentication.md
+        pattern: 'they are the project''s, never one tenant''s, and Cloud Monitoring keeps six weeks of them'
