@@ -12,6 +12,8 @@ spec:
               reach: target
             - key: JoinSubnetsViaServiceEndpoint
               reach: target
+            - key: RestoreFromContinuousBackup
+              reach: target
           granted_permissions:
             - Microsoft.DocumentDB/databaseAccounts/delete
             - Microsoft.DocumentDB/databaseAccounts/listConnectionStrings/action
@@ -19,6 +21,8 @@ spec:
             - Microsoft.DocumentDB/databaseAccounts/read
             - Microsoft.DocumentDB/databaseAccounts/readonlykeys/action
             - Microsoft.DocumentDB/databaseAccounts/write
+            - Microsoft.DocumentDB/locations/restorableDatabaseAccounts/read
+            - Microsoft.DocumentDB/locations/restorableDatabaseAccounts/restore/action
             - Microsoft.Network/virtualNetworks/subnets/joinViaServiceEndpoint/action
             - Microsoft.Network/virtualNetworks/subnets/read
           import:
@@ -26,9 +30,10 @@ spec:
                 - cosmosdb_account_id
             recipe_digest: a7da635fe924e5cf5e5a93db5807155bf77db9ad87dbfa5d5764d5dc8b8fcc92
             result: round_tripped
-          module_digest: db833a1d4a5552acee7a1e2105546f9c0357e875dede7cc3c0f3213e237cfae1
-          proven_on: "2026-12-24"
+          module_digest: 5d7cc9b81c4ccc6947cd78476c252d06e6f8e26dff478657bd4b260641673292
+          proven_on: "2027-01-01"
           scenarios:
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 687e8ea8d4; last live run 2026-12-24'
+            - restore
+          source: e2e-prove run on 2027-01-01T04:59:02Z
           update_act: none

@@ -30,7 +30,7 @@ spec:
         actions:
           - Microsoft.DocumentDB/locations/restorableDatabaseAccounts/read
           - Microsoft.DocumentDB/locations/restorableDatabaseAccounts/restore/action
-        provenance: derived
+        provenance: proven
         privilege: ordinary
         condition:
           spec_field_set: restore
