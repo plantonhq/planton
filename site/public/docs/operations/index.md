@@ -171,6 +171,17 @@ The S3 buckets Planton deployed open from the component that deploys them, with 
 
 See [Amazon S3 Buckets](/docs/operations/s3-operations) for the full reference.
 
+### Amazon EventBridge
+
+The EventBridge buses, rules and schedules Planton deployed open from the component that deploys them, with nobody needing an AWS login:
+
+- **Why an event didn't arrive** — Each rule's pattern beside its targets, and whether each target accepts the rule's events, read from its policy and key before the first event fails
+- **When a schedule runs next** — Next runs in the schedule's own time zone, and whether its role can deliver to its target
+- **Test and send** — Test Pattern checks a sample event without sending it; Send Test Event names every target an event reaches before one is sent
+- **Who may do what** — EventBridge Viewer, EventBridge Reader and EventBridge Editor by environment, and every act in the Access Log
+
+See [Amazon EventBridge](/docs/operations/eventbridge-operations) for the full reference.
+
 ### Cloudflare D1
 
 The D1 databases Planton deployed open from the component that deploys them, with nobody needing a Cloudflare login:
@@ -230,6 +241,7 @@ This architecture means:
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
 - [Web Apps Operations](/docs/operations/web-apps-operations) — Azure App Service web apps: serving, instances, metrics, logs, console, restart, stop, start and wake, who may do what and the access log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
+- [Amazon EventBridge](/docs/operations/eventbridge-operations) — Why an event didn't arrive, when a schedule runs next, pattern tests and test events for the EventBridge buses, rules and schedules Planton deployed
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
 - [Runner](/docs/runner) — The secure execution agent that Cloud Ops routes operations through
 - [Connections](/docs/connections) — Credential and integration management, including default connection resolution
