@@ -3556,8 +3556,8 @@ questions:
       prod with `planton grant sqs-viewer --to priya@acme.com --env prod`, which an Access Admin or an
       Organization Owner gives. SQS Viewer reads no message. Reading the messages of a queue nothing
       consumes (a dead-letter queue) is inspect, SQS Reader (`planton grant sqs-reader`); with it her
-      agent inspects through the CLI, since no MCP tool returns a message. The agent looks and inspects
-      wherever she may, and never polls, returns or deletes.
+      agent inspects through the CLI, since no MCP tool returns a message. The agent looks, inspects and
+      reads redrive history wherever she may, and never polls, deletes, sends, purges or redrives.
     checks:
       - skill: planton
         file: references/cloud.sqs-queues.md
@@ -3570,7 +3570,7 @@ questions:
         pattern: 'No MCP tool returns a message'
       - skill: planton
         file: references/cloud.sqs-queues.md
-        pattern: 'A coding agent\*\* looks and inspects wherever its holder may, and never polls, returns or deletes\.'
+        pattern: 'A coding agent\*\* looks, inspects and reads redrive history wherever its holder may, and never polls, returns, deletes, sends, purges or redrives\.'
 
   - id: developer-asks-why-their-cosmos-db-app-gets-429s
     persona: developer
@@ -3953,3 +3953,38 @@ questions:
       - skill: planton
         file: references/cloud.sqs-queues.md
         pattern: 'No MCP tool returns a message'
+  - id: developer-asks-the-agent-to-redrive-the-dead-lettered-orders
+    persona: developer
+    question: >
+      The fix for our orders worker shipped. Move the 50 orders sitting in orders-dlq back to the orders
+      queue for me.
+    answer: >
+      A coding agent never sends, purges or redrives: the server refuses it whatever role its person
+      holds, so the start is the person's. First read `planton sqs redrive history orders-dlq --env <env>`
+      (or MCP `get_sqs_queue` on the dead-letter queue, whose overview carries its redrives): it says
+      whether failures still arrive (when the queue last grew, and its sources' received against deleted
+      over 15 minutes, a minute or two behind; unknown is never "no new failures") and whether a redrive
+      already runs. Then hand the person `planton sqs redrive start orders-dlq --env <env> --reason
+      "..."`: it names one destination (the one source, or --to when several queues send it failures),
+      asks first, and says redriven messages get new message IDs and a fresh retention clock, and return
+      if the consumer still fails. History then shows "Moved 23 · about 50 to move", never a
+      percentage, and who started it; `redrive cancel` stops it within moments.
+    checks:
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'A coding agent never sends, purges or redrives'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'planton sqs redrive history orders-dlq --env prod'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'planton sqs redrive start orders-dlq --env prod --reason'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'Redriven messages get new message IDs and a fresh retention clock\. If the consumer still fails, they return here\.'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: '(?s)Left out, it is the dead-letter queue''s one source; with several, `--to` names it'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: '"Moved 23 · about 50 to move", never a bare percentage'
