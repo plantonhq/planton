@@ -282,6 +282,18 @@ The Workers KV namespaces Planton deployed open from the component that deploys 
 
 See [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) for the full reference.
 
+### Cloudflare R2
+
+The R2 buckets Planton deployed open from the component that deploys them, or from a Worker's binding, with nobody needing a Cloudflare login to work with their objects:
+
+- **Objects** — Folders and objects as Cloudflare's Objects tab lists them, Service Hub's build folders named by their commit and run, with a preview of text, images and video
+- **Files** — Download, upload and delete, a whole folder included (a folder downloads from the terminal), on links that go straight between your machine and R2
+- **Metrics** — Storage; Class A and Class B operations, each split by operation; errors by what failed; and how much of Cloudflare's free monthly operations the account has used
+- **Who can reach it** — Cloudflare's answer to whether the bucket is public, its custom domains and Public Development URL, and each setting beside Planton's record, with Reconcile to put back changes made outside Planton
+- **Who may do what** — R2 Viewer, R2 Reader and R2 Editor by environment, and every act in the Access Log
+
+See [Cloudflare R2 Buckets](/docs/operations/r2-operations) for the full reference.
+
 ### AWS, GCP, and Azure (Resource Browsing)
 
 Cloud Ops extends beyond Kubernetes with resource listing operations across three major cloud providers:
@@ -333,9 +345,11 @@ This architecture means:
 - [Azure Virtual Machines](/docs/operations/azure-vm-operations) — Azure virtual machines and scale sets: health, boot diagnostics, a shell through Azure Bastion, power, a scale set's instances, who may do what and the access log
 - [Azure Database for PostgreSQL](/docs/operations/azure-postgresql-operations) — The Azure PostgreSQL flexible servers Planton deployed: health, the activity log, Query Store, logs, backups and maintenance, restart, failover, stop, start, restore, who may do what and the access log
 - [Azure Database for MySQL](/docs/operations/azure-mysql-operations) — The Azure MySQL flexible servers Planton deployed: health, the activity log, slow queries, the slow, audit and error logs, backups and maintenance, restart, failover, stop, start, restore, who may do what and the access log
+- [Amazon S3 Buckets](/docs/operations/s3-operations) — The S3 buckets Planton deployed: objects, files, who can reach a bucket, its size over time, who may do what and the access log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log
+- [Cloudflare R2 Buckets](/docs/operations/r2-operations) — The R2 buckets Planton deployed: objects, files, who can reach a bucket, its metrics, who may do what and the access log
 - [Amazon EventBridge](/docs/operations/eventbridge-operations) — Why an event didn't arrive, when a schedule runs next, pattern tests and test events for the EventBridge buses, rules and schedules Planton deployed
 - [Amazon SES](/docs/operations/ses-operations) — An SES account's standing, whether each identity can send, why someone didn't get an email, the suppression list, test emails, who may do what and the access log
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
