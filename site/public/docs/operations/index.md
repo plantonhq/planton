@@ -195,6 +195,18 @@ The EventBridge buses, rules and schedules Planton deployed open from the compon
 
 See [Amazon EventBridge](/docs/operations/eventbridge-operations) for the full reference.
 
+### Amazon SNS
+
+The SNS topics Planton deployed open from the topic's component, or from any of its subscription components, with nobody needing an AWS login:
+
+- **Will each subscriber get its messages** — Every subscription led by whether it will, read from the queue's or function's own policy and key, with the statement that admits the topic when one refuses
+- **Test and publish** — A sample message tested against every filter policy, then published as a real message, with a protected subscriber's environment asking why
+- **Why a delivery failed** — SNS's delivery status logs in AWS's own words, and whether the topic's logging can write at all
+- **Who AWS lets publish** — The topic's access policy in plain sentences beside Planton's record, and what its KMS key lets each AWS service do
+- **Who may do what** — SNS Viewer, SNS Reader and SNS Editor by environment, and every act in the Access Log
+
+See [Amazon SNS Topics](/docs/operations/sns-operations) for the full reference.
+
 ### Cloudflare D1
 
 The D1 databases Planton deployed open from the component that deploys them, with nobody needing a Cloudflare login:
@@ -206,6 +218,18 @@ The D1 databases Planton deployed open from the component that deploys them, wit
 - **Who may do what** — D1 Viewer, D1 Reader and D1 Editor by environment, and every act in the Access Log
 
 See [Cloudflare D1 Databases](/docs/operations/d1-operations) for the full reference.
+
+### Cloudflare Workers KV
+
+The Workers KV namespaces Planton deployed open from the component that deploys them, or from a Worker's binding, without a Cloudflare login:
+
+- **Keys** — Keys by prefix, each with its expiry and whether it carries metadata, never a value in the list
+- **A value** — Show Value or Download, each a recorded read; text and JSON drawn on the page
+- **Change** — Add, edit and delete keys; a key a component declares changes only through that component
+- **Metrics** — Reads, writes, deletes and lists over time, read latency, and the account's day against Workers Free's limits
+- **Who may do what** — KV Viewer, KV Reader and KV Editor by environment, and every act in the Access Log
+
+See [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) for the full reference.
 
 ### AWS, GCP, and Azure (Resource Browsing)
 
@@ -253,7 +277,9 @@ This architecture means:
 - [Compute Engine Operations](/docs/operations/compute-engine-operations) — Compute Engine VMs and managed instance groups: health, the serial port, a shell, power, a group's VMs, who may do what and the access log
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
 - [Web Apps Operations](/docs/operations/web-apps-operations) — Azure App Service web apps: serving, instances, metrics, logs, console, restart, stop, start and wake, who may do what and the access log
+- [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
+- [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log
 - [Amazon EventBridge](/docs/operations/eventbridge-operations) — Why an event didn't arrive, when a schedule runs next, pattern tests and test events for the EventBridge buses, rules and schedules Planton deployed
 - [Amazon SES](/docs/operations/ses-operations) — An SES account's standing, whether each identity can send, why someone didn't get an email, the suppression list, test emails, who may do what and the access log
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
