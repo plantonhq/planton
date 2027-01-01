@@ -425,10 +425,10 @@ func TestContent_everyStepCanBePinned(t *testing.T) {
 // (target platform, build cache, registry sign-in, release tag) are theirs
 // alone: the platform supplies an optional fact only to a pipeline that
 // declares it, and a track declares only what it uses.
-var imageTracks = []string{"buildpacks", "dockerfile"}
+var imageTracks = []string{"buildpacks", "dockerfile", "google-function"}
 
 func TestContent_tracksAndTasksArePresent(t *testing.T) {
-	wantTracks := []string{"buildpacks", "dockerfile", "wrangler"}
+	wantTracks := []string{"buildpacks", "dockerfile", "google-function", "wrangler"}
 	if got := Tracks(); !reflect.DeepEqual(got, wantTracks) {
 		t.Fatalf("expected exactly the service build tracks %v, got %v", wantTracks, got)
 	}
@@ -743,7 +743,7 @@ func TestContent_theImageTracksShareNoDisk(t *testing.T) {
 					Workspaces []map[string]any `json:"workspaces"`
 					Params     []struct {
 						Name  string `json:"name"`
-						Value string `json:"value"`
+						Value any    `json:"value"` // a string, or an array param's list
 					} `json:"params"`
 				} `json:"tasks"`
 			} `json:"spec"`
@@ -760,7 +760,9 @@ func TestContent_theImageTracksShareNoDisk(t *testing.T) {
 			}
 			passed := map[string]string{}
 			for _, p := range task.Params {
-				passed[p.Name] = p.Value
+				if value, ok := p.Value.(string); ok {
+					passed[p.Name] = value
+				}
 			}
 			for _, want := range []string{"git-url", "git-revision", "sparse-checkout-directories"} {
 				if passed[want] != "$(params."+want+")" {
@@ -768,6 +770,165 @@ func TestContent_theImageTracksShareNoDisk(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// Every image track runs exactly one build, whatever the run's params: a
+// build task that no param can skip, or build tasks gated on one param whose
+// gates are complementary -- one "notin" task takes every value the "in"
+// tasks name between them, and the "in" tasks never name a value twice. A
+// run whose every build was skipped would end succeeded having built
+// nothing, and its record would name an image no one pushed.
+func TestContent_everyImageTrackRunsExactlyOneBuild(t *testing.T) {
+	buildTasks := map[string]bool{"buildkit-daemonless": true, "buildpacks": true}
+	for _, track := range imageTracks {
+		raw, _ := Track(track)
+		var pipeline struct {
+			Spec struct {
+				Tasks []struct {
+					Name    string `json:"name"`
+					TaskRef struct {
+						Name string `json:"name"`
+					} `json:"taskRef"`
+					When []struct {
+						Input    string   `json:"input"`
+						Operator string   `json:"operator"`
+						Values   []string `json:"values"`
+					} `json:"when"`
+				} `json:"tasks"`
+			} `json:"spec"`
+		}
+		if err := yaml.Unmarshal(raw, &pipeline); err != nil {
+			t.Fatalf("parsing the %s track: %v", track, err)
+		}
+		var ungated []string
+		var notin []string
+		inTasks := 0
+		inValues := map[string]string{}
+		input := ""
+		for _, task := range pipeline.Spec.Tasks {
+			if !buildTasks[task.TaskRef.Name] {
+				continue
+			}
+			if len(task.When) == 0 {
+				ungated = append(ungated, task.Name)
+				continue
+			}
+			if len(task.When) != 1 {
+				t.Errorf("the %s track's build %s has %d gates; a build is gated on one param", track, task.Name, len(task.When))
+				continue
+			}
+			gate := task.When[0]
+			if input == "" {
+				input = gate.Input
+			} else if gate.Input != input {
+				t.Errorf("the %s track gates its builds on both %s and %s; complementary gates read one param", track, input, gate.Input)
+			}
+			switch gate.Operator {
+			case "notin":
+				if notin != nil {
+					t.Errorf("the %s track has two catch-all builds; exactly one build takes the values no other names", track)
+				}
+				notin = append([]string{}, gate.Values...)
+			case "in":
+				inTasks++
+				for _, value := range gate.Values {
+					if other, taken := inValues[value]; taken {
+						t.Errorf("the %s track builds %s in both %s and %s", track, value, other, task.Name)
+					}
+					inValues[value] = task.Name
+				}
+			default:
+				t.Errorf("the %s track's build %s is gated with %q; complementary gates use in and notin", track, task.Name, gate.Operator)
+			}
+		}
+		switch {
+		case len(ungated) == 1 && notin == nil && inTasks == 0:
+		case len(ungated) == 0 && notin != nil:
+			excluded := map[string]bool{}
+			for _, value := range notin {
+				excluded[value] = true
+			}
+			if len(excluded) != len(inValues) {
+				t.Errorf("the %s track's catch-all build excludes %v but the gated builds take %v; every excluded value must be built by exactly one other build", track, notin, inValues)
+			}
+			for value := range inValues {
+				if !excluded[value] {
+					t.Errorf("the %s track builds %s twice: in its own build and in the catch-all", track, value)
+				}
+			}
+		default:
+			t.Errorf("the %s track does not run exactly one build: ungated %v, catch-all %v, gated %d", track, ungated, notin, inTasks)
+		}
+	}
+}
+
+// A function build keeps Google's runtime out of the image and builds on its
+// own stack: each build task of the google-function track passes the entry
+// point, Google's runtime id and X_GOOGLE_SKIP_RUNTIME_LAUNCH, and its run
+// image is the scratch image of the stack its builder belongs to. An image
+// built with its own copy of the runtime would serve that copy, which Google's
+// automatic base-image updates never patch; a builder and run image from two
+// stacks would build against one operating system and run on another.
+func TestContent_aFunctionBuildLeavesItsRuntimeToGooglesBase(t *testing.T) {
+	raw, _ := Track("google-function")
+	var pipeline struct {
+		Spec struct {
+			Tasks []struct {
+				Name    string `json:"name"`
+				TaskRef struct {
+					Name string `json:"name"`
+				} `json:"taskRef"`
+				Params []struct {
+					Name  string `json:"name"`
+					Value any    `json:"value"`
+				} `json:"params"`
+			} `json:"tasks"`
+		} `json:"spec"`
+	}
+	if err := yaml.Unmarshal(raw, &pipeline); err != nil {
+		t.Fatalf("parsing the google-function track: %v", err)
+	}
+	stackOf := regexp.MustCompile(`/serverless-runtimes/(google-[0-9]+)(-full)?/`)
+	builds := 0
+	for _, task := range pipeline.Spec.Tasks {
+		if task.TaskRef.Name != "buildpacks" {
+			continue
+		}
+		builds++
+		params := map[string]any{}
+		for _, p := range task.Params {
+			params[p.Name] = p.Value
+		}
+		builder, _ := params["BUILDER_IMAGE"].(string)
+		runImage, _ := params["RUN_IMAGE"].(string)
+		builderStack := stackOf.FindStringSubmatch(builder)
+		runStack := stackOf.FindStringSubmatch(runImage)
+		if builderStack == nil || !strings.Contains(builder, "-full/builder/") {
+			t.Errorf("build %s does not run in one of Google's builders: %q", task.Name, builder)
+			continue
+		}
+		if runStack == nil || !strings.Contains(runImage, "/scratch/$(params.function-runtime)") {
+			t.Errorf("build %s does not run on Google's scratch image for the function's runtime: %q", task.Name, runImage)
+			continue
+		}
+		if builderStack[1] != runStack[1] {
+			t.Errorf("build %s builds on %s and runs on %s; a builder and its run image are one stack", task.Name, builderStack[1], runStack[1])
+		}
+		env, _ := params["ENV_VARS"].([]any)
+		have := map[string]bool{}
+		for _, e := range env {
+			value, _ := e.(string)
+			have[value] = true
+		}
+		for _, want := range []string{"GOOGLE_FUNCTION_TARGET=$(params.function-target)", "GOOGLE_RUNTIME=$(params.function-runtime)", "X_GOOGLE_SKIP_RUNTIME_LAUNCH=true"} {
+			if !have[want] {
+				t.Errorf("build %s does not set %s", task.Name, want)
+			}
+		}
+	}
+	if builds == 0 {
+		t.Fatal("the google-function track has no build")
 	}
 }
 
@@ -812,6 +973,8 @@ func TestImages_matchTheRecordedSet(t *testing.T) {
 		"node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
 		"oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a35309fd0c879fe00aaa",
 		"paketobuildpacks/builder-jammy-base:latest@sha256:f93da4e8abc73ab3555793d3a992b724ba7d0baafffeddb1219cf5c433fcf3b2",
+		"us-central1-docker.pkg.dev/serverless-runtimes/google-22-full/builder/universal:latest@sha256:cb442fcbd48ad61af133b7b18fb945ca4e4a85fb664064fcfdcbed5dee4b0c4d",
+		"us-central1-docker.pkg.dev/serverless-runtimes/google-24-full/builder/universal:latest@sha256:1d36b16561900381f202994167d543b88c3238c2ba767dce428fdfec0b953112",
 	}
 	if !reflect.DeepEqual(images, want) {
 		t.Fatalf("the derived image set changed.\n got: %s\nwant: %s\nIf the content change is intended, update this list (and Version).", strings.Join(images, "\n      "), strings.Join(want, "\n      "))
@@ -846,6 +1009,7 @@ var reviewedLedger = []string{
 	"v21 0427e5c267c3f323f42bb912b3a7ceb83f2c1865d3fd528f85e18c02d163e82b",
 	"v22 23ee30a3f569895bc5e2a9b7ca213b84856423bd7ac7e77b10b118f79f2285f0",
 	"v23 73156eca4f2d84dd58ea76fbb7f54dbafdb02d7cbf2c264dc7747c8b120acea5",
+	"v24 087aaa01abc14cd0d9bc98ba6c36eae170628f769cb0fd7c53d9249450693e5c",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {
