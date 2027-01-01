@@ -355,6 +355,7 @@ Every other runtime Planton opens live holds the key to the same rule: it looks 
 |---|---|---|---|
 | [Cloud Run](/docs/operations/cloud-run-operations#who-may-do-what) | Look, read logs | Execute a job | — |
 | [Compute Engine](/docs/operations/compute-engine-operations#who-may-do-what) | Look, read the serial port and screenshot | — | Start, stop, suspend, resume or reset; open a shell |
+| [Cloud Tasks](/docs/operations/cloud-tasks-operations#who-may-do-what) | Look, read a task's data (through the CLI) | — | Run, delete or purge tasks |
 | [Amazon ECS](/docs/operations/ecs-operations#give-a-coding-agent-its-own-key) | Look, read logs | Start a new deployment, stop a task | Open a shell |
 | [Amazon EC2](/docs/operations/ec2-operations#give-a-coding-agent-its-own-key) | Look, read the system log and screenshot | — | Stop, start or reboot; open a shell |
 | [Amazon RDS](/docs/operations/rds-operations#give-a-coding-agent-its-own-key) | Look | Read SQL text and logs; reboot, fail over, take a snapshot | — |

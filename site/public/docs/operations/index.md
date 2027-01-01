@@ -270,6 +270,18 @@ The SNS topics Planton deployed open from the topic's component, or from any of 
 
 See [Amazon SNS Topics](/docs/operations/sns-operations) for the full reference.
 
+### Cloud Tasks
+
+The Cloud Tasks queues Planton deployed open from the component that deploys them, with nobody needing a Google Cloud login:
+
+- **Is it moving** — Running, Paused or Disabled, Cloud Tasks' own estimates, and when a failing handler is what slows the queue
+- **Why tasks fail** — Each task's last response in one form, what a 403, a 404 or a timeout means, and the handler's refused calls
+- **Where a task went** — The queue's own log, a task's attempts even after it is gone, and a task's body and headers as a recorded read, a credential only as its fingerprint
+- **Run, delete and purge** — Run a task now even on a paused queue, delete tasks, or purge the queue, each asking why in a protected environment
+- **Who may do what** — Cloud Tasks Observer, Reader and Editor by environment, and every read and act in the Access Log
+
+See [Cloud Tasks Queues](/docs/operations/cloud-tasks-operations) for the full reference.
+
 ### Amazon SQS
 
 The SQS queues Planton deployed open from the queue's component, a dead-letter queue on a page of its own, with nobody needing an AWS login:
@@ -395,6 +407,7 @@ This architecture means:
 - [Amazon S3 Buckets](/docs/operations/s3-operations) — The S3 buckets Planton deployed: objects, files, who can reach a bucket, its size over time, who may do what and the access log
 - [Amazon DynamoDB Tables](/docs/operations/dynamodb-operations) — The DynamoDB tables Planton deployed: health and throttling, reading and changing items safely, backups and restores, who may do what and the Access Log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
+- [Cloud Tasks Queues](/docs/operations/cloud-tasks-operations) — The Cloud Tasks queues Planton deployed: whether a queue is moving, why its tasks fail, where a task went, a task's data, running, deleting and purging tasks, who may do what and the Access Log
 - [Amazon SQS Queues](/docs/operations/sqs-operations) — Whether a queue is backing up, its dead-letter queue, consumers and producers, inspecting and polling messages, sending, purging and redrives, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log

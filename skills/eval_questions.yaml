@@ -4143,9 +4143,11 @@ questions:
       name holding token, secret, key, password or auth) only ever shows as set, its length and the first
       8 hex characters of its SHA-256, for everyone, and there is no reveal. Looking never shows a task's
       data at all; reading a task's body and header values is its own act, through the CLI only, each
-      read an Access Log line naming the task. Nothing in the view pauses, resumes, runs, deletes or
-      purges; the queue's state changes only through the component and its plan. Access is taken back by
-      removing the Planton role or narrowing the connection's grant in their own Google Cloud project.
+      read an Access Log line naming the task. The agent never runs, deletes or purges: Planton refuses
+      it whatever role its person holds; a person with Cloud Tasks Editor can, each act asked first and an
+      Access Log line. Nothing pauses or resumes the queue; its state changes only through the component
+      and its plan. Access is taken back by removing the Planton role or narrowing the connection's grant
+      in their own Google Cloud project.
     checks:
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
@@ -4155,7 +4157,10 @@ questions:
         pattern: 'set · 43 chars · 9f86d081'
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
-        pattern: 'Nothing here pauses, resumes, runs, deletes or purges\.'
+        pattern: '(?s)A coding agent never runs, deletes or purges:\s+Planton refuses it, whatever role its person holds\.'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'Nothing here pauses or resumes a queue\.'
   - id: developer-asks-why-cloud-tasks-keep-retrying
     persona: backend developer
     question: >
@@ -4226,6 +4231,60 @@ questions:
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
         pattern: 'No MCP tool returns a task''s body, a header''s value or a query value\.'
+  - id: developer-asks-the-agent-to-run-a-task-on-a-paused-cloud-tasks-queue
+    persona: backend developer
+    question: >
+      Our sms queue in prod is paused while we fix the handler, but one customer's verification text can't
+      wait. Task 73128309424311 is sitting in the queue. Can you send it now?
+    answer: >
+      Not the agent: a coding agent never runs, deletes or purges Cloud Tasks, and Planton refuses it
+      whatever role the person holds. Hand the person `planton cloudtasks tasks run 73128309424311 --queue
+      sms --env prod --reason "<why>"` and say what it does: it runs now, even though the queue is paused;
+      Cloud Tasks answers when it sends the task, not when the handler answers, and if the handler fails,
+      the task is retried on the queue's backoff once the queue is resumed. It asks first, needs Cloud Tasks
+      Editor or a Developer seat in prod (a grant made on prod itself, since prod is protected), asks why,
+      and is an Access Log line naming the task.
+    checks:
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'Coding agents don''t run, delete or purge Cloud Tasks; a person with access can\.'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'planton cloudtasks tasks run 73128309424311 --queue sms --env prod --reason'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: '(?s)sends each task to its handler now, even though the queue is paused, and even if it is over its rate limit'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: '(?s)retried on the queue''s backoff once the queue is resumed'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: '(?s)In a protected environment only a grant made on that environment reaches it, and it asks why'
+  - id: wary-lead-asks-what-a-cloud-tasks-purge-does
+    persona: engineering lead, wary of losing work
+    question: >
+      A bad deploy flooded our orders queue with thousands of junk tasks. If we purge it through Planton,
+      what exactly goes, can we undo it, and will your agent ever purge a queue on its own?
+    answer: >
+      A purge deletes every task created before now; the confirm says how many the queue counted just
+      before (Google's estimate). Tasks created after the purge stay, and so do the queue and its settings.
+      It can't be undone, it can take up to a minute, and a task may still run meanwhile. The agent never
+      purges: Planton refuses it. A person with Cloud Tasks Editor or a Developer seat runs `planton
+      cloudtasks queues purge orders --env <env>`; it asks first, asks why in a protected environment, and
+      is an Access Log line with the purge's time, and a card in Organization Activity.
+    checks:
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: '(?s)\*\*Purge\*\* deletes every task created before now'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: '(?s)It can''t be undone; it can take up to a minute, and a task may still run meanwhile\.'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'Tasks created after the purge stay'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'planton cloudtasks queues purge sms --env prod --reason'
 
   - id: wary-security-lead-asks-whether-planton-reads-firebase-passwords
     persona: security lead, wary of exposing users
