@@ -20,13 +20,15 @@ import (
 	"errors"
 
 	"buf.build/go/protovalidate"
-	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
 // stringValueOrRefFullName is the reference wrapper whose literal arm a token
 // may occupy.
 const stringValueOrRefFullName protoreflect.FullName = "dev.planton.shared.foreignkey.v1.StringValueOrRef"
+
+// literalArmName is the wrapper's literal arm, the one a token may occupy.
+const literalArmName protoreflect.Name = "value"
 
 // Split partitions a validation error's violations. Those located on a spec
 // value the host's isToken classifies are returned as deferred; the rest are
@@ -62,6 +64,11 @@ func onSpec(v *protovalidate.Violation) bool {
 // holdsToken reports whether the value the violation is about is a token: a
 // string, or a StringValueOrRef whose literal arm is one. A violation on a map
 // key is about the key, which is never a token.
+//
+// The reference wrapper is read through its descriptor, never by asserting its
+// generated Go type: a host that validates documents as dynamic messages built
+// from a catalog bundle (the Planton Platform's catalog runtime) hands over a
+// dynamicpb message, which no type assertion recognizes.
 func holdsToken(v *protovalidate.Violation, isToken func(string) bool) bool {
 	if v.Proto.GetForKey() || !v.FieldValue.IsValid() {
 		return false
@@ -70,11 +77,21 @@ func holdsToken(v *protovalidate.Violation, isToken func(string) bool) bool {
 	case string:
 		return isToken(value)
 	case protoreflect.Message:
-		if value.Descriptor().FullName() != stringValueOrRefFullName {
-			return false
-		}
-		ref, ok := value.Interface().(*foreignkeyv1.StringValueOrRef)
-		return ok && ref.GetValueFrom() == nil && isToken(ref.GetValue())
+		literal, ok := literalOf(value)
+		return ok && isToken(literal)
 	}
 	return false
+}
+
+// literalOf is a StringValueOrRef's literal arm, when the message is one and
+// that arm is the one set; a value_from reference names no token.
+func literalOf(message protoreflect.Message) (string, bool) {
+	if message.Descriptor().FullName() != stringValueOrRefFullName {
+		return "", false
+	}
+	field := message.Descriptor().Fields().ByName(literalArmName)
+	if field == nil || !message.Has(field) {
+		return "", false
+	}
+	return message.Get(field).String(), true
 }
