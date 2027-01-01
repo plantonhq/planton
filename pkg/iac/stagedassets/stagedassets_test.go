@@ -13,6 +13,7 @@ import (
 
 	cloudflarer2bucketv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflarer2bucket/v1alpha1"
 	cloudflareworkerv1alpha1 "github.com/plantonhq/planton/catalog/cloudflare/cloudflareworker/v1alpha1"
+	"github.com/plantonhq/planton/pkg/iac/stagedassets/stagedpath"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 )
 
@@ -125,7 +126,7 @@ func TestStage_PlacesTheFolderAtRelativePaths(t *testing.T) {
 		"assets/app.js":    "console.log('app')",
 		"assets/img/a.svg": "<svg/>",
 	}
-	got := stagedFiles(t, filepath.Join(workDir, DirName))
+	got := stagedFiles(t, filepath.Join(workDir, stagedpath.DirName))
 	if len(got) != len(want) {
 		t.Fatalf("staged %v, want %v", got, want)
 	}
@@ -144,7 +145,7 @@ func TestStage_PlacesTheFolderAtRelativePaths(t *testing.T) {
 
 func TestStage_ClearsTheFolderFirst(t *testing.T) {
 	workDir := t.TempDir()
-	stale := filepath.Join(workDir, DirName, "removed-page.html")
+	stale := filepath.Join(workDir, stagedpath.DirName, "removed-page.html")
 	if err := os.MkdirAll(filepath.Dir(stale), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -177,7 +178,7 @@ func TestStage_RefusesAnEmptyPrefixByName(t *testing.T) {
 	if !strings.Contains(msg, "r2://site-builds/builds/web/expired/") || !strings.Contains(msg, "holds no objects") {
 		t.Errorf("the refusal does not name the bucket and prefix: %s", msg)
 	}
-	if _, statErr := os.Stat(filepath.Join(workDir, DirName)); !os.IsNotExist(statErr) {
+	if _, statErr := os.Stat(filepath.Join(workDir, stagedpath.DirName)); !os.IsNotExist(statErr) {
 		t.Errorf("a refused staging created the folder (stat err %v)", statErr)
 	}
 }
@@ -216,7 +217,7 @@ func TestStage_DoesNothing(t *testing.T) {
 			if len(calls) != 0 {
 				t.Errorf("object storage was reached")
 			}
-			if _, err := os.Stat(filepath.Join(req.WorkDir, DirName)); !os.IsNotExist(err) {
+			if _, err := os.Stat(filepath.Join(req.WorkDir, stagedpath.DirName)); !os.IsNotExist(err) {
 				t.Errorf("the staging folder was created (stat err %v)", err)
 			}
 		})
@@ -228,7 +229,7 @@ func TestStage_DoesNothing(t *testing.T) {
 // without object storage ever being reached.
 func TestStage_DestroyCreatesTheFolderEmpty(t *testing.T) {
 	workDir := t.TempDir()
-	stale := filepath.Join(workDir, DirName, "old.html")
+	stale := filepath.Join(workDir, stagedpath.DirName, "old.html")
 	if err := os.MkdirAll(filepath.Dir(stale), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -244,7 +245,7 @@ func TestStage_DestroyCreatesTheFolderEmpty(t *testing.T) {
 	if len(calls) != 0 {
 		t.Errorf("object storage was reached on a destroy")
 	}
-	entries, err := os.ReadDir(filepath.Join(workDir, DirName))
+	entries, err := os.ReadDir(filepath.Join(workDir, stagedpath.DirName))
 	if err != nil || len(entries) != 0 {
 		t.Errorf("want an empty staging folder, got %v (err %v)", entries, err)
 	}
@@ -310,7 +311,7 @@ provider_config:
 	if len(calls) != 1 || calls[0] != want {
 		t.Errorf("store opened with %v, want %+v", calls, want)
 	}
-	if got := stagedFiles(t, filepath.Join(workDir, DirName)); got["index.html"] != "<h1>home</h1>" {
+	if got := stagedFiles(t, filepath.Join(workDir, stagedpath.DirName)); got["index.html"] != "<h1>home</h1>" {
 		t.Errorf("staged %v", got)
 	}
 }
@@ -341,7 +342,7 @@ func TestStageIacInput_DestroyCreatesTheFolderEmpty(t *testing.T) {
 	if len(calls) != 0 {
 		t.Errorf("object storage was reached on a destroy")
 	}
-	entries, err := os.ReadDir(filepath.Join(workDir, DirName))
+	entries, err := os.ReadDir(filepath.Join(workDir, stagedpath.DirName))
 	if err != nil || len(entries) != 0 {
 		t.Errorf("want an empty staging folder, got %v (err %v)", entries, err)
 	}

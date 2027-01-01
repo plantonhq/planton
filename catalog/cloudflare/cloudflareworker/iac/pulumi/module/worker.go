@@ -15,7 +15,7 @@ import (
 	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workersdeployment"
 	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workersroute"
 	"github.com/plantonhq/planton/pkg/cloudflare/cloudflaresdk/workerversion"
-	"github.com/plantonhq/planton/pkg/iac/stagedassets"
+	"github.com/plantonhq/planton/pkg/iac/stagedassets/stagedpath"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/s3"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -674,7 +674,7 @@ func deploymentArgs(spec *cloudflareworkerv1alpha1.CloudflareWorkerSpec, scriptN
 // shows as an assets change. Mirrors the tofu module's assets_directory local.
 func assetsDirectory(a *cloudflareworkerv1alpha1.CloudflareWorkerAssets) string {
 	if a.GetR2() != nil {
-		return stagedassets.ModuleDirectory
+		return stagedpath.ModuleDirectory
 	}
 	return a.GetDirectory()
 }

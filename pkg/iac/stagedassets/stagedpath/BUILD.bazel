@@ -1,0 +1,14 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "stagedpath",
+    srcs = ["stagedpath.go"],
+    importpath = "github.com/plantonhq/planton/pkg/iac/stagedassets/stagedpath",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "stagedpath_test",
+    srcs = ["stagedpath_test.go"],
+    embed = [":stagedpath"],
+)
