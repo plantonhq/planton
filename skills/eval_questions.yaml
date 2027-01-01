@@ -3572,6 +3572,48 @@ questions:
         file: references/cloud.sqs-queues.md
         pattern: 'A coding agent\*\* looks and inspects wherever its holder may, and never polls, returns or deletes\.'
 
+  - id: developer-asks-why-a-service-bus-topic-reads-zero-while-consumers-lag
+    persona: developer
+    question: >
+      The portal says our order-events topic has 0 messages, but the billing consumer is way behind
+      and orders keep failing. Where are the messages, and are any dead-lettered?
+    answer: >
+      A topic's own counts read 0: Azure keeps its messages in its subscriptions. `planton servicebus
+      show <namespace>` leads with the health line (Dead Letters Waiting names each entity and its
+      count) and lists every queue, topic and subscription dead letters first, with the topic's row
+      as its subscriptions' sum, "across 2 subscriptions". A subscription's page (`--subscription
+      order-events/billing`) shows its rules in full; a filter that errors dead-letters by default.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'A topic''s own counts read 0\.'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'planton servicebus show orders-prod\.servicebus\.windows\.net'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'dead-letters the message by default'
+  - id: developer-reads-service-bus-outgoing-as-work-done
+    persona: developer
+    question: >
+      Azure Monitor says our orders queue had 36 outgoing messages in the last hour, so the worker is
+      fine, right? Can your agent peek at the dead letters to see why they failed?
+    answer: >
+      Not necessarily: Outgoing counts every delivery, including messages abandoned and delivered
+      again, so a worker abandoning the same 12 messages three times reads 36 and completes nothing.
+      Read the counts now with `planton servicebus show` (Azure Monitor lags them) and the charts with
+      `planton servicebus metrics`. Nothing in the Service Bus view reads, peeks or sends a message,
+      so the agent can't read a dead letter's reason, and it never goes around that with a key.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'Outgoing counts every delivery, including messages abandoned and delivered again\.'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'Nothing here reads, sends or changes a message\.'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'planton servicebus metrics orders-prod --range 24h'
   - id: agent-sends-deploys-to-the-release-bot
     persona: coding agent
     question: >
