@@ -80,7 +80,7 @@ excluded with a recorded reason -- and every spec field must reach provider
 surface. **Accounted** means both directions hold with zero unexplained
 gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind runs on.
 
-**170 of 187 kinds are at total accounting; 179 proven live.**
+**170 of 187 kinds are at total accounting; 180 proven live.**
 
 | Kind | Provider args | Matched | Mapped | Excluded | Open gaps | Accounted | Proven |
 |---|---|---|---|---|---|---|---|
@@ -157,7 +157,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpFirebaseWebApp | 17 | 9 | 5 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirestoreBackupSchedule | 6 | 4 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirestoreDatabase | 15 | 11 | 4 | 0 | 0 | ✅ | ✅ pulumi, terraform |
-| GcpFirestoreField | 10 | 9 | 1 | 0 | 0 | ✅ | partial: terraform |
+| GcpFirestoreField | 10 | 9 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirestoreIndex | 18 | 16 | 1 | 1 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFirewallRule | 20 | 13 | 7 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpFolder | 5 | 4 | 1 | 0 | 0 | ✅ | ✅ pulumi, terraform |

@@ -11,5 +11,5 @@ spec:
   # database (~1-2 minutes) plus Google's TTL and index operations.
   tier: 1
   status: green
-  validated_provisioners: [terraform]
+  validated_provisioners: [pulumi, terraform]
   timeout_minutes: 30
