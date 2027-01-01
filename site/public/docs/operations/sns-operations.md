@@ -12,7 +12,7 @@ tags:
 
 # Amazon SNS Topics
 
-Your team works with the SNS topics Planton deployed from Planton instead of the AWS console. Nobody needs an AWS sign-in. A topic's page answers the question the AWS console leaves open: will each subscriber actually get what you publish? Each person and each coding agent sees and does only what their role allows in the topic's environment, and every act is written down before it reaches SNS. The console, Planton Desktop and the `planton sns` commands do the same things.
+Your team works with the SNS topics Planton deployed from Planton instead of the AWS console. Nobody needs an AWS sign-in. A topic's page answers the question the AWS console leaves open: will each subscriber actually get what you publish? Each person and each coding agent sees and does only what their role allows in the topic's environment, and every act is written down before it reaches SNS. The console, Planton Desktop and the `planton aws sns` commands do the same things.
 
 ```mermaid
 flowchart LR
@@ -30,8 +30,8 @@ A topic opens from its AwsSnsTopic component's page with **Open in Amazon SNS**.
 From the terminal, name a topic by its ARN, as SNS's own tools do, by its component's name with `--env` (`order-events --env prod`), or with `-r` as every Planton page opens it:
 
 ```bash
-planton sns topic arn:aws:sns:us-east-1:123456789012:order-events
-planton sns subscriptions -r AwsSnsSubscription/order-worker --env prod
+planton aws sns topic arn:aws:sns:us-east-1:123456789012:order-events
+planton aws sns subscriptions -r AwsSnsSubscription/order-worker --env prod
 ```
 
 Only topics Planton deployed can be opened. A topic someone deleted or recreated outside Planton, or one in another AWS account, says so instead of showing something else.
@@ -50,7 +50,7 @@ Only topics Planton deployed can be opened. A topic someone deleted or recreated
 
 The AWS console shows a subscription whose queue refuses the topic as *Confirmed*. Planton shows the statement the queue's policy needs, with **Copy Statement**, so the fix goes into the queue's component.
 
-Each row also names its endpoint, its filter policy in words, its dead-letter queue (or *No dead-letter queue*), and who it belongs to: its AwsSnsSubscription component, *Added Outside Planton*, *Deleted Outside Planton* or *Never Confirmed*. Lists show email addresses and phone numbers masked: an address keeps its first and last letter and its domain (`n•••a@acme.com`), a number its last two digits (`+•••42`). **Show**, on a subscription's row, reads one whole address live from SNS for someone with SNS Reader; Planton never stores it.
+Each row also names its endpoint, its filter policy in words, its dead-letter queue (or *No dead-letter queue*), and who it belongs to: its AwsSnsSubscription component, *Added Outside Planton*, *Deleted Outside Planton* or *Never Confirmed*. Lists show email addresses and phone numbers masked: an address keeps its first and last letter and its domain (`n•••a@acme.com`), a number its last two digits (`+•••42`). **Show**, on a subscription's row, reads one whole address live from SNS for someone with AWS SNS Reader; Planton never stores it.
 
 ## Why Didn't My Message Arrive?
 
@@ -68,7 +68,7 @@ flowchart TD
 **Test a message without sending it.** Give a sample's attributes and body, and each confirmed subscription answers *Reaches*, *Filtered Out* (naming the clause that failed, such as "its filter wants type=refunded"), or *Planton Can't Tell* when a filter uses an operator Planton doesn't evaluate. Nothing is sent, and the sample is never stored. SNS applies a filter change up to 15 minutes late, so the answer is a preview.
 
 ```bash
-planton sns test-filter order-events --env prod --attribute event_type=String:order.placed
+planton aws sns test-filter order-events --env prod --attribute event_type=String:order.placed
 ```
 
 **Monitoring** shows AWS's own counts for the topic: published, delivered, filtered out, failed and moved to a dead-letter queue (SNS's redrive). AWS counts per topic, never per subscription. A filtered-out message is never a failure, and a publish the topic's access policy refuses leaves no count at all.
@@ -80,7 +80,7 @@ Below it are the deliveries, newest first: *Delivered*, *Failed* or *Moved to De
 **Turning delivery logging on** goes through the topic's component: each protocol names a role SNS can assume, such as an AwsIamRole with AWS's managed AmazonSNSRole policy. If your AWS connection limits the roles Planton creates, tick AmazonSNSRole under its [Access Granting](/docs/connections/cloud-providers), or name a policy of your own there by its ARN.
 
 ```bash
-planton sns delivery-logs order-events --env prod --range 3h
+planton aws sns delivery-logs order-events --env prod --range 3h
 ```
 
 ## Who AWS Lets Publish: the Access Policy
@@ -90,8 +90,8 @@ planton sns delivery-logs order-events --env prod --range 3h
 **Settings** shows each setting as SNS holds it beside what Planton applied, and the component's drift check. Changes to the topic, its subscriptions and their filter policies always go through their components.
 
 ```bash
-planton sns access-policy order-events --env prod
-planton sns settings order-events --env prod
+planton aws sns access-policy order-events --env prod
+planton aws sns settings order-events --env prod
 ```
 
 ## Publish a Message and Resend a Confirmation
@@ -99,13 +99,13 @@ planton sns settings order-events --env prod
 **Publish Message** sends one real message: SNS delivers it to every confirmed subscription whose filter policy it matches. Before you confirm, **Who It Reaches** lists each subscription it reaches, what each filter keeps out and why, the subscriptions that are still pending, and the endpoints no Planton component owns. If a subscription is confirmed after you looked, Planton sends nothing and asks you to look again. The answer is *SNS Accepted the Message* with its message ID; Delivery Status then shows what happened to it.
 
 ```bash
-planton sns publish order-events --env staging --message-file ./order.json --attribute event_type=String:order.placed
+planton aws sns publish order-events --env staging --message-file ./order.json --attribute event_type=String:order.placed
 ```
 
 **Request Confirmation**, on a pending subscription, asks SNS to send its confirmation again: a new email with the link, or a new confirmation request to an HTTP/S endpoint. It keeps the subscription's filter policy, and says whether SNS kept the subscription's ARN.
 
 ```bash
-planton sns request-confirmation -r AwsSnsSubscription/ops-alerts --env prod --reason "Ops never got the first mail"
+planton aws sns request-confirmation -r AwsSnsSubscription/ops-alerts --env prod --reason "Ops never got the first mail"
 ```
 
 **Show Reply**, on a delivery, reads what an HTTP/S endpoint answered SNS. A password inside an HTTP/S endpoint's URL is always masked.
@@ -114,13 +114,13 @@ planton sns request-confirmation -r AwsSnsSubscription/ops-alerts --env prod --r
 
 | You want to | Console | CLI | Role in the topic's environment |
 |---|---|---|---|
-| Look at subscriptions, counts, delivery logs, policy and settings; test a message | The topic's page | `planton sns topic`, `subscriptions`, `test-filter`, `metrics`, `delivery-logs`, `access-policy`, `settings` | SNS Viewer |
-| Read a whole address or an endpoint's reply | Show, Show Reply | `planton sns endpoint`, `planton sns delivery-logs --response` | SNS Reader |
-| Publish a message, resend a confirmation | Publish Message, Request Confirmation | `planton sns publish`, `planton sns request-confirmation` | SNS Editor |
+| Look at subscriptions, counts, delivery logs, policy and settings; test a message | The topic's page | `planton aws sns topic`, `subscriptions`, `test-filter`, `metrics`, `delivery-logs`, `access-policy`, `settings` | AWS SNS Viewer |
+| Read a whole address or an endpoint's reply | Show, Show Reply | `planton aws sns endpoint`, `planton aws sns delivery-logs --response` | AWS SNS Reader |
+| Publish a message, resend a confirmation | Publish Message, Request Confirmation | `planton aws sns publish`, `planton aws sns request-confirmation` | AWS SNS Editor |
 
-The built-in Developer role holds all three. To publish, you need SNS Editor in the topic's environment and in every environment whose component owns a confirmed subscription on it, or the queue or function it delivers to, whatever the filters say: a staging topic with a production queue subscribed needs your permission in production too. A subscription added outside Planton, or an endpoint no component owns, asks no one; the preview names it. In a [protected environment](/docs/security/authentication-and-authorization), only a role granted on that environment itself lets you publish or resend, and Planton asks you for a reason first. **Access**, in the topic's header, shows who can look, read and change the topic, and where each grant was made.
+The built-in Developer role holds all three. To publish, you need AWS SNS Editor in the topic's environment and in every environment whose component owns a confirmed subscription on it, or the queue or function it delivers to, whatever the filters say: a staging topic with a production queue subscribed needs your permission in production too. A subscription added outside Planton, or an endpoint no component owns, asks no one; the preview names it. In a [protected environment](/docs/security/authentication-and-authorization), only a role granted on that environment itself lets you publish or resend, and Planton asks you for a reason first. **Access**, in the topic's header, shows who can look, read and change the topic, and where each grant was made.
 
-A coding agent works through the same `planton sns` commands, or through Planton's MCP tools: `find_sns_topics`, `get_sns_topic`, `read_sns_delivery_logs` and `list_sns_access_entries`. Planton knows a coding agent by the key made for it, or when the CLI or MCP call comes from a coding agent's session. An agent looks and tests messages wherever its person may, and reads a whole address or an endpoint's reply only through the CLI. It never publishes or resends a confirmation: Planton refuses both, whatever its person may do, and the agent hands the command to its person.
+A coding agent works through the same `planton aws sns` commands, or through Planton's MCP tools: `find_aws_sns_topics`, `get_aws_sns_topic`, `read_aws_sns_delivery_logs` and `list_aws_sns_access_entries`. Planton knows a coding agent by the key made for it, or when the CLI or MCP call comes from a coding agent's session. An agent looks and tests messages wherever its person may, and reads a whole address or an endpoint's reply only through the CLI. It never publishes or resends a confirmation: Planton refuses both, whatever its person may do, and the agent hands the command to its person.
 
 ## Who Did What: the Access Log
 
@@ -129,7 +129,7 @@ Every look, read, publish and confirmation request made through Planton is a lin
 Messages SNS accepted and confirmations SNS sent also appear in **Organization Activity** for Owners, Infrastructure Admins and Auditors; each links to its Access Log line.
 
 ```bash
-planton sns access-log order-events --env prod --act publish --since 168h
+planton aws sns access-log order-events --env prod --act publish --since 168h
 ```
 
 ## What Planton Needs in AWS

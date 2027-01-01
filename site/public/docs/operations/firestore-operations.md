@@ -12,7 +12,7 @@ tags:
 
 # Firestore Databases
 
-Your team works with the Firestore databases Planton deployed from Planton instead of the Firebase and Google Cloud consoles. Nobody needs a Google Cloud sign-in. A developer sees whether a database is healthy, reads and changes its documents, checks its indexes, and gets lost data back from a backup or an earlier minute. Each person and each coding agent sees and does only what their role allows in the database's environment, and every look, read and change is written down before it reaches Google. The console, Planton Desktop and the `planton firestore` commands do the same things.
+Your team works with the Firestore databases Planton deployed from Planton instead of the Firebase and Google Cloud consoles. Nobody needs a Google Cloud sign-in. A developer sees whether a database is healthy, reads and changes its documents, checks its indexes, and gets lost data back from a backup or an earlier minute. Each person and each coding agent sees and does only what their role allows in the database's environment, and every look, read and change is written down before it reaches Google. The console, Planton Desktop and the `planton gcp firestore` commands do the same things.
 
 ```mermaid
 flowchart LR
@@ -32,10 +32,10 @@ A database opens from its GcpFirestoreDatabase [infra component](/docs/infrastru
 From the terminal, name the database by its component's slug with `--env`, by its resource name, or with `-r`:
 
 ```bash
-planton firestore databases list
-planton firestore databases describe orders-db --env prod
-planton firestore databases describe 'projects/acme-prod/databases/(default)'
-planton firestore databases describe -r acme/prod/GcpFirestoreDatabase/orders-db
+planton gcp firestore databases list
+planton gcp firestore databases describe orders-db --env prod
+planton gcp firestore databases describe 'projects/acme-prod/databases/(default)'
+planton gcp firestore databases describe -r acme/prod/GcpFirestoreDatabase/orders-db
 ```
 
 Here `orders-db` is the component's name in Planton. Quote a resource name: the shell reads the parentheses in `(default)`. On a `documents` command, whose argument is a path, the database goes in `--database` or `-r`.
@@ -53,7 +53,7 @@ Below the verdict is the database as Firestore has it: Firestore Native, Firesto
 **Usage** reads Firestore's numbers from Cloud Monitoring over 1 hour to 30 days: reads, writes and deletes (billable read and write units on Enterprise), TTL deletes, snapshot listeners, active connections and requests. It opens with a verdict on whether anything is leaking reads: *Steady*, *Quiet*, a read spike with its minute, or *Listeners Climbing* (a listener your app never closes reads every watched document again whenever it changes). **Today at List Price** prices today's operations at Google's list prices. Google's free daily quota is named, never subtracted, and Google's bill is the final word. The numbers trail by up to four minutes, and Planton stores none of them.
 
 ```bash
-planton firestore metrics -r GcpFirestoreDatabase/orders-db --env prod --range 1d
+planton gcp firestore metrics -r GcpFirestoreDatabase/orders-db --env prod --range 1d
 ```
 
 `--range` takes `1h`, `6h`, `1d`, `7d` or `30d`.
@@ -70,11 +70,11 @@ Reading documents is its own permission, because a database's documents are its 
 Each page holds up to 50 documents, with what Firestore billed for it: reads on Standard, read units on Enterprise. Enterprise answers a question no index serves by scanning, and the page says so: its read units grow with the collection.
 
 ```bash
-planton firestore documents list users --database orders-db --env prod
-planton firestore documents get users/u_0042 --database orders-db --env prod
-planton firestore documents query orders --database orders-db --env prod --where 'status == "shipped"' --order-by 'createdAt desc'
-planton firestore documents query orders --collection-group --where 'total >= 100' -r acme/prod/GcpFirestoreDatabase/orders-db
-planton firestore documents count users --database orders-db --env prod --where 'plan == "team"'
+planton gcp firestore documents list users --database orders-db --env prod
+planton gcp firestore documents get users/u_0042 --database orders-db --env prod
+planton gcp firestore documents query orders --database orders-db --env prod --where 'status == "shipped"' --order-by 'createdAt desc'
+planton gcp firestore documents query orders --collection-group --where 'total >= 100' -r acme/prod/GcpFirestoreDatabase/orders-db
+planton gcp firestore documents count users --database orders-db --env prod --where 'plan == "team"'
 ```
 
 The commands print Firestore's REST JSON. The cost goes to stderr ("50 documents · 50 reads"), with `more: --page-token <token>` when there is a next page. A page can hold fewer than 50 documents with more behind it, so only a missing `more:` ends the read. `--out` saves a page to a file at mode 0600, and never replaces a file already there unless you add `--force`.
@@ -107,9 +107,9 @@ flowchart LR
 From the terminal, `update` and `delete` read the document first, print the change, and ask. `--yes` is that yes ahead of time. In a [protected environment](/docs/security/authentication-and-authorization#resource-hierarchy) each change asks why, and `--reason` answers:
 
 ```bash
-planton firestore documents update users/u_0042 --set '{"plan":"team","seats":12}' --remove trialEndsAt --database orders-db --env staging
-planton firestore documents create users --id u_0043 --data @user.json --database orders-db --env staging
-planton firestore documents delete users/u_0042/carts/c_9 --database orders-db --env staging
+planton gcp firestore documents update users/u_0042 --set '{"plan":"team","seats":12}' --remove trialEndsAt --database orders-db --env staging
+planton gcp firestore documents create users --id u_0043 --data @user.json --database orders-db --env staging
+planton gcp firestore documents delete users/u_0042/carts/c_9 --database orders-db --env staging
 ```
 
 `--set` and `--data` take JSON or `@file`. `update` sets and removes top-level fields, and a changed nested value sends its top-level field whole. `--update-time` pins the change to an earlier read: the `updateTime` that `get` printed. When the document changed first, the command says "Changed Since You Read It", writes nothing and exits 1; run it again to read it afresh. Each change is sent once and never retried. Bulk changes are not offered.
@@ -125,8 +125,8 @@ planton firestore documents delete users/u_0042/carts/c_9 --database orders-db -
 A row a component declares links to it. A row no component declares reads **Set outside Planton** and opens Google's console. A component that declares an index but hasn't been deployed reads *Not in Firestore Yet*. Changing an index's component makes a new index, which Firestore builds while the old one serves. Databases with Datastore or MongoDB compatibility list their indexes the same way.
 
 ```bash
-planton firestore indexes composite list orders-db --env prod
-planton firestore indexes fields list orders-db --env prod
+planton gcp firestore indexes composite list orders-db --env prod
+planton gcp firestore indexes fields list orders-db --env prod
 ```
 
 The commands use `gcloud firestore indexes`' columns, with a Planton column naming the component. They say the states the way gcloud does: *Creating* for an index being built, *Active* for a TTL policy that serves.
@@ -142,8 +142,8 @@ The commands use `gcloud firestore indexes`' columns, with a Planton column nami
 When the database was deleted outside Planton, the tab still lists its backups, found by the UID Planton recorded: a backup can bring it back as a new database. That's when you need it most.
 
 ```bash
-planton firestore backups list orders-db --env prod
-planton firestore backups schedules list orders-db --env prod
+planton gcp firestore backups list orders-db --env prod
+planton gcp firestore backups schedules list orders-db --env prod
 ```
 
 `backups list` ends with the restore command for the newest Ready backup and how far back a clone reaches. `-o json` gives each backup's full name, which a restore takes.
@@ -175,10 +175,10 @@ Before the import, the copy can't be deleted from its page: import it first, the
 From the terminal, the commands take `gcloud firestore databases restore` and `clone`'s flags:
 
 ```bash
-planton firestore databases restore orders-db --env staging \
+planton gcp firestore databases restore orders-db --env staging \
   --source-backup projects/acme-staging/locations/us-central1/backups/0c070f08-674b-4c18-802c-e795bd62e239 \
   --destination-database orders-db-0102
-planton firestore databases clone orders-db --env prod \
+planton gcp firestore databases clone orders-db --env prod \
   --snapshot-time 2027-01-02T13:59:00Z --destination-database orders-db-1359 \
   --reason "Orders lost at 14:00"
 ```
@@ -186,7 +186,7 @@ planton firestore databases clone orders-db --env prod \
 `--source-backup` is the backup's full name, as `backups list -o json` gives it. `--snapshot-time` is an RFC 3339 time on a whole minute, in the past and inside the recovery window. Each asks first, and `--yes` is that yes ahead of time. Each prints the new component's page, the command that shows where Google stands, and the import to run once it reads Ready to Import. `--wait` follows Google instead, and exits 0 when the database is ready to import or 1 when Google's copy failed.
 
 ```bash
-planton firestore databases describe orders-db-0102 --env staging
+planton gcp firestore databases describe orders-db-0102 --env staging
 planton tofu state import GcpFirestoreDatabase orders-db-0102 --env staging
 ```
 
@@ -198,18 +198,18 @@ A copy's indexes read **Set outside Planton** on its own Indexes tab, because no
 
 | You want to | Console | CLI | Role in the database's environment |
 |---|---|---|---|
-| Look at health, settings, usage, indexes, backups and schedules | Overview, Usage, Indexes, Disaster Recovery | `planton firestore databases describe`, `metrics`, `indexes composite list`, `indexes fields list`, `backups list`, `backups schedules list` | GCP Firestore Viewer |
-| Read documents | Data: Panel View, Query Builder, Count Documents | `planton firestore documents list`, `get`, `query`, `count` | GCP Firestore Reader |
-| Create, edit and delete documents | Add Document, Start Collection, Edit, Delete | `planton firestore documents create`, `update`, `delete` | GCP Firestore Editor |
-| Restore a backup or clone a minute | Restore…, Clone to New Database | `planton firestore databases restore`, `clone` | Developer or Organization Owner |
+| Look at health, settings, usage, indexes, backups and schedules | Overview, Usage, Indexes, Disaster Recovery | `planton gcp firestore databases describe`, `metrics`, `indexes composite list`, `indexes fields list`, `backups list`, `backups schedules list` | GCP Firestore Viewer |
+| Read documents | Data: Panel View, Query Builder, Count Documents | `planton gcp firestore documents list`, `get`, `query`, `count` | GCP Firestore Reader |
+| Create, edit and delete documents | Add Document, Start Collection, Edit, Delete | `planton gcp firestore documents create`, `update`, `delete` | GCP Firestore Editor |
+| Restore a backup or clone a minute | Restore…, Clone to New Database | `planton gcp firestore databases restore`, `clone` | Developer or Organization Owner |
 
 Each Firestore role includes the one above it. A Developer seat and the Organization Owner do all four. Infrastructure Admins, Auditors and Release Approvers only look. Restoring and cloning need more than GCP Firestore Editor, because they create an infra component and copy every document: they take the right to read documents and to create a component in that environment.
 
 A role granted on the whole organization reads documents in a [protected environment](/docs/security/authentication-and-authorization#resource-hierarchy), but changes documents, restores or clones there only when granted on that environment itself, and each act there asks why. **Access**, in the database's header, shows who can **Look**, **Read Documents**, **Change Documents** and **Restore** there, and where each grant was made. **Grant Access** starts a grant on GCP Firestore Viewer; pick GCP Firestore Reader or GCP Firestore Editor in its role list.
 
 ```bash
-planton grant firestore-reader --to team/mobile --env staging
-planton grant firestore-editor --to maya@acme.example --env staging
+planton grant gcp-firestore-reader --to team/mobile --env staging
+planton grant gcp-firestore-editor --to maya@acme.example --env staging
 planton grant developer --to priya@acme.example --env staging
 ```
 
@@ -217,18 +217,18 @@ The last line is for someone who should also restore and clone in staging.
 
 ## Coding Agents
 
-A coding agent works through the same `planton firestore` commands, or Planton's MCP tools. Planton knows a coding agent by the key made for it, or when the CLI or MCP call comes from a coding agent's session. It looks wherever its person may, and reads documents only through the CLI.
+A coding agent works through the same `planton gcp firestore` commands, or Planton's MCP tools. Planton knows a coding agent by the key made for it, or when the CLI or MCP call comes from a coding agent's session. It looks wherever its person may, and reads documents only through the CLI.
 
 An agent's read always lands in a file at mode 0600: the file `--out` names, or a new `firestore-<collection>-<time>.json` in the current folder. The agent sees only the path, the count and the reads, so your users' documents stay in a file rather than in what the agent says back. When there is a next page, the file holds where it continues, and the agent reads on with `--continue-from`:
 
 ```bash
-planton firestore documents list users --database orders-db --env prod
-planton firestore documents list --continue-from firestore-users-20270102-142233.json
+planton gcp firestore documents list users --database orders-db --env prod
+planton gcp firestore documents list --continue-from firestore-users-20270102-142233.json
 ```
 
 An agent never sees the page token, which can hold a document's values.
 
-An agent never creates, edits or deletes a document, and never restores or clones a database: Planton refuses each, whatever its person may do. It hands the command to its person instead. Its MCP tools are `find_firestore_databases`, `get_firestore_database` (its overview, usage, indexes or disaster recovery) and `list_firestore_access_entries`. None returns a document, and none restores or clones.
+An agent never creates, edits or deletes a document, and never restores or clones a database: Planton refuses each, whatever its person may do. It hands the command to its person instead. Its MCP tools are `find_gcp_firestore_databases`, `get_gcp_firestore_database` (its overview, usage, indexes or disaster recovery) and `list_gcp_firestore_access_entries`. None returns a document, and none restores or clones.
 
 ## Who Did What: the Access Log
 
@@ -241,8 +241,8 @@ Every look, read, change, restore and clone made through Planton is a line, writ
 The database's **Access Log**, in its header, lists its own lines. Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own. Changes that landed, and restores and clones Google finished, also appear in **Organization Activity** for Owners, Infrastructure Admins and Auditors, each opening its line.
 
 ```bash
-planton firestore access-log -r GcpFirestoreDatabase/orders-db --env prod --since 168h
-planton firestore access-log --act restore
+planton gcp firestore access-log -r GcpFirestoreDatabase/orders-db --env prod --since 168h
+planton gcp firestore access-log --act restore
 ```
 
 `--act` takes `look`, `read`, `change`, `restore` or `clone`.

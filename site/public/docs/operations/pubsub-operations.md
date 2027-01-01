@@ -12,7 +12,7 @@ tags:
 
 # Pub/Sub Topics and Subscriptions
 
-Your team works with the Pub/Sub topics and subscriptions Planton deployed from Planton instead of the Google Cloud console. Nobody needs a Google Cloud sign-in. A subscription's page answers what the console leaves you to work out: is my subscriber keeping up, does dead lettering actually work, and what will this act do to my subscribers? Each person and each coding agent sees and does only what their role allows in the resource's environment, and every act is written down before it reaches Pub/Sub. The console, Planton Desktop and the `planton pubsub` commands do the same things.
+Your team works with the Pub/Sub topics and subscriptions Planton deployed from Planton instead of the Google Cloud console. Nobody needs a Google Cloud sign-in. A subscription's page answers what the console leaves you to work out: is my subscriber keeping up, does dead lettering actually work, and what will this act do to my subscribers? Each person and each coding agent sees and does only what their role allows in the resource's environment, and every act is written down before it reaches Pub/Sub. The console, Planton Desktop and the `planton gcp pubsub` commands do the same things.
 
 ```mermaid
 flowchart LR
@@ -32,8 +32,8 @@ A subscription opens from its GcpPubSubSubscription component's page with **Open
 From the terminal, name a topic or subscription by its full name, as Pub/Sub's own tools do, or with `-r` as every Planton page opens it:
 
 ```bash
-planton pubsub subscription projects/acme-prod/subscriptions/orders-worker
-planton pubsub topic -r GcpPubSubTopic/orders --env prod
+planton gcp pubsub subscription projects/acme-prod/subscriptions/orders-worker
+planton gcp pubsub topic -r GcpPubSubTopic/orders --env prod
 ```
 
 Only topics and subscriptions Planton deployed can be opened. One deleted or recreated outside Planton, or one carrying another component's label, says so instead of showing something else.
@@ -62,14 +62,14 @@ Beside it: the unacknowledged messages and the oldest one's age, each with how o
 
 Pub/Sub has no read that leaves a message alone: every pull hides the message from your subscribers and, on a subscription with a dead-letter policy, spends a delivery attempt. So Planton says the cost first.
 
-- **Pull** takes up to 10 messages and holds them for 60 seconds, with **Keep Holding** (60 seconds more a press, up to 10 minutes), **Give Back** and **Ack**. Each message shows its delivery attempt ("Delivery attempt 3 of 5"). On an ordered subscription it says your worker gets nothing more for those ordering keys until you give them back. Leaving the page gives every held message back; so does `planton pubsub pull` when it ends, unless you pass `--ack`. BigQuery, Cloud Storage and Bigtable subscriptions can't be pulled, and the page says so.
+- **Pull** takes up to 10 messages and holds them for 60 seconds, with **Keep Holding** (60 seconds more a press, up to 10 minutes), **Give Back** and **Ack**. Each message shows its delivery attempt ("Delivery attempt 3 of 5"). On an ordered subscription it says your worker gets nothing more for those ordering keys until you give them back. Leaving the page gives every held message back; so does `planton gcp pubsub pull` when it ends, unless you pass `--ack`. BigQuery, Cloud Storage and Bigtable subscriptions can't be pulled, and the page says so.
 - **Inspect**, on the subscription that reads a dead-letter topic, reads up to 50 messages and gives every one back before answering, with where each dead letter came from.
 
 Inspect shows each message's data and attributes. An attribute whose name says it holds a credential shows only that it is set, its length and a fingerprint.
 
 ```bash
-planton pubsub inspect -r GcpPubSubSubscription/orders-dead-read --env prod
-planton pubsub pull -r GcpPubSubSubscription/orders-worker --env staging --max 5
+planton gcp pubsub inspect -r GcpPubSubSubscription/orders-dead-read --env prod
+planton gcp pubsub pull -r GcpPubSubSubscription/orders-worker --env staging --max 5
 ```
 
 ## Publish a Message
@@ -77,7 +77,7 @@ planton pubsub pull -r GcpPubSubSubscription/orders-worker --env staging --max 5
 **Publish Message** sends one real message. As you type its attributes, **Reaches** lists every subscription on the topic and what each does with it: gets it, gets it while its push endpoint keeps refusing, or skips it because its filter doesn't match. A subscription added outside Planton is listed and asks no one. If a subscription lives in an environment you can't see, the publish is refused without naming it. If a subscription is added or removed after you looked, Planton sends nothing and asks you to look again. A message must fit one publish request as Pub/Sub counts it: Pub/Sub takes at most 10 MB of request, which carries the data in base64 with the attributes, so about 7.5 MB of data. The dialog shows the size before you send.
 
 ```bash
-planton pubsub publish -r GcpPubSubTopic/orders --env staging --data-file ./order.json --attribute kind=order
+planton gcp pubsub publish -r GcpPubSubTopic/orders --env staging --data-file ./order.json --attribute kind=order
 ```
 
 ## Purge and Replay
@@ -96,22 +96,22 @@ flowchart LR
 Pub/Sub takes a purge or a replay at once and reports nothing when its redelivery is done, so the page says when and by whom, and the backlog figures catch up a few minutes later.
 
 ```bash
-planton pubsub purge -r GcpPubSubSubscription/orders-worker --env staging --snapshot-first
-planton pubsub replay -r GcpPubSubSubscription/orders-worker --env staging --to-time 2027-01-01T10:05:00Z
-planton pubsub snapshots -r GcpPubSubSubscription/orders-worker --env staging
+planton gcp pubsub purge -r GcpPubSubSubscription/orders-worker --env staging --snapshot-first
+planton gcp pubsub replay -r GcpPubSubSubscription/orders-worker --env staging --to-time 2027-01-01T10:05:00Z
+planton gcp pubsub snapshots -r GcpPubSubSubscription/orders-worker --env staging
 ```
 
 ## Who May Do What
 
 | You want to | Console | CLI | Role in the resource's environment |
 |---|---|---|---|
-| Look at verdicts, backlog, metrics, settings and snapshots | The topic's and subscription's pages | `planton pubsub subscription`, `topic`, `metrics`, `settings`, `snapshots` | Pub/Sub Observer |
-| Inspect a dead-letter topic's messages | Inspect | `planton pubsub inspect` | Pub/Sub Reader |
-| Pull, acknowledge, publish, purge, replay, take or delete a snapshot | Pull, Publish Message, Purge Messages, Replay Messages, Snapshots | `planton pubsub pull`, `publish`, `purge`, `replay`, `snapshots take`, `snapshots delete` | Pub/Sub Editor |
+| Look at verdicts, backlog, metrics, settings and snapshots | The topic's and subscription's pages | `planton gcp pubsub subscription`, `topic`, `metrics`, `settings`, `snapshots` | GCP Pub/Sub Observer |
+| Inspect a dead-letter topic's messages | Inspect | `planton gcp pubsub inspect` | GCP Pub/Sub Reader |
+| Pull, acknowledge, publish, purge, replay, take or delete a snapshot | Pull, Publish Message, Purge Messages, Replay Messages, Snapshots | `planton gcp pubsub pull`, `publish`, `purge`, `replay`, `snapshots take`, `snapshots delete` | GCP Pub/Sub Editor |
 
-The built-in Developer role holds all three. To publish, you need Pub/Sub Editor in the topic's environment and in every environment whose component owns one of its subscriptions, whatever the filters say. In a [protected environment](/docs/security/authentication-and-authorization), only a role granted on that environment itself lets you pull, acknowledge, publish, purge, replay or take or delete a snapshot, and Planton asks you for a reason first; Inspect gives every message back and asks none. **Access**, in the page's header, shows who can look, inspect and change, and where each grant was made.
+The built-in Developer role holds all three. To publish, you need GCP Pub/Sub Editor in the topic's environment and in every environment whose component owns one of its subscriptions, whatever the filters say. In a [protected environment](/docs/security/authentication-and-authorization), only a role granted on that environment itself lets you pull, acknowledge, publish, purge, replay or take or delete a snapshot, and Planton asks you for a reason first; Inspect gives every message back and asks none. **Access**, in the page's header, shows who can look, inspect and change, and where each grant was made.
 
-A coding agent works through the same `planton pubsub` commands, or through Planton's MCP tools. Planton knows a coding agent by the key made for it, or when the CLI or MCP call comes from a coding agent's session. Its tools: `find_pubsub_resources`, `get_pubsub_subscription`, `get_pubsub_topic` and `list_pubsub_access_entries`. An agent looks wherever its person may and inspects through the CLI. It never pulls, acknowledges, publishes, purges, replays or takes or deletes a snapshot: Planton refuses each, whatever its person may do, and the agent hands the command to its person.
+A coding agent works through the same `planton gcp pubsub` commands, or through Planton's MCP tools. Planton knows a coding agent by the key made for it, or when the CLI or MCP call comes from a coding agent's session. Its tools: `find_gcp_pubsub_resources`, `get_gcp_pubsub_subscription`, `get_gcp_pubsub_topic` and `list_gcp_pubsub_access_entries`. An agent looks wherever its person may and inspects through the CLI. It never pulls, acknowledges, publishes, purges, replays or takes or deletes a snapshot: Planton refuses each, whatever its person may do, and the agent hands the command to its person.
 
 ## Who Did What: the Access Log
 
@@ -120,7 +120,7 @@ Every look and act made through Planton is a line, written before Pub/Sub is ask
 The subscription's or topic's **Access Log** tab lists its own lines; Owners, Infrastructure Admins and Auditors read everyone's, anyone else their own. Acknowledgements, publishes, purges, replays and snapshots also appear in **Organization Activity** for Owners, Infrastructure Admins and Auditors; each links to its Access Log line.
 
 ```bash
-planton pubsub access-log -r GcpPubSubSubscription/orders-worker --env prod --act purge
+planton gcp pubsub access-log -r GcpPubSubSubscription/orders-worker --env prod --act purge
 ```
 
 ## What Planton Needs in Google Cloud

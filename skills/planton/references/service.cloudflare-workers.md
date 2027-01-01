@@ -1,6 +1,6 @@
 ---
 title: Shipping a Cloudflare Worker from Its Own Wrangler Config
-description: A Cloudflare Worker as a Service Hub service, built and deployed from the repository's own wrangler.toml / wrangler.jsonc, and read live afterwards. Covers build.wrangler and deploy.wrangler, which Wrangler section each environment deploys, where bundles are stored, Worker secrets, taking over a Worker that already runs, what the deploy keeps on the Worker, versions and gradual deployments on the CloudflareWorker kind, looking at a Worker with planton workers and the MCP tools, and every refusal with its fix. Read when someone wants to ship a Worker through Planton, registers a repository with a Wrangler config, asks why a Worker run is Blocked or refused, or asks what happens to a Worker they already deploy with wrangler deploy.
+description: A Cloudflare Worker as a Service Hub service, built and deployed from the repository's own wrangler.toml / wrangler.jsonc, and read live afterwards. Covers build.wrangler and deploy.wrangler, which Wrangler section each environment deploys, where bundles are stored, Worker secrets, taking over a Worker that already runs, what the deploy keeps on the Worker, versions and gradual deployments on the CloudflareWorker kind, looking at a Worker with planton cloudflare workers and the MCP tools, and every refusal with its fix. Read when someone wants to ship a Worker through Planton, registers a repository with a Wrangler config, asks why a Worker run is Blocked or refused, or asks what happens to a Worker they already deploy with wrangler deploy.
 ---
 
 # Shipping a Cloudflare Worker from Its Own Wrangler Config
@@ -73,14 +73,14 @@ Every deploy uploads a new Worker version named for the commit and run that buil
 
 Which versions serve is a setting the environment holds, never the repository's: a Wrangler config has no word for it. Change it through the service that deploys the Worker, with nothing rebuilt or uploaded:
 
-- **Roll back:** `planton workers rollback -r CloudflareWorker/<slug> --to <version|run-6>` (MCP `rollback_cloudflare_worker`) serves a version Cloudflare still holds (the newest 100, and any up to 30 days old) to all traffic. The next push replaces it, as `wrangler deploy` does, and a Redeploy keeps it.
-- **Split:** `planton workers split -r CloudflareWorker/<slug> --version run-7=90 --version e0eda817=10` (MCP `split_cloudflare_worker_traffic`), at most two versions adding up to 100. A split that gives the running build a share follows every push: each push replaces that share with its new build. One between two earlier versions ends at the next push. One version at 100 ends a split.
-- **Who may:** rolling back or splitting is deploying the service, so it takes a role that deploys there: a Developer seat in that environment, or the Owner. Workers Viewer looks and reads logs but never changes which versions serve, and neither does any other Workers grant.
+- **Roll back:** `planton cloudflare workers rollback -r CloudflareWorker/<slug> --to <version|run-6>` (MCP `rollback_cloudflare_worker`) serves a version Cloudflare still holds (the newest 100, and any up to 30 days old) to all traffic. The next push replaces it, as `wrangler deploy` does, and a Redeploy keeps it.
+- **Split:** `planton cloudflare workers split -r CloudflareWorker/<slug> --version run-7=90 --version e0eda817=10` (MCP `split_cloudflare_worker_traffic`), at most two versions adding up to 100. A split that gives the running build a share follows every push: each push replaces that share with its new build. One between two earlier versions ends at the next push. One version at 100 ends a split.
+- **Who may:** rolling back or splitting is deploying the service, so it takes a role that deploys there: a Developer seat in that environment, or the Owner. Cloudflare Workers Viewer looks and reads logs but never changes which versions serve, and neither does any other Workers grant.
 - **A protected environment** waits for an approver other than the person who asked, and needs a reason (`--reason`), which Cloudflare also shows beside the deployment.
 - **Cloudflare refuses a version older than a secret change** (its code 10220): the run fails naming the secrets. Roll back anyway (`--force`, MCP `force`) only on the person's word: the version then runs with today's secrets.
 - **Promote refuses** to ship from an environment that is rolled back: its last build isn't what serves there.
 
-`planton service rollback` is a different act: it re-applies the previous build, which uploads its code again as a new version. A deployment made outside Planton (wrangler, the dashboard) survives an apply that changes nothing, and the drift check reports it; the next deploy ends it unless someone keeps it in Planton (the Workers page's Keep This Split, or `planton workers split` with its versions).
+`planton service rollback` is a different act: it re-applies the previous build, which uploads its code again as a new version. A deployment made outside Planton (wrangler, the dashboard) survives an apply that changes nothing, and the drift check reports it; the next deploy ends it unless someone keeps it in Planton (the Workers page's Keep This Split, or `planton cloudflare workers split` with its versions).
 
 A Worker no service deploys declares its versions on its `CloudflareWorker` component, in Cloudflare's own words:
 
@@ -99,11 +99,11 @@ spec:
 Read a Worker Planton deployed without a Cloudflare login: which version serves and the run behind it, the deployment history with changes made outside Planton marked, the versions, settings, bindings, domains and routes, and Cloudflare's analytics (invocations, errors, CPU time, subrequests).
 
 ```bash
-planton workers status -r CloudflareWorker/acme-site-staging --env staging
-planton workers deployments -r CloudflareWorker/acme-site-staging
-planton workers versions -r CloudflareWorker/acme-site-staging
-planton workers describe -r CloudflareWorker/acme-site-staging
-planton workers metrics -r CloudflareWorker/acme-site-staging --range 7d
+planton cloudflare workers status -r CloudflareWorker/acme-site-staging --env staging
+planton cloudflare workers deployments -r CloudflareWorker/acme-site-staging
+planton cloudflare workers versions -r CloudflareWorker/acme-site-staging
+planton cloudflare workers describe -r CloudflareWorker/acme-site-staging
+planton cloudflare workers metrics -r CloudflareWorker/acme-site-staging --range 7d
 ```
 
 MCP: `find_cloudflare_workers` lists the organization's Workers by their components; `get_cloudflare_worker` reads one (its env and slug) with its last day of health. Both only read.
@@ -114,13 +114,13 @@ To find the line that explains a failure, read the Worker's logs, never the code
 
 ```bash
 # Each invocation as it happens: outcome, status, request, the run behind the version, CPU, then its console lines and exceptions. Runs until Ctrl-C; nothing is kept.
-planton workers tail -r CloudflareWorker/acme-site-staging --env staging --outcome error
-planton workers tail -r CloudflareWorker/acme-site-staging --method POST --search "enquiry"
+planton cloudflare workers tail -r CloudflareWorker/acme-site-staging --env staging --outcome error
+planton cloudflare workers tail -r CloudflareWorker/acme-site-staging --method POST --search "enquiry"
 
 # A search of Workers Logs, Cloudflare's stored logs, newest first (up to 7 days back).
-planton workers logs -r CloudflareWorker/acme-site-staging --search "enquiry reference" --since 1h
-planton workers logs -r CloudflareWorker/acme-site-staging --level error --since 24h --limit 200
-planton workers logs -r CloudflareWorker/acme-site-staging --request <request id>   # one invocation's lines
+planton cloudflare workers logs -r CloudflareWorker/acme-site-staging --search "enquiry reference" --since 1h
+planton cloudflare workers logs -r CloudflareWorker/acme-site-staging --level error --since 24h --limit 200
+planton cloudflare workers logs -r CloudflareWorker/acme-site-staging --request <request-id>   # one invocation's lines
 ```
 
 MCP: `read_cloudflare_worker_logs` searches Workers Logs by default (`since`, `search`, `levels`, `request_id`); with `listen_seconds` (at most 30) it reads the live tail instead, for a Worker whose Workers Logs is off or while a failure is reproduced. Outcomes are Cloudflare's words: Ok means the Worker ran to the end, whatever status it answered; a thrown error is "Uncaught exception".
@@ -128,10 +128,10 @@ MCP: `read_cloudflare_worker_logs` searches Workers Logs by default (`since`, `s
 - **Workers Logs off:** the search says so and names the lines to add to the Worker's wrangler.toml (`[observability]` with `enabled = true`); they ship with the next push. The tail works without it. Planton never turns it on in Cloudflare, since the next push would undo a switch flipped there.
 - **Sampling:** a busy Worker's tail is sampled by Cloudflare, and the answer says so; filter by outcome or method to keep more of what matters, or search Workers Logs.
 - **Ten viewers:** Cloudflare lets ten people or tools tail one Worker at once, its dashboard and wrangler included. Everyone watching through Planton shares one.
-- **Who may read:** reading logs is its own act, `read_logs` on Cloudflare Workers in the component's environment: Workers Viewer or a Developer seat there. Infrastructure Admin, Auditor and Release Approver only look. Every read is an Access Log line naming what was asked, never what came back.
+- **Who may read:** reading logs is its own act, `read_logs` on Cloudflare Workers in the component's environment: Cloudflare Workers Viewer or a Developer seat there. Infrastructure Admin, Auditor and Release Approver only look. Every read is an Access Log line naming what was asked, never what came back.
 - **Cloudflare refusing:** the connection's token lacks Workers Tail Read (the tail) or Workers Observability Read (the search). Add the group in Cloudflare and run Verify on the connection.
-- **Who did what:** `planton workers access-log -r CloudflareWorker/<slug> --env production --act logs --since 24h` (MCP `list_cloudflare_worker_access_entries`; `--person` narrows to one person, and without `-r` it reads every Worker's lines) lists every look at a Worker and every log read through Planton, with every one Planton refused: who (and the agent acting with them), the Worker, what a log read asked, and how it ended. Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own. A rollback or a split is a run of the service, read with `planton service runs`, never an Access Log line.
-- Logs hold what visitors sent and whatever the code printed: quote what explains the failure, not whole payloads. Each read is judged in the component's environment (Workers Viewer, a Developer seat there, or a role that reads everything there) and is a line in the organization's Access Log; an agent may look wherever its person may. When Cloudflare refuses a part, the answer names the token permission group to add (Workers Scripts Read, Workers Routes Read, Account Analytics Read): the connection's token lacks it; add it in Cloudflare and run Verify on the connection. No Planton role changes that.
+- **Who did what:** `planton cloudflare workers access-log -r CloudflareWorker/<slug> --env production --act logs --since 24h` (MCP `list_cloudflare_worker_access_entries`; `--person` narrows to one person, and without `-r` it reads every Worker's lines) lists every look at a Worker and every log read through Planton, with every one Planton refused: who (and the agent acting with them), the Worker, what a log read asked, and how it ended. Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own. A rollback or a split is a run of the service, read with `planton service runs`, never an Access Log line.
+- Logs hold what visitors sent and whatever the code printed: quote what explains the failure, not whole payloads. Each read is judged in the component's environment (Cloudflare Workers Viewer, a Developer seat there, or a role that reads everything there) and is a line in the organization's Access Log; an agent may look wherever its person may. When Cloudflare refuses a part, the answer names the token permission group to add (Workers Scripts Read, Workers Routes Read, Account Analytics Read): the connection's token lacks it; add it in Cloudflare and run Verify on the connection. No Planton role changes that.
 
 ## Refusals and their fixes
 

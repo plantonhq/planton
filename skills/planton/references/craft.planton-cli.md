@@ -85,9 +85,10 @@ planton infra state-backend create <slug> --provisioner terraform --type s3 \
                                           # nothing stored; --gcs-connection for Cloud Storage,
                                           # --azure-connection for an Azure Blob container;
                                           # share the connection with every env it serves
-planton catalog search --server           # the catalog MINUS what the org's catalog
-                                          # policy disables (offline default shows all;
-                                          # see catalog-availability.md)
+planton catalog search --server           # the catalog MINUS what the org rules out
+                                          # (providers turned off, kinds the catalog
+                                          # policy blocks; offline default shows all;
+                                          # see catalog.availability.md)
 ```
 
 The secret/variable lists ground `$var`/`$secret` references before you write
@@ -209,47 +210,47 @@ removals and drift; `references/service.reading-a-run.md` the gates.
 ## An ECS service Planton deployed (reads, except the acts marked)
 
 ```
-planton ecs status <service> --env <env>          # read: did the latest deployment finish and hold
-planton ecs tasks <service> --env <env> [--stopped|--all|<task>]   # read: tasks, and why they stopped
-planton ecs events <service> --env <env>          # read: ECS's events, 7 days kept by Planton
-planton ecs describe <service> --env <env>        # read: everything in one view
-planton ecs metrics <service> --env <env> --range 1h|6h|1d|7d   # read: CPU, memory (Express: requests, response time)
-planton ecs logs <service> --env <env> [--task <id>] [--container <name>] [--since 30m] [-f]   # read
-planton ecs access-log [--act look|logs|change|shell|replay] [--since 168h]   # read: who did what through Planton
-planton ecs access-log replay <line>              # Organization Owners: play a shell's recording
-planton ecs force-new-deployment <service> --env <env>   # act: new tasks of the release that runs now
-planton ecs stop-task <service> --env <env> --task <id>  # act: ECS starts a replacement
-planton ecs scale <service> --env <env> --min <n> --max <n>   # act: through the Planton service, no build
-planton ecs turn-on-shell <service> --env <env>   # act: an Express service's ECS Exec, with a new deployment
-planton ecs exec <service> --env <env>            # a person's shell; an agent never runs it
+planton aws ecs status <service> --env <env>          # read: did the latest deployment finish and hold
+planton aws ecs tasks <service> --env <env> [--stopped|--all|<task>]   # read: tasks, and why they stopped
+planton aws ecs events <service> --env <env>          # read: ECS's events, 7 days kept by Planton
+planton aws ecs describe <service> --env <env>        # read: everything in one view
+planton aws ecs metrics <service> --env <env> --range 1h|6h|1d|7d   # read: CPU, memory (Express: requests, response time)
+planton aws ecs logs <service> --env <env> [--task <id>] [--container <name>] [--since 30m] [-f]   # read
+planton aws ecs access-log [--act look|logs|change|shell|replay] [--since 168h]   # read: who did what through Planton
+planton aws ecs access-log replay <line>              # Organization Owners: play a shell's recording
+planton aws ecs force-new-deployment <service> --env <env>   # act: new tasks of the release that runs now
+planton aws ecs stop-task <service> --env <env> --task <id>  # act: ECS starts a replacement
+planton aws ecs scale <service> --env <env> --min <n> --max <n>   # act: through the Planton service, no build
+planton aws ecs turn-on-shell <service> --env <env>   # act: an Express service's ECS Exec, with a new deployment
+planton aws ecs exec <service> --env <env>            # a person's shell; an agent never runs it
 ```
 
-`-r <env>/<Kind>/<slug>` names the infra component instead (`-r staging/AwsEcsExpressGatewayService/quotes-staging`; the kind is AwsEcsService or AwsEcsExpressGatewayService). Every act asks first (`--yes` answers ahead); the whole craft, the roles and `planton grant ecs-operator --to <who> --env <env>` are `cloud.ecs-services.md`.
+`-r <env>/<Kind>/<slug>` names the infra component instead (`-r staging/AwsEcsExpressGatewayService/quotes-staging`; the kind is AwsEcsService or AwsEcsExpressGatewayService). Every act asks first (`--yes` answers ahead); the whole craft, the roles and `planton grant aws-ecs-operator --to <who> --env <env>` are `cloud.ecs-services.md`.
 
 ## An Azure container app Planton deployed (reads, except the acts marked)
 
 ```bash
-planton containerapp show <service> --env <env>            # read: serving, scaled to zero, or why not
-planton containerapp revision list <service> --env <env>     # read: revisions, traffic, the run behind each
-planton containerapp logs <service> --env <env> --since 2h   # read: the app's output and Azure's events
-planton containerapp ingress traffic set <service> --env <env> --revision-weight 0000002=90 latest=10   # act: through the Planton service
-planton containerapp revision restart <service> --env <env> --revision <suffix>   # act
-planton containerapp job start <job> --env <env>           # act: Run Now
-planton containerapp access-log <service> --env <env>        # read: who did what
-planton containerapp exec <service> --env <env>              # a person's console; an agent never runs it
+planton azure containerapp show <service> --env <env>            # read: serving, scaled to zero, or why not
+planton azure containerapp revision list <service> --env <env>     # read: revisions, traffic, the run behind each
+planton azure containerapp logs <service> --env <env> --since 2h   # read: the app's output and Azure's events
+planton azure containerapp ingress traffic set <service> --env <env> --revision-weight 0000002=90 latest=10   # act: through the Planton service
+planton azure containerapp revision restart <service> --env <env> --revision <suffix>   # act
+planton azure containerapp job start <job> --env <env>           # act: Run Now
+planton azure containerapp access-log <service> --env <env>        # read: who did what
+planton azure containerapp exec <service> --env <env>              # a person's console; an agent never runs it
 ```
 
-Every act asks first (`--yes` answers ahead), asks why in a protected environment, and an agent acts only where the environment isn't protected; the whole craft, the roles and `planton grant container-apps-responder --to <who> --env <env>` are `cloud.container-apps.md`.
+Every act asks first (`--yes` answers ahead), asks why in a protected environment, and an agent acts only where the environment isn't protected; the whole craft, the roles and `planton grant azure-container-apps-responder --to <who> --env <env>` are `cloud.container-apps.md`.
 
 
 ## An Azure web app Planton deployed (reads only)
 
 ```bash
-planton webapp show <slug> --env <env>                  # whether it serves and why, the last start in App Service's steps
-planton webapp list-instances <slug> --env <env>        # the workers it runs on, under its App Service plan
-planton webapp activity <slug> --env <env> --range 7d   # what was done to it and who caused it
-planton webapp metrics <slug> --env <env> --range 1d    # requests, server errors, response time, failed starts
-planton webapp access-log <slug> --env <env>            # who looked through Planton
+planton azure webapp show <slug> --env <env>                  # whether it serves and why, the last start in App Service's steps
+planton azure webapp list-instances <slug> --env <env>        # the workers it runs on, under its App Service plan
+planton azure webapp activity <slug> --env <env> --range 7d   # what was done to it and who caused it
+planton azure webapp metrics <slug> --env <env> --range 1d    # requests, server errors, response time, failed starts
+planton azure webapp access-log <slug> --env <env>            # who looked through Planton
 ```
 
 The whole craft and who may look are `cloud.web-apps.md`.
@@ -257,16 +258,16 @@ The whole craft and who may look are `cloud.web-apps.md`.
 ## Amazon SES Planton deployed
 
 ```bash
-planton ses account -r AwsSesEmailIdentity/<slug> --env <env>             # sandbox or production, health, quota used, send rate
-planton ses identities -r AwsSesEmailIdentity/<slug> --env <env>          # the identities Planton deployed, and whether each can send
-planton ses identity -r AwsSesEmailIdentity/<slug> --env <env>            # verification, DKIM, MAIL FROM, and every DNS record's state
-planton ses configuration-sets -r AwsSesConfigurationSet/<slug> --env <env>  # where each set's events go
-planton ses metrics -r AwsSesEmailIdentity/<slug> --env <env> --range 7d  # sends, bounces, complaints, reputation
-planton ses access-log -r AwsSesEmailIdentity/<slug> --env <env>          # who looked or acted through Planton
-planton ses check-recipient <address> -r AwsSesEmailIdentity/<slug> --env <env>  # why someone didn't get mail: reach, suppression, events
-planton ses suppression-list -r AwsSesEmailIdentity/<slug> --env <env> --address <address>  # one address on the suppression list
-planton ses suppression-list remove <address> -r AwsSesEmailIdentity/<slug> --env <env>     # the person's act: SES sends to it again
-planton ses send-test-email -r AwsSesEmailIdentity/<slug> --env <env> --to bounce --subject "<words>"  # simulator or a verified address
+planton aws ses account -r AwsSesEmailIdentity/<slug> --env <env>             # sandbox or production, health, quota used, send rate
+planton aws ses identities -r AwsSesEmailIdentity/<slug> --env <env>          # the identities Planton deployed, and whether each can send
+planton aws ses identity -r AwsSesEmailIdentity/<slug> --env <env>            # verification, DKIM, MAIL FROM, and every DNS record's state
+planton aws ses configuration-sets -r AwsSesConfigurationSet/<slug> --env <env>  # where each set's events go
+planton aws ses metrics -r AwsSesEmailIdentity/<slug> --env <env> --range 7d  # sends, bounces, complaints, reputation
+planton aws ses access-log -r AwsSesEmailIdentity/<slug> --env <env>          # who looked or acted through Planton
+planton aws ses check-recipient <address> -r AwsSesEmailIdentity/<slug> --env <env>  # why someone didn't get mail: reach, suppression, events
+planton aws ses suppression-list -r AwsSesEmailIdentity/<slug> --env <env> --address <address>  # one address on the suppression list
+planton aws ses suppression-list remove <address> -r AwsSesEmailIdentity/<slug> --env <env>     # the person's act: SES sends to it again
+planton aws ses send-test-email -r AwsSesEmailIdentity/<slug> --env <env> --to bounce --subject "<words>"  # simulator or a verified address
 ```
 
 Any SES component opens the same account and region. Removing an address is the person's act, never an agent's, and an agent sends only to the simulator. The whole craft and who may do what are `cloud.ses.md`.
@@ -274,14 +275,14 @@ Any SES component opens the same account and region. Removing an address is the 
 ## Amazon EventBridge Planton deployed
 
 ```bash
-planton eventbridge buses -r AwsEventBridgeBus/<slug> --env <env>        # every rule, and whether each target accepts their events
-planton eventbridge rules -r AwsEventBridgeRule/<slug> --env <env>       # one rule whole: pattern, state, targets, retries, dead-letter queue
-planton eventbridge schedules -r AwsEventBridgeScheduler/<slug> --env <env>  # next runs in its own zone, and whether its role can deliver
-planton eventbridge test-pattern -r AwsEventBridgeRule/<slug> --env <env> --event ./event.json  # Matches or Doesn't Match; nothing is sent
-planton eventbridge metrics -r AwsEventBridgeRule/<slug> --env <env> --range 1d  # MatchedEvents, Invocations, FailedInvocations
-planton eventbridge logs -r AwsEventBridgeBus/<slug> --env <env> --failures      # the bus log's failures, never a payload
-planton eventbridge access-log -r AwsEventBridgeBus/<slug> --env <env>   # who looked, read or sent through Planton
-planton eventbridge send -r AwsEventBridgeBus/<slug> --env <env> --source <source> --detail-type <type> --detail ./detail.json  # the person's act
+planton aws eventbridge buses -r AwsEventBridgeBus/<slug> --env <env>        # every rule, and whether each target accepts their events
+planton aws eventbridge rules -r AwsEventBridgeRule/<slug> --env <env>       # one rule whole: pattern, state, targets, retries, dead-letter queue
+planton aws eventbridge schedules -r AwsEventBridgeScheduler/<slug> --env <env>  # next runs in its own zone, and whether its role can deliver
+planton aws eventbridge test-pattern -r AwsEventBridgeRule/<slug> --env <env> --event ./event.json  # Matches or Doesn't Match; nothing is sent
+planton aws eventbridge metrics -r AwsEventBridgeRule/<slug> --env <env> --range 1d  # MatchedEvents, Invocations, FailedInvocations
+planton aws eventbridge logs -r AwsEventBridgeBus/<slug> --env <env> --failures      # the bus log's failures, never a payload
+planton aws eventbridge access-log -r AwsEventBridgeBus/<slug> --env <env>   # who looked, read or sent through Planton
+planton aws eventbridge send -r AwsEventBridgeBus/<slug> --env <env> --source <source> --detail-type <type> --detail ./detail.json  # the person's act
 ```
 
 Testing a pattern sends nothing. Sending a test event is the person's act, never an agent's: test it on the bus first and hand them the command. The whole craft and who may do what are `cloud.eventbridge.md`.
@@ -289,19 +290,19 @@ Testing a pattern sends nothing. Sending a test event is the person's act, never
 ## Amazon SQS Planton deployed
 
 ```bash
-planton sqs ls                                             # the queues Planton deployed, by environment
-planton sqs get <queue> --env <env>                        # the verdict, counts, oldest message, its dead-letter queue
-planton sqs consumers <queue> --env <env>                  # Lambda triggers and pipes, AWS's checks, the Planton producers
-planton sqs metrics <queue> --env <env> --range 1d         # sent, received, deleted, age of oldest; the consumers' Lambda lines
-planton sqs settings <queue> --env <env>                   # each setting beside Planton's record
-planton sqs policies <queue> --env <env>                   # the queue policy's statements in words
-planton sqs inspect <dead-letter-queue> --env <env>        # read up to 50 messages of a queue nothing consumes; every one given back
-planton sqs redrive history <dead-letter-queue> --env <env>  # whether failures still arrive, the last 10 redrives and who started each
-planton sqs access-log <queue> --env <env>                 # who looked or acted through Planton
-planton sqs poll <queue> --env <env> --max 3               # the person's act: holds messages for 60 seconds to return or delete
-planton sqs send <queue> --env <env> --body-file ./order.json  # the person's act
-planton sqs purge <queue> --env <env>                      # the person's act: deletes every message
-planton sqs redrive start <dead-letter-queue> --env <env> [--to <queue>]  # the person's act: to one Planton-deployed queue
+planton aws sqs ls                                             # the queues Planton deployed, by environment
+planton aws sqs get <queue> --env <env>                        # the verdict, counts, oldest message, its dead-letter queue
+planton aws sqs consumers <queue> --env <env>                  # Lambda triggers and pipes, AWS's checks, the Planton producers
+planton aws sqs metrics <queue> --env <env> --range 1d         # sent, received, deleted, age of oldest; the consumers' Lambda lines
+planton aws sqs settings <queue> --env <env>                   # each setting beside Planton's record
+planton aws sqs policies <queue> --env <env>                   # the queue policy's statements in words
+planton aws sqs inspect <dead-letter-queue> --env <env>        # read up to 50 messages of a queue nothing consumes; every one given back
+planton aws sqs redrive history <dead-letter-queue> --env <env>  # whether failures still arrive, the last 10 redrives and who started each
+planton aws sqs access-log <queue> --env <env>                 # who looked or acted through Planton
+planton aws sqs poll <queue> --env <env> --max 3               # the person's act: holds messages for 60 seconds to return or delete
+planton aws sqs send <queue> --env <env> --body-file ./order.json  # the person's act
+planton aws sqs purge <queue> --env <env>                      # the person's act: deletes every message
+planton aws sqs redrive start <dead-letter-queue> --env <env> [--to <queue>]  # the person's act: to one Planton-deployed queue
 ```
 
 An agent looks, inspects and reads redrive history; polling, sending, purging and redriving are the person's, never an agent's. The whole craft and who may do what are `cloud.sqs-queues.md`.
@@ -309,17 +310,17 @@ An agent looks, inspects and reads redrive history; polling, sending, purging an
 ## Amazon SNS topics Planton deployed
 
 ```bash
-planton sns topic <topic-arn>                                    # the topic: type, encryption, SNS's subscription counts
-planton sns subscriptions -r AwsSnsTopic/<slug> --env <env>      # every subscription, and whether each will get its messages
-planton sns test-filter -r AwsSnsTopic/<slug> --env <env> --attribute <name>=String:<value>  # Reaches or Filtered out; nothing is sent
-planton sns metrics -r AwsSnsTopic/<slug> --env <env> --range 1d  # published, delivered, filtered out, failed
-planton sns delivery-logs -r AwsSnsTopic/<slug> --env <env> --range 3h  # whether it can log, then each delivery in AWS's words
-planton sns access-policy -r AwsSnsTopic/<slug> --env <env>      # who may publish and subscribe, in sentences
-planton sns settings -r AwsSnsTopic/<slug> --env <env>           # each setting beside Planton's record
-planton sns endpoint -r AwsSnsSubscription/<slug> --env <env>    # one whole endpoint: a recorded read
-planton sns access-log -r AwsSnsTopic/<slug> --env <env> --act publish  # who looked, read or published through Planton
-planton sns publish -r AwsSnsTopic/<slug> --env <env> --message-file ./message.json  # the person's act
-planton sns request-confirmation -r AwsSnsSubscription/<slug> --env <env>  # the person's act
+planton aws sns topic <topic-arn>                                    # the topic: type, encryption, SNS's subscription counts
+planton aws sns subscriptions -r AwsSnsTopic/<slug> --env <env>      # every subscription, and whether each will get its messages
+planton aws sns test-filter -r AwsSnsTopic/<slug> --env <env> --attribute <name>=String:<value>  # Reaches or Filtered out; nothing is sent
+planton aws sns metrics -r AwsSnsTopic/<slug> --env <env> --range 1d  # published, delivered, filtered out, failed
+planton aws sns delivery-logs -r AwsSnsTopic/<slug> --env <env> --range 3h  # whether it can log, then each delivery in AWS's words
+planton aws sns access-policy -r AwsSnsTopic/<slug> --env <env>      # who may publish and subscribe, in sentences
+planton aws sns settings -r AwsSnsTopic/<slug> --env <env>           # each setting beside Planton's record
+planton aws sns endpoint -r AwsSnsSubscription/<slug> --env <env>    # one whole endpoint: a recorded read
+planton aws sns access-log -r AwsSnsTopic/<slug> --env <env> --act publish  # who looked, read or published through Planton
+planton aws sns publish -r AwsSnsTopic/<slug> --env <env> --message-file ./message.json  # the person's act
+planton aws sns request-confirmation -r AwsSnsSubscription/<slug> --env <env>  # the person's act
 ```
 
 Testing a filter sends nothing. Publishing and resending a confirmation are the person's acts, never an agent's: test the message first and hand them the command. The whole craft and who may do what are `cloud.sns-topics.md`.

@@ -59,62 +59,62 @@ login needs to exist where you run:
   cluster, and the refusal says so. "The cloud refused … eks:ListAddons"
   means the cluster's cloud connection lacks the Managed Clusters use:
   update that connection's grant.
-- **A Cloud Run service, job or worker pool Planton deployed** (a GcpCloudRun, GcpCloudRunJob or GcpCloudRunWorkerPool): `planton cloudrun services describe -r GcpCloudRun/<slug> --env <env>`, or the tool `get_cloud_run_service`, answers in Cloud Run's own words whether a service serves and where its traffic goes; `references/cloud.cloud-run.md` is the craft for everything else: revisions, metrics and logs, a job's executions and tasks and running it again, a worker pool's instances, moving traffic and instances through the service, the Access Log, and who may do what.
-- **A Cloudflare Worker Planton deployed**: `planton workers status|deployments|versions|describe|metrics -r CloudflareWorker/<slug> --env <env>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
-- **An ECS service Planton deployed** (an AwsEcsService or an AwsEcsExpressGatewayService): `planton ecs status <service> --env <env>`, or the tools `find_ecs_services` and `get_ecs_service`, answer in ECS's own words whether its latest deployment finished and still holds; `references/cloud.ecs-services.md` is the craft for everything else: tasks, events, metrics, logs, the acts that change what runs, shells, the Access Log, and who may do what.
-- **An RDS database Planton deployed** (an AwsRdsInstance, or an AwsRdsCluster for Aurora or a Multi-AZ DB cluster): `planton rds status -r AwsRdsInstance/<slug> --env <env>`, or the tools `find_rds_databases` and `get_rds_database`, answer in RDS's own words whether the database is healthy; `references/cloud.rds-databases.md` is the craft for everything else: metrics, what is slow (Database Insights and SQL text), logs, events and who caused them, backups and maintenance, reboot, failover and snapshot, restoring to a new database, the Access Log, and who may do what.
+- **A Cloud Run service, job or worker pool Planton deployed** (a GcpCloudRun, GcpCloudRunJob or GcpCloudRunWorkerPool): `planton gcp cloudrun services describe -r GcpCloudRun/<slug> --env <env>`, or the tool `get_gcp_cloud_run_service`, answers in Cloud Run's own words whether a service serves and where its traffic goes; `references/cloud.cloud-run.md` is the craft for everything else: revisions, metrics and logs, a job's executions and tasks and running it again, a worker pool's instances, moving traffic and instances through the service, the Access Log, and who may do what.
+- **A Cloudflare Worker Planton deployed**: `planton cloudflare workers status|deployments|versions|describe|metrics -r CloudflareWorker/<slug> --env <env>`, or the tools `find_cloudflare_workers` and `get_cloudflare_worker`, answer in Cloudflare's own words which version serves, the runs behind its versions, and its health; `references/service.cloudflare-workers.md` has the rest.
+- **An ECS service Planton deployed** (an AwsEcsService or an AwsEcsExpressGatewayService): `planton aws ecs status <service> --env <env>`, or the tools `find_aws_ecs_services` and `get_aws_ecs_service`, answer in ECS's own words whether its latest deployment finished and still holds; `references/cloud.ecs-services.md` is the craft for everything else: tasks, events, metrics, logs, the acts that change what runs, shells, the Access Log, and who may do what.
+- **An RDS database Planton deployed** (an AwsRdsInstance, or an AwsRdsCluster for Aurora or a Multi-AZ DB cluster): `planton aws rds status -r AwsRdsInstance/<slug> --env <env>`, or the tools `find_aws_rds_databases` and `get_aws_rds_database`, answer in RDS's own words whether the database is healthy; `references/cloud.rds-databases.md` is the craft for everything else: metrics, what is slow (Database Insights and SQL text), logs, events and who caused them, backups and maintenance, reboot, failover and snapshot, restoring to a new database, the Access Log, and who may do what.
 - **An S3 bucket Planton deployed**: the verbs are `aws s3`'s, and the
   bucket is named by its S3 URI (`s3://<bucket>/<key>`; Planton finds the
   AwsS3Bucket component that deployed it), or by that component with `-r
-  AwsS3Bucket/<slug> --env <env>`. `planton s3 ls` lists the buckets you can
-  see; `planton s3 ls s3://<bucket>/<prefix>` lists a folder as `aws s3 ls`
-  prints it (`--recursive`, `--human-readable`, `--summarize`); `planton s3
+  AwsS3Bucket/<slug> --env <env>`. `planton aws s3 ls` lists the buckets you can
+  see; `planton aws s3 ls s3://<bucket>/<prefix>` lists a folder as `aws s3 ls`
+  prints it (`--recursive`, `--human-readable`, `--summarize`); `planton aws s3
   head-object s3://<bucket>/<key>` reads an object's overview (size, storage
   class, encryption, content type, and the names of its metadata and tags,
-  never their values); `planton s3 list-object-versions s3://<bucket>/<prefix>`
+  never their values); `planton aws s3 list-object-versions s3://<bucket>/<prefix>`
   lists versions and delete markers. To read an object's contents (a log, a
   fixture, an export), download it into the workspace and read the file:
-  `planton s3 cp s3://<bucket>/<key> ./<file>` (a destination ending in `/`
+  `planton aws s3 cp s3://<bucket>/<key> ./<file>` (a destination ending in `/`
   keeps the object's name; `--recursive` takes every object under a prefix
   into a folder). It lands at mode 0600, never replaces a file already there
   unless `--force`, prints no link in any output, and `-o json` gives each
   file's key, size, ETag, CRC64NVME checksum and version. There is no other
   way to read contents: no tool answers them, and no link is ever handed out.
-  Looking needs S3 Viewer, reading S3 Reader, S3 Editor or a Developer seat,
-  in the component's environment. Uploading (`planton s3 cp ./<file>
-  s3://<bucket>/<key>`) and deleting (`planton s3 rm s3://<bucket>/<key>`) are
+  Looking needs AWS S3 Viewer, reading AWS S3 Reader, AWS S3 Editor or a Developer seat,
+  in the component's environment. Uploading (`planton aws s3 cp ./<file>
+  s3://<bucket>/<key>`) and deleting (`planton aws s3 rm s3://<bucket>/<key>`) are
   a person's acts: Planton refuses them to an agent, so never run them and
   never route around the refusal with the cloud's own CLI; give the person the
   exact command, which asks them first and says whether S3 keeps what it
   replaces or deletes. On the platform-tools arm the tools are
-  `find_s3_buckets`, `get_s3_bucket`, `list_s3_objects` and `get_s3_object`,
+  `find_aws_s3_buckets`, `get_aws_s3_bucket`, `list_aws_s3_objects` and `get_aws_s3_object`,
   all looks: an object's contents can't be read there, so say so and give
-  the person the `planton s3 cp` command. Each look and each read is a line
+  the person the `planton aws s3 cp` command. Each look and each read is a line
   in the organization's Access Log, judged in the component's environment. A
   refusal by Planton names who can grant the role there. "AWS refused …
   s3:GetObject" (or another s3: action) means the connection's grant lacks
   Amazon S3 Operations: update its grant; no Planton role fixes it.
-  Who can reach a bucket is `planton s3 access s3://<bucket>` (or
-  `get_s3_bucket_access`): S3's own verdict first ("Bucket and objects not
+  Who can reach a bucket is `planton aws s3 access s3://<bucket>` (or
+  `get_aws_s3_bucket_access`): S3's own verdict first ("Bucket and objects not
   public", "Objects can be public", "Public", "Only authorized users of this
   account"), then the bucket's and its account's Block Public Access, each
   policy statement as the plain sentence of what AWS enforces (a statement
   naming the bucket's own account as its principal "grants nothing by
   itself"), Object Ownership, CORS, website hosting, the other AWS accounts
   its policy or replication reaches, and IAM Access Analyzer's findings when
-  an analyzer runs. How it is configured is `planton s3 settings`
-  (`get_s3_bucket_settings`): versioning, encryption, Object Lock, logging,
+  an analyzer runs. How it is configured is `planton aws s3 settings`
+  (`get_aws_s3_bucket_settings`): versioning, encryption, Object Lock, logging,
   tag keys, website, and lifecycle and replication rules as sentences. Each
   setting says how it compares with Planton's record ("as in Planton's
   record", "differs", "not set by Planton"); whether the bucket drifted is
   the component's own drift check, which the access answer carries; a change
   always goes through the component, never the bucket. Size over time is
-  `planton s3 metrics` (`--range 2w|1m|3m|6m|15m`, or `get_s3_bucket_metrics`):
+  `planton aws s3 metrics` (`--range 2w|1m|3m|6m|15m`, or `get_aws_s3_bucket_metrics`):
   S3's free daily CloudWatch figures, a day old, plus the largest folders
   from a walk of current objects that stops at 100,000 objects or 20 seconds
-  and says so. Who looked at, read, changed or deleted what is `planton s3
+  and says so. Who looked at, read, changed or deleted what is `planton aws s3
   access-log` (`--act look|read|change|delete`, `--person`, `--since`,
-  `--until`, `--page-size`) or `list_s3_access_entries`: Organization
+  `--until`, `--page-size`) or `list_aws_s3_access_entries`: Organization
   Owners, Infrastructure Admins and Auditors read every line, anyone else
   only their own. "AWS refused … s3:GetBucketPolicy" (or another read these
   answers need) on one part leaves the rest standing; the grant predates
@@ -123,36 +123,36 @@ login needs to exist where you run:
   storage`'s, and the bucket is named by its `gs://` URL (`gs://<bucket>/<object>`;
   Planton finds the GcpGcsBucket component that deployed it), or by that
   component with `-r GcpGcsBucket/<slug> --env <env>`; a generation is named
-  after the object, as gcloud names it: `<object>#<generation>`. `planton gcs
-  ls` lists the buckets you can see; `planton gcs ls -l gs://<bucket>/<prefix>`
+  after the object, as gcloud names it: `<object>#<generation>`. `planton gcp gcs
+  ls` lists the buckets you can see; `planton gcp gcs ls -l gs://<bucket>/<prefix>`
   lists a folder as `gcloud storage ls` prints it (`-a` adds noncurrent
   generations, `--soft-deleted` lists what can still be restored with its hard
   delete time, `--recursive` walks every name; with `-o json` each object
   carries its retention, holds, `kmsKeyName` and encryption under Google's own
-  field names, and `list_gcs_objects` says how many on the page are retained
-  or held, so can't be deleted or replaced now); `planton gcs objects describe
+  field names, and `list_gcp_gcs_objects` says how many on the page are retained
+  or held, so can't be deleted or replaced now); `planton gcp gcs objects describe
   gs://<bucket>/<object>` reads an object's overview (size, storage class,
   retention and holds, encryption, hashes, generations, and the names of its
   custom metadata, never their values). To read an object's contents,
-  download it into the workspace and read the file: `planton gcs cp
+  download it into the workspace and read the file: `planton gcp gcs cp
   gs://<bucket>/<object> ./<file>` (a gzip-encoded object is decompressed unless
   `--do-not-decompress`; `--recursive` takes a folder). It lands at mode 0600,
   never replaces a file already there unless `--overwrite`, and prints no link
   in any output. There is no other way to read contents: no tool answers them,
-  and no link is ever handed out. Looking needs Cloud Storage Viewer, reading
-  Cloud Storage Reader, Cloud Storage Editor or a Developer seat, in the
-  component's environment. Uploading (`planton gcs cp ./<file>
-  gs://<bucket>/<prefix>/`), deleting (`planton gcs rm gs://<bucket>/<object>`) and
-  restoring a soft-deleted generation (`planton gcs restore
+  and no link is ever handed out. Looking needs GCP Cloud Storage Viewer, reading
+  GCP Cloud Storage Reader, GCP Cloud Storage Editor or a Developer seat, in the
+  component's environment. Uploading (`planton gcp gcs cp ./<file>
+  gs://<bucket>/<prefix>/`), deleting (`planton gcp gcs rm gs://<bucket>/<object>`) and
+  restoring a soft-deleted generation (`planton gcp gcs restore
   gs://<bucket>/<object>#<generation>`) are a person's acts: Planton refuses them
   to an agent, so never run them and never route around the refusal with
   `gcloud`; give the person the exact command, which asks them first and says
   whether Google keeps what it deletes (soft delete, and until when). On the
-  platform-tools arm the tools are `find_gcs_buckets`, `get_gcs_bucket`,
-  `list_gcs_objects` and `get_gcs_object`, all looks: an object's contents
-  can't be read there, so say so and give the person the `planton gcs cp`
-  command. Who can reach a bucket is `planton gcs access gs://<bucket>` (or
-  `get_gcs_bucket_access`): Google's verdict first ("Not public", "Public to
+  platform-tools arm the tools are `find_gcp_gcs_buckets`, `get_gcp_gcs_bucket`,
+  `list_gcp_gcs_objects` and `get_gcp_gcs_object`, all looks: an object's contents
+  can't be read there, so say so and give the person the `planton gcp gcs cp`
+  command. Who can reach a bucket is `planton gcp gcs access gs://<bucket>` (or
+  `get_gcp_gcs_bucket_access`): Google's verdict first ("Not public", "Public to
   internet", public through a managed folder, "Subject to object ACLs" when
   uniform access is off, or "Could not check" with the permission Google
   refused, never "none" for what wasn't read), then public access prevention
@@ -160,22 +160,22 @@ login needs to exist where you run:
   its lock, IP filtering, and every principal by role, marked declared in
   Planton or granted outside it (a grant made outside isn't drift: the
   component adds its members and leaves others alone). How it is configured
-  and protected is `planton gcs buckets describe gs://<bucket>` (or
-  `get_gcs_bucket_settings`): location, storage class, Autoclass, labels,
+  and protected is `planton gcp gcs buckets describe gs://<bucket>` (or
+  `get_gcp_gcs_bucket_settings`): location, storage class, Autoclass, labels,
   CORS, encryption, lifecycle rules as sentences, soft delete, versioning,
   retention (a locked policy can never be shortened) and holds. Each setting
   says how it compares with Planton's record ("as in Planton's record",
   "differs", "not set by Planton"); whether the bucket drifted is the
   component's own drift check, which both answers carry; a change always goes
-  through the component, never the bucket. Size over time is `planton gcs size
-  gs://<bucket>` (`--range 30d|90d|1y|2y`, or `get_gcs_bucket_size`): Google's
+  through the component, never the bucket. Size over time is `planton gcp gcs size
+  gs://<bucket>` (`--range 30d|90d|1y|2y`, or `get_gcp_gcs_bucket_size`): Google's
   free daily Cloud Monitoring figures, a day old, split by live, noncurrent
   and soft-deleted bytes; a new or empty bucket has none yet, which is not 0.
   `--prefix <folder/>` (or the tool's `prefix`) counts a folder instead, from a
   walk of its live objects that stops at 100,000 objects or 20 seconds and
   says so. Who looked at, read, changed, deleted or restored what is `planton
-  gcs access-log` (`--act look|read|change|delete|restore`, `--person`,
-  `--since`, `--until`, `--page-size`) or `list_gcs_access_entries`:
+  gcp gcs access-log` (`--act look|read|change|delete|restore`, `--person`,
+  `--since`, `--until`, `--page-size`) or `list_gcp_gcs_access_entries`:
   Organization Owners, Infrastructure Admins and Auditors read every line,
   anyone else only their own. Each look and each read is a line in the
   organization's Access Log, judged in the component's environment. "Google
@@ -184,26 +184,26 @@ login needs to exist where you run:
   update its grant; no Planton role fixes it. "Cloud Monitoring … is turned
   off in project …" names an API off in the connection's own project:
   updating the connection's grant turns it on.
-- **An EC2 instance or Auto Scaling group Planton deployed**: `planton ec2
+- **An EC2 instance or Auto Scaling group Planton deployed**: `planton aws ec2
   status -r AwsEc2Instance/<slug> --env <env>` answers in EC2's own words
   whether an instance is healthy (its state, which status check failed and
-  whose side it is, AWS's remedy, its alarms), `planton ec2 system-log` why it
-  won't boot, and `planton ec2 status -r AwsAutoScalingGroup/<slug>`,
+  whose side it is, AWS's remedy, its alarms), `planton aws ec2 system-log` why it
+  won't boot, and `planton aws ec2 status -r AwsAutoScalingGroup/<slug>`,
   `instances` and `activity` whether a group is at the size it should be and
   why it launched or terminated an instance. Each look and each read is a line
   in the organization's Access Log, judged in the component's environment; an
   agent looks and reads the system log, and stopping, starting, rebooting and
   opening a shell are a person's acts. The craft, the tools and who may do
   what are in `cloud.ec2-instances.md`.
-- **A Compute Engine VM or managed instance group Planton deployed** (a GcpComputeInstance or a GcpComputeMig): `planton gce status <slug> --env <env>`, or the tools `find_gce_instances` and `get_gce_instance` (`get_gce_instance_group` for a group), answer in Compute Engine's own words whether a VM is running and what Planton recorded beside it, or whether a group is at rest and what Compute Engine is doing to each of its VMs. Running means powered on: Compute Engine can't see inside the VM. `references/cloud.compute-engine-vms.md` is the craft for everything else: details and the firewall rules that reach a VM, charts, why it won't boot (its serial port), a group's VMs, autoscaler and errors, one of a group's VMs on its own, start, stop, suspend, resume, reset and a shell (the person's), a machine type or size change through the component, the Access Log, and who may do what.
-- **A Cloud SQL instance Planton deployed** (a GcpCloudSql, a primary or a read replica, each its own component): `planton cloudsql status <slug> --env <env>`, or the tools `find_cloud_sql_instances` and `get_cloud_sql_instance`, answer in Cloud SQL's own words whether the instance is healthy and which zone serves it now; `references/cloud.cloud-sql-databases.md` is the craft for everything else: metrics, operations and who started each, what is slow (Query insights), the Access Log, and who may look.
-- **An Azure storage account Planton deployed** (an AzureStorageAccount, or an AzureStorageContainer with its own component): `planton blob list <url>` browses it in the portal's words, `planton blob download` is the only way to read a blob's contents, `planton blob access` answers who can reach it, and upload, delete and undelete are the person's acts; `references/cloud.azure-blob-storage.md` is the craft for all of it.
-- **An Azure PostgreSQL flexible server Planton deployed** (an AzurePostgresqlFlexibleServer, a primary or a read replica, each its own component): `planton azure-postgres show <slug> --env <env>`, or the tools `find_azure_postgresql_servers` and `get_azure_postgresql_server`, answer in Azure's own words whether the server is healthy and which zone serves it now; `references/cloud.azure-postgresql-servers.md` is the craft for everything else: metrics, the activity log and who caused each entry, replicas and their lag, backups and the earliest restore point, maintenance, restoring to a new server, the acts (restart, failover, stop, start, backup, moving maintenance, each behind the consent prompt), and who may look and act.
-- **An Azure MySQL flexible server Planton deployed** (an AzureMysqlFlexibleServer, a source server or a read replica, each its own component): `planton azure-mysql show <slug> --env <env>`, or the tools `find_azure_mysql_servers` and `get_azure_mysql_server`, answer in Azure's own words whether the server is healthy and which zone serves it now; `references/cloud.azure-mysql-servers.md` is the craft for everything else: metrics, the activity log and who caused each entry, replicas' threads and lag, backups and the earliest restore point, maintenance, restoring to a new server, the acts (restart, failover, stop, start, backup, moving maintenance, each behind the consent prompt), and who may look and act.
-- **An Azure container app or Container Apps job Planton deployed** (an AzureContainerApp or AzureContainerAppJob): `planton containerapp show <service> --env <env>`, or the tools `find_container_apps` and `get_container_app`, answer in Container Apps' own words whether the app serves or is scaled to zero, and why a failing revision fails; `references/cloud.container-apps.md` is the craft for everything else: logs, a person's console, traffic and the revision mode, revision acts, jobs, who did what and who may do what.
-- **An Azure App Service web app Planton deployed** (an AzureLinuxWebApp): `planton webapp show <slug> --env <env>`, or the tools `find_web_apps` and `get_web_app`, answer in App Service's own words whether the app serves and the one reason why, from its last container start and its health check, never from the site's Running state; `references/cloud.web-apps.md` is the craft for everything else: the last start's steps and error, At Deploy, the plan and instances, the configuration as Planton declared it, the activity log and who caused each entry, the metrics beside the failed starts, the Access Log, and who may look.
-- **Amazon SES Planton deployed** (an AwsSesEmailIdentity, AwsSesConfigurationSet or AwsSesAccountSettings; any of them opens its account and region): `planton ses account|identities|identity -r <Kind>/<slug> --env <env>`, or the tools `find_ses_identities`, `get_ses_account` and `get_ses_identity`, answer in SES's own words whether the account is in the sandbox, how much of the quota is used, and whether each identity can send now, from SES's live answer, never from the deploy-time `verification_status` output; `references/cloud.ses.md` is the craft for everything else: each DNS record's state, publishing them from the identity, configuration sets, sending and reputation, the Access Log, and who may look.
-- **An Amazon SNS topic Planton deployed** (an AwsSnsTopic, or any AwsSnsSubscription on it, which opens its topic): `planton sns subscriptions <topic-arn>`, or the tools `find_sns_topics` and `get_sns_topic`, answer in SNS's own words who subscribes and whether each will get its messages, judged from the subscriber's own policy and key, never from SNS's Confirmed; `references/cloud.sns-topics.md` is the craft for everything else: why a message didn't arrive, testing a filter policy (nothing is sent), metrics, settings and the access policy, delivery logs (`read_sns_delivery_logs`), reading a whole endpoint or an endpoint's reply (CLI only), publishing and resending a confirmation (the person's), the Access Log, and who may do what.
+- **A Compute Engine VM or managed instance group Planton deployed** (a GcpComputeInstance or a GcpComputeMig): `planton gcp gce status <slug> --env <env>`, or the tools `find_gcp_gce_instances` and `get_gcp_gce_instance` (`get_gcp_gce_instance_group` for a group), answer in Compute Engine's own words whether a VM is running and what Planton recorded beside it, or whether a group is at rest and what Compute Engine is doing to each of its VMs. Running means powered on: Compute Engine can't see inside the VM. `references/cloud.compute-engine-vms.md` is the craft for everything else: details and the firewall rules that reach a VM, charts, why it won't boot (its serial port), a group's VMs, autoscaler and errors, one of a group's VMs on its own, start, stop, suspend, resume, reset and a shell (the person's), a machine type or size change through the component, the Access Log, and who may do what.
+- **A Cloud SQL instance Planton deployed** (a GcpCloudSql, a primary or a read replica, each its own component): `planton gcp cloudsql status <slug> --env <env>`, or the tools `find_gcp_cloud_sql_instances` and `get_gcp_cloud_sql_instance`, answer in Cloud SQL's own words whether the instance is healthy and which zone serves it now; `references/cloud.cloud-sql-databases.md` is the craft for everything else: metrics, operations and who started each, what is slow (Query insights), the Access Log, and who may look.
+- **An Azure storage account Planton deployed** (an AzureStorageAccount, or an AzureStorageContainer with its own component): `planton azure blob list <url>` browses it in the portal's words, `planton azure blob download` is the only way to read a blob's contents, `planton azure blob access` answers who can reach it, and upload, delete and undelete are the person's acts; `references/cloud.azure-blob-storage.md` is the craft for all of it.
+- **An Azure PostgreSQL flexible server Planton deployed** (an AzurePostgresqlFlexibleServer, a primary or a read replica, each its own component): `planton azure postgres show <slug> --env <env>`, or the tools `find_azure_postgresql_servers` and `get_azure_postgresql_server`, answer in Azure's own words whether the server is healthy and which zone serves it now; `references/cloud.azure-postgresql-servers.md` is the craft for everything else: metrics, the activity log and who caused each entry, replicas and their lag, backups and the earliest restore point, maintenance, restoring to a new server, the acts (restart, failover, stop, start, backup, moving maintenance, each behind the consent prompt), and who may look and act.
+- **An Azure MySQL flexible server Planton deployed** (an AzureMysqlFlexibleServer, a source server or a read replica, each its own component): `planton azure mysql show <slug> --env <env>`, or the tools `find_azure_mysql_servers` and `get_azure_mysql_server`, answer in Azure's own words whether the server is healthy and which zone serves it now; `references/cloud.azure-mysql-servers.md` is the craft for everything else: metrics, the activity log and who caused each entry, replicas' threads and lag, backups and the earliest restore point, maintenance, restoring to a new server, the acts (restart, failover, stop, start, backup, moving maintenance, each behind the consent prompt), and who may look and act.
+- **An Azure container app or Container Apps job Planton deployed** (an AzureContainerApp or AzureContainerAppJob): `planton azure containerapp show <service> --env <env>`, or the tools `find_azure_container_apps` and `get_azure_container_app`, answer in Container Apps' own words whether the app serves or is scaled to zero, and why a failing revision fails; `references/cloud.container-apps.md` is the craft for everything else: logs, a person's console, traffic and the revision mode, revision acts, jobs, who did what and who may do what.
+- **An Azure App Service web app Planton deployed** (an AzureLinuxWebApp): `planton azure webapp show <slug> --env <env>`, or the tools `find_azure_web_apps` and `get_azure_web_app`, answer in App Service's own words whether the app serves and the one reason why, from its last container start and its health check, never from the site's Running state; `references/cloud.web-apps.md` is the craft for everything else: the last start's steps and error, At Deploy, the plan and instances, the configuration as Planton declared it, the activity log and who caused each entry, the metrics beside the failed starts, the Access Log, and who may look.
+- **Amazon SES Planton deployed** (an AwsSesEmailIdentity, AwsSesConfigurationSet or AwsSesAccountSettings; any of them opens its account and region): `planton aws ses account|identities|identity -r <Kind>/<slug> --env <env>`, or the tools `find_aws_ses_identities`, `get_aws_ses_account` and `get_aws_ses_identity`, answer in SES's own words whether the account is in the sandbox, how much of the quota is used, and whether each identity can send now, from SES's live answer, never from the deploy-time `verification_status` output; `references/cloud.ses.md` is the craft for everything else: each DNS record's state, publishing them from the identity, configuration sets, sending and reputation, the Access Log, and who may look.
+- **An Amazon SNS topic Planton deployed** (an AwsSnsTopic, or any AwsSnsSubscription on it, which opens its topic): `planton aws sns subscriptions <topic-arn>`, or the tools `find_aws_sns_topics` and `get_aws_sns_topic`, answer in SNS's own words who subscribes and whether each will get its messages, judged from the subscriber's own policy and key, never from SNS's Confirmed; `references/cloud.sns-topics.md` is the craft for everything else: why a message didn't arrive, testing a filter policy (nothing is sent), metrics, settings and the access policy, delivery logs (`read_aws_sns_delivery_logs`), reading a whole endpoint or an endpoint's reply (CLI only), publishing and resending a confirmation (the person's), the Access Log, and who may do what.
 - **Secret values are hidden**: a Secret shows its key names and `<hidden>`.
   Saving a Secret that still says `<hidden>` is refused and changes nothing.
 - **Platform lookups**: charts, Infra Stacks, pipelines, Infra Jobs, and

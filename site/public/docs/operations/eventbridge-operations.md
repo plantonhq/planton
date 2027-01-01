@@ -12,7 +12,7 @@ tags:
 
 # Amazon EventBridge
 
-Your team works with its EventBridge event buses, rules and schedules in Planton, without opening the AWS console. This covers the buses, rules and schedules Planton deployed as [infra components](/docs/infrastructure/infra-components). Nobody needs an AWS sign-in. Each person and each coding agent does only what their role allows in the environment the bus or schedule belongs to. Every act is recorded before it reaches AWS. The console, Planton Desktop and the `planton eventbridge` commands do the same things.
+Your team works with its EventBridge event buses, rules and schedules in Planton, without opening the AWS console. This covers the buses, rules and schedules Planton deployed as [infra components](/docs/infrastructure/infra-components). Nobody needs an AWS sign-in. Each person and each coding agent does only what their role allows in the environment the bus or schedule belongs to. Every act is recorded before it reaches AWS. The console, Planton Desktop and the `planton aws eventbridge` commands do the same things.
 
 ```mermaid
 flowchart LR
@@ -28,9 +28,9 @@ Open a bus, a rule or a schedule from its component's page with **Open in EventB
 From the terminal, name the component:
 
 ```bash
-planton eventbridge buses -r AwsEventBridgeBus/orders-bus --env prod
-planton eventbridge rules -r AwsEventBridgeRule/order-placed --env prod
-planton eventbridge schedules -r AwsEventBridgeScheduler/weekday-report --env staging
+planton aws eventbridge buses -r AwsEventBridgeBus/orders-bus --env prod
+planton aws eventbridge rules -r AwsEventBridgeRule/order-placed --env prod
+planton aws eventbridge schedules -r AwsEventBridgeScheduler/weekday-report --env staging
 ```
 
 Nothing here changes a bus, a rule or a schedule. They change through their component's deploy.
@@ -59,8 +59,8 @@ When someone disables a rule in the AWS console, its page opens with **Disabled 
 When CloudWatch answers only part of a time range, the page says so above the numbers. A flat line at the end may be a gap, not quiet.
 
 ```bash
-planton eventbridge logs -r AwsEventBridgeBus/orders-bus --env prod --range 3h --failures
-planton eventbridge metrics -r AwsEventBridgeRule/order-placed --env prod --range 1d
+planton aws eventbridge logs -r AwsEventBridgeBus/orders-bus --env prod --range 3h --failures
+planton aws eventbridge metrics -r AwsEventBridgeRule/order-placed --env prod --range 1d
 ```
 
 ## When a Schedule Runs Next
@@ -81,7 +81,7 @@ Scheduler counts all of a group's schedules together, so the metrics are the gro
 Nothing is sent to the bus, and the sample isn't kept. Planton checks the sample first: it needs a `source`, a `detail-type` and a `detail` object before EventBridge tests it.
 
 ```bash
-planton eventbridge test-pattern -r AwsEventBridgeRule/order-placed --env prod --event sample.json
+planton aws eventbridge test-pattern -r AwsEventBridgeRule/order-placed --env prod --event sample.json
 ```
 
 ## Send a Test Event
@@ -95,7 +95,7 @@ planton eventbridge test-pattern -r AwsEventBridgeRule/order-placed --env prod -
 The answer gives the event's ID and how many targets refuse it, or EventBridge's own error. If the answer doesn't come back, the dialog offers to find the event in the bus log before you send again.
 
 ```bash
-planton eventbridge send -r AwsEventBridgeBus/orders-bus --env staging --source orders --detail-type order.placed --detail event.json
+planton aws eventbridge send -r AwsEventBridgeBus/orders-bus --env staging --source orders --detail-type order.placed --detail event.json
 ```
 
 Add `--reason` when the event reaches a protected environment. Coding agents never send test events.
@@ -104,12 +104,12 @@ Add `--reason` when the event reaches a protected environment. Coding agents nev
 
 | You want to | Console | CLI | Role in the environment |
 |---|---|---|---|
-| See buses, rules, schedules, metrics and log lines, and test a pattern | The bus's, rule's or schedule's page | `planton eventbridge buses`, `rules`, `schedules`, `metrics`, `logs`, `test-pattern` | EventBridge Viewer |
-| Read what a target or a schedule is sent, and a log line's payload | **Show Inputs**, **Show Input**, **Show Payload** | `rules --inputs`, `schedules --input`, `logs --payload` | EventBridge Reader |
-| Send a test event | **Send Test Event** | `planton eventbridge send` | EventBridge Editor |
+| See buses, rules, schedules, metrics and log lines, and test a pattern | The bus's, rule's or schedule's page | `planton aws eventbridge buses`, `rules`, `schedules`, `metrics`, `logs`, `test-pattern` | AWS EventBridge Viewer |
+| Read what a target or a schedule is sent, and a log line's payload | **Show Inputs**, **Show Input**, **Show Payload** | `rules --inputs`, `schedules --input`, `logs --payload` | AWS EventBridge Reader |
+| Send a test event | **Send Test Event** | `planton aws eventbridge send` | AWS EventBridge Editor |
 
 - The Developer role includes all three, in each environment where someone holds it.
-- The Infrastructure Admin role includes only EventBridge Viewer.
+- The Infrastructure Admin role includes only AWS EventBridge Viewer.
 - A [protected environment](/docs/security/authentication-and-authorization) needs the send granted in that environment itself. A role granted on the whole organization doesn't reach it.
 - **Access**, in the page's header, shows who can look, read and send, and **Grant Access** starts a grant.
 - What a target is sent can hold secrets, so it's never shown without the read.
@@ -121,7 +121,7 @@ Coding agents look and read through the CLI and Planton's MCP tools. They never 
 Every look, read and send is recorded in your organization's **Access Log** before it reaches AWS. A send's line keeps its source, its detail type, the detail's size and checksum, the rules it matched and your reason. It never keeps the detail itself.
 
 ```bash
-planton eventbridge access-log -r AwsEventBridgeBus/orders-bus --env prod --act send --since 24h
+planton aws eventbridge access-log -r AwsEventBridgeBus/orders-bus --env prod --act send --since 24h
 ```
 
 ## What Planton Needs in AWS
@@ -136,14 +136,14 @@ The bus's AWS connection holds **EventBridge Operations**. It lets Planton:
 Planton reads only the buses, rules and schedules in its own record of your components, and checks Planton's tag before it sends. It never reads a message from a queue or topic. A connection made before test events existed says which action it lacks, with **Update the Grant**.
 
 <!-- SCREENSHOT: A rule and its targets
-  Page: /{org}/eventbridge/rule/{env}/{slug}
+  Page: /{org}/aws/eventbridge/rule/{env}/{slug}
   Action: Open a rule with one target that refuses its events
   Focus: The warning at the top, the pattern beside the targets, and the refusing row with Copy the Grant
   Alt: An EventBridge rule in Planton, its pattern beside its targets, one target marked as refusing the rule's events
 -->
 
 <!-- SCREENSHOT: A schedule's next runs
-  Page: /{org}/eventbridge/schedule/{env}/{slug}
+  Page: /{org}/aws/eventbridge/schedule/{env}/{slug}
   Action: Open a schedule whose role can't deliver
   Focus: Next Run as a window in the schedule's time zone, the warning naming what the role lacks, Open the Role in IAM
   Alt: An EventBridge Scheduler schedule in Planton with its next run and a warning that its role can't deliver

@@ -5,25 +5,25 @@ description: An Azure Service Bus namespace Planton deployed (an AzureServiceBus
 
 # Looking at Azure Service Bus and Peeking at Its Messages Through Planton
 
-A person asks where their messages are piling up, why orders keep landing in the dead-letter queue and what those orders say, why a subscriber gets nothing, or why the portal says a topic holds 0 messages while consumers are behind. Planton answers without an Azure login and without the namespace's keys: through `planton servicebus` on the CLI arm, through the platform's Service Bus tools on the platform-tools arm, and in the console with **Open in Service Bus** on the component's page. Planton reads with the connection's Microsoft Entra ID sign-in. Each look and each peek is judged in the environment of every component that claims what is read and written to the organization's Access Log before Azure is asked. A coding agent reads messages through `planton servicebus peek` only: no MCP tool returns a message. Nothing here sends, receives or changes a message. This reference is the craft; `cloud.exploration.md` holds the read-only rules every read here obeys.
+A person asks where their messages are piling up, why orders keep landing in the dead-letter queue and what those orders say, why a subscriber gets nothing, or why the portal says a topic holds 0 messages while consumers are behind. Planton answers without an Azure login and without the namespace's keys: through `planton azure servicebus` on the CLI arm, through the platform's Service Bus tools on the platform-tools arm, and in the console with **Open in Service Bus** on the component's page. Planton reads with the connection's Microsoft Entra ID sign-in. Each look and each peek is judged in the environment of every component that claims what is read and written to the organization's Access Log before Azure is asked. A coding agent reads messages through `planton azure servicebus peek` only: no MCP tool returns a message. Nothing here sends, receives or changes a message. This reference is the craft; `cloud.exploration.md` holds the read-only rules every read here obeys.
 
 ## Name the namespace once
 
-- By its host name, as its clients connect to it: `planton servicebus show orders-prod.servicebus.windows.net`, or by its bare name, `orders-prod`. Planton finds the AzureServiceBusNamespace component whose last deploy recorded it.
+- By its host name, as its clients connect to it: `planton azure servicebus show orders-prod.servicebus.windows.net`, or by its bare name, `orders-prod`. Planton finds the AzureServiceBusNamespace component whose last deploy recorded it.
 - By the component: `-r AzureServiceBusNamespace/<slug> --env <env>`, or one entity's own component, `-r AzureServiceBusQueue/<slug>`, `AzureServiceBusTopic/<slug>` or `AzureServiceBusSubscription/<slug>`. In a script, write the whole form, `-r <org>/<env>/<Kind>/<slug>`.
 - On a namespace, `--queue <name>`, `--topic <name>` or `--subscription <topic>/<name>` names one entity.
-- `planton servicebus ls` lists the namespaces, queues, topics and subscriptions Planton deployed that you may see.
+- `planton azure servicebus ls` lists the namespaces, queues, topics and subscriptions Planton deployed that you may see.
 
-Never paste a connection string: it carries a key. `planton servicebus` refuses one before anything is asked.
+Never paste a connection string: it carries a key. `planton azure servicebus` refuses one before anything is asked.
 
-On the platform-tools arm, `find_service_bus_namespaces` lists the components, and `get_service_bus_namespace` takes `org`, `env`, `kind` and `slug`, and `part` (overview, entities with an optional `type`, or entity with `entity_type`, `entity_name` and a subscription's `topic`). No MCP tool returns a message: messages are read through the CLI.
+On the platform-tools arm, `find_azure_service_bus_namespaces` lists the components, and `get_azure_service_bus_namespace` takes `org`, `env`, `kind` and `slug`, and `part` (overview, entities with an optional `type`, or entity with `entity_type`, `entity_name` and a subscription's `topic`). No MCP tool returns a message: messages are read through the CLI.
 
 A component not deployed yet or torn down is said so, and Azure isn't asked. A namespace deleted and made again outside Planton, or carrying another component's tag, is refused: only the namespace the component deployed is shown. A queue, topic or subscription no component claims is listed as "Not a Planton component". A queue Planton deployed into a namespace it didn't deploy opens with its own `-r` and shows its own facts.
 
 ## Where do messages wait?
 
 ```bash
-planton servicebus show orders-prod.servicebus.windows.net
+planton azure servicebus show orders-prod.servicebus.windows.net
 ```
 
 The health line leads, worst first, each finding in Service Bus's numbers:
@@ -41,13 +41,13 @@ Then the namespace's Essentials in the portal's words, and one list of its queue
 
 **A topic's own counts read 0.** Azure keeps a topic's messages in its subscriptions, so the portal's topic count stays 0 while consumers are behind. The list shows a topic's row as its subscriptions' sum, "across 2 subscriptions", with each subscription under it. Believe the subscriptions.
 
-`planton servicebus queues`, `topics` and `subscriptions` list one kind of entity; on a topic's own component, `subscriptions` lists that topic's.
+`planton azure servicebus queues`, `topics` and `subscriptions` list one kind of entity; on a topic's own component, `subscriptions` lists that topic's.
 
 ## One queue, topic or subscription
 
 ```bash
-planton servicebus show orders-prod --queue orders
-planton servicebus show orders-prod --subscription order-events/bulk
+planton azure servicebus show orders-prod --queue orders
+planton azure servicebus show orders-prod --subscription order-events/bulk
 ```
 
 An entity's page has the portal's Message Counts, its status and size, where it forwards and whether that entity exists, and each setting it declares beside Planton's record: "As recorded", "Differs: recorded 3", or "Azure default". A setting that differs changed outside Planton; every change goes through the component and a deploy, never the entity behind Planton's back.
@@ -61,9 +61,9 @@ Counts are Azure Resource Manager's, as of the moment it answered, and every ans
 When someone asks why messages dead-letter, what a poison message says, or what is waiting in a queue, peek at it. Peek is Azure's own peek, and it takes nothing: no message is locked, no delivery count goes up, and nothing moves, so the queue's consumers never notice.
 
 ```bash
-planton servicebus peek orders-prod --queue orders --dead-letter
-planton servicebus peek orders-prod --subscription order-events/bulk --dead-letter --max 50
-planton servicebus peek -r AzureServiceBusQueue/orders --env prod --from-sequence 43
+planton azure servicebus peek orders-prod --queue orders --dead-letter
+planton azure servicebus peek orders-prod --subscription order-events/bulk --dead-letter --max 50
+planton azure servicebus peek -r AzureServiceBusQueue/orders --env prod --from-sequence 43
 ```
 
 It reads up to 50 messages, 10 by default: the active messages, the dead letters with `--dead-letter`, or the transfer dead letters with `--transfer-dead-letter`. It names the entity as `show` does, and a topic isn't peeked: its messages wait in its subscriptions. It prints a table (Sequence, Message ID, Enqueued, Delivery Count, State, Subject, Dead-letter Reason, Size), then each message:
@@ -84,8 +84,8 @@ Read the reason against the entity's page: `MaxDeliveryCountExceeded` on a queue
 ## Charts
 
 ```bash
-planton servicebus metrics orders-prod --range 24h
-planton servicebus metrics orders-prod --queue orders --range 7d
+planton azure servicebus metrics orders-prod --range 24h
+planton azure servicebus metrics orders-prod --queue orders --range 7d
 ```
 
 `--range 1h|6h|24h|7d` (1h by default), from Azure Monitor in Azure's names: Incoming Messages and Outgoing Messages, Active and Dead-lettered messages (the maximum in each point), and for the namespace Server Errors, User Errors and Throttled Requests. A namespace's lines are the whole namespace, then each queue and topic, busiest first.
@@ -95,7 +95,7 @@ planton servicebus metrics orders-prod --queue orders --range 7d
 - **A subscription has no series:** Azure Monitor keeps none for one. Chart its topic, and read the subscription's counts with `show`.
 - A line Azure Monitor reported nothing for says "No messages in this range", never zero.
 
-On the platform-tools arm, `get_service_bus_metrics` takes the same component and `range`.
+On the platform-tools arm, `get_azure_service_bus_metrics` takes the same component and `range`.
 
 ## Who may look and who may peek
 
@@ -103,14 +103,14 @@ Two acts, each its own permission, held in the environment of every component th
 
 | Act | Who, by default | In a protected environment |
 |---|---|---|
-| Look (health, list, one entity's page, charts) | Service Bus Viewer, Service Bus Reader, Developer, Organization Owner, Infrastructure Admin, Auditor, Release Approver | As anywhere |
-| Peek at messages | Service Bus Reader, Developer, Organization Owner | As anywhere |
+| Look (health, list, one entity's page, charts) | Azure Service Bus Viewer, Azure Service Bus Reader, Developer, Organization Owner, Infrastructure Admin, Auditor, Release Approver | As anywhere |
+| Peek at messages | Azure Service Bus Reader, Developer, Organization Owner | As anywhere |
 
-A row you can't open is still listed, by name, and the list says why. Service Bus Viewer looks and never peeks: peek is withheld with "Service Bus Reader reads messages". **A coding agent** looks and peeks wherever its holder may, and peeks through the CLI only. Granting a role is the person's (an Access Admin or an Organization Owner); give them the command, which shows the role's rules and asks before it saves:
+A row you can't open is still listed, by name, and the list says why. Azure Service Bus Viewer looks and never peeks: peek is withheld with "Azure Service Bus Reader reads messages". **A coding agent** looks and peeks wherever its holder may, and peeks through the CLI only. Granting a role is the person's (an Access Admin or an Organization Owner); give them the command, which shows the role's rules and asks before it saves:
 
 ```bash
-planton grant service-bus-viewer --to priya@acme.com --env prod
-planton grant service-bus-reader --to ravi@acme.com --env prod
+planton grant azure-service-bus-viewer --to priya@acme.com --env prod
+planton grant azure-service-bus-reader --to ravi@acme.com --env prod
 ```
 
 Without `--env` the grant covers the whole organization.
@@ -118,11 +118,11 @@ Without `--env` the grant covers the whole organization.
 ## Who looked or peeked: the Access Log
 
 ```bash
-planton servicebus access-log orders-prod.servicebus.windows.net --since 168h
-planton servicebus access-log orders-prod --queue orders --act peek --since 720h
+planton azure servicebus access-log orders-prod.servicebus.windows.net --since 168h
+planton azure servicebus access-log orders-prod --queue orders --act peek --since 720h
 ```
 
-Every look and every peek is a line in the organization's Access Log before Azure is asked, with who (and whether a coding agent acted), the act, the namespace and the entity, the Azure subscription and resource group, the connection, and how it ended. Each peek is its own line: the subqueue, how many it asked for and from which sequence number, how many messages it read and their sequence numbers; never a body or a property's value. A read whose line can't be written doesn't happen. Naming the namespace reads its lines, its queues', topics' and subscriptions' included; `--queue`, `--topic` or `--subscription <topic>/<name>`, or an entity's own `-r`, narrows to that entity's, whichever component each look was opened on. `--act look|peek`, `--person`, `--since`, `--until` and `--env` narrow it further. On the platform-tools arm, `list_service_bus_access_entries` takes the same filters, the namespace named by the place `get_service_bus_namespace` returns (`azure_subscription_id`, `resource_group`, `namespace_name`) with `queue`, `topic` or `subscription`. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
+Every look and every peek is a line in the organization's Access Log before Azure is asked, with who (and whether a coding agent acted), the act, the namespace and the entity, the Azure subscription and resource group, the connection, and how it ended. Each peek is its own line: the subqueue, how many it asked for and from which sequence number, how many messages it read and their sequence numbers; never a body or a property's value. A read whose line can't be written doesn't happen. Naming the namespace reads its lines, its queues', topics' and subscriptions' included; `--queue`, `--topic` or `--subscription <topic>/<name>`, or an entity's own `-r`, narrows to that entity's, whichever component each look was opened on. `--act look|peek`, `--person`, `--since`, `--until` and `--env` narrow it further. On the platform-tools arm, `list_azure_service_bus_access_entries` takes the same filters, the namespace named by the place `get_azure_service_bus_namespace` returns (`azure_subscription_id`, `resource_group`, `namespace_name`) with `queue`, `topic` or `subscription`. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
 
 ## When Azure refuses
 
@@ -135,7 +135,7 @@ A peek Azure refuses for `Microsoft.ServiceBus/namespaces/messages/receive/actio
 - **Does peeking change anything?** No. It is Azure's own peek: no lock, no delivery count, nothing moved. A consumer reading the queue at the same moment gets every message as before.
 - **Why does Planton's connection need a receive permission to peek?** Azure has no peek-only permission: reading a message's body at all takes its receive data action, which would also allow a receive that takes a message. Planton offers peek alone. The grant stays in the person's own Azure account, where they can narrow or remove it.
 - **Does Planton keep the messages?** The Access Log keeps who peeked, where, the subqueue, how many and their sequence numbers; never a body or a property's value. Credential-named properties are never shown.
-- **Can my agent peek in production?** Where its person holds Service Bus Reader or a Developer seat, through the CLI only, and each peek is its own Access Log line.
+- **Can my agent peek in production?** Where its person holds Azure Service Bus Reader or a Developer seat, through the CLI only, and each peek is its own Access Log line.
 
 ## What this doesn't do
 

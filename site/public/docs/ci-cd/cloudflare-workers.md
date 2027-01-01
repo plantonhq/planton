@@ -103,16 +103,16 @@ Open in Cloudflare Workers, on the service's environment, on a run's resource ro
 
 Planton reads all of it live from Cloudflare and stores none of it. The connection's token needs Workers Scripts Read for the Worker, Account Analytics Read for its figures, Workers Tail Read for Real-Time, and Workers Observability Read for the search. A part the token can't read says which group to add.
 
-Looking at a Worker and reading its logs are separate grants: logs hold what visitors sent. Workers Viewer, or a Developer seat in that environment, reads them. Every look and every log read is recorded, and **Access Log** on the Worker's page shows who did what. From the command line, `planton workers status`, `tail`, `logs` and `access-log` read the same.
+Looking at a Worker and reading its logs are separate grants: logs hold what visitors sent. Cloudflare Workers Viewer, or a Developer seat in that environment, reads them. Every look and every log read is recorded, and **Access Log** on the Worker's page shows who did what. From the command line, `planton cloudflare workers status`, `tail`, `logs` and `access-log` read the same.
 
 ## Rolling back and splitting traffic
 
 Which versions of your Worker serve belongs to the environment, not to your repository: Wrangler's config has no word for it. Change it from the Worker's page in Planton, or from the command line, with nothing rebuilt or uploaded:
 
-- `planton workers rollback -r CloudflareWorker/<worker> --to run-6` serves a version Cloudflare still holds to all traffic, as `wrangler rollback` does. A redeploy keeps it, and your next push replaces it.
-- `planton workers split -r CloudflareWorker/<worker> --version run-7=90 --version run-6=10` splits traffic between two versions, as `wrangler versions deploy` does. A split that gives your newest build a share follows every push.
+- `planton cloudflare workers rollback -r CloudflareWorker/<worker> --to run-6` serves a version Cloudflare still holds to all traffic, as `wrangler rollback` does. A redeploy keeps it, and your next push replaces it.
+- `planton cloudflare workers split -r CloudflareWorker/<worker> --version run-7=90 --version run-6=10` splits traffic between two versions, as `wrangler versions deploy` does. A split that gives your newest build a share follows every push.
 
-In a protected environment, a rollback waits for an approver who isn't you, and needs a reason, which Cloudflare also shows beside the deployment. Rolling back takes a role that deploys in that environment; Workers Viewer looks and reads logs, and never changes which versions serve.
+In a protected environment, a rollback waits for an approver who isn't you, and needs a reason, which Cloudflare also shows beside the deployment. Rolling back takes a role that deploys in that environment; Cloudflare Workers Viewer looks and reads logs, and never changes which versions serve.
 
 ## What's not included
 

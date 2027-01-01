@@ -13,7 +13,7 @@ tags:
 
 # Compute Engine Operations
 
-Your team works with the Compute Engine VMs and managed instance groups Planton deployed from Planton, instead of the Google Cloud console. Nobody needs a Google login. Each person and each coding agent sees and does only what their role allows in their environments, and every act is written down before Google is asked. The console and the `planton gce` commands do the same things.
+Your team works with the Compute Engine VMs and managed instance groups Planton deployed from Planton, instead of the Google Cloud console. Nobody needs a Google login. Each person and each coding agent sees and does only what their role allows in their environments, and every act is written down before Google is asked. The console and the `planton gcp gce` commands do the same things.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
 Planton reads through your organization's Google Cloud connection, which needs the **Compute Engine Operations** use. A connection made before it existed reads "Update the Grant" until its grant is applied again.
 
 <!-- SCREENSHOT: A Compute Engine VM's page
-  Page: /{org}/compute-engine/instance/{env}/{slug}
+  Page: /{org}/gcp/compute-engine/instance/{env}/{slug}
   Action: Open a running VM
   Focus: The status, machine type and uptime in the header, the latest serial port line under it, and Details
   Alt: A Compute Engine VM in Planton: Running, its machine type and how long it has been up, the last line it printed to its serial port, and its details in Compute Engine's own words
@@ -40,9 +40,9 @@ Planton reads through your organization's Google Cloud connection, which needs t
 A VM's page says what the Google Cloud console says, in its words: its status (Running, Stopped, Suspended, Repairing), machine type, how long it has been up, its addresses, and the **Details** sections, with the firewall rules that reach each network interface. A rule Planton deployed names its component. Planton's last deploy sits beside the live state, so a VM changed outside Planton says what differs. **Observability** shows Cloud Monitoring's charts (CPU, network and disk) with Planton's deploys marked on them.
 
 ```bash
-planton gce status calendar-bridge --env staging
-planton gce describe calendar-bridge --env staging
-planton gce metrics calendar-bridge --env staging --range 1d
+planton gcp gce status calendar-bridge --env staging
+planton gcp gce describe calendar-bridge --env staging
+planton gcp gce metrics calendar-bridge --env staging --range 1d
 ```
 
 ## Why It Won't Boot
@@ -50,8 +50,8 @@ planton gce metrics calendar-bridge --env staging --range 1d
 A VM can read Running to Google while it sits in emergency mode or never brings its network up. **Serial Port** shows what it printed while it booted, and follows it live. When the boot stopped, the page says so above the details and quotes the line. A VM that isn't running keeps no serial output in Compute Engine, and the tab says that rather than an error.
 
 ```bash
-planton gce serial-output calendar-bridge --env staging --follow
-planton gce screenshot calendar-bridge --env staging --save boot.png
+planton gcp gce serial-output calendar-bridge --env staging --follow
+planton gcp gce screenshot calendar-bridge --env staging --save boot.png
 ```
 
 ## A Shell
@@ -65,8 +65,8 @@ planton gce screenshot calendar-bridge --env staging --save boot.png
 A VM's host key is trusted the first time and a changed one is refused until you trust it. In a protected environment the shell asks why. The session is recorded and can be replayed; what you type at a password prompt is not.
 
 ```bash
-planton gce ssh calendar-bridge --env staging --check
-planton gce ssh calendar-bridge --env staging
+planton gcp gce ssh calendar-bridge --env staging --check
+planton gcp gce ssh calendar-bridge --env staging
 ```
 
 ## Start, Stop, Suspend and Reset
@@ -76,9 +76,9 @@ The header's buttons are the console's: **Start** (or **Resume**), **Stop**, and
 Changing the machine type is never a button on the VM: **More → Change Machine Type** lists the types the zone offers, each priced, and saves the component, whose deploy stops the VM, changes it and starts it.
 
 ```bash
-planton gce stop calendar-bridge --env staging
-planton gce start calendar-bridge --env staging
-planton gce reset calendar-bridge --env production --reason "sync stuck"
+planton gcp gce stop calendar-bridge --env staging
+planton gcp gce start calendar-bridge --env staging
+planton gcp gce reset calendar-bridge --env production --reason "sync stuck"
 ```
 
 ## A Managed Instance Group
@@ -88,24 +88,24 @@ A group's page says whether the group is at rest (Ready) or what Compute Engine 
 **Resize** changes the group's size or its autoscaler's range through its component, priced, so the next deploy never puts Compute Engine's count back. One of the group's VMs can be reset and opened in a shell, but never started, stopped or suspended: the group recreates a VM that stops.
 
 ```bash
-planton gce status calendar-workers --env staging
-planton gce instances calendar-workers --env staging
-planton gce errors calendar-workers --env staging
-planton gce serial-output calendar-workers --env staging --instance-name calendar-worker-mx3l
+planton gcp gce status calendar-workers --env staging
+planton gcp gce instances calendar-workers --env staging
+planton gcp gce errors calendar-workers --env staging
+planton gcp gce serial-output calendar-workers --env staging --instance-name calendar-worker-mx3l
 ```
 
 ## Who May Do What
 
 | Act | Who |
 |---|---|
-| Look | Compute Engine Observer, Compute Engine Operator, Developer, Infrastructure Admin |
-| Read the serial port and screenshot | Compute Engine Observer, Compute Engine Operator, Developer |
-| Open a shell, start, stop, suspend, resume and reset | Compute Engine Operator and Developer; in a protected environment, only when the role is granted on that environment itself |
+| Look | GCP Compute Engine Observer, GCP Compute Engine Operator, Developer, Infrastructure Admin |
+| Read the serial port and screenshot | GCP Compute Engine Observer, GCP Compute Engine Operator, Developer |
+| Open a shell, start, stop, suspend, resume and reset | GCP Compute Engine Operator and Developer; in a protected environment, only when the role is granted on that environment itself |
 
 Grant a role by environment from the environment's **Access** tab, or from the command line:
 
 ```bash
-planton grant compute-engine-observer --to sarah@acme.com --env production
+planton grant gcp-compute-engine-observer --to sarah@acme.com --env production
 ```
 
 **Access** in a VM's or group's header shows who can do each act there, and where production holds back a role granted across the organization.
@@ -117,8 +117,8 @@ A key made for a coding agent looks and reads the serial port wherever its holde
 Every look, serial port read, shell and power act you or a coding agent make through Planton is written down before Google is asked. If Planton can't write it down, it doesn't do it. Refusals are written down too, and a power act's line names the button pressed and the reason given. Open **Access Log** in a VM's or group's header for its lines, or **Infrastructure → Access Log** for every runtime's. Shells and power acts are also cards in your organization's activity.
 
 ```bash
-planton gce access-log calendar-bridge --env staging --act power
-planton gce access-log calendar-bridge --env staging --act shell --since 168h
+planton gcp gce access-log calendar-bridge --env staging --act power
+planton gcp gce access-log calendar-bridge --env staging --act shell --since 168h
 ```
 
 ## When Google Refuses

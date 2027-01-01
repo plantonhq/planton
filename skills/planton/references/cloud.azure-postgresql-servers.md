@@ -5,7 +5,7 @@ description: An Azure Database for PostgreSQL flexible server Planton deployed (
 
 # Working in an Azure PostgreSQL Flexible Server Through Planton
 
-A person asks how an Azure PostgreSQL database is doing, whether it failed over and which zone serves it now, whether a replica keeps up, who restarted it, or how far back it can be restored; or asks to restart, fail over, stop, start or back it up. Planton answers and acts without an Azure login: through `planton azure-postgres` on the CLI arm, through the platform's Azure PostgreSQL tools on the platform-tools arm. Each look and act is judged in the environment of the component that deploys the server and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read and act here obeys.
+A person asks how an Azure PostgreSQL database is doing, whether it failed over and which zone serves it now, whether a replica keeps up, who restarted it, or how far back it can be restored; or asks to restart, fail over, stop, start or back it up. Planton answers and acts without an Azure login: through `planton azure postgres` on the CLI arm, through the platform's Azure PostgreSQL tools on the platform-tools arm. Each look and act is judged in the environment of the component that deploys the server and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read and act here obeys.
 
 ## Name the server once
 
@@ -21,9 +21,9 @@ A component not deployed yet or torn down is said so, and Azure isn't asked. A s
 ## Look: is it healthy?
 
 ```bash
-planton azure-postgres show quotes-db --env staging
-planton azure-postgres metrics -r AzurePostgresqlFlexibleServer/quotes-db --env staging --range 1d
-planton azure-postgres events -r acme/staging/AzurePostgresqlFlexibleServer/quotes-db --range 7d
+planton azure postgres show quotes-db --env staging
+planton azure postgres metrics -r AzurePostgresqlFlexibleServer/quotes-db --env staging --range 1d
+planton azure postgres events -r acme/staging/AzurePostgresqlFlexibleServer/quotes-db --range 7d
 ```
 
 - `show` (the verb `az postgres flexible-server show` uses) answers in Azure's own words, every value as Azure writes it: its state (Ready, Updating, Restarting, Stopped and the rest), then the one thing that matters now with the figure that proves it: restarting, failing over, a standby being recreated while it still serves, stopped with the day Azure starts it again (7 days after it stopped), the database not answering though Azure reads it Ready, CPU pinned, or storage nearly full. Then high availability with the zones serving now (after a failover, the former standby's zone, whatever the component declares, and that is not drift), the compute, version and storage, connections against the server's live max_connections, how to connect (the administrator login, never a password), its read replicas with Azure's replication state and their lag, and its newest events.
@@ -36,9 +36,9 @@ Planton stores no metrics or events: each answer is read live. `-o json` writes 
 ## What is slow: Query Store
 
 ```bash
-planton azure-postgres insights quotes-db --env staging
-planton azure-postgres insights quotes-db --env staging --range 24h
-planton azure-postgres insights quotes-db --env staging --window 2026-12-28T11:30:00Z --sql-text
+planton azure postgres insights quotes-db --env staging
+planton azure postgres insights quotes-db --env staging --range 24h
+planton azure postgres insights quotes-db --env staging --window 2026-12-28T11:30:00Z --sql-text
 ```
 
 - `insights` reads Query Store as the server's diagnostic setting copies it to Log Analytics. Planton never opens a database connection. With no flag it reads the newest closed window (five minutes by default) and lists the newer windows to pass to `--window`; `--range 1h|6h|24h|7d` sums the windows instead.
@@ -50,13 +50,13 @@ planton azure-postgres insights quotes-db --env staging --window 2026-12-28T11:3
 ## What it logged
 
 ```bash
-planton azure-postgres logs quotes-db --env staging
-planton azure-postgres logs quotes-db --env staging --since 1h --show errors -f
-planton azure-postgres logs -r AzurePostgresqlFlexibleServer/quotes-db --env staging --show lock-waits --grep ShareLock --since-time 2026-12-28T11:00:00Z --until 2026-12-28T12:00:00Z
-planton azure-postgres logs quotes-db --env staging --server-logs
+planton azure postgres logs quotes-db --env staging
+planton azure postgres logs quotes-db --env staging --since 1h --show errors -f
+planton azure postgres logs -r AzurePostgresqlFlexibleServer/quotes-db --env staging --show lock-waits --grep ShareLock --since-time 2026-12-28T11:00:00Z --until 2026-12-28T12:00:00Z
+planton azure postgres logs quotes-db --env staging --server-logs
 ```
 
-`planton azure-postgres logs` prints the server's log, word for word, from the Log Analytics workspace its diagnostic setting sends it to (`PostgreSQLLogs`, in either table shape). Planton never opens a database connection.
+`planton azure postgres logs` prints the server's log, word for word, from the Log Analytics workspace its diagnostic setting sends it to (`PostgreSQLLogs`, in either table shape). Planton never opens a database connection.
 
 - Each line is its time, PostgreSQL's own level word (LOG, WARNING, ERROR, FATAL, PANIC), what it says with its session and SQLSTATE (28P01 is a failed password), and the lines PostgreSQL wrote about it under it (an error's STATEMENT, a lock wait's DETAIL). Azure's own work (its `azuresu` sessions) is labelled.
 - `--show errors,lock-waits,slow-statements,connections` narrows to kinds of line. `--grep` keeps only the lines whose text or details match a regular expression (RE2; case-sensitive like grep, `(?i)` for any case). `--since`, `--since-time`, `--until` and `--tail` (the newest lines, 500 by default, up to 5,000) set the range. `-o json` writes one object per line.
@@ -70,8 +70,8 @@ Reading the log is its own permission, Read Logs, because a log holds failed sig
 ## Backups, maintenance and restoring
 
 ```bash
-planton azure-postgres backups quotes-db --env staging
-planton azure-postgres maintenance quotes-db --env staging
+planton azure postgres backups quotes-db --env staging
+planton azure postgres maintenance quotes-db --env staging
 ```
 
 - `backups` says the earliest restore point (a point-in-time restore reaches any moment from it to now), the retention and geo-redundancy, and plainly what survives deleting the server: nothing, its backups go with it (Azure can restore a deleted server for 5 days, outside Planton). Then its backups newest first in Azure's words (Full, Customer On-Demand), each with who made it: Azure's automatic backup, one made through Planton (with its Access Log line), or one made outside Planton.
@@ -85,14 +85,14 @@ On the platform-tools arm, `get_azure_postgresql_server` with `part: backups` re
 ## Restart, fail over, stop, start, back up, move maintenance
 
 ```bash
-planton azure-postgres restart quotes-db --env staging
-planton azure-postgres failover quotes-db --env prod --reason "connections stuck after deploy 412"
-planton azure-postgres failover quotes-db --env staging --forced
-planton azure-postgres stop quotes-db --env dev
-planton azure-postgres start quotes-db --env dev
-planton azure-postgres backup quotes-db --env staging --name before-migration-0042
-planton azure-postgres reschedule-maintenance quotes-db 8V6R-9DG --env staging --to 2027-01-14T02:00:00Z
-planton azure-postgres apply-maintenance-now quotes-db 8V6R-9DG --env staging
+planton azure postgres restart quotes-db --env staging
+planton azure postgres failover quotes-db --env prod --reason "connections stuck after deploy 412"
+planton azure postgres failover quotes-db --env staging --forced
+planton azure postgres stop quotes-db --env dev
+planton azure postgres start quotes-db --env dev
+planton azure postgres backup quotes-db --env staging --name before-migration-0042
+planton azure postgres reschedule-maintenance quotes-db 8V6R-9DG --env staging --to 2027-01-14T02:00:00Z
+planton azure postgres apply-maintenance-now quotes-db 8V6R-9DG --env staging
 ```
 
 - `restart` restarts PostgreSQL; every connection drops until it is back, usually within two minutes. `failover` makes a highly available server's standby the primary, in the standby's zone, and Azure recreates a standby: Planned by default (Azure waits for the standby to catch up, so nothing written is lost), `--forced` at once, as Azure would if the primary failed. Azure refuses a failover with no standby (high availability off, a read replica) or while the standby isn't healthy.
@@ -116,14 +116,14 @@ planton azure-postgres apply-maintenance-now quotes-db 8V6R-9DG --env staging
 ## Who did what: the Access Log
 
 ```bash
-planton azure-postgres access-log quotes-db --env staging --act operate --since 168h
-planton azure-postgres access-log -r AzurePostgresqlFlexibleServer/quotes-db --env staging --person arjun@acme.example
-planton azure-postgres access-log --env prod --act read-sql-text --since 2026-12-01
+planton azure postgres access-log quotes-db --env staging --act operate --since 168h
+planton azure postgres access-log -r AzurePostgresqlFlexibleServer/quotes-db --env staging --person arjun@acme.example
+planton azure postgres access-log --env prod --act read-sql-text --since 2026-12-01
 ```
 
 Planton writes each look, SQL text read, log read and act as an Access Log line before Azure is asked, and an act whose line can't be written doesn't happen. Refusals are lines too. Each line says who acted and with which agent, the act (Restart, Planned or Forced Failover, Stop, Start, Take Backup, Reschedule Maintenance or Apply Maintenance Now for an Operate), the server and its resource group, when, how it ended, and for an act the reason given and the correlation id Azure's activity log keeps it under (a backup also its name). A Read SQL Text line names the Query Store window or range read, and a Read Logs line the log, the kinds of line, the range and the search, never a statement or a line.
 
-`planton azure-postgres access-log` lists the lines, newest first. It narrows by server (its slug with `--env`, or `-r`, as every `planton azure-postgres` verb names it, or nothing for every server), act (`--act look|read-sql-text|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_azure_postgresql_access_entries`.
+`planton azure postgres access-log` lists the lines, newest first. It narrows by server (its slug with `--env`, or `-r`, as every `planton azure postgres` verb names it, or nothing for every server), act (`--act look|read-sql-text|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_azure_postgresql_access_entries`.
 
 Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the server page's header has **Access Log**, narrowed to that server.
 

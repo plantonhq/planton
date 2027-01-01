@@ -65,9 +65,9 @@ changed").
 What the binding changes:
 
 - **Your edits target the running stack** — through a plan you show the
-  user before anything applies (below). The organization's catalog policy
-  never blocks these changes: it refuses only NEW creations of disabled
-  kinds, and a deployed stack's Infra Components already exist — never
+  user before anything applies (below). A provider turned off in Settings ›
+  Providers and the catalog policy never block these changes: they refuse
+  only NEW creations, and a deployed stack's Infra Components already exist — never
   warn about availability on a working copy (`catalog.availability.md`).
 - **The folder is laid out fresh from the server** — by the app when the
   conversation starts, or by your own checkout — so what you read here is

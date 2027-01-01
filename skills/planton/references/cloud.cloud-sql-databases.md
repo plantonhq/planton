@@ -5,7 +5,7 @@ description: A Cloud SQL instance Planton deployed (a GcpCloudSql, a primary or 
 
 # Working in a Cloud SQL Instance Through Planton
 
-A person asks how a Cloud SQL database is doing, whether it failed over and which zone serves it now, who restarted it, or what is slow. Planton answers without a Google Cloud login: through `planton cloudsql` on the CLI arm, through the platform's Cloud SQL tools on the platform-tools arm. Each look is judged in the environment of the component that deploys the instance and written to the organization's Access Log before Google is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read here obeys.
+A person asks how a Cloud SQL database is doing, whether it failed over and which zone serves it now, who restarted it, or what is slow. Planton answers without a Google Cloud login: through `planton gcp cloudsql` on the CLI arm, through the platform's Cloud SQL tools on the platform-tools arm. Each look is judged in the environment of the component that deploys the instance and written to the organization's Access Log before Google is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read here obeys.
 
 ## Name the instance once
 
@@ -14,16 +14,16 @@ An instance is named by the GcpCloudSql infra component that deploys it. A read 
 - `<slug> --env <env>`, or `-r GcpCloudSql/<slug> --env <env>`.
 - The whole `-r <org>/<env>/GcpCloudSql/<slug>`, or the component's id. In a script, write the whole form.
 
-An environment left out is found among those the component lives in. On the platform-tools arm, `find_cloud_sql_instances` lists the instances; `get_cloud_sql_instance` takes `org`, `env` and `slug`, and `part`.
+An environment left out is found among those the component lives in. On the platform-tools arm, `find_gcp_cloud_sql_instances` lists the instances; `get_gcp_cloud_sql_instance` takes `org`, `env` and `slug`, and `part`.
 
 A component not deployed yet or torn down is said so, and Google isn't asked. An instance without Planton's planton_dev_id label is refused until its component is deployed again; one deleted or recreated outside Planton is said so.
 
 ## Look: is it healthy?
 
 ```bash
-planton cloudsql status booking-db --env staging
-planton cloudsql metrics -r GcpCloudSql/booking-db --env staging --range 1d
-planton cloudsql operations -r acme/staging/GcpCloudSql/booking-db
+planton gcp cloudsql status booking-db --env staging
+planton gcp cloudsql metrics -r GcpCloudSql/booking-db --env staging --range 1d
+planton gcp cloudsql operations -r acme/staging/GcpCloudSql/booking-db
 ```
 
 - `status` answers in Cloud SQL's own words: its state (RUNNABLE reads Running; a stopped instance is RUNNABLE with activation policy NEVER), the one thing that matters now with the figure that proves it (CPU saturated, disk nearly full, restarting, in maintenance, the standby not ready, or a failover in the last hour with who started it), whether it is highly available and which zone serves it now (after a failover, the former standby's zone, whatever the component declares), the engine and version, edition, machine with its vCPUs and memory, the connection limit and where it comes from (the max_connections flag, Cloud SQL's default for the machine, or unknown), how to connect, its databases and users by name (never a password), its read replicas with their replay lag, and its newest operations.
@@ -36,9 +36,9 @@ Planton stores no metrics: each answer is read live.
 ## What is slow: Query insights
 
 ```bash
-planton cloudsql insights booking-db --env staging
-planton cloudsql insights -r GcpCloudSql/booking-db --env staging --range 1d --by tags
-planton cloudsql insights booking-db --env staging --database bookings --user app
+planton gcp cloudsql insights booking-db --env staging
+planton gcp cloudsql insights -r GcpCloudSql/booking-db --env staging --range 1d --by tags
+planton gcp cloudsql insights booking-db --env staging --database bookings --user app
 ```
 
 - `insights` (`--range 1h|6h|1d|7d|30d`, 1h by default) reads Query insights from Cloud Monitoring, its only public source: the database load at its peak against the vCPUs, what the load is (CPU and CPU wait, lock wait, IO wait), what the lock wait waited on (heavyweight locks such as a row another transaction holds, lightweight locks, buffer pins), then one table.
@@ -50,15 +50,15 @@ planton cloudsql insights booking-db --env staging --database bookings --user ap
 - Query insights off is said, with the component field that turns it on: `spec.insightsConfig.queryInsightsEnabled: true` (with `recordApplicationTags` and `recordClientAddress` for the tags and addresses). It costs nothing.
 - **What stays in Google Cloud:** a query's plans, and on Enterprise Plus its wait events, index advice and 30-day plans, have no public read. SQL Server's Query insights writes no published metrics, so Planton says so and points at Google Cloud's console.
 
-On the platform-tools arm, `get_cloud_sql_instance` with `part: insights` returns the same answer whole (`range`, and `database` and `user` to narrow), with a one-line summary of what the load was spent on and the query that led it.
+On the platform-tools arm, `get_gcp_cloud_sql_instance` with `part: insights` returns the same answer whole (`range`, and `database` and `user` to narrow), with a one-line summary of what the load was spent on and the query that led it.
 
 ## What it logged: Read Logs
 
 ```bash
-planton cloudsql logs booking-db --env staging
-planton cloudsql logs booking-db --env staging --since 1h --show errors -f
-planton cloudsql logs -r GcpCloudSql/booking-db --env staging --show slow --since 6h
-planton cloudsql logs shop-db --env staging --type mysql-slow.log
+planton gcp cloudsql logs booking-db --env staging
+planton gcp cloudsql logs booking-db --env staging --since 1h --show errors -f
+planton gcp cloudsql logs -r GcpCloudSql/booking-db --env staging --show slow --since 6h
+planton gcp cloudsql logs shop-db --env staging --type mysql-slow.log
 ```
 
 - `logs` prints one of the instance's logs from Cloud Logging, word for word: the time, the engine's own level word (PostgreSQL's ERROR, FATAL, PANIC; Google files FATAL as ALERT and PANIC as EMERGENCY), what the line says with the session's database and user, and the lines PostgreSQL wrote about it (an error's `STATEMENT`, a lock wait's `DETAIL`) joined under it. Without `-f` it prints the newest lines (500 unless `--tail` says) and ends; with `-f` it follows.
@@ -67,13 +67,13 @@ planton cloudsql logs shop-db --env staging --type mysql-slow.log
 - A kind of line the instance doesn't write is said, naming the flag: no slow statements without `log_min_duration_statement`, no lock waits without `log_lock_waits`, no MySQL slow or general log without `slow_query_log` or `general_log` and `log_output=FILE`. Those flags are set on the component (a change the person approves), never through the view.
 - Only lines since the live instance was created are read: Cloud Logging keeps a deleted instance's lines under its name.
 
-On the platform-tools arm, `read_cloud_sql_logs` returns a bounded read (at most 1000 lines, never a live stream) with the same `type`, `show`, `since`, `until` and `grep`, each detail indented under its line and each operation as an Operation line.
+On the platform-tools arm, `read_gcp_cloud_sql_logs` returns a bounded read (at most 1000 lines, never a live stream) with the same `type`, `show`, `since`, `until` and `grep`, each detail indented under its line and each operation as an Operation line.
 
 ## Backups, maintenance and restoring
 
 ```bash
-planton cloudsql backups booking-db --env staging
-planton cloudsql maintenance booking-db --env staging
+planton gcp cloudsql backups booking-db --env staging
+planton gcp cloudsql maintenance booking-db --env staging
 ```
 
 - `backups` says how far back a point-in-time restore reaches (any second in the window, a few minutes behind now), how automated backups are set up (daily start, how many kept, where), and plainly what survives deleting the instance (nothing, unless it keeps its backups or takes a final backup). Then its backups newest first in Cloud SQL's words, failed, skipped and overdue ones too, each with who made it: Cloud SQL's daily backup, one made through Planton (with who asked for it and its Access Log line), or one made outside Planton.
@@ -81,14 +81,14 @@ planton cloudsql maintenance booking-db --env staging
 - `maintenance` says the weekly window and release track, what Google has scheduled, the maintenance version and the newer ones, and the spans Google may not maintain it. The window and deny periods are the component's (`spec.maintenanceWindow`, `spec.denyMaintenancePeriod`); rescheduling one scheduled maintenance is done in Google Cloud.
 - **Restoring makes a new instance, never a change to this one.** Write a new GcpCloudSql component from the source's spec with a new `instanceName` and one restore source: `spec.clone` with `sourceInstanceName` (the source's `instance_name` output) and `pointInTime` (RFC 3339, inside the window) for a moment, or `spec.restoreBackupContext` with `backupRunId` (a backup's id from `backups`) and `instanceId` (the source's `instance_name`) for a backup. Leave out the source's replica and read-pool fields and any restore source it carries; keep its disk at least as large as the source's. A name Cloud SQL deleted holds for about a week. Never set a restore source on an existing instance: adding one there runs a restore over it.
 
-On the platform-tools arm, `get_cloud_sql_instance` with `part: backups` (or `maintenance`) returns the same answer whole.
+On the platform-tools arm, `get_gcp_cloud_sql_instance` with `part: backups` (or `maintenance`) returns the same answer whole.
 
 ## Restart, fail over, back up
 
 ```bash
-planton cloudsql restart booking-db --env staging
-planton cloudsql failover booking-db --env prod --reason "Zone us-central1-a degraded"
-planton cloudsql backup booking-db --env staging --description "before migration 0042"
+planton gcp cloudsql restart booking-db --env staging
+planton gcp cloudsql failover booking-db --env prod --reason "Zone us-central1-a degraded"
+planton gcp cloudsql backup booking-db --env staging --description "before migration 0042"
 ```
 
 - `restart` restarts the database server; every connection drops until it is back, usually within a minute or two. `failover` makes a highly available instance's standby the primary, in the standby's zone; it has no standby on a zonal instance or a replica, and waits for the standby to be ready. `backup` takes an on-demand backup (not on a replica). None changes what the instance declares.
@@ -98,9 +98,9 @@ planton cloudsql backup booking-db --env staging --description "before migration
 
 ## Who may look, read logs and act
 
-- Cloud SQL Observer, a Developer or Infrastructure Admin seat in the component's environment, or a role that reads everything there (the Owner, the Auditor, the Release Approver).
-- A log holds failed and slow statements with their values, so reading it is its own permission, Read Logs: Cloud SQL Observer, a Developer seat or the Owner in the component's environment; an organization-wide grant reaches production. The Infrastructure Admin, the Auditor and the Release Approver look only.
-- Restarting, failing over and backing up is Operate: Cloud SQL Operator, a Developer seat or the Owner in the component's environment; an organization-wide grant stops at a protected environment, where only a grant made there acts. The Infrastructure Admin, the Auditor and the Release Approver don't act.
+- GCP Cloud SQL Observer, a Developer or Infrastructure Admin seat in the component's environment, or a role that reads everything there (the Owner, the Auditor, the Release Approver).
+- A log holds failed and slow statements with their values, so reading it is its own permission, Read Logs: GCP Cloud SQL Observer, a Developer seat or the Owner in the component's environment; an organization-wide grant reaches production. The Infrastructure Admin, the Auditor and the Release Approver look only.
+- Restarting, failing over and backing up is Operate: GCP Cloud SQL Operator, a Developer seat or the Owner in the component's environment; an organization-wide grant stops at a protected environment, where only a grant made there acts. The Infrastructure Admin, the Auditor and the Release Approver don't act.
 - A coding agent looks wherever its person may, and reads logs and acts only in an environment that isn't protected. The machine, flags, backups setup, windows and replicas change through the component.
 - A replica's own state shows on its primary's page only where you may also look in the replica's environment.
 - Every look, log read and act is a line in the organization's Access Log ([below](#who-did-what-the-access-log)).
@@ -108,14 +108,14 @@ planton cloudsql backup booking-db --env staging --description "before migration
 ## Who did what: the Access Log
 
 ```bash
-planton cloudsql access-log booking-db --env staging --act operate --since 168h
-planton cloudsql access-log -r GcpCloudSql/booking-db --env staging --person sarah@acme.example
-planton cloudsql access-log --env prod --act read-logs --since 2026-12-01
+planton gcp cloudsql access-log booking-db --env staging --act operate --since 168h
+planton gcp cloudsql access-log -r GcpCloudSql/booking-db --env staging --person sarah@acme.example
+planton gcp cloudsql access-log --env prod --act read-logs --since 2026-12-01
 ```
 
 Planton writes each look, log read and act as an Access Log line before Google is asked, and an act whose line can't be written doesn't happen. Refusals are lines too. Each line says who acted and with which agent, the act (Restart, Failover or Create Backup for an Operate), the instance and its project, when, how it ended, and for an act the reason given and Google's operation name (a backup also its run id). A Read Logs line names the log, the kinds of line, the range and the search, never a line.
 
-`planton cloudsql access-log` lists the Cloud SQL lines, newest first. It narrows by instance (its slug with `--env`, or `-r`, as every `planton cloudsql` verb names it, or nothing for every instance), act (`--act look|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_cloud_sql_access_entries`.
+`planton gcp cloudsql access-log` lists the Cloud SQL lines, newest first. It narrows by instance (its slug with `--env`, or `-r`, as every `planton gcp cloudsql` verb names it, or nothing for every instance), act (`--act look|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_gcp_cloud_sql_access_entries`.
 
 Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the instance page's header has **Access Log**, narrowed to that instance.
 

@@ -12,7 +12,7 @@ tags:
 
 # Cloudflare D1 Databases
 
-Your team works with the D1 databases Planton deployed from Planton instead of the Cloudflare dashboard. Nobody needs a Cloudflare login. Each person and each coding agent sees and does only what their role allows in the database's environment, and every act is written down before it reaches D1. The console and the `planton d1` commands do the same things, and Planton Desktop opens the same database pages.
+Your team works with the D1 databases Planton deployed from Planton instead of the Cloudflare dashboard. Nobody needs a Cloudflare login. Each person and each coding agent sees and does only what their role allows in the database's environment, and every act is written down before it reaches D1. The console and the `planton cloudflare d1` commands do the same things, and Planton Desktop opens the same database pages.
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ A database opens from its component's page with **Open in Cloudflare D1**, and f
 From the terminal, name a database by its component:
 
 ```bash
-planton d1 status -r CloudflareD1Database/site-content --env staging
+planton cloudflare d1 status -r CloudflareD1Database/site-content --env staging
 ```
 
 ## Is It Healthy
@@ -36,7 +36,7 @@ planton d1 status -r CloudflareD1Database/site-content --env staging
 **Overview** shows the last 24 hours, 7 days or 31 days in D1's words: read and write queries, rows read and written, latency, the database's size against each Workers plan's limit, and the account's rows today against Workers Free's daily limit. D1 counts a query only when it reached SQL, so the failed statements are counted by D1's error words beside the charts.
 
 ```bash
-planton d1 metrics -r CloudflareD1Database/site-content --env staging --range 7d
+planton cloudflare d1 metrics -r CloudflareD1Database/site-content --env staging --range 7d
 ```
 
 ## What Is Slow
@@ -46,8 +46,8 @@ planton d1 metrics -r CloudflareD1Database/site-content --env staging --range 7d
 **Show SQL Text** reads each shape's statements with their values, and D1's index recommendations in full. Values are the database's data, so this takes its own permission and is its own line in the Access Log.
 
 ```bash
-planton d1 queries -r CloudflareD1Database/site-content --env staging --sort slowest
-planton d1 queries -r CloudflareD1Database/site-content --env staging --sql-text
+planton cloudflare d1 queries -r CloudflareD1Database/site-content --env staging --sort slowest
+planton cloudflare d1 queries -r CloudflareD1Database/site-content --env staging --sql-text
 ```
 
 ## What It Holds
@@ -55,8 +55,8 @@ planton d1 queries -r CloudflareD1Database/site-content --env staging --sql-text
 **Tables** lists each table with its columns, keys and indexes, and the migrations Wrangler applied. **Show Rows** reads 50 rows in key order, **Next 50** the next page, and a row opens whole. Every page is billed as rows read, so Planton never counts a table's rows. Planton builds every statement it sends; a statement of your own runs through `wrangler d1 execute`.
 
 ```bash
-planton d1 tables -r CloudflareD1Database/site-content --env staging
-planton d1 rows -r CloudflareD1Database/site-content --env staging case_studies
+planton cloudflare d1 tables -r CloudflareD1Database/site-content --env staging
+planton cloudflare d1 rows -r CloudflareD1Database/site-content --env staging case_studies
 ```
 
 ## Take It Back to a Minute: Time Travel
@@ -66,9 +66,9 @@ planton d1 rows -r CloudflareD1Database/site-content --env staging case_studies
 Planton keeps the bookmark that undoes each restore on its Access Log line, and **Undo** takes the database back to just before the newest restore. Below, every restore made through Planton: who, when, and to what moment. In a protected environment a restore asks why.
 
 ```bash
-planton d1 time-travel -r CloudflareD1Database/site-content --env staging
-planton d1 restore -r CloudflareD1Database/site-content --env staging --at 25m
-planton d1 restore -r CloudflareD1Database/site-content --env staging --undo
+planton cloudflare d1 time-travel -r CloudflareD1Database/site-content --env staging
+planton cloudflare d1 restore -r CloudflareD1Database/site-content --env staging --at 25m
+planton cloudflare d1 restore -r CloudflareD1Database/site-content --env staging --undo
 ```
 
 Coding agents read the window and bookmarks; they never restore.
@@ -77,14 +77,14 @@ Coding agents read the window and bookmarks; they never restore.
 
 | You want to | Console | CLI | Role in the database's environment |
 |---|---|---|---|
-| Look at its health, queries' shapes and schema | Overview, Queries, Tables | `planton d1 status`, `metrics`, `queries`, `tables`, `time-travel` | D1 Viewer |
-| Read statements' values and rows | Show SQL Text, Show Rows | `planton d1 queries --sql-text`, `planton d1 rows` | D1 Reader |
-| Restore, or undo a restore | Restore, Undo | `planton d1 restore` | D1 Editor |
+| Look at its health, queries' shapes and schema | Overview, Queries, Tables | `planton cloudflare d1 status`, `metrics`, `queries`, `tables`, `time-travel` | Cloudflare D1 Viewer |
+| Read statements' values and rows | Show SQL Text, Show Rows | `planton cloudflare d1 queries --sql-text`, `planton cloudflare d1 rows` | Cloudflare D1 Reader |
+| Restore, or undo a restore | Restore, Undo | `planton cloudflare d1 restore` | Cloudflare D1 Editor |
 
-A Developer seat in the environment reads data and restores too. **Access**, in the database's header, shows who can **Look**, **Read** and **Restore** there and where each grant was made; **Grant Access** starts a grant on D1 Viewer. In a protected environment, Restore is held back from grants made on the whole organization: only a grant made on that environment restores. A coding agent looks wherever its person may, reads data only in an environment that isn't protected, and never restores.
+A Developer seat in the environment reads data and restores too. **Access**, in the database's header, shows who can **Look**, **Read** and **Restore** there and where each grant was made; **Grant Access** starts a grant on Cloudflare D1 Viewer. In a protected environment, Restore is held back from grants made on the whole organization: only a grant made on that environment restores. A coding agent looks wherever its person may, reads data only in an environment that isn't protected, and never restores.
 
 ```bash
-planton grant d1-viewer --to team/support --env production
+planton grant cloudflare-d1-viewer --to team/support --env production
 ```
 
 ## Who Did What: the Access Log
@@ -92,7 +92,7 @@ planton grant d1-viewer --to team/support --env production
 Every look, read and restore made through Planton is a line, written before D1 is asked: who, the coding agent they acted through, what, where and how it ended. A restore's line keeps the moment it went back to, the reason when one was asked, and the bookmark that undoes it. **Access Log**, in the database's header, opens the organization's log narrowed to D1. Owners, Infrastructure Admins and Auditors read everyone's lines, anyone else their own. Restores also appear in **Organization Activity**.
 
 ```bash
-planton d1 access-log -r CloudflareD1Database/site-content --env staging --act restore
+planton cloudflare d1 access-log -r CloudflareD1Database/site-content --env staging --act restore
 ```
 
 ## What Planton Needs in Cloudflare

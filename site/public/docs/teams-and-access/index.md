@@ -178,6 +178,7 @@ API keys display their fingerprint, creation date, last-used date, and expiratio
 
 - [Billing](/docs/teams-and-access/billing) — Subscription plans and billing management
 - [Custom Domain](/docs/teams-and-access/custom-domain) — Serve your organization's console at your own address
+- [Providers](/docs/teams-and-access/providers) — Turn a whole provider off for your organization
 - [Authentication and Authorization](/docs/security/authentication-and-authorization) — How the permission model works under the hood
 - [Security Overview](/docs/security) — Platform security architecture
 - [Connections](/docs/connections) — Credential and integration management

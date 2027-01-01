@@ -5,22 +5,22 @@ description: An Amazon SQS queue Planton deployed (an AwsSqsQueue component), re
 
 # Amazon SQS Queues Through Planton
 
-A person asks whether their queue is backing up, why orders keep landing in the dead-letter queue, what the failed orders say, or why their worker reports no errors while messages fail. Planton answers without an AWS login: through `planton sqs` on the CLI arm, through the platform's SQS tools on the platform-tools arm. Each read and act is judged in the queue component's environment and written to the organization's Access Log before AWS is asked. A coding agent reads a dead-letter queue's messages through `planton sqs inspect` only, and reads its redrive history; polling, returning, deleting, sending, purging and redriving are the person's. This reference is the craft; `cloud.exploration.md` holds the read-only rules every read here obeys.
+A person asks whether their queue is backing up, why orders keep landing in the dead-letter queue, what the failed orders say, or why their worker reports no errors while messages fail. Planton answers without an AWS login: through `planton aws sqs` on the CLI arm, through the platform's SQS tools on the platform-tools arm. Each read and act is judged in the queue component's environment and written to the organization's Access Log before AWS is asked. A coding agent reads a dead-letter queue's messages through `planton aws sqs inspect` only, and reads its redrive history; polling, returning, deleting, sending, purging and redriving are the person's. This reference is the craft; `cloud.exploration.md` holds the read-only rules every read here obeys.
 
 ## Name the queue once
 
-- By its URL or ARN, as SQS's own tools name it: `planton sqs get https://sqs.us-east-1.amazonaws.com/123456789012/orders`. Planton finds the AwsSqsQueue component whose last deploy recorded it.
+- By its URL or ARN, as SQS's own tools name it: `planton aws sqs get https://sqs.us-east-1.amazonaws.com/123456789012/orders`. Planton finds the AwsSqsQueue component whose last deploy recorded it.
 - By the component: `-r AwsSqsQueue/<slug> --env <env>`, or the whole `-r <org>/<env>/AwsSqsQueue/<slug>`. In a script, write the whole form.
-- `planton sqs ls` lists the queues Planton deployed that you may see.
+- `planton aws sqs ls` lists the queues Planton deployed that you may see.
 
-On the platform-tools arm, `find_sqs_queues` lists them, and `get_sqs_queue` takes `org`, `env` and `slug`, and `part` (overview, consumers, metrics with `range`, settings, or policies). On a dead-letter queue, the overview also carries its redrive history and whether failures still arrive. No MCP tool returns a message, and none sends or moves one: messages are read through the CLI, and the acts are the person's.
+On the platform-tools arm, `find_aws_sqs_queues` lists them, and `get_aws_sqs_queue` takes `org`, `env` and `slug`, and `part` (overview, consumers, metrics with `range`, settings, or policies). On a dead-letter queue, the overview also carries its redrive history and whether failures still arrive. No MCP tool returns a message, and none sends or moves one: messages are read through the CLI, and the acts are the person's.
 
 A component not deployed yet or torn down is said so, and AWS isn't asked. A queue deleted in AWS outside Planton, recreated without Planton's mark, or carrying another component's mark is said so too: only the queue the component deployed is shown.
 
 ## Is it backing up?
 
 ```bash
-planton sqs get orders-queue-url-or-arn
+planton aws sqs get orders-queue-url-or-arn
 ```
 
 One verdict leads, worst first:
@@ -38,7 +38,7 @@ Below it: messages available, in flight and delayed (SQS's approximate counts), 
 ## Who reads it, and who sends to it
 
 ```bash
-planton sqs consumers orders-queue-url-or-arn
+planton aws sqs consumers orders-queue-url-or-arn
 ```
 
 - **Lambda triggers** (each with its state, batch size, batching window and whether it reports partial batch failures) and **EventBridge pipes**, each named by its Planton component when exactly one you may see deploys it. Workers on ECS, EC2 or Kubernetes poll SQS without SQS knowing them, so no tool can list them; the answer says so once.
@@ -53,14 +53,14 @@ SQS has no read that leaves a message alone. Every receive hides the message for
 **Inspect** reads a queue nothing consumes, most often a dead-letter queue, in one look, and gives every message back before it answers:
 
 ```bash
-planton sqs inspect orders-dlq --env prod
-planton sqs inspect orders-dlq --env prod --max 50 -o json
+planton aws sqs inspect orders-dlq --env prod
+planton aws sqs inspect orders-dlq --env prod --max 50 -o json
 ```
 
 - **What it shows:** up to 50 messages (`--max`, 10 when left out), each with its id, when it was sent, how many times it was received, its size, its group on a FIFO queue, the queue it was moved from, its attributes, and its body. A JSON body is pretty-printed, bytes that aren't text are said as base64, and a body over 48 KiB is cut with its full size said. `-o json` gives the answer whole, for reading many messages at once.
 - **Nothing is held, and nothing moves.** A second look may show some of the same messages. The look prints how many it read against how many SQS counted, so say "10 of about 50", never "that's all". A FIFO queue shows up to 10 of each message group in one look.
 - **Nothing consumes it** means: no Lambda trigger, no EventBridge pipe, no redrive policy of its own, nothing deleted from it in the last 24 hours (a worker SQS can't see deletes what it reads), and no redrive moving its messages out. On any other queue Planton refuses the look, naming what consumes it, and points to a poll, which reads any queue and is the person's.
-- **Who:** SQS Reader or a Developer seat in the queue's environment; a protected environment doesn't stop it. A coding agent inspects wherever its person may, through the CLI only.
+- **Who:** AWS SQS Reader or a Developer seat in the queue's environment; a protected environment doesn't stop it. A coding agent inspects wherever its person may, through the CLI only.
 - **A body is the person's data.** Read it for the question in front of you (why did these orders fail?), quote only what answers it, and never copy bodies into a file, an issue or a chat beyond that.
 
 ## Taking messages: poll, return and delete are the person's
@@ -68,13 +68,13 @@ planton sqs inspect orders-dlq --env prod --max 50 -o json
 **Poll** receives up to 10 messages in one receive and holds them from the queue's consumers for 60 seconds. A coding agent never polls, returns or deletes a queue's messages: the server refuses it in the agent rule's own words, whatever role its person holds. When a poll is what the person needs (to read a queue something consumes, or to delete a poison message), say what it costs and hand them the command:
 
 ```bash
-planton sqs poll orders-dlq --env prod --max 1 --delete --reason "Poison order o-1042, fixed upstream"
+planton aws sqs poll orders-dlq --env prod --max 1 --delete --reason "Poison order o-1042, fixed upstream"
 ```
 
 - **It asks first, with the cost in this queue's numbers:** each receive counts toward the redrive limit, and a message received for the limit's time moves to the dead-letter queue on its next receive, even a receive that shows nobody anything. Each message then shows "Received 3 of 3" and "Its next receive moves it to orders-dlq".
 - **It prints, then gives every message back.** With `--delete`, a second question lists each message by id, and they are deleted instead. SQS keeps no copy; a delete is also a card in Organization Activity.
 - **Inside the minute only.** After the hold, SQS answers a delete "success" and deletes nothing, so Planton refuses with **The Poll's Minute Ended** and deletes nothing.
-- **Who:** SQS Editor or a Developer seat in the queue's environment. In a protected environment only a grant made on that environment reaches it, and it asks why (`--reason`).
+- **Who:** AWS SQS Editor or a Developer seat in the queue's environment. In a protected environment only a grant made on that environment reaches it, and it asks why (`--reason`).
 
 ## Sending, purging and redriving are the person's
 
@@ -83,8 +83,8 @@ A coding agent never sends, purges or redrives: the server refuses it in the age
 **Send a test message** to check a consumer end to end:
 
 ```bash
-planton sqs send orders --env staging --body-file ./order.json --attribute event_type=String:order.placed
-planton sqs send ledger.fifo --env staging --body "ledger entry" --group-id account-42 --dedup-id entry-1001
+planton aws sqs send orders --env staging --body-file ./order.json --attribute event_type=String:order.placed
+planton aws sqs send ledger.fifo --env staging --body "ledger entry" --group-id account-42 --dedup-id entry-1001
 ```
 
 - **It is a real message:** the queue's consumer receives it, and the question names what consumes the queue. The body is sent exactly as given (`--body`, `--body-file`, or `--body-file -` for standard input). `--attribute name=Type:value` takes String (the default), Number or Binary as base64, each with an optional custom label (`Number.float`), up to 10. A standard queue takes `--delay` (1s to 15m). A FIFO queue requires `--group-id`; without `--dedup-id`, Planton sends the send's own Access Log line id as the deduplication ID, so the send can't repeat another, unless the queue deduplicates by content. A message larger than the queue's own maximum is refused, naming both sizes, and nothing is sent.
@@ -94,7 +94,7 @@ planton sqs send ledger.fifo --env staging --body "ledger entry" --group-id acco
 **Purge** deletes every message in a queue:
 
 ```bash
-planton sqs purge sqs-lab-quiet --env staging
+planton aws sqs purge sqs-lab-quiet --env staging
 ```
 
 - **It asks with every count read just before:** available, in flight and delayed, plus anything sent in the next 60 seconds. SQS keeps no copy. A purge is also a card in Organization Activity, with those counts.
@@ -103,9 +103,9 @@ planton sqs purge sqs-lab-quiet --env staging
 **Redrive** moves a dead-letter queue's messages back once the consumer is fixed. Read the history first; an agent may:
 
 ```bash
-planton sqs redrive history orders-dlq --env prod
-planton sqs redrive start orders-dlq --env prod --reason "Worker fixed in v2.4.1"
-planton sqs redrive cancel orders-dlq --env prod
+planton aws sqs redrive history orders-dlq --env prod
+planton aws sqs redrive start orders-dlq --env prod --reason "Worker fixed in v2.4.1"
+planton aws sqs redrive cancel orders-dlq --env prod
 ```
 
 - **Whether failures still arrive** heads the history, from two CloudWatch signals: when the dead-letter queue last grew ("No new messages have reached this DLQ since 05:12"), and its sources' received against deleted over the last 15 minutes, which a redrive or a purge doesn't move. CloudWatch runs 1 to 2 minutes behind. A signal it couldn't give reads unknown, never "no new failures". When failures still arrive, say so before handing over a start: "Redriven messages get new message IDs and a fresh retention clock. If the consumer still fails, they return here."
@@ -118,7 +118,7 @@ planton sqs redrive cancel orders-dlq --env prod
 ## Metrics
 
 ```bash
-planton sqs metrics orders-queue-url-or-arn --range 3h
+planton aws sqs metrics orders-queue-url-or-arn --range 3h
 ```
 
 `--range 1h|3h|12h|1d|3d|1w` (1h by default). Four stories from CloudWatch: the backlog (available and in flight), the age of the oldest message against the retention period, the flow (sent, received and deleted together), and the dead-letter queue's depth, with each Lambda consumer's invocations, errors and throttles on the same clock. Points are one minute apart and approximate. A gap is a minute CloudWatch reported nothing, never zero.
@@ -126,8 +126,8 @@ planton sqs metrics orders-queue-url-or-arn --range 3h
 ## Settings and policy
 
 ```bash
-planton sqs settings orders-queue-url-or-arn
-planton sqs policies orders-queue-url-or-arn
+planton aws sqs settings orders-queue-url-or-arn
+planton aws sqs policies orders-queue-url-or-arn
 ```
 
 Each setting SQS applies (visibility timeout, retention, delivery delay, receive wait, maximum size, FIFO and deduplication, encryption, the redrive and redrive allow policies) is shown beside Planton's record: as recorded, differs (with Planton's value), or AWS's default ("AWS default (4 days)"). Whether the queue drifted has one judge, the component's own drift check, carried as it found it. Every change goes through the component and a deploy, never the queue behind Planton's back. The policy reads statement by statement as what AWS enforces, with the JSON beside it.
@@ -138,17 +138,17 @@ Each act's permission is held in the component's environment:
 
 | Act | Who, by default | In a protected environment |
 |---|---|---|
-| Look (counts and verdict, dead-letter queue, consumers, metrics, settings, policy) | SQS Viewer, SQS Reader, SQS Editor, Developer, Organization Owner, Infrastructure Admin, Auditor, Release Approver | As anywhere |
-| Inspect a queue nothing consumes | SQS Reader, SQS Editor, Developer, Organization Owner | As anywhere |
-| Poll, and return or delete what the poll holds | SQS Editor, Developer, Organization Owner | Only a grant made on that environment, and it asks why (`--reason`) |
-| Send, purge, start or cancel a redrive | SQS Editor, Developer, Organization Owner | Only a grant made on that environment, and it asks why (`--reason`) |
+| Look (counts and verdict, dead-letter queue, consumers, metrics, settings, policy) | AWS SQS Viewer, AWS SQS Reader, AWS SQS Editor, Developer, Organization Owner, Infrastructure Admin, Auditor, Release Approver | As anywhere |
+| Inspect a queue nothing consumes | AWS SQS Reader, AWS SQS Editor, Developer, Organization Owner | As anywhere |
+| Poll, and return or delete what the poll holds | AWS SQS Editor, Developer, Organization Owner | Only a grant made on that environment, and it asks why (`--reason`) |
+| Send, purge, start or cancel a redrive | AWS SQS Editor, Developer, Organization Owner | Only a grant made on that environment, and it asks why (`--reason`) |
 
 The dead-letter queue's numbers are judged in its own component's environment, and a redrive in its destination's too. **A coding agent** looks, inspects and reads redrive history wherever its holder may, and never polls, returns, deletes, sends, purges or redrives. Tell the person before trying when you expect a refusal. Granting a role is the person's (an Access Admin or an Organization Owner); give them the command, which shows the role's rules and asks before it saves:
 
 ```bash
-planton grant sqs-viewer --to priya@acme.com --env prod
-planton grant sqs-reader --to leo@acme.com --env prod
-planton grant sqs-editor --to leo@acme.com --env staging
+planton grant aws-sqs-viewer --to priya@acme.com --env prod
+planton grant aws-sqs-reader --to leo@acme.com --env prod
+planton grant aws-sqs-editor --to leo@acme.com --env staging
 ```
 
 Without `--env` the grant covers the whole organization.
@@ -156,10 +156,10 @@ Without `--env` the grant covers the whole organization.
 ## Who looked: the Access Log
 
 ```bash
-planton sqs access-log orders-queue-url-or-arn --since 168h
+planton aws sqs access-log orders-queue-url-or-arn --since 168h
 ```
 
-Every look and act is a line in the organization's Access Log before AWS is asked, with who (and whether a coding agent acted), the act, the queue, the AWS account and region, the connection, and how it ended. A look at a dead-letter queue from its source's page is the dead-letter queue's own line. An inspect, poll, return or delete names its messages by id with their receive counts and sizes, how many SQS read, gave back or deleted, and the reason. A send names the body's size, the attributes' names and SQS's message id; a purge, the counts it removed; a redrive, its destination and rate, and for a cancel how many it had moved. Never a body, an attribute's value or a receipt handle. `--act look|inspect|poll|return|delete|send|purge|start-redrive|cancel-redrive` narrows to one act (`planton sqs access-log --act delete` answers who deleted messages, `--act start-redrive` who started a redrive). An act whose line can't be written doesn't happen. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
+Every look and act is a line in the organization's Access Log before AWS is asked, with who (and whether a coding agent acted), the act, the queue, the AWS account and region, the connection, and how it ended. A look at a dead-letter queue from its source's page is the dead-letter queue's own line. An inspect, poll, return or delete names its messages by id with their receive counts and sizes, how many SQS read, gave back or deleted, and the reason. A send names the body's size, the attributes' names and SQS's message id; a purge, the counts it removed; a redrive, its destination and rate, and for a cancel how many it had moved. Never a body, an attribute's value or a receipt handle. `--act look|inspect|poll|return|delete|send|purge|start-redrive|cancel-redrive` narrows to one act (`planton aws sqs access-log --act delete` answers who deleted messages, `--act start-redrive` who started a redrive). An act whose line can't be written doesn't happen. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
 
 ## When AWS refuses
 
@@ -167,4 +167,4 @@ Every look and act is a line in the organization's Access Log before AWS is aske
 
 A queue encrypted with a customer managed key that won't let the connection decrypt refuses inspect and poll in KMS's words, naming the key and `kms:Decrypt`; a send into it needs `kms:GenerateDataKey`. A redrive into such a queue starts, then fails, and its history shows KMS's words as the reason. The key's policy is the customer's: propose the statement that grants the connection's role `kms:Decrypt` on that key, and never apply it uninvited. Planton's connection never holds it by itself.
 
-**SQS's Answer Didn't Come Back** means SQS may or may not have done the act, and the sentence says when any message it received becomes visible again. Planton never asks again by itself. Never run the act again to find out: another receive counts against each message a second time, and another send delivers a second message. Read the queue with `planton sqs get`, or a redrive with `planton sqs redrive history`, whose "Planton asked; AWS's answer didn't arrive" names a start that happened after all.
+**SQS's Answer Didn't Come Back** means SQS may or may not have done the act, and the sentence says when any message it received becomes visible again. Planton never asks again by itself. Never run the act again to find out: another receive counts against each message a second time, and another send delivers a second message. Read the queue with `planton aws sqs get`, or a redrive with `planton aws sqs redrive history`, whose "Planton asked; AWS's answer didn't arrive" names a start that happened after all.

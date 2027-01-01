@@ -29,10 +29,11 @@ platform's catalog tools (`search_catalog_kinds`,
 `get_catalog_kind`) answer DISCOVERY — what exists, by which name —
 never field-level facts: they return catalog entries, not schemas. What
 exists is deliberately not the same question as what the user's
-organization has ENABLED: discovery serves the full release catalog on
-purpose, and `get_catalog_availability` answers what the organization's
-catalog policy disables — the check-design-disclose law in
-`catalog-availability.md` governs when each question matters. And the
+organization can START: discovery serves the full release catalog on
+purpose, and `get_catalog_availability` answers which providers the
+organization turned off in Settings › Providers and which kinds its catalog
+policy blocks — the check-design-disclose law in
+`catalog.availability.md` governs when each question matters. And the
 compile loop doubles as the recovery oracle exactly as on the CLI arm: the
 build report's issues carry the schema's own verdicts on every field path
 you got wrong.

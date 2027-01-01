@@ -12,7 +12,7 @@ tags:
 
 # Amazon DynamoDB Tables
 
-Your team works with the DynamoDB tables Planton deployed from Planton instead of the AWS console. Nobody needs an AWS sign-in. Each person and each coding agent sees and does only what their role allows in the table's environment, and every act is written down before it reaches DynamoDB. The console, Planton Desktop and the `planton dynamodb` commands do the same things, and the commands take `aws dynamodb`'s own flags.
+Your team works with the DynamoDB tables Planton deployed from Planton instead of the AWS console. Nobody needs an AWS sign-in. Each person and each coding agent sees and does only what their role allows in the table's environment, and every act is written down before it reaches DynamoDB. The console, Planton Desktop and the `planton aws dynamodb` commands do the same things, and the commands take `aws dynamodb`'s own flags.
 
 ```mermaid
 flowchart LR
@@ -28,9 +28,9 @@ A table opens from its [infra component](/docs/infrastructure/infra-components)'
 From the terminal, name a table by its component's slug, by its ARN, or with `-r`:
 
 ```bash
-planton dynamodb ls
-planton dynamodb describe-table orders --env prod
-planton dynamodb describe-table -r AwsDynamodb/orders --env prod
+planton aws dynamodb ls
+planton aws dynamodb describe-table orders --env prod
+planton aws dynamodb describe-table -r AwsDynamodb/orders --env prod
 ```
 
 ## Is It Healthy
@@ -40,7 +40,7 @@ planton dynamodb describe-table -r AwsDynamodb/orders --env prod
 Below it, the table as AWS holds it now: its keys, capacity ("Provisioned · 5 read, 5 write (no autoscaling)", or "On-demand"), its item count and size (AWS updates both about every six hours), table class, deletion protection, encryption, point-in-time recovery, time to live, its stream and Contributor Insights. **Indexes** lists each index's keys, projection, status and capacity. **Monitor** draws the console's chart groups from CloudWatch: capacity against what is provisioned, throttle events by cause, latency by operation, and conditional writes "rejected by your condition".
 
 ```bash
-planton dynamodb metrics -r AwsDynamodb/orders --env prod --range 3h
+planton aws dynamodb metrics -r AwsDynamodb/orders --env prod --range 3h
 ```
 
 What the table declares (capacity, indexes, time to live, streams, recovery, encryption, protection and replicas) changes through its component. Each setting's **Change in the Component** opens it there.
@@ -52,12 +52,12 @@ What the table declares (capacity, indexes, time to live, streams, recovery, enc
 Planton builds every read. There is no PartiQL and no free query text, so what a read can reach is always what the question says.
 
 ```bash
-planton dynamodb query orders --env prod \
+planton aws dynamodb query orders --env prod \
   --key-condition-expression "customerId = :c AND begins_with(orderDate, :d)" \
   --expression-attribute-values '{":c":{"S":"c-77"},":d":{"S":"2026-12"}}'
-planton dynamodb get-item orders --env prod --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2026-12-30#o-1042"}}'
-planton dynamodb scan orders --env prod --filter-expression "attribute_exists(refund)"
-planton dynamodb count orders --env prod
+planton aws dynamodb get-item orders --env prod --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2026-12-30#o-1042"}}'
+planton aws dynamodb scan orders --env prod --filter-expression "attribute_exists(refund)"
+planton aws dynamodb count orders --env prod
 ```
 
 `count` counts the items now by reading the whole table, and says what that costs first.
@@ -83,13 +83,13 @@ flowchart LR
 From the terminal: `put-item`, `update-item` and `delete-item` take `aws dynamodb`'s own flags, but they behave the safe way above, which differs from the AWS CLI: `put-item` never replaces an item, and `update-item` only sets or removes whole attributes. Each reads the item first, prints the change before and after, and asks:
 
 ```bash
-planton dynamodb put-item orders --env staging \
+planton aws dynamodb put-item orders --env staging \
   --item '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"},"status":{"S":"NEW"}}'
-planton dynamodb update-item orders --env staging \
+planton aws dynamodb update-item orders --env staging \
   --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"}}' \
   --update-expression "SET #s = :s REMOVE note" \
   --expression-attribute-names '{"#s":"status"}' --expression-attribute-values '{":s":{"S":"SHIPPED"}}'
-planton dynamodb delete-item orders --env staging \
+planton aws dynamodb delete-item orders --env staging \
   --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"}}'
 ```
 
@@ -100,8 +100,8 @@ An update sets a top-level attribute whole (`SET name = :value`) or removes it (
 **Backups** shows how far back point-in-time recovery reaches now, or that it's off, and lists the table's backups: on-demand, the ones DynamoDB keeps, and AWS Backup's, with their size once DynamoDB measures it. **Back Up Now** takes an on-demand backup. It is kept until someone deletes it, even after the table, and is billed as backup storage. Planton never deletes a backup: it may be the only copy.
 
 ```bash
-planton dynamodb list-backups orders --env prod
-planton dynamodb create-backup orders --env prod --backup-name orders-before-v2 --reason "Before the v2 migration"
+planton aws dynamodb list-backups orders --env prod
+planton aws dynamodb create-backup orders --env prod --backup-name orders-before-v2 --reason "Before the v2 migration"
 ```
 
 A restore makes a new table and never touches the source. **Restore to a New Table**, on Backups or on a backup's row, opens the create wizard for a new DynamoDB component with the source filled in: a point in time inside the window, the latest restorable time, or a backup. The new component declares the source's keys, attributes and indexes exactly as the source has them, and carries its other settings, so the autoscaling, time to live, streams and protection that AWS leaves behind on a restore come back on the first deploy. In YAML, the restore source is one of `restoreSourceName`, `restoreSourceTableArn` or `restoreBackupArn`; a point-in-time source also names `restoreDateTime` (UTC) or `restoreToLatestTime: true`.
@@ -112,15 +112,15 @@ A restore makes a new table and never touches the source. **Restore to a New Tab
 
 | You want to | Console | CLI | Role in the table's environment |
 |---|---|---|---|
-| Look at health, settings, indexes, charts, backups and replicas | Settings, Indexes, Monitor, Global Tables, Backups | `planton dynamodb describe-table`, `metrics`, `list-backups` | DynamoDB Viewer |
-| Read items | Explore Items, Count Items Now | `planton dynamodb query`, `scan`, `get-item`, `count` | DynamoDB Reader |
-| Create, edit and delete items, and take a backup | Create Item, Edit, Delete, Back Up Now | `planton dynamodb put-item`, `update-item`, `delete-item`, `create-backup` | DynamoDB Editor |
+| Look at health, settings, indexes, charts, backups and replicas | Settings, Indexes, Monitor, Global Tables, Backups | `planton aws dynamodb describe-table`, `metrics`, `list-backups` | AWS DynamoDB Viewer |
+| Read items | Explore Items, Count Items Now | `planton aws dynamodb query`, `scan`, `get-item`, `count` | AWS DynamoDB Reader |
+| Create, edit and delete items, and take a backup | Create Item, Edit, Delete, Back Up Now | `planton aws dynamodb put-item`, `update-item`, `delete-item`, `create-backup` | AWS DynamoDB Editor |
 
-Each role includes the one above it: DynamoDB Reader can also look, and DynamoDB Editor can also look and read. A Developer seat in the environment reads items, changes them and backs up too. In a [protected environment](/docs/security/authentication-and-authorization#resource-hierarchy), changing items and backing up are held back from grants made on the whole organization: only a grant made on that environment does them, and each asks why. **Access**, in the table's header, shows who can **Look**, **Read Items**, **Change Items** and **Back Up** there and where each grant was made; **Grant Access** starts a grant on DynamoDB Viewer; pick DynamoDB Reader or DynamoDB Editor in its role list.
+Each role includes the one above it: AWS DynamoDB Reader can also look, and AWS DynamoDB Editor can also look and read. A Developer seat in the environment reads items, changes them and backs up too. In a [protected environment](/docs/security/authentication-and-authorization#resource-hierarchy), changing items and backing up are held back from grants made on the whole organization: only a grant made on that environment does them, and each asks why. **Access**, in the table's header, shows who can **Look**, **Read Items**, **Change Items** and **Back Up** there and where each grant was made; **Grant Access** starts a grant on AWS DynamoDB Viewer; pick AWS DynamoDB Reader or AWS DynamoDB Editor in its role list.
 
 ```bash
-planton grant dynamodb-editor --to maya@acme.example --env staging
-planton grant dynamodb-editor --to team/payments --env staging
+planton grant aws-dynamodb-editor --to maya@acme.example --env staging
+planton grant aws-dynamodb-editor --to team/payments --env staging
 ```
 
 ## Coding Agents
@@ -134,8 +134,8 @@ Every look, read, change and backup made through Planton is a line, written befo
 Item changes and backups DynamoDB has made also appear in **Organization Activity** for the people who read every line, each opening its line. The table's **Access Log** tab lists its own lines; Owners, Infrastructure Admins and Auditors read everyone's, anyone else their own. Writes made outside Planton are in AWS CloudTrail.
 
 ```bash
-planton dynamodb access-log orders --env prod --since 168h
-planton dynamodb access-log orders --env prod --act change-items
+planton aws dynamodb access-log orders --env prod --since 168h
+planton aws dynamodb access-log orders --env prod --act change-items
 ```
 
 ## What Planton Needs in AWS
