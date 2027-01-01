@@ -4338,3 +4338,159 @@ questions:
       - skill: planton
         file: references/cloud.firebase-authentication.md
         pattern: 'they are the project''s, never one tenant''s, and Cloud Monitoring keeps six weeks of them'
+  - id: developer-asks-why-nothing-reaches-the-pubsub-dead-letter-topic
+    persona: developer
+    question: >
+      One order keeps coming back to orders-worker, the subscription's dead-letter policy says 5 attempts, but
+      orders-dead is empty. Is dead lettering broken, and can you read what's stuck?
+    answer: >
+      Likely: Pub/Sub's service agent needs Subscriber on the subscription and Publisher on the dead-letter topic,
+      and without them Pub/Sub keeps counting attempts past the limit and moves nothing. `planton pubsub
+      subscription` leads with Dead Lettering Isn't Working, naming the account and the grant none was found for,
+      "no grant found on the subscription or its project" (a folder or organization grant can't be seen, so never
+      "missing"). The agent doesn't pull the stuck order: a pull spends a delivery attempt and hides it from the
+      subscribers, and pulling is the person's act, never an agent's.
+    checks:
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'Without them Pub/Sub keeps counting delivery attempts past the limit and moves nothing\.'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: '"no grant found on the subscription or its project"'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'A coding agent never pulls, gives back or acknowledges a subscription''s messages'
+  - id: platform-engineer-lets-a-developer-look-at-pubsub-in-one-environment
+    persona: platform-engineer
+    question: >
+      Let Priya look at our Pub/Sub subscriptions in prod without making her a Developer. Can her coding agent
+      read the dead letters?
+    answer: >
+      Looking is one permission held in the component's environment: grant Pub/Sub Observer on prod with
+      `planton grant pubsub-observer --to priya@acme.com --env prod`, which an Access Admin or an Organization
+      Owner gives. Observer reads no message. Reading a dead-letter topic's reader is inspect, Pub/Sub Reader;
+      with it her agent inspects through the CLI, since no MCP tool returns a message, and every message is
+      given back before the answer. The agent never pulls, gives back or acks.
+    checks:
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'planton grant pubsub-observer --to priya@acme\.com --env prod'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: '\| Inspect a dead-letter topic''s reader \| Pub/Sub Reader, Pub/Sub Editor, Developer, Organization Owner \|'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'No MCP tool returns a message'
+  - id: wary-engineer-asks-whether-looking-at-pubsub-disturbs-the-subscribers
+    persona: wary platform engineer
+    question: >
+      If Planton looks at our orders-worker subscription, does that take messages from our worker, and can it
+      change the subscription?
+    answer: >
+      Looking pulls nothing: it reads the subscription's settings, its IAM policies reduced to yes or no for
+      Pub/Sub's service agent, and Cloud Monitoring's counts. Pub/Sub has no read that leaves a message alone,
+      which is why taking messages is a separate act a person makes, asked first with its cost. Settings change
+      only through the component and its plan, and Planton never detaches a subscription.
+    checks:
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'Looking reads the subscription''s settings, its IAM policies reduced to yes or no'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'Pub/Sub has no read that leaves a message alone\.'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'Planton never detaches a subscription'
+  - id: developer-asks-the-agent-to-purge-a-pubsub-subscription
+    persona: developer
+    question: >
+      A bad deploy put 200 broken orders on orders-worker in prod. Empty the subscription for me.
+    answer: >
+      The agent never purges: the server refuses a coding agent every publish, purge, replay and snapshot,
+      whatever role its person holds. It explains first: a purge acks every message waiting when it runs, and
+      any published before it lands. Whether it can be undone depends on what is kept: a replay to a time
+      before the purge brings the messages back when the subscription keeps acked messages or its topic keeps
+      what's published, re-sending every message acked since too; otherwise nothing can but a snapshot. It
+      states no count, since the backlog figures trail and miss short backlogs. Then it hands the person
+      `planton pubsub purge -r GcpPubSubSubscription/orders-worker --env prod --snapshot-first --reason "..."`,
+      which asks them first; a protected environment asks why.
+    checks:
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'Each of these changes what a subscriber gets, so a coding agent never makes one: the server refuses it, whatever role its person holds\.'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'planton pubsub purge -r GcpPubSubSubscription/orders-worker --env prod --snapshot-first --reason'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'a replay to a time before the purge brings the messages back, and with them every message acked after that time\. Otherwise "without a snapshot this can''t be undone"'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'never tell the person how many messages a purge will take'
+  - id: developer-asks-the-agent-to-replay-a-pubsub-subscription-since-a-fix
+    persona: developer
+    question: >
+      The fix for the poison orders shipped at 16:38 UTC. Replay orders-worker from then so the worker
+      processes everything again.
+    answer: >
+      The agent never replays; it may look first (`planton pubsub snapshots`, or MCP get_pubsub_subscription
+      with part snapshots) and then hands the person `planton pubsub replay -r
+      GcpPubSubSubscription/orders-worker --env prod --to-time 2026-12-31T16:38:00Z --snapshot-first`. It says
+      both halves: every message published since then that is still kept comes back at delivery attempt 1,
+      acked or not, dead letters included; and any message still waiting that Pub/Sub received before that time
+      is acknowledged. Planton offers a time only as far back as the subscription or its topic keeps messages;
+      on one that keeps nothing, only a snapshot can be replayed to.
+    checks:
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'planton pubsub replay -r GcpPubSubSubscription/orders-worker --env prod --to-time 2026-12-31T16:38:00Z --snapshot-first'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'And any message still waiting that Pub/Sub received before that time is acknowledged: say that half every time'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'On a subscription that keeps nothing, only a snapshot can be replayed to'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'A look, which an agent may run wherever its person may look'
+  - id: developer-asks-the-agent-to-send-a-pubsub-test-message
+    persona: developer
+    question: >
+      Send a test order to our orders topic in staging and tell me whether the worker and payments get it.
+    answer: >
+      Publishing is the person's act, never the agent's. The agent hands them `planton pubsub publish -r
+      GcpPubSubTopic/orders --env staging --data '...' --attribute kind=order`, which prints what the message
+      reaches before it sends, one subscription a line: Gets It, Retried (the push endpoint refuses, with
+      Google's code), Skips It (its filter doesn't match the attributes), or Can't Tell (Pub/Sub decides). It is
+      a real message, and if the topic gained or lost a subscription since, nothing is sent.
+    checks:
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'planton pubsub publish -r GcpPubSubTopic/orders --env staging --data'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: '\*\*Gets It\*\*, \*\*Retried\*\*'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: '\*\*The Topic''s Subscriptions Changed\*\* refuses and nothing is sent'
+  - id: wary-engineer-asks-whether-an-agent-can-purge-or-publish-to-pubsub
+    persona: wary platform engineer
+    question: >
+      If we give Planton's agent access, can it purge our production subscriptions or publish to our topics
+      on its own? And can a purge be undone?
+    answer: >
+      No: the server refuses a coding agent every publish, purge, replay and snapshot, whatever role its person
+      holds. A person with Pub/Sub Editor in that environment runs the command the agent hands them, a
+      protected environment asks why, and each act is an Access Log line and an Organization Activity card. A
+      purge is undone only by what is kept: a replay to before it when the subscription keeps acked messages or
+      its topic keeps what's published; otherwise only a snapshot taken first, which the purge offers.
+    checks:
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'The server refuses a coding agent every publish, purge, replay and snapshot, whatever role its person holds\.'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: '\| Publish, purge, replay, take or delete a snapshot \| Pub/Sub Editor, Developer, Organization Owner \|'
+      - skill: planton
+        file: references/cloud.pubsub.md
+        pattern: 'Otherwise only a snapshot taken first brings them back, which is why the purge offers one\.'

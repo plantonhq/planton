@@ -1,18 +1,18 @@
 ---
 title: Pub/Sub Topics and Subscriptions Through Planton
-description: A Pub/Sub topic or subscription Planton deployed (a GcpPubSubTopic or GcpPubSubSubscription component), read without a Google Cloud login. Covers whether a subscription's subscribers keep up (Dead Lettering Isn't Working, Dead Letters Are Being Lost, Push Endpoint Refusing, Dead Lettering, No Subscriber Connected, Falling Behind, At Least One Message Stuck, Keeping Up, Idle), its unacked messages and oldest unacked message with each reading's age, Google's delivery health, the dead-letter topic with the Pub/Sub service agent's two grants checked, a push endpoint's refusals by Google's code, a topic's subscriptions and publishers, Cloud Monitoring's lines, the settings beside Planton's record, reading a dead-letter topic's messages (inspect, which gives every message back), pulling, giving back and acknowledging messages (the person's acts, never an agent's), the Access Log, the MCP tools, who may do what, and what a refusal means. Read when someone asks whether messages are piling up, why a message keeps coming back, why nothing reaches the dead-letter topic, what the dead letters say, to acknowledge a poison message, why a push subscription gets 403s, or who reads a topic.
+description: A Pub/Sub topic or subscription Planton deployed (a GcpPubSubTopic or GcpPubSubSubscription component), read without a Google Cloud login. Covers whether a subscription's subscribers keep up (Dead Lettering Isn't Working, Dead Letters Are Being Lost, Push Endpoint Refusing, Dead Lettering, No Subscriber Connected, Falling Behind, At Least One Message Stuck, Keeping Up, Idle), its unacked messages and oldest unacked message with each reading's age, Google's delivery health, the dead-letter topic with the Pub/Sub service agent's two grants checked, a push endpoint's refusals by Google's code, a topic's subscriptions and publishers, Cloud Monitoring's lines, the settings beside Planton's record, reading a dead-letter topic's messages (inspect, which gives every message back), the snapshots a replay can go back to, pulling, giving back and acknowledging messages, publishing a test message, purging, replaying to a time or a snapshot, and taking or deleting a snapshot (the person's acts, never an agent's), the Access Log, the MCP tools, who may do what, and what a refusal means. Read when someone asks whether messages are piling up, why a message keeps coming back, why nothing reaches the dead-letter topic, what the dead letters say, to acknowledge a poison message, why a push subscription gets 403s, who reads a topic, to send a test message, to empty a subscription after a bad deploy, or to replay since a fix.
 ---
 
 # Pub/Sub Topics and Subscriptions Through Planton
 
-A person asks whether the subscribers keep up with their subscription, why one message keeps coming back, why nothing lands in the dead-letter topic, or what the dead letters say. Planton answers without a Google Cloud login: through `planton pubsub` on the CLI arm, through the platform's Pub/Sub tools on the platform-tools arm. Each read and act is judged in the component's environment and written to the organization's Access Log before Google is asked. A coding agent reads a dead-letter topic's messages through `planton pubsub inspect` only; pulling, giving back and acknowledging messages are the person's. Nothing here publishes a message. This reference is the craft; `cloud.exploration.md` holds the read-only rules every read here obeys.
+A person asks whether the subscribers keep up with their subscription, why one message keeps coming back, why nothing lands in the dead-letter topic, or what the dead letters say. Planton answers without a Google Cloud login: through `planton pubsub` on the CLI arm, through the platform's Pub/Sub tools on the platform-tools arm. Each read and act is judged in the component's environment and written to the organization's Access Log before Google is asked. A coding agent reads a dead-letter topic's messages through `planton pubsub inspect` only, and lists a subscription's snapshots; pulling, giving back, acknowledging, publishing, purging, replaying and taking or deleting a snapshot are the person's, handed to them as the exact command. This reference is the craft; `cloud.exploration.md` holds the read-only rules every read here obeys.
 
 ## Name it once
 
 - By its full name, as `gcloud pubsub` prints it: `planton pubsub subscription projects/acme-prod/subscriptions/orders-worker`, `planton pubsub topic projects/acme-prod/topics/orders`. Planton finds the component whose last deploy recorded it.
 - By the component: `-r GcpPubSubSubscription/<slug> --env <env>` or `-r GcpPubSubTopic/<slug> --env <env>`, or the whole `-r <org>/<env>/<Kind>/<slug>`. In a script, write the whole form.
 
-On the platform-tools arm, `find_pubsub_resources` lists the topics and subscriptions Planton deployed that the person may see; `get_pubsub_subscription` and `get_pubsub_topic` take `org`, `env` and `slug`, and `part` (overview, metrics with `range`, or settings). No MCP tool returns a message: messages are read through the CLI.
+On the platform-tools arm, `find_pubsub_resources` lists the topics and subscriptions Planton deployed that the person may see; `get_pubsub_subscription` and `get_pubsub_topic` take `org`, `env` and `slug`, and `part` (overview, metrics with `range`, or settings; a subscription also snapshots). No MCP tool returns a message or acts: messages are read through the CLI, and every act is the person's.
 
 A component not deployed yet or torn down is said so, and Google isn't asked. A topic or subscription deleted outside Planton, made again without Planton's label, or carrying another component's label is said so too: only what the component deployed is shown.
 
@@ -78,6 +78,62 @@ planton pubsub pull -r GcpPubSubSubscription/orders-worker --env prod --max 1 --
 - **Who:** Pub/Sub Editor or a Developer seat in the subscription's environment. In a protected environment only a grant made on that environment reaches it, and it asks why (`--reason`).
 - With no terminal the command refuses and shows the command with `--yes` added; `--yes` is the person's yes ahead of time, never the agent's.
 
+## What a replay can go back to: snapshots
+
+```bash
+planton pubsub snapshots -r GcpPubSubSubscription/orders-worker --env prod
+```
+
+A look, which an agent may run wherever its person may look: every snapshot on the subscription's topic, newest expiry first, each with the subscription it was taken for ("This subscription", another component, or "Made outside Planton"), who took it through Planton and when, when Pub/Sub deletes it ("(within the hour)" when a replay to it may soon fail), and whether the person may delete it here. A snapshot taken for a subscription the person can't see is counted ("2 more belong to subscriptions you can't see"), never named. A snapshot lives up to 7 days, less the age of its oldest message. Any subscription on the topic can replay to one; only one taken for this subscription can be deleted here, so one team never deletes another's way back. On the platform-tools arm, `get_pubsub_subscription` with `part: snapshots` reads the same.
+
+## Publish, purge and replay are the person's
+
+Each of these changes what a subscriber gets, so a coding agent never makes one: the server refuses it, whatever role its person holds. When the person needs one, teach before you hand it over: say what it will do in this subscription's own numbers, what it can't undo, and what Planton records, then give them the exact command. Each command reads what the act reaches first, says it, and asks; with no terminal it refuses and shows the command with `--yes` added, and `--yes` is the person's yes, never yours. After they run it, read the result with them: a look (`planton pubsub subscription`, `planton pubsub snapshots`) tells them where things stand.
+
+**Publish a test message** to check a topic end to end:
+
+```bash
+planton pubsub publish -r GcpPubSubTopic/orders --env staging --data '{"order": 251}' --attribute kind=order
+```
+
+- **It prints what the message reaches before it sends**, one subscription a line: **Gets It**, **Retried** (its push endpoint refuses, with Google's code, so Pub/Sub keeps retrying it), **Skips It** (its filter doesn't match the attributes, with the filter), or **Can't Tell** (its filter uses something Planton doesn't evaluate, so Pub/Sub decides). It is a real message: every subscription whose filter it matches gets it.
+- **Data** from `--data`, `--data-file` or `--data-file -` (standard input); `--attribute key=value`, repeated; `--ordering-key` for ordered subscriptions. Pub/Sub takes at most 10,485,760 bytes in one publish, counting the data as base64 with the attributes and the ordering key: about 7.5 MB of data. One that doesn't fit is refused before anything is sent.
+- **It publishes to the subscriptions it showed.** If the topic gained or lost one since, **The Topic's Subscriptions Changed** refuses and nothing is sent; running it again looks again.
+- **It is judged** in the topic's environment and in every environment owning one of its subscriptions, and a protected one asks why (`--reason`). The answer is Pub/Sub's message id: Pub/Sub took it, which says nothing yet of its deliveries.
+
+**Purge** a subscription after a bad deploy:
+
+```bash
+planton pubsub purge -r GcpPubSubSubscription/orders-worker --env prod --snapshot-first --reason "Bad deploy sent 200 broken orders"
+```
+
+- **It acks every message waiting when it runs**, and any published before it lands. It is a seek to now, which takes up to a minute to take full effect.
+- **Say whether it can be undone before they run it.** When the subscription keeps acked messages, or its topic keeps what's published, a replay to a time before the purge brings the messages back, and with them every message acked after that time. Otherwise "without a snapshot this can't be undone". `--snapshot-first` takes a snapshot first, so they can come back to exactly this point: two acts with one reason, and a refused snapshot purges nothing. If the purge then fails, the snapshot stays, and `--snapshot-name <name>` without `--snapshot-first` runs the purge again naming it.
+- **It states no count.** Cloud Monitoring's backlog figures trail by minutes and miss short backlogs, so never tell the person how many messages a purge will take.
+
+**Replay** to a time or to a snapshot, once a fix ships:
+
+```bash
+planton pubsub replay -r GcpPubSubSubscription/orders-worker --env prod --to-time 2026-12-31T16:38:00Z --snapshot-first
+planton pubsub replay -r GcpPubSubSubscription/orders-worker --env prod --to-snapshot orders-worker-20261231-165210
+```
+
+- **To a time:** every message published since then that the subscription or its topic still keeps comes back to its subscribers at delivery attempt 1, acked or not, dead letters included. And any message still waiting that Pub/Sub received before that time is acknowledged: say that half every time, since the Google Cloud console never does. The oldest waiting age is said only as "at least, as of", never as none waiting.
+- **Only as far back as Pub/Sub keeps messages.** A time earlier than the subscription (when it keeps acked messages) or its topic reaches is refused with how far back it reaches. On a subscription that keeps nothing, only a snapshot can be replayed to: a seek into the past there "succeeds" and brings nothing back.
+- **It names the messages dead-lettered in the window** that it sends again, from Cloud Monitoring. Pub/Sub can't count in advance what a replay sends, so never give a total.
+- **To a snapshot:** the subscription's messages become what they were when it was taken, plus everything published since. One taken for another subscription restores that subscription's point, and the question says so.
+
+**Take or delete a snapshot:**
+
+```bash
+planton pubsub snapshots take -r GcpPubSubSubscription/orders-worker --env prod --name orders-worker-before-fix
+planton pubsub snapshots delete -r GcpPubSubSubscription/orders-worker --env prod orders-worker-before-fix
+```
+
+A snapshot is named `<subscription>-<yyyymmdd-hhmmss>` when `--name` is left out, and labelled with the subscription's component. Pub/Sub refuses one that would expire within the hour. Only a snapshot taken for this subscription is deleted here: one taken outside Planton is deleted where it was taken.
+
+**Who:** Pub/Sub Editor or a Developer seat in the environment; a protected environment asks why (`--reason`). Each act is a line in the organization's Access Log before Google is asked, and a card in Organization Activity.
+
 ## Metrics
 
 ```bash
@@ -96,15 +152,16 @@ Each setting Pub/Sub applies (delivery type, push endpoint, acknowledgement dead
 
 ## Who may do what
 
-Three acts, each its own permission, held in the component's environment:
+Three permissions, held in the component's environment:
 
 | Act | Who, by default | In a protected environment |
 |---|---|---|
-| Look (verdict, backlog, dead-letter setup, topic, metrics, settings) | Pub/Sub Observer, Pub/Sub Reader, Pub/Sub Editor, Developer, Organization Owner, Infrastructure Admin, Auditor, Release Approver | As anywhere |
+| Look (verdict, backlog, dead-letter setup, topic, metrics, settings, snapshots) | Pub/Sub Observer, Pub/Sub Reader, Pub/Sub Editor, Developer, Organization Owner, Infrastructure Admin, Auditor, Release Approver | As anywhere |
 | Inspect a dead-letter topic's reader | Pub/Sub Reader, Pub/Sub Editor, Developer, Organization Owner | As anywhere |
 | Pull, and keep holding, give back or acknowledge what the pull holds | Pub/Sub Editor, Developer, Organization Owner | Only a grant made on that environment, and it asks why (`--reason`) |
+| Publish, purge, replay, take or delete a snapshot | Pub/Sub Editor, Developer, Organization Owner | Only a grant made on that environment, and it asks why (`--reason`) |
 
-**A coding agent** looks and inspects wherever its holder may, and never pulls, gives back or acknowledges. Tell the person before trying when you expect a refusal. Granting a role is the person's (an Access Admin or an Organization Owner); give them the command, which shows the role's rules and asks before it saves:
+**A coding agent** looks (snapshots included) and inspects wherever its holder may, and never pulls, gives back, acknowledges, publishes, purges, replays, or takes or deletes a snapshot. Tell the person before trying when you expect a refusal. Granting a role is the person's (an Access Admin or an Organization Owner); give them the command, which shows the role's rules and asks before it saves:
 
 ```bash
 planton grant pubsub-observer --to priya@acme.com --env prod
@@ -120,28 +177,31 @@ Without `--env` the grant covers the whole organization.
 planton pubsub access-log projects/acme-prod/subscriptions/orders-worker --since 168h
 ```
 
-Every look and act is a line in the organization's Access Log before Google is asked, with who (and whether a coding agent acted), the act, the subscription or topic, the project, the connection, and how it ended. An inspect, pull, keep holding, give-back or ack names its messages by id with their delivery attempts and sizes, how many Pub/Sub read, pulled, held, gave back or acknowledged, and the reason; never a message's data, an attribute's value or an ack id. `--act look|inspect|pull|keep-holding|give-back|ack` narrows to one act (`planton pubsub access-log --act ack` answers who acknowledged messages). An act whose line can't be written doesn't happen. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
+Every look and act is a line in the organization's Access Log before Google is asked, with who (and whether a coding agent acted), the act, the subscription or topic, the project, the connection, and how it ended. An inspect, pull, keep holding, give-back or ack names its messages by id with their delivery attempts and sizes, how many Pub/Sub read, pulled, held, gave back or acknowledged, and the reason. A publish names the data's size, the attributes' names, the subscriptions shown and Pub/Sub's message id; a purge or replay where it went back to and the snapshot taken first; a snapshot its name. Never a message's data, an attribute's value, the ordering key or an ack id. `--act look|inspect|pull|keep-holding|give-back|ack|publish|purge|replay|take-snapshot|delete-snapshot` narrows to one act (`planton pubsub access-log --act purge` answers who purged). An act whose line can't be written doesn't happen. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
 
 ## The platform-tools arm
 
 | Tool | What it answers |
 |---|---|
 | `find_pubsub_resources` | The organization's topics and subscriptions Planton deploys |
-| `get_pubsub_subscription` | `part`: overview, metrics or settings |
+| `get_pubsub_subscription` | `part`: overview, metrics, settings or snapshots |
 | `get_pubsub_topic` | `part`: overview, metrics or settings |
 | `list_pubsub_access_entries` | The Access Log's Pub/Sub lines |
 
-Every tool only looks, and none returns a message. Inspect is the CLI's.
+Every tool only looks, and none returns a message or acts. Inspect is the CLI's, and every act is the person's.
 
 ## When Google refuses
 
-"Google refused … pubsub.subscriptions.get" (or `pubsub.topics.get`, `pubsub.subscriptions.getIamPolicy`, `pubsub.topics.getIamPolicy`, `resourcemanager.projects.getIamPolicy`, `monitoring.timeSeries.list`) means the connection's grant lacks Google Cloud Pub/Sub Operations: an Owner or Infrastructure Admin uses Update the Grant on the connection. No Planton role fixes it. A grant made before the message acts may lack `pubsub.subscriptions.consume`. A part Google refuses on its own (an IAM policy, Cloud Monitoring) is named while the rest reads, and a grant Planton couldn't read says "couldn't read", never "none found". Throttling is the project's own quota, shared with the person's console; ask again shortly.
+"Google refused … pubsub.subscriptions.get" (or `pubsub.topics.get`, `pubsub.subscriptions.getIamPolicy`, `pubsub.topics.getIamPolicy`, `resourcemanager.projects.getIamPolicy`, `monitoring.timeSeries.list`) means the connection's grant lacks Google Cloud Pub/Sub Operations: an Owner or Infrastructure Admin uses Update the Grant on the connection. No Planton role fixes it. A grant made before the message acts may lack `pubsub.subscriptions.consume`; one made before publish, purge and replay may lack `pubsub.topics.publish` or the snapshot permissions (`pubsub.snapshots.create`, `pubsub.snapshots.seek`, `pubsub.snapshots.delete`). A part Google refuses on its own (an IAM policy, Cloud Monitoring) is named while the rest reads, and a grant Planton couldn't read says "couldn't read", never "none found". Throttling is the project's own quota, shared with the person's console; ask again shortly.
 
-**Pub/Sub's Answer Didn't Come Back** means Pub/Sub may or may not have done the act, and the sentence says when any message it took is sent again. Planton never asks again by itself. Never pull again to find out, since another pull spends each message's delivery attempt a second time: read the subscription with `planton pubsub subscription` instead.
+**Pub/Sub's Answer Didn't Come Back** means Pub/Sub may or may not have done the act, and the sentence says when any message it took is sent again. Planton never asks again by itself. Never pull again to find out, since another pull spends each message's delivery attempt a second time: read the subscription with `planton pubsub subscription` instead. A publish that didn't come back may or may not have been published, and a second publish is a second message.
 
 ## When the person is wary
 
 - **"Can an agent read our messages?"** Only a dead-letter topic's reader nothing acts on, through `planton pubsub inspect`, which gives every message back before it answers, and only where its person holds Pub/Sub Reader. No MCP tool returns a message, and an agent never pulls or acknowledges.
 - **"Does looking disturb the subscribers?"** No. Looking reads the subscription's settings, its IAM policies reduced to yes or no for Pub/Sub's service agent, and Cloud Monitoring's counts; it pulls nothing. The policies themselves never leave their project.
 - **"Can Planton change the subscription behind our back?"** No. Its settings change only through the component and its plan; Planton never detaches a subscription or changes who may use it.
+- **"Can your agent purge or publish to our production subscriptions?"** No. The server refuses a coding agent every publish, purge, replay and snapshot, whatever role its person holds. A person with Pub/Sub Editor in that environment runs the command the agent hands them, a protected environment asks them why, and each act is an Access Log line and an Organization Activity card.
+- **"Can a purge be undone?"** Only by what is kept: a replay to a time before it brings the messages back when the subscription keeps acked messages or its topic keeps what's published, and then re-sends every message acked since too. Otherwise only a snapshot taken first brings them back, which is why the purge offers one.
+- **"Will a replay flood our worker?"** It sends everything kept since the time back to the running subscribers at delivery attempt 1, dead letters included, and acknowledges anything older still waiting. Planton says both before it runs and offers only the times Pub/Sub can really replay.
 - **"How do I cut it off?"** Remove a person's or team's role grant in Planton. Narrow or delete the connection's grant in their own Google Cloud project to stop Planton reaching Pub/Sub at all.
