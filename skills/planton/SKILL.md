@@ -71,12 +71,7 @@ Whichever arm you are on, the arm is YOUR concern: the user never hears tool inv
 
 ## Chart anatomy and the folder check
 
-A chart is `Chart.yaml` (identity, an InfraChart manifest), `values.yaml`
-(the parameters users can set, with defaults), and `templates/` (YAML
-manifests with Jinja placeholders, several per file separated by `---`,
-subdirectories fine). `references/infra.worked-example.md` shows the tree
-and a complete small chart; read `references/infra.chart-format.md` before
-writing either file.
+A chart is `Chart.yaml` (identity, an InfraChart manifest), `values.yaml` (the parameters users can set, with defaults), and `templates/` (YAML manifests with Jinja placeholders, several per file separated by `---`, subdirectories fine). `references/infra.worked-example.md` shows the tree and a complete small chart; read `references/infra.chart-format.md` before writing either file.
 
 **One check before anything else: what IS this folder?** Two looks -- `ls
 .planton/ 2>/dev/null` (a hidden directory the HOST writes; its files never
@@ -428,6 +423,7 @@ Read the file whose "Read when" matches the moment; never answer from memory wha
 | `references/cloud.sqs-queues.md` | An Amazon SQS queue Planton deployed: the verdict (Failing, Not Deleting, Falling Behind, Keeping Up, Idle, a dead-letter queue Planton can't read), counts and the oldest message, the dead-letter queue on the source's page, consumers checked against AWS's two recommendations and the producers Planton knows, metrics, settings beside Planton's record, the policy in words, inspecting a dead-letter queue's messages (every one given back), poll, return and delete, send, purge and redrive (the person's), a dead-letter queue's redrive history and whether failures still arrive, the Access Log, the MCP tools, who may do what (SQS Viewer, Reader, Editor, Developer, the agent rule) |
 | `references/cloud.eventbridge.md` | Amazon EventBridge Planton deployed: a bus's rules and whether each target accepts their events (a queue's key, `alias/aws/sqs`), a rule changed outside Planton, why a rule doesn't fire, testing a sample event against a pattern without sending it, a schedule's next runs in its own zone and whether its role can deliver, metrics and the bus log, sending a test event (the person's act), the Access Log, the MCP tools, who may do what (EventBridge Viewer, Reader, Editor, Developer, the agent rule) |
 | `references/cloud.cloud-tasks-queues.md` | A Cloud Tasks queue Planton deployed: whether it is moving (Running, Paused, Disabled; Google's estimates, answered in the last minute failures included; "Slowed by the handler"), where tasks go and who signs them, tasks with each one's last response ("Unavailable · 503", "Timed out · no answer in 15s"), a task's attempts, where a task went (the queue's log, the Cloud Run handler's refused calls), reading a task's data (the CLI only, recorded, credentials fingerprinted), metrics, settings beside Planton's record and a pause made outside Planton, the Access Log, the MCP tools, who may do what (Cloud Tasks Observer, Reader, Developer, the agent rule) |
+| `references/cloud.pubsub.md` | A Pub/Sub topic or subscription Planton deployed (a GcpPubSubTopic or GcpPubSubSubscription component), read without a Google Cloud login: whether a subscription's subscribers keep up, why a message keeps coming back, why nothing lands in the dead-letter topic, what the dead letters say, `planton pubsub` and the MCP tools |
 
 ### Service delivery (`service.*`)
 
