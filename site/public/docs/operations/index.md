@@ -258,6 +258,18 @@ The SNS topics Planton deployed open from the topic's component, or from any of 
 
 See [Amazon SNS Topics](/docs/operations/sns-operations) for the full reference.
 
+### Firebase Authentication
+
+The users of an app whose sign-in Planton deployed open from the GcpIdentityPlatformConfig component, with nobody needing a Google Cloud login:
+
+- **Find a user** — Search by a whole email, phone number or UID, or browse 50 at a time, newest first; a user's page says whether they can sign in and why not
+- **Why a sign-in failed** — Identity Platform's request logs, live or over a range, with `INVALID_LOGIN_CREDENTIALS` explained
+- **Act on a user** — Disable (which also signs them out everywhere), Enable, Sign Out Everywhere and Delete, each asking why in a protected environment
+- **Sign-in method and usage** — The providers, domains and tenants as Google holds them, and this month's active users and SMS
+- **Who may do what** — Firebase Authentication Viewer, Reader and Editor by environment, and every read and act in the Access Log
+
+See [Firebase Authentication](/docs/operations/firebase-auth-operations) for the full reference.
+
 ### Cloudflare D1
 
 The D1 databases Planton deployed open from the component that deploys them, with nobody needing a Cloudflare login:
