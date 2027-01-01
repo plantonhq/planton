@@ -135,6 +135,19 @@ The Compute Engine VMs and managed instance groups Planton deployed open from th
 
 See [Compute Engine Operations](/docs/operations/compute-engine-operations) for the full reference.
 
+### Amazon EC2
+
+The EC2 instances and Auto Scaling groups Planton deployed open from the component that deploys them, with nobody needing an AWS login:
+
+- **Is it healthy** — Its state; its three status checks, and for a failed one, whose side it's on and AWS's remedy; what AWS scheduled; and CloudWatch's alarms and charts
+- **Why it won't boot** — What it printed to its serial console, and its screenshot
+- **A shell** — On a Linux instance, in the browser or the terminal through Session Manager, with no SSH key or open port. Planton checks everything the shell needs before it opens
+- **Power** — Stop, Start and Reboot from **Instance State**; the instance type and a group's capacity change through the component
+- **A group** — Whether it is at its desired capacity, its instances with AWS's lifecycle and health, and its scaling activity with AWS's cause
+- **Who may do what** — EC2 Viewer and EC2 Operator by environment, and every act in the Access Log
+
+See [EC2 Operations](/docs/operations/ec2-operations) for the full reference.
+
 ### Azure Container Apps
 
 The Azure container apps and Container Apps jobs Planton deployed open from the service or component that deploys them, with nobody needing an Azure login:
@@ -237,7 +250,7 @@ Cloud Ops extends beyond Kubernetes with resource listing operations across thre
 
 | Provider | Operations |
 |----------|-----------|
-| **AWS** | List EC2 instances (with filters); browse, read, upload and delete objects in an S3 bucket Planton deployed |
+| **AWS** | Open the EC2 instances and Auto Scaling groups Planton deployed; browse, read, upload and delete objects in an S3 bucket Planton deployed |
 | **GCP** | List Compute Engine instances; open the Cloud Storage buckets Planton deployed |
 | **Azure** | List Virtual Machines; browse, read, upload, delete and undelete blobs in a storage account Planton deployed, and see who can reach it |
 
@@ -275,6 +288,7 @@ This architecture means:
 - [ECS Operations](/docs/operations/ecs-operations) — The ECS service page: tasks, logs, metrics, changes, shells, who may do what and the Access Log
 - [Cloud Run Operations](/docs/operations/cloud-run-operations) — Cloud Run services, jobs and worker pools: serving, logs, traffic, executions, who may do what and the access log
 - [Compute Engine Operations](/docs/operations/compute-engine-operations) — Compute Engine VMs and managed instance groups: health, the serial port, a shell, power, a group's VMs, who may do what and the access log
+- [EC2 Operations](/docs/operations/ec2-operations) — Amazon EC2 instances and Auto Scaling groups: health, the system log, a Session Manager shell, power, a group's capacity and activity, who may do what and the access log
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
 - [Web Apps Operations](/docs/operations/web-apps-operations) — Azure App Service web apps: serving, instances, metrics, logs, console, restart, stop, start and wake, who may do what and the access log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log

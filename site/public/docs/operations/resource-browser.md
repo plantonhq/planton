@@ -13,53 +13,36 @@ tags:
 
 # Resource Browser
 
-Beyond Kubernetes, Cloud Ops provides resource listing operations across AWS, GCP, and Azure. List EC2 instances, Compute Engine VMs and Azure VMs, and open the Amazon S3 buckets, Cloud Storage buckets and Azure storage accounts Planton deployed — all from the Planton CLI, all routed through the secure tunnel without distributing cloud console credentials.
+Beyond Kubernetes, Cloud Ops lists the Compute Engine VMs and Azure VMs in a cloud account, and opens the EC2 instances, Auto Scaling groups, Amazon S3 buckets, Cloud Storage buckets and Azure storage accounts Planton deployed — all from the Planton CLI, through the runner's secure connection, without handing out cloud console credentials.
 
 ## Why It Matters
 
-Infrastructure administrators typically need to check resource state across multiple cloud accounts and providers — a quick look at which EC2 instances are running, how many storage buckets exist, or whether Azure VMs are healthy. Without Cloud Ops, this means switching between three cloud consoles, each with their own credentials and IAM policies.
+Infrastructure administrators typically need to check resource state across multiple cloud accounts and providers — a quick look at which Compute Engine VMs are running, how many storage buckets exist, or whether Azure VMs are healthy. Without Cloud Ops, this means switching between three cloud consoles, each with their own credentials and IAM policies.
 
 Cloud Ops collapses this into a single CLI interface. The credentials stay in customer infrastructure (on the Planton Runner), and the administrator's access is controlled through Planton's connection authorization model rather than per-provider IAM.
 
 <!-- SCREENSHOT: Resource browser CLI output
   Page: Terminal / CLI
-  Action: Show the output of a planton aws ec2 describe-instances command in table format
-  Focus: The tabular output showing instance IDs, types, states, and regions
-  Alt: CLI output of planton aws ec2 describe-instances showing EC2 instances in table format with status indicators
+  Action: Show the output of planton gcp compute instances list --project acme-prod in table format
+  Focus: The Name, Zone, Machine Type, Status, Internal IP and External IP columns
+  Alt: CLI output of planton gcp compute instances list showing Compute Engine instances in a table
 -->
 
 ## AWS Operations
 
-### List EC2 Instances
+### Amazon EC2 Instances and Auto Scaling Groups
 
-List EC2 instances with optional filters:
-
-```bash
-planton aws ec2 describe-instances --connection aws-prod --region us-east-1
-```
-
-The `describe-instances` command (also aliased as `ls`) accepts the following flags:
-
-| Flag | Required | Default | Description |
-|------|----------|---------|-------------|
-| `--region` | Yes | — | AWS region to query |
-| `--connection` | No | — | AWS connection slug (uses default if empty) |
-| `--env` | No | — | Environment slug for default connection resolution |
-| `--instance-ids` | No | — | Specific instance IDs to describe |
-| `--filters` | No | — | Filter expressions in `Name=value` format |
-| `--output` | No | table | Output format: `table`, `json`, `yaml` |
-
-Filter examples:
+An EC2 instance or Auto Scaling group Planton deployed opens from the **More** menu of its component's page with **Open in Amazon EC2**, and from the terminal:
 
 ```bash
-# List only running instances
-planton aws ec2 ls --connection aws-prod --region us-east-1 \
-  --filters "instance-state-name=running"
-
-# Filter by instance type
-planton aws ec2 ls --connection aws-prod --region us-west-2 \
-  --filters "instance-type=t3.medium"
+planton ec2 status ledger-sync --env staging
+planton ec2 system-log ledger-sync --env staging
+planton ec2 reboot ledger-sync --env staging
+# An Auto Scaling group's scaling activity, with AWS's cause
+planton ec2 activity -r AwsAutoScalingGroup/ledger-workers --env staging --cause
 ```
+
+Looking at an instance or a group, and reading an instance's system log, take EC2 Viewer or more. Stopping, starting, rebooting and opening a shell take EC2 Operator. Both are granted in the environment of the component that deploys it. Each act is recorded in your organization's Access Log before it runs. See [EC2 Operations](/docs/operations/ec2-operations) for the full reference.
 
 ### Amazon S3 Buckets
 
@@ -170,11 +153,11 @@ All resource browser commands follow the same connection resolution pattern. Whe
 This means you can skip the `--connection` flag entirely if you have [default connections](/docs/connections/default-connections) configured:
 
 ```bash
-# Uses the org-level default AWS connection
-planton aws ec2 ls --region us-east-1
+# Uses the org-level default GCP connection
+planton gcp compute instances list --project acme-prod
 
-# Uses the environment-level default AWS connection for prod
-planton aws ec2 ls --env prod --region us-east-1
+# Uses the environment-level default GCP connection for prod
+planton gcp compute instances list --env prod --project acme-prod
 ```
 
 ## Current Scope
