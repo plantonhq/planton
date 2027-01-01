@@ -37,6 +37,15 @@ spec:
         reach: target
         privilege: ordinary
         notes: A service-side check, not a module API call -- creating a subscription authorizes pubsub.topics.attachSubscription on the topic it consumes from, which lives in ANOTHER project in cross-project setups (the subscription's project alone is not enough). Grant it on the topic's project.
+      - purpose: PublishToDeadLetterTopic
+        permissions:
+          - pubsub.topics.publish
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: dead_letter_policy.dead_letter_topic
+        notes: A service-side check, not a module API call and never a publish -- creating a subscription with a dead-letter policy, or updating one to set it, authorizes pubsub.topics.publish on the dead-letter topic for the principal making the call, and refuses it with "Principal initiating the request does not have pubsub.topics.publish permission on the requested dead letter topic (or the topic may not exist)" otherwise. Measured live; the e2e lane cannot compose a second topic, so it stays derived. The grant reaches the connection's own project; a dead-letter topic in another project needs the same permission granted there. This is the deployer's permission; the Pub/Sub service agent's Subscriber on the subscription and Publisher on the dead-letter topic are separate grants that delivery needs.
       - purpose: ActAsPushIdentity
         permissions:
           - iam.serviceAccounts.actAs

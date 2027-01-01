@@ -28,7 +28,7 @@ When you deploy this Infra Component, the IaC module provisions:
 - **An existing Pub/Sub topic** to subscribe to. Provide the fully qualified topic ID or reference a GCP Pub/Sub Topic Infra Component. The module enables the Pub/Sub API itself — no manual API setup is needed.
 - **BigQuery Data Editor role** on the target table for the writing identity (only for BigQuery delivery) — the Pub/Sub service agent by default, or the `serviceAccountEmail` you set.
 - **Storage Object Creator role** on the target bucket for the writing identity (only for Cloud Storage delivery).
-- **Dead-letter grants** (only for `deadLetterPolicy`) — the Pub/Sub service agent needs Subscriber on this subscription and Publisher on the dead-letter topic.
+- **Dead-letter grants** (only for `deadLetterPolicy`) — the Pub/Sub service agent needs Subscriber on this subscription and Publisher on the dead-letter topic. Creating the subscription also needs the deploying identity to hold `pubsub.topics.publish` on the dead-letter topic, which Google checks at create; the connection's grant carries it for a topic in the connection's own project.
 
 ## Deploy
 
@@ -89,7 +89,7 @@ These are the most important decisions when configuring a Pub/Sub subscription. 
 
 **Acknowledgement deadline** — Set `ackDeadlineSeconds` (10-600, default 10) to control how long Pub/Sub waits for an acknowledgement before redelivering a message. Set higher for long-running processing tasks. Too low causes unnecessary redeliveries; too high delays retry on actual failures.
 
-**Dead-letter handling** — Configure `deadLetterPolicy` with a dead-letter topic and `maxDeliveryAttempts` (5-100) to route unprocessable messages instead of retrying indefinitely. The Pub/Sub service account needs Subscriber permissions on this subscription and Publisher permissions on the dead-letter topic.
+**Dead-letter handling** — Configure `deadLetterPolicy` with a dead-letter topic and `maxDeliveryAttempts` (5-100) to route unprocessable messages instead of retrying indefinitely. The Pub/Sub service account needs Subscriber permissions on this subscription and Publisher permissions on the dead-letter topic. The identity that deploys it must be able to publish to the dead-letter topic; for a topic in another project, grant `pubsub.topics.publish` there.
 
 **Exactly-once delivery** — Set `enableExactlyOnceDelivery: true` to guarantee each message is delivered exactly once within the ack deadline window. Adds latency to acknowledgement processing. Does not prevent duplicates from publishers sending the same message multiple times.
 

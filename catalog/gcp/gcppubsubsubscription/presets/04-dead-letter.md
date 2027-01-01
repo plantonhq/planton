@@ -21,6 +21,9 @@ A pull subscription hardened for payment-grade processing:
 - The Pub/Sub service agent needs Subscriber on this subscription and
   Publisher on the DLQ topic (grant with `GcpProjectIamMember` or
   topic-level grants).
+- The identity deploying it needs `pubsub.topics.publish` on `payments-dlq`,
+  which Google checks at create. The connection's grant carries it when
+  `payments-dlq` is in the connection's own project.
 - Attach a subscription to `payments-dlq` — dead-lettered messages are
   lost if nothing consumes them.
 

@@ -38,6 +38,10 @@ monitoring subscription on the dead-letter topic itself — an unwatched
 dead-letter topic is where failures go to be forgotten. The Pub/Sub
 service agent needs Subscriber here and Publisher on the dead-letter
 topic; grant both with the additive `GcpProjectIamMember` pattern.
+Google also checks, when it creates the subscription, that the identity
+deploying it may publish to the dead-letter topic; the connection's grant
+covers that for a topic in the connection's own project, and a topic in
+another project needs `pubsub.topics.publish` granted there.
 
 ## Retention, replay, and the expiration trap
 

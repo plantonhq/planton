@@ -78,6 +78,10 @@ Use GcpPubSubSubscription when you need to:
   (`service-{PROJECT_NUMBER}@gcp-sa-pubsub.iam.gserviceaccount.com`) must have
   Subscriber permission on this subscription and Publisher permission on the
   dead-letter topic.
+  Creating the subscription also needs the deploying identity to hold
+  `pubsub.topics.publish` on the dead-letter topic: Google checks it at create
+  and whenever an update sets the policy. The connection's grant covers a topic
+  in its own project; a topic in another project needs it granted there.
 
 - **Exactly-once delivery** guarantees a message is not resent before its ack deadline
   expires. It does not prevent duplicates from the publisher side.
