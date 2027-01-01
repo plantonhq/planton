@@ -13,7 +13,7 @@ tags:
 
 # Resource Browser
 
-Beyond Kubernetes, Cloud Ops lists the Compute Engine VMs and Azure VMs in a cloud account, and opens the EC2 instances, Auto Scaling groups, Amazon S3 buckets, Cloud Storage buckets and Azure storage accounts Planton deployed — all from the Planton CLI, through the runner's secure connection, without handing out cloud console credentials.
+Beyond Kubernetes, Cloud Ops lists the Compute Engine VMs and Azure VMs in a cloud account, and opens the EC2 instances, Auto Scaling groups, Azure virtual machines and scale sets, Amazon S3 buckets, Cloud Storage buckets and Azure storage accounts Planton deployed — all from the Planton CLI, through the runner's secure connection, without handing out cloud console credentials.
 
 ## Why It Matters
 
@@ -108,6 +108,21 @@ Looking at a bucket needs Cloud Storage Viewer; reading an object needs Cloud St
 ## Azure Operations
 
 The Azure commands use `planton azure` (or the alias `planton az`).
+
+### Azure Virtual Machines and Scale Sets
+
+A virtual machine or scale set Planton deployed opens from its component's page with **Open in Virtual Machines**, and from the terminal:
+
+```bash
+planton azure-vm show invoice-renderer --env staging
+planton azure-vm boot-log invoice-renderer --env staging --follow
+planton azure-vm ssh invoice-renderer --env staging
+planton azure-vm deallocate invoice-renderer --env staging
+planton azure-vm instances invoice-workers --env staging
+planton azure-vm activity invoice-workers --env staging
+```
+
+Looking at a VM or a scale set, or reading a VM's boot diagnostics, needs Azure VM Viewer; starting, restarting and stopping a VM and opening a shell on it need Azure VM Operator, in the component's environment. Each act is recorded in your organization's Access Log before Azure is asked. Nobody needs an Azure login. A shell goes through the Azure Bastion host that serves the VM's network. To list every VM in a subscription, Planton deployed or not, use `planton azure vm list` below. See [Azure Virtual Machines](/docs/operations/azure-vm-operations) for the full reference.
 
 ### List Virtual Machines
 

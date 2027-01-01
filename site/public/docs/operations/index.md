@@ -172,6 +172,19 @@ The Azure App Service web apps Planton deployed open from the service or compone
 
 See [Web Apps Operations](/docs/operations/web-apps-operations) for the full reference.
 
+### Azure Virtual Machines
+
+The Azure virtual machines and virtual machine scale sets Planton deployed open from the component that deploys them, with nobody needing an Azure login:
+
+- **Is it healthy** — Its power state in the portal's words, the VM agent's last report, Resource Health, the security rules that reach it, its disks and Azure Monitor's charts
+- **Why it won't boot** — What it printed to its serial console, followed live, and its screenshot
+- **A shell** — On a Linux VM, in the browser or the terminal through Azure Bastion, signed in with Microsoft Entra, each thing it needs checked first
+- **Power** — Start, Restart and Stop (deallocate) as the portal's buttons; the size and a scale set's instance count change through the component
+- **A scale set's instances** — Each instance's health, automatic repairs and upgrades, and what Azure's Activity Log says made or removed it
+- **Who may do what** — Azure VM Viewer and Azure VM Operator by environment, and every act in the Access Log
+
+See [Azure Virtual Machines](/docs/operations/azure-vm-operations) for the full reference.
+
 ### Amazon S3
 
 The S3 buckets Planton deployed open from the component that deploys them, with nobody needing an AWS login:
@@ -252,7 +265,7 @@ Cloud Ops extends beyond Kubernetes with resource listing operations across thre
 |----------|-----------|
 | **AWS** | Open the EC2 instances and Auto Scaling groups Planton deployed; browse, read, upload and delete objects in an S3 bucket Planton deployed |
 | **GCP** | List Compute Engine instances; open the Cloud Storage buckets Planton deployed |
-| **Azure** | List Virtual Machines; browse, read, upload, delete and undelete blobs in a storage account Planton deployed, and see who can reach it |
+| **Azure** | List Virtual Machines; open the virtual machines and scale sets Planton deployed; browse, read, upload, delete and undelete blobs in a storage account Planton deployed, and see who can reach it |
 
 An S3 bucket, a Cloud Storage bucket and an Azure storage account Planton deployed open in developer mode: each person acts by their role in the bucket's environment. The other listings support admin mode only.
 
@@ -291,6 +304,7 @@ This architecture means:
 - [EC2 Operations](/docs/operations/ec2-operations) — Amazon EC2 instances and Auto Scaling groups: health, the system log, a Session Manager shell, power, a group's capacity and activity, who may do what and the access log
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
 - [Web Apps Operations](/docs/operations/web-apps-operations) — Azure App Service web apps: serving, instances, metrics, logs, console, restart, stop, start and wake, who may do what and the access log
+- [Azure Virtual Machines](/docs/operations/azure-vm-operations) — Azure virtual machines and scale sets: health, boot diagnostics, a shell through Azure Bastion, power, a scale set's instances, who may do what and the access log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log
