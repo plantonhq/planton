@@ -55,9 +55,19 @@ message GcpCloudSchedulerJobHttpTarget {
     message: "only one of oauth_token or oidc_token can be set, not both"
   };
 
-  // The full URI of the HTTP target.
-  // Required. Must be a valid HTTP or HTTPS URL.
-  string uri = 1 [(buf.validate.field).required = true];
+  // The full URI of the HTTP target: an HTTP or HTTPS URL. Accepts a
+  // literal URL or a reference; the default reference is a GcpCloudRun
+  // service's URL (status.outputs.url), so a schedule composed beside a
+  // Cloud Run service or function calls the one in its own environment
+  // without hard-coding a run.app address. Pair a Cloud Run target with
+  // oidc_token, whose service account holds roles/run.invoker on that
+  // service (GcpCloudRun iam_members), unless the service allows
+  // unauthenticated calls.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef uri = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = GcpCloudRun,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.url"
+  ];
 
   // HTTP request method.
   // If not specified, defaults to POST.

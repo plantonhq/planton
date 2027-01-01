@@ -31,7 +31,7 @@ how far that has progressed.
 | Supporting schema (pinned by this catalog's modules) | `google-beta@8.7.0` |
 | Kinds in the catalog | 187 |
 | Distinct provider resources consumed | 312 |
-| Spec fields authored across all kinds | 6417 |
+| Spec fields authored across all kinds | 6422 |
 | Module pins on `google` | `~> 8.3` × 187 |
 | Module pins on `google-beta` | `~> 8.3` × 7 |
 | Module pins on `random` | `~> 3.6` × 1 |
@@ -118,7 +118,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | GcpCloudComposerUserWorkloadsSecret | 6 | 4 | 2 | 0 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpCloudFunction | 75 | 43 | 17 | 15 | 0 | ✅ | ✅ pulumi, terraform |
 | GcpCloudIdentityGroup | 15 | 6 | 8 | 1 | 0 | ✅ | — |
-| GcpCloudRun | 153 | 27 | 102 | 18 | 6 | ❌ | ✅ pulumi, terraform |
+| GcpCloudRun | 153 | 32 | 101 | 14 | 7 | ❌ | ✅ pulumi, terraform |
 | GcpCloudRunDomainMapping | 10 | 1 | 9 | 0 | 0 | ✅ | — |
 | GcpCloudRunJob | 84 | 10 | 63 | 9 | 2 | ❌ | ✅ pulumi, terraform |
 | GcpCloudRunWorkerPool | 97 | 16 | 68 | 13 | 0 | ✅ | ✅ pulumi, terraform |

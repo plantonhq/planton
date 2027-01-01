@@ -263,6 +263,39 @@ func service(
 		}
 	}
 
+	// Additive IAM grants on the service, one role to one member each: most
+	// often roles/run.invoker for the identity a trigger calls as (a Pub/Sub
+	// push, an Eventarc trigger, a Cloud Scheduler job), so it may invoke
+	// this service and nothing else. Resource names key on (role, member),
+	// the grant's identity, matching the Terraform module's for_each keys.
+	for _, iamMember := range spec.IamMembers {
+		member := iamMember.Member.GetValue()
+		iamArgs := &cloudrunv2.ServiceIamMemberArgs{
+			Project:  createdService.Project,
+			Location: createdService.Location,
+			Name:     createdService.Name,
+			Role:     pulumi.String(iamMember.Role),
+			Member:   pulumi.String(member),
+		}
+		if iamMember.Condition != nil {
+			conditionArgs := &cloudrunv2.ServiceIamMemberConditionArgs{
+				Title:      pulumi.String(iamMember.Condition.Title),
+				Expression: pulumi.String(iamMember.Condition.Expression),
+			}
+			if iamMember.Condition.Description != "" {
+				conditionArgs.Description = pulumi.StringPtr(iamMember.Condition.Description)
+			}
+			iamArgs.Condition = conditionArgs
+		}
+		_, err := cloudrunv2.NewServiceIamMember(ctx,
+			fmt.Sprintf("iam-member-%s-%s", iamMember.Role, member), iamArgs,
+			pulumi.Provider(gcpProvider),
+			pulumi.Parent(createdService))
+		if err != nil {
+			return nil, errors.Wrapf(err, "failed to grant %s to %s on the service", iamMember.Role, member)
+		}
+	}
+
 	return createdService, nil
 }
 

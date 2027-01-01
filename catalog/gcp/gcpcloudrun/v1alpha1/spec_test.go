@@ -972,6 +972,49 @@ var _ = Describe("GcpCloudRunSpec validations", func() {
 		})
 	})
 
+	Context("A function from a prebuilt image", func() {
+		It("accepts a function_target beside a container on Google's base image", func() {
+			spec := makeValidSpec()
+			spec.BuildConfig = &GcpCloudRunBuildConfig{FunctionTarget: "sendReminder"}
+			spec.Containers[0].BaseImageUri = "google-24/nodejs24"
+			Expect(protovalidate.Validate(spec)).To(BeNil())
+		})
+
+		It("rejects a prebuilt function no container puts on a base image, since it cannot start", func() {
+			spec := makeValidSpec()
+			spec.BuildConfig = &GcpCloudRunBuildConfig{FunctionTarget: "sendReminder"}
+			Expect(violatedRules(protovalidate.Validate(spec))).To(ContainElement("build_config.prebuilt_function_needs_base_image"))
+		})
+
+		It("leaves a source build to Google's build, which names its own base", func() {
+			spec := makeValidSpec()
+			spec.BuildConfig = &GcpCloudRunBuildConfig{SourceLocation: "gs://my-bucket/source.zip", FunctionTarget: "handler"}
+			Expect(protovalidate.Validate(spec)).To(BeNil())
+		})
+	})
+
+	Context("IAM members", func() {
+		It("grants a trigger's identity the invoker role on the service", func() {
+			spec := makeValidSpec()
+			spec.IamMembers = []*GcpCloudRunIamMember{{Role: "roles/run.invoker", Member: strRef("GcpServiceAccount", "reminders-push")}}
+			Expect(protovalidate.Validate(spec)).To(BeNil())
+		})
+
+		It("sends the public invoker grant to allow_unauthenticated, its one owner", func() {
+			spec := makeValidSpec()
+			spec.IamMembers = []*GcpCloudRunIamMember{{Role: "roles/run.invoker", Member: strVal("allUsers")}}
+			Expect(violatedRules(protovalidate.Validate(spec))).To(ContainElement("iam_members.public_invoker_is_allow_unauthenticated"))
+		})
+
+		It("requires a role and a member, and a condition's title and expression", func() {
+			spec := makeValidSpec()
+			spec.IamMembers = []*GcpCloudRunIamMember{{Role: "roles/run.invoker", Member: strVal("serviceAccount:a@p.iam.gserviceaccount.com"), Condition: &GcpCloudRunIamCondition{}}}
+			Expect(protovalidate.Validate(spec)).NotTo(BeNil())
+			spec.IamMembers = []*GcpCloudRunIamMember{{Member: strVal("serviceAccount:a@p.iam.gserviceaccount.com")}}
+			Expect(protovalidate.Validate(spec)).NotTo(BeNil())
+		})
+	})
+
 	Context("Deletion policy", func() {
 		It("accepts each documented value", func() {
 			for _, p := range []string{"", "DELETE", "PREVENT", "ABANDON"} {

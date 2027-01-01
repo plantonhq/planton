@@ -33,6 +33,13 @@ locals {
   # the honest integer-seconds shape.
   timeout = var.spec.timeout_seconds != null ? "${var.spec.timeout_seconds}s" : null
 
+  # IAM grants keyed by (role, member) -- the grant's identity, the same
+  # key the Pulumi module names each grant by.
+  iam_members = {
+    for m in var.spec.iam_members :
+    "${m.role}/${m.member}" => m
+  }
+
   # The same planton_dev_* label set the Pulumi module applies, so a service
   # is attributable to its Planton object regardless of the engine that
   # created it. User labels merge in first so the platform attribution

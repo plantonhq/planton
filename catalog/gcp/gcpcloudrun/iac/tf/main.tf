@@ -494,3 +494,27 @@ resource "google_cloud_run_v2_service_iam_member" "public_invoker" {
   role     = "roles/run.invoker"
   member   = "allUsers"
 }
+
+# Additive IAM grants on the service, one role to one member each: most
+# often roles/run.invoker for the identity a trigger calls as (a Pub/Sub
+# push, an Eventarc trigger, a Cloud Scheduler job), so it may invoke this
+# service and nothing else. Keys are (role, member), the grant's identity,
+# matching the Pulumi module's resource names.
+resource "google_cloud_run_v2_service_iam_member" "members" {
+  for_each = local.iam_members
+
+  project  = google_cloud_run_v2_service.main.project
+  location = google_cloud_run_v2_service.main.location
+  name     = google_cloud_run_v2_service.main.name
+  role     = each.value.role
+  member   = each.value.member
+
+  dynamic "condition" {
+    for_each = each.value.condition != null ? [each.value.condition] : []
+    content {
+      title       = condition.value.title
+      expression  = condition.value.expression
+      description = condition.value.description != "" ? condition.value.description : null
+    }
+  }
+}

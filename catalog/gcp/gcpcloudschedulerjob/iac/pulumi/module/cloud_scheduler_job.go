@@ -81,7 +81,7 @@ func cloudSchedulerJob(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Pro
 	// enforced pre-deploy by the spec's CEL rule.
 	if spec.HttpTarget != nil {
 		httpArgs := &cloudscheduler.JobHttpTargetArgs{
-			Uri: pulumi.String(spec.HttpTarget.Uri),
+			Uri: pulumi.String(spec.HttpTarget.Uri.GetValue()),
 		}
 
 		if spec.HttpTarget.HttpMethod != "" {

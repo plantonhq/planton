@@ -81,7 +81,7 @@ spec:
 | `spec.attemptDeadline` | `string` |  |  |  |
 | `spec.paused` | `bool` |  |  |  |
 | `spec.httpTarget` | `GcpCloudSchedulerJobHttpTarget` |  |  |  |
-| `spec.httpTarget.uri` | `string` | yes |  |  |
+| `spec.httpTarget.uri` | `string \| valueFrom` | yes |  | GcpCloudRun (`status.outputs.url`) |
 | `spec.httpTarget.httpMethod` | `string` |  |  |  |
 | `spec.httpTarget.body` | `string` |  |  |  |
 | `spec.httpTarget.headers` | `map<string, string>` |  |  |  |
@@ -207,12 +207,20 @@ Exactly one target must be specified.
 
 ### spec.httpTarget.uri
 
-`string` · required
+`string | valueFrom` · required
 
-The full URI of the HTTP target.
-Required. Must be a valid HTTP or HTTPS URL.
+The full URI of the HTTP target: an HTTP or HTTPS URL. Accepts a
+literal URL or a reference; the default reference is a GcpCloudRun
+service's URL (status.outputs.url), so a schedule composed beside a
+Cloud Run service or function calls the one in its own environment
+without hard-coding a run.app address. Pair a Cloud Run target with
+oidc_token, whose service account holds roles/run.invoker on that
+service (GcpCloudRun iam_members), unless the service allows
+unauthenticated calls.
 
+- references: GcpCloudRun (`status.outputs.url`)
 - rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpCloudRun, name: <that resource's name>, fieldPath: status.outputs.url}}
 
 ### spec.httpTarget.httpMethod
 
@@ -487,6 +495,7 @@ Fields that can point at another resource's outputs:
 | Field | Kind | Output |
 |---|---|---|
 | `spec.projectId` | GcpProject | `status.outputs.project_id` |
+| `spec.httpTarget.uri` | GcpCloudRun | `status.outputs.url` |
 | `spec.httpTarget.oauthToken.serviceAccountEmail` | GcpServiceAccount | `status.outputs.email` |
 | `spec.httpTarget.oidcToken.serviceAccountEmail` | GcpServiceAccount | `status.outputs.email` |
 | `spec.pubsubTarget.topicName` | GcpPubSubTopic | `status.outputs.topic_id` |

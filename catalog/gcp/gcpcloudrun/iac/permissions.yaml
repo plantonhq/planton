@@ -41,6 +41,16 @@ spec:
         condition:
           spec_field_set: allow_unauthenticated
         notes: Covers google_cloud_run_v2_service_iam_member -- the roles/run.invoker grant to allUsers, created only when spec.allow_unauthenticated is true (the 01-public-api-service preset). IAM member resources read the current policy before modifying it, so getIamPolicy rides along. Not needed for authenticated-only services. Proven 2026-11-20 -- an identity holding only this manifest deployed, updated and destroyed the kind on both engines.
+      - purpose: GrantServiceIam
+        permissions:
+          - run.services.setIamPolicy
+          - run.services.getIamPolicy
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: iam_members
+        notes: Covers google_cloud_run_v2_service_iam_member per spec.iam_members entry -- an additive grant on this one service, most often roles/run.invoker for the identity a Pub/Sub push, an Eventarc trigger or a Cloud Scheduler job calls as. IAM member resources read the service's policy before modifying it, so getIamPolicy rides along. A grant on one resource the kind manages is part of deploying it and needs no Access Granting. Derived from the GrantPublicInvoker proof of the same resource; proven when a scenario sets iam_members.
       - purpose: DisableInvokerCheck
         permissions:
           - run.services.setIamPolicy

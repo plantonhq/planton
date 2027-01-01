@@ -302,11 +302,15 @@ variable "spec" {
       # serving container.
       depends_on = optional(list(string), [])
 
-      # Base image for automatic base-image updates on source-deployed
-      # services (see spec.build_config): Google patches the OS/runtime
-      # layers of the running image without a redeploy. A serverless
-      # runtimes image URI, e.g.
-      # "us-central1-docker.pkg.dev/serverless-runtimes/google-24-full/runtimes/nodejs24".
+      # The base image Cloud Run runs this container's image on, enrolling it
+      # in automatic base-image updates: Google patches the operating system
+      # and language runtime under the running image without a redeploy. The
+      # image must be built on Google's scratch run image for the same runtime
+      # (Google Cloud's buildpacks, or a source deploy), and it starts only on
+      # this base. Google's short form "google-24/nodejs24" (stack/runtime)
+      # takes the base from the service's own region; the full form names the
+      # region itself, e.g.
+      # "us-central1-docker.pkg.dev/serverless-runtimes/google-24/runtimes/nodejs24".
       base_image_uri = optional(string, "")
 
       # Probe that gates whether this container receives traffic: instances
@@ -687,11 +691,16 @@ variable "spec" {
     # namespace restrictions.
     revision_annotations = optional(map(string), {})
 
-    # Deploy-from-source: have Cloud Build produce the serving image from
-    # source code (the Cloud Run functions build path) instead of deploying
-    # a prebuilt image. The built artifact deploys as the service's
-    # container image; containers[].base_image_uri pairs with
-    # enable_automatic_updates for managed base-image patching.
+    # The service as a Cloud Run function. Two shapes:
+    #   - from source: source_location names the uploaded source, Cloud
+    #     Build produces the serving image, and enable_automatic_updates
+    #     with containers[].base_image_uri keeps its base patched;
+    #   - from a prebuilt image: function_target alone marks the service
+    #     as a function (Google's console and gcloud show it as one), and
+    #     the image -- built with Google Cloud's buildpacks on the scratch
+    #     run image for its runtime -- runs on the base image its
+    #     container's base_image_uri names, which Google patches without a
+    #     redeploy. Such an image starts only on that base.
     build_config = optional(object({
       # Cloud Storage URI of the source code to build, e.g.
       # "gs://my-bucket/source.zip". Uploading source is the caller's job;
@@ -833,5 +842,48 @@ variable "spec" {
     # Immutable: changing the map replaces the service (Cloud Run applies
     # tags only at create), so plan tag changes as a redeploy.
     resource_manager_tags = optional(map(string), {})
+
+    # Who may call the service beyond the public toggle: each entry grants one
+    # role on this one service to one member, additively, composing safely
+    # with grants made elsewhere. The usual entry is roles/run.invoker for the
+    # service account a trigger calls as -- a Pub/Sub push subscription's OIDC
+    # identity, an Eventarc trigger's service_account, a Cloud Scheduler
+    # job's OIDC identity -- so the trigger may invoke this service and
+    # nothing else. Public access is allow_unauthenticated, never an allUsers
+    # entry here. Authoritative bindings and policies (which clobber grants
+    # they don't list) are deliberately not modeled.
+    iam_members = optional(list(object({
+      # The role to grant, e.g. "roles/run.invoker" (call the service),
+      # "roles/run.developer", "roles/run.viewer", or a custom role's
+      # fully-qualified name.
+      role = string
+
+      # The identity receiving the grant, in GCP IAM member format:
+      #   serviceAccount:<email>  -- a service account: the identity a Pub/Sub
+      #                              push, an Eventarc trigger or a Cloud
+      #                              Scheduler job calls as (reference a
+      #                              GcpServiceAccount resource — its `member`
+      #                              output is exactly this value)
+      #   user:<email> / group:<email> / domain:<domain>
+      #   allAuthenticatedUsers -- any signed-in Google identity
+      # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
+      member = string
+
+      # Optional IAM Condition restricting when this grant applies. The
+      # condition is part of the grant's identity: the same role with and
+      # without a condition are two independent grants.
+      condition = optional(object({
+        # Short human-readable title identifying the condition's intent,
+        # e.g. "expires-2026-12-31".
+        title = string
+
+        # The CEL condition expression, e.g.
+        # request.time < timestamp("2027-01-01T00:00:00Z").
+        expression = string
+
+        # Optional longer explanation of what the condition does.
+        description = optional(string, "")
+      }))
+    })), [])
   })
 }

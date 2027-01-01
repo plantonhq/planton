@@ -43,7 +43,9 @@ var _ = ginkgo.Describe("GcpCloudSchedulerJobSpec", func() {
 				Location: "us-central1",
 				Schedule: "0 9 * * 1",
 				HttpTarget: &GcpCloudSchedulerJobHttpTarget{
-					Uri: "https://example.com/api/trigger",
+					Uri: &foreignkeyv1.StringValueOrRef{
+						LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: "https://example.com/api/trigger"},
+					},
 				},
 			},
 		}
@@ -518,7 +520,7 @@ var _ = ginkgo.Describe("GcpCloudSchedulerJobSpec", func() {
 
 	ginkgo.It("should reject HTTP target missing uri", func() {
 		msg := minimalHttp()
-		msg.Spec.HttpTarget.Uri = ""
+		msg.Spec.HttpTarget.Uri = nil
 		err := validator.Validate(msg)
 		gomega.Expect(err).To(gomega.HaveOccurred())
 	})
@@ -606,7 +608,7 @@ var _ = ginkgo.Describe("GcpCloudSchedulerJobSpec", func() {
 
 		gomega.Expect(decoded.Spec.JobName).To(gomega.Equal("roundtrip-test"))
 		gomega.Expect(decoded.Spec.Schedule).To(gomega.Equal("0 9 * * 1"))
-		gomega.Expect(decoded.Spec.HttpTarget.Uri).To(gomega.Equal("https://example.com/api/trigger"))
+		gomega.Expect(decoded.Spec.HttpTarget.Uri.GetValue()).To(gomega.Equal("https://example.com/api/trigger"))
 		gomega.Expect(decoded.Spec.HttpTarget.HttpMethod).To(gomega.Equal("POST"))
 		gomega.Expect(decoded.Spec.HttpTarget.Headers["X-Test"]).To(gomega.Equal("value"))
 	})

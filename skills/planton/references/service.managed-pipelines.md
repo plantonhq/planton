@@ -21,6 +21,7 @@ A service's `spec.build` selects a track by its builder:
 
 - `build.dockerfile` → the **dockerfile** track: build and push the image with BuildKit from the service's Dockerfile (respecting `dockerfilePath` and `context`), and beside it render the kustomize overlays for the deploy stage; each task fetches the built commit itself, so the two share no disk and start together on whatever machines have room.
 - `build.buildpacks` → the **buildpacks** track: build and push the image with a Cloud Native Buildpacks builder (language detected from the source), and beside it render the kustomize overlays; each task fetches the commit itself, as on the dockerfile track.
+- `build.buildpacks` with a `function` (its entry point `target` and Google's `runtime` id, such as `nodejs24`) → the **google-function** track: build and push a Cloud Run function's image with Google Cloud's own buildpacks (the universal builder of the runtime's stack, on that stack's `scratch` run image), and beside it render the kustomize overlays. The image carries no operating system or runtime, so it deploys only to Cloud Run, on the base image Google patches (`references/service.cloud-run-functions.md`). Of its two build tasks, one per Google stack, exactly one runs; the other reads Skipped. A build cluster reaching the internet through an allowlist needs `*-docker.pkg.dev/serverless-runtimes` on it, where the build pulls its run image.
 - `build.wrangler` → the **wrangler** track: clone, bundle each environment with the project's own Wrangler in dry-run mode (`wrangler-bundle`), write each environment's `CloudflareWorker` from the Wrangler config (`wrangler-render`), and store the bundles and static assets in the team's R2 bucket (`r2-upload`, the only task holding the R2 keys). No image is built (`references/service.cloudflare-workers.md`).
 - `build.tektonPipeline` → no platform track: the service's own pipeline (from its repository at the built commit, or an organization-published record — `references/service.org-publishing.md`) compiles through the same compiler with the same contract.
 
@@ -50,6 +51,7 @@ The platform supplies ONE param map to every build, and the compiler verifies it
 - `kustomize-manifests-config-map-name`, `kustomize-base-directory`
 - `image-name` — present when the build names a registry (`build.registry` + `build.imageRepositoryPath`): `<registryHost>/<imageRepositoryPath>:<commitSha>`
 - dockerfile builds only: `build-context`, and `dockerfile-path` when declared
+- the google-function track only: `function-target`, `function-runtime`, `function-stack`
 - the wrangler track only: `wrangler-environments`, `wrangler-environment-sections`, `wrangler-config-path`, `wrangler-build-command`, `wrangler-account-id`, `wrangler-artifact-bucket`, `wrangler-artifact-prefix`, `wrangler-bundles-config-map-name`
 
 Plus the service's own `build.tektonPipeline.params` (free-form, cannot shadow the platform's names). The dogfood example of a complete declaration is the control plane's own pipeline in the platform repository; the compile verdict names every mismatch in one pass, so read all of them, not the first.

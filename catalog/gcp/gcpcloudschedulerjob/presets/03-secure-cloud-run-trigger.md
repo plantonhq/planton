@@ -23,14 +23,18 @@ retrying up to 3 times with 5s–600s exponential backoff.
 - `oidcToken.serviceAccountEmail` — a `GcpServiceAccount` reference; the
   account needs `roles/run.invoker` on the target service, and the deploy
   identity needs `iam.serviceAccounts.actAs` on it.
-- `audience` — for Cloud Run, the service URL; a token minted for another
-  audience is rejected.
+- `audience` — left empty, so the token is minted for the target URI, the
+  service URL Cloud Run expects; a token minted for another audience is
+  rejected.
 - `attemptDeadline: "600s"` — size to the handler's real worst case; HTTP
   targets accept 15 seconds to 30 minutes.
 
 ## Placeholders to replace
 
-- `httpTarget.uri` and `oidcToken.audience` — your Cloud Run service URL.
+- The `reports` reference in `httpTarget.uri` — the name of your
+  `GcpCloudRun` resource; its `iam_members` must grant
+  `roles/run.invoker` to the job's service account. A literal URL works
+  too, with a path if the handler needs one.
 - The `report-invoker` service account reference — the name of your
   `GcpServiceAccount` resource.
 - `body` — base64 of your real payload.

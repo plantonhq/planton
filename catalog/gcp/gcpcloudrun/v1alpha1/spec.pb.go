@@ -319,11 +319,16 @@ type GcpCloudRunSpec struct {
 	// opposed to `annotations`, which lands on the service object. Same
 	// namespace restrictions.
 	RevisionAnnotations map[string]string `protobuf:"bytes,30,rep,name=revision_annotations,json=revisionAnnotations,proto3" json:"revision_annotations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Deploy-from-source: have Cloud Build produce the serving image from
-	// source code (the Cloud Run functions build path) instead of deploying
-	// a prebuilt image. The built artifact deploys as the service's
-	// container image; containers[].base_image_uri pairs with
-	// enable_automatic_updates for managed base-image patching.
+	// The service as a Cloud Run function. Two shapes:
+	//   - from source: source_location names the uploaded source, Cloud
+	//     Build produces the serving image, and enable_automatic_updates
+	//     with containers[].base_image_uri keeps its base patched;
+	//   - from a prebuilt image: function_target alone marks the service
+	//     as a function (Google's console and gcloud show it as one), and
+	//     the image -- built with Google Cloud's buildpacks on the scratch
+	//     run image for its runtime -- runs on the base image its
+	//     container's base_image_uri names, which Google patches without a
+	//     redeploy. Such an image starts only on that base.
 	BuildConfig *GcpCloudRunBuildConfig `protobuf:"bytes,31,opt,name=build_config,json=buildConfig,proto3" json:"build_config,omitempty"`
 	// Puts the service behind Identity-Aware Proxy: callers authenticate
 	// with Google identities and IAP enforces access policy before requests
@@ -371,8 +376,18 @@ type GcpCloudRunSpec struct {
 	// Immutable: changing the map replaces the service (Cloud Run applies
 	// tags only at create), so plan tag changes as a redeploy.
 	ResourceManagerTags map[string]string `protobuf:"bytes,38,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Who may call the service beyond the public toggle: each entry grants one
+	// role on this one service to one member, additively, composing safely
+	// with grants made elsewhere. The usual entry is roles/run.invoker for the
+	// service account a trigger calls as -- a Pub/Sub push subscription's OIDC
+	// identity, an Eventarc trigger's service_account, a Cloud Scheduler
+	// job's OIDC identity -- so the trigger may invoke this service and
+	// nothing else. Public access is allow_unauthenticated, never an allUsers
+	// entry here. Authoritative bindings and policies (which clobber grants
+	// they don't list) are deliberately not modeled.
+	IamMembers    []*GcpCloudRunIamMember `protobuf:"bytes,39,rep,name=iam_members,json=iamMembers,proto3" json:"iam_members,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GcpCloudRunSpec) Reset() {
@@ -671,6 +686,13 @@ func (x *GcpCloudRunSpec) GetResourceManagerTags() map[string]string {
 	return nil
 }
 
+func (x *GcpCloudRunSpec) GetIamMembers() []*GcpCloudRunIamMember {
+	if x != nil {
+		return x.IamMembers
+	}
+	return nil
+}
+
 // GcpCloudRunSandboxTemplate is one launchable sandbox shape: an image
 // and the startup settings (entrypoint, arguments, environment, mounts)
 // a sandbox instance runs with. Sandboxes share the instance's declared
@@ -897,11 +919,15 @@ type GcpCloudRunContainer struct {
 	// that makes proxy/collector sidecars start before (and stop after) the
 	// serving container.
 	DependsOn []string `protobuf:"bytes,12,rep,name=depends_on,json=dependsOn,proto3" json:"depends_on,omitempty"`
-	// Base image for automatic base-image updates on source-deployed
-	// services (see spec.build_config): Google patches the OS/runtime
-	// layers of the running image without a redeploy. A serverless
-	// runtimes image URI, e.g.
-	// "us-central1-docker.pkg.dev/serverless-runtimes/google-24-full/runtimes/nodejs24".
+	// The base image Cloud Run runs this container's image on, enrolling it
+	// in automatic base-image updates: Google patches the operating system
+	// and language runtime under the running image without a redeploy. The
+	// image must be built on Google's scratch run image for the same runtime
+	// (Google Cloud's buildpacks, or a source deploy), and it starts only on
+	// this base. Google's short form "google-24/nodejs24" (stack/runtime)
+	// takes the base from the service's own region; the full form names the
+	// region itself, e.g.
+	// "us-central1-docker.pkg.dev/serverless-runtimes/google-24/runtimes/nodejs24".
 	BaseImageUri string `protobuf:"bytes,13,opt,name=base_image_uri,json=baseImageUri,proto3" json:"base_image_uri,omitempty"`
 	// Probe that gates whether this container receives traffic: instances
 	// whose readiness check fails are pulled from serving without being
@@ -3050,6 +3076,149 @@ func (x *GcpCloudRunNodeSelector) GetAccelerator() string {
 	return ""
 }
 
+// One additive IAM grant on the service: one role to one member.
+type GcpCloudRunIamMember struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The role to grant, e.g. "roles/run.invoker" (call the service),
+	// "roles/run.developer", "roles/run.viewer", or a custom role's
+	// fully-qualified name.
+	Role string `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"`
+	// The identity receiving the grant, in GCP IAM member format:
+	//
+	//	serviceAccount:<email>  -- a service account: the identity a Pub/Sub
+	//	                           push, an Eventarc trigger or a Cloud
+	//	                           Scheduler job calls as (reference a
+	//	                           GcpServiceAccount resource — its `member`
+	//	                           output is exactly this value)
+	//	user:<email> / group:<email> / domain:<domain>
+	//	allAuthenticatedUsers -- any signed-in Google identity
+	Member *v1.StringValueOrRef `protobuf:"bytes,2,opt,name=member,proto3" json:"member,omitempty"`
+	// Optional IAM Condition restricting when this grant applies. The
+	// condition is part of the grant's identity: the same role with and
+	// without a condition are two independent grants.
+	Condition     *GcpCloudRunIamCondition `protobuf:"bytes,3,opt,name=condition,proto3" json:"condition,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GcpCloudRunIamMember) Reset() {
+	*x = GcpCloudRunIamMember{}
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GcpCloudRunIamMember) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GcpCloudRunIamMember) ProtoMessage() {}
+
+func (x *GcpCloudRunIamMember) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GcpCloudRunIamMember.ProtoReflect.Descriptor instead.
+func (*GcpCloudRunIamMember) Descriptor() ([]byte, []int) {
+	return file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *GcpCloudRunIamMember) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *GcpCloudRunIamMember) GetMember() *v1.StringValueOrRef {
+	if x != nil {
+		return x.Member
+	}
+	return nil
+}
+
+func (x *GcpCloudRunIamMember) GetCondition() *GcpCloudRunIamCondition {
+	if x != nil {
+		return x.Condition
+	}
+	return nil
+}
+
+// An IAM Condition — a CEL expression that must evaluate true for the grant
+// to apply. See https://cloud.google.com/iam/docs/conditions-overview.
+type GcpCloudRunIamCondition struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Short human-readable title identifying the condition's intent,
+	// e.g. "expires-2026-12-31".
+	Title string `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	// The CEL condition expression, e.g.
+	// request.time < timestamp("2027-01-01T00:00:00Z").
+	Expression string `protobuf:"bytes,2,opt,name=expression,proto3" json:"expression,omitempty"`
+	// Optional longer explanation of what the condition does.
+	Description   string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GcpCloudRunIamCondition) Reset() {
+	*x = GcpCloudRunIamCondition{}
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GcpCloudRunIamCondition) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GcpCloudRunIamCondition) ProtoMessage() {}
+
+func (x *GcpCloudRunIamCondition) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GcpCloudRunIamCondition.ProtoReflect.Descriptor instead.
+func (*GcpCloudRunIamCondition) Descriptor() ([]byte, []int) {
+	return file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *GcpCloudRunIamCondition) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *GcpCloudRunIamCondition) GetExpression() string {
+	if x != nil {
+		return x.Expression
+	}
+	return ""
+}
+
+func (x *GcpCloudRunIamCondition) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
 // GcpCloudRunBinaryAuthorization gates deploys on image attestation policy.
 type GcpCloudRunBinaryAuthorization struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3067,7 +3236,7 @@ type GcpCloudRunBinaryAuthorization struct {
 
 func (x *GcpCloudRunBinaryAuthorization) Reset() {
 	*x = GcpCloudRunBinaryAuthorization{}
-	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[30]
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3079,7 +3248,7 @@ func (x *GcpCloudRunBinaryAuthorization) String() string {
 func (*GcpCloudRunBinaryAuthorization) ProtoMessage() {}
 
 func (x *GcpCloudRunBinaryAuthorization) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[30]
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3092,7 +3261,7 @@ func (x *GcpCloudRunBinaryAuthorization) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcpCloudRunBinaryAuthorization.ProtoReflect.Descriptor instead.
 func (*GcpCloudRunBinaryAuthorization) Descriptor() ([]byte, []int) {
-	return file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP(), []int{30}
+	return file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *GcpCloudRunBinaryAuthorization) GetUseDefault() bool {
@@ -3160,7 +3329,7 @@ type GcpCloudRunBuildConfig struct {
 
 func (x *GcpCloudRunBuildConfig) Reset() {
 	*x = GcpCloudRunBuildConfig{}
-	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[31]
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3172,7 +3341,7 @@ func (x *GcpCloudRunBuildConfig) String() string {
 func (*GcpCloudRunBuildConfig) ProtoMessage() {}
 
 func (x *GcpCloudRunBuildConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[31]
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3185,7 +3354,7 @@ func (x *GcpCloudRunBuildConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcpCloudRunBuildConfig.ProtoReflect.Descriptor instead.
 func (*GcpCloudRunBuildConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP(), []int{31}
+	return file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GcpCloudRunBuildConfig) GetSourceLocation() string {
@@ -3257,7 +3426,7 @@ type GcpCloudRunMultiRegionSettings struct {
 
 func (x *GcpCloudRunMultiRegionSettings) Reset() {
 	*x = GcpCloudRunMultiRegionSettings{}
-	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[32]
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3269,7 +3438,7 @@ func (x *GcpCloudRunMultiRegionSettings) String() string {
 func (*GcpCloudRunMultiRegionSettings) ProtoMessage() {}
 
 func (x *GcpCloudRunMultiRegionSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[32]
+	mi := &file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3282,7 +3451,7 @@ func (x *GcpCloudRunMultiRegionSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcpCloudRunMultiRegionSettings.ProtoReflect.Descriptor instead.
 func (*GcpCloudRunMultiRegionSettings) Descriptor() ([]byte, []int) {
-	return file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP(), []int{32}
+	return file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GcpCloudRunMultiRegionSettings) GetRegions() []string {
@@ -3296,7 +3465,7 @@ var File_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"+catalog/gcp/gcpcloudrun/v1alpha1/spec.proto\x12$dev.planton.gcp.gcpcloudrun.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xd45\n" +
+	"+catalog/gcp/gcpcloudrun/v1alpha1/spec.proto\x12$dev.planton.gcp.gcpcloudrun.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\x94<\n" +
 	"\x0fGcpCloudRunSpec\x12u\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\"\x88\xd4a\xc1\x17\x92\xd4a\x19status.outputs.project_idR\tprojectId\x12@\n" +
@@ -3344,7 +3513,9 @@ const file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc = "" +
 	"\x0fdeletion_policy\x18$ \x01(\tB\x91\x01\xbaH\x8d\x01\xba\x01\x89\x01\n" +
 	"\x15valid_deletion_policy\x128deletion_policy must be one of: DELETE, PREVENT, ABANDON\x1a6this == '' || this in ['DELETE', 'PREVENT', 'ABANDON']R\x0edeletionPolicy\x12m\n" +
 	"\x11sandbox_templates\x18% \x03(\v2@.dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSandboxTemplateR\x10sandboxTemplates\x12\xb8\x01\n" +
-	"\x15resource_manager_tags\x18& \x03(\v2N.dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.ResourceManagerTagsEntryB4\xbaH1\x9a\x01.\"\x14r\x122\x10^tagKeys/[0-9]+$*\x16r\x142\x12^tagValues/[0-9]+$R\x13resourceManagerTags\x1a9\n" +
+	"\x15resource_manager_tags\x18& \x03(\v2N.dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.ResourceManagerTagsEntryB4\xbaH1\x9a\x01.\"\x14r\x122\x10^tagKeys/[0-9]+$*\x16r\x142\x12^tagValues/[0-9]+$R\x13resourceManagerTags\x12[\n" +
+	"\viam_members\x18' \x03(\v2:.dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIamMemberR\n" +
+	"iamMembers\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +
@@ -3359,11 +3530,13 @@ const file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
 	"\x18ResourceManagerTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xd0\x15\xbaH\xcc\x15\x1a\xf1\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xb3\x1b\xbaH\xaf\x1b\x1a\xf1\x01\n" +
 	"/auth.allow_unauthenticated_xor_invoker_disabled\x12\x81\x01allow_unauthenticated grants public access through IAM; invoker_iam_disabled turns the IAM check off entirely — set at most one\x1a:!(this.allow_unauthenticated && this.invoker_iam_disabled)\x1a\xc3\x01\n" +
 	"#gpu.redundancy_requires_accelerator\x12\\gpu_zonal_redundancy_disabled only applies to GPU services — set node_selector.accelerator\x1a>!this.gpu_zonal_redundancy_disabled || has(this.node_selector)\x1a\x92\a\n" +
 	"\x13memory.gen2_minimum\x12\xb7\x01the second generation execution environment needs at least 512Mi of memory per instance: raise memory, or choose EXECUTION_ENVIRONMENT_GEN1, which accepts 128Mi when billed by request\x1a\xc0\x05!(this.execution_environment == 2 && size(this.containers) == 1 && has(this.containers[0].resources) && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))\x1a\xc2\a\n" +
-	"\"memory.billed_per_instance_minimum\x12\xa3\x01a service billed per instance (cpu_idle: false) needs at least 512Mi of memory per instance on either generation: raise memory, or bill by request (cpu_idle: true)\x1a\xf5\x05!(size(this.containers) == 1 && has(this.containers[0].resources) && has(this.containers[0].resources.cpu_idle) && !this.containers[0].resources.cpu_idle && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))\x1a\xd8\x01\n" +
+	"\"memory.billed_per_instance_minimum\x12\xa3\x01a service billed per instance (cpu_idle: false) needs at least 512Mi of memory per instance on either generation: raise memory, or bill by request (cpu_idle: true)\x1a\xf5\x05!(size(this.containers) == 1 && has(this.containers[0].resources) && has(this.containers[0].resources.cpu_idle) && !this.containers[0].resources.cpu_idle && this.containers[0].resources.memory.matches('^(0*([0-9]{1,2}|[1-4][0-9]{2}|50[0-9]|51[01])([.][0-9]+)?Mi|0*([0-9]{1,5}|[1-4][0-9]{5}|50[0-9]{4}|51[0-9]{4}|52[0-3][0-9]{3}|524[01][0-9]{2}|5242[0-7][0-9]|52428[0-7])([.][0-9]+)?Ki|0*([0-9]{1,2}|[1-4][0-9]{2}|5[0-2][0-9]|53[0-5])([.][0-9]+)?M|0*([0-9]{1,5}|[1-4][0-9]{5}|5[0-2][0-9]{4}|53[0-5][0-9]{3}|536[0-7][0-9]{2}|5368[0-6][0-9])([.][0-9]+)?k|0+([.][0-4][0-9]*)?Gi|0+([.]([0-4][0-9]*|5|5[0-2][0-9]*|53|53[0-5][0-9]*))?G|0+([.](000[0-3][0-9]*|0004|0004[0-7][0-9]*|0+))?Ti|0+([.](000[0-4][0-9]*|0005|0005[0-2][0-9]*|00053|00053[0-5][0-9]*|0+))?T)$'))\x1a\xc0\x02\n" +
+	"3iam_members.public_invoker_is_allow_unauthenticated\x12\x9b\x01roles/run.invoker for allUsers is allow_unauthenticated: set allow_unauthenticated: true instead of an iam_members entry, so the public grant has one owner\x1ak!this.iam_members.exists(m, m.role == 'roles/run.invoker' && has(m.member) && m.member.value == 'allUsers')\x1a\x9d\x03\n" +
+	"/build_config.prebuilt_function_needs_base_image\x12\xc2\x01a function deployed from a prebuilt image (build_config.function_target with no source_location) runs only on Google's base image: set base_image_uri on its container, such as google-24/nodejs24\x1a\xa4\x01!(has(this.build_config) && this.build_config.function_target != '' && this.build_config.source_location == '') || this.containers.exists(c, c.base_image_uri != '')\x1a\xd8\x01\n" +
 	"#multi_region.requires_global_region\x12tmulti-region services deploy through the global endpoint — set region to \"global\" when using multi_region_settings\x1a;!has(this.multi_region_settings) || this.region == 'global'\x1a\xda\x01\n" +
 	"\"sandbox_templates_require_launcher\x12Tsandbox_templates need a supervisor -- set sandbox_launcher on exactly one container\x1a^size(this.sandbox_templates) == 0 || this.containers.filter(c, c.sandbox_launcher).size() == 1B#\n" +
 	"!_max_instance_request_concurrencyB\x12\n" +
@@ -3573,7 +3746,18 @@ const file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc = "" +
 	"\x04tags\x18\x03 \x03(\tB-\xbaH*\xd8\x01\x01\x92\x01$\x18\x01\" r\x1e2\x1c^[a-z]([-a-z0-9]*[a-z0-9])?$R\x04tags\"G\n" +
 	"\x17GcpCloudRunNodeSelector\x12,\n" +
 	"\vaccelerator\x18\x01 \x01(\tB\n" +
-	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\vaccelerator\"\xcb\x02\n" +
+	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\vaccelerator\"\x81\x02\n" +
+	"\x14GcpCloudRunIamMember\x12\x1a\n" +
+	"\x04role\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x04role\x12p\n" +
+	"\x06member\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB$\xbaH\x03\xc8\x01\x01\x88\xd4a\xc6\x17\x92\xd4a\x15status.outputs.memberR\x06member\x12[\n" +
+	"\tcondition\x18\x03 \x01(\v2=.dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIamConditionR\tcondition\"\x8f\x01\n" +
+	"\x17GcpCloudRunIamCondition\x12 \n" +
+	"\x05title\x18\x01 \x01(\tB\n" +
+	"\xbaH\a\xc8\x01\x01r\x02\x18dR\x05title\x12&\n" +
+	"\n" +
+	"expression\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\n" +
+	"expression\x12*\n" +
+	"\vdescription\x18\x03 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vdescription\"\xcb\x02\n" +
 	"\x1eGcpCloudRunBinaryAuthorization\x12\x1f\n" +
 	"\vuse_default\x18\x01 \x01(\bR\n" +
 	"useDefault\x12\x1e\n" +
@@ -3621,7 +3805,7 @@ func file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDescGZIP() []byte {
 }
 
 var file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_goTypes = []any{
 	(GcpCloudRunIngress)(0),                   // 0: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIngress
 	(GcpCloudRunExecutionEnvironment)(0),      // 1: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunExecutionEnvironment
@@ -3655,76 +3839,81 @@ var file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_goTypes = []any{
 	(*GcpCloudRunVpcAccess)(nil),              // 29: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVpcAccess
 	(*GcpCloudRunNetworkInterface)(nil),       // 30: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNetworkInterface
 	(*GcpCloudRunNodeSelector)(nil),           // 31: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNodeSelector
-	(*GcpCloudRunBinaryAuthorization)(nil),    // 32: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBinaryAuthorization
-	(*GcpCloudRunBuildConfig)(nil),            // 33: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig
-	(*GcpCloudRunMultiRegionSettings)(nil),    // 34: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunMultiRegionSettings
-	nil,                                       // 35: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.LabelsEntry
-	nil,                                       // 36: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.AnnotationsEntry
-	nil,                                       // 37: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.RevisionLabelsEntry
-	nil,                                       // 38: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.RevisionAnnotationsEntry
-	nil,                                       // 39: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.ResourceManagerTagsEntry
-	nil,                                       // 40: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig.EnvironmentVariablesEntry
-	(*v1.StringValueOrRef)(nil),               // 41: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*GcpCloudRunIamMember)(nil),              // 32: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIamMember
+	(*GcpCloudRunIamCondition)(nil),           // 33: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIamCondition
+	(*GcpCloudRunBinaryAuthorization)(nil),    // 34: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBinaryAuthorization
+	(*GcpCloudRunBuildConfig)(nil),            // 35: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig
+	(*GcpCloudRunMultiRegionSettings)(nil),    // 36: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunMultiRegionSettings
+	nil,                                       // 37: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.LabelsEntry
+	nil,                                       // 38: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.AnnotationsEntry
+	nil,                                       // 39: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.RevisionLabelsEntry
+	nil,                                       // 40: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.RevisionAnnotationsEntry
+	nil,                                       // 41: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.ResourceManagerTagsEntry
+	nil,                                       // 42: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig.EnvironmentVariablesEntry
+	(*v1.StringValueOrRef)(nil),               // 43: dev.planton.shared.foreignkey.v1.StringValueOrRef
 }
 var file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_depIdxs = []int32{
-	41, // 0: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.project_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	35, // 1: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.labels:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.LabelsEntry
+	43, // 0: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.project_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	37, // 1: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.labels:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.LabelsEntry
 	5,  // 2: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.containers:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer
 	18, // 3: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.volumes:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume
-	41, // 4: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 4: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.service_account:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	26, // 5: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.scaling:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunRevisionScaling
 	27, // 6: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.service_scaling:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunServiceScaling
 	1,  // 7: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.execution_environment:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunExecutionEnvironment
-	41, // 8: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.encryption_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 8: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.encryption_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	29, // 9: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.vpc_access:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVpcAccess
 	31, // 10: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.node_selector:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNodeSelector
 	0,  // 11: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.ingress:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIngress
 	28, // 12: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.traffic:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunTrafficTarget
-	32, // 13: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.binary_authorization:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBinaryAuthorization
-	36, // 14: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.annotations:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.AnnotationsEntry
-	37, // 15: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.revision_labels:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.RevisionLabelsEntry
-	38, // 16: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.revision_annotations:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.RevisionAnnotationsEntry
-	33, // 17: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.build_config:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig
-	34, // 18: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.multi_region_settings:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunMultiRegionSettings
+	34, // 13: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.binary_authorization:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBinaryAuthorization
+	38, // 14: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.annotations:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.AnnotationsEntry
+	39, // 15: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.revision_labels:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.RevisionLabelsEntry
+	40, // 16: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.revision_annotations:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.RevisionAnnotationsEntry
+	35, // 17: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.build_config:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig
+	36, // 18: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.multi_region_settings:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunMultiRegionSettings
 	3,  // 19: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.sandbox_templates:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSandboxTemplate
-	39, // 20: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.resource_manager_tags:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.ResourceManagerTagsEntry
-	4,  // 21: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSandboxTemplate.env:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSandboxEnvVar
-	25, // 22: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSandboxTemplate.volume_mounts:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeMount
-	6,  // 23: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.env:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunEnvVar
-	8,  // 24: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.ports:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainerPort
-	9,  // 25: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.resources:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainerResources
-	25, // 26: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.volume_mounts:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeMount
-	10, // 27: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.startup_probe:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunStartupProbe
-	11, // 28: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.liveness_probe:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunLivenessProbe
-	16, // 29: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.readiness_probe:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunReadinessProbe
-	7,  // 30: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunEnvVar.value_from_secret:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSecretEnvSource
-	12, // 31: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunStartupProbe.http_get:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunHttpGetAction
-	14, // 32: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunStartupProbe.tcp_socket:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunTcpSocketAction
-	15, // 33: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunStartupProbe.grpc:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunGrpcAction
-	12, // 34: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunLivenessProbe.http_get:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunHttpGetAction
-	15, // 35: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunLivenessProbe.grpc:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunGrpcAction
-	13, // 36: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunHttpGetAction.http_headers:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunHttpHeader
-	17, // 37: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunReadinessProbe.http_get:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunReadinessHttpGetAction
-	15, // 38: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunReadinessProbe.grpc:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunGrpcAction
-	19, // 39: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.cloud_sql_instance:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeCloudSql
-	20, // 40: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.secret:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeSecret
-	22, // 41: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.empty_dir:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeEmptyDir
-	23, // 42: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.gcs:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeGcs
-	24, // 43: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.nfs:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeNfs
-	41, // 44: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeCloudSql.instances:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	21, // 45: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeSecret.items:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeSecretItem
-	41, // 46: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeGcs.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	41, // 47: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVpcAccess.connector:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	30, // 48: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVpcAccess.network_interfaces:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNetworkInterface
-	41, // 49: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNetworkInterface.network:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	41, // 50: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNetworkInterface.subnetwork:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	40, // 51: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig.environment_variables:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig.EnvironmentVariablesEntry
-	41, // 52: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig.worker_pool:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	53, // [53:53] is the sub-list for method output_type
-	53, // [53:53] is the sub-list for method input_type
-	53, // [53:53] is the sub-list for extension type_name
-	53, // [53:53] is the sub-list for extension extendee
-	0,  // [0:53] is the sub-list for field type_name
+	41, // 20: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.resource_manager_tags:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.ResourceManagerTagsEntry
+	32, // 21: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSpec.iam_members:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIamMember
+	4,  // 22: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSandboxTemplate.env:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSandboxEnvVar
+	25, // 23: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSandboxTemplate.volume_mounts:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeMount
+	6,  // 24: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.env:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunEnvVar
+	8,  // 25: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.ports:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainerPort
+	9,  // 26: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.resources:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainerResources
+	25, // 27: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.volume_mounts:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeMount
+	10, // 28: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.startup_probe:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunStartupProbe
+	11, // 29: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.liveness_probe:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunLivenessProbe
+	16, // 30: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunContainer.readiness_probe:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunReadinessProbe
+	7,  // 31: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunEnvVar.value_from_secret:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunSecretEnvSource
+	12, // 32: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunStartupProbe.http_get:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunHttpGetAction
+	14, // 33: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunStartupProbe.tcp_socket:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunTcpSocketAction
+	15, // 34: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunStartupProbe.grpc:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunGrpcAction
+	12, // 35: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunLivenessProbe.http_get:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunHttpGetAction
+	15, // 36: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunLivenessProbe.grpc:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunGrpcAction
+	13, // 37: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunHttpGetAction.http_headers:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunHttpHeader
+	17, // 38: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunReadinessProbe.http_get:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunReadinessHttpGetAction
+	15, // 39: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunReadinessProbe.grpc:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunGrpcAction
+	19, // 40: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.cloud_sql_instance:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeCloudSql
+	20, // 41: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.secret:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeSecret
+	22, // 42: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.empty_dir:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeEmptyDir
+	23, // 43: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.gcs:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeGcs
+	24, // 44: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolume.nfs:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeNfs
+	43, // 45: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeCloudSql.instances:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	21, // 46: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeSecret.items:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeSecretItem
+	43, // 47: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVolumeGcs.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 48: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVpcAccess.connector:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	30, // 49: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunVpcAccess.network_interfaces:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNetworkInterface
+	43, // 50: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNetworkInterface.network:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 51: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunNetworkInterface.subnetwork:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	43, // 52: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIamMember.member:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	33, // 53: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIamMember.condition:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunIamCondition
+	42, // 54: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig.environment_variables:type_name -> dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig.EnvironmentVariablesEntry
+	43, // 55: dev.planton.gcp.gcpcloudrun.v1alpha1.GcpCloudRunBuildConfig.worker_pool:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	56, // [56:56] is the sub-list for method output_type
+	56, // [56:56] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_init() }
@@ -3770,7 +3959,7 @@ func file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc), len(file_catalog_gcp_gcpcloudrun_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   39,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

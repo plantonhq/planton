@@ -1,0 +1,100 @@
+---
+title: Shipping a Google Cloud Function as a Cloud Run Function
+description: A Google Cloud function (a Functions Framework project in Node, Python, Go, Java, Ruby, PHP or .NET) as a Service Hub service, built once with Google Cloud's own buildpacks and deployed to every environment as a Cloud Run function that Google patches without a redeploy. Covers build.buildpacks.function, the GcpCloudRun manifest and what the deploy fills in, the runtimes and their stacks, the triggers (Pub/Sub push, Eventarc, Cloud Scheduler) with the grants each identity needs, and every refusal with its fix. Read when someone wants to ship a Cloud Run function or a Cloud Functions function through Planton, asks why a function image is refused, or asks how Google keeps a Planton-built function patched.
+---
+
+# Shipping a Google Cloud Function as a Cloud Run Function
+
+On Google Cloud a function is a Cloud Run service built from source with an entry point: `gcloud run deploy reminders --source . --function sendReminder --base-image nodejs24`. Planton ships the same function from Git, with approvals and a record, and it builds it once: the image staging ran is the image production runs.
+
+## What the person gets
+
+- **One build per push.** Google Cloud's own buildpacks build the function with Google's builder for the runtime. The image holds the function and its dependencies, and nothing under them: no operating system and no language runtime.
+- **Google's base under it, patched by Google.** Each environment's Cloud Run service runs the image on Google's base image for the runtime, and Google patches that base, the operating system and the runtime both, without a redeploy.
+- **A function in Google's eyes.** The service carries the function's entry point, so Google's own tools treat it as a function.
+- **Everything every Cloud Run service has.** Revisions, traffic, the rollout check, approvals on protected environments, rollback and redeploy all work as for any Cloud Run service.
+
+## The record
+
+```yaml
+spec:
+  build:
+    registry: artifact-registry-acme        # where the image is pushed
+    imageRepositoryPath: functions/reminders
+    buildpacks:
+      function:
+        target: sendReminder                # the entry point, as the source names it
+        runtime: nodejs24                   # Google's runtime id
+```
+
+- `target` is the name the code registers with the Functions Framework, such as `functions.cloudEvent('sendReminder', …)` in Node or `@functions_framework.cloud_event def send_reminder` in Python.
+- `runtime` is Google's runtime id, the same word `--base-image` takes.
+- The runtime has to be one Google publishes for Cloud Run functions, on the google-24 stack (`nodejs24`, `nodejs26`, `python314`, `python315`, `go126`, `go127`, `java25`, `ruby40`, `dotnet10`) or the google-22 stack (`nodejs22`, `python310` to `python313`, `go124`, `go125`, `java17`, `java21`, `ruby33`, `ruby34`, `php82` to `php84`, `dotnet8`). A runtime Google does not offer, or has decommissioned, is refused at save, naming the ones it does. Prefer a runtime well inside Google's support window: Google stops patching a runtime after its decommission date.
+
+The build runs on the `google-function` track (`references/service.managed-pipelines.md`).
+
+## Each environment's manifest
+
+```yaml
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpCloudRun
+metadata:
+  name: reminders
+spec:
+  region: europe-west1
+  allowUnauthenticated: false
+  containers:
+    - image: ""                  # left blank: the deploy fills the built image
+  iamMembers:
+    - role: roles/run.invoker    # the push subscription's identity may call it
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: reminders-push
+          fieldPath: status.outputs.member
+```
+
+For a function build, the deploy fills three things into the container whose image it fills, and only where the manifest left them blank:
+- the image, pinned to the digest the build pushed;
+- `baseImageUri`, in Google's short form (`google-24/nodejs24`), which Google resolves to the service's own region;
+- `buildConfig.functionTarget`.
+
+Leave all three to the deploy. A manifest that writes `buildConfig.functionTarget` with no `sourceLocation` must also write `baseImageUri` on a container, or the kind refuses it: such an image never starts without its base.
+
+## Triggers
+
+Each trigger sits beside the function in the same environment's manifests and deploys with it. Each one calls as a service account, and that account holds `roles/run.invoker` on the function through the function's own `iamMembers`. A grant on the one service is part of deploying it, so it needs nothing from the connection's Access Granting.
+
+| Trigger | The kind | What its identity needs |
+|---|---|---|
+| A Pub/Sub message | `GcpPubSubSubscription` with `pushConfig.pushEndpoint` referencing the `GcpCloudRun`'s `status.outputs.url`, and `pushConfig.oidcToken.serviceAccountEmail` | `roles/run.invoker` on the function. `audience` is left empty, so it defaults to the endpoint. |
+| An Eventarc event (Cloud Storage, audit logs, partner events) | `GcpEventarcTrigger` with `destination.cloudRunService` and `serviceAccount` | `roles/run.invoker` on the function, and `roles/eventarc.eventReceiver` on the project: a `GcpServiceAccount`'s `projectIamRoles`, which the connection's Access Granting must list ("Eventarc Event Receiver"). |
+| A schedule | `GcpCloudSchedulerJob` with `httpTarget.uri` referencing the `GcpCloudRun`'s `status.outputs.url`, and `httpTarget.oidcToken.serviceAccountEmail` | `roles/run.invoker` on the function |
+
+The deploying identity needs `iam.serviceAccounts.actAs` on each trigger's service account (each trigger kind's `iac/permissions.yaml`).
+
+For a function that only receives events, keep `allowUnauthenticated: false`. Its URL then answers only callers the function's `iamMembers` allow.
+
+## Refusals, and the way out of each
+
+| Refused | When | The way out |
+|---|---|---|
+| A runtime Google doesn't offer | Saving the service | Pick one the sentence names |
+| A function build whose environment deploys anything but `GcpCloudRun` as its workload (a Kubernetes deployment, an ECS task definition) | Saving the service's own entries, or deploying a tree the repository renders | A function image runs only on Cloud Run: deploy the environment to a `GcpCloudRun`, or build the service with Paketo's buildpacks (no `function`) for other targets |
+| A `GcpCloudRun` in the `global` region (multi-region) | The same | Deploy the function to one region per environment |
+| An image handed to `planton service deploy` for a service that builds a function | The deploy | Push to build, or redeploy a build (`planton service redeploy <service> --env <env>`): an image built elsewhere carries no base image |
+| `buildConfig.functionTarget` with no `sourceLocation` and no `baseImageUri` | Any apply of the kind | Set `baseImageUri` on the function's container, or leave all three to Service Hub's deploy |
+
+## How Google keeps it patched
+
+- **The build.** The build uses Google's universal builder for the runtime's stack, on that stack's `scratch` run image. The builder keeps its own copy of the runtime out of the image, so the runtime that serves is the base's.
+- **The deploy.** Cloud Run lays Google's base image under the image at deploy, and `baseImageUri` enrolls the service in Google's automatic base image updates. A security release of the operating system or of Node, Python or Java then reaches the running function without a push.
+- **Only on Cloud Run.** The image can't start anywhere else, which is why every other destination is refused.
+- **Locked-down build clusters.** A build cluster that reaches the internet through an allowlist needs `*-docker.pkg.dev/serverless-runtimes` on it, where the build pulls its run image.
+
+## Not covered
+
+- Functions on the legacy Cloud Functions API (`GcpCloudFunction`) through Service Hub.
+- First-generation functions.
+- Multi-region services.
+- A Pub/Sub push identity in a project whose Pub/Sub service agent predates April 2021. Google asks for `roles/iam.serviceAccountTokenCreator` for the agent there, which nothing here sets.

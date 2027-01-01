@@ -116,30 +116,20 @@ resources:
           user-facing behavior
 
   google_cloud_run_v2_service_iam_member:
-    # Instantiated by the allow_unauthenticated toggle: the boolean IS the
-    # allUsers invoker grant -- every argument is wired by the module.
-    mappings:
-      - spec: spec.allow_unauthenticated
-        arg: member
+    # Instantiated per spec.iam_members entry (additive grants; the
+    # authoritative iam_binding/iam_policy forms are deliberately not
+    # modeled -- they clobber grants made elsewhere), and once more by the
+    # allow_unauthenticated toggle, which IS the allUsers invoker grant (a
+    # validation rule keeps that grant out of iam_members, so it has one
+    # owner).
+    specRoot: spec.iam_members
     exclusions:
-      - arg: role
-        reason: >-
-          fixed to roles/run.invoker -- the public-serving semantics of
-          the allow_unauthenticated toggle, never user surface
       - arg: name
         reason: wired by the module to the service it creates -- never user surface
       - arg: location
         reason: wired by the module to the service it creates -- never user surface
       - arg: project
         reason: wired by the module to the service it creates -- never user surface
-      - arg: condition.title
-        reason: >-
-          the public grant is unconditioned by design; conditioned
-          invoker grants to specific identities are IAM-family territory
-      - arg: condition.expression
-        reason: the public grant is unconditioned by design; see condition.title
-      - arg: condition.description
-        reason: the public grant is unconditioned by design; see condition.title
 
   google_project_service:
     internal: >-

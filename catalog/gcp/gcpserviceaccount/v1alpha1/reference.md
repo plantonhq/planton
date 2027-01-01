@@ -323,6 +323,7 @@ Fields on other kinds that can point at this resource:
 | GcpCloudFunction | `spec.trigger.eventTrigger.serviceAccountEmail` | `status.outputs.email` |
 | GcpCloudIdentityGroup | `spec.memberships[].member` | `status.outputs.email` |
 | GcpCloudRun | `spec.serviceAccount` | `status.outputs.email` |
+| GcpCloudRun | `spec.iamMembers[].member` | `status.outputs.member` |
 | GcpCloudRunJob | `spec.template.serviceAccount` | `status.outputs.email` |
 | GcpCloudRunWorkerPool | `spec.serviceAccount` | `status.outputs.email` |
 | GcpCloudSchedulerJob | `spec.httpTarget.oauthToken.serviceAccountEmail` | `status.outputs.email` |

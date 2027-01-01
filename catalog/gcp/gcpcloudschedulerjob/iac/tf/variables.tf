@@ -65,8 +65,15 @@ variable "spec" {
     # services, Cloud Functions, webhooks, or any HTTP-accessible endpoint.
     # Exactly one target must be specified.
     http_target = optional(object({
-      # The full URI of the HTTP target.
-      # Required. Must be a valid HTTP or HTTPS URL.
+      # The full URI of the HTTP target: an HTTP or HTTPS URL. Accepts a
+      # literal URL or a reference; the default reference is a GcpCloudRun
+      # service's URL (status.outputs.url), so a schedule composed beside a
+      # Cloud Run service or function calls the one in its own environment
+      # without hard-coding a run.app address. Pair a Cloud Run target with
+      # oidc_token, whose service account holds roles/run.invoker on that
+      # service (GcpCloudRun iam_members), unless the service allows
+      # unauthenticated calls.
+      # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
       uri = string
 
       # HTTP request method.

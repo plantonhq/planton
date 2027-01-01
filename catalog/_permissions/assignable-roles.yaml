@@ -89,6 +89,9 @@ spec:
     - name: DNS Editor
       id: roles/dns.editor
       sentence: Manage Cloud DNS zones and their records, such as a cluster's add-ons writing its services' records.
+    - name: Eventarc Event Receiver
+      id: roles/eventarc.eventReceiver
+      sentence: Receive Eventarc events, as the identity an Eventarc trigger delivers to a Cloud Run service as.
     - name: Kubernetes Engine Default Node Service Account
       id: roles/container.defaultNodeServiceAccount
       sentence: What a GKE node needs to run.

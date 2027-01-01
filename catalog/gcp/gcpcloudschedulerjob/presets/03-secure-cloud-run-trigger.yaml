@@ -12,7 +12,13 @@ spec:
   # marked DEADLINE_EXCEEDED (HTTP targets accept 15s–30m).
   attemptDeadline: "600s"
   httpTarget:
-    uri: https://reports-abc123-uc.a.run.app/api/generate # replace with your Cloud Run URL
+    # The designed composition: reference the Cloud Run service (or
+    # function) so each environment's job calls its own service's URL.
+    uri:
+      valueFrom:
+        kind: GcpCloudRun
+        name: reports
+        fieldPath: status.outputs.url
     httpMethod: POST
     # Base64 of {"action":"generate_report"}.
     body: eyJhY3Rpb24iOiJnZW5lcmF0ZV9yZXBvcnQifQ==
@@ -26,8 +32,8 @@ spec:
           kind: GcpServiceAccount
           name: report-invoker
           fieldPath: status.outputs.email
-      # For Cloud Run, the audience is the service URL.
-      audience: https://reports-abc123-uc.a.run.app
+      # Audience is left empty: Cloud Scheduler then uses the target URI,
+      # the service URL Cloud Run expects.
   retryConfig:
     retryCount: 3
     maxRetryDuration: "1800s"

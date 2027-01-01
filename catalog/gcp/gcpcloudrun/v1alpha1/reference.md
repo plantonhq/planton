@@ -314,6 +314,13 @@ spec:
 | `spec.sandboxTemplates[].volumeMounts[].subPath` | `string` |  |  |  |
 | `spec.sandboxTemplates[].workingDir` | `string` |  |  |  |
 | `spec.resourceManagerTags` | `map<string, string>` |  |  |  |
+| `spec.iamMembers` | `[]GcpCloudRunIamMember` |  |  |  |
+| `spec.iamMembers[].role` | `string` | yes |  |  |
+| `spec.iamMembers[].member` | `string \| valueFrom` | yes |  | GcpServiceAccount (`status.outputs.member`) |
+| `spec.iamMembers[].condition` | `GcpCloudRunIamCondition` |  |  |  |
+| `spec.iamMembers[].condition.title` | `string` | yes |  |  |
+| `spec.iamMembers[].condition.expression` | `string` | yes |  |  |
+| `spec.iamMembers[].condition.description` | `string` |  |  |  |
 
 ## Field Details
 
@@ -877,11 +884,15 @@ serving container.
 
 `string`
 
-Base image for automatic base-image updates on source-deployed
-services (see spec.build_config): Google patches the OS/runtime
-layers of the running image without a redeploy. A serverless
-runtimes image URI, e.g.
-"us-central1-docker.pkg.dev/serverless-runtimes/google-24-full/runtimes/nodejs24".
+The base image Cloud Run runs this container's image on, enrolling it
+in automatic base-image updates: Google patches the operating system
+and language runtime under the running image without a redeploy. The
+image must be built on Google's scratch run image for the same runtime
+(Google Cloud's buildpacks, or a source deploy), and it starts only on
+this base. Google's short form "google-24/nodejs24" (stack/runtime)
+takes the base from the service's own region; the full form names the
+region itself, e.g.
+"us-central1-docker.pkg.dev/serverless-runtimes/google-24/runtimes/nodejs24".
 
 ### spec.containers[].readinessProbe
 
@@ -1614,11 +1625,16 @@ namespace restrictions.
 
 `GcpCloudRunBuildConfig`
 
-Deploy-from-source: have Cloud Build produce the serving image from
-source code (the Cloud Run functions build path) instead of deploying
-a prebuilt image. The built artifact deploys as the service's
-container image; containers[].base_image_uri pairs with
-enable_automatic_updates for managed base-image patching.
+The service as a Cloud Run function. Two shapes:
+  - from source: source_location names the uploaded source, Cloud
+    Build produces the serving image, and enable_automatic_updates
+    with containers[].base_image_uri keeps its base patched;
+  - from a prebuilt image: function_target alone marks the service
+    as a function (Google's console and gcloud show it as one), and
+    the image -- built with Google Cloud's buildpacks on the scratch
+    run image for its runtime -- runs on the base image its
+    container's base_image_uri names, which Google patches without a
+    redeploy. Such an image starts only on that base.
 
 ### spec.buildConfig.sourceLocation
 
@@ -1865,12 +1881,89 @@ tags only at create), so plan tag changes as a redeploy.
 
 - rule: {"map":{"keys":{"string":{"pattern":"^tagKeys/[0-9]+$"}},"values":{"string":{"pattern":"^tagValues/[0-9]+$"}}}}
 
+### spec.iamMembers
+
+`[]GcpCloudRunIamMember`
+
+Who may call the service beyond the public toggle: each entry grants one
+role on this one service to one member, additively, composing safely
+with grants made elsewhere. The usual entry is roles/run.invoker for the
+service account a trigger calls as -- a Pub/Sub push subscription's OIDC
+identity, an Eventarc trigger's service_account, a Cloud Scheduler
+job's OIDC identity -- so the trigger may invoke this service and
+nothing else. Public access is allow_unauthenticated, never an allUsers
+entry here. Authoritative bindings and policies (which clobber grants
+they don't list) are deliberately not modeled.
+
+### spec.iamMembers[].role
+
+`string` · required
+
+The role to grant, e.g. "roles/run.invoker" (call the service),
+"roles/run.developer", "roles/run.viewer", or a custom role's
+fully-qualified name.
+
+- rule: {"required":true}
+
+### spec.iamMembers[].member
+
+`string | valueFrom` · required
+
+The identity receiving the grant, in GCP IAM member format:
+  serviceAccount:<email>  -- a service account: the identity a Pub/Sub
+                             push, an Eventarc trigger or a Cloud
+                             Scheduler job calls as (reference a
+                             GcpServiceAccount resource — its `member`
+                             output is exactly this value)
+  user:<email> / group:<email> / domain:<domain>
+  allAuthenticatedUsers -- any signed-in Google identity
+
+- references: GcpServiceAccount (`status.outputs.member`)
+- rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: GcpServiceAccount, name: <that resource's name>, fieldPath: status.outputs.member}}
+
+### spec.iamMembers[].condition
+
+`GcpCloudRunIamCondition`
+
+Optional IAM Condition restricting when this grant applies. The
+condition is part of the grant's identity: the same role with and
+without a condition are two independent grants.
+
+### spec.iamMembers[].condition.title
+
+`string` · required
+
+Short human-readable title identifying the condition's intent,
+e.g. "expires-2026-12-31".
+
+- rule: {"required":true,"string":{"maxLen":"100"}}
+
+### spec.iamMembers[].condition.expression
+
+`string` · required
+
+The CEL condition expression, e.g.
+request.time < timestamp("2027-01-01T00:00:00Z").
+
+- rule: {"required":true}
+
+### spec.iamMembers[].condition.description
+
+`string`
+
+Optional longer explanation of what the condition does.
+
+- rule: {"string":{"maxLen":"256"}}
+
 ## Validation Rules
 
 - `auth.allow_unauthenticated_xor_invoker_disabled`: allow_unauthenticated grants public access through IAM; invoker_iam_disabled turns the IAM check off entirely — set at most one
 - `gpu.redundancy_requires_accelerator`: gpu_zonal_redundancy_disabled only applies to GPU services — set node_selector.accelerator
 - `memory.gen2_minimum`: the second generation execution environment needs at least 512Mi of memory per instance: raise memory, or choose EXECUTION_ENVIRONMENT_GEN1, which accepts 128Mi when billed by request
 - `memory.billed_per_instance_minimum`: a service billed per instance (cpu_idle: false) needs at least 512Mi of memory per instance on either generation: raise memory, or bill by request (cpu_idle: true)
+- `iam_members.public_invoker_is_allow_unauthenticated`: roles/run.invoker for allUsers is allow_unauthenticated: set allow_unauthenticated: true instead of an iam_members entry, so the public grant has one owner
+- `build_config.prebuilt_function_needs_base_image`: a function deployed from a prebuilt image (build_config.function_target with no source_location) runs only on Google's base image: set base_image_uri on its container, such as google-24/nodejs24
 - `multi_region.requires_global_region`: multi-region services deploy through the global endpoint — set region to "global" when using multi_region_settings
 - `sandbox_templates_require_launcher`: sandbox_templates need a supervisor -- set sandbox_launcher on exactly one container
 
@@ -1904,6 +1997,7 @@ Fields that can point at another resource's outputs:
 | `spec.vpcAccess.networkInterfaces[].network` | GcpVpcNetwork | `status.outputs.network_name` |
 | `spec.vpcAccess.networkInterfaces[].subnetwork` | GcpSubnetwork | `status.outputs.subnetwork_name` |
 | `spec.buildConfig.workerPool` | GcpCloudBuildWorkerPool | `status.outputs.name` |
+| `spec.iamMembers[].member` | GcpServiceAccount | `status.outputs.member` |
 
 ## Referenced By
 
@@ -1912,6 +2006,7 @@ Fields on other kinds that can point at this resource:
 | Kind | Field | Reads |
 |---|---|---|
 | GcpCloudRunDomainMapping | `spec.route` | `status.outputs.service_name` |
+| GcpCloudSchedulerJob | `spec.httpTarget.uri` | `status.outputs.url` |
 | GcpEventarcTrigger | `spec.destination.cloudRunService.service` | `status.outputs.service_name` |
 | GcpIamOauthClient | `spec.allowedRedirectUris` | `status.outputs.url` |
 | GcpPubSubSubscription | `spec.pushConfig.pushEndpoint` | `status.outputs.url` |

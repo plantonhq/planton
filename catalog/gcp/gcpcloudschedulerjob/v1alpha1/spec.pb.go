@@ -152,9 +152,15 @@ func (x *GcpCloudSchedulerJobOidcToken) GetAudience() string {
 // used for triggering Cloud Run services, Cloud Functions, or any HTTP endpoint.
 type GcpCloudSchedulerJobHttpTarget struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full URI of the HTTP target.
-	// Required. Must be a valid HTTP or HTTPS URL.
-	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// The full URI of the HTTP target: an HTTP or HTTPS URL. Accepts a
+	// literal URL or a reference; the default reference is a GcpCloudRun
+	// service's URL (status.outputs.url), so a schedule composed beside a
+	// Cloud Run service or function calls the one in its own environment
+	// without hard-coding a run.app address. Pair a Cloud Run target with
+	// oidc_token, whose service account holds roles/run.invoker on that
+	// service (GcpCloudRun iam_members), unless the service allows
+	// unauthenticated calls.
+	Uri *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
 	// HTTP request method.
 	// If not specified, defaults to POST.
 	// Valid values: "POST", "GET", "HEAD", "PUT", "DELETE", "PATCH", "OPTIONS".
@@ -209,11 +215,11 @@ func (*GcpCloudSchedulerJobHttpTarget) Descriptor() ([]byte, []int) {
 	return file_catalog_gcp_gcpcloudschedulerjob_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *GcpCloudSchedulerJobHttpTarget) GetUri() string {
+func (x *GcpCloudSchedulerJobHttpTarget) GetUri() *v1.StringValueOrRef {
 	if x != nil {
 		return x.Uri
 	}
-	return ""
+	return nil
 }
 
 func (x *GcpCloudSchedulerJobHttpTarget) GetHttpMethod() string {
@@ -805,9 +811,9 @@ const file_catalog_gcp_gcpcloudschedulerjob_v1alpha1_spec_proto_rawDesc = "" +
 	"\x05scope\x18\x02 \x01(\tR\x05scope\"\xc9\x01\n" +
 	"\x1dGcpCloudSchedulerJobOidcToken\x12\x8b\x01\n" +
 	"\x15service_account_email\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\xbaH\x03\xc8\x01\x01\x88\xd4a\xc6\x17\x92\xd4a\x14status.outputs.emailR\x13serviceAccountEmail\x12\x1a\n" +
-	"\baudience\x18\x02 \x01(\tR\baudience\"\xcf\x06\n" +
-	"\x1eGcpCloudSchedulerJobHttpTarget\x12\x18\n" +
-	"\x03uri\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03uri\x12\xdb\x01\n" +
+	"\baudience\x18\x02 \x01(\tR\baudience\"\x9e\a\n" +
+	"\x1eGcpCloudSchedulerJobHttpTarget\x12g\n" +
+	"\x03uri\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB!\xbaH\x03\xc8\x01\x01\x88\xd4a\xbb\x17\x92\xd4a\x12status.outputs.urlR\x03uri\x12\xdb\x01\n" +
 	"\vhttp_method\x18\x02 \x01(\tB\xb9\x01\xbaH\xb5\x01\xba\x01\xb1\x01\n" +
 	"\x11valid_http_method\x12Hhttp_method must be one of: POST, GET, HEAD, PUT, DELETE, PATCH, OPTIONS\x1aRthis == '' || this in ['POST', 'GET', 'HEAD', 'PUT', 'DELETE', 'PATCH', 'OPTIONS']R\n" +
 	"httpMethod\x12\x12\n" +
@@ -906,23 +912,24 @@ var file_catalog_gcp_gcpcloudschedulerjob_v1alpha1_spec_proto_goTypes = []any{
 var file_catalog_gcp_gcpcloudschedulerjob_v1alpha1_spec_proto_depIdxs = []int32{
 	11, // 0: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobOAuthToken.service_account_email:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
 	11, // 1: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobOidcToken.service_account_email:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	8,  // 2: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.headers:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.HeadersEntry
-	0,  // 3: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.oauth_token:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobOAuthToken
-	1,  // 4: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.oidc_token:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobOidcToken
-	11, // 5: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobPubsubTarget.topic_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	9,  // 6: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobPubsubTarget.attributes:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobPubsubTarget.AttributesEntry
-	10, // 7: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineHttpTarget.headers:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineHttpTarget.HeadersEntry
-	4,  // 8: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineHttpTarget.app_engine_routing:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineRouting
-	11, // 9: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.project_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	2,  // 10: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.http_target:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget
-	3,  // 11: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.pubsub_target:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobPubsubTarget
-	5,  // 12: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.app_engine_http_target:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineHttpTarget
-	6,  // 13: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.retry_config:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobRetryConfig
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	11, // 2: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.uri:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	8,  // 3: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.headers:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.HeadersEntry
+	0,  // 4: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.oauth_token:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobOAuthToken
+	1,  // 5: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget.oidc_token:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobOidcToken
+	11, // 6: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobPubsubTarget.topic_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	9,  // 7: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobPubsubTarget.attributes:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobPubsubTarget.AttributesEntry
+	10, // 8: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineHttpTarget.headers:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineHttpTarget.HeadersEntry
+	4,  // 9: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineHttpTarget.app_engine_routing:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineRouting
+	11, // 10: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.project_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	2,  // 11: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.http_target:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobHttpTarget
+	3,  // 12: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.pubsub_target:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobPubsubTarget
+	5,  // 13: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.app_engine_http_target:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobAppEngineHttpTarget
+	6,  // 14: dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobSpec.retry_config:type_name -> dev.planton.gcp.gcpcloudschedulerjob.v1alpha1.GcpCloudSchedulerJobRetryConfig
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_catalog_gcp_gcpcloudschedulerjob_v1alpha1_spec_proto_init() }
