@@ -4060,6 +4060,78 @@ questions:
       - skill: planton
         file: references/cloud.sqs-queues.md
         pattern: '"Moved 23 · about 50 to move", never a bare percentage'
+  - id: developer-asks-the-agent-to-fix-a-dynamodb-item
+    persona: developer
+    question: >
+      An order in our staging DynamoDB table is stuck at status PENDING. Flip it to SHIPPED and drop
+      its note attribute for me.
+    answer: >
+      The agent never writes an item: the server refuses every change from a coding agent's key
+      ("Coding agents don't change a table's items or take its backups; a person with access can."),
+      so it prepares and explains the command and hands it to the person: `planton dynamodb
+      update-item <table> --env staging --key '<the key as DynamoDB JSON>' --update-expression "SET #s
+      = :s REMOVE note" --expression-attribute-names '{"#s":"status"}' --expression-attribute-values
+      '{":s":{"S":"SHIPPED"}}'`. It reads the item first, prints each attribute before and after, asks,
+      and lands only if what it changes still holds the value read; a protected environment also asks
+      `--reason`. It takes DynamoDB Editor or a Developer seat in that environment.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'changing an item or taking a backup is the person''s act, never an agent''s: hand the person the command'
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: 'Coding agents don''t change a table''s items or take its backups; a person with access can\.'
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: '--update-expression "SET #s = :s REMOVE note"'
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: 'prints the change before and after'
+  - id: wary-lead-asks-whether-a-planton-edit-overwrites-the-app
+    persona: engineering lead, wary of an edit overwriting the app
+    question: >
+      If someone edits an item in our DynamoDB table through Planton while our app is writing to it,
+      does Planton clobber the app's write? And does your log now hold our customers' keys?
+    answer: >
+      No to both. An edit lands only if each attribute it changes still holds the value the person
+      read and the item still exists (a Number `version` must be unchanged too, and is raised by one);
+      otherwise nothing is written and the person sees the item as it is now, to decide again. A create
+      never replaces an existing item, unlike `aws dynamodb put-item`. The Access Log line names the
+      operation and the key's and changed attributes' names, never a key's or an attribute's value.
+    checks:
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: 'lands only if each changed attribute still holds the value it read and the item still exists'
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: 'never replaces one, unlike `aws dynamodb put-item`'
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: 'When the item changed since it was read,\*\* nothing is written'
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: 'A change''s line names attribute names, never a key''s or an attribute''s value'
+  - id: owner-lets-a-support-lead-fix-dynamodb-items
+    persona: organization owner
+    question: >
+      Maya on support needs to correct bad items in our staging DynamoDB tables, but nothing else.
+      What do I give her, and does that let her change production too?
+    answer: >
+      DynamoDB Editor on staging: `planton grant dynamodb-editor --to maya@acme.example --env staging`
+      (it prints what the role allows and asks first). It looks, reads items, creates, edits and
+      deletes items and takes backups in that environment only. Granted on the organization instead, it
+      would still stop at protected environments, where only a grant on that environment changes items
+      and each change asks why. DynamoDB Reader reads without changing; DynamoDB Viewer only looks.
+    checks:
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: 'planton grant dynamodb-editor --to maya@acme\.example --env staging'
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: '\| DynamoDB Editor \| Yes \| Yes \| Yes \| Yes \|'
+      - skill: planton
+        file: references/cloud.dynamodb-tables.md
+        pattern: 'A protected environment stops organization-wide Change Items and Back Up'
   - id: wary-security-lead-asks-whether-planton-reads-cloud-tasks-tokens
     persona: security lead, wary of exposing credentials
     question: >

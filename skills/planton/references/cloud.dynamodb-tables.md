@@ -1,11 +1,11 @@
 ---
 title: Working in a DynamoDB Table Through Planton
-description: An Amazon DynamoDB table Planton deployed (an AwsDynamodb), read without an AWS login. Covers whether it is healthy and why not (throttling by cause and place), its settings, capacity and indexes, its CloudWatch charts, reading its items (a query or a scan Planton builds, one item, counting items now), its backups and how far back it can be restored, taking a backup, restoring to a new table, its replicas, who may do what (DynamoDB Viewer, DynamoDB Reader, Developer, the protected edge, the agent rule), the Access Log, the MCP tools, and what to tell a wary person. Read when someone asks whether a table is throttled and why, what is in it, whether an item was written, how many items it holds, whether it can be restored and to when, to back it up, where its replicas are, who read it, or who may do what on it.
+description: An Amazon DynamoDB table Planton deployed (an AwsDynamodb), read without an AWS login. Covers whether it is healthy and why not (throttling by cause and place), its settings, capacity and indexes, its CloudWatch charts, reading its items (a query or a scan Planton builds, one item, counting items now), changing items safely (put-item, update-item, delete-item: the diff, the conflict, consent, the reason), its backups and how far back it can be restored, taking a backup, restoring to a new table, its replicas, who may do what (DynamoDB Viewer, DynamoDB Reader, DynamoDB Editor, Developer, the protected edge, the agent rule), the Access Log, the MCP tools, and what to tell a wary person. Read when someone asks whether a table is throttled and why, what is in it, whether an item was written, to create, fix or delete an item, how many items it holds, whether it can be restored and to when, to back it up, where its replicas are, who read it, who changed an item, or who may do what on it.
 ---
 
 # Working in a DynamoDB Table Through Planton
 
-A person asks whether a table is healthy, why it throttles, what is in it, whether an item was written, how far back it can be restored, to back it up, or who read it. Planton answers without an AWS login: through `planton dynamodb` on the CLI arm, through the platform's DynamoDB tools on the platform-tools arm. Each look, read and backup is judged in the environment of the component that deploys the table, and written to the organization's Access Log before AWS is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every act here obeys.
+A person asks whether a table is healthy, why it throttles, what is in it, whether an item was written, to fix an item, how far back it can be restored, to back it up, or who read or changed it. Planton answers without an AWS login: through `planton dynamodb` on the CLI arm, through the platform's DynamoDB tools on the platform-tools arm. Each look, read, change and backup is judged in the environment of the component that deploys the table, and written to the organization's Access Log before AWS is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every act here obeys.
 
 ## Name the table once
 
@@ -51,7 +51,31 @@ planton dynamodb count orders --env prod
 - **Values** print in DynamoDB's own AttributeValue JSON with `-o json`. Numbers stay exact, as text.
 - **`count`** counts the items now by scanning the whole table in stretches. Say its cost first: it consumes the read capacity of a full scan.
 - **Writes the CLI to a file, never to chat.** When an agent reads items for a person, write them to the workspace (`-o json > items.json`) and summarize; don't paste a customer's data into the conversation.
-- Changing items isn't offered yet.
+
+## Change items: the person's act
+
+Creating, editing and deleting an item is its own permission, Change Items, and always a person's act. A coding agent is refused every write ("Coding agents don't change a table's items or take its backups; a person with access can."): prepare the command, explain it, and hand it to the person to run. Never look for another way in, and never write the item with `aws dynamodb` instead.
+
+```bash
+planton dynamodb put-item orders --env staging \
+  --item '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"},"status":{"S":"NEW"}}'
+planton dynamodb update-item orders --env staging \
+  --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"}}' \
+  --update-expression "SET #s = :s REMOVE note" \
+  --expression-attribute-names '{"#s":"status"}' --expression-attribute-values '{":s":{"S":"SHIPPED"}}'
+planton dynamodb delete-item orders --env staging \
+  --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"}}'
+```
+
+- **`put-item` only creates.** It writes the item only when no item holds its key, and never replaces one, unlike `aws dynamodb put-item`. When the key is taken it says so and the existing item is untouched: to change that item, use `update-item`.
+- **`update-item` reads the item first, whole and strongly consistent, and prints the change before and after** for each attribute, with its type. It lands only if each changed attribute still holds the value it read and the item still exists; when the item holds a Number `version`, that must be unchanged too, and the edit raises it by one. An update sets a top-level attribute whole (`SET name = :value`) or removes it (`REMOVE name`). A nested path, arithmetic (`+`, `-`), `if_not_exists`, `list_append`, `ADD` and `DELETE` are refused before anything is read, naming the whole-attribute `SET` that does the same. A key attribute can't be edited: create the item under its new key, then delete the old one.
+- **`delete-item`** deletes the item only if it is unchanged since it was read.
+- **When the item changed since it was read,** nothing is written and the command says so. Read it again (`get-item`, to a file), tell the person what differs, and let them decide whether to run their change again. It is the item's news, never an error to retry blindly.
+- **Consent and the reason.** Each write asks first; `--yes` is the yes ahead of time, and without a terminal it refuses unless `--yes` was given. A protected environment asks why: add `--reason "<why>"` in the person's words, which the Access Log line keeps.
+- **Not offered:** bulk deletes, atomic counters, and `ADD` or `DELETE` on sets. Say so plainly; a person who needs them uses their own tools outside Planton.
+- In the console, an opened item has **Edit** and **Delete**, and Explore Items has **Create Item**; **Review Changes** shows the same diff before anything is saved, and a conflict shows the item as it is now beside the person's change.
+
+**Educate and reassure, every time.** Before: say which item, what will change (the diff), that it lands only if the item is still as read, and that it is an Access Log line naming attribute names, never values; then ask. During: say what the command is doing (reading the item, asking, writing). After: say what DynamoDB did, or that nothing was written because the item had changed, and what the person can do next.
 
 ## Backups and restoring to a new table
 
@@ -71,24 +95,28 @@ planton dynamodb create-backup orders --env prod --backup-name orders-before-v2-
 
 ## Who may do what
 
-Each act on a DynamoDB table is its own permission, held in an environment: **Look** (health, settings, capacity, indexes, charts, backups, replicas, policy), **Read Items** (a query, a scan, one item, counting items now, which keys Contributor Insights ranked) and **Back Up**.
+Each act on a DynamoDB table is its own permission, held in an environment: **Look** (health, settings, capacity, indexes, charts, backups, replicas, policy), **Read Items** (a query, a scan, one item, counting items now, which keys Contributor Insights ranked), **Change Items** (create, edit, delete) and **Back Up**.
 
-| Role | Look | Read Items | Back Up |
-|---|---|---|---|
-| DynamoDB Viewer | Yes | | |
-| DynamoDB Reader | Yes | Yes | |
-| Developer | Yes | Yes | Yes |
-| Organization Owner | Yes | Yes | Yes |
-| Infrastructure Admin, Auditor, Release Approver | Yes | | |
+| Role | Look | Read Items | Change Items | Back Up |
+|---|---|---|---|---|
+| DynamoDB Viewer | Yes | | | |
+| DynamoDB Reader | Yes | Yes | | |
+| DynamoDB Editor | Yes | Yes | Yes | Yes |
+| Developer | Yes | Yes | Yes | Yes |
+| Organization Owner | Yes | Yes | Yes | Yes |
+| Infrastructure Admin, Auditor, Release Approver | Yes | | | |
 
-- **A protected environment stops organization-wide Back Up.** A role granted on the organization still looks and reads items in a protected environment, but backs up there only when granted on that environment itself.
-- **A key made for a coding agent** looks and reads items wherever its holder may, reading items through the CLI only; no MCP tool returns an item. It never takes a backup: a backup bills every month and Planton never deletes one, so a person decides. A refusal says so; do not look for another way in.
+- **A protected environment stops organization-wide Change Items and Back Up.** A role granted on the organization still looks and reads items in a protected environment, but changes items and backs up there only when granted on that environment itself, and each asks why.
+- **A key made for a coding agent** looks and reads items wherever its holder may, reading items through the CLI only; no MCP tool returns an item. It never changes an item or takes a backup: a change to a table's data, or a backup that bills every month and that Planton never deletes, is a person's decision. A refusal says so; do not look for another way in.
 - **A refusal by Planton** names the role that is missing and who can grant it there. Relay it.
 - **Granting a role** is the person's (an Access Admin or an Organization Owner):
 
   ```bash
   planton grant dynamodb-reader --to team/support --env staging
+  planton grant dynamodb-editor --to maya@acme.example --env staging
   ```
+
+  `planton grant` prints what the role allows and asks before granting. Granted on an environment, DynamoDB Editor changes items there even when it is protected; granted on the organization, it stops at protected environments.
 
 ## Who did what: the Access Log
 
@@ -97,7 +125,7 @@ planton dynamodb access-log orders --env prod --since 168h
 planton dynamodb access-log --act read-items --person maya@acme.example
 ```
 
-Planton writes each look, read and backup as an Access Log line before AWS is asked, and an act whose line can't be written doesn't happen. A Read Items line names the question (query or scan, the index, the key and filter attribute names with their operators, the page), never a key's value or an item: a partition key is often a customer. The same person asking the same page of the same question within ten minutes adds to one line. A Back Up line names the backup and the reason. `--act` takes `look`, `read-items` or `back-up`. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
+Planton writes each look, read, change and backup as an Access Log line before AWS is asked, and an act whose line can't be written doesn't happen. A Read Items line names the question (query or scan, the index, the key and filter attribute names with their operators, the page), never a key's value or an item: a partition key is often a customer. The same person asking the same page of the same question within ten minutes adds to one line. A Change Items or Delete Items line names the operation, the key's attribute names and the changed attributes' names, never their values, and the reason when one was asked; a change refused because the item had changed is its own line. A Back Up line names the backup and the reason. Changes and backups DynamoDB made also appear as cards in Organization Activity for the people who read every line. `--act` takes `look`, `read-items`, `change-items`, `delete-items` or `back-up`. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
 
 ## The platform-tools arm
 
@@ -107,15 +135,17 @@ Planton writes each look, read and backup as an Access Log line before AWS is as
 | `get_dynamodb_table` | `part`: settings, indexes, metrics, backups or global-tables |
 | `list_dynamodb_access_entries` | The Access Log's DynamoDB lines |
 
-Every tool only looks. Items are read through the CLI, never an MCP tool, and backups are taken through the CLI after the person's yes.
+Every tool only looks. Items are read through the CLI, never an MCP tool; no tool changes an item or takes a backup, which a person does through the CLI or the console.
 
 ## When AWS refuses
 
-"AWS refused … dynamodb:Query" (or `Scan`, `GetItem`, `ListBackups`, `CreateBackup`) means the connection's grant lacks the newest Amazon DynamoDB Operations: an Owner or Infrastructure Admin uses Update the Grant on the connection. No Planton role fixes it. "AWS is throttling reads" means the account's own DynamoDB API limits are spent; ask again shortly.
+"AWS refused … dynamodb:Query" (or `Scan`, `GetItem`, `PutItem`, `UpdateItem`, `DeleteItem`, `ListBackups`, `CreateBackup`) means the connection's grant lacks the newest Amazon DynamoDB Operations: an Owner or Infrastructure Admin uses Update the Grant on the connection. No Planton role fixes it. "AWS is throttling reads" means the account's own DynamoDB API limits are spent; ask again shortly.
 
 ## When the person is wary
 
 - **"Can someone read our customers' data through this?"** Only people who hold Read Items in the table's environment, and each page they read is an Access Log line naming the question, never the values.
 - **"Does reading cost us?"** Each page says the read capacity it consumed. A scan reads the whole table; a query reads only what it returns.
-- **"Can Planton change the table behind our back?"** No. Capacity, indexes, streams, time to live, recovery and replicas change only through the component and its plan. Planton never writes an item here, and never deletes a backup.
+- **"Can Planton change the table behind our back?"** No. Capacity, indexes, streams, time to live, recovery and replicas change only through the component and its plan. An item changes only when a person with Change Items asks, after seeing the diff, and never a coding agent. Planton never deletes a backup.
+- **"Will my edit overwrite what the app just wrote?"** No. An edit lands only if each attribute it changes still holds the value read; otherwise nothing is written and the person sees the item as it is now. A create never replaces an item.
+- **"Does the Access Log leak our data?"** No. A change's line names attribute names, never a key's or an attribute's value.
 - **"How do I cut it off?"** Remove a person's or team's role grant in Planton. Narrow or delete the connection's role in their own AWS account to stop Planton reaching the table at all.

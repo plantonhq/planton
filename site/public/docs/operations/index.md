@@ -197,6 +197,18 @@ The S3 buckets Planton deployed open from the component that deploys them, with 
 
 See [Amazon S3 Buckets](/docs/operations/s3-operations) for the full reference.
 
+### Amazon DynamoDB
+
+The DynamoDB tables Planton deployed open from the component that deploys them, with nobody needing an AWS login:
+
+- **Is it healthy** — Throttling counted by its cause and where it happened, capacity as AWS holds it, indexes and CloudWatch's charts
+- **Read items** — A query or a scan Planton builds, in `aws dynamodb`'s own flags, up to 50 items a page with DynamoDB's cost line
+- **Change items safely** — Create, edit and delete an item, each shown as a diff first and landing only if the item is still as it was read
+- **Backups and restore** — The point-in-time window, Back Up Now, and Restore to a New Table, which declares the source's keys and indexes
+- **Who may do what** — DynamoDB Viewer, DynamoDB Reader and DynamoDB Editor by environment, and every act in the Access Log
+
+See [Amazon DynamoDB Tables](/docs/operations/dynamodb-operations) for the full reference.
+
 ### Amazon SES
 
 The Amazon SES account Planton's identities send from opens from any SES component, with nobody needing an AWS login:
@@ -358,6 +370,7 @@ This architecture means:
 - [Azure Database for PostgreSQL](/docs/operations/azure-postgresql-operations) — The Azure PostgreSQL flexible servers Planton deployed: health, the activity log, Query Store, logs, backups and maintenance, restart, failover, stop, start, restore, who may do what and the access log
 - [Azure Database for MySQL](/docs/operations/azure-mysql-operations) — The Azure MySQL flexible servers Planton deployed: health, the activity log, slow queries, the slow, audit and error logs, backups and maintenance, restart, failover, stop, start, restore, who may do what and the access log
 - [Amazon S3 Buckets](/docs/operations/s3-operations) — The S3 buckets Planton deployed: objects, files, who can reach a bucket, its size over time, who may do what and the access log
+- [Amazon DynamoDB Tables](/docs/operations/dynamodb-operations) — The DynamoDB tables Planton deployed: health and throttling, reading and changing items safely, backups and restores, who may do what and the Access Log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log
