@@ -210,6 +210,18 @@ The Amazon SES account Planton's identities send from opens from any SES compone
 
 See [Amazon SES](/docs/operations/ses-operations) for the full reference.
 
+### Amazon RDS
+
+Each Amazon RDS DB instance, Aurora cluster and Multi-AZ DB cluster Planton deployed opens from the component that deploys it. Nobody needs an AWS login to see it or act on it:
+
+- **Is It Healthy** — Its status and the one thing nearest a limit, a cluster's instances with the role each holds now, and CloudWatch's charts
+- **What Is Slow** — Database Insights: what the load waited on and the statements behind it, their values shown only to someone with **Read SQL Text**
+- **Logs and Events** — The logs it exports to CloudWatch Logs, live or over a range, and RDS's events grouped by what caused them
+- **Reboot, Fail Over, Snapshot and Restore** — Reboot, fail over and snapshot each ask first; a restore always makes a new database
+- **Who May Do What** — RDS Viewer and RDS Operator by environment, and every look, read and act in the Access Log
+
+See [Amazon RDS Databases](/docs/operations/rds-operations) for the full reference.
+
 ### Amazon EventBridge
 
 The EventBridge buses, rules and schedules Planton deployed open from the component that deploys them, with nobody needing an AWS login:
@@ -299,6 +311,7 @@ This architecture means:
 
 - [Kubernetes Operations](/docs/operations/kubernetes-operations) — The cluster dashboard, logs, shells, changes, sharing a cluster and the access log
 - [ECS Operations](/docs/operations/ecs-operations) — The ECS service page: tasks, logs, metrics, changes, shells, who may do what and the Access Log
+- [Amazon RDS Databases](/docs/operations/rds-operations) — The RDS database page: health, what is slow, logs, events, backups, reboot, failover, snapshots and restores, who may do what and the Access Log
 - [Cloud Run Operations](/docs/operations/cloud-run-operations) — Cloud Run services, jobs and worker pools: serving, logs, traffic, executions, who may do what and the access log
 - [Compute Engine Operations](/docs/operations/compute-engine-operations) — Compute Engine VMs and managed instance groups: health, the serial port, a shell, power, a group's VMs, who may do what and the access log
 - [EC2 Operations](/docs/operations/ec2-operations) — Amazon EC2 instances and Auto Scaling groups: health, the system log, a Session Manager shell, power, a group's capacity and activity, who may do what and the access log
