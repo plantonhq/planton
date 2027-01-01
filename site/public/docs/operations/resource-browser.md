@@ -177,9 +177,7 @@ planton gcp compute instances list --env prod --project acme-prod
 
 ## Current Scope
 
-AWS, GCP, and Azure operations currently support resource listing. Kubernetes has the full operation set — pod management, log streaming, exec, resource editing, and deletion.
-
-The Cloud Ops architecture is provider-extensible. The same tunnel routing, connection resolution, and authorization model applies across all providers. Richer operation sets for non-Kubernetes providers will be added based on demand.
+The listings on this page cover Compute Engine VMs and Azure VMs, for administrators who name a connection. What Planton deployed opens on a page of its own, where each person acts by their role in its environment: [EC2 instances and Auto Scaling groups](/docs/operations/ec2-operations), [Compute Engine VMs](/docs/operations/compute-engine-operations), [Azure virtual machines and scale sets](/docs/operations/azure-vm-operations), [Amazon S3 buckets](/docs/operations/s3-operations), and the rest the [Operations overview](/docs/operations#supported-providers) lists. Kubernetes has the full operation set — pod management, log streaming, exec, resource editing, and deletion.
 
 ## Related Documentation
 

@@ -1,6 +1,6 @@
 ---
 title: "Operations"
-description: "Real-time operations gateway for inspecting, debugging, and managing deployed infrastructure across Kubernetes, AWS, GCP, and Azure"
+description: "Real-time operations gateway for inspecting, debugging, and managing deployed infrastructure across Kubernetes, AWS, GCP, Azure and Cloudflare"
 icon: cloud
 order: 50
 tags:
@@ -12,7 +12,7 @@ tags:
 
 # Cloud Ops
 
-Cloud Ops is Planton's real-time operations gateway. It lets developers and operators inspect, debug, and manage deployed infrastructure across Kubernetes, AWS, GCP, and Azure — from the web console and CLI — without distributing credentials or opening firewall rules.
+Cloud Ops is Planton's real-time operations gateway. It lets developers and operators inspect, debug, and manage deployed infrastructure across Kubernetes, AWS, GCP, Azure and Cloudflare — from the web console and CLI — without distributing credentials or opening firewall rules.
 
 ## Why Cloud Ops Exists
 
@@ -29,7 +29,7 @@ Cloud Ops solves this by routing all operational requests through Planton's secu
 
 ## Two Ways to Access
 
-Cloud Ops offers two access modes, designed for two different audiences. Kubernetes supports both; the AWS, GCP and Azure listings support admin mode.
+Cloud Ops offers two access modes, designed for two different audiences. Kubernetes supports both; the GCP and Azure listings support admin mode.
 
 ### Developer Mode
 
@@ -53,7 +53,7 @@ planton kubectl get pods -r acme/prod/KubernetesDeployment/payments-api
 
 ### Admin Mode
 
-Infrastructure administrators think in terms of clusters and accounts: "show me everything in the production namespace" or "list all EC2 instances in us-east-1." They specify a provider connection (credential) and supply provider-specific parameters directly.
+Infrastructure administrators think in terms of clusters and accounts: "show me everything in the production namespace" or "list every Compute Engine VM in the production project." They specify a provider connection (credential) and supply provider-specific parameters directly.
 
 In Kubernetes, name the connection (`--connection`) and the namespace (`-n`). For the [Resource Browser](/docs/operations/resource-browser), connection resolution follows a fallback chain:
 
@@ -304,7 +304,7 @@ Cloud Ops extends beyond Kubernetes with resource listing operations across thre
 | **GCP** | List Compute Engine instances; open the Cloud Storage buckets Planton deployed |
 | **Azure** | List Virtual Machines; open the virtual machines and scale sets Planton deployed; browse, read, upload, delete and undelete blobs in a storage account Planton deployed, and see who can reach it |
 
-An S3 bucket, a Cloud Storage bucket and an Azure storage account Planton deployed open in developer mode: each person acts by their role in the bucket's environment. The other listings support admin mode only.
+An EC2 instance or Auto Scaling group, an Azure virtual machine or scale set, an S3 bucket, a Cloud Storage bucket and an Azure storage account Planton deployed open in developer mode: each person acts by their role in the environment of the component that deploys it. The Compute Engine and Azure VM listings support admin mode only.
 
 See [Resource Browser](/docs/operations/resource-browser) for the full reference.
 

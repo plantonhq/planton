@@ -324,7 +324,7 @@ planton role get ecs-operator
 
 ## Give a Coding Agent Its Own Key
 
-When you make a key for a coding agent, choose **A coding agent** under "Who will use this key?" (or pass `--for-agent`). In ECS services, such a key can at most look and read logs wherever its holder may, and start a new deployment or stop a task outside protected environments, even where its holder's role is granted on the protected one. It never opens a shell, and there is no shell tool. An agent using a person's own sign-in or ordinary key acts as that person. [Kubernetes Operations](/docs/operations/kubernetes-operations#give-a-coding-agent-its-own-key) says what the same key may do in clusters.
+When you make a key for a coding agent, choose **A Coding Agent** under "Who will use this key?" (or pass `--for-agent`). In ECS services, such a key can at most look and read logs wherever its holder may, and start a new deployment or stop a task outside protected environments, even where its holder's role is granted on the protected one. It never opens a shell, and there is no shell tool. The same limits hold whenever a coding agent says it is acting, whatever key or sign-in it uses; the `planton` CLI and Planton's MCP tools say so by themselves. [Kubernetes Operations](/docs/operations/kubernetes-operations#give-a-coding-agent-its-own-key) says what the same key may do in clusters.
 
 ## Who Did What: the Access Log
 

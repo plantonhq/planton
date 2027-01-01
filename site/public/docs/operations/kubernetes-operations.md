@@ -233,7 +233,7 @@ planton kubectl exec -it payments-api-7d8f9c6b4d-x2k9m -r acme/prod/KubernetesDe
 
 ### Who May Open a Shell, and What Is Recorded
 
-Opening a shell is its own permission, **Shell & Secret Values**, held in an environment ([who holds it](#who-may-do-what)). A grant across the organization stops at a [protected environment](/docs/ci-cd/deployment-targets#approval-gates), and a shell there asks why you're opening it. A key made for a coding agent never opens a shell; an agent working with a person's own sign-in or ordinary key is, to Planton, that person. Access is checked again every minute, so a shell closes within a minute of your access ending.
+Opening a shell is its own permission, **Shell & Secret Values**, held in an environment ([who holds it](#who-may-do-what)). A grant across the organization stops at a [protected environment](/docs/ci-cd/deployment-targets#approval-gates), and a shell there asks why you're opening it. A coding agent never opens a shell, on a key made for it or whenever it says it is acting ([Give a Coding Agent Its Own Key](#give-a-coding-agent-its-own-key)); an agent that doesn't say so, on a person's own sign-in or ordinary key, is to Planton that person. Access is checked again every minute, so a shell closes within a minute of your access ending.
 
 Every session is a line in the cluster access log: who, which pod and container, the command, when it started and ended, and its exit code. What the terminal showed is recorded too, never your keystrokes: what you type appears in the recording only where the terminal echoed it back, so a password typed at a prompt that hides it isn't kept. Organization Owners can replay a session: open its line in the [Access Log](#who-did-what-the-cluster-access-log) and click **Replay**, or from the command line:
 
@@ -270,7 +270,7 @@ planton kubectl rollout resume deployment payments-api -r acme/prod/KubernetesDe
 planton kubectl delete pod payments-api-7d8f9c6b4d-x2k9m -r acme/prod/KubernetesDeployment/payments-api
 ```
 
-Coding agents get the same acts through MCP (`update_kubernetes_object`, `scale_kubernetes_workload`, `restart_kubernetes_workload`, `resume_kubernetes_workload`, `delete_kubernetes_object`), with the roles of the key they use. A key made for an agent may change things outside protected environments. It never deletes, except a pod its owner brings back.
+Coding agents get the same acts through MCP (`update_kubernetes_object`, `scale_kubernetes_workload`, `restart_kubernetes_workload`, `resume_kubernetes_workload`, `delete_kubernetes_object`), with the roles of the key they use. Every call through MCP says an agent is acting, so the agent's limits hold whatever the key: it changes things only outside protected environments, and never deletes, except a pod its owner brings back.
 
 A change made here takes effect at once, and the next deploy sets it back to what Planton declares. A HorizontalPodAutoscaler or a GitOps tool such as Argo CD may set a scale or an edit back sooner. Make a lasting change where Planton declares it, so its plan and approvals run: the service's configuration for a service's workload (the pod's **Planton** tab has **Edit in Configuration**), or the Infra Component for anything else.
 
@@ -306,7 +306,7 @@ Each act in a cluster is its own permission, held in an environment. The built-i
 - **The whole cluster** (every namespace, those in no environment such as `kube-system` or `argocd` included, and each node's use) takes the act across the organization plus the right to change the cluster's connection. Roles add up: Infrastructure Admin holds that right but only looks, so it sees the whole cluster and changes nothing. To read logs, change or open shells in namespaces that belong to no environment, a person needs Infrastructure Admin and Cluster Operator together on the organization (or Organization Owner), or the namespace placed in an environment where they hold those acts.
 - **Shell** is the permission the console calls **Shell & Secret Values**, because a shell can read any Secret mounted into its pod. Change includes scale, restart, resume, edit and removing a pod its owner brings back.
 - **Placing a namespace** takes two rights together: changing every connection that reaches the cluster, and managing access in the environment. Among the built-in roles, Organization Owners hold both; otherwise it takes Infrastructure Admin and Access Admin together.
-- **A key made for a coding agent** is held to at most look, logs and changes outside protected environments, whatever its holder's roles ([Give a Coding Agent Its Own Key](#give-a-coding-agent-its-own-key)). An agent using a person's own sign-in or ordinary key acts as that person.
+- **A coding agent** is held to at most look, logs and changes outside protected environments, whatever its holder's roles, when its key was made for an agent or it says it is acting ([Give a Coding Agent Its Own Key](#give-a-coding-agent-its-own-key)). An agent that doesn't say so, on a person's own sign-in or ordinary key, acts as that person.
 
 ## Share One Cluster Between Teams
 
@@ -347,7 +347,30 @@ The guard judges the namespace a component deploys into. It doesn't judge object
 
 ## Give a Coding Agent Its Own Key
 
-When you make a key for a coding agent, your own or a service account's, choose **A coding agent** under "Who will use this key?" (or pass `--for-agent`). The key can then do at most what its holder's roles allow, and in clusters never more than this: look and read logs, change things outside protected environments, and never delete (except a pod its owner brings back) or open a shell. Every other runtime Planton opens live holds its own agent to the same idea, in its own acts: in Cloud Run, the key looks and reads logs wherever its holder may, and executes a job only in an environment nothing protects ([Cloud Run Operations](/docs/operations/cloud-run-operations#who-may-do-what)); in ECS services, it looks and reads logs wherever its holder may, starts a new deployment or stops a task only outside protected environments, and never opens a shell ([ECS Operations](/docs/operations/ecs-operations#give-a-coding-agent-its-own-key)). Everywhere else in Planton the key acts with its holder's roles. A key not made for an agent acts with its holder's roles everywhere, clusters included. The Agent column of `planton api-key list` and `planton sa key list` shows which keys are an agent's.
+When you make a key for a coding agent, your own or a service account's, choose **A Coding Agent** under "Who will use this key?" (or pass `--for-agent`). The key can then do at most what its holder's roles allow, and in clusters never more than this: look and read logs, change things outside protected environments, and never delete (except a pod its owner brings back), open a shell or reveal a Secret's value.
+
+Every other runtime Planton opens live holds the key to the same rule: it looks wherever its holder may, changes things only in an environment that isn't protected (in some runtimes not at all), and never opens a shell or a console, or uploads, deletes or restores anything. What that means in each runtime with a page here:
+
+| Runtime | Wherever its holder may | Only in an environment that isn't protected | Left to a person |
+|---|---|---|---|
+| [Cloud Run](/docs/operations/cloud-run-operations#who-may-do-what) | Look, read logs | Execute a job | — |
+| [Compute Engine](/docs/operations/compute-engine-operations#who-may-do-what) | Look, read the serial port and screenshot | — | Start, stop, suspend, resume or reset; open a shell |
+| [Amazon ECS](/docs/operations/ecs-operations#give-a-coding-agent-its-own-key) | Look, read logs | Start a new deployment, stop a task | Open a shell |
+| [Amazon EC2](/docs/operations/ec2-operations#give-a-coding-agent-its-own-key) | Look, read the system log and screenshot | — | Stop, start or reboot; open a shell |
+| [Amazon RDS](/docs/operations/rds-operations#give-a-coding-agent-its-own-key) | Look | Read SQL text and logs; reboot, fail over, take a snapshot | — |
+| [Amazon S3](/docs/operations/s3-operations#who-may-do-what) | Look, read objects | — | Upload, make a folder, delete |
+| [Amazon SES](/docs/operations/ses-operations#who-may-do-what) | Look | Check a recipient, read the suppression list, send a test email to the mailbox simulator (only where no environment sharing the account is protected) | Remove an address from the suppression list |
+| [Amazon SNS](/docs/operations/sns-operations#who-may-do-what) | Look, read a subscription's whole address or an endpoint's reply | — | Publish to a topic, resend a confirmation |
+| [Amazon EventBridge](/docs/operations/eventbridge-operations#who-may-do-what) | Look, test a pattern, read what a target is sent and a log line's payload | — | Send a test event |
+| [Cloudflare R2](/docs/operations/r2-operations#coding-agents) | Look, read objects | — | Upload, make a folder, delete |
+| [Cloudflare D1](/docs/operations/d1-operations#who-may-do-what) | Look | Read statements with their values, and rows | Restore, or undo a restore |
+| [Cloudflare Workers KV](/docs/operations/kv-operations#coding-agents) | Look, read values | — | Change or delete keys |
+| [Azure Container Apps](/docs/operations/container-apps-operations#who-may-do-what) | Look, read logs | Restart, activate or deactivate a revision; run or stop a job | Open a console |
+| [Azure App Service](/docs/operations/web-apps-operations#coding-agents) | Look, read logs | Restart, stop, start or wake a web app | Open a console |
+| [Azure virtual machines](/docs/operations/azure-vm-operations#give-a-coding-agent-its-own-key) | Look, read boot diagnostics | — | Start, restart or stop; open a shell |
+| [Azure PostgreSQL](/docs/operations/azure-postgresql-operations#coding-agents) and [Azure MySQL](/docs/operations/azure-mysql-operations#coding-agents) | Look | Read SQL text and logs; restart, fail over, stop, start, back up, move maintenance | — |
+
+The same limits hold whenever a coding agent says it is acting, whatever key or sign-in it uses. The `planton` CLI says so by itself inside Claude Code, Cursor or Codex, or wherever `PLANTON_AGENT` names an agent, and Planton's MCP tools say so on every call. A key not made for an agent, used where no agent says so, acts with its holder's roles everywhere, clusters included. The Agent column of `planton api-key list` and `planton sa key list` shows which keys are an agent's.
 
 ## Who Did What: the Cluster Access Log
 

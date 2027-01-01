@@ -85,7 +85,7 @@ Every look, read, upload and delete made through Planton is a line, written befo
 Uploads, new folders and deletes S3 has done also appear in **Organization Activity** for the people who read every line, each opening its line. One action is one entry: deleting a folder of 40,000 objects reads "deleted 40,000 objects from logs/", and twelve files uploaded together read as one upload.
 
 ```bash
-planton s3 access-log s3://acme-reports-dev --act delete --since 7d
+planton s3 access-log s3://acme-reports-dev --act delete --since 168h
 ```
 
 ## What Planton Needs in AWS
