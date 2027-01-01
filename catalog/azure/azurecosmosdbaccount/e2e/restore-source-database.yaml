@@ -1,0 +1,21 @@
+# A SQL database on the restore scenario's source account, so the restore
+# has something to bring back. Serverless accounts take no throughput.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureCosmosdbSqlDatabase
+metadata:
+  name: planton-oss-e2e-cosmosrestore-source-database
+  id: planton-oss-e2e-cosmosrestore-source-database
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurecosmosdbsqldatabase
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  cosmosdbAccountId:
+    valueFrom:
+      name: planton-oss-e2e-cosmosrestore-source-account
+  databaseName: orders

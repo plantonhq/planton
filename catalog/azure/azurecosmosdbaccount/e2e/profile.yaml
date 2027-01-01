@@ -13,9 +13,19 @@ spec:
   # engine). Scenarios pin westus3: eastus rejects new accounts under
   # zonal-capacity pressure (ServiceUnavailable) even for non-zonal
   # requests -- see e2e/README.md.
+  #
+  # The restore scenario restores a second, continuous-backup account to a
+  # point in time (its source deploys as the scenario's extra fixtures). It
+  # runs about 40 minutes per engine: the source's create, the wait for its
+  # first restorable moment, a 10-minute restore, and two drains.
+  #
+  # A refresh right after each apply must find nothing changed: a restored
+  # account that kept its source's tags, Planton's identity tag among them,
+  # reads as drift here before any live view could mistake it for its source.
   tier: 1
   status: green
   validated_provisioners:
     - pulumi
     - terraform
-  timeout_minutes: 60
+  assert_refresh_clean: true
+  timeout_minutes: 90

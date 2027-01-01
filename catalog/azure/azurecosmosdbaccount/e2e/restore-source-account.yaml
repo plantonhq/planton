@@ -1,0 +1,38 @@
+# The source account for the restore scenario: a serverless SQL (NoSQL) API
+# account with continuous backup, the only backup mode Azure restores from
+# to a point in time. Serverless bills only requests and storage, so the
+# minutes it lives cost cents. Its cloud-side name carries the run id:
+# Azure keeps a deleted account's restorable record for the backup tier's
+# retention, and a fixed name would leave the setup script choosing among
+# earlier runs' records.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureCosmosdbAccount
+metadata:
+  name: planton-oss-e2e-cosmosrestore-source-account
+  id: planton-oss-e2e-cosmosrestore-source-account
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurecosmosdbaccount
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: westus3
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  accountName: pe2e-cosrs-${E2E_RUN_ID}
+  kind: GLOBAL_DOCUMENT_DB
+  capabilities:
+    - ENABLE_SERVERLESS
+  consistencyPolicy:
+    consistencyLevel: SESSION
+  geoLocations:
+    - location: westus3
+      failoverPriority: 0
+  backup:
+    type: CONTINUOUS
+    tier: CONTINUOUS_7_DAYS

@@ -1,0 +1,25 @@
+# A container in the source database. Azure answers a container's latest
+# restorable time (az cosmosdb sql retrieve-latest-backup-time), which the
+# restore scenario's setup script waits on before it picks the moment to
+# restore to.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureCosmosdbSqlContainer
+metadata:
+  name: planton-oss-e2e-cosmosrestore-source-container
+  id: planton-oss-e2e-cosmosrestore-source-container
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurecosmosdbsqlcontainer
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  sqlDatabaseId:
+    valueFrom:
+      name: planton-oss-e2e-cosmosrestore-source-database
+  containerName: orders
+  partitionKeyPaths:
+    - /customerId
