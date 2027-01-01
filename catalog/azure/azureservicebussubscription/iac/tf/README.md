@@ -17,10 +17,11 @@ kind, at 100% behavioral parity with the Pulumi module.
   variables (service principal or keyless OIDC).
 - Rules are keyed by `rule_name`, so a duplicate name fails the plan
   instead of silently upserting one rule at ARM.
-- `$Default` cannot be declared: the provider's create refuses to adopt
-  the service-created catch-all (import-existence check). The spec
-  reserves the name; restrictive delivery removes the catch-all once,
-  out-of-band.
+- Azure removes its `$Default` catch-all when the first rule is
+  added, and never restores it: declared rules receive only what they
+  match, and removing every rule later means nothing arrives. The spec
+  reserves the `$Default` name; a SQL rule `1=1` receives every
+  message.
 - The client-scoped block's presence drives
   `client_scoped_subscription_enabled`; the provider round-trips the
   internal `{name}${client_id}$D` entity naming.

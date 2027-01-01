@@ -150,17 +150,15 @@ func (AzureServiceBusFilterType) EnumDescriptor() ([]byte, []int) {
 // **Filter rules fold inside the subscription** (the `rules` list): a
 // rule has no life outside its subscription and nothing references one.
 // Rules combine with OR semantics -- a message is delivered once if ANY
-// rule matches. Azure auto-creates a catch-all rule named `$Default`
-// (match everything) on every new subscription, so rules declared here
-// are ADDITIVE alongside it: the subscription keeps receiving everything
-// until the catch-all is removed. The management plane cannot remove or
-// overwrite a service-created rule declaratively (the providers refuse to
-// adopt an existing resource on create), so `$Default` is not a legal
-// declared name -- for restrictive delivery, remove the catch-all once
-// after creation:
-// `az servicebus topic subscription rule delete --name '$Default' ...`
-// (a one-time action; it never comes back unless the subscription is
-// recreated).
+// rule matches. Azure creates a catch-all rule named `$Default` (match
+// everything) on every new subscription, and removes it when the first
+// rule is added through Azure Resource Manager, which both engines use.
+// So a subscription declared with no rules receives every message, and
+// one declared with rules receives only what its rules match. Azure
+// never puts the catch-all back: removing every declared rule later
+// leaves the subscription with no rules, and it receives nothing. To
+// receive every message beside your filters, or again after removing
+// them, declare a SQL rule whose expression is `1=1`.
 //
 // **ForceNew fields** (changing these replaces the subscription and
 // resets its read position): `subscription_name`, `requires_session`,
@@ -254,10 +252,12 @@ type AzureServiceBusSubscriptionSpec struct {
 	ClientScopedSubscription *AzureServiceBusClientScopedSubscription `protobuf:"bytes,14,opt,name=client_scoped_subscription,json=clientScopedSubscription,proto3" json:"client_scoped_subscription,omitempty"`
 	// The subscription's filter rules. Each rule admits messages by SQL
 	// expression or by correlation matching; rules combine with OR
-	// semantics ALONGSIDE Azure's auto-created `$Default` catch-all (see
-	// the message comment for the one-time catch-all removal that makes
-	// declared filters restrictive). An empty list keeps just the
-	// catch-all (deliver everything).
+	// semantics. Declaring any rule replaces Azure's `$Default` catch-all
+	// (Azure removes it when the first rule is added), so the subscription
+	// receives only what these rules match. Left empty at creation, the
+	// catch-all stays and every message arrives; emptied after rules were
+	// declared, nothing arrives, since Azure never restores the catch-all.
+	// Declare a SQL rule `1=1` to receive every message.
 	Rules         []*AzureServiceBusSubscriptionRule `protobuf:"bytes,15,rep,name=rules,proto3" json:"rules,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -463,9 +463,9 @@ func (x *AzureServiceBusClientScopedSubscription) GetShareable() bool {
 type AzureServiceBusSubscriptionRule struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The rule's name -- unique within the subscription, up to 50
-	// characters. `$Default` is reserved: Azure creates that catch-all
-	// rule itself, and an existing service-created resource cannot be
-	// adopted by a declared one (the providers' import check refuses it).
+	// characters. `$Default` is reserved: it is the catch-all Azure creates
+	// itself and removes when the first declared rule is added. To match
+	// every message, declare a SQL rule `1=1` under a name of your own.
 	RuleName string `protobuf:"bytes,1,opt,name=rule_name,json=ruleName,proto3" json:"rule_name,omitempty"`
 	// How this rule matches messages: SQL_FILTER (a SQL-92-like expression
 	// over system and user properties -- flexible, evaluated per message)
@@ -708,10 +708,10 @@ const file_catalog_azure_azureservicebussubscription_v1alpha1_spec_proto_rawDesc
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12!\n" +
 	"\tshareable\x18\x02 \x01(\bH\x00R\tshareable\x88\x01\x01B\f\n" +
 	"\n" +
-	"_shareable\"\xfe\t\n" +
-	"\x1fAzureServiceBusSubscriptionRule\x12\xd7\x02\n" +
-	"\trule_name\x18\x01 \x01(\tB\xb9\x02\xbaH\xb5\x02\xba\x01\xa8\x02\n" +
-	"!service_bus_rule_name_not_default\x12\xee\x01$Default is the service-created catch-all rule and cannot be declared -- name the rule for what it admits, and remove the catch-all once out-of-band for restrictive delivery (az servicebus topic subscription rule delete --name '$Default')\x1a\x12this != '$Default'\xc8\x01\x01r\x04\x10\x01\x182R\bruleName\x12~\n" +
+	"_shareable\"\xb2\t\n" +
+	"\x1fAzureServiceBusSubscriptionRule\x12\x8b\x02\n" +
+	"\trule_name\x18\x01 \x01(\tB\xed\x01\xbaH\xe9\x01\xba\x01\xdc\x01\n" +
+	"!service_bus_rule_name_not_default\x12\xa2\x01$Default is the catch-all Azure creates and removes itself -- name the rule for what it admits; to match every message, declare a SQL rule with the expression 1=1\x1a\x12this != '$Default'\xc8\x01\x01r\x04\x10\x01\x182R\bruleName\x12~\n" +
 	"\vfilter_type\x18\x02 \x01(\x0e2Q.dev.planton.azure.azureservicebussubscription.v1alpha1.AzureServiceBusFilterTypeB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\n" +
 	"filterType\x12.\n" +

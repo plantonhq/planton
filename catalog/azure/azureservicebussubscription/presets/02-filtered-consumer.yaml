@@ -11,12 +11,8 @@ spec:
   subscriptionName: emea-consumer
   maxDeliveryCount: 10
   rules:
-    # Declared rules are ADDITIVE alongside Azure's auto-created
-    # $Default catch-all. For restrictive delivery (ONLY matches), remove
-    # the catch-all once after creation:
-    #   az servicebus topic subscription rule delete --name '$Default' \
-    #     --namespace-name <ns> --topic-name <topic> --subscription-name emea-consumer \
-    #     --resource-group <rg>
+    # Only matches arrive: Azure removes its auto-created $Default
+    # catch-all when the first rule is added.
     - ruleName: emea-priority
       filterType: SQL_FILTER
       sqlFilter: "region = 'emea' AND priority > 3"

@@ -1,29 +1,21 @@
 # Filtered Consumer
 
-This preset creates a subscription with a SQL filter rule. Declared
-rules are ADDITIVE alongside Azure's auto-created `$Default` catch-all
--- for restrictive delivery (ONLY matches), remove the catch-all once
-after creation (the service-created rule cannot be declared or adopted
-by the management plane):
-
-```shell
-az servicebus topic subscription rule delete --name '$Default' \
-  --namespace-name <ns> --topic-name <topic> \
-  --subscription-name emea-consumer --resource-group <rg>
-```
+This preset creates a subscription with a SQL filter rule. Only
+messages the rule matches arrive: Azure removes its auto-created
+`$Default` catch-all when the first rule is added.
 
 ## When to Use
 
 - A consumer that cares about a slice of the stream (one region, one
   event type, one priority band)
-- Cost/noise control -- with the catch-all removed, unmatched messages
-  are never delivered, so the consumer never pays to discard them
+- Cost/noise control -- unmatched messages are never delivered, so
+  the consumer never pays to discard them
 
 ## Key Configuration Choices
 
-- **The one-time catch-all removal** is the load-bearing step: until
-  it runs, the auto-created catch-all still delivers EVERYTHING
-  alongside your rule
+- **Rules are the whole filter** -- keep at least one. Azure never
+  restores the catch-all, so removing every rule means nothing arrives;
+  to receive everything again, declare a SQL rule `1=1`
 - **`filterType: SQL_FILTER`** -- SQL-92-like expressions over system
   (`sys.Label`) and user properties; switch to CORRELATION_FILTER for
   cheap equality matching at high throughput

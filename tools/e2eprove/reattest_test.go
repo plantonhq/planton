@@ -195,6 +195,16 @@ func TestAnyChangeBeyondTheDeleteWaitGoesLive(t *testing.T) {
 	}
 }
 
+func TestACommentOnlyModuleIsReattested(t *testing.T) {
+	reworded := strings.Replace(provenNamespace, "count = var.create_namespace ? 1 : 0", "# The namespace is made only when the spec asks for it.\n  count = var.create_namespace ? 1 : 0", 1)
+	if diff, err := moduleDifference(module(map[string]string{"main.tf": provenNamespace}), module(map[string]string{"main.tf": reworded}), commentChange{}, dir); err != nil || diff != "" {
+		t.Fatalf("a module changed only in a comment should re-attest, got %q (%v)", diff, err)
+	}
+	if diff, _ := moduleDifference(module(map[string]string{"main.tf": provenNamespace}), module(map[string]string{"main.tf": waitingNamespace}), commentChange{}, dir); !strings.Contains(diff, "timeouts") {
+		t.Fatalf("a module that gained a timeouts block differs by more than a comment, got %q", diff)
+	}
+}
+
 func TestTheImportCatalogLosesOnlyItsTimeoutsEntry(t *testing.T) {
 	change := deleteWaitChange{}
 	const path = "catalog/kubernetes/aa_import/catalog.yaml"

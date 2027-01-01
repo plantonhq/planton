@@ -196,6 +196,20 @@ func (c labelRenameChange) says() string {
 func (c labelRenameChange) proven(_, content string) string { return c.rename.apply(content) }
 func (c labelRenameChange) today(_, content string) string  { return content }
 
+// commentChange re-attests across a change to a module's comments alone: a
+// reworded explanation, a corrected note. OpenTofu reads no comment, so the
+// module asks the cloud for exactly what it asked before. It rewrites neither
+// tree: the file-by-file comparison already leaves comment-only lines out, so
+// any change to a line OpenTofu reads still differs and goes live.
+type commentChange struct{}
+
+func (commentChange) name() string { return "comments" }
+func (commentChange) says() string {
+	return "its comments (OpenTofu reads none)"
+}
+func (commentChange) proven(_, content string) string { return content }
+func (commentChange) today(_, content string) string  { return content }
+
 // deleteWaitChange re-attests across a change to how long OpenTofu waits on
 // a resource: a timeouts block, added, removed or retuned, and the import
 // catalog's config_only_attributes entry that keeps a re-import from reading
@@ -277,6 +291,8 @@ func withoutTimeoutsConfigOnly(content string) string {
 // its key map, so it is built from --rename-map.
 func inertChangeNamed(name, renameMap, provider string) (inertChange, error) {
 	switch name {
+	case "comments":
+		return commentChange{}, nil
 	case "delete-wait":
 		return deleteWaitChange{}, nil
 	case "label-rename":
@@ -289,7 +305,7 @@ func inertChangeNamed(name, renameMap, provider string) (inertChange, error) {
 		}
 		return labelRenameChange{rename: rename.forProvider(provider)}, nil
 	}
-	return nil, fmt.Errorf("no inert change named %q: --reattest takes delete-wait or label-rename", name)
+	return nil, fmt.Errorf("no inert change named %q: --reattest takes comments, delete-wait or label-rename", name)
 }
 
 // changedSource reads another source with one side of a change applied to

@@ -16,9 +16,9 @@ routing layer evolves without touching workers.
 - **`forwardTo`** -- references the target queue's `queue_name` output
   (auto-forward addresses entities by NAME within the namespace); the
   queue must exist before the subscription
-- **A correlation filter rule** -- cheap equality matching; remove the
-  auto-created `$Default` catch-all once (out-of-band) so ONLY matches
-  forward into the work queue
+- **A correlation filter rule** -- cheap equality matching; only
+  matches forward into the work queue, since Azure removes its
+  auto-created `$Default` catch-all when the first rule is added
 
 ## Values to Customize
 

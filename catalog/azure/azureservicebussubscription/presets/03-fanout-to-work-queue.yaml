@@ -19,9 +19,8 @@ spec:
       name: my-work-queue
       fieldPath: status.outputs.queue_name
   rules:
-    # Additive alongside the service-created $Default catch-all --
-    # remove the catch-all once (az servicebus topic subscription rule
-    # delete --name '$Default' ...) so ONLY matches forward.
+    # Only matches forward: Azure removes its auto-created $Default
+    # catch-all when the first rule is added.
     - ruleName: label-route
       filterType: CORRELATION_FILTER
       correlationFilter:

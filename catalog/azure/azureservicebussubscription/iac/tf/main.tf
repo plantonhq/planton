@@ -50,10 +50,10 @@ resource "azurerm_servicebus_subscription" "main" {
 # Folded filter rules -- a rule has no life outside its subscription and
 # nothing references one, so they ship as part of the subscription
 # document. OR semantics: a message is delivered once if ANY rule
-# matches -- ALONGSIDE Azure's auto-created "$Default" catch-all, which
-# cannot be declared here (the provider's import check refuses to adopt
-# the service-created rule; the spec reserves the name). Restrictive
-# delivery = remove the catch-all once, out-of-band.
+# matches. Azure removes its auto-created "$Default" catch-all when the
+# first rule is added (and never restores it), so only matches arrive.
+# The spec reserves the "$Default" name; a SQL rule "1=1" receives
+# every message.
 resource "azurerm_servicebus_subscription_rule" "rules" {
   for_each = { for r in var.spec.rules : r.rule_name => r }
 

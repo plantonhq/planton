@@ -1135,12 +1135,13 @@ today's module, its import recipe re-attested the same way, and its `source`
 says it was re-attested, by which change, and when it last ran live. Any other
 difference is listed as live, with the first line that differs, and goes to
 `make e2e-prove`. The rules (`tools/e2eprove/reattest.go`, `inertChange`):
-`delete-wait` (a `timeouts` block, and the import catalog's `timeouts`
-config-only entry) and `label-rename` (an identity-key rename, its key map
-given by `--rename-map`). A rule may only undo a construct that makes no call
-to the cloud; a new kind of harmless change gets a rule and its tests the day
-it is needed. One live batch confirms a new rule's change on a provider before
-the rest are re-attested. A proof is never re-stamped by hand.
+`comments` (a module's comments alone), `delete-wait` (a `timeouts` block,
+and the import catalog's `timeouts` config-only entry) and `label-rename` (an
+identity-key rename, its key map given by `--rename-map`). A rule may only undo
+a construct that makes no call to the cloud; a new kind of harmless change gets
+a rule and its tests the day it is needed. One live batch confirms a new rule's
+change on a provider before the rest are re-attested, except `comments`, whose
+change OpenTofu never reads. A proof is never re-stamped by hand.
 
 **Pending kinds.** A kind whose profile reads `pending_proof` runs in prove
 mode (`runner.ProfileSkipReason`): this is the first live run it waits for.

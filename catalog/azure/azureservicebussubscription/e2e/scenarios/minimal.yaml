@@ -1,6 +1,6 @@
 # Composed AzureServiceBusSubscription scenario: both filter-rule
 # families live (a SQL rule with an action + correlation matchers,
-# additive alongside the service-created $Default catch-all), and
+# which replace Azure's auto-created $Default catch-all), and
 # dead-letter forwarding into a fixture work queue through the
 # queue-name output.
 apiVersion: azure.planton.dev/v1alpha1

@@ -66,9 +66,9 @@ variable "spec" {
     }))
 
     # Filter rules (folded -- rules have no life outside their
-    # subscription). OR semantics; Azure's auto-created $Default
-    # catch-all remains unless a declared rule is itself named
-    # "$Default".
+    # subscription). OR semantics; Azure removes its auto-created
+    # $Default catch-all when the first rule is added, so only matches
+    # arrive.
     rules = optional(list(object({
       rule_name = string
       # SQL_FILTER or CORRELATION_FILTER (the spec enum's value name).

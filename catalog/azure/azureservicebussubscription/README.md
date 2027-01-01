@@ -3,9 +3,10 @@
 A subscription under an Azure Service Bus topic: an independent,
 optionally filtered view of the topic's stream, with its own consumer
 semantics (lock duration, delivery counts, sessions, dead-lettering).
-Filter rules fold inside the subscription -- they combine with OR
-semantics alongside Azure's auto-created `$Default` catch-all (removed
-once, out-of-band, for restrictive delivery).
+Filter rules fold inside the subscription and combine with OR
+semantics. Declared with no rules, the subscription keeps Azure's
+`$Default` catch-all and receives every message; declared with rules,
+it receives only what they match.
 
 ## When to Use
 
@@ -24,11 +25,12 @@ Use AzureServiceBusSubscription when you need:
   AzureServiceBusTopic output (fixed at creation)
 - `max_delivery_count` -- required; Azure has no server default for a
   subscription's delivery tolerance
-- `rules` -- folded filter rules, ADDITIVE alongside the auto-created
-  catch-all; for restrictive delivery remove the catch-all once:
-  `az servicebus topic subscription rule delete --name '$Default' ...`
-  (`$Default` cannot be declared -- the service-created rule cannot be
-  adopted)
+- `rules` -- folded filter rules. Azure creates a `$Default` catch-all
+  on every new subscription and removes it when the first rule is
+  added, so declared rules are the whole filter. Azure never restores
+  the catch-all: removing every rule later means nothing arrives. To
+  receive every message, declare a SQL rule `1=1` (`$Default` itself
+  is a reserved name)
 - `requires_session` -- ForceNew; pairs with the topic's
   `support_ordering` for ordered publish-subscribe
 

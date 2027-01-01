@@ -26,10 +26,11 @@ const (
 // AzureServiceBusSubscription is the top-level API resource for a
 // subscription under an Azure Service Bus topic (referenced via topic_id)
 // -- an independent, optionally filtered view of the topic's stream with
-// its own consumer semantics. Filter rules fold inside the subscription;
-// they combine with OR semantics alongside Azure's auto-created $Default
-// catch-all (removed once, out-of-band, for restrictive delivery -- the
-// service-created rule cannot be declared or adopted).
+// its own consumer semantics. Filter rules fold inside the subscription
+// and combine with OR semantics. Azure's $Default catch-all delivers
+// everything until the first rule is added, then Azure removes it, so
+// declared rules receive only what they match. A SQL rule `1=1`
+// receives every message.
 type AzureServiceBusSubscription struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// api-version

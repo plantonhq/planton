@@ -25,4 +25,4 @@ spec:
           - Microsoft.ServiceBus/namespaces/topics/subscriptions/rules/Delete
         provenance: proven
         privilege: ordinary
-        notes: Covers the azurerm_servicebus_subscription_rule resources folded in from the spec's rules list -- one create/read/update/delete cycle per declared SQL or correlation filter rule, as children of the subscription. Exercised only when rules are declared; the service-created "$Default" catch-all is never touched.
+        notes: Covers the azurerm_servicebus_subscription_rule resources folded in from the spec's rules list -- one create/read/update/delete cycle per declared SQL or correlation filter rule, as children of the subscription. Exercised only when rules are declared. The module never reads or writes the "$Default" catch-all; Azure removes it itself when the first rule is added.

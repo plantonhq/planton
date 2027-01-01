@@ -22,9 +22,9 @@ spec:
                 - subscription_id
             recipe_digest: 461b499e5b5af4fd61217d469dc42fa36af1db38d69446ade08bbc8fe6e98263
             result: round_tripped
-          module_digest: 142b5fa94cf8f651d01c9e372b255367fcfc3b05354f75d53b9add23e97087e4
+          module_digest: 4066459782e6a4a0708a4d9b60050e97b5b00feefe4b8e8a3d566331de42390f
           proven_on: "2026-12-22"
           scenarios:
             - minimal
-          source: e2e-prove run on 2026-12-22T14:58:45Z
+          source: 're-attested 2027-01-01: the module changed only by its comments (OpenTofu reads none) since 6276c3a451; last live run 2026-12-22'
           update_act: none

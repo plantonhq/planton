@@ -7,7 +7,7 @@ Deploys a subscription under an Azure Service Bus topic — an independent, opti
 When you deploy this Infra Component, the IaC module provisions:
 
 - **Service Bus Subscription** — under the referenced topic, with your chosen delivery, TTL, session, dead-lettering, and lifecycle dials
-- **Filter rules** — when the `rules` list is populated: SQL or correlation rules admitting messages into this subscription's view (additive alongside Azure's auto-created `$Default` catch-all)
+- **Filter rules** — when the `rules` list is populated: SQL or correlation rules admitting messages into this subscription's view (the first rule replaces Azure's auto-created `$Default` catch-all, so only matches arrive)
 - **Auto-forwarding** — when `forwardTo` or `forwardDeadLetteredMessagesTo` is set: broker-side routing into another queue or topic in the same namespace, by entity name
 - **Client scoping** — when the `clientScopedSubscription` block is configured: the JMS 2.0 durable-subscription binding to a specific client ID
 
@@ -28,7 +28,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### Console
 
-Open the deployment store, find **Azure Service Bus Subscription**, and click **Deploy**. The creation wizard walks you through the topic attachment, the delivery contract (with the required tolerance pre-filled at the conventional 10), dead-lettering, sessions and lifecycle, JMS client scoping, the filter-rules builder (with the `$Default` catch-all trap taught live), auto-forwarding, and the gate. Start from the **Catch-All Consumer** preset in the [Presets](#presets) tab.
+Open the deployment store, find **Azure Service Bus Subscription**, and click **Deploy**. The creation wizard walks you through the topic attachment, the delivery contract (with the required tolerance pre-filled at the conventional 10), dead-lettering, sessions and lifecycle, JMS client scoping, the filter-rules builder, auto-forwarding, and the gate. Start from the **Catch-All Consumer** preset in the [Presets](#presets) tab.
 
 ### CLI
 
@@ -59,7 +59,7 @@ spec:
 planton apply -f subscription.yaml
 ```
 
-This creates the `emea-consumer` subscription on the `order-events-topic` topic, admitting only high-priority EMEA messages via the SQL rule (plus everything else through the `$Default` catch-all until it is removed — see Key Configuration). An Infra Job tracks the provisioning in real time.
+This creates the `emea-consumer` subscription on the `order-events-topic` topic, admitting only high-priority EMEA messages via the SQL rule. An Infra Job tracks the provisioning in real time.
 
 ### InfraChart
 
@@ -84,7 +84,7 @@ These are the most important decisions when configuring a Service Bus subscripti
 
 **Filter rules** — SQL rules (`sys.Label = 'important' AND quantity > 10`) are flexible and evaluated per message; correlation rules (pure equality on correlation properties) are cheaper at high throughput. Rules combine with OR semantics, and the optional SQL `action` annotates matches before delivery. Messages that CRASH a SQL filter are dead-lettered by default (`deadLetteringOnFilterEvaluationError` defaults true) — evidence for finding the malformed producer.
 
-**The `$Default` catch-all trap** — Azure auto-creates a catch-all rule named `$Default` on every new subscription, and declared rules are ADDITIVE beside it: the subscription keeps receiving EVERYTHING until the catch-all is removed once, after creation, with `az servicebus topic subscription rule delete --name '$Default'` (it never comes back unless the subscription is recreated). `$Default` is also not a declarable rule name.
+**The `$Default` catch-all** — Azure creates a catch-all rule named `$Default` on every new subscription and removes it when the first rule is added. So a subscription with no declared rules receives every message, and one with rules receives only what its rules match. Azure never puts the catch-all back: remove every declared rule later and the subscription receives NOTHING. To receive every message beside your filters, or again after removing them, declare a SQL rule whose expression is `1=1`. `$Default` is a reserved name, so give that rule a name of your own.
 
 **Sessions** — `requiresSession: true` is the consumer half of ordered pub/sub (the topic's `supportOrdering` is the publisher half): each SessionId delivers in strict order to one session-aware consumer at a time. Fixed at creation, as is the `clientScopedSubscription` identity — changing either replaces the subscription and RESETS its read position, losing undelivered messages.
 
@@ -120,7 +120,7 @@ Browse the [Presets](#presets) tab for ready-to-deploy configurations.
 
 **Catch-all consumer** — no declared rules; the `$Default` catch-all delivers everything. The right shape for audit archives and full-stream mirrors. Start from the **Catch-All Consumer** preset.
 
-**Filtered consumer** — a SQL rule admits only this team's slice of the stream (remove the catch-all once for restrictive delivery). Start from the **Filtered Consumer** preset.
+**Filtered consumer** — a SQL rule admits only this team's slice of the stream; nothing else arrives. Start from the **Filtered Consumer** preset.
 
 **Fan-out to work queue** — a correlation rule admits matches and forwarding funnels them into a dedicated queue a processing fleet drains. Start from the **Fan-Out to Work Queue** preset.
 
