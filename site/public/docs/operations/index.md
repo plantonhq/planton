@@ -294,6 +294,17 @@ The users of an app whose sign-in Planton deployed open from the GcpIdentityPlat
 
 See [Firebase Authentication](/docs/operations/firebase-auth-operations) for the full reference.
 
+### Pub/Sub
+
+The Pub/Sub topics and subscriptions Planton deployed open from their components, with nobody needing a Google Cloud login:
+
+- **Is my subscriber keeping up** — One verdict, worst first, from the backlog, the oldest message's age and Pub/Sub's own count of dead-letter moves it couldn't make, each reading with how old it is
+- **Look at messages, and what that does** — Pull holds up to 10 for a minute with each one's delivery attempt said first; Inspect reads a dead-letter topic's messages and gives every one back
+- **Publish, purge and replay** — Publish says which subscriptions get a message, skip it by their filter or keep retrying it; Purge says whether a replay can bring the messages back; Replay goes back to a time or a snapshot and says what it acknowledges
+- **Who may do what** — Pub/Sub Observer, Reader and Editor by environment, and every look and act in the Access Log
+
+See [Pub/Sub Topics and Subscriptions](/docs/operations/pubsub-operations) for the full reference.
+
 ### Cloudflare D1
 
 The D1 databases Planton deployed open from the component that deploys them, with nobody needing a Cloudflare login:
