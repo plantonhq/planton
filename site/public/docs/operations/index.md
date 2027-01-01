@@ -222,6 +222,19 @@ Each Amazon RDS DB instance, Aurora cluster and Multi-AZ DB cluster Planton depl
 
 See [Amazon RDS Databases](/docs/operations/rds-operations) for the full reference.
 
+### Azure Database for PostgreSQL and MySQL
+
+The Azure PostgreSQL and MySQL flexible servers Planton deployed open from the component that deploys them, with nobody needing an Azure login:
+
+- **Is it healthy** — A server's state, high availability and the zones serving now, connections against `max_connections`, its replicas and Azure Monitor's charts, in Azure's words
+- **What Azure did** — The activity log, each operation with who caused it: through Planton, outside Planton, or Azure on its own
+- **What is slow** — Query Store for PostgreSQL, the slow query log for MySQL, and reading a statement's text is a recorded read of its own
+- **Logs** — PostgreSQL's log, or MySQL's slow, audit and error logs, followed from Log Analytics, or read from Azure's Server logs files
+- **Restart, fail over and restore** — Restart, Fail Over, Stop, Start, Take Backup and moving maintenance Azure planned; Restore to a New Server makes a new component and leaves the server as it is
+- **Who may do what** — Azure PostgreSQL Viewer, Azure PostgreSQL Operator, Azure MySQL Viewer and Azure MySQL Operator by environment, and every act in the Access Log
+
+See [Azure Database for PostgreSQL](/docs/operations/azure-postgresql-operations) and [Azure Database for MySQL](/docs/operations/azure-mysql-operations) for the full reference.
+
 ### Amazon EventBridge
 
 The EventBridge buses, rules and schedules Planton deployed open from the component that deploys them, with nobody needing an AWS login:
@@ -318,6 +331,8 @@ This architecture means:
 - [Container Apps Operations](/docs/operations/container-apps-operations) — Azure container apps and jobs: serving, logs, console, traffic, Run Now, who may do what and the access log
 - [Web Apps Operations](/docs/operations/web-apps-operations) — Azure App Service web apps: serving, instances, metrics, logs, console, restart, stop, start and wake, who may do what and the access log
 - [Azure Virtual Machines](/docs/operations/azure-vm-operations) — Azure virtual machines and scale sets: health, boot diagnostics, a shell through Azure Bastion, power, a scale set's instances, who may do what and the access log
+- [Azure Database for PostgreSQL](/docs/operations/azure-postgresql-operations) — The Azure PostgreSQL flexible servers Planton deployed: health, the activity log, Query Store, logs, backups and maintenance, restart, failover, stop, start, restore, who may do what and the access log
+- [Azure Database for MySQL](/docs/operations/azure-mysql-operations) — The Azure MySQL flexible servers Planton deployed: health, the activity log, slow queries, the slow, audit and error logs, backups and maintenance, restart, failover, stop, start, restore, who may do what and the access log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log
