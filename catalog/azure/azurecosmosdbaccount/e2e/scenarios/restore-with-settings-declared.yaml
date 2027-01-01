@@ -1,0 +1,59 @@
+# Restore AzureCosmosdbAccount scenario, with settings declared: the restored
+# account declares settings its source doesn't hold (keys off, an IP rule on
+# public network access), the way Planton's Restore to a New Account carries a
+# source component's declared settings into the new component. Azure restores
+# an account from its source's backup, so this proves the module applies the
+# declared settings on the restore's own create: a refresh right after the
+# apply must find nothing changed (assert_refresh_clean), or every later plan
+# of a restored account would drift.
+#
+# It restores the same source as the restore scenario (the extra fixtures and
+# the setup script are shared); its own account name carries the run id and a
+# suffix of its own.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureCosmosdbAccount
+metadata:
+  name: planton-oss-e2e-azurecosmosdbaccount-restore-settings
+  id: planton-oss-e2e-azurecosmosdbaccount-restore-settings
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurecosmosdbaccount
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-prerequisites: "catalog/azure/azurecosmosdbaccount/e2e/restore-source-account.yaml, catalog/azure/azurecosmosdbaccount/e2e/restore-source-database.yaml, catalog/azure/azurecosmosdbaccount/e2e/restore-source-container.yaml"
+    planton.dev/e2e-setup-script: "catalog/azure/azurecosmosdbaccount/e2e/scenarios/restore.setup.sh"
+  tags:
+    - planton-e2e
+spec:
+  region: westus3
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  accountName: pe2e-cosrd-${E2E_RUN_ID}
+  kind: GLOBAL_DOCUMENT_DB
+  capabilities:
+    - ENABLE_SERVERLESS
+  consistencyPolicy:
+    consistencyLevel: SESSION
+  geoLocations:
+    - location: westus3
+      failoverPriority: 0
+  localAuthenticationEnabled: false
+  publicNetworkAccessEnabled: true
+  ipRangeFilter:
+    - 203.0.113.0/24
+  backup:
+    type: CONTINUOUS
+    tier: CONTINUOUS_7_DAYS
+  createMode: RESTORE
+  restore:
+    sourceCosmosdbAccountId: ${E2E_SETUP:RESTORE_SOURCE_ID}
+    restoreTimestampInUtc: ${E2E_SETUP:RESTORE_TIMESTAMP}
+    databases:
+      - name: orders
+        collectionNames:
+          - orders
+  tags:
+    e2e-suite: azure

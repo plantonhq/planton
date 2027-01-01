@@ -18,6 +18,9 @@ spec:
   # point in time (its source deploys as the scenario's extra fixtures). It
   # runs about 40 minutes per engine: the source's create, the wait for its
   # first restorable moment, a 10-minute restore, and two drains.
+  # restore-with-settings-declared restores the same source declaring settings
+  # it doesn't hold (keys off, an IP rule), as a restore made from a source
+  # component's declared settings does; about as long again.
   #
   # A refresh right after each apply must find nothing changed: a restored
   # account that kept its source's tags, Planton's identity tag among them,
