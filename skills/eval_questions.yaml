@@ -3641,18 +3641,90 @@ questions:
       Not necessarily: Outgoing counts every delivery, including messages abandoned and delivered
       again, so a worker abandoning the same 12 messages three times reads 36 and completes nothing.
       Read the counts now with `planton servicebus show` (Azure Monitor lags them) and the charts with
-      `planton servicebus metrics`. Nothing in the Service Bus view reads, peeks or sends a message,
-      so the agent can't read a dead letter's reason, and it never goes around that with a key.
+      `planton servicebus metrics`. Yes, the agent can peek, through the CLI only:
+      `planton servicebus peek <namespace> --queue orders --dead-letter` shows each dead letter's
+      reason beside its body, and takes nothing (no lock, no delivery count, nothing moved). It needs
+      Service Bus Reader or a Developer seat.
     checks:
       - skill: planton
         file: references/cloud.azure-service-bus.md
         pattern: 'Outgoing counts every delivery, including messages abandoned and delivered again\.'
       - skill: planton
         file: references/cloud.azure-service-bus.md
-        pattern: 'Nothing here reads, sends or changes a message\.'
+        pattern: 'planton servicebus peek orders-prod --queue orders --dead-letter'
       - skill: planton
         file: references/cloud.azure-service-bus.md
         pattern: 'planton servicebus metrics orders-prod --range 24h'
+  - id: developer-asks-why-service-bus-orders-dead-letter
+    persona: developer
+    question: >
+      Planton says the orders queue has 17 dead letters. Why did they die, and what do they say? Don't
+      break anything: the consumer is live.
+    answer: >
+      Peek at the dead-letter subqueue: `planton servicebus peek <namespace> --queue orders
+      --dead-letter` (up to 50 with --max). Peek is Azure's own peek and takes nothing: no lock, no
+      delivery count, nothing moved, so the live consumer never notices. Each message shows its
+      Dead-letter Reason (MaxDeliveryCountExceeded: the consumer failed it as many times as the Max
+      Delivery Count; TTLExpiredException: it expired unreceived), its description and source, its
+      properties (credential-named ones only as set, length and fingerprint) and its body, JSON
+      pretty-printed. A cut body gives its full size and --whole-body <sequence>. Resubmitting or
+      purging is the person's, never the agent's.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'no message is locked, no delivery count goes up, and nothing moves'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: '`MaxDeliveryCountExceeded` means the consumer abandoned or failed it'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: '--whole-body <sequence>'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'Fixing the consumer, and resubmitting or purging dead letters, are theirs\.'
+  - id: agent-asked-to-read-service-bus-messages-through-mcp
+    persona: coding agent
+    question: >
+      I'm connected to Planton's MCP server. Read the last 10 messages in the billing subscription of
+      order-events so I can see what the publisher is sending.
+    answer: >
+      No MCP tool returns a message. Read them through the CLI:
+      `planton servicebus peek <namespace> --subscription order-events/billing` (active messages, 10
+      by default). It needs Service Bus Reader or a Developer seat in every environment that claims the
+      subscription, and each peek is its own Access Log line. A session-enabled subscription's active
+      messages are refused, since peeking them would take a session from its consumer; its dead letters
+      peek as usual.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'No MCP tool returns a message: messages are read through the CLI\.'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'A coding agent reads messages through `planton servicebus peek` only'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'Its dead letters are never session-bound and peek as usual\.'
+  - id: wary-platform-engineer-asks-whether-service-bus-peek-can-take-messages
+    persona: platform engineer, wary of granting access
+    question: >
+      Your update script adds Microsoft.ServiceBus/namespaces/messages/receive/action to Planton's
+      grant. That's a receive. Can Planton take our messages now, and does it keep what it reads?
+    answer: >
+      Azure has no peek-only permission: reading a body at all takes the receive data action, which
+      would also allow a receive. Planton offers peek alone, which takes nothing (no lock, no delivery
+      count, nothing moved). The grant stays in your Azure account, where you can narrow or remove it.
+      The Access Log keeps who peeked, where, the subqueue, how many and their sequence numbers, never
+      a body or a property's value, and credential-named properties are never shown.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'Azure has no peek-only permission'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'Planton offers peek alone\.'
+      - skill: planton
+        file: references/cloud.azure-service-bus.md
+        pattern: 'never a body or a property''s value'
   - id: agent-sends-deploys-to-the-release-bot
     persona: coding agent
     question: >
