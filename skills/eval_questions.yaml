@@ -3572,6 +3572,45 @@ questions:
         file: references/cloud.sqs-queues.md
         pattern: 'A coding agent\*\* looks and inspects wherever its holder may, and never polls, returns or deletes\.'
 
+  - id: developer-asks-why-their-cosmos-db-app-gets-429s
+    persona: developer
+    question: >
+      Our order service keeps getting 429s from Cosmos DB even though the account's total request units
+      look fine. What's going on, and can your agent look at the orders in the container?
+    answer: >
+      A 429 means a partition ran out of request units; throughput is split evenly across partitions, so
+      one hot key range throttles while the total looks fine. `planton cosmosdb show <account>` leads
+      with the health line (the share of requests throttled against Microsoft's 5%, then the hot
+      partition), and `planton cosmosdb metrics <account> --range 24h` charts normalized request units by
+      partition key range. The view never reads an item, so the agent can't look at the orders, and it
+      never goes around that with a key.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'throttles while the account''s total looks fine'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'planton cosmosdb metrics cosmos-orders --range 24h'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'It never reads, queries, creates, changes or deletes an item'
+  - id: developer-asks-whether-their-app-can-read-cosmos-db-items
+    persona: developer
+    question: >
+      Our app gets 403 with substatus 5301 from Cosmos DB after we turned keys off. Does it have access,
+      and how far back could we restore if a deploy deletes documents?
+    answer: >
+      5301 means the app's identity has no data role: Cosmos DB reaches items only through a data-plane
+      role assignment, declared with an AzureCosmosdbSqlRoleAssignment component. `planton cosmosdb sql
+      role assignment list <account>` shows who can reach items and whether Planton can, and `planton
+      cosmosdb backup <account>` says the policy and, for continuous backup, the oldest restorable moment.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'substatus 5301 has no data role'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'planton cosmosdb backup cosmos-orders'
   - id: developer-asks-why-a-service-bus-topic-reads-zero-while-consumers-lag
     persona: developer
     question: >
