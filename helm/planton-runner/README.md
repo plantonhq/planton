@@ -82,7 +82,7 @@ helm install my-runner oci://ghcr.io/plantonhq/charts/planton-runner \
 |-----------|-------------|---------|
 | `enrollment.token` | The runner token (`prt_` prefixed) that authorizes joining | `""` |
 | `enrollment.runnerName` | The name the runner registers itself under | Release name |
-| `enrollment.endpoint` | Control-plane gRPC endpoint (host:port) to join | Runner's hosted default (`api.live.planton.ai:443`) |
+| `enrollment.endpoint` | Control-plane gRPC endpoint (host:port) to join | Runner's hosted default (`prod.planton.ai:443`) |
 | `enrollment.existingSecret` | Name of a pre-existing Secret holding the token | `""` |
 | `enrollment.existingSecretKey` | Key within the existing Secret | `"token"` |
 

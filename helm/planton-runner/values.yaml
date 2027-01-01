@@ -36,7 +36,7 @@ enrollment:
   runnerName: ""
 
   # -- Control-plane gRPC endpoint the runner joins (host:port). Empty uses
-  # the runner's built-in hosted default (api.live.planton.ai:443); set it
+  # the runner's built-in hosted default (prod.planton.ai:443); set it
   # for self-hosted or local instances.
   endpoint: ""
 
