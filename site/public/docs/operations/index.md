@@ -270,6 +270,18 @@ The SNS topics Planton deployed open from the topic's component, or from any of 
 
 See [Amazon SNS Topics](/docs/operations/sns-operations) for the full reference.
 
+### Amazon SQS
+
+The SQS queues Planton deployed open from the queue's component, a dead-letter queue on a page of its own, with nobody needing an AWS login:
+
+- **Is it backing up** — One verdict, worst first (Failing, Not Deleting, Falling Behind, Keeping Up, Idle), in the queue's own numbers, with its dead-letter queue's depth on the queue's page
+- **Who reads it and who sends to it** — Lambda triggers checked against AWS's recommendations, EventBridge pipes, and the Planton components that send to it with whether the queue's policy and key let each in
+- **Read messages** — Inspect reads a queue nothing consumes and gives every message back; Poll holds up to 10 for 60 seconds to return or delete one, with each receive's cost toward the redrive limit said first
+- **Send, purge and redrive** — A test message, a purge, and a redrive from a dead-letter queue always to one named queue Planton deployed, judged at both, with its history and Cancel
+- **Who may do what** — SQS Viewer, SQS Reader and SQS Editor by environment, a protected environment asking why, and every act in the Access Log
+
+See [Amazon SQS Queues](/docs/operations/sqs-operations) for the full reference.
+
 ### Firebase Authentication
 
 The users of an app whose sign-in Planton deployed open from the GcpIdentityPlatformConfig component, with nobody needing a Google Cloud login:
@@ -372,6 +384,7 @@ This architecture means:
 - [Amazon S3 Buckets](/docs/operations/s3-operations) — The S3 buckets Planton deployed: objects, files, who can reach a bucket, its size over time, who may do what and the access log
 - [Amazon DynamoDB Tables](/docs/operations/dynamodb-operations) — The DynamoDB tables Planton deployed: health and throttling, reading and changing items safely, backups and restores, who may do what and the Access Log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
+- [Amazon SQS Queues](/docs/operations/sqs-operations) — Whether a queue is backing up, its dead-letter queue, consumers and producers, inspecting and polling messages, sending, purging and redrives, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log
 - [Cloudflare R2 Buckets](/docs/operations/r2-operations) — The R2 buckets Planton deployed: objects, files, who can reach a bucket, its metrics, who may do what and the access log
