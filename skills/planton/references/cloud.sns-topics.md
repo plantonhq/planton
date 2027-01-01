@@ -25,7 +25,7 @@ On the platform-tools arm, `find_sns_topics` lists the topics (`org`, `envs`); `
 planton sns topic order-events --env prod
 ```
 
-Its ARN, type (Standard or FIFO, with a FIFO topic's deduplication, throughput scope and archive policy), display name, encryption, owner, SNS's own counts of its subscriptions (confirmed, pending and deleted, up to a minute behind), its delivery policy and which protocols log delivery status. A topic encrypted with AWS's managed key for SNS (`alias/aws/sns`) says that EventBridge, CloudWatch alarms and S3 events can't publish to it, whatever its policy says.
+Its ARN, type (Standard or FIFO, with a FIFO topic's deduplication, throughput scope and archive policy), display name, encryption, owner, SNS's own counts of its subscriptions (confirmed, pending and deleted, up to a minute behind), its delivery policy and which protocols log delivery status. Its encryption names the key once: not encrypted, AWS's managed key for SNS (`alias/aws/sns`, which no AWS service can publish through, so EventBridge, CloudWatch alarms and S3 events can't publish to it whatever its policy says), or a customer managed key, whose own key policy decides.
 
 ## Who subscribes, and will each get its messages?
 
@@ -84,7 +84,7 @@ planton sns access-policy order-events --env prod
 
 Each setting SNS applies (type, content-based deduplication, display name, encryption, delivery policy, archive policy, FIFO throughput scope, delivery status logging) is shown beside what Planton recorded at the last deploy: as recorded, differs (with the recorded value), or AWS's default when Planton leaves it to AWS.
 
-The access policy reads statement by statement, each as one sentence of what AWS enforces ("Amazon EventBridge may publish, from rule order-rule"), marked as declared by Planton or added outside Planton, then the statements Planton declared that SNS no longer holds. `-o json` gives each statement's JSON and the whole policy. A change to either goes through the AwsSnsTopic component and a deploy, never the topic behind Planton's back.
+The access policy reads statement by statement, each as one sentence of what AWS enforces ("Amazon EventBridge may publish, from rule order-rule"), marked as declared by Planton or added outside Planton, then the statements Planton declared that SNS no longer holds. A statement that lets an AWS service publish also says what the topic's key answers that service: nothing when it admits it, "The topic's key refuses Amazon EventBridge: it needs …" when it refuses it, or that Planton couldn't check. Read that as the reason a service the policy admits still can't publish. `-o json` gives each statement's JSON and the whole policy. A change to either goes through the AwsSnsTopic component and a deploy, never the topic behind Planton's back.
 
 ## Delivery logs: can it log, and what happened
 
