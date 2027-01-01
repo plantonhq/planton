@@ -4060,3 +4060,97 @@ questions:
       - skill: planton
         file: references/cloud.sqs-queues.md
         pattern: '"Moved 23 · about 50 to move", never a bare percentage'
+  - id: wary-security-lead-asks-whether-planton-reads-cloud-tasks-tokens
+    persona: security lead, wary of exposing credentials
+    question: >
+      Our producers put an Authorization header on every Cloud Tasks task, and Planton deployed the queue.
+      If we turn on the Cloud Tasks view, can Planton or your agent read those tokens? Will the agent
+      purge or pause our queue on its own?
+    answer: >
+      No to both. A header or query parameter whose name marks a credential (Authorization, Cookie, or a
+      name holding token, secret, key, password or auth) only ever shows as set, its length and the first
+      8 hex characters of its SHA-256, for everyone, and there is no reveal. Looking never shows a task's
+      data at all; reading a task's body and header values is its own act, through the CLI only, each
+      read an Access Log line naming the task. Nothing in the view pauses, resumes, runs, deletes or
+      purges; the queue's state changes only through the component and its plan. Access is taken back by
+      removing the Planton role or narrowing the connection's grant in their own Google Cloud project.
+    checks:
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'A credential is never shown, to anyone\.'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'set · 43 chars · 9f86d081'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'Nothing here pauses, resumes, runs, deletes or purges\.'
+  - id: developer-asks-why-cloud-tasks-keep-retrying
+    persona: backend developer
+    question: >
+      Our sms queue in prod keeps backing up and the tasks keep retrying. Planton deployed it with a Cloud
+      Run handler. What is wrong?
+    answer: >
+      Look first: `planton cloudtasks queues describe sms --env prod` says whether it is Running, Google's
+      estimates (answered in the last minute counts failures too, so it is never "completed"), and
+      "Slowed by the handler: 0.1 of 5 tasks a second" when Cloud Tasks backs off a failing handler. Then
+      `planton cloudtasks tasks ls sms --env prod --filter retrying` gives each task's last response. A
+      403 likely means the queue's signer lacks Cloud Run Invoker on the handler (said as evidence), a 404
+      is the handler's own answer, and "Timed out · no answer in 15s" means Cloud Tasks stopped waiting
+      while the handler may still be running the task. For tasks that are gone, the queue's log (`planton
+      cloudtasks logs sms --env prod --range 1d --handler`) says whether they gave up.
+    checks:
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'planton cloudtasks tasks ls sms --env prod --filter retrying'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'so never call it completed'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: '(?s)Google records a 504 that the handler never sent, and the handler may still be running the task'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'planton cloudtasks logs sms --env prod --range 1d --handler'
+  - id: platform-engineer-finds-a-cloud-tasks-queue-paused-outside-planton
+    persona: platform engineer
+    question: >
+      Someone paused our Cloud Tasks queue in the Google Cloud console and forgot. Planton deployed the
+      queue as Running. What does Planton show, and how do we get it running again?
+    answer: >
+      `planton cloudtasks queues settings <slug> --env <env>` reads "Paused in Google Cloud · Planton
+      declares Running" (Cloud Tasks records no time for a pause). The drift check finds it, and the
+      component's next apply puts the declared state back: its plan shows the queue's state row before
+      anyone approves, then the apply resumes the queue. To keep a queue paused on purpose, declare
+      `desiredState: PAUSED` on the component and apply. The view and the agent never pause or resume a
+      queue themselves.
+    checks:
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'Paused in Google Cloud · Planton declares Running'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: '(?s)the component''s next apply puts the declared state back: its plan shows the queue''s state row before anyone approves'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'desiredState: PAUSED'
+  - id: coding-agent-asked-what-a-cloud-task-carried
+    persona: coding agent
+    question: >
+      The person says: "Show me what task 73128309424311 in our prod sms queue carried; I think the phone
+      number is wrong." What do you do?
+    answer: >
+      Say that reading a task's body and headers is its own act, recorded in their name, and ask. Then run
+      `planton cloudtasks tasks describe 73128309424311 -r GcpCloudTasksQueue/sms --env prod --read --out
+      task-body.json`, keep the body in the workspace file, and quote only the phone number field. Never
+      use an MCP tool for it (none returns a body), and never paste the body into the chat. A credential
+      header shows only as its fingerprint.
+    checks:
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'planton cloudtasks tasks describe 73128309424311 -r GcpCloudTasksQueue/sms --env prod --read --out task-body.json'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'A coding agent reads a task''s data only through the CLI,\*\* never an MCP tool'
+      - skill: planton
+        file: references/cloud.cloud-tasks-queues.md
+        pattern: 'No MCP tool returns a task''s body, a header''s value or a query value\.'
