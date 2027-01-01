@@ -286,6 +286,26 @@ planton eventbridge send -r AwsEventBridgeBus/<slug> --env <env> --source <sourc
 
 Testing a pattern sends nothing. Sending a test event is the person's act, never an agent's: test it on the bus first and hand them the command. The whole craft and who may do what are `cloud.eventbridge.md`.
 
+## Amazon SQS Planton deployed
+
+```bash
+planton sqs ls                                             # the queues Planton deployed, by environment
+planton sqs get <queue> --env <env>                        # the verdict, counts, oldest message, its dead-letter queue
+planton sqs consumers <queue> --env <env>                  # Lambda triggers and pipes, AWS's checks, the Planton producers
+planton sqs metrics <queue> --env <env> --range 1d         # sent, received, deleted, age of oldest; the consumers' Lambda lines
+planton sqs settings <queue> --env <env>                   # each setting beside Planton's record
+planton sqs policies <queue> --env <env>                   # the queue policy's statements in words
+planton sqs inspect <dead-letter-queue> --env <env>        # read up to 50 messages of a queue nothing consumes; every one given back
+planton sqs redrive history <dead-letter-queue> --env <env>  # whether failures still arrive, the last 10 redrives and who started each
+planton sqs access-log <queue> --env <env>                 # who looked or acted through Planton
+planton sqs poll <queue> --env <env> --max 3               # the person's act: holds messages for 60 seconds to return or delete
+planton sqs send <queue> --env <env> --body-file ./order.json  # the person's act
+planton sqs purge <queue> --env <env>                      # the person's act: deletes every message
+planton sqs redrive start <dead-letter-queue> --env <env> [--to <queue>]  # the person's act: to one Planton-deployed queue
+```
+
+An agent looks, inspects and reads redrive history; polling, sending, purging and redriving are the person's, never an agent's. The whole craft and who may do what are `cloud.sqs-queues.md`.
+
 ## Amazon SNS topics Planton deployed
 
 ```bash
