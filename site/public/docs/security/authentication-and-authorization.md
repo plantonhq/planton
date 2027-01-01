@@ -240,6 +240,9 @@ Each built-in role is named for a job, and says it in one sentence. The organiza
 | **D1 Viewer** | Sees the Cloudflare D1 databases Planton deployed: their health, their statements by shape with every value hidden, their schema and how far back Time Travel reaches; reads no data and restores nothing |
 | **D1 Reader** | Everything D1 Viewer sees, and reads the data: statements with their values, and a table's rows |
 | **D1 Editor** | Everything D1 Reader does, and restores a database to an earlier minute with Time Travel, or undoes the newest restore; a grant on the whole organization stops at a protected environment |
+| **KV Viewer** | Sees the Cloudflare Workers KV namespaces Planton deployed: their settings, their keys by prefix, each key's expiry and whether it has metadata, and their metrics; never a value or what a key's metadata says, and changes nothing |
+| **KV Reader** | Everything KV Viewer sees, and reads what the keys hold: shows or downloads a key's value and its metadata; writes and deletes nothing |
+| **KV Editor** | Everything KV Reader does, and writes and deletes keys; a key a component declares still changes only through that component, and a grant made on the whole organization doesn't write or delete in a protected environment (only a grant made on that environment does) |
 | **ECS Viewer** | Looks at the ECS services Planton deployed (tasks, deployments, events and metrics) and reads their logs; changes nothing, opens no shell |
 | **ECS Operator** | Runs the ECS services Planton deployed: sees them, reads their logs, starts a new deployment, stops a task and opens a shell in a running container. A service's image, size and task count change through the service |
 | **RDS Viewer** | Looks at the RDS databases Planton deployed: status, instances, events and metrics; changes nothing |

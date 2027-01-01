@@ -206,6 +206,18 @@ The D1 databases Planton deployed open from the component that deploys them, wit
 
 See [Cloudflare D1 Databases](/docs/operations/d1-operations) for the full reference.
 
+### Cloudflare Workers KV
+
+The Workers KV namespaces Planton deployed open from the component that deploys them, or from a Worker's binding, without a Cloudflare login:
+
+- **Keys** — Keys by prefix, each with its expiry and whether it carries metadata, never a value in the list
+- **A value** — Show Value or Download, each a recorded read; text and JSON drawn on the page
+- **Change** — Add, edit and delete keys; a key a component declares changes only through that component
+- **Metrics** — Reads, writes, deletes and lists over time, read latency, and the account's day against Workers Free's limits
+- **Who may do what** — KV Viewer, KV Reader and KV Editor by environment, and every act in the Access Log
+
+See [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) for the full reference.
+
 ### AWS, GCP, and Azure (Resource Browsing)
 
 Cloud Ops extends beyond Kubernetes with resource listing operations across three major cloud providers:
@@ -254,6 +266,7 @@ This architecture means:
 - [Web Apps Operations](/docs/operations/web-apps-operations) — Azure App Service web apps: serving, instances, metrics, logs, console, restart, stop, start and wake, who may do what and the access log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
+- [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log
 - [Amazon EventBridge](/docs/operations/eventbridge-operations) — Why an event didn't arrive, when a schedule runs next, pattern tests and test events for the EventBridge buses, rules and schedules Planton deployed
 - [Resource Browser](/docs/operations/resource-browser) — Multi-cloud listing of provider resources in AWS, GCP, and Azure
 - [Runner](/docs/runner) — The secure execution agent that Cloud Ops routes operations through
