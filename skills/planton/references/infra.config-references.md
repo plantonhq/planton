@@ -51,6 +51,13 @@ resolves to, before anything deploys. A stored value that breaks the rule
 fails the deploy naming the field and the reference -- never printing the
 secret -- so fix the stored value (`planton secret set`), not the manifest.
 
+Keep a reference as the author wrote it. Never look a variable up and put
+its value in the reference's place to get past a check: the resource then
+stops following the variable, and the next change to it reaches nothing. A
+refusal that judges a `$var/` or `$secret/` token by the field's shape (its
+length, its pattern) is a Planton defect: report it
+(`craft.filing-platform-gaps.md`) and leave the reference in place.
+
 A provider connection's variable field (`domain: {variable: ...}` on an
 Auth0 connection, `region: {variable: ...}` on AWS) takes the same names as
 `$var/`, without the prefix: a variable's slug, or `<group>/<entry>` for an
