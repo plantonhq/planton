@@ -18,9 +18,12 @@ resource "google_cloud_tasks_queue" "this" {
   location = local.location
   project  = local.project_id
 
-  # Declarative pause/resume: the provider issues the pause or resume
-  # call whenever this differs from the queue's live state. Sent
-  # explicitly so a PAUSED -> RUNNING spec edit resumes dispatch.
+  # Declarative pause/resume, sent explicitly (RUNNING when unset). The
+  # provider sends pause or resume only when this value changes and never
+  # reads the live state back, so run on its own this module leaves a pause
+  # made outside in place until the value is flipped. When a Planton
+  # instance deploys the queue, its drift check reports that pause and its
+  # apply pauses or resumes the queue to match this value.
   desired_state = var.spec.desired_state != "" ? var.spec.desired_state : "RUNNING"
 
   # DELETE (provider default) removes the queue and its backlog on

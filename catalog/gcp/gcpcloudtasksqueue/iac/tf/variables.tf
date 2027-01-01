@@ -198,14 +198,14 @@ variable "spec" {
     #   "PAUSED"  -- tasks accumulate in the queue but none are dispatched —
     #                the safe holding state during target maintenance or
     #                incident response
-    # Declarative for spec-driven transitions: editing this value and
-    # applying pauses/resumes the queue (live-verified both directions).
-    # NOT drift-correcting: the provider treats this as a config-only
-    # (virtual) field and never reads the live dispatch state back, so an
-    # out-of-band gcloud pause survives applies whose spec value is
-    # unchanged. Recover by resuming out-of-band, or by flipping this field
-    # PAUSED → apply → RUNNING → apply so the value change triggers the
-    # provider's resume call.
+    # Editing this value and applying pauses or resumes the queue
+    # (live-verified both directions). Run on its own (OpenTofu, Pulumi, the
+    # open-source CLI), the module relies on the provider, which acts only
+    # when this value changes: a pause made outside stays until you flip it.
+    # When a Planton instance deploys the queue, its drift check reports a
+    # pause or resume made outside Planton, and its apply shows the
+    # difference in its plan, then pauses or resumes the queue to match.
+    # To hold a queue paused across deploys, declare PAUSED here.
     desired_state = optional(string, "")
 
     # What destroying this resource does to the queue:

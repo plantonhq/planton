@@ -27,10 +27,10 @@ spec:
           import:
             recipe_digest: 88429210725f51bd1ac7d2441f345cdaeb4f4d4c60e7f7c8546c472b435c3e66
             result: round_tripped
-          module_digest: d2035cac01b353d3fc1ba0b478da9359737e9d71b49dd49d732264691d3221cd
+          module_digest: 243ca7003157ff8e5ad5d03408e97c40d38144e99fb24989b822da23fb839997
           proven_on: "2026-12-24"
           scenarios:
             - http-target-oidc
             - minimal
-          source: e2e-prove run on 2026-12-24T03:17:56Z
+          source: 're-attested 2027-01-01: the module changed only by its comments (OpenTofu reads none) since 6276c3a451; last live run 2026-12-24'
           update_act: updated

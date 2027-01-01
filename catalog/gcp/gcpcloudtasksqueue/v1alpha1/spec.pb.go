@@ -718,15 +718,15 @@ func (x *GcpCloudTasksQueueLoggingConfig) GetSamplingRatio() float64 {
 //
 //   - Cloud Tasks queues do NOT support GCP labels.
 //
-//   - Pause/resume is declarative here: editing desired_state and applying
-//     pauses or resumes the queue. But the provider tracks the field as a
-//     config-only (virtual) value — it never reads the queue's live dispatch
-//     state back into it — so an out-of-band gcloud pause is INVISIBLE to an
-//     apply whose desired_state did not change (live-verified: the apply
-//     plans zero changes and the queue stays paused). To recover a queue
-//     paused out-of-band, either resume it out-of-band or flip the spec
-//     PAUSED → apply → RUNNING → apply (the value must change for the
-//     provider to issue the resume call).
+//   - Pause/resume is declarative: editing desired_state and applying
+//     pauses or resumes the queue. Run on its own (OpenTofu, Pulumi, the
+//     open-source CLI), the module relies on the provider alone, which
+//     sends pause or resume only when the declared value changes and never
+//     reads the live state back, so a pause made outside stays until the
+//     value is flipped. When a Planton instance deploys the queue, its
+//     drift check reports a pause or resume made outside Planton, and its
+//     apply shows the difference in its plan, then pauses or resumes the
+//     queue to match desired_state.
 //
 //   - Rate limits and retry config have GCP-computed defaults when not specified.
 //     For most workloads, the defaults are reasonable starting points.
@@ -774,14 +774,14 @@ type GcpCloudTasksQueueSpec struct {
 	//	             the safe holding state during target maintenance or
 	//	             incident response
 	//
-	// Declarative for spec-driven transitions: editing this value and
-	// applying pauses/resumes the queue (live-verified both directions).
-	// NOT drift-correcting: the provider treats this as a config-only
-	// (virtual) field and never reads the live dispatch state back, so an
-	// out-of-band gcloud pause survives applies whose spec value is
-	// unchanged. Recover by resuming out-of-band, or by flipping this field
-	// PAUSED → apply → RUNNING → apply so the value change triggers the
-	// provider's resume call.
+	// Editing this value and applying pauses or resumes the queue
+	// (live-verified both directions). Run on its own (OpenTofu, Pulumi, the
+	// open-source CLI), the module relies on the provider, which acts only
+	// when this value changes: a pause made outside stays until you flip it.
+	// When a Planton instance deploys the queue, its drift check reports a
+	// pause or resume made outside Planton, and its apply shows the
+	// difference in its plan, then pauses or resumes the queue to match.
+	// To hold a queue paused across deploys, declare PAUSED here.
 	DesiredState string `protobuf:"bytes,9,opt,name=desired_state,json=desiredState,proto3" json:"desired_state,omitempty"`
 	// What destroying this resource does to the queue:
 	//

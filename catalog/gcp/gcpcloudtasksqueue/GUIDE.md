@@ -18,16 +18,21 @@ keep enqueueing — the right first move when the target is degraded:
 nothing is lost, nothing dispatches, and resuming is a one-line spec
 edit (both directions live-verified).
 
-Know the limit of declarative here: an out-of-band
-`gcloud tasks queues pause` is NOT corrected by the next apply. The
-provider tracks `desiredState` as a config-only value and never reads
-the queue's live dispatch state back, so an apply whose spec value did
-not change plans zero changes and leaves the queue paused
-(live-verified). Two consequences: a console/CLI pause during an
-incident safely survives routine deploys — and it also means nobody's
-apply will resume the queue for you. Resume the way you paused, or
-flip the spec `PAUSED` → apply → `RUNNING` → apply so the value change
-triggers the provider's resume call.
+Pause through the spec, not the console. Google's provider sends pause
+or resume only when `desiredState` changes and never reads the queue's
+live dispatch state back. Run on its own (OpenTofu, Pulumi, the
+open-source CLI), the module relies on the provider alone: a console or
+`gcloud tasks queues pause` survives every apply until you flip the spec
+`PAUSED` → apply → `RUNNING` → apply. When a Planton instance deploys
+the queue, its drift check reports a pause or resume made outside
+Planton, and its next apply shows the difference in its plan, then
+resumes or pauses the queue to match the spec. An incident pause made in
+the console then lasts only until the next deploy, which resumes
+dispatch, possibly into a target that is still degraded. An apply that
+changes nothing at all runs no job, so there an outside pause holds
+until a drift check reports it or a change is applied. Either way,
+declaring `PAUSED` keeps the queue held across every deploy until you
+flip it back.
 
 ## Rate limits are the target's contract, not the queue's
 

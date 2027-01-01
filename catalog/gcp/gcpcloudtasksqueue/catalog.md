@@ -92,7 +92,7 @@ These are the most important decisions when configuring a Cloud Tasks queue. Exp
 
 **Authentication** — For queues targeting Cloud Run or Cloud Functions, configure `httpTarget.oidcToken` with a service account email. For queues targeting Google APIs, use `httpTarget.oauthToken` instead. These are mutually exclusive.
 
-**Pause and resume** — Set `desiredState: PAUSED` and apply to hold every task in the queue while producers keep enqueueing; flip it back to `RUNNING` and apply to resume dispatch. One boundary to know: the field only acts when its value changes between applies — a queue paused out-of-band with `gcloud tasks queues pause` is not resumed by re-applying an unchanged spec (resume it the way it was paused, or flip the spec value through `PAUSED` and back).
+**Pause and resume** — Set `desiredState: PAUSED` and apply to hold every task in the queue while producers keep enqueueing; flip it back to `RUNNING` and apply to resume dispatch. Run on its own (OpenTofu, Pulumi, the open-source CLI), the module relies on Google's provider, which acts only when the value changes: a queue paused in Google's console or with `gcloud` stays paused until you flip the spec value through `PAUSED` and back. When a Planton instance deploys the queue, its drift check reports a pause or resume made outside Planton, and its apply shows the difference in its plan, then puts the queue back to the declared state; an apply that changes nothing at all runs no job, so there an outside pause holds until a drift check reports it or a change is applied. Either way, to keep a queue held across deploys, declare `PAUSED` rather than pausing outside.
 
 ## Outputs and Dependencies
 

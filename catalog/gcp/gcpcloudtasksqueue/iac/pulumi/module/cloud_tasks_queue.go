@@ -39,8 +39,11 @@ func cloudTasksQueue(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provi
 		Name:     pulumi.String(spec.QueueName),
 		Location: pulumi.String(spec.Location),
 
-		// Declarative pause/resume: sent explicitly so a PAUSED -> RUNNING
-		// spec edit resumes dispatch — mirrors the Terraform module.
+		// Declarative pause/resume, sent explicitly (RUNNING when unset) —
+		// mirrors the Terraform module. The provider acts only when this
+		// value changes, so run on its own the module leaves a pause made
+		// outside in place; when a Planton instance deploys the queue, its
+		// apply pauses or resumes the queue to match.
 		DesiredState: pulumi.StringPtr(desiredState(spec)),
 	}
 
@@ -220,8 +223,10 @@ func cloudTasksQueue(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provi
 }
 
 // desiredState resolves the queue's dispatch state, defaulting to RUNNING
-// (the provider default) so the field is always reconciled explicitly and
-// an out-of-band pause is reverted on the next apply.
+// (the provider default) so the declared state is always explicit. The
+// provider acts on it only when the value changes and never reads the live
+// state back; when a Planton instance deploys the queue, its drift check
+// and apply hold the live queue to it.
 func desiredState(spec *gcpcloudtasksqueuev1alpha1.GcpCloudTasksQueueSpec) string {
 	if spec.DesiredState != "" {
 		return spec.DesiredState

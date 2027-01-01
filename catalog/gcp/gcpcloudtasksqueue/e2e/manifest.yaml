@@ -19,6 +19,7 @@ spec:
     samplingRatio: 0.1
   # Destroy really destroys in E2E: the live lanes prove the full lifecycle.
   deletionPolicy: DELETE
-  # Explicit dispatch state: the queue runs (and the module reconciles the
-  # value on every apply -- pause/resume is declarative).
+  # Explicit dispatch state: the queue runs. The provider acts only when
+  # this value changes; when a Planton instance deploys the queue, its apply
+  # also pauses or resumes the live queue to match it.
   desiredState: RUNNING

@@ -34,8 +34,11 @@ Uses `pulumi-gcp/sdk/v9/go/gcp/cloudtasks` for the `cloudtasks.NewQueue` resourc
 - Flattened URI path/query overrides are mapped back to the SDK's nested structure.
 - The `deletion_policy` spec field (DELETE / PREVENT / ABANDON, provider default
   DELETE) is sent only when set; `desired_state` (RUNNING / PAUSED) is sent
-  explicitly on every apply so pause/resume reconciles declaratively — both
-  mirror the Terraform module.
+  explicitly, RUNNING when unset — both mirror the Terraform module. Run on
+  its own, the module relies on the provider, which acts on `desired_state`
+  only when it changes, so a pause made outside stays until you flip the
+  value; when a Planton instance deploys the queue, its apply pauses or
+  resumes the queue to match the spec.
 
 ## Debug
 
