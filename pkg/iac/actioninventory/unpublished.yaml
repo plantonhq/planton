@@ -1,6 +1,10 @@
 # AUTHORED -- edit by hand, never generated.
 #
-# Actions AWS refuses by name although its service reference does not list
+# Actions a cloud checks although its published list of operations does not
+# name them (aws: AWS's service reference; azure: Azure's provider
+# operations).
+#
+# AWS: actions AWS refuses by name although its service reference does not list
 # them. The reference is the gate's source of truth for which actions exist
 # (conformance_test.go refuses an action it lacks as invented), so an action
 # AWS really checks but never published goes here, and the gate accepts
@@ -27,3 +31,23 @@ aws:
       GetTokenVault and no create.
     resource_types:
       - token-vault
+
+# Azure: operations Azure documents and enforces although its provider
+# operations (the inventory's azure.yaml) don't list them. Add an entry only
+# with the evidence: Azure's documentation naming it, and what an identity
+# without it met, with the date seen.
+azure:
+  - action: Microsoft.DocumentDB/locations/restorableDatabaseAccounts/restorableSqlContainers/read
+    evidence: >-
+      Azure's continuous-backup permissions page grants a restorable account's database and container
+      feeds as Microsoft.DocumentDB/locations/restorableDatabaseAccounts/*/read. Seen 2027-01-01: an
+      identity holding only .../restorableDatabaseAccounts/read read the restorable account, and the
+      containers feed was reached only once the role added the wildcard read; the provider operations
+      list names neither feed.
+  - action: Microsoft.DocumentDB/locations/restorableDatabaseAccounts/restorableSqlDatabases/read
+    evidence: >-
+      Azure's continuous-backup permissions page grants a restorable account's database and container
+      feeds as Microsoft.DocumentDB/locations/restorableDatabaseAccounts/*/read. Seen 2027-01-01: an
+      identity holding only .../restorableDatabaseAccounts/read was answered 200 with an empty list where
+      the subscription's owner saw the database's Create event; with the wildcard read added, the same
+      identity saw it. Azure never refuses it, so a role without it reads "nothing changed".

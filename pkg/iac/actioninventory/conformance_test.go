@@ -1740,3 +1740,19 @@ func TestDependentActionsExist(t *testing.T) {
 		}
 	}
 }
+
+// Azure's unpublished operations are matched without their namespace, as an
+// Inventory service's Actions hold them, so a use's wildcard matches them.
+func TestAzureUnpublishedOperationsMatchAWildcard(t *testing.T) {
+	list, err := LoadUnpublished(".")
+	if err != nil {
+		t.Fatalf("loading %s: %v", UnpublishedFileName, err)
+	}
+	actions := list.AzureActionsIn("Microsoft.DocumentDB")
+	if MatchAction(actions, "locations/restorableDatabaseAccounts/*/read") != 2 {
+		t.Fatalf("the restorable feeds' wildcard read matches %v", actions)
+	}
+	if len(list.AzureActionsIn("Microsoft.Storage")) != 0 {
+		t.Fatal("a namespace without unpublished operations has none")
+	}
+}
