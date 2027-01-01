@@ -23,7 +23,7 @@ flowchart LR
 
 ## Open a Table
 
-A table opens from its component's page with **Open in Amazon DynamoDB**. Its page leads with the table's name, its region, its account, and the component that deploys it. Its tabs follow the DynamoDB console's order: **Settings**, **Indexes**, **Explore Items**, **Monitor**, **Global Tables**, **Backups**, **Exports and Streams**, **Permissions** and **Access Log**.
+A table opens from its [infra component](/docs/infrastructure/infra-components)'s page with **Open in Amazon DynamoDB**. Its page leads with the table's name, its region, its account, and the component that deploys it. Its tabs follow the DynamoDB console's order: **Settings**, **Indexes**, **Explore Items**, **Monitor**, **Global Tables**, **Backups**, **Exports and Streams**, **Permissions** and **Access Log**.
 
 From the terminal, name a table by its component's slug, by its ARN, or with `-r`:
 
@@ -64,7 +64,7 @@ planton dynamodb count orders --env prod
 
 ## Change Items Safely
 
-Planton never writes an item blind. Each change lands only if the item is still as you read it, so your edit never overwrites a teammate's or your application's.
+Planton never writes an item blind: a create never replaces an item, an edit lands only if every attribute it changes still holds the value you read, and a delete lands only if the whole item is as you opened it. Your edit never overwrites a teammate's or your application's change to the same attribute.
 
 ```mermaid
 flowchart LR
@@ -75,12 +75,12 @@ flowchart LR
 ```
 
 - **Create Item** writes a new item only when no item holds its key. It never replaces one, unlike `aws dynamodb put-item`.
-- **Edit**, on an opened item, changes only the attributes you changed. Each must still hold the value you read, and the item must still exist, so a deleted item is never brought back. When the item keeps a Number attribute named `version`, the edit lands only if it is unchanged, and raises it by one.
+- **Edit**, on an opened item, changes only the attributes you changed. Each must still hold the value you read, and the item must still exist, so a deleted item is never brought back. A change your application made meanwhile to another attribute is kept: your edit lands beside it. When the item keeps a Number attribute named exactly `version`, the edit also lands only if it is unchanged, and raises it by one, so an application that checks its own `version` before writing sees your change. An attribute with any other name (`ver`, `_version`) is left alone.
 - **Delete**, on an opened item, deletes it only if it is unchanged since you opened it.
 - **Review Changes** shows every attribute before and after, with its type, before anything is saved. A number that turned into a string shows there.
 - **When someone changed the item first,** nothing is written. The page shows the item as it is now beside your change, and you reapply or discard.
 
-From the terminal, the same three acts. `update-item` reads the item, prints the change before and after, and asks:
+From the terminal: `put-item`, `update-item` and `delete-item` take `aws dynamodb`'s own flags, but they behave the safe way above, which differs from the AWS CLI: `put-item` never replaces an item, and `update-item` only sets or removes whole attributes. Each reads the item first, prints the change before and after, and asks:
 
 ```bash
 planton dynamodb put-item orders --env staging \
@@ -116,9 +116,10 @@ A restore makes a new table and never touches the source. **Restore to a New Tab
 | Read items | Explore Items, Count Items Now | `planton dynamodb query`, `scan`, `get-item`, `count` | DynamoDB Reader |
 | Create, edit and delete items, and take a backup | Create Item, Edit, Delete, Back Up Now | `planton dynamodb put-item`, `update-item`, `delete-item`, `create-backup` | DynamoDB Editor |
 
-A Developer seat in the environment reads items, changes them and backs up too. In a protected environment, changing items and backing up are held back from grants made on the whole organization: only a grant made on that environment does them, and each asks why. **Access**, in the table's header, shows who can **Look**, **Read Items**, **Change Items** and **Back Up** there and where each grant was made; **Grant Access** starts a grant on DynamoDB Viewer.
+Each role includes the one above it: DynamoDB Reader can also look, and DynamoDB Editor can also look and read. A Developer seat in the environment reads items, changes them and backs up too. In a [protected environment](/docs/security/authentication-and-authorization#resource-hierarchy), changing items and backing up are held back from grants made on the whole organization: only a grant made on that environment does them, and each asks why. **Access**, in the table's header, shows who can **Look**, **Read Items**, **Change Items** and **Back Up** there and where each grant was made; **Grant Access** starts a grant on DynamoDB Viewer; pick DynamoDB Reader or DynamoDB Editor in its role list.
 
 ```bash
+planton grant dynamodb-editor --to maya@acme.example --env staging
 planton grant dynamodb-editor --to team/payments --env staging
 ```
 
