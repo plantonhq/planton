@@ -317,6 +317,19 @@ The Pub/Sub topics and subscriptions Planton deployed open from their components
 
 See [Pub/Sub Topics and Subscriptions](/docs/operations/pubsub-operations) for the full reference.
 
+### Firestore
+
+The Firestore databases Planton deployed open from the component that deploys them, with nobody needing a Google Cloud login:
+
+- **Is it healthy** — The last hour's verdict, with your app's own refused requests told apart from Google's failures, and usage with today's cost at list price
+- **Read documents** — Collections, documents and questions built as the Firebase console builds them, 50 a page with what Firestore billed for each
+- **Change documents safely** — Add, edit and delete one document, each shown before and after and landing only if it is still the version read
+- **Indexes** — Composite indexes, exemptions and TTL policies in Firestore's words, each beside the component that declares it
+- **Backups, restore and clone** — The recovery window, schedules and backups; a restore or a clone makes a new database recorded as its own component, which you import once Google is done
+- **Who may do what** — GCP Firestore Viewer, Reader and Editor by environment, restore and clone for a Developer seat, and every act in the Access Log
+
+See [Firestore Databases](/docs/operations/firestore-operations) for the full reference.
+
 ### Cloudflare D1
 
 The D1 databases Planton deployed open from the component that deploys them, with nobody needing a Cloudflare login:
@@ -409,6 +422,7 @@ This architecture means:
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
 - [Cloud Tasks Queues](/docs/operations/cloud-tasks-operations) — The Cloud Tasks queues Planton deployed: whether a queue is moving, why its tasks fail, where a task went, a task's data, running, deleting and purging tasks, who may do what and the Access Log
 - [Amazon SQS Queues](/docs/operations/sqs-operations) — Whether a queue is backing up, its dead-letter queue, consumers and producers, inspecting and polling messages, sending, purging and redrives, who may do what and the Access Log
+- [Firestore Databases](/docs/operations/firestore-operations) — The Firestore databases Planton deployed: health and usage, reading and changing documents safely, indexes, backups, restore and clone into a new component, who may do what and the Access Log
 - [Cloudflare D1 Databases](/docs/operations/d1-operations) — Health, slow queries, tables and rows, and Time Travel restores of the D1 databases Planton deployed
 - [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) — The Workers KV namespaces Planton deployed: keys by prefix, values, writes and deletes, metrics, who may do what and the access log
 - [Cloudflare R2 Buckets](/docs/operations/r2-operations) — The R2 buckets Planton deployed: objects, files, who can reach a bucket, its metrics, who may do what and the access log

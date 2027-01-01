@@ -4553,3 +4553,195 @@ questions:
       - skill: planton
         file: references/cloud.pubsub.md
         pattern: 'Otherwise only a snapshot taken first brings them back, which is why the purge offers one\.'
+  - id: developer-asks-whether-firestore-is-down
+    persona: developer
+    question: >
+      Our app's logs in prod are full of FAILED_PRECONDITION and PERMISSION_DENIED from Firestore. Is
+      Firestore down? The database is orders-db, which Planton deployed.
+    answer: >
+      Run `planton firestore databases describe orders-db --env prod`. It leads with the last hour's verdict:
+      Healthy, Failing (Google answered UNAVAILABLE, INTERNAL, DEADLINE_EXCEEDED or UNKNOWN), Throttled,
+      Quiet or Unread, then every response by code and method. FAILED_PRECONDITION (often a query that needs
+      an index) and PERMISSION_DENIED (Security Rules) are the app's own requests refused as expected, never a
+      sign Firestore is unhealthy: say so before anyone files an incident, and look for the query that needs
+      an index.
+    checks:
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'planton firestore databases describe orders-db --env prod'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'FAILED_PRECONDITION \(often a missing index\)'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'never a sign Firestore is unhealthy: say so before anyone files an incident'
+  - id: coding-agent-reads-every-team-plan-user
+    persona: developer with a coding agent
+    question: >
+      List every user in our prod Firestore whose plan is "team". There are a few hundred.
+    answer: >
+      `planton firestore documents query users --database orders-db --env prod --where 'plan == "team"'`
+      (Read Documents: GCP Firestore Reader, Editor, a Developer seat or the Owner). An agent's read always lands
+      in a file at mode 0600 (`--out`'s, or a new `firestore-<collection>-<time>.json`); stdout says only the
+      path, the count and the reads, and on a page with more, the `--continue-from <file>` command that reads
+      the next 50. The agent never sees a page token, and never adds `--where` or `--database` beside
+      `--continue-from`: the file carries the question. It reads the files to answer and summarizes, never
+      pasting users' documents into the conversation. A `count` answers how many without reading documents.
+    checks:
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'A coding agent''s read always lands in a file, mode 0600'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'planton firestore documents list --continue-from firestore-users-20270102-142233\.json'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'so an agent never sees one'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'never paste a user''s documents into the conversation'
+      - skill: planton
+        file: SKILL.md
+        pattern: 'reading on with `--continue-from`'
+  - id: developer-asks-the-agent-to-fix-a-firestore-document
+    persona: developer
+    question: >
+      User u_0042 in our staging Firestore should be on the team plan with 12 seats, and their trialEndsAt
+      field should go. Fix it.
+    answer: >
+      The agent never changes a document: Planton refuses it whatever the person's role. It hands the person
+      `planton firestore documents update users/u_0042 --set '{"plan":"team","seats":12}' --remove trialEndsAt
+      --database orders-db --env staging`. The command reads the document first, shows each field before and
+      after (naming a type change), asks, and lands only if the document is still the version just read;
+      otherwise "Changed Since You Read It" and nothing is written. A protected environment asks `--reason`.
+      It takes GCP Firestore Editor, a Developer seat or the Owner.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'changing a document, restoring a backup and cloning a database are the person''s acts, never an agent''s: hand the person the command'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'A coding agent never creates, edits or deletes a document: Planton refuses it, whatever the person''s role'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'planton firestore documents update users/u_0042 --set ''\{"plan":"team","seats":12\}'' --remove trialEndsAt'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: '"Changed Since You Read It": nothing was written'
+  - id: developer-asks-whether-a-firestore-index-is-built
+    persona: developer
+    question: >
+      I applied a GcpFirestoreIndex for orders by status and createdAt ten minutes ago and my query is still
+      refused. Is the index there yet?
+    answer: >
+      `planton firestore indexes composite list orders-db --env prod` lists each composite index with its
+      state in gcloud's words and the `GcpFirestoreIndex/<slug>` declaring it. Creating means Firestore is
+      still building it and refuses a query that needs it until it reads Ready; Google gives no progress, so
+      ask again in a few minutes. "Declared, not in Firestore yet" means the component isn't deployed. Needs
+      Repair means the build failed, often on a document too large to index: destroy and deploy its
+      component again, on the person's yes. Looking takes GCP Firestore Viewer and changes nothing.
+    checks:
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'planton firestore indexes composite list orders-db --env prod'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'Creating: Firestore is building it, and refuses a query that needs it until it reads Ready'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: '"Declared, not in Firestore yet" for a component not deployed'
+  - id: developer-asks-the-agent-to-get-lost-firestore-orders-back
+    persona: developer
+    question: >
+      A bad import wiped half the orders collection in our prod Firestore at 14:00 today. Get the data back
+      for me.
+    answer: >
+      The agent never restores or clones: Planton refuses it, because a copy hands over every document and
+      makes a database Google bills. It reads `planton firestore backups list orders-db --env prod` for the
+      backups and how far back a clone reaches, explains what will happen, and hands the person the command:
+      `planton firestore databases clone orders-db --env prod --snapshot-time 2027-01-02T13:59:00Z
+      --destination-database orders-db-1359 --reason "Orders lost at 14:00"` (or `databases restore
+      --source-backup <full name>` from a Ready backup). It makes a new database beside the source, recorded
+      first as its own component in the same environment, project and location; the source is untouched.
+      `databases describe` on the new component reads Restoring, Ready to Import or Failed. The import
+      (`planton tofu state import GcpFirestoreDatabase orders-db-1359 --env prod`) is the person's next step,
+      planned first and, in a protected environment, approved. Restoring takes a Developer seat or the Owner.
+    checks:
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'A coding agent never restores or clones: Planton refuses it, whatever the person''s role'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'planton firestore databases clone orders-db --env prod --snapshot-time 2027-01-02T13:59:00Z --destination-database orders-db-1359'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'Planton records the new database first, as its own `GcpFirestoreDatabase` component in the source''s environment'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'The import is the person''s next step, never automatic'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'planton tofu state import GcpFirestoreDatabase orders-db-0102 --env staging'
+  - id: wary-lead-asks-whether-a-firestore-restore-overwrites-prod
+    persona: engineering lead, wary of a restore destroying live data
+    question: >
+      If someone restores a Firestore backup through Planton, does it overwrite our live database? Could an AI
+      agent kick one off?
+    answer: >
+      Never. A restore or a clone makes a new database beside the source, recorded as its own component, and
+      the source stays as it is; nothing is managed until a person imports it. A coding agent never restores or
+      clones, and no role changes that. Only a Developer seat or the Owner restores, a grant on the whole
+      organization stops at a protected environment where the act asks why, and each restore is an Access Log
+      line naming the backup's snapshot time or the minute and the new component.
+    checks:
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'A restore or a clone makes a new database beside it, recorded as its own component, and the source stays as it is'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'never creates, edits or deletes a document, restores or clones'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'A restore or clone line names what it copied'
+  - id: owner-asks-why-a-firestore-editor-cannot-restore
+    persona: organization owner
+    question: >
+      I gave Maya GCP Firestore Editor on staging so she can fix data. She says Restore is greyed out on the
+      Firestore page. Is that a bug?
+    answer: >
+      No. Restore (restoring a backup or cloning a minute) is its own permission: it creates an infra component
+      and copies every document, so it takes a Developer seat or the Organization Owner in that environment,
+      which also read documents and may create a component there. GCP Firestore Editor looks, reads and changes
+      documents only. Give her a Developer seat on staging if she should restore; a grant on the whole
+      organization would still stop at protected environments.
+    checks:
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: '\| GCP Firestore Editor \| Yes \| Yes \| Yes \| \|'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: '\| Developer \| Yes \| Yes \| Yes \| Yes \|'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'it also takes Read Documents and the right to create an infra component in that environment'
+  - id: platform-engineer-finds-a-firestore-database-deleted-outside-planton
+    persona: platform engineer
+    question: >
+      Someone deleted our staging Firestore database in the Google Cloud console. Planton says it was deleted
+      outside Planton. Is the data gone?
+    answer: >
+      Not if it had backups. `planton firestore backups list orders-db --env staging` still lists them, found
+      by the uid Planton recorded: "The database was deleted outside Planton; a backup can bring it back." The
+      person restores a Ready backup into a new database (`planton firestore databases restore orders-db
+      --env staging --source-backup <full name from -o json> --destination-database <new id>`); a deleted
+      database can't be cloned. With no schedule, Firestore took no backups, and nothing brings it back.
+    checks:
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'its backups are still listed by the `uid` Planton recorded, and a restore can bring it back'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: '"The database was deleted outside Planton; a backup can bring it back\."'
+      - skill: planton
+        file: references/cloud.firestore-databases.md
+        pattern: 'a database deleted outside Planton can''t be cloned, only restored from a backup'
