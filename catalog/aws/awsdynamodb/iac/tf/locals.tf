@@ -14,9 +14,8 @@ locals {
   }
 
   # The spec's key_schema (one HASH, optional RANGE -- CEL-enforced) is
-  # lowered to the provider's hash_key/range_key scalars. Restore-created
-  # tables inherit their key schema from the source, so the list may be
-  # empty.
+  # lowered to the provider's hash_key/range_key scalars. Every table
+  # declares it, a restored one included (its source's).
   table_hash_key  = try([for k in var.spec.key_schema : k.attribute_name if k.key_type == "HASH"][0], null)
   table_range_key = try([for k in var.spec.key_schema : k.attribute_name if k.key_type == "RANGE"][0], null)
 

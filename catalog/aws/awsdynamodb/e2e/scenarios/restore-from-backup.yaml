@@ -1,5 +1,10 @@
 # DynamoDB restore from an on-demand backup: the table starts from the
-# standing source table's named backup (the harness ensures it). Proves the
+# standing source table's named backup (the harness ensures it). The
+# manifest declares the backed-up table's key schema and attributes, a
+# string partition key `pk` and no indexes, exactly as the backup holds
+# them: AWS restores them, and every restore declares them so the table
+# can be planned again after it. The schema here matches aa_e2e's
+# dynamodbRestoreSource; change both together. Proves the
 # RestoreFromBackup group.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsDynamodb
@@ -18,4 +23,10 @@ metadata:
 spec:
   region: us-west-2
   billingMode: PAY_PER_REQUEST
+  attributeDefinitions:
+    - name: pk
+      type: S
+  keySchema:
+    - attributeName: pk
+      keyType: HASH
   restoreBackupArn: ${E2E_ENV:PLANTON_E2E_DDB_BACKUP_ARN}

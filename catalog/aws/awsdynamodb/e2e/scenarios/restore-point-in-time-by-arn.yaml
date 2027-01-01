@@ -1,7 +1,12 @@
 # DynamoDB point-in-time restore by ARN: the cross-region and cross-account
 # form of a restore, here pointed at the standing source table's ARN. AWS
 # requires server-side encryption to be declared on a table restored by
-# ARN. Proves the RestorePointInTimeByArn group.
+# ARN. The manifest declares the source's key schema and attributes, a
+# string partition key `pk` and no indexes, exactly as the source has
+# them: AWS restores them, and every restore declares them so the table
+# can be planned again after it. The schema here matches aa_e2e's
+# dynamodbRestoreSource; change both together. Proves the
+# RestorePointInTimeByArn group.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsDynamodb
 metadata:
@@ -19,6 +24,12 @@ metadata:
 spec:
   region: us-west-2
   billingMode: PAY_PER_REQUEST
+  attributeDefinitions:
+    - name: pk
+      type: S
+  keySchema:
+    - attributeName: pk
+      keyType: HASH
   restoreSourceTableArn: ${E2E_ENV:PLANTON_E2E_DDB_RESTORE_SOURCE_ARN}
   restoreToLatestTime: true
   serverSideEncryption:

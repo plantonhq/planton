@@ -50,15 +50,15 @@ message AwsDynamodbSpec {
 
   // Attributes referenced by the table key schema and by every index
   // key schema. Only KEY attributes are declared here -- DynamoDB is
-  // schemaless for everything else. Required unless the table is
-  // created by restore (the source table carries the schema).
+  // schemaless for everything else. Required on every table; a
+  // restored table declares its source's.
   repeated AwsDynamodbAttribute attribute_definitions = 3;
 
   // The table's primary key: exactly one HASH (partition) element and
   // at most one RANGE (sort) element, each naming a declared
   // attribute. Create-time immutable -- changing the key schema
-  // replaces the table. Required unless the table is created by
-  // restore (the source table carries the key schema).
+  // replaces the table. Required on every table; a restored table
+  // declares its source's.
   repeated AwsDynamodbKeySchemaElement key_schema = 4;
 
   // Reserved read/write capacity for the table. Required when the
@@ -187,14 +187,18 @@ message AwsDynamodbSpec {
 
   // Create this table by restoring another table's point-in-time
   // state: the name of the source table in this account and region.
-  // Key schema and attributes are inherited from the source. Mutually
-  // exclusive with the other restore/import sources.
+  // Declare the source's key schema, attribute definitions and indexes
+  // (global and local) exactly as the source has them: AWS restores
+  // them, and the table needs them declared to plan again after the
+  // restore. Mutually exclusive with the other restore/import sources.
   string restore_source_name = 22;
 
   // Create this table by restoring from a source table ARN -- the
   // cross-region / cross-account form of point-in-time restore.
   // Server-side encryption must be configured on the restored table.
-  // Mutually exclusive with the other restore/import sources.
+  // Declare the source's key schema, attribute definitions and indexes
+  // (global and local) exactly as the source has them, as for a restore
+  // by name. Mutually exclusive with the other restore/import sources.
   string restore_source_table_arn = 23 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
     (buf.validate.field).string.pattern = "^arn:"
@@ -213,8 +217,11 @@ message AwsDynamodbSpec {
   bool restore_to_latest_time = 25;
 
   // Create this table by restoring an on-demand or AWS Backup backup,
-  // by ARN. Key schema and attributes are inherited from the backup.
-  // Mutually exclusive with the other restore/import sources.
+  // by ARN. Declare the backed-up table's key schema, attribute
+  // definitions and indexes (global and local) exactly as the backup
+  // holds them: AWS restores them, and the table needs them declared to
+  // plan again after the restore. Mutually exclusive with the other
+  // restore/import sources.
   string restore_backup_arn = 26 [
     (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
     (buf.validate.field).string.pattern = "^arn:"
@@ -223,8 +230,8 @@ message AwsDynamodbSpec {
   // Create this table pre-loaded with data imported from S3 (CSV,
   // DynamoDB JSON, or Amazon Ion) -- billed as a one-time import, far
   // cheaper than writing items individually. Mutually exclusive with
-  // the restore sources; the key schema and attributes above are
-  // required (imports define a brand-new table).
+  // the restore sources; the new table is created with the key schema
+  // and attributes declared above.
   AwsDynamodbImportTable import_table = 27;
 
   // Application Auto Scaling for PROVISIONED tables: target-tracking
@@ -246,9 +253,9 @@ message AwsDynamodbSpec {
   // ---------------------------------------------------------------------------
 
   option (buf.validate.message).cel = {
-    id: "key_schema_required_unless_restored"
-    message: "key_schema and attribute_definitions are required -- omit them only when the table is created by restore (restore_source_name, restore_source_table_arn, or restore_backup_arn), which inherits them from the source"
-    expression: "(this.restore_source_name != '' || this.restore_source_table_arn != '' || this.restore_backup_arn != '') || (this.key_schema.size() > 0 && this.attribute_definitions.size() > 0)"
+    id: "key_schema_required"
+    message: "declare the table's key_schema and attribute_definitions; a restored table declares its source's, with the source's global and local secondary indexes, so the table can be planned again after the restore"
+    expression: "this.key_schema.size() > 0 && this.attribute_definitions.size() > 0"
   };
 
   option (buf.validate.message).cel = {

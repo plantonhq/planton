@@ -216,8 +216,8 @@ explicitly. Switching modes on a live table is an in-place update
 
 Attributes referenced by the table key schema and by every index
 key schema. Only KEY attributes are declared here -- DynamoDB is
-schemaless for everything else. Required unless the table is
-created by restore (the source table carries the schema).
+schemaless for everything else. Required on every table; a
+restored table declares its source's.
 
 ### spec.attributeDefinitions[].name
 
@@ -242,8 +242,8 @@ The scalar type: "S" (string), "N" (number), or "B" (binary).
 The table's primary key: exactly one HASH (partition) element and
 at most one RANGE (sort) element, each naming a declared
 attribute. Create-time immutable -- changing the key schema
-replaces the table. Required unless the table is created by
-restore (the source table carries the key schema).
+replaces the table. Required on every table; a restored table
+declares its source's.
 
 ### spec.keySchema[].attributeName
 
@@ -858,8 +858,10 @@ replica's region.
 
 Create this table by restoring another table's point-in-time
 state: the name of the source table in this account and region.
-Key schema and attributes are inherited from the source. Mutually
-exclusive with the other restore/import sources.
+Declare the source's key schema, attribute definitions and indexes
+(global and local) exactly as the source has them: AWS restores
+them, and the table needs them declared to plan again after the
+restore. Mutually exclusive with the other restore/import sources.
 
 ### spec.restoreSourceTableArn
 
@@ -868,7 +870,9 @@ exclusive with the other restore/import sources.
 Create this table by restoring from a source table ARN -- the
 cross-region / cross-account form of point-in-time restore.
 Server-side encryption must be configured on the restored table.
-Mutually exclusive with the other restore/import sources.
+Declare the source's key schema, attribute definitions and indexes
+(global and local) exactly as the source has them, as for a restore
+by name. Mutually exclusive with the other restore/import sources.
 
 - rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^arn:"}}
 
@@ -894,8 +898,11 @@ instead of a specific timestamp.
 `string`
 
 Create this table by restoring an on-demand or AWS Backup backup,
-by ARN. Key schema and attributes are inherited from the backup.
-Mutually exclusive with the other restore/import sources.
+by ARN. Declare the backed-up table's key schema, attribute
+definitions and indexes (global and local) exactly as the backup
+holds them: AWS restores them, and the table needs them declared to
+plan again after the restore. Mutually exclusive with the other
+restore/import sources.
 
 - rule: {"ignore":"IGNORE_IF_ZERO_VALUE","string":{"pattern":"^arn:"}}
 
@@ -906,8 +913,8 @@ Mutually exclusive with the other restore/import sources.
 Create this table pre-loaded with data imported from S3 (CSV,
 DynamoDB JSON, or Amazon Ion) -- billed as a one-time import, far
 cheaper than writing items individually. Mutually exclusive with
-the restore sources; the key schema and attributes above are
-required (imports define a brand-new table).
+the restore sources; the new table is created with the key schema
+and attributes declared above.
 
 - rule: csv options only apply when input_format is CSV
 
@@ -1184,7 +1191,7 @@ expires.
 
 ## Validation Rules
 
-- `key_schema_required_unless_restored`: key_schema and attribute_definitions are required -- omit them only when the table is created by restore (restore_source_name, restore_source_table_arn, or restore_backup_arn), which inherits them from the source
+- `key_schema_required`: declare the table's key_schema and attribute_definitions; a restored table declares its source's, with the source's global and local secondary indexes, so the table can be planned again after the restore
 - `table_key_schema_shape`: key_schema must have exactly one HASH element and at most one RANGE element, HASH first
 - `key_attributes_declared`: every key_schema element must name an attribute declared in attribute_definitions
 - `provisioned_requires_throughput`: the effective billing mode is PROVISIONED (the AWS default when billing_mode is empty), which requires provisioned_throughput with read and write capacity > 0

@@ -37,8 +37,9 @@ func table(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*dynamo
 	}
 
 	// Key attributes only -- DynamoDB is schemaless beyond the keys.
-	// Restore-created tables inherit schema from the source, so the
-	// lists may be empty (CEL enforces the coupling).
+	// Every table declares them, a restored one included (it declares its
+	// source's, which the provider sends as the restore's overrides, so
+	// later plans stay clean); CEL enforces it.
 	if len(spec.AttributeDefinitions) > 0 {
 		attributes := dynamodb.TableAttributeArray{}
 		for _, attribute := range spec.AttributeDefinitions {

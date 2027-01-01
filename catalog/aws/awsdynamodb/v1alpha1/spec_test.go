@@ -1,6 +1,7 @@
 package awsdynamodbv1alpha1
 
 import (
+	"errors"
 	"testing"
 
 	"buf.build/go/protovalidate"
@@ -19,6 +20,20 @@ func literal(value string) *foreignkeyv1.StringValueOrRef {
 	return &foreignkeyv1.StringValueOrRef{
 		LiteralOrRef: &foreignkeyv1.StringValueOrRef_Value{Value: value},
 	}
+}
+
+// violatedRules lists the rule ids of a validation error's violations, so a
+// test can hold that a spec fails for one rule and not for another.
+func violatedRules(err error) []string {
+	var validationErr *protovalidate.ValidationError
+	if !errors.As(err, &validationErr) {
+		return nil
+	}
+	ids := make([]string, 0, len(validationErr.Violations))
+	for _, violation := range validationErr.Violations {
+		ids = append(ids, violation.Proto.GetRuleId())
+	}
+	return ids
 }
 
 // helper to create a minimal resource-policy document as a protobuf Struct.
@@ -127,11 +142,24 @@ var _ = ginkgo.Describe("AwsDynamodbSpec validations", func() {
 		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
 	})
 
-	ginkgo.It("accepts a restore-created table without key schema", func() {
-		spec.AttributeDefinitions = nil
-		spec.KeySchema = nil
+	ginkgo.It("accepts a restore-created table that declares its source's key schema and indexes", func() {
+		spec.AttributeDefinitions = append(spec.AttributeDefinitions,
+			&AwsDynamodbAttribute{Name: "sk", Type: "S"},
+			&AwsDynamodbAttribute{Name: "createdAt", Type: "S"},
+		)
+		spec.KeySchema = append(spec.KeySchema, &AwsDynamodbKeySchemaElement{AttributeName: "sk", KeyType: "RANGE"})
+		spec.LocalSecondaryIndexes = []*AwsDynamodbLocalSecondaryIndex{{
+			Name:       "by-created",
+			RangeKey:   "createdAt",
+			Projection: &AwsDynamodbProjection{Type: "KEYS_ONLY"},
+		}}
 		spec.RestoreSourceName = "source-table"
 		spec.RestoreToLatestTime = true
+		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+	})
+
+	ginkgo.It("accepts a backup restore that declares its key schema", func() {
+		spec.RestoreBackupArn = "arn:aws:dynamodb:us-west-2:111122223333:table/source/backup/b1"
 		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
 	})
 
@@ -188,14 +216,38 @@ var _ = ginkgo.Describe("AwsDynamodbSpec validations", func() {
 	// CEL: key schema and attributes
 	// -----------------------------------------------------------------
 
-	ginkgo.It("fails when key_schema is empty without a restore source", func() {
+	ginkgo.It("fails when key_schema is empty", func() {
 		spec.KeySchema = nil
 		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
 	})
 
-	ginkgo.It("fails when attribute_definitions is empty without a restore source", func() {
+	ginkgo.It("fails when attribute_definitions is empty", func() {
 		spec.AttributeDefinitions = nil
 		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+	})
+
+	ginkgo.It("fails a point-in-time restore that declares no key schema", func() {
+		spec.AttributeDefinitions = nil
+		spec.KeySchema = nil
+		spec.RestoreSourceName = "source-table"
+		spec.RestoreToLatestTime = true
+		gomega.Expect(violatedRules(protovalidate.Validate(spec))).To(gomega.ContainElement("key_schema_required"))
+	})
+
+	ginkgo.It("fails a restore by ARN that declares no key schema", func() {
+		spec.AttributeDefinitions = nil
+		spec.KeySchema = nil
+		spec.RestoreSourceTableArn = "arn:aws:dynamodb:us-west-2:111122223333:table/source"
+		spec.RestoreToLatestTime = true
+		spec.ServerSideEncryption = &AwsDynamodbServerSideEncryption{Enabled: true}
+		gomega.Expect(violatedRules(protovalidate.Validate(spec))).To(gomega.ContainElement("key_schema_required"))
+	})
+
+	ginkgo.It("fails a backup restore that declares no key schema", func() {
+		spec.AttributeDefinitions = nil
+		spec.KeySchema = nil
+		spec.RestoreBackupArn = "arn:aws:dynamodb:us-west-2:111122223333:table/source/backup/b1"
+		gomega.Expect(violatedRules(protovalidate.Validate(spec))).To(gomega.ContainElement("key_schema_required"))
 	})
 
 	ginkgo.It("fails when key_schema has two HASH elements", func() {

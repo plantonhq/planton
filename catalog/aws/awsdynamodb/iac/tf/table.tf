@@ -23,8 +23,8 @@ resource "aws_dynamodb_table" "this" {
   write_capacity = var.spec.provisioned_throughput != null ? var.spec.provisioned_throughput.write_capacity_units : null
 
   # Key attributes only -- DynamoDB is schemaless beyond the keys.
-  # Restore-created tables inherit schema from the source, so the list
-  # may be empty (CEL enforces the coupling).
+  # Every table declares them, a restored one included (its source's, so
+  # later plans stay clean); CEL enforces it.
   dynamic "attribute" {
     for_each = var.spec.attribute_definitions
     content {

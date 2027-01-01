@@ -32,8 +32,8 @@ variable "spec" {
 
     # Attributes referenced by the table key schema and by every index
     # key schema. Only KEY attributes are declared here -- DynamoDB is
-    # schemaless for everything else. Required unless the table is
-    # created by restore (the source table carries the schema).
+    # schemaless for everything else. Required on every table; a
+    # restored table declares its source's.
     attribute_definitions = optional(list(object({
       # The attribute name.
       name = string
@@ -45,8 +45,8 @@ variable "spec" {
     # The table's primary key: exactly one HASH (partition) element and
     # at most one RANGE (sort) element, each naming a declared
     # attribute. Create-time immutable -- changing the key schema
-    # replaces the table. Required unless the table is created by
-    # restore (the source table carries the key schema).
+    # replaces the table. Required on every table; a restored table
+    # declares its source's.
     key_schema = optional(list(object({
       # The declared attribute this key element uses.
       attribute_name = string
@@ -364,14 +364,18 @@ variable "spec" {
 
     # Create this table by restoring another table's point-in-time
     # state: the name of the source table in this account and region.
-    # Key schema and attributes are inherited from the source. Mutually
-    # exclusive with the other restore/import sources.
+    # Declare the source's key schema, attribute definitions and indexes
+    # (global and local) exactly as the source has them: AWS restores
+    # them, and the table needs them declared to plan again after the
+    # restore. Mutually exclusive with the other restore/import sources.
     restore_source_name = optional(string, "")
 
     # Create this table by restoring from a source table ARN -- the
     # cross-region / cross-account form of point-in-time restore.
     # Server-side encryption must be configured on the restored table.
-    # Mutually exclusive with the other restore/import sources.
+    # Declare the source's key schema, attribute definitions and indexes
+    # (global and local) exactly as the source has them, as for a restore
+    # by name. Mutually exclusive with the other restore/import sources.
     restore_source_table_arn = optional(string, "")
 
     # The point in time to restore, as a UTC RFC3339 timestamp (e.g.
@@ -384,15 +388,18 @@ variable "spec" {
     restore_to_latest_time = optional(bool, false)
 
     # Create this table by restoring an on-demand or AWS Backup backup,
-    # by ARN. Key schema and attributes are inherited from the backup.
-    # Mutually exclusive with the other restore/import sources.
+    # by ARN. Declare the backed-up table's key schema, attribute
+    # definitions and indexes (global and local) exactly as the backup
+    # holds them: AWS restores them, and the table needs them declared to
+    # plan again after the restore. Mutually exclusive with the other
+    # restore/import sources.
     restore_backup_arn = optional(string, "")
 
     # Create this table pre-loaded with data imported from S3 (CSV,
     # DynamoDB JSON, or Amazon Ion) -- billed as a one-time import, far
     # cheaper than writing items individually. Mutually exclusive with
-    # the restore sources; the key schema and attributes above are
-    # required (imports define a brand-new table).
+    # the restore sources; the new table is created with the key schema
+    # and attributes declared above.
     import_table = optional(object({
       # The S3 bucket holding the source data. Reference an AwsS3Bucket
       # bucket_id output or pass a literal bucket name.

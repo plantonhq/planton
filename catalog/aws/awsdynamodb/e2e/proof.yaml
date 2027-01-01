@@ -100,8 +100,8 @@ spec:
             reason: 'address aws_dynamodb_tag.created_from_source["Name"]: Planton can''t work out this resource''s ID. Give the ID the provider shows for it. -- the conformance guard should have caught this'
             recipe_digest: 8321e76b42c92fc04851047870139df37cccbb6263ffa1675d73ec9098ee5537
             result: failed
-          module_digest: fa36e934f869fc9c5d7714311c14afc6bb7b963f73c7566bd9a5b9981da23d66
-          proven_on: "2026-12-31"
+          module_digest: 108df39f495c6fe5786cf1b3e8424e2807918b980bd3f29870ee1e12023b2eb5
+          proven_on: "2027-01-01"
           scenarios:
             - import-from-s3
             - on-demand-full-surface
@@ -112,7 +112,7 @@ spec:
             - restore-point-in-time-with-indexes-declared
             - strong-consistency-with-witness
             - with-replica
-          source: e2e-prove run on 2026-12-31T18:09:37Z
+          source: e2e-prove run on 2027-01-01T13:59:10Z
           update_act: in_place
         - engine: pulumi
           granted:

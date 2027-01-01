@@ -59,14 +59,14 @@ type AwsDynamodbSpec struct {
 	BillingMode string `protobuf:"bytes,2,opt,name=billing_mode,json=billingMode,proto3" json:"billing_mode,omitempty"`
 	// Attributes referenced by the table key schema and by every index
 	// key schema. Only KEY attributes are declared here -- DynamoDB is
-	// schemaless for everything else. Required unless the table is
-	// created by restore (the source table carries the schema).
+	// schemaless for everything else. Required on every table; a
+	// restored table declares its source's.
 	AttributeDefinitions []*AwsDynamodbAttribute `protobuf:"bytes,3,rep,name=attribute_definitions,json=attributeDefinitions,proto3" json:"attribute_definitions,omitempty"`
 	// The table's primary key: exactly one HASH (partition) element and
 	// at most one RANGE (sort) element, each naming a declared
 	// attribute. Create-time immutable -- changing the key schema
-	// replaces the table. Required unless the table is created by
-	// restore (the source table carries the key schema).
+	// replaces the table. Required on every table; a restored table
+	// declares its source's.
 	KeySchema []*AwsDynamodbKeySchemaElement `protobuf:"bytes,4,rep,name=key_schema,json=keySchema,proto3" json:"key_schema,omitempty"`
 	// Reserved read/write capacity for the table. Required when the
 	// effective billing mode is PROVISIONED; must stay unset for
@@ -159,13 +159,17 @@ type AwsDynamodbSpec struct {
 	GlobalTableWitness *AwsDynamodbGlobalTableWitness `protobuf:"bytes,21,opt,name=global_table_witness,json=globalTableWitness,proto3" json:"global_table_witness,omitempty"`
 	// Create this table by restoring another table's point-in-time
 	// state: the name of the source table in this account and region.
-	// Key schema and attributes are inherited from the source. Mutually
-	// exclusive with the other restore/import sources.
+	// Declare the source's key schema, attribute definitions and indexes
+	// (global and local) exactly as the source has them: AWS restores
+	// them, and the table needs them declared to plan again after the
+	// restore. Mutually exclusive with the other restore/import sources.
 	RestoreSourceName string `protobuf:"bytes,22,opt,name=restore_source_name,json=restoreSourceName,proto3" json:"restore_source_name,omitempty"`
 	// Create this table by restoring from a source table ARN -- the
 	// cross-region / cross-account form of point-in-time restore.
 	// Server-side encryption must be configured on the restored table.
-	// Mutually exclusive with the other restore/import sources.
+	// Declare the source's key schema, attribute definitions and indexes
+	// (global and local) exactly as the source has them, as for a restore
+	// by name. Mutually exclusive with the other restore/import sources.
 	RestoreSourceTableArn string `protobuf:"bytes,23,opt,name=restore_source_table_arn,json=restoreSourceTableArn,proto3" json:"restore_source_table_arn,omitempty"`
 	// The point in time to restore, as a UTC RFC3339 timestamp (e.g.
 	// "2026-07-04T06:00:00Z"). Exactly one of restore_date_time or
@@ -175,14 +179,17 @@ type AwsDynamodbSpec struct {
 	// instead of a specific timestamp.
 	RestoreToLatestTime bool `protobuf:"varint,25,opt,name=restore_to_latest_time,json=restoreToLatestTime,proto3" json:"restore_to_latest_time,omitempty"`
 	// Create this table by restoring an on-demand or AWS Backup backup,
-	// by ARN. Key schema and attributes are inherited from the backup.
-	// Mutually exclusive with the other restore/import sources.
+	// by ARN. Declare the backed-up table's key schema, attribute
+	// definitions and indexes (global and local) exactly as the backup
+	// holds them: AWS restores them, and the table needs them declared to
+	// plan again after the restore. Mutually exclusive with the other
+	// restore/import sources.
 	RestoreBackupArn string `protobuf:"bytes,26,opt,name=restore_backup_arn,json=restoreBackupArn,proto3" json:"restore_backup_arn,omitempty"`
 	// Create this table pre-loaded with data imported from S3 (CSV,
 	// DynamoDB JSON, or Amazon Ion) -- billed as a one-time import, far
 	// cheaper than writing items individually. Mutually exclusive with
-	// the restore sources; the key schema and attributes above are
-	// required (imports define a brand-new table).
+	// the restore sources; the new table is created with the key schema
+	// and attributes declared above.
 	ImportTable *AwsDynamodbImportTable `protobuf:"bytes,27,opt,name=import_table,json=importTable,proto3" json:"import_table,omitempty"`
 	// Application Auto Scaling for PROVISIONED tables: target-tracking
 	// policies that hold read/write capacity utilization near a target,
@@ -1897,7 +1904,7 @@ var File_catalog_aws_awsdynamodb_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awsdynamodb_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"+catalog/aws/awsdynamodb/v1alpha1/spec.proto\x12$dev.planton.aws.awsdynamodb.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\xa7C\n" +
+	"+catalog/aws/awsdynamodb/v1alpha1/spec.proto\x12$dev.planton.aws.awsdynamodb.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a&shared/foreignkey/v1/foreign_key.proto\"\x9fB\n" +
 	"\x0fAwsDynamodbSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12I\n" +
 	"\fbilling_mode\x18\x02 \x01(\tB&\xbaH#\xd8\x01\x01r\x1eR\vPROVISIONEDR\x0fPAY_PER_REQUESTR\vbillingMode\x12o\n" +
@@ -1929,8 +1936,8 @@ const file_catalog_aws_awsdynamodb_v1alpha1_spec_proto_rawDesc = "" +
 	"\x16restore_to_latest_time\x18\x19 \x01(\bR\x13restoreToLatestTime\x12=\n" +
 	"\x12restore_backup_arn\x18\x1a \x01(\tB\x0f\xbaH\f\xd8\x01\x01r\a2\x05^arn:R\x10restoreBackupArn\x12_\n" +
 	"\fimport_table\x18\x1b \x01(\v2<.dev.planton.aws.awsdynamodb.v1alpha1.AwsDynamodbImportTableR\vimportTable\x12^\n" +
-	"\vautoscaling\x18\x1c \x01(\v2<.dev.planton.aws.awsdynamodb.v1alpha1.AwsDynamodbAutoscalingR\vautoscaling:\xbc.\xbaH\xb8.\x1a\xb0\x03\n" +
-	"#key_schema_required_unless_restored\x12\xd4\x01key_schema and attribute_definitions are required -- omit them only when the table is created by restore (restore_source_name, restore_source_table_arn, or restore_backup_arn), which inherits them from the source\x1a\xb1\x01(this.restore_source_name != '' || this.restore_source_table_arn != '' || this.restore_backup_arn != '') || (this.key_schema.size() > 0 && this.attribute_definitions.size() > 0)\x1a\x98\x02\n" +
+	"\vautoscaling\x18\x1c \x01(\v2<.dev.planton.aws.awsdynamodb.v1alpha1.AwsDynamodbAutoscalingR\vautoscaling:\xb4-\xbaH\xb0-\x1a\xa8\x02\n" +
+	"\x13key_schema_required\x12\xcb\x01declare the table's key_schema and attribute_definitions; a restored table declares its source's, with the source's global and local secondary indexes, so the table can be planned again after the restore\x1aCthis.key_schema.size() > 0 && this.attribute_definitions.size() > 0\x1a\x98\x02\n" +
 	"\x16table_key_schema_shape\x12Wkey_schema must have exactly one HASH element and at most one RANGE element, HASH first\x1a\xa4\x01this.key_schema.size() == 0 || (this.key_schema.size() <= 2 && this.key_schema[0].key_type == 'HASH' && this.key_schema.filter(k, k.key_type == 'HASH').size() == 1)\x1a\xc6\x01\n" +
 	"\x17key_attributes_declared\x12Qevery key_schema element must name an attribute declared in attribute_definitions\x1aXthis.key_schema.all(k, this.attribute_definitions.exists(a, a.name == k.attribute_name))\x1a\xec\x03\n" +
 	"\x1fprovisioned_requires_throughput\x12\x9e\x01the effective billing mode is PROVISIONED (the AWS default when billing_mode is empty), which requires provisioned_throughput with read and write capacity > 0\x1a\xa7\x02this.billing_mode == 'PAY_PER_REQUEST' || (this.restore_source_name != '' || this.restore_source_table_arn != '' || this.restore_backup_arn != '') || (has(this.provisioned_throughput) && this.provisioned_throughput.read_capacity_units > 0 && this.provisioned_throughput.write_capacity_units > 0)\x1a\xba\x01\n" +
