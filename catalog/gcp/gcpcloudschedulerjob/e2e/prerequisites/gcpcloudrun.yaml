@@ -1,0 +1,37 @@
+# Cloud Run fixture the scheduler job's http-target-cloud-run-reference lane
+# deploys first -- a minimal private hello service whose URL the job calls by
+# reference (http_target.uri's default, status.outputs.url). Owned by THIS
+# kind's folder (consumer-side prerequisite override), so the fixture rides
+# the job's lane without touching the GcpCloudRun folder. The service name
+# carries the run id, so lanes side by side never share it. deletion
+# protection must be false so DESTROY can run.
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpCloudRun
+metadata:
+  name: planton-oss-e2e-gcprun-prereq
+  id: planton-oss-e2e-gcprun-prereq
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpcloudschedulerjob
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  serviceName: planton-oss-e2e-csj-run-${E2E_RUN_ID}
+  region: us-central1
+  containers:
+    - image: us-docker.pkg.dev/cloudrun/container/hello:latest
+      ports:
+        containerPort: 8080
+      resources:
+        cpu: "1"
+        memory: 512Mi
+  scaling:
+    minInstanceCount: 0
+    maxInstanceCount: 1
+  ingress: INGRESS_TRAFFIC_ALL
+  deletionProtection: false
+  deletionPolicy: DELETE

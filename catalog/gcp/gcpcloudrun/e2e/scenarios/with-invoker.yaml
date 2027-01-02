@@ -1,0 +1,51 @@
+# GcpCloudRun with-invoker scenario: the shape a Cloud Run function gets when
+# an event calls it. The service keeps Cloud Run's invoker check, so an
+# unsigned request is refused, and iam_members grants roles/run.invoker to
+# the one identity its trigger (a Pub/Sub push, an Eventarc trigger or a
+# Cloud Scheduler job) calls as: here the GcpServiceAccount prerequisite,
+# referenced by its `member` output, the way Service Hub writes a function's
+# trigger identity. The identity holds exactly the kind's permissions
+# manifest, so the lane proves the GrantServiceIam group covers an additive
+# grant on the one service. The second act (with-invoker.to.yaml) adds a
+# grant, proving the member list changes in place. deletion_protection must
+# be false so DESTROY can run.
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpCloudRun
+metadata:
+  name: planton-oss-e2e-cldrun-with-invoker
+  id: planton-oss-e2e-cldrun-with-invoker
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcpcloudrun
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-identity: declared # the kind runs as exactly what its permissions manifest grants
+    planton.dev/e2e-prerequisites: "GcpServiceAccount"
+    planton.dev/e2e-upgrade-manifest: with-invoker.to.yaml # the in-place update: one more grant
+  tags:
+    - planton-e2e
+spec:
+  serviceName: planton-oss-e2e-cldrun-inv-${E2E_RUN_ID} # per kind and engine, so lanes side by side never share it
+  region: us-central1
+  containers:
+    - image: us-docker.pkg.dev/cloudrun/container/hello:latest
+      ports:
+        containerPort: 8080
+      resources:
+        cpu: "1"
+        memory: 512Mi
+  scaling:
+    minInstanceCount: 0
+    maxInstanceCount: 1
+  ingress: INGRESS_TRAFFIC_ALL
+  iamMembers:
+    - role: roles/run.invoker
+      member:
+        valueFrom:
+          kind: GcpServiceAccount
+          name: planton-oss-e2e-gsa-prereq
+          fieldPath: status.outputs.member
+  deletionProtection: false
+  deletionPolicy: DELETE
