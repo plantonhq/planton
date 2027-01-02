@@ -44,6 +44,13 @@ spec:
 
 The build runs on the `google-function` track (`references/service.managed-pipelines.md`).
 
+- `imageRepositoryPath` is the path inside the registry the connection already names: for an Artifact Registry connection, a path within its repository (the image lands at `<region>-docker.pkg.dev/<project>/<repository>/<imageRepositoryPath>`), never the host or the repository again.
+- A function in one folder of a monorepo sets `spec.gitRepo.projectRoot` to that folder: the build, the push triggers and detection all read from it.
+
+## Registering it from the CLI
+
+Detection and registration in one step are the console's Register Service and the MCP tools (`detect_service_from_repo`, `apply_service`). From a terminal, write the service's manifest (the record above, with `gitRepo` and each environment's resources below) and apply it: `planton validate -f service.yaml`, then `planton apply -f service.yaml`. The service exists at once; the next push to its default branch builds and deploys it, and `planton service follow <service> 1` follows that first run. Declare only the environments the person asked for: a push walks every environment its Promotion Path reaches, up to the first that waits for an approval.
+
 ## Each environment's manifest
 
 ```yaml
@@ -116,6 +123,13 @@ The console's Trigger step writes HTTP (nothing more), a Pub/Sub topic or a sche
 ```
 
 A schedule replaces the subscription with a `GcpCloudSchedulerJob` (`jobName`, `location` the function's region, `schedule` in cron form, `timeZone`, and `httpTarget` with the same `uri` and `oidcToken`). The service page edits this set as one: the topic or the schedule per environment, and access stays "only its trigger".
+
+## The first deliveries after a deploy
+
+- **Google takes about half a minute to apply a new invoker grant.** Right after the first deploy, the trigger's first calls are refused, and the function's log shows "The request was not authenticated … lacks run.routes.invoke" warnings while Pub/Sub retries. Pub/Sub keeps retrying, and the message is delivered once the grant applies (a 204 on the function's request line). Nothing is broken: wait a minute before reading those warnings as a failure.
+- **The rollout's own check adds two of the same warnings**: its probe is unsigned, and a private function refuses it, as it should (see below).
+- **Cloud Monitoring trails the logs by a few minutes.** A subscription's delivery counts can read zero, or "Can't Judge", just after a delivery the function's log already shows.
+- **A Pub/Sub push carries no topic in its path.** The Functions Framework turns the push envelope into the CloudEvent a `cloudEvent` handler reads, and logs "Failed to extract the topic name from the URL path" with each one: `event.source` names Pub/Sub but not the topic. The message data is all there. A function that must tell topics apart by `event.source` takes an Eventarc trigger instead (`google.cloud.pubsub.topic.v1.messagePublished` on the topic, as the table above shows), which delivers the topic in the source.
 
 ## The instance ceiling and the monthly limit
 

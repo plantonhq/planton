@@ -39,4 +39,4 @@ A malformed manifest for a service that does not exist yet has no record to stam
 
 ## The register-and-first-build moment
 
-A push that adds a valid `service.yaml` AND matches the new service's build triggers (by default: any push to the default branch once a build block exists) births the first pipeline run from that same push. When someone registers by push and asks "did it build?", check `planton service pipelines` for the service — the run's trigger reads as the git push itself.
+A push that adds a valid `service.yaml` AND matches the new service's build triggers (by default: any push to the default branch once a build block exists) births the first pipeline run from that same push. When someone registers by push and asks "did it build?", check `planton service runs <service>` — the run's trigger reads as the git push itself.
