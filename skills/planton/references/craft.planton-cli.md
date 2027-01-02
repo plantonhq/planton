@@ -631,7 +631,11 @@ what. Branch on the code, never on the words. A command that files a
 request instead of applying (an apply, rerun or undeploy into a protected
 environment) ends `0` with the review lines: the filed request is its
 outcome, and deciding it is a person's act. `3` is a run already in
-flight that stopped for a person.
+flight that stopped for a person. `planton destroy` and `planton purge`
+of a component end the same way: in a protected environment the
+teardown stops before changing anything, exits `3` and names
+`planton infra job resume <id>`, which is an approver's decision, never
+yours. A purge deletes the record only after that teardown is done.
 
 ## Running something again: `planton rerun`
 
