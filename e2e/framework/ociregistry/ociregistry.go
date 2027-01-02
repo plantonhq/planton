@@ -17,6 +17,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -31,8 +32,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/sts"
 	"github.com/google/go-containerregistry/pkg/authn"
 	"github.com/google/go-containerregistry/pkg/name"
-	"github.com/google/go-containerregistry/pkg/v1/empty"
-	"github.com/google/go-containerregistry/pkg/v1/mutate"
+	v1 "github.com/google/go-containerregistry/pkg/v1"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
 	"github.com/google/go-containerregistry/pkg/v1/static"
 	"github.com/google/go-containerregistry/pkg/v1/types"
@@ -102,33 +102,101 @@ func ECRRepository(ctx context.Context, region, repositoryName string) (string, 
 	return aws.ToString(identity.Account) + ".dkr.ecr." + region + ".amazonaws.com/" + repositoryName, nil
 }
 
+// emptyConfig is the OCI empty descriptor's content: the two bytes "{}" a
+// registry expects behind the application/vnd.oci.empty.v1+json config media
+// type (Amazon ECR refuses a manifest whose empty config holds anything else).
+var emptyConfig = []byte("{}")
+
 // PushDir zips dir (its files at their relative paths, with fixed timestamps,
-// so the same files make the same zip) and pushes it to repository:tag as a
-// single-layer artifact, returning the manifest digest a kind's OciPackage
+// so the same files make the same zip) and pushes it to repository:tag as the
+// single-layer artifact `oras push <repository>:<tag> function.zip` writes --
+// an OCI image manifest with an artifact type, the empty config and one layer
+// titled function.zip -- returning the manifest digest a kind's OciPackage
 // names.
 func PushDir(ctx context.Context, repository, tag, dir string, keychain authn.Keychain) (string, error) {
 	archive, err := zipDir(dir)
 	if err != nil {
 		return "", err
 	}
-	image := mutate.MediaType(empty.Image, types.OCIManifestSchema1)
-	image = mutate.ConfigMediaType(image, "application/vnd.oci.empty.v1+json")
-	image, err = mutate.AppendLayers(image, static.NewLayer(archive, "application/zip"))
-	if err != nil {
-		return "", errors.Wrap(err, "failed to build the package artifact")
-	}
 	ref, err := name.NewTag(repository + ":" + tag)
 	if err != nil {
 		return "", errors.Wrapf(err, "%s:%s is not a registry reference", repository, tag)
 	}
-	if err := remote.Write(ref, image, remote.WithAuthFromKeychain(keychain), remote.WithContext(ctx)); err != nil {
+	options := []remote.Option{remote.WithAuthFromKeychain(keychain), remote.WithContext(ctx)}
+
+	layer := static.NewLayer(archive, "application/zip")
+	config := static.NewLayer(emptyConfig, emptyConfigMediaType)
+	for _, blob := range []v1.Layer{layer, config} {
+		if err := remote.WriteLayer(ref.Context(), blob, options...); err != nil {
+			return "", errors.Wrapf(err, "failed to push the package's blobs to %s", ref.Context())
+		}
+	}
+	manifest, err := artifactManifest(layer, config)
+	if err != nil {
+		return "", err
+	}
+	if err := remote.Put(ref, manifest, options...); err != nil {
 		return "", errors.Wrapf(err, "failed to push the package to %s", ref)
 	}
-	digest, err := image.Digest()
+	digest, _, err := v1.SHA256(bytes.NewReader(manifest.raw))
 	if err != nil {
 		return "", errors.Wrap(err, "failed to read the pushed package's digest")
 	}
 	return digest.String(), nil
+}
+
+const (
+	emptyConfigMediaType = types.MediaType("application/vnd.oci.empty.v1+json")
+	// unknownArtifactType is the artifact type oras writes when none is given.
+	unknownArtifactType = "application/vnd.unknown.artifact.v1"
+)
+
+// rawManifest is a manifest pushed as its exact bytes.
+type rawManifest struct {
+	raw       []byte
+	mediaType types.MediaType
+}
+
+func (m rawManifest) RawManifest() ([]byte, error)        { return m.raw, nil }
+func (m rawManifest) MediaType() (types.MediaType, error) { return m.mediaType, nil }
+
+// artifactManifest is the OCI image manifest of a one-file artifact.
+func artifactManifest(layer, config v1.Layer) (rawManifest, error) {
+	describe := func(l v1.Layer) (map[string]interface{}, error) {
+		digest, err := l.Digest()
+		if err != nil {
+			return nil, err
+		}
+		size, err := l.Size()
+		if err != nil {
+			return nil, err
+		}
+		mediaType, err := l.MediaType()
+		if err != nil {
+			return nil, err
+		}
+		return map[string]interface{}{"mediaType": string(mediaType), "digest": digest.String(), "size": size}, nil
+	}
+	configDescriptor, err := describe(config)
+	if err != nil {
+		return rawManifest{}, errors.Wrap(err, "failed to describe the package's config")
+	}
+	layerDescriptor, err := describe(layer)
+	if err != nil {
+		return rawManifest{}, errors.Wrap(err, "failed to describe the package")
+	}
+	layerDescriptor["annotations"] = map[string]string{"org.opencontainers.image.title": "function.zip"}
+	raw, err := json.Marshal(map[string]interface{}{
+		"schemaVersion": 2,
+		"mediaType":     string(types.OCIManifestSchema1),
+		"artifactType":  unknownArtifactType,
+		"config":        configDescriptor,
+		"layers":        []interface{}{layerDescriptor},
+	})
+	if err != nil {
+		return rawManifest{}, errors.Wrap(err, "failed to write the package's manifest")
+	}
+	return rawManifest{raw: raw, mediaType: types.OCIManifestSchema1}, nil
 }
 
 func zipDir(dir string) ([]byte, error) {
