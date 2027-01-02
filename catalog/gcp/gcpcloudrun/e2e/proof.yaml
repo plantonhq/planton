@@ -18,6 +18,8 @@ spec:
               reach: target
             - key: DisableInvokerCheck
               reach: target
+            - key: GrantServiceIam
+              reach: target
             - key: ManageEnvSecrets
               reach: target
             - key: ResolveDefaultRuntimeIdentity
@@ -50,19 +52,22 @@ spec:
             - serviceusage.services.list
           import:
             attributes_supplied:
-                - secret_id
+                - location
+                - role
                 - member
+                - secret_id
                 - secret_version
             recipe_digest: 90b8676066a935bbcd78643616b0e1a58b962a302a9304b23655f213107648b0
             result: round_tripped
-          module_digest: 703e02d643460a9a2fbf714e1adf0cf69a1adfd934fb209a045c3b4573a645cf
-          proven_on: "2026-12-24"
+          module_digest: 6851a7bb0e224ca40ee941f018c5b823f8540d20763efcf6c38a8a0427b30fa4
+          proven_on: "2027-01-02"
           scenarios:
             - minimal
             - own-identity
+            - with-invoker
             - with-secret-env
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 1354cc01d0; last live run 2026-12-24'
-          update_act: updated
+          source: e2e-prove run on 2027-01-02T09:44:39Z
+          update_act: in_place
         - engine: pulumi
           granted:
             - key: EnableRunApi

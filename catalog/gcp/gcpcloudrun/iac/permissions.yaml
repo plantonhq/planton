@@ -45,12 +45,12 @@ spec:
         permissions:
           - run.services.setIamPolicy
           - run.services.getIamPolicy
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
           spec_field_set: iam_members
-        notes: Covers google_cloud_run_v2_service_iam_member per spec.iam_members entry -- an additive grant on this one service, most often roles/run.invoker for the identity a Pub/Sub push, an Eventarc trigger or a Cloud Scheduler job calls as. IAM member resources read the service's policy before modifying it, so getIamPolicy rides along. A grant on one resource the kind manages is part of deploying it and needs no Access Granting. Derived from the GrantPublicInvoker proof of the same resource; proven when a scenario sets iam_members.
+        notes: Covers google_cloud_run_v2_service_iam_member per spec.iam_members entry -- an additive grant on this one service, most often roles/run.invoker for the identity a Pub/Sub push, an Eventarc trigger or a Cloud Scheduler job calls as. IAM member resources read the service's policy before modifying it, so getIamPolicy rides along. A grant on one resource the kind manages is part of deploying it and needs no Access Granting. Proven 2027-01-02 by the with-invoker scenario: an identity holding only this manifest granted roles/run.invoker to a service account, then added a second grant in place.
       - purpose: DisableInvokerCheck
         permissions:
           - run.services.setIamPolicy
