@@ -174,13 +174,15 @@ These are the most important decisions when configuring a flex app. Explore the 
 |------------|-------|-------------------|
 | **Azure Resource Group** | `resourceGroup` | `status.outputs.resource_group_name` |
 | **Azure Service Plan** (FC1 SKU) | `servicePlanId` | `status.outputs.service_plan_id` |
+| **Azure Storage Account** | `storageBlobEndpoint` | `status.outputs.primary_blob_endpoint` |
+| **Azure Storage Container** | `storageContainerName` | `status.outputs.container_name` |
 | **Azure Storage Account** (connection-string mode) | `storageAccessKey` | `status.outputs.primary_access_key` |
 | **Azure User Assigned Identity** (user-assigned storage auth) | `storageUserAssignedIdentityId`, `identity.identityIds` | `status.outputs.identity_id` |
 | **Azure Application Insights** (optional) | `applicationInsightsConnectionString` | `status.outputs.connection_string` |
 | **Azure Subnet** (VNet integration) | `virtualNetworkSubnetId` | `status.outputs.subnet_id` |
 | **Azure Front Door Profile** (edge lock-down) | `siteConfig.ipRestrictions[].headers.xAzureFdid` | `status.outputs.resource_guid` |
 
-`storageContainerEndpoint` is a plain string composed from an Azure Storage Account's blob endpoint plus an Azure Storage Container's name (the container kind deliberately exports no URL).
+The deployment container's URL is composed by the module from two references: `storageBlobEndpoint` (the account's own blob endpoint, right for partitioned-DNS accounts too) and `storageContainerName`.
 
 ### What This Kind Provides
 

@@ -11,7 +11,7 @@ spec:
   controls:
     - control_id: enc-at-rest
       status: not_applicable
-      notes: "Serverless compute holds no durable data of its own -- the code package rests in the deployment storage CONTAINER the user provides (storage_container_endpoint), whose encryption posture belongs to that AzureStorageAccount, and anything functions persist lands in the stores they write. App settings and connection strings are management-plane configuration encrypted by App Service platform-side."
+      notes: "Serverless compute holds no durable data of its own -- the code package rests in the deployment storage CONTAINER the user provides (storage_container_name, in the storage_blob_endpoint account), whose encryption posture belongs to that AzureStorageAccount, and anything functions persist lands in the stores they write. App settings and connection strings are management-plane configuration encrypted by App Service platform-side."
     - control_id: enc-at-rest-cmk
       status: not_applicable
       notes: "No data at rest of its own to key (see enc-at-rest). CMK is a real choice on the deployment storage account and on whatever stores the functions write -- both outside this spec."

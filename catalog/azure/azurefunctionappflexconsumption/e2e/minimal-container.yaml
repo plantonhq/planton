@@ -1,6 +1,6 @@
 # The blob container holding the minimal scenario's deployment package
-# storage -- Flex Consumption's storage_container_endpoint points at it
-# (https://pltnosse2eflexsa.blob.core.windows.net/deployments).
+# storage -- the scenario's storageContainerName references it, and the
+# module joins it with the account's blob endpoint.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureStorageContainer
 metadata:
