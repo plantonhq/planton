@@ -114,7 +114,7 @@ spec:
           - s3:GetObjectTagging
         resources:
           - arn:aws:s3:::*/*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -125,7 +125,7 @@ spec:
           - s3:ListBucketVersions
         resources:
           - arn:aws:s3:::*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -146,7 +146,7 @@ spec:
           - secretsmanager:UntagResource
         resources:
           - arn:aws:secretsmanager:*:*:secret:*
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:
@@ -159,7 +159,7 @@ spec:
           - ec2:DescribeVpcs
         resources:
           - "*"
-        provenance: derived
+        provenance: proven
         reach: target
         privilege: ordinary
         condition:

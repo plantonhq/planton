@@ -16,7 +16,18 @@ spec:
               reach: target
             - key: UseCustomerManagedKey
               reach: target
+            - key: UploadPackage
+              reach: target
+            - key: ListUploadBucketVersions
+              reach: target
+            - key: KeepSecretValues
+              reach: target
+            - key: ReadVpcForAttachment
+              reach: target
           granted_permissions:
+            - ec2:DescribeSecurityGroups
+            - ec2:DescribeSubnets
+            - ec2:DescribeVpcs
             - ecr:BatchGetImage
             - ecr:GetDownloadUrlForLayer
             - iam:PassRole
@@ -65,16 +76,38 @@ spec:
             - lambda:UpdateFunctionConfiguration
             - lambda:UpdateFunctionEventInvokeConfig
             - lambda:UpdateFunctionUrlConfig
+            - s3:DeleteObject
+            - s3:DeleteObjectVersion
             - s3:GetObject
+            - s3:GetObjectTagging
+            - s3:ListBucketVersions
+            - s3:PutObject
+            - s3:PutObjectTagging
+            - secretsmanager:CreateSecret
+            - secretsmanager:DeleteResourcePolicy
+            - secretsmanager:DeleteSecret
+            - secretsmanager:DescribeSecret
+            - secretsmanager:GetResourcePolicy
+            - secretsmanager:GetSecretValue
+            - secretsmanager:PutResourcePolicy
+            - secretsmanager:PutSecretValue
+            - secretsmanager:TagResource
+            - secretsmanager:UntagResource
+            - secretsmanager:UpdateSecret
           import:
-            recipe_digest: 9001c46074064b4d38fec35f991d84685ab0cb6603c2411e26684a3a71ff56f9
+            attributes_supplied:
+                - secret_arn
+                - version_id
+            recipe_digest: 85c9f86b1543c88e79d4153ddfadf0de52e866f33f7c27273a2112458739f60f
             result: round_tripped
-          module_digest: 5d572cf7d59f5ba34559f8b0d94fe28e0eae1db7366b97e59a4c1574220525d7
-          proven_on: "2026-12-23"
+          module_digest: c3535d5061dec2cf22e9000243bebcf3052aafe7d0a8252ddd80a7d548212be6
+          proven_on: "2027-01-02"
           scenarios:
             - minimal
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since df05529b00; last live run 2026-12-23'
-          update_act: updated
+            - package-secrets
+            - vpc
+          source: e2e-prove run on 2027-01-02T10:17:01Z
+          update_act: in_place
         - engine: pulumi
           granted:
             - key: ManageFunction
