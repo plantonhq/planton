@@ -3615,7 +3615,81 @@ questions:
         pattern: 'planton azure cosmosdb metrics cosmos-orders --range 24h'
       - skill: planton
         file: references/cloud.azure-cosmos-db.md
-        pattern: 'It never creates, changes or deletes an item, takes no free query text'
+        pattern: 'Items are read and changed only through the data role the account declares for Planton''s identity, never a key\.'
+  - id: coding-agent-asked-to-fix-a-cosmos-db-orders-status
+    persona: developer
+    question: >
+      Order ord-cust-0161-0002 in our Cosmos DB orders container says delivered, but the customer returned
+      it. Can you just fix its status to returned?
+    answer: >
+      No, the agent can't: "coding agents don't create, edit or delete a Cosmos DB container's items; a
+      person with access can". The agent can read the item and hand the person the command,
+      `planton azure cosmosdb item replace ord-cust-0161-0002 <account> --container shop/orders
+      --partition-key cust-0161 --file order.json`, which reads the item, shows each property as it was
+      and as it will be, asks, and writes only if the item still carries the etag read; if a teammate
+      changed it first, nothing is written. A protected environment asks why (`--reason`). If Planton
+      holds only Built-in Data Reader, the person declares an AzureCosmosdbSqlRoleAssignment with Built-in
+      Data Contributor for Planton's identity first.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'coding agents don''t create, edit or delete a Cosmos DB container''s items; a person with access can'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'planton azure cosmosdb item replace ord-cust-0161-0002 cosmos-orders --container shop/orders --partition-key cust-0161 --file order\.json'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'Cosmos DB writes only if the item still carries it\.'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'Cosmos DB Built-in Data Reader never writes'
+  - id: platform-engineer-lets-a-team-change-cosmos-db-items-only-in-staging
+    persona: platform engineer
+    question: >
+      Our orders team needs to fix Cosmos DB items in staging, but in production they should only read.
+      How do I set that up in Planton?
+    answer: >
+      Grant Azure Cosmos DB Editor on staging and Azure Cosmos DB Reader on production:
+      `planton grant azure-cosmos-db-editor --to team/orders --env staging` and `planton grant
+      azure-cosmos-db-reader --to team/orders --env prod`. The grant is the person's (an Access Admin or
+      an Organization Owner); it shows the role's rules and asks before it saves. Even an organization-wide
+      Editor grant stops at a protected environment: changing items there takes a grant made on that
+      environment, and each change asks why.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'planton grant azure-cosmos-db-editor --to team/orders --env staging'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'in a protected environment only a grant made on that environment, and it asks why'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'which for changing items stops at every protected environment'
+  - id: wary-security-lead-asks-whether-planton-holds-cosmos-db-keys
+    persona: security lead, wary of granting access
+    question: >
+      We turned keys off on our Cosmos DB accounts. If we let Planton change items, does it hold a key, and
+      how would we take that away? Is there a record of what it changed?
+    answer: >
+      Planton holds no key: it never reads the account's keys or connection strings. The connection's
+      Azure permissions are management-plane reads only; items are reached only through a data role
+      assigned in their own account, Built-in Data Reader to read and Built-in Data Contributor to change,
+      declared as an AzureCosmosdbSqlRoleAssignment component they can narrow or delete. Every look, read
+      and change is an Access Log line written before Azure is asked, naming the container, the operation
+      and the property names, never an id or a value. A coding agent never changes an item.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'Planton never reads the account''s keys or connection strings'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'Built-in Data Reader to read, Built-in Data Contributor to change'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'Delete Planton''s AzureCosmosdbSqlRoleAssignment to stop it reaching items at all'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'never the item''s id, its partition key''s value or any value'
   - id: developer-asks-whether-their-app-can-read-cosmos-db-items
     persona: developer
     question: >

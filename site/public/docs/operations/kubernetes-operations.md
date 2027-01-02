@@ -370,6 +370,7 @@ Every other runtime Planton opens live holds the key to the same rule: it looks 
 | [Azure App Service](/docs/operations/web-apps-operations#coding-agents) | Look, read logs | Restart, stop, start or wake a web app | Open a console |
 | [Azure virtual machines](/docs/operations/azure-vm-operations#give-a-coding-agent-its-own-key) | Look, read boot diagnostics | — | Start, restart or stop; open a shell |
 | [Azure PostgreSQL](/docs/operations/azure-postgresql-operations#coding-agents) and [Azure MySQL](/docs/operations/azure-mysql-operations#coding-agents) | Look | Read SQL text and logs; restart, fail over, stop, start, back up, move maintenance | — |
+| [Azure Cosmos DB](/docs/operations/azure-cosmos-db-operations#coding-agents) | Look | Read items (through the CLI) | Create, replace or delete items |
 
 The same limits hold whenever a coding agent says it is acting, whatever key or sign-in it uses. The `planton` CLI says so by itself inside Claude Code, Cursor or Codex, or wherever `PLANTON_AGENT` names an agent, and Planton's MCP tools say so on every call. A key not made for an agent, used where no agent says so, acts with its holder's roles everywhere, clusters included. The Agent column of `planton api-key list` and `planton sa key list` shows which keys are an agent's.
 

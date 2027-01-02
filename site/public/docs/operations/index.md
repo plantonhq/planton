@@ -247,6 +247,18 @@ The Azure PostgreSQL and MySQL flexible servers Planton deployed open from the c
 
 See [Azure Database for PostgreSQL](/docs/operations/azure-postgresql-operations) and [Azure Database for MySQL](/docs/operations/azure-mysql-operations) for the full reference.
 
+### Azure Cosmos DB
+
+The Azure Cosmos DB accounts Planton deployed open from the component that deploys them, with nobody needing an Azure login or the account's keys:
+
+- **Is it healthy** — Throttled requests against Microsoft's 5%, a hot partition, latency and availability, with Azure Monitor's charts in Insights
+- **Read items** — Data Explorer builds each query from the partition key, filters and a sort, and says what every page cost in request units
+- **Change items safely** — Create, replace and delete one item, each replace and delete landing only if the item is still as it was read
+- **Restore** — How far back a restore reaches and what changed in it; Restore to a New Account makes a new component and leaves the account as it is
+- **Who may do what** — Azure Cosmos DB Viewer, Reader and Editor by environment, items reached only through a data role you declare, and every act in the Access Log
+
+See [Azure Cosmos DB Accounts](/docs/operations/azure-cosmos-db-operations) for the full reference.
+
 ### Amazon EventBridge
 
 The EventBridge buses, rules and schedules Planton deployed open from the component that deploys them, with nobody needing an AWS login:
@@ -417,6 +429,7 @@ This architecture means:
 - [Azure Virtual Machines](/docs/operations/azure-vm-operations) — Azure virtual machines and scale sets: health, boot diagnostics, a shell through Azure Bastion, power, a scale set's instances, who may do what and the access log
 - [Azure Database for PostgreSQL](/docs/operations/azure-postgresql-operations) — The Azure PostgreSQL flexible servers Planton deployed: health, the activity log, Query Store, logs, backups and maintenance, restart, failover, stop, start, restore, who may do what and the access log
 - [Azure Database for MySQL](/docs/operations/azure-mysql-operations) — The Azure MySQL flexible servers Planton deployed: health, the activity log, slow queries, the slow, audit and error logs, backups and maintenance, restart, failover, stop, start, restore, who may do what and the access log
+- [Azure Cosmos DB Accounts](/docs/operations/azure-cosmos-db-operations) — The Cosmos DB accounts Planton deployed: health and throttling, reading and changing items safely, restore to a new account, who may do what and the Access Log
 - [Amazon S3 Buckets](/docs/operations/s3-operations) — The S3 buckets Planton deployed: objects, files, who can reach a bucket, its size over time, who may do what and the access log
 - [Amazon DynamoDB Tables](/docs/operations/dynamodb-operations) — The DynamoDB tables Planton deployed: health and throttling, reading and changing items safely, backups and restores, who may do what and the Access Log
 - [Amazon SNS Topics](/docs/operations/sns-operations) — Subscriptions with whether each will get its messages, testing and publishing a message, delivery status logs, the access policy and its key, who may do what and the Access Log
