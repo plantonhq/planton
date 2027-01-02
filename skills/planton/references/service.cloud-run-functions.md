@@ -85,8 +85,8 @@ Each trigger sits beside the function in the same environment's manifests and de
 
 | Trigger | The kind | What its identity needs |
 |---|---|---|
-| A Pub/Sub message | `GcpPubSubSubscription` with `pushConfig.pushEndpoint` referencing the `GcpCloudRun`'s `status.outputs.url`, and `pushConfig.oidcToken.serviceAccountEmail` | `roles/run.invoker` on the function. `audience` is left empty, so it defaults to the endpoint. |
-| An Eventarc event (Cloud Storage, audit logs, partner events) | `GcpEventarcTrigger` with `destination.cloudRunService` and `serviceAccount` | `roles/run.invoker` on the function, and `roles/eventarc.eventReceiver` on the project: a `GcpServiceAccount`'s `projectIamRoles`, which the connection's Access Granting must list ("Eventarc Event Receiver"). |
+| A Pub/Sub message | `GcpPubSubSubscription` with `pushConfig.pushEndpoint` referencing the `GcpCloudRun`'s `status.outputs.url`, `pushConfig.includeTopicInPath: true` (the topic reaches the function's `event.source`), and `pushConfig.oidcToken.serviceAccountEmail` | `roles/run.invoker` on the function. `audience` is left empty, so it defaults to the bare endpoint. |
+| An Eventarc event (Cloud Storage, audit logs, partner events) | `GcpEventarcTrigger` with `destination.cloudRunService` and `serviceAccount` | `roles/run.invoker` on the function, and `roles/eventarc.eventReceiver` on the project: a `GcpServiceAccount`'s `projectIamRoles`, which the connection's Access Granting must list ("Eventarc Event Receiver"). The kind makes Google's Eventarc service agent and waits for it, so a project's first trigger deploys on its first apply. |
 | A schedule | `GcpCloudSchedulerJob` with `httpTarget.uri` referencing the `GcpCloudRun`'s `status.outputs.url`, and `httpTarget.oidcToken.serviceAccountEmail` | `roles/run.invoker` on the function |
 
 The deploying identity needs `iam.serviceAccounts.actAs` on each trigger's service account (each trigger kind's `iac/permissions.yaml`).
@@ -118,18 +118,19 @@ The console's Trigger step writes HTTP (nothing more), a Pub/Sub topic or a sche
     topic: { value: reminders }
     pushConfig:
       pushEndpoint: { valueFrom: { kind: GcpCloudRun, name: reminders-prod, fieldPath: status.outputs.url } }
+      includeTopicInPath: true   # pushes to <url>/projects/<project>/topics/<topic>, where the Functions Framework reads the topic
       oidcToken:
         serviceAccountEmail: { valueFrom: { kind: GcpServiceAccount, name: reminders-trigger-prod, fieldPath: status.outputs.email } }
 ```
 
-A schedule replaces the subscription with a `GcpCloudSchedulerJob` (`jobName`, `location` the function's region, `schedule` in cron form, `timeZone`, and `httpTarget` with the same `uri` and `oidcToken`). The service page edits this set as one: the topic or the schedule per environment, and access stays "only its trigger".
+A schedule replaces the subscription with a `GcpCloudSchedulerJob` (`jobName`, `location` the function's region, `schedule` in cron form, `timeZone`, and `httpTarget` with the same `uri` and `oidcToken`). The service page edits this set as one: the topic or the schedule per environment, and access stays "only its trigger". A resource added beside the set (another service account, an Eventarc trigger, a database) is its own resource: the set's editor never touches it, and the function's facts name an Eventarc trigger that delivers to it as a second caller.
 
 ## The first deliveries after a deploy
 
 - **Google takes about half a minute to apply a new invoker grant.** Right after the first deploy, the trigger's first calls are refused, and the function's log shows "The request was not authenticated … lacks run.routes.invoke" warnings while Pub/Sub retries. Pub/Sub keeps retrying, and the message is delivered once the grant applies (a 204 on the function's request line). Nothing is broken: wait a minute before reading those warnings as a failure.
 - **The rollout's own check adds two of the same warnings**: its probe is unsigned, and a private function refuses it, as it should (see below).
 - **Cloud Monitoring trails the logs by a few minutes.** A subscription's delivery counts can read zero, or "Can't Judge", just after a delivery the function's log already shows.
-- **A Pub/Sub push carries no topic in its path.** The Functions Framework turns the push envelope into the CloudEvent a `cloudEvent` handler reads, and logs "Failed to extract the topic name from the URL path" with each one: `event.source` names Pub/Sub but not the topic. The message data is all there. A function that must tell topics apart by `event.source` takes an Eventarc trigger instead (`google.cloud.pubsub.topic.v1.messagePublished` on the topic, as the table above shows), which delivers the topic in the source.
+- **The topic reaches the function through the push path.** The Functions Framework turns the push envelope into the CloudEvent a `cloudEvent` handler reads, and takes the topic for `event.source` from the URL path. With `includeTopicInPath: true` (the console writes it, and a re-save of an older trigger on the service page adds it) the source names the topic. A subscription without it still delivers every message, but the framework logs "Failed to extract the topic name from the URL path" and `event.source` names Pub/Sub alone.
 
 ## The instance ceiling and the monthly limit
 

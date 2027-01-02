@@ -69,12 +69,12 @@ The console's **Trigger** step asks what calls the function, and writes everythi
 | You choose | What Planton writes beside the function | Who may call it |
 |------------|------------------------------------------|-----------------|
 | HTTP requests | nothing more | you choose on Placement: anyone, or callers you grant the invoker role |
-| A Pub/Sub topic | a push subscription on your topic, pointed at the function's URL, and a Google account it signs each push as | only that account |
+| A Pub/Sub topic | a push subscription on your topic, pointed at the function's URL with the topic in its path (so `event.source` names the topic), and a Google account it signs each push as | only that account |
 | A schedule | a Cloud Scheduler job in the function's region that calls its URL on your cron, signing as its own Google account | only that account |
 
 For a Pub/Sub topic or a schedule, the function grants `roles/run.invoker` to that one account and admits no one else. The topic stays yours: Planton creates the subscription and removes it with the service, and never touches the topic or what publishes to it. A push the function declines (it is busy at its instance ceiling, or it fails) is retried with backoff, so a message isn't lost to a spike.
 
-Other Eventarc sources, a Cloud Storage upload among them, are written into the environment's manifests beside the function: a `GcpEventarcTrigger` with `destination.cloudRunService` naming the function, and its service account holding `roles/eventarc.eventReceiver` on the project. The connection's access list must include **Eventarc Event Receiver**.
+Other Eventarc sources, a Cloud Storage upload among them, are written into the environment's manifests beside the function, or added on the service page with **Add Resource**: a `GcpEventarcTrigger` with `destination.cloudRunService` naming the function, and its service account holding `roles/eventarc.eventReceiver` on the project. The connection's access list must include **Eventarc Event Receiver**. A project's first Eventarc trigger deploys on its first run: the trigger waits for Google to make its Eventarc service agent. Whatever you add beside the function stays its own resource, and the service page keeps editing the function's topic or schedule as before.
 
 ## How much a function can cost
 
