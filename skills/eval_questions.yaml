@@ -4875,3 +4875,33 @@ questions:
       - skill: planton
         file: references/cloud.firestore-databases.md
         pattern: 'a database deleted outside Planton can''t be cloned, only restored from a backup'
+  - id: developer-reads-not-authenticated-warnings-after-a-function-deploys
+    persona: developer
+    question: >
+      I just shipped my Cloud Run function through Planton with a Pub/Sub trigger. Its log is full of "The request
+      was not authenticated" warnings. Is my trigger broken?
+    answer: >
+      Probably not. Google takes about half a minute to apply the trigger identity's new invoker grant, so the first
+      pushes are refused and Pub/Sub retries them; the message is delivered once the grant applies (a 204 on the
+      function's request line). The rollout's own unsigned check adds two of the same warnings, because a private
+      function refuses it as it should. Wait a minute, publish again, and read the function's log for the 204.
+    checks:
+      - skill: planton
+        file: references/service.cloud-run-functions.md
+        pattern: 'Google takes about half a minute to apply a new invoker grant'
+      - skill: planton
+        file: references/service.cloud-run-functions.md
+        pattern: 'Pub/Sub keeps retrying, and the message is delivered once the grant applies'
+  - id: developer-asks-to-deploy-a-function-image-built-in-their-own-ci
+    persona: developer
+    question: >
+      Our CI already builds the reminders function's image. Can I hand it to `planton service deploy` for the Cloud
+      Run function service instead of letting Planton build it?
+    answer: >
+      No. A function's image holds no operating system or runtime; only Planton's own build records the Google base
+      image Cloud Run lays under it, so an image built elsewhere is refused for a function service. Push to build, or
+      redeploy a build that already ran (`planton service redeploy <service> --env <env>`).
+    checks:
+      - skill: planton
+        file: references/service.cloud-run-functions.md
+        pattern: 'an image built elsewhere carries no base image'
