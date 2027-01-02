@@ -114,7 +114,7 @@ Each act is its own permission on Web Apps (on `azure_web_app_resource`), held i
 | Organization Owner | Yes | Yes | Yes | Yes |
 | Infrastructure Admin, Auditor, Release Approver | Yes | | | |
 
-- **A protected environment stops organization-wide power and consoles.** A role granted on the organization still looks and reads logs there, but acts or opens a console only when it is granted on that environment itself, and the person is asked why. A Developer seat acts only outside a protected environment.
+- **A protected environment stops organization-wide power and consoles.** A role granted on the organization still looks and reads logs there, but acts or opens a console only when it is granted on that environment itself, and the person is asked why. That holds for a Developer seat too: held on the organization, it acts and opens a console only outside protected environments; granted on a protected environment, it does both there, with a reason.
 - **A coding agent** looks and reads logs wherever its person may, acts only in an environment that isn't protected, and never opens a console. A refusal says so in those words; do not look for another way in.
 - **Ask before you try:** `planton can-i update azure_web_app_resource --env prod` answers for you, in the agent rule's own words when it is the rule that says no.
 - **Granting a role** is the person's (an Access Admin or an Organization Owner). Give them the command, which shows the role's rules and asks before it saves:
