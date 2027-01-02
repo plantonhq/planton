@@ -20,7 +20,7 @@ planton gcp cloudrun services metrics -r GcpCloudRun/booking-api --env staging -
 planton gcp cloudrun services logs -r GcpCloudRun/booking-api --env staging --severity error --since 1h
 ```
 
-`planton gcp cloudrun services describe -r GcpCloudRun/<slug> --env <env>` answers whether it serves, where traffic goes, why the newest revision didn't come up in Cloud Run's own words, and the Planton change behind each revision. A revision reading Retired serves nothing since another took its traffic. `planton gcp cloudrun services logs` (or the bounded tool `read_gcp_cloud_run_logs`) takes `--revision`, `--instance-id`, `--severity`, `--since`, `--grep` and `-f`.
+`planton gcp cloudrun services describe -r GcpCloudRun/<slug> --env <env>` answers whether it serves, where traffic goes, why the newest revision didn't come up in Cloud Run's own words, and the Planton change behind each revision. A revision reading Retired serves nothing since another took its traffic. `planton gcp cloudrun services logs` (or the bounded tool `read_gcp_cloud_run_logs`) takes `--revision`, `--instance-id`, `--severity`, `--since`, `--grep` and `-f`. Every line is masked on Planton's runner before it reaches anyone, the search included: by the names of the variables the service, job or worker pool takes from Secret Manager, and by secrets' shapes (a `pak_` key, a private key, a bearer token, a password in a URL, a `…_PASSWORD=` assignment). Each masked value reads `[redacted]`. A secret with an innocent name and no known shape, printed alone, can't be recognised; relay lines as they come and never guess what was masked.
 
 ## A job: which task failed, and running it again
 
