@@ -220,6 +220,11 @@ message PriceBookEntry {
   // regions). Without it, a manifest in a region with no element here gets
   // a refusal, never another region's price.
   repeated RegionalPrice prices = 6;
+  // What reads this price outside the catalog's estimates, in a phrase, when the Planton platform
+  // itself cites it (for example, to price the reads it makes of a customer's cloud). Empty for a
+  // price only catalog estimates cite. The book stays exactly as large as its readers: an entry no
+  // estimate model or derivation cites is dead unless it names its platform reader here.
+  string platform_reader = 8;
 }
 
 // RegionalPrice is one entry's list price in one region: the figure, where

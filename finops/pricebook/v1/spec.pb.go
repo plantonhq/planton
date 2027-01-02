@@ -659,9 +659,14 @@ type PriceBookEntry struct {
 	// (a provider that sells one SKU at one price except in its government
 	// regions). Without it, a manifest in a region with no element here gets
 	// a refusal, never another region's price.
-	Prices        []*RegionalPrice `protobuf:"bytes,6,rep,name=prices,proto3" json:"prices,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Prices []*RegionalPrice `protobuf:"bytes,6,rep,name=prices,proto3" json:"prices,omitempty"`
+	// What reads this price outside the catalog's estimates, in a phrase, when the Planton platform
+	// itself cites it (for example, to price the reads it makes of a customer's cloud). Empty for a
+	// price only catalog estimates cite. The book stays exactly as large as its readers: an entry no
+	// estimate model or derivation cites is dead unless it names its platform reader here.
+	PlatformReader string `protobuf:"bytes,8,opt,name=platform_reader,json=platformReader,proto3" json:"platform_reader,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *PriceBookEntry) Reset() {
@@ -741,6 +746,13 @@ func (x *PriceBookEntry) GetPrices() []*RegionalPrice {
 		return x.Prices
 	}
 	return nil
+}
+
+func (x *PriceBookEntry) GetPlatformReader() string {
+	if x != nil {
+		return x.PlatformReader
+	}
+	return ""
 }
 
 // RegionalPrice is one entry's list price in one region: the figure, where
@@ -1285,7 +1297,7 @@ const file_finops_pricebook_v1_spec_proto_rawDesc = "" +
 	"\x06prices\x18\x04 \x03(\v2:.dev.planton.finops.pricebook.v1.PriceTableRow.PricesEntryR\x06prices\x1a9\n" +
 	"\vPricesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9d\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc6\x03\n" +
 	"\x0ePriceBookEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fservice_name\x18\x02 \x01(\tR\vserviceName\x12!\n" +
@@ -1295,7 +1307,8 @@ const file_finops_pricebook_v1_spec_proto_rawDesc = "" +
 	"attributes\x18\x05 \x03(\v2?.dev.planton.finops.pricebook.v1.PriceBookEntry.AttributesEntryR\n" +
 	"attributes\x12-\n" +
 	"\x12automatic_discount\x18\a \x01(\tR\x11automaticDiscount\x12F\n" +
-	"\x06prices\x18\x06 \x03(\v2..dev.planton.finops.pricebook.v1.RegionalPriceR\x06prices\x1a=\n" +
+	"\x06prices\x18\x06 \x03(\v2..dev.planton.finops.pricebook.v1.RegionalPriceR\x06prices\x12'\n" +
+	"\x0fplatform_reader\x18\b \x01(\tR\x0eplatformReader\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xaf\x03\n" +

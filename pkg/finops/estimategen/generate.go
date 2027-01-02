@@ -276,9 +276,9 @@ func Generate(repoRoot string) (*Summary, error) {
 	}
 
 	// The dead-price sweep: an entry neither a model nor a derivation
-	// references is dead weight -- either an orphaned pin (its kind's
-	// model moved off it) or a slug typo waiting to bite. The book stays
-	// exactly as large as its readers.
+	// references, and that names no platform reader, is dead weight --
+	// either an orphaned pin (its kind's model moved off it) or a slug typo
+	// waiting to bite. The book stays exactly as large as its readers.
 	//
 	// A table is swept whole: it covers a product across its sizes, and one
 	// size being priced is reason enough to carry the rest.
@@ -290,7 +290,7 @@ func Generate(repoRoot string) (*Summary, error) {
 		}
 		reported := map[string]bool{}
 		for _, entry := range book.Entries() {
-			name, dead := entry.GetName(), !referenced[provider][entry.GetName()]
+			name, dead := entry.GetName(), !referenced[provider][entry.GetName()] && entry.GetPlatformReader() == ""
 			if table := book.TableOf(name); table != "" {
 				name, dead = table, !liveTables[table]
 			}

@@ -170,6 +170,10 @@ func renderBook(header string, book *pricebookv1.PriceBook) string {
 		// the rendering deterministic.
 		writeAttributes(&b, entry.GetAttributes())
 		writeSet(&b, 6, "automatic_discount", entry.GetAutomaticDiscount())
+		// A platform reader is hand-authored, never fetched, and written back as read.
+		if reader := entry.GetPlatformReader(); reader != "" {
+			yamlemit.WriteKV(&b, 6, "platform_reader", reader, true)
+		}
 		b.WriteString("      prices:\n")
 		for _, regional := range entry.GetPrices() {
 			yamlemit.WriteKV(&b, 8, "- region", regional.GetRegion(), false)

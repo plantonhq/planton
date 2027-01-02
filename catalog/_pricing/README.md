@@ -30,6 +30,10 @@ A product sold in many sizes is one **table**: what every size shares is written
 - **Regions.** A region's own price wins. A price the provider sells the same everywhere is written under `global`, and answers for every region without its own. A charge the provider prices by zone (ExpressRoute) is written under `zone-1`, `zone-2` and so on. A region with neither refuses.
 - **Refreshing.** Azure answers one request per row with every region. AWS publishes one list per region, so an AWS table names its regions under `regions`, and the refresh reads each list once. A price that has disappeared from its region's list is an error, never a silent gap: check that AWS stopped selling it, then remove the price by hand. A table is refreshed whole or not at all, so a failed refresh never leaves half of it old. When the provider lists several prices that disagree for one region, the refresh stops and says so: narrow the selector, never pick one. `unit_of_measure` narrows it to one billing unit when the provider sells the same thing in two.
 
+## A price the platform reads
+
+The book stays exactly as large as its readers: an entry no estimate model or derivation cites is a dead price, and the estimate generator refuses it. The Planton platform also cites a few prices itself, outside any estimate, to say what its own reads of a customer's cloud cost. Such an entry names what reads it in `platform_reader`, a phrase, and the generator counts that as a reader. It is hand-authored and written back as read by a refresh.
+
 ## A discount the provider takes off by itself
 
 Some providers take a published discount off for everyone, with no contract: Google's sustained-use discount on N1, N2 and N2D machines that run all month. A book declares each one once under `automatic_discounts`, as the provider schedules it: the price multiplier that applies from each share of the period, with its source and date. The entries it reduces name it in `automatic_discount`. No rule mentions it, so every kind that bills those entries carries it.

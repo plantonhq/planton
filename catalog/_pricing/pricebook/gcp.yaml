@@ -8908,6 +8908,20 @@ spec:
             service_id: 58CD-E7C3-72CA
             sku_id: CA14-D3DE-E67F
             start_usage_amount: "1000000"
+    - name: monitoring-api-read-time-series
+      service_name: Cloud Monitoring
+      pricing_unit: time-series
+      currency: USD
+      platform_reader: "the platform's own reads of a deployed service's request counts"
+      prices:
+        - region: global
+          list_unit_price: "0.0000005"
+          price_source: https://cloudbilling.googleapis.com/v1/services/58CD-E7C3-72CA/skus
+          retrieved_on: "2027-01-02"
+          gcp_selector:
+            service_id: 58CD-E7C3-72CA
+            sku_id: 6E35-67F5-C3C6
+            start_usage_amount: "1000000"
     - name: gclb-forwarding-rule-minimum
       service_name: Networking
       pricing_unit: hours

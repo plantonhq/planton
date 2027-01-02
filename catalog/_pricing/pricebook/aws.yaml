@@ -382,6 +382,308 @@ spec:
             offer_code: AWSGlobalAccelerator
             region_code: aws-other
             usage_type: Global-Accelerator-fixed-fee
+    - name: cloudwatch-getmetricdata-metrics
+      service_name: AmazonCloudWatch
+      pricing_unit: metrics
+      currency: USD
+      platform_reader: "the platform's own reads of a deployed service's load balancer metrics"
+      prices:
+        - region: us-east-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-east-1
+            usage_type: CW:GMD-Metrics
+        - region: af-south-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/af-south-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: af-south-1
+            usage_type: AFS1-CW:GMD-Metrics
+        - region: ap-east-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-east-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-east-1
+            usage_type: APE1-CW:GMD-Metrics
+        - region: ap-east-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-east-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-east-2
+            usage_type: APE2-CW:GMD-Metrics
+        - region: ap-northeast-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-northeast-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-northeast-1
+            usage_type: APN1-CW:GMD-Metrics
+        - region: ap-northeast-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-northeast-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-northeast-2
+            usage_type: APN2-CW:GMD-Metrics
+        - region: ap-northeast-3
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-northeast-3/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-northeast-3
+            usage_type: APN3-CW:GMD-Metrics
+        - region: ap-south-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-south-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-south-1
+            usage_type: APS3-CW:GMD-Metrics
+        - region: ap-south-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-south-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-south-2
+            usage_type: APS5-CW:GMD-Metrics
+        - region: ap-southeast-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-southeast-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-southeast-1
+            usage_type: APS1-CW:GMD-Metrics
+        - region: ap-southeast-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-southeast-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-southeast-2
+            usage_type: APS2-CW:GMD-Metrics
+        - region: ap-southeast-3
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-southeast-3/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-southeast-3
+            usage_type: APS4-CW:GMD-Metrics
+        - region: ap-southeast-4
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-southeast-4/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-southeast-4
+            usage_type: APS6-CW:GMD-Metrics
+        - region: ap-southeast-5
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-southeast-5/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-southeast-5
+            usage_type: APS7-CW:GMD-Metrics
+        - region: ap-southeast-6
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-southeast-6/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-southeast-6
+            usage_type: APS8-CW:GMD-Metrics
+        - region: ap-southeast-7
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ap-southeast-7/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ap-southeast-7
+            usage_type: APS9-CW:GMD-Metrics
+        - region: ca-central-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ca-central-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ca-central-1
+            usage_type: CAN1-CW:GMD-Metrics
+        - region: ca-west-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/ca-west-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: ca-west-1
+            usage_type: CAN2-CW:GMD-Metrics
+        - region: eu-central-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/eu-central-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: eu-central-1
+            usage_type: EUC1-CW:GMD-Metrics
+        - region: eu-central-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/eu-central-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: eu-central-2
+            usage_type: EUC2-CW:GMD-Metrics
+        - region: eu-north-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/eu-north-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: eu-north-1
+            usage_type: EUN1-CW:GMD-Metrics
+        - region: eu-south-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/eu-south-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: eu-south-1
+            usage_type: EUS1-CW:GMD-Metrics
+        - region: eu-south-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/eu-south-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: eu-south-2
+            usage_type: EUS2-CW:GMD-Metrics
+        - region: eu-west-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/eu-west-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: eu-west-1
+            usage_type: EU-CW:GMD-Metrics
+        - region: eu-west-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/eu-west-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: eu-west-2
+            usage_type: EUW2-CW:GMD-Metrics
+        - region: eu-west-3
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/eu-west-3/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: eu-west-3
+            usage_type: EUW3-CW:GMD-Metrics
+        - region: il-central-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/il-central-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: il-central-1
+            usage_type: ILC1-CW:GMD-Metrics
+        - region: me-central-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/me-central-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: me-central-1
+            usage_type: MEC1-CW:GMD-Metrics
+        - region: me-south-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/me-south-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: me-south-1
+            usage_type: MES1-CW:GMD-Metrics
+        - region: mx-central-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/mx-central-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: mx-central-1
+            usage_type: MXC1-CW:GMD-Metrics
+        - region: sa-east-1
+          list_unit_price: "0.000014"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/sa-east-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: sa-east-1
+            usage_type: SAE1-CW:GMD-Metrics
+        - region: sa-west-1
+          list_unit_price: "0.000011"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/sa-west-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: sa-west-1
+            usage_type: SAW1-CW:GMD-Metrics
+        - region: us-east-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-east-2
+            usage_type: USE2-CW:GMD-Metrics
+        - region: us-gov-east-1
+          list_unit_price: "0.000013"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-gov-east-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-gov-east-1
+            usage_type: UGE1-CW:GMD-Metrics
+        - region: us-gov-west-1
+          list_unit_price: "0.000013"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-gov-west-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-gov-west-1
+            usage_type: UGW1-CW:GMD-Metrics
+        - region: us-west-1
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-1/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-west-1
+            usage_type: USW1-CW:GMD-Metrics
+        - region: us-west-2
+          list_unit_price: "0.00001"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-west-2/index.json
+          retrieved_on: "2027-01-02"
+          aws_selector:
+            offer_code: AmazonCloudWatch
+            region_code: us-west-2
+            usage_type: USW2-CW:GMD-Metrics
     - name: cloudwatch-dashboard-months
       service_name: AmazonCloudWatch
       pricing_unit: dashboard-months
