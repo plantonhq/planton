@@ -3582,8 +3582,9 @@ questions:
       one hot key range throttles while the total looks fine. `planton azure cosmosdb show <account>` leads
       with the health line (the share of requests throttled against Microsoft's 5%, then the hot
       partition), and `planton azure cosmosdb metrics <account> --range 24h` charts normalized request units by
-      partition key range. The view never reads an item, so the agent can't look at the orders, and it
-      never goes around that with a key.
+      partition key range. The agent can read the orders through `planton azure cosmosdb query` with the
+      partition key, where its holder may read items and outside a protected environment, through the data
+      role the account declares for Planton, never a key.
     checks:
       - skill: planton
         file: references/cloud.azure-cosmos-db.md
@@ -3593,7 +3594,7 @@ questions:
         pattern: 'planton azure cosmosdb metrics cosmos-orders --range 24h'
       - skill: planton
         file: references/cloud.azure-cosmos-db.md
-        pattern: 'It never reads, queries, creates, changes or deletes an item'
+        pattern: 'It never creates, changes or deletes an item, takes no free query text'
   - id: developer-asks-whether-their-app-can-read-cosmos-db-items
     persona: developer
     question: >
@@ -3611,6 +3612,40 @@ questions:
       - skill: planton
         file: references/cloud.azure-cosmos-db.md
         pattern: 'planton azure cosmosdb backup cosmos-orders'
+  - id: developer-asks-for-the-latest-cosmos-db-orders-of-every-customer
+    persona: developer
+    question: >
+      Can your agent show me the 20 newest orders in our Cosmos DB orders container, across all customers?
+      And is there a way to see what that query costs?
+    answer: >
+      Across partitions Cosmos DB returns items in its own order, so Planton sorts only inside one
+      partition: give the partition key (`planton azure cosmosdb query <account> --container shop/orders
+      --partition-key <customer> --order-by createdAt:desc`), or filter across partitions without a sort.
+      Every page says its request charge in RU and the items Cosmos DB read against those it returned.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'A sort needs the whole partition key'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'Every page says what it cost'
+  - id: developer-asks-to-get-a-deleted-cosmos-db-container-back
+    persona: developer
+    question: >
+      A bad deploy dropped our orders container in Cosmos DB an hour ago. Can we get it back into the same
+      account?
+    answer: >
+      Not in place: a continuous-backup restore makes a new account. `planton azure cosmosdb backup
+      <account>` prints the restore window, what changed (the container's deletion and when) and the
+      restorable account id; the new AzureCosmosdbAccount declares create_mode RESTORE, that id and a
+      moment just before the deletion, and comes back without data roles, which are declared again.
+    checks:
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'A restore makes a new account, never one restored in place'
+      - skill: planton
+        file: references/cloud.azure-cosmos-db.md
+        pattern: 'restore.source_cosmosdb_account_id'
   - id: developer-asks-why-a-service-bus-topic-reads-zero-while-consumers-lag
     persona: developer
     question: >

@@ -1,11 +1,11 @@
 ---
-title: Looking at Azure Cosmos DB Through Planton
-description: An Azure Cosmos DB account Planton deployed (an AzureCosmosdbAccount, and an AzureCosmosdbSqlDatabase or AzureCosmosdbSqlContainer when a database or container has its own component), looked at without an Azure login or the account's keys. Covers the health line (throttled requests against Microsoft's 5%, a hot partition, server-side latency, availability, a region change), the Essentials, databases and containers with their partition keys, throughput and who declares each, Replicate data globally and the default consistency, who can read and change items through data roles and whether Planton can, Insights from Azure Monitor and why a serverless account has no partition chart, how far back a restore reaches, the Access Log, the MCP tools, who may look, and what a refusal means. Read when someone asks why their app gets 429s, which partition is hot, what a container's partition key is, who can reach items, how far back they can restore, or who looked.
+title: Azure Cosmos DB Through Planton
+description: An Azure Cosmos DB account Planton deployed (an AzureCosmosdbAccount, and an AzureCosmosdbSqlDatabase or AzureCosmosdbSqlContainer when a database or container has its own component), looked at and read without an Azure login or the account's keys. Covers the health line (throttled requests against Microsoft's 5%, a hot partition, server-side latency, availability, a region change), the Essentials, databases and containers with their partition keys, throughput and who declares each, Replicate data globally and the default consistency, who can read and change items through data roles and whether Planton can, reading a container's items through a query Planton builds (what it costs in request units, items read against returned, and why a sort needs the partition key), Insights from Azure Monitor and why a serverless account has no partition chart, how far back a restore reaches, what changed in its databases and containers, and how a restore makes a new account, the Access Log, the MCP tools, who may look and read, and what a refusal means. Read when someone asks why their app gets 429s, which partition is hot, what a container's partition key is, whether their code wrote an item, who can reach items, how far back they can restore, or who looked.
 ---
 
-# Looking at Azure Cosmos DB Through Planton
+# Azure Cosmos DB Through Planton
 
-A person asks why their app keeps getting 429s, which partition is hot, what partition key a container uses, whether their app's identity can read items, or how far back they could restore after a bad deploy. Planton answers without an Azure login and without the account's keys: through `planton azure cosmosdb` on the CLI arm, through the platform's Cosmos DB tools on the platform-tools arm, and in the console with **Open in Azure Cosmos DB** on the component's page. Planton reads with the connection's Microsoft Entra ID sign-in. Each look is judged in the account component's environment (and a database's or container's own, for a view opened from one) and written to the organization's Access Log before Azure is asked. Nothing here reads an item or changes the account. This reference is the craft; `cloud.exploration.md` holds the read-only rules every read here obeys.
+A person asks why their app keeps getting 429s, which partition is hot, what partition key a container uses, whether their code wrote the item it meant to, whether their app's identity can read items, or how far back they could restore after a bad deploy. Planton answers without an Azure login and without the account's keys: through `planton azure cosmosdb` on the CLI arm, through the platform's Cosmos DB tools on the platform-tools arm, and in the console with **Open in Azure Cosmos DB** on the component's page. Planton reads with the connection's Microsoft Entra ID sign-in. Each look, and each page of items read, is judged in the account component's environment (and a database's or container's own, for a view opened from one or a container read) and written to the organization's Access Log before Azure is asked. Items are read only through the data role the account declares for Planton's identity, never a key. Nothing here changes an item or the account. This reference is the craft; `cloud.exploration.md` holds the read-only rules every read here obeys.
 
 ## Name the account once
 
@@ -65,6 +65,24 @@ Cosmos DB lets an identity read or change items only through a data-plane role a
 
 An app that gets 403 with substatus 5301 has no data role; 5302 means its role can read but not write. A data role is declared with an AzureCosmosdbSqlRoleAssignment component, never assigned behind Planton's back.
 
+## Read a container's items
+
+```bash
+planton azure cosmosdb query cosmos-orders --container shop/orders --partition-key cust-0042 --order-by createdAt:desc
+planton azure cosmosdb query cosmos-orders --container shop/orders --where 'status = shipped' --where 'total > 100'
+planton azure cosmosdb item show o-00042 --container shop/orders --partition-key cust-0042
+```
+
+Planton builds the query from these choices, never from free query text, and sends it with its values as parameters. `--show-sql` prints the SQL it built, parameters apart from their values, ready for the person's code.
+
+- **The partition key first.** Giving every level of the container's key (`--partition-key` once per level of a hierarchical key) reads one partition, the cheapest query Cosmos DB has. Fewer levels of a hierarchical key read across partitions, narrowed by the prefix. None reads every partition.
+- **A sort needs the whole partition key.** `--order-by` orders inside one partition; across partitions Cosmos DB returns items in its own order, and Planton says so instead of sorting. Two properties sort only when a composite index of the container serves that pair, as Azure itself requires.
+- **`--where 'path op value'`**, all joined by AND: `=`, `!=`, `<`, `<=`, `>`, `>=`, `in a,b`, `startswith`, `contains`, `defined`, `undefined`. A quoted value stays a string; numbers, `true`, `false` and `null` keep their JSON type, since Cosmos DB tells `"42"` from `42`. A filter on a path the indexing policy excludes scans every item of each partition it reads.
+- **Every page says what it cost:** the request charge in RU, and the items Cosmos DB read against the items it returned ("Read 694 items to return 100"), its Query Stats. A page can hold fewer items than asked with more behind it; `--continuation` takes the next one, and `--max-items` reads on up to a count.
+- **One item by its id and partition key** is a point read, about 1 RU. Without the partition key, `--where 'id = o-00042'` finds it across partitions.
+
+When Planton holds no data role on the account, the read says so, with the way to give it one: an AzureCosmosdbSqlRoleAssignment naming Planton's identity (shown by `sql role assignment list`) with Cosmos DB Built-in Data Reader on the account, which the console's **Let Planton Read Items** opens filled in. The account's firewall refusing Planton's runner, and a query Azure refuses, are said in words. On the platform-tools arm no tool returns an item: items are read through the CLI.
+
 ## Insights
 
 ```bash
@@ -85,11 +103,13 @@ On the platform-tools arm, `get_azure_cosmos_db_account` with `part: insights` a
 planton azure cosmosdb backup cosmos-orders
 ```
 
-The backup policy: Periodic (an interval and a retention, restored only by Azure support) or Continuous (7 or 30 days, restored to any second inside the window). For a continuous account, the oldest restorable moment, account-wide and per region. A restore makes a new account: it is declared as a new AzureCosmosdbAccount with `create_mode: RESTORE`, the source's restorable account id and the moment, and it comes back without the source's network rules or data-role assignments, which are declared again.
+The backup policy: Periodic (an interval and a retention, restored only by Azure support) or Continuous (7 or 30 days, restored to any second inside the window). For a continuous account, the oldest restorable moment, account-wide and per region, the restorable account id a restore names, and what changed in its databases and containers inside the window (each created, deleted, recreated or replaced, with when), which is how a person finds the moment just before something went wrong.
 
-## Who may look
+A restore makes a new account, never one restored in place: it is declared as a new AzureCosmosdbAccount with `create_mode: RESTORE`, `restore.source_cosmosdb_account_id` set to the restorable account id `backup` prints, `restore.restore_timestamp_in_utc` inside the window, continuous backup, and one region. Everything in the account at that moment comes back unless `restore.databases` names some. The new account's name is its own (3 to 44 lowercase letters, digits and hyphens), and it should declare the source's settings it must keep (keys off, network rules, consistency), since Azure restores data, not the source's component. It comes back without data-role assignments, so Planton reads its items only after one is declared again. In the console, **Restore to a New Account** on Backup & Restore opens the create wizard with all of this filled in.
 
-Looking at an account (its health, its databases and containers, its data roles, Insights and the restore window) is one permission, held in the account component's environment, and for a view opened from a database or container component also in that component's. A protected environment doesn't stop it: Azure Cosmos DB Viewer, Developer, Organization Owner, Infrastructure Admin, Auditor and Release Approver all look. A key made for a coding agent looks wherever its holder may. Granting the role is the person's (an Access Admin or an Organization Owner); give them the command, which shows the role's rules and asks before it saves:
+## Who may look and read
+
+Looking at an account (its health, its databases and containers, its data roles, Insights and the restore window) is one permission, held in the account component's environment, and for a view opened from a database or container component also in that component's. A protected environment doesn't stop it: Azure Cosmos DB Viewer, Developer, Organization Owner, Infrastructure Admin, Auditor and Release Approver all look. Reading items is another, held by Azure Cosmos DB Reader, Developer and the Organization Owner, asked in the account component's environment and, for a container its own component declares, in that one's too; an organization-wide grant reaches a protected environment, since a read changes nothing. A key made for a coding agent looks wherever its holder may, and reads items only outside protected environments. Granting a role is the person's (an Access Admin or an Organization Owner); give them the command, which shows the role's rules and asks before it saves:
 
 ```bash
 planton grant azure-cosmos-db-viewer --to priya@acme.com --env prod
@@ -103,7 +123,7 @@ Without `--env` the grant covers the whole organization.
 planton azure cosmosdb access-log cosmos-orders --since 168h
 ```
 
-Every look is a line in the organization's Access Log before Azure is asked, with who (and whether a coding agent acted), the account and the database or container looked at, the Azure subscription and resource group, the connection, and how it ended; never an item. A read whose line can't be written doesn't happen. `--person`, `--since`, `--until` and `--env` narrow it; on the platform-tools arm, `list_azure_cosmos_db_access_entries`. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
+Every look, and every page of items read, is a line in the organization's Access Log before Azure is asked, with who (and whether a coding agent acted), the account and the database or container, the Azure subscription and resource group, the connection, and how it ended. A read names the question (the partition key's and filters' properties with their operators, the sort, the page), never a value or an item. `--act read-items` keeps only reads. A read whose line can't be written doesn't happen. `--person`, `--since`, `--until` and `--env` narrow it; on the platform-tools arm, `list_azure_cosmos_db_access_entries`. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
 
 ## When Azure refuses
 
@@ -111,4 +131,4 @@ Every look is a line in the organization's Access Log before Azure is asked, wit
 
 ## What this doesn't do
 
-It never reads, queries, creates, changes or deletes an item, and never reads a key or connection string. Never route around that with the Azure portal's Data Explorer, `az cosmosdb keys list` or an SDK holding the account's key: tell the person what the view shows and leave item work to them.
+It never creates, changes or deletes an item, takes no free query text, and never reads a key or connection string. Never route around that with the Azure portal's Data Explorer, `az cosmosdb keys list` or an SDK holding the account's key: read items through `planton azure cosmosdb query` where the person's access allows it, and leave changes to them.
