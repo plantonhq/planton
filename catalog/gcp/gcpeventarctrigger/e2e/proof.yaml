@@ -24,12 +24,12 @@ spec:
             - serviceusage.services.get
             - serviceusage.services.list
           import:
-            recipe_digest: a04294dc6022697a88c02cde2d2f925c0f3f7b8760e49a3117c942c0016e31b3
+            recipe_digest: d4d9058a06a26210031bbaa55b1e70b050dc137dc7eb86b57f9602affad7a317
             result: round_tripped
-          module_digest: 22eae7898ac856948dcf500a1124352c668a70fcedd6ed6ff1fd65b27d24bd72
-          proven_on: "2026-12-22"
+          module_digest: c7e63c99822245700dec975b184ad1e87e34e39851976e826cd49b1d889c75bf
+          proven_on: "2027-01-02"
           scenarios:
             - minimal
             - workflow-destination
-          source: 're-attested 2026-12-26: the module changed only by the label-key rename (planton.ai to planton.dev) since 44edf809d0; last live run 2026-12-22'
-          update_act: updated
+          source: e2e-prove run on 2027-01-02T13:00:01Z
+          update_act: in_place
