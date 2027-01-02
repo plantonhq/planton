@@ -120,6 +120,17 @@ spec:
         condition:
           spec_field_set: package_upload_bucket
         notes: "The package is uploaded to package_upload_bucket as <function-name>/<digest>.zip (aws_s3_object) before the function reads it from S3, and removed with the function. Tags ride PutObject and are reconciled with PutObjectTagging. Scope to the actual bucket in a hardened deployment."
+      - sid: ListUploadBucketVersions
+        actions:
+          - s3:ListBucketVersions
+        resources:
+          - arn:aws:s3:::*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: package_upload_bucket
+        notes: "Removing the uploaded package from a versioning-enabled bucket removes every version of the object, which enumerates them first. It authorizes on the BUCKET ARN (no trailing /key), so it sits apart from the object actions."
       - sid: KeepSecretValues
         actions:
           - secretsmanager:CreateSecret
