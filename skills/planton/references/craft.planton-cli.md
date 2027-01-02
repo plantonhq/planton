@@ -785,4 +785,6 @@ Any resource, any kind: `planton get <kind> <id> -o json` (e.g.
 `get infra-pipeline`, `get infra-component`, `get infra-job`) and
 `planton search [text] --kind <kind>` (a platform kind: `service`,
 `variable`, `infra_component`, …) for kinds without a noun-scoped list. The
-noun-scoped verbs above are the preferred, discoverable path.
+noun-scoped verbs above are the preferred, discoverable path. The search text
+also matches a kind's name: `planton search "cloudflare worker"` (or
+`CloudflareWorker`) lists every Cloudflare Worker, whatever each is called.
