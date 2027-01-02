@@ -130,3 +130,20 @@ resources:
       in the GA provider, which follows the Service Usage
       generateServiceIdentity method reaching v1); until then
       google-beta/services/resourcemanager/ is its only home.
+  - resource: google_project_service_identity
+    kind: GcpEventarcTrigger
+    reason: >-
+      The Eventarc service agent (services.generateServiceIdentity on the
+      Service Usage v1beta1 API) is created only through the beta provider
+      at the pin -- the GA provider registers no
+      google_project_service_identity. Google makes the agent lazily after
+      the API is turned on and refuses a trigger or channel until it is
+      ready, so a kind that did not ask for it would fail its first deploy
+      in a fresh project.
+    promotionTracking: >-
+      hashicorp/terraform-provider-google:
+      google/services/resourcemanager/resource_project_service_identity.go
+      gaining its implementation (at the pin it is an empty generated stub
+      in the GA provider, which follows the Service Usage
+      generateServiceIdentity method reaching v1); until then
+      google-beta/services/resourcemanager/ is its only home.

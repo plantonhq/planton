@@ -93,3 +93,16 @@ resources:
       eventarc.googleapis.com with fixed arguments (disable_on_destroy
       false so destroying one trigger never disables Eventarc
       project-wide); not spec surface.
+
+  google_project_service_identity:
+    internal: >-
+      The Eventarc service agent Google requires before a trigger or
+      channel is created and makes only lazily; fixed arguments
+      (eventarc.googleapis.com in the trigger's project), not a knob of
+      the kind. Published only in the beta channel (admitted).
+
+  time_sleep:
+    internal: >-
+      A one-time wait after the service agent is first asked for, while
+      Google's grant of roles/eventarc.serviceAgent to it takes effect;
+      not a Google resource and not spec surface.

@@ -30,11 +30,12 @@ how far that has progressed.
 | Provider schema (parity baseline) | `google@8.7.0` |
 | Supporting schema (pinned by this catalog's modules) | `google-beta@8.7.0` |
 | Kinds in the catalog | 187 |
-| Distinct provider resources consumed | 312 |
+| Distinct provider resources consumed | 313 |
 | Spec fields authored across all kinds | 6422 |
 | Module pins on `google` | `~> 8.3` × 187 |
-| Module pins on `google-beta` | `~> 8.3` × 7 |
+| Module pins on `google-beta` | `~> 8.3` × 8 |
 | Module pins on `random` | `~> 3.6` × 1 |
+| Module pins on `time` | `~> 0.13` × 1 |
 
 The GA provider is the parity baseline. Capability that exists only in a
 secondary channel (for Google, the `google-beta` provider) enters per kind
@@ -55,6 +56,7 @@ baseline serves at the pin is a stale admission.
 | `google_firebase_storage_default_bucket` | `google-beta` | GcpFirebaseProject | The default Cloud Storage for Firebase bucket (projects.defaultBucket on the Firebase Storage API) is published only in the beta provider at the pin; the GA provider has no code under services/firebasestorage. | hashicorp/terraform-provider-google: the appearance of google/services/firebasestorage/resource_firebase_storage_default_bucket.go (the GA promotion of the firebasestorage service). |
 | `google_firebase_web_app` | `google-beta` | GcpFirebaseWebApp | The web app registration (projects.webApps on the Firebase Management API) is published only in the beta provider at the pin -- the GA provider has no code under services/firebase; the kind cannot exist without it. | hashicorp/terraform-provider-google: the appearance of google/services/firebase/resource_firebase_web_app.go (the GA promotion of the firebase service); until then google-beta/services/firebase/ is the only home. |
 | `google_project_service_identity` | `google-beta` | GcpCertManagerIssuanceConfig | The Certificate Manager service agent (services.generateServiceIdentity on the Service Usage v1beta1 API) is created only through the beta provider at the pin -- the GA provider registers no google_project_service_identity. Google refuses an issuance config unless that agent holds roles/privateca.certificateRequester on the pool, and creates the agent only on request, so the kind cannot deploy without it. | hashicorp/terraform-provider-google: google/services/resourcemanager/resource_project_service_identity.go gaining its implementation (at the pin it is an empty generated stub in the GA provider, which follows the Service Usage generateServiceIdentity method reaching v1); until then google-beta/services/resourcemanager/ is its only home. |
+| `google_project_service_identity` | `google-beta` | GcpEventarcTrigger | The Eventarc service agent (services.generateServiceIdentity on the Service Usage v1beta1 API) is created only through the beta provider at the pin -- the GA provider registers no google_project_service_identity. Google makes the agent lazily after the API is turned on and refuses a trigger or channel until it is ready, so a kind that did not ask for it would fail its first deploy in a fresh project. | hashicorp/terraform-provider-google: google/services/resourcemanager/resource_project_service_identity.go gaining its implementation (at the pin it is an empty generated stub in the GA provider, which follows the Service Usage generateServiceIdentity method reaching v1); until then google-beta/services/resourcemanager/ is its only home. |
 | `google_tpu_v2_queued_resource` | `google-beta` | GcpTpuQueuedResource | The Cloud TPU queued resource (projects.locations.queuedResources on the Cloud TPU API) -- Google's way to wait for scarce TPU capacity -- is published only in the beta provider at the pin; the GA provider has no code under services/tpuv2. | hashicorp/terraform-provider-google: the appearance of google/services/tpuv2/resource_tpu_v2_queued_resource.go (the GA promotion of the tpuv2 service); until then google-beta/services/tpuv2/ is the only home. |
 | `google_tpu_v2_vm` | `google-beta` | GcpTpuVm | The Cloud TPU VM (projects.locations.nodes on the Cloud TPU API) is published only in the beta provider at the pin -- the GA provider has no code under services/tpuv2, and the GA google_tpu_node it once had was removed in 7.0.0; the kind cannot exist without it. | hashicorp/terraform-provider-google: the appearance of google/services/tpuv2/resource_tpu_v2_vm.go (the GA promotion of the tpuv2 service); until then google-beta/services/tpuv2/ is the only home. |
 

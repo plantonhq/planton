@@ -22,7 +22,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 - **A GCP project** to host the trigger (directly or via a GcpProject reference).
 - **IAM**: see [`iac/permissions.yaml`](iac/permissions.yaml) for the least-privilege permission set the deploying identity needs; the trigger's `serviceAccount` needs `roles/eventarc.eventReceiver`, plus `roles/run.invoker` for authenticated Cloud Run destinations.
-- **First trigger in a project**: Eventarc's service agent is provisioned on first use — expect a few minutes before the first delivery succeeds.
+- **First trigger in a project**: the module creates Eventarc's service agent before the trigger and waits a minute once for its role to take effect, so the first apply succeeds; the first delivery can still take a few minutes.
 
 ## Deploy
 

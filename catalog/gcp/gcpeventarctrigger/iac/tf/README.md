@@ -47,8 +47,11 @@ This directory contains the Terraform/OpenTofu implementation for deploying an E
 | `project_id` | `project` | `null` when empty — the provider's default project applies |
 | `deletion_policy` | `deletion_policy` | One spec lever wired to trigger, channel, and config |
 
-The first trigger in a project provisions Eventarc's service agent — the
-first delivery can lag a few minutes behind the apply.
+Before the trigger (and any channel), the module asks for Eventarc's
+service agent (`google_project_service_identity`, on `google-beta`) and
+waits 60 seconds once (`time_sleep`) for Google's grant to it to take
+effect, so the first trigger in a fresh project deploys on its first
+apply. The first delivery can still lag a few minutes behind it.
 
 ## Outputs
 

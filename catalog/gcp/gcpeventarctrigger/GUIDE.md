@@ -5,12 +5,17 @@ the spec reference cannot tell you.
 
 ## The first trigger in a project is slow — by design
 
-Creating the first trigger provisions Eventarc's service agent (P4SA)
-and, for Pub/Sub-transported types, the transport topic and
-subscription. Deliveries in the first few minutes after that first
-apply can silently drop while IAM propagates. Do not debug your
-destination yet: wait, then publish a fresh test event. Subsequent
-triggers in the same project are immediate.
+Google makes Eventarc's service agent (P4SA) lazily after the API is
+turned on, and refuses a trigger until it is ready ("the Eventarc
+service agent is not ready ... Please retry in a few minutes"). The
+module asks for the agent before the trigger and waits a minute for
+Google's grant to it to take effect, so the first apply in a fresh
+project succeeds instead of failing once. For Pub/Sub-transported
+types, Eventarc also creates the transport topic and subscription, and
+deliveries in the first few minutes after that first apply can still
+silently drop while IAM propagates. Do not debug your destination yet:
+wait, then publish a fresh test event. Subsequent triggers in the same
+project deploy without the wait.
 
 ## The trigger's service account is TWO grants, not one
 

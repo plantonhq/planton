@@ -9,6 +9,37 @@ resource "google_project_service" "eventarc_api" {
   disable_on_destroy         = false
 }
 
+# The Eventarc service agent
+# (service-<project_number>@gcp-sa-eventarc.iam.gserviceaccount.com) delivers
+# every event. Google makes it lazily after the API is turned on and refuses a
+# trigger or channel until it exists ("the Eventarc service agent is not
+# ready ... Please retry in a few minutes"), so the first trigger in a fresh
+# project would fail once and pass on a rerun. Asking for the agent up front
+# (services.generateServiceIdentity) makes it now; creating one that already
+# exists returns it, and destroy is a no-op, so the agent outlives this
+# trigger and serves every other one in the project. The resource is
+# published only in the beta provider (admitted in
+# pkg/providerparity/admissions/google-beta.yaml).
+resource "google_project_service_identity" "eventarc_agent" {
+  provider = google-beta
+
+  project = local.project_id
+  service = "eventarc.googleapis.com"
+
+  depends_on = [google_project_service.eventarc_api]
+}
+
+# Google grants the new agent roles/eventarc.serviceAgent itself and publishes
+# no signal for when that grant takes effect. IAM changes usually take effect
+# within 60 seconds (Google's IAM access-change propagation documentation), so
+# the trigger and channel wait that long once, when the agent is first asked
+# for. An ordinary edit, a destroy and a re-apply never wait (no triggers).
+resource "time_sleep" "eventarc_agent_ready" {
+  create_duration = "60s"
+
+  depends_on = [google_project_service_identity.eventarc_agent]
+}
+
 # The provider's default project — read only when the googleChannelConfig
 # singleton is armed with an ambient project (its name argument IS the
 # fixed singleton path, which needs the resolved project id). The
@@ -36,7 +67,7 @@ resource "google_eventarc_channel" "this" {
 
   deletion_policy = local.deletion_policy
 
-  depends_on = [google_project_service.eventarc_api]
+  depends_on = [time_sleep.eventarc_agent_ready]
 }
 
 # The per-project-per-location googleChannelConfig SINGLETON — the shared
@@ -55,13 +86,11 @@ resource "google_eventarc_google_channel_config" "this" {
 
   crypto_key_name = var.spec.google_channel_crypto_key
 
-  depends_on = [google_project_service.eventarc_api]
+  depends_on = [time_sleep.eventarc_agent_ready]
 }
 
 # The Eventarc trigger — the routing rule "when THIS event happens, call
-# THAT service". The first trigger in a project provisions Eventarc's
-# service agent; the first delivery can lag a few minutes behind the apply
-# (P4SA propagation).
+# THAT service". It waits for Eventarc's service agent above.
 resource "google_eventarc_trigger" "this" {
   name     = local.trigger_name
   location = var.spec.location
@@ -160,7 +189,7 @@ resource "google_eventarc_trigger" "this" {
   deletion_policy = local.deletion_policy
 
   depends_on = [
-    google_project_service.eventarc_api,
+    time_sleep.eventarc_agent_ready,
     google_eventarc_google_channel_config.this,
   ]
 }
