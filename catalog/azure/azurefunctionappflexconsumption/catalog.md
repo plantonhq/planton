@@ -53,7 +53,16 @@ spec:
       kind: AzureServicePlan
       name: flex-plan
       fieldPath: status.outputs.service_plan_id
-  storageContainerEndpoint: https://acmeappstorage.blob.core.windows.net/deployments
+  storageBlobEndpoint:
+    valueFrom:
+      kind: AzureStorageAccount
+      name: app-storage
+      fieldPath: status.outputs.primary_blob_endpoint
+  storageContainerName:
+    valueFrom:
+      kind: AzureStorageContainer
+      name: deployments
+      fieldPath: status.outputs.container_name
   storageAuthenticationType: STORAGE_ACCOUNT_CONNECTION_STRING
   storageAccessKey:
     valueFrom:
@@ -94,12 +103,35 @@ spec:
       kind: AzureServicePlan
       name: flex-plan
       fieldPath: status.outputs.service_plan_id
-  storageContainerEndpoint: https://acmeappstorage.blob.core.windows.net/deployments
-  storageAuthenticationType: SYSTEM_ASSIGNED_IDENTITY
+  storageBlobEndpoint:
+    valueFrom:
+      kind: AzureStorageAccount
+      name: app-storage
+      fieldPath: status.outputs.primary_blob_endpoint
+  storageContainerName:
+    valueFrom:
+      kind: AzureStorageContainer
+      name: deployments
+      fieldPath: status.outputs.container_name
+  storageAuthenticationType: USER_ASSIGNED_IDENTITY
+  storageUserAssignedIdentityId:
+    valueFrom:
+      kind: AzureUserAssignedIdentity
+      name: worker-identity
+      fieldPath: status.outputs.identity_id
   runtimeName: PYTHON
   runtimeVersion: "3.12"
   identity:
-    type: SYSTEM_ASSIGNED
+    type: USER_ASSIGNED
+    identityIds:
+      - valueFrom:
+          kind: AzureUserAssignedIdentity
+          name: worker-identity
+          fieldPath: status.outputs.identity_id
+  appSettings:
+    - name: DB_PASSWORD
+      valueFromKeyVault:
+        keyVaultSecretId: https://acme-kv.vault.azure.net/secrets/db-password
   siteConfig: {}
   applicationInsightsConnectionString:
     valueFrom:
