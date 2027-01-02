@@ -357,7 +357,9 @@ test("the signing strips the signature the build left and signs with the upload 
   assert.match(verify.stdout, /jar verified/);
   assert.equal(run.sha256, certSha256(path.join(key, "keystore"), "upload", "store-pass-1"));
   assert.match(run.sha1, /^([0-9A-F]{2}:){19}[0-9A-F]{2}$/);
-  assert.match(run.out, /Stripped the signature files the build left: META-INF\/OLDKEY.SF META-INF\/OLDKEY.RSA/);
+  // zip lists a bundle's entries in its own order, which differs between platforms.
+  const stripped = run.out.match(/Stripped the signature files the build left: (.*)/)?.[1]?.split(" ").sort();
+  assert.deepEqual(stripped, ["META-INF/OLDKEY.RSA", "META-INF/OLDKEY.SF"]);
   assert.doesNotMatch(run.out, /store-pass-1/, "the password never reaches the log");
 
   // A JKS keystore with its own key password.
