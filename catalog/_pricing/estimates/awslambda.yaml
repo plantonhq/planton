@@ -108,3 +108,35 @@ spec:
         - data transfer out to the internet, and the NAT gateway of a function in a private subnet, bill on their own
         - durable executions bill per operation, per GB written and per GB-month kept
         - "the code bills where it is stored: its S3 bucket or its image repository"
+    - preset: 04-registry-package-live-alias
+      region_assumption: us-east-1
+      currency: USD
+      hours_per_month: 730
+      total_list_cost: "0.00"
+      rates:
+        - sku_meter: function requests
+          service_name: AWS Lambda
+          pricing_unit: requests
+          list_unit_price: "0.0000002"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every call to the function, retries included
+        - sku_meter: function compute duration
+          service_name: AWS Lambda
+          pricing_unit: GB-seconds
+          list_unit_price: "0.0000133334"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/20261210235912/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every second a call runs x the function's memory in GB, at the Arm rate
+        - sku_meter: log ingestion
+          service_name: Amazon CloudWatch
+          pricing_unit: GB
+          list_unit_price: "0.5"
+          price_source: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonCloudWatch/20261217171758/us-east-1/index.json
+          retrieved_on: "2026-12-24"
+          basis: every GB of output the function writes to CloudWatch Logs
+      exclusions:
+        - Lambda's monthly free allowance (1 million requests and 400,000 GB-seconds per account) is not taken off, and neither are the lower rates past billions of GB-seconds
+        - data transfer out to the internet, and the NAT gateway of a function in a private subnet, bill on their own
+        - "the code bills where it is stored: its S3 bucket or its image repository"
+      notes: An idle function costs nothing. The rates say what each call adds.

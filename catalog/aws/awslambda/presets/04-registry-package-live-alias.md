@@ -21,8 +21,8 @@ This preset deploys a Lambda function from a zip a build pushed once to an OCI r
 | --- | --- | --- |
 | `<aws-region>` | AWS region for the function | Your deployment region |
 | `<execution-role-name>` | Name of the `AwsIamRole` resource for execution | `AwsIamRole` metadata.name |
-| `<registry-repository>` | The repository the zip was pushed to, no tag (e.g. `123456789012.dkr.ecr.us-east-1.amazonaws.com/quote-pricer`) | Your registry, or the build's push step |
-| `<package-digest>` | The pushed artifact's digest (`sha256:` and 64 hex characters) | The output of `oras push`, or the build's push step |
+| `123456789012.dkr.ecr.us-east-1.amazonaws.com/my-function` | The repository the zip was pushed to, no tag | Your registry, or the build's push step |
+| `sha256:000…000` | The pushed artifact's digest (`sha256:` and 64 hex characters) | The output of `oras push`, or the build's push step |
 | `<secret-arn>` | ARN of the Secrets Manager secret holding the password | Secrets Manager console, or `AwsSecretsManagerSecret` outputs |
 
 ## Related Presets

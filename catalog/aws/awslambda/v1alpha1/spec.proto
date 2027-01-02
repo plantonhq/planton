@@ -1115,6 +1115,7 @@ message AwsLambdaSecretsManagerSource {
   // The secret's ARN. Reference an AwsSecretsManagerSecret secret_arn
   // output or pass a literal ARN.
   dev.planton.shared.foreignkey.v1.StringValueOrRef secret = 1 [
+    (dev.planton.shared.options.sensitive_exempt_reason) = "Secrets Manager secret ARN only -- the secret material itself never appears in the spec",
     (buf.validate.field).required = true,
     (dev.planton.shared.foreignkey.v1.default_kind) = AwsSecretsManagerSecret,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_arn"

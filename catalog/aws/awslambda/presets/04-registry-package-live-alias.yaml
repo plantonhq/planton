@@ -10,8 +10,8 @@ spec:
       name: <execution-role-name>
       fieldPath: status.outputs.role_arn
   package:
-    repository: <registry-repository>
-    digest: <package-digest>
+    repository: 123456789012.dkr.ecr.us-east-1.amazonaws.com/my-function
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
   runtime: nodejs22.x
   handler: index.handler
   architecture: arm64

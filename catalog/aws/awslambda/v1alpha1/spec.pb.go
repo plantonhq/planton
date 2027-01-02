@@ -2099,9 +2099,9 @@ const file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDesc = "" +
 	"\fsecret_value\x18\x02 \x01(\tB0\xa0\xa6\x1d\x01\x82\xa7\x1d(\n" +
 	"\x1avalue_from_secrets_manager\x10\x03\x1a\brole_arnR\vsecretValue\x12~\n" +
 	"\x1avalue_from_secrets_manager\x18\x03 \x01(\v2A.dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretsManagerSourceR\x17valueFromSecretsManager:\xa5\x01\xbaH\xa1\x01\x1a\x9e\x01\n" +
-	"\x1asecret_variable_one_source\x12=set exactly one of secret_value or value_from_secrets_manager\x1aA(this.secret_value != '') != has(this.value_from_secrets_manager)\"\x95\x01\n" +
-	"\x1dAwsLambdaSecretsManagerSource\x12t\n" +
-	"\x06secret\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB(\xbaH\x03\xc8\x01\x01\x88\xd4a\x9c\t\x92\xd4a\x19status.outputs.secret_arnR\x06secretB\xaf\x02\n" +
+	"\x1asecret_variable_one_source\x12=set exactly one of secret_value or value_from_secrets_manager\x1aA(this.secret_value != '') != has(this.value_from_secrets_manager)\"\xf2\x01\n" +
+	"\x1dAwsLambdaSecretsManagerSource\x12\xd0\x01\n" +
+	"\x06secret\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x83\x01\xbaH\x03\xc8\x01\x01\xaa\xa6\x1dWSecrets Manager secret ARN only -- the secret material itself never appears in the spec\x88\xd4a\x9c\t\x92\xd4a\x19status.outputs.secret_arnR\x06secretB\xaf\x02\n" +
 	"&com.dev.planton.aws.awslambda.v1alpha1B\tSpecProtoP\x01ZMgithub.com/plantonhq/planton/catalog/aws/awslambda/v1alpha1;awslambdav1alpha1\xa2\x02\x04DPAA\xaa\x02\"Dev.Planton.Aws.Awslambda.V1alpha1\xca\x02\"Dev\\Planton\\Aws\\Awslambda\\V1alpha1\xe2\x02.Dev\\Planton\\Aws\\Awslambda\\V1alpha1\\GPBMetadata\xea\x02&Dev::Planton::Aws::Awslambda::V1alpha1b\x06proto3"
 
 var (
