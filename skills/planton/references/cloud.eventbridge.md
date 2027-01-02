@@ -70,7 +70,21 @@ planton aws eventbridge schedules -r AwsEventBridgeScheduler/weekday-report --en
 - **Input set**, never the Input itself: it can hold secrets. `--input` reads it, a recorded read, and is the person's to run.
 - **Changed outside Planton**, as for a rule.
 
-**Did it run?** Scheduler keeps no history of one schedule's runs. Its metrics are its group's: `planton aws eventbridge metrics -r AwsEventBridgeScheduler/weekday-report --env staging --range 1d` gives InvocationAttemptCount, TargetErrorCount, TargetErrorThrottledCount, InvocationThrottleCount, InvocationDroppedCount and the dead-letter counts, counting every schedule in the group together; say the numbers are the group's. With one schedule in its group they are that schedule's. Otherwise read the target's side: a queue's sent count (`cloud.sqs-queues.md`) or a function's invocations at the run's time, and the dead-letter queue's depth.
+**Did it run?** The schedule's page opens with its health: its last run, judged by Planton from the due time and the group's CloudWatch counts in the run's window. The window is the due time, plus the flexible window, plus a quarter of an hour for the counts to land. The states:
+- **Ran:** Scheduler invoked the target and nothing failed for good. When some attempts were refused before a retry reached the target, it still reads Ran, and the line says how many were refused first.
+- **Retrying:** every attempt so far was refused, and Scheduler is still retrying under the schedule's retry policy (185 attempts over 24 hours by default). Nothing has failed for good yet.
+- **Failed:** an invocation was dropped after its retries, or put on the dead-letter queue, since the run was due.
+- **Didn't Start:** a run was due and Scheduler made no attempt by the end of the window.
+- **Off:** the schedule is disabled. That's idle when its component declares it off, and failing when it was turned off outside Planton.
+- **Not Run Yet:** the first run is ahead.
+
+A few rules sit under those states:
+- **A schedule that runs more often than hourly** is judged over its last hour, because one run's retries spill into the next run's window.
+- **A role that can't deliver folds in** at the delivery check's own level: a target that refuses is failing, since every run fails; a dead-letter queue that refuses needs attention, since a failed run would be lost. Its sentence goes in front of the run's, and the title stays the run's.
+- **The counts must be the schedule's own.** Scheduler counts per group, never per schedule. So the health is judged only when Planton can prove the schedule is its component's, in a group its component made. In the default group or a shared one the title reads Not Judged, and the line says Scheduler counts the group's schedules together, so Planton can't prove the counts are this schedule's own.
+- **AWS keeps no run durations**, so there's no "far too short" for a schedule.
+
+Scheduler keeps no history of one schedule's runs. Its metrics are its group's: `planton aws eventbridge metrics -r AwsEventBridgeScheduler/weekday-report --env staging --range 1d` gives InvocationAttemptCount, TargetErrorCount, TargetErrorThrottledCount, InvocationThrottleCount, InvocationDroppedCount and the dead-letter counts, counting every schedule in the group together; say the numbers are the group's. With one schedule in its group they are that schedule's. Otherwise read the target's side: a queue's sent count (`cloud.sqs-queues.md`) or a function's invocations at the run's time, and the dead-letter queue's depth.
 
 ## Metrics and the bus log
 

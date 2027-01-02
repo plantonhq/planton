@@ -45,7 +45,7 @@ The header names the database by its RDS identifier. Beside the name are its sta
   Page: /{org}/aws/rds/instance/{env}/{slug}
   Action: Open an available DB instance on its Overview
   Focus: The header's status, engine, class and zone, the health line under it, and the Connect section
-  Alt: An Amazon RDS DB instance in Planton: its status and engine, the one thing nearest a limit, and how to connect to it
+  Alt: An Amazon RDS DB instance in Planton: its status and engine, its health, and how to connect to it
 -->
 
 From the terminal, name the database by the component that deploys it:
@@ -57,7 +57,28 @@ planton aws rds status -r AwsRdsCluster/orders-db --env prod
 
 ## Is It Healthy
 
-**Overview** opens with the one thing nearest a limit, with the figure that proves it: CPU saturated against the instance's vCPUs, an Aurora Serverless v2 instance at its ACU maximum, or storage nearly full. Below it:
+**Overview** opens with the database's health: a title and a sentence that say what's wrong, if anything, with the figures that prove it. Planton judges it in one place, so the page, `planton aws rds status` and an agent asking through MCP read the same words.
+
+The judgment goes in this order:
+
+1. **A state RDS names that means the database isn't serving:** creating, starting, stopping, stopped, rebooting, failing over, failed, or storage full.
+2. **A limit it has reached:**
+   - storage at or above 90% used;
+   - storage that fills within 14 days at the last week's pace;
+   - on RDS for PostgreSQL, a replication slot holding transaction logs: the logs take 10% or more of the storage and the oldest slot is at least 1 GiB behind;
+   - an Aurora Serverless v2 instance at its capacity maximum;
+   - CPU at or above 85% for at least 5 minutes.
+3. **RDS changing it as someone asked.**
+4. **Otherwise healthy.**
+
+A few rules sit under that order:
+- **Every SQL database, one policy:** the storage limit, the fill forecast and the CPU limit are the same for RDS, Cloud SQL and Azure's PostgreSQL and MySQL. The replication slot and the capacity maximum are RDS's own.
+- **Storage autoscaling:** when it's on, storage is measured against its ceiling.
+- **Aurora:** it grows its own storage, so it has no storage check. A cluster's instances are judged one by one, and the worst is named.
+- **Stopped:** the line says when AWS starts the database again, 7 days after the stop.
+- **Nothing guessed:** when CloudWatch can't be read, the line says so and why, never healthy. Planton keeps no metrics; each judgment reads the cloud's own.
+
+Below it:
 
 - **Instances**, on a cluster: each instance with the role AWS gives it now. Roles move on a failover, so read the writer here, never from an instance's name.
 - **Last 15 Minutes**: four charts. On a DB instance: CPU, database load against its vCPUs, connections, and memory used. On a cluster: the writer's capacity (Serverless v2) or connections, its CPU and its database load, and the readers' replica lag, each following its role across a failover.

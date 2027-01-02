@@ -33,6 +33,19 @@ planton gcp cloudrun jobs execute nightly-export --env staging --tasks 1 --task-
 ```
 
 - `describe` is what each execution runs (tasks, parallelism, retries, the task timeout) and its newest executions by Cloud Run's names, each with who started it through Planton ("Started outside Planton" for Cloud Scheduler, Google's console or gcloud).
+- **`describe` opens with the job's health, judged against its schedule.** When a Cloud Scheduler job Planton deployed runs the job, Planton reads the schedule from Planton's record of it: its cron, its time zone and whether it's paused. It then judges the newest executions against it. There's no heartbeat to wire. The states:
+  - **Ran as Scheduled:** the last run the schedule called for began, and the newest run succeeded.
+  - **Didn't Start:** a run was due and none began by the end of its window. The window is the due time plus Cloud Scheduler's attempt deadline and a quarter of an hour.
+  - **Failed:** the newest run failed, with a task failing every attempt it was given.
+  - **Far Too Short:** the newest run succeeded in under a quarter of the median of its recent successful runs. That often means it found nothing to do. It needs at least 3 earlier successful runs, and runs with overrides aren't counted.
+  - **Running**, or **Hasn't Run Yet**.
+  - A cancelled run is skipped: the judgment reads the newest run that finished or is running.
+- **With no Planton schedule**, the verdict can be Ran, Failed, Far Too Short, Running or Hasn't Run Yet, and it says a missed run can't be told. A paused schedule, or one whose times Planton can't read, gives the same unscheduled line.
+- **How Planton finds the job's schedule.** The scheduler is linked to the job by its target address, written out in either of Cloud Run's run-address forms. Two cases stay unlinked or unread:
+  - A target given as a reference rather than a written-out address isn't linked, and neither is an address that names the project by number rather than id.
+  - A schedule in App Engine's "every 5 minutes" syntax is linked, but its due time can't be read, so the job gets the unscheduled line.
+- **Who started a run.** A run started through Planton is told apart, but one started from gcloud inside the due window counts as the scheduled run.
+- **The verdict is the same for everyone**, whoever asks. It names the due time, never the scheduler's component.
 - An execution's tasks are numbered from 0, as Cloud Run, its logs and its console number them. A task that recovered on a retry reads Succeeded with its retries counted; its failed attempt is in its logs, by attempt number (0 is the first try).
 - `execute` runs the job as declared, or with `--tasks` and `--task-timeout` for this one execution. It asks first (`--yes` answers ahead); a protected environment asks why (`--reason`). Overriding a task's environment or arguments is not offered: it could bind a secret and print it to the logs. Without `--wait` it answers once Google started the execution; with it, it follows the execution and exits 0 if it succeeded, 1 if it failed or was cancelled. Cloud Run spends about a minute preparing an execution before any task runs. Cancelling an execution is not offered.
 

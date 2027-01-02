@@ -66,6 +66,25 @@ planton gcp cloudrun services update-traffic -r GcpCloudRun/booking-api --env st
 planton gcp cloudrun services update-traffic -r GcpCloudRun/booking-api --env staging --to-latest
 ```
 
+## Did the Job Run on Time?
+
+A job's page opens with its health. When a Cloud Scheduler job Planton deployed runs the job, Planton takes the schedule from its own record (the cron, the time zone, whether it's paused) and judges the newest executions against it. No heartbeat is needed. The line says one of these:
+
+- **Ran as Scheduled:** the last run the schedule called for began, and the newest run succeeded.
+- **Didn't Start:** a run was due and none began by the end of its window. The window is the due time, plus the scheduler's attempt deadline, plus a quarter of an hour.
+- **Failed:** the newest run failed, with a task failing every attempt it was given.
+- **Far Too Short:** the newest run succeeded in under a quarter of the usual time (the median of its recent successful runs, not counting runs with overrides; it needs at least 3 earlier ones). That often means it found nothing to do.
+- **Running**, or **Hasn't Run Yet**.
+
+A cancelled run is skipped: the line reads the newest run that finished or is running. With no Planton schedule running the job, the line can say **Ran**, **Failed**, **Far Too Short**, **Running** or **Hasn't Run Yet**, and that a missed run can't be told. A paused schedule, or one whose times Planton can't read, gives the same line.
+
+Some cases it can't read, or reads differently:
+- **Linking by address:** Planton links a scheduler to its job by the job's run address, written out. A target given as a reference rather than an address isn't linked, and neither is an address that names the project by number rather than id.
+- **Unix cron for the due time:** a schedule in App Engine's "every 5 minutes" syntax is linked, but its due time can't be read, so the job gets the unscheduled line.
+- **Runs started elsewhere:** a run started through Planton is told apart, but one started from `gcloud` inside the due window counts as the scheduled run.
+
+`planton gcp cloudrun jobs describe` prints the same line.
+
 ## Run a Job Again
 
 A job's page lists its executions: who started each (or "outside Planton", for Cloud Scheduler and Google's console), how many tasks succeeded, and how long it ran. An execution's page shows each task's attempts and exit code, numbered from 0 as Cloud Run numbers them, and opens a task's logs narrowed to its attempt. **Execute** runs the job as declared, or with a task count and a task timeout for this one execution. In a protected environment it asks why.

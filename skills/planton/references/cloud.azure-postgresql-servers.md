@@ -26,12 +26,30 @@ planton azure postgres metrics -r AzurePostgresqlFlexibleServer/quotes-db --env 
 planton azure postgres events -r acme/staging/AzurePostgresqlFlexibleServer/quotes-db --range 7d
 ```
 
-- `show` (the verb `az postgres flexible-server show` uses) answers in Azure's own words, every value as Azure writes it: its state (Ready, Updating, Restarting, Stopped and the rest), then the one thing that matters now with the figure that proves it: restarting, failing over, a standby being recreated while it still serves, stopped with the day Azure starts it again (7 days after it stopped), the database not answering though Azure reads it Ready, CPU pinned, or storage nearly full. Then high availability with the zones serving now (after a failover, the former standby's zone, whatever the component declares, and that is not drift), the compute, version and storage, connections against the server's live max_connections, how to connect (the administrator login, never a password), its read replicas with Azure's replication state and their lag, and its newest events.
+- `show` (the verb `az postgres flexible-server show` uses) answers in Azure's own words, every value as Azure writes it. It opens with the server's health: one verdict Planton's control plane judges, with a title and the sentence Planton writes, which the console, the CLI and `get_azure_postgresql_server` print the same ([how it's judged](#how-the-health-is-judged)). Then its state (Ready, Updating, Restarting, Stopped and the rest), high availability with the zones serving now (after a failover, the former standby's zone, whatever the component declares, and that is not drift), the compute, version and storage, connections against the server's live max_connections, how to connect (the administrator login, never a password), its read replicas with Azure's replication state and their lag, and its newest events.
 - **Who caused each event:** one of Planton's acts, named as the act ("Planned failover through Planton", with its Access Log line), a Planton run (the person and the run), Planton's connection with no run, Automatic (Azure on its own: a health event, maintenance, a backup), or the caller Azure names, outside Planton. Azure logs a failover as "Restart PostgreSQL server", the same entry as a restart; only an act made through Planton says which it was, because Planton hands Azure its Access Log line's id as the request's correlation id.
 - `metrics` (`--range 1h|6h|12h|1d|7d|30d`, 1h by default) prints Azure Monitor's charts by their own names, grouped as compute and memory, connections, storage and IO, and replication and high availability, from the moment the server was created: a server made again under the same name keeps the earlier one's metrics.
 - `events` (`--range 1h|6h|1d|7d|30d`, 1d by default) lists the activity log, newest first, at most 500 entries.
 
 Planton stores no metrics or events: each answer is read live. `-o json` writes the answers whole.
+
+### How the health is judged
+
+Planton judges the server on every read, from Azure's answer, its newest activity log entries and Azure Monitor's last hour, and keeps nothing. Worst first:
+
+1. **Azure's state and what Azure is doing:** provisioning, stopped (with the day Azure starts it again, 7 days after the stop), disabled (failing: Azure refuses the server), dropping, restarting, starting, stopping, failing over, a standby being recreated or set up.
+2. **Whether PostgreSQL answers.** "Database Not Answering" means Azure reads it Ready but the server's is-alive reading says no.
+3. **A limit it has reached.** These limits are the same for every SQL database Planton judges:
+   - storage at or above 90% used;
+   - Azure's read-only limit, judged on its own: Azure makes the server read-only at 95% used or under 5 GiB free, so a small server can reach it at 86%. With storage autogrow off, reaching it is failing.
+   - CPU at or above 85% for at least 5 minutes.
+4. **Where storage is heading:** with autogrow off, storage that fills within 14 days at the last week's pace ("Storage Full in About N Days").
+5. **A failover or restart that ended within the last hour.** One Azure made on its own needs attention. One a person made, through Planton or in Azure, reads healthy, with who made it.
+6. **Otherwise healthy**, but only when Azure Monitor's readings were read.
+
+What the verdict always does:
+- **It never guesses past a failed read.** A reading Azure refused or didn't answer in time hides only what it would prove. Azure's state is still judged, and the server is never called healthy on a check that wasn't made.
+- **It carries the shared scale:** failing, needs attention, in progress, healthy, idle or unknown. Failing means it refuses work now: disabled, the database not answering, read-only storage. Stopped is idle.
 
 ## What is slow: Query Store
 

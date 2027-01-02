@@ -72,6 +72,28 @@ The page shows the schedule's target and dead-letter queue, and whether its role
 - When the role is at fault, a warning names what the role lacks. It names the role's permissions boundary when the boundary decides. **Open the Role in IAM** takes you to the role.
 - An expression that can never match, such as a sixth Monday in a month, says the schedule never runs.
 
+## Did the Last Run Happen?
+
+A schedule's page leads with its last run, judged by Planton from the due time and the group's CloudWatch counts in that run's window. The window is the due time, plus the flexible window, plus a quarter of an hour for CloudWatch to land its counts. The line says one of these:
+
+- **Ran:** Scheduler invoked the target, and nothing failed for good. When some attempts were refused before a retry reached it, it still reads Ran, and the line says how many were refused first.
+- **Retrying:** every attempt so far was refused, and Scheduler is still retrying under the schedule's retry policy (185 attempts over 24 hours by default). Nothing has failed for good yet.
+- **Failed:** an invocation was dropped after its retries, or went to the dead-letter queue.
+- **Didn't Start:** a run was due, and Scheduler made no attempt by the end of the window.
+- **Off:** the schedule is disabled. That's a quiet fact when its component declares it off, and a failure when someone turned it off outside Planton.
+- **Not Run Yet:** the first run is ahead.
+
+A few rules decide what the line can say:
+
+- **Judged over the last hour when it runs often.** A schedule that runs more often than hourly is judged over its last hour, because one run's retries spill into the next run's window.
+- **A role that can't deliver folds in.** When the role can't deliver to the target, the line reads as failing, since every run would fail. When it can't deliver to the dead-letter queue, it needs attention, since a run that fails would be lost. The delivery's sentence goes first; the title stays the run's.
+- **Only the schedule's own counts.** Scheduler counts per group, never per schedule. So the line is judged only when Planton can prove the schedule is its component's, in a group the component made. In the default group, or a group other schedules share, the title reads Not Judged, and the line says Scheduler counts the group's schedules together, so Planton can't prove the counts are this schedule's own.
+- **No "far too short".** AWS keeps no record of how long a run took.
+
+`planton aws eventbridge schedules` prints the same line.
+
+## The Group's Metrics
+
 Scheduler counts all of a group's schedules together, so the metrics are the group's. The page says when none of the counts can be this schedule's: it hasn't run yet, it never runs, it has ended, or it is disabled.
 
 ## Test a Pattern

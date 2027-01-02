@@ -26,13 +26,27 @@ planton azure mysql metrics -r AzureMysqlFlexibleServer/orders-db --env staging 
 planton azure mysql events -r acme/staging/AzureMysqlFlexibleServer/orders-db --range 7d
 ```
 
-- `show` (the verb `az mysql flexible-server show` uses) answers in Azure's own words, every value as Azure writes it: its state (Ready, Updating, Restarting, Stopped and the rest), then the one thing that matters now with the figure that proves it: restarting, failing over, a standby being created, stopped with the day Azure starts it again (30 days after it stopped), host CPU pinned, or storage nearly full. Then high availability with the zones serving now (after a failover, the former standby's zone, whatever the component declares, and that is not drift), the compute, the version as declared beside the one Azure runs (8.0.21 running 8.0.46), storage with its redundancy, auto-growth, auto IO scaling and Accelerated Logs, connections against the server's live max_connections, how to connect (the endpoint and port, the administrator login, never a password), its read replicas, and its newest events.
+- `show` (the verb `az mysql flexible-server show` uses) answers in Azure's own words, every value as Azure writes it. It opens with the server's health: one verdict Planton's control plane judges, with a title and the sentence Planton writes, which the console, the CLI and `get_azure_mysql_server` print the same ([how it's judged](#how-the-health-is-judged)). Then its state (Ready, Updating, Restarting, Stopped and the rest), high availability with the zones serving now (after a failover, the former standby's zone, whatever the component declares, and that is not drift), the compute, the version as declared beside the one Azure runs (8.0.21 running 8.0.46), storage with its redundancy, auto-growth, auto IO scaling and Accelerated Logs, connections against the server's live max_connections, how to connect (the endpoint and port, the administrator login, never a password), its read replicas, and its newest events.
 - **Replicas:** MySQL names no replication state, so each replica reads from Azure Monitor: its IO and SQL threads running or stopped (Replica IO Status, Replica SQL Status) and its lag (Replication Lag In Seconds).
 - **Who caused each event:** one of Planton's acts, named as the act ("Forced failover through Planton", with its Access Log line), a Planton run (the person and the run), Planton's connection with no run, Automatic (Azure on its own: a health event, maintenance, a backup), or the caller Azure names, outside Planton. Azure logs a failover as "Restart MySQL Server", the same entry as a restart; only an act made through Planton says which it was, because Planton hands Azure its Access Log line's id as the request's correlation id.
 - `metrics` (`--range 1h|6h|12h|1d|7d|30d`, 1h by default) prints Azure Monitor's charts by MySQL's own names (Host CPU Percent, Storage IO Percent, Slow Queries), grouped as compute and memory, connections, storage and IO, and replication and high availability, from the moment the server was created: a server made again under the same name keeps the earlier one's metrics.
 - `events` (`--range 1h|6h|1d|7d|30d`, 1d by default) lists the activity log, newest first, at most 500 entries.
 
 Planton stores no metrics or events: each answer is read live. `-o json` writes the answers whole.
+
+### How the health is judged
+
+Planton judges the server on every read, from Azure's answer, its newest activity log entries and Azure Monitor's last hour, and keeps nothing. Worst first:
+
+1. Azure's state and what Azure is doing: provisioning, stopped (with the day Azure starts it again, 30 days after the stop), disabled (failing: Azure refuses the server), dropping, restarting, starting, stopping, failing over, a standby being created or set up.
+2. A limit it has reached, the same limits every SQL database Planton judges is held to:
+   - storage at or above 90% used (when it fills, Azure makes the server read-only);
+   - host CPU at or above 85% for at least 5 minutes.
+3. With storage autogrow off, storage that fills within 14 days at the last week's pace ("Storage Full in About N Days").
+4. A failover or restart that ended within the last hour. One Azure made on its own needs attention; one a person made, through Planton or in Azure, reads healthy, with who made it.
+5. Otherwise healthy, but only when Azure Monitor's readings were read.
+
+A reading Azure refused or didn't answer in time hides only what it would prove: Azure's state is still judged, and the server is never called healthy on a check that wasn't made. Every verdict carries the shared scale (failing, needs attention, in progress, healthy, idle or unknown). Disabled is failing; stopped is idle.
 
 ## What is slow: the slow query log
 

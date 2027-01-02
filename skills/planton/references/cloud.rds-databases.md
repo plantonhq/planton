@@ -27,8 +27,28 @@ planton aws rds status -r acme/prod/AwsRdsCluster/orders-db
 planton aws rds metrics -r AwsRdsCluster/orders-db --env prod --range 1d
 ```
 
-- `status` answers in RDS's own words whether the database is healthy: its status, and the one thing near a limit with the figure that proves it (CPU saturated, with active sessions on its vCPUs; an Aurora Serverless v2 instance at its ACU maximum; storage nearly full). Then its engine and version, its class with its vCPUs and memory ("limit unknown" for a class with no EC2 twin), Multi-AZ and zones, storage, the endpoint, the master username and the Secrets Manager secret's ARN (never the password), read replicas, and RDS's newest events.
+- `status` opens with the database's health: one verdict Planton's control plane judges, in RDS's words, with a title and the sentence Planton writes ("Storage Nearly Full · 46 of 50 GiB used. When it runs out, RDS stops the database taking writes…"). The console, the CLI and `get_aws_rds_database` print that same verdict, so they never disagree. Then its engine and version, its class with its vCPUs and memory ("limit unknown" for a class with no EC2 twin), Multi-AZ and zones, storage, the endpoint, the master username and the Secrets Manager secret's ARN (never the password), read replicas, and RDS's newest events.
 - **A cluster lists each instance with the role AWS gives it now.** Roles move on a failover, so never read the writer from an instance's name.
+
+### How the health is judged
+
+Planton judges the database on every read, from RDS's record and CloudWatch's last hour, and keeps nothing. The order is the judgment:
+
+1. A state RDS names that means it isn't serving: creating, starting, stopping, stopped, rebooting, failing over, failed, storage full.
+2. A limit it has reached. Storage, the fill forecast and CPU are the same for every SQL database Planton judges (RDS, Cloud SQL, Azure PostgreSQL and MySQL); the replication slot and the capacity maximum are RDS's own:
+   - storage at or above 90% used (measured against storage autoscaling's ceiling when autoscaling is on);
+   - storage that fills within 14 days at the last week's pace ("Storage Filling", with the date);
+   - on RDS for PostgreSQL, a replication slot holding transaction logs: the logs take 10% or more of the storage and the oldest slot is at least 1 GiB behind (a consumer that stopped reading a slot keeps its logs until the disk fills);
+   - an Aurora Serverless v2 instance at its capacity maximum;
+   - CPU at or above 85% for at least 5 minutes.
+3. RDS changing it as someone asked (modifying).
+4. Otherwise healthy, but only when CloudWatch's hour was read.
+
+Some things follow from that:
+- **Aurora has no storage check.** Aurora grows its own volume. A cluster's instances are judged one by one, writer first, and the worst is named.
+- **Stopped is idle, not failing.** RDS keeps no record of whether a stop was meant. The verdict says when AWS starts it again, which is 7 days after the stop.
+- **A read Planton couldn't make is said, never guessed.** If CloudWatch refused or didn't answer in time, the verdict says "not judged" with the reason. States the record itself proves, like stopped or storage full, are still judged.
+- **Every verdict carries the shared scale**: failing, needs attention, in progress, healthy, idle or unknown. Failing means it refuses or loses work now (failed, storage full). Attention means a limit. The words are RDS's; the scale is what every Planton health judgment shares.
 - `metrics` (`--range 1h|3h|12h|1d|5d`, 1h by default) reads CloudWatch's metrics grouped as the RDS console's Monitoring tab groups them. Database load appears only while Performance Insights is on. Planton stores no metrics: each answer is read live.
 
 ## What is slow: Database Insights and SQL text
@@ -192,7 +212,7 @@ This is the answer to "who rebooted it?": RDS's events say an act came through P
 | Tool | What it answers |
 |---|---|
 | `find_aws_rds_databases` | The organization's RDS databases Planton deploys |
-| `get_aws_rds_database` | `kind` AwsRdsInstance or AwsRdsCluster; `part`: overview, metrics, insights, events, backups or maintenance, with `range`, and `instance` for insights. An event's `made_by` is the Planton change, one of Planton's acts (`planton_act`), RDS's window, or unset |
+| `get_aws_rds_database` | `kind` AwsRdsInstance or AwsRdsCluster; `part`: overview (with `health`, the judged verdict: state, scale, sentence, facts), metrics, insights, events, backups or maintenance, with `range`, and `instance` for insights. An event's `made_by` is the Planton change, one of Planton's acts (`planton_act`), RDS's window, or unset |
 | `read_aws_rds_sql_text` | The statements behind one digest with their values (`instance`, `digest_id`, `range`) |
 | `read_aws_rds_logs` | The bounded log read (`log_type`, `instance_identifier`, `since`, `until`, `grep`, `max_lines`); history only, never live |
 | `list_aws_rds_access_entries` | The Access Log's RDS lines |

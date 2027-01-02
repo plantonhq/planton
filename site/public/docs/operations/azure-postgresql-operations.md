@@ -56,7 +56,15 @@ planton azure postgres show -r acme/staging/AzurePostgresqlFlexibleServer/orders
 
 ## Is It Healthy?
 
-**Overview** leads with the one thing that matters now, with the figure that proves it: a restart or a failover under way, a standby being recreated while the server still serves, a stopped server with the day Azure starts it again, the database not answering (Azure Monitor's **Database Is Alive** metric), CPU pinned, or storage nearly full. When all is well, it says nothing.
+**Overview** leads with the server's health, with the figure that proves it. Planton judges it in one place, so the page, `planton azure postgres show` and an agent asking through MCP read the same words. Worst first:
+
+1. Azure's state and what Azure is doing to it: being provisioned or dropped, disabled (which reads as failing), a restart or failover under way, a standby being recreated while the server still serves, or a stopped server with the day Azure starts it again (7 days after the stop).
+2. The database not answering: Azure Monitor's **Database Is Alive** metric says no while Azure reads the server Ready.
+3. A limit it has reached: storage at or above 90% used, or CPU at or above 85% for at least 5 minutes. Azure's read-only limit is judged on its own: Azure makes a server read-only at 95% used or under 5 GiB free, so a small server can reach it at 86%. With storage autogrow off, reaching it reads as failing.
+4. Storage that fills within 14 days at the last week's pace, when autogrow is off.
+5. A failover or restart that ended in the last hour. One Azure made on its own is flagged for a look; one a person made reads as fine, with who made it.
+
+The limits are the same for every SQL database Planton judges. When Azure Monitor can't be read, the line says so and why, and the server is never called healthy on a check that wasn't made. When all is well, it says nothing.
 
 Four charts follow on one time axis: CPU, connections against the server's `max_connections`, memory, and storage. A read replica charts its replication lag in place of connections. They cover the last hour, or the time since the server was created when that is shorter, and mark every restart and failover.
 

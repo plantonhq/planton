@@ -56,7 +56,14 @@ planton azure mysql show -r acme/staging/AzureMysqlFlexibleServer/billing-db
 
 ## Is It Healthy?
 
-**Overview** leads with the one thing that matters now, with the figure that proves it: a restart or a failover under way, a standby being recreated while the server still serves, a stopped server with the day Azure starts it again, host CPU pinned, or storage nearly full. When all is well, it says nothing.
+**Overview** leads with the server's health, with the figure that proves it. Planton judges it in one place, so the page, `planton azure mysql show` and an agent asking through MCP read the same words. Worst first:
+
+1. Azure's state and what Azure is doing to it: being provisioned or dropped, disabled (which reads as failing), a restart or failover under way, a standby being created, or a stopped server with the day Azure starts it again (30 days after the stop).
+2. A limit it has reached: storage at or above 90% used (when it fills, Azure makes the server read-only), or host CPU at or above 85% for at least 5 minutes.
+3. Storage that fills within 14 days at the last week's pace, when autogrow is off.
+4. A failover or restart that ended in the last hour. One Azure made on its own is flagged for a look; one a person made reads as fine, with who made it.
+
+The limits are the same for every SQL database Planton judges. When Azure Monitor can't be read, the line says so and why, and the server is never called healthy on a check that wasn't made. When all is well, it says nothing.
 
 Four charts follow on one time axis: host CPU, connections against the server's `max_connections`, memory, and storage. A read replica charts its replication lag in place of connections. They cover the last hour, or the time since the server was created when that is shorter, and mark every restart and failover.
 

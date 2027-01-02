@@ -26,12 +26,33 @@ planton gcp cloudsql metrics -r GcpCloudSql/booking-db --env staging --range 1d
 planton gcp cloudsql operations -r acme/staging/GcpCloudSql/booking-db
 ```
 
-- `status` answers in Cloud SQL's own words: its state (RUNNABLE reads Running; a stopped instance is RUNNABLE with activation policy NEVER), the one thing that matters now with the figure that proves it (CPU saturated, disk nearly full, restarting, in maintenance, the standby not ready, or a failover in the last hour with who started it), whether it is highly available and which zone serves it now (after a failover, the former standby's zone, whatever the component declares), the engine and version, edition, machine with its vCPUs and memory, the connection limit and where it comes from (the max_connections flag, Cloud SQL's default for the machine, or unknown), how to connect, its databases and users by name (never a password), its read replicas with their replay lag, and its newest operations.
+- `status` opens with the instance's health: one verdict Planton's control plane judges, in Cloud SQL's words, with a title and the sentence Planton writes. The console, the CLI and `get_gcp_cloud_sql_instance` print that same verdict ([how it's judged](#how-the-health-is-judged)). Then its state (RUNNABLE reads Running; a stopped instance is RUNNABLE with activation policy NEVER), whether it is highly available and which zone serves it now (after a failover, the former standby's zone, whatever the component declares), the engine and version, edition, machine with its vCPUs and memory, the connection limit and where it comes from (the max_connections flag, Cloud SQL's default for the machine, or unknown), how to connect, its databases and users by name (never a password), its read replicas with their replay lag, and its newest operations.
 - **Who started each operation:** a Planton run (the person and the run, the instance's or a replica's, database's or user's component that names it), Planton's connection with no run, Automatic (Cloud SQL on its own), or the account Google names, outside Planton.
 - `metrics` (`--range 1h|6h|12h|1d|7d|30d`, 1h by default) prints Cloud Monitoring's charts, grouped as System insights groups them, from the moment the instance was created: a reused name carries an earlier instance's history.
 - `operations` pages through every operation, newest first.
 
 Planton stores no metrics: each answer is read live.
+
+### How the health is judged
+
+Planton judges the instance on every read, from Cloud SQL's record, its operations and Cloud Monitoring's last hour, and keeps nothing. In order:
+
+1. **A state that means it isn't serving:** creating, suspended (with Google's reason), failed, stopped, restarting, failing over, in maintenance.
+2. **The disk:** full (from Cloud Monitoring's reading: the disk used has reached its quota, so Cloud SQL isn't taking writes), or at or above 90% of its quota used.
+3. **CPU** at or above 85% of the reserved vCPUs for at least 5 minutes.
+4. **On PostgreSQL, lock waits:** a session waiting on a lock in each of the last 5 minutes.
+5. **The fill forecast:** a disk that fills within 14 days at the last week's pace ("Disk Filling Up", with the date).
+6. **A highly available instance's standby out of sync.**
+7. **Not judged** when CPU, disk or (on PostgreSQL) lock waits couldn't be read, with the reason, never healthy.
+8. **A failover that ended within the last hour**, with the zone it now serves from and who started it. Otherwise healthy.
+
+The disk, CPU and fill-forecast limits are the same for every SQL database Planton judges; lock waits are Cloud SQL's own.
+
+What that means in practice:
+- **A failover Cloud SQL made on its own needs attention,** and it's told even when a metric couldn't be read. One a person made, through Planton or in Google Cloud, reads healthy with who made it, and never stands in for "not judged".
+- **A stopped instance is idle.** Its component declares it stopped, so that's never failing.
+- **A read that failed is said.** If Cloud Monitoring refused or didn't answer in time, a running instance reads "not judged" with the reason, never healthy (unless Cloud SQL failed it over on its own, which is told first).
+- **Every verdict carries the shared scale:** failing, needs attention, in progress, healthy, idle or unknown. The words are Cloud SQL's; the scale is what every Planton health judgment shares.
 
 ## What is slow: Query insights
 
