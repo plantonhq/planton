@@ -1359,3 +1359,11 @@ spec:
         before the first full plan: where a resource names it in
         replace_triggered_by, creating both in one plan replaces the
         imported resource.
+
+    # --- Waits a module makes for itself -------------------------------------
+    - terraform_type: time_sleep
+      pulumi_type: time:index/sleep:Sleep
+      not_importable_upstream_reason: >-
+        a wait the module makes for itself, with no Google Cloud resource
+        behind it; an adopter's first apply creates it again and
+        touches nothing in Google Cloud.
