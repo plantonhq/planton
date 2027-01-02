@@ -51,6 +51,7 @@ func SharedOptions(fd protoreflect.FieldDescriptor, f *Field) {
 				}
 			}
 			f.SecretByNameReader = jsonPathOf(byName.GetReaderField())
+			f.SecretByNameReaderSystemIdentityOf = jsonPathOf(byName.GetReaderSystemIdentityOf())
 		}
 	}
 	if proto.HasExtension(opts, options.E_Essential) {

@@ -11,7 +11,7 @@ resource "azurerm_function_app_flex_consumption" "main" {
   # The deployment storage binding. blobContainer is the type's single
   # legal value, so the spec omits it and the module sends the constant.
   storage_container_type     = "blobContainer"
-  storage_container_endpoint = var.spec.storage_container_endpoint
+  storage_container_endpoint = local.storage_container_endpoint
 
   # The per-mode requiredness (key with connection-string auth, identity
   # id with user-assigned auth) is spec-enforced, mirroring the
@@ -59,9 +59,11 @@ resource "azurerm_function_app_flex_consumption" "main" {
   # deployment.
   webdeploy_publish_basic_authentication_enabled = var.spec.webdeploy_publish_basic_authentication_enabled
 
-  zip_deploy_file = var.spec.zip_deploy_file != "" ? var.spec.zip_deploy_file : null
+  # The staged package, published through the publishing endpoint on
+  # create and whenever the path (its digest) changes.
+  zip_deploy_file = local.package_path
 
-  app_settings = var.spec.app_settings
+  app_settings = local.merged_app_settings
 
   tags = local.final_tags
 
@@ -207,10 +209,10 @@ resource "azurerm_function_app_flex_consumption" "main" {
   # Identity
   # ---------------------------------------------------------------------------
   dynamic "identity" {
-    for_each = var.spec.identity != null ? [var.spec.identity] : []
+    for_each = local.identity_type != null ? [local.identity_type] : []
     content {
-      type         = local.identity_type_map[identity.value.type]
-      identity_ids = length(identity.value.identity_ids) > 0 ? identity.value.identity_ids : null
+      type         = local.identity_type_map[identity.value]
+      identity_ids = length(local.identity_ids) > 0 ? local.identity_ids : null
     }
   }
 

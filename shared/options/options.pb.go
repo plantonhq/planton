@@ -111,11 +111,14 @@ const (
 	// secret's ARN, a typed reference the platform writes as a literal) and
 	// `json_key` (one key of a JSON secret, empty for the whole secret
 	// string). The role the mark's reader_field names (a task's execution
-	// role) reads the secret when a task starts, so the secret's own policy,
-	// or the role's, must allow it secretsmanager:GetSecretValue (and
-	// kms:Decrypt for a customer managed key); the module grants nothing for
-	// it. A role with a permissions boundary also needs those actions inside
-	// the boundary, which caps a secret policy naming the role.
+	// role, a function's execution role) reads the secret, so the secret's
+	// own policy, or the role's, must allow it secretsmanager:GetSecretValue
+	// (and kms:Decrypt for a customer managed key); the module grants nothing
+	// for it. A role with a permissions boundary also needs those actions
+	// inside the boundary, which caps a secret policy naming the role. A
+	// workload that reads a secret whole (a Lambda function's code) has a
+	// sibling with no json_key: one key of a key-value secret is then not
+	// delivered by name and stays in the marked field, which the module keeps.
 	SecretByNameStore_aws_secrets_manager SecretByNameStore = 3
 )
 
@@ -236,9 +239,27 @@ type SecretByName struct {
 	// identity read access (a role in the secret's policy on AWS, Key Vault
 	// Secrets User on the vault on Azure). Empty for Google, whose grant rides
 	// in the sibling.
-	ReaderField   string `protobuf:"bytes,3,opt,name=reader_field,json=readerField,proto3" json:"reader_field,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ReaderField string `protobuf:"bytes,3,opt,name=reader_field,json=readerField,proto3" json:"reader_field,omitempty"`
+	// For a store read by the workload's OWN system-assigned identity, which
+	// the cloud creates with the workload and no spec field can name (a Flex
+	// Consumption Function App reads every Key Vault reference with it, and
+	// its provider can't point the reads at another identity): the name of
+	// the output field, on the kind's status.outputs, holding the workload's
+	// resource id ("function_app_id"). The reader is that resource's
+	// system-assigned identity, whose own resource id is
+	// `<the output's value>/providers/Microsoft.ManagedIdentity/identities/default`.
+	//
+	// That identity exists only once the workload does, so a platform that
+	// keeps the secret gives it read access right AFTER each apply (Key Vault
+	// Secrets User on the vault), then makes sure the workload has read the
+	// secret: App Service reads a Key Vault reference when the app starts, so
+	// an app whose references didn't resolve is restarted until its cloud
+	// reports them resolved. The module turns the system-assigned identity on
+	// whenever the sibling is set. A mark names exactly one reader: this or
+	// reader_field.
+	ReaderSystemIdentityOf string `protobuf:"bytes,4,opt,name=reader_system_identity_of,json=readerSystemIdentityOf,proto3" json:"reader_system_identity_of,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *SecretByName) Reset() {
@@ -288,6 +309,13 @@ func (x *SecretByName) GetStore() SecretByNameStore {
 func (x *SecretByName) GetReaderField() string {
 	if x != nil {
 		return x.ReaderField
+	}
+	return ""
+}
+
+func (x *SecretByName) GetReaderSystemIdentityOf() string {
+	if x != nil {
+		return x.ReaderSystemIdentityOf
 	}
 	return ""
 }
@@ -731,8 +759,9 @@ var (
 	// they put the reference in the marked field, and where the secret lives
 	// decides the delivery. A store the workload reads with an identity of its
 	// own (Azure Key Vault) is read by name only where the field at the mark's
-	// reader_field names exactly one identity; elsewhere the module keeps the
-	// copy.
+	// reader_field names exactly one identity, or where the mark's
+	// reader_system_identity_of says the workload's own identity reads it;
+	// elsewhere the module keeps the copy.
 	//
 	// The value names the sibling and the store whose by-name contract the
 	// sibling follows (SecretByName). A catalog test proves every mark names a
@@ -778,11 +807,12 @@ const file_shared_options_options_proto_rawDesc = "" +
 	"\x1cshared/options/options.proto\x12\x1adev.planton.shared.options\x1a google/protobuf/descriptor.proto\"6\n" +
 	"\fKeyValuePair\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\"\x90\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\"\xcb\x01\n" +
 	"\fSecretByName\x12\x18\n" +
 	"\asibling\x18\x01 \x01(\tR\asibling\x12C\n" +
 	"\x05store\x18\x02 \x01(\x0e2-.dev.planton.shared.options.SecretByNameStoreR\x05store\x12!\n" +
-	"\freader_field\x18\x03 \x01(\tR\vreaderField*\xa4\x01\n" +
+	"\freader_field\x18\x03 \x01(\tR\vreaderField\x129\n" +
+	"\x19reader_system_identity_of\x18\x04 \x01(\tR\x16readerSystemIdentityOf*\xa4\x01\n" +
 	"\x1dKubernetesObjectMetadataField\x120\n" +
 	",kubernetes_object_metadata_field_unspecified\x10\x00\x12\x11\n" +
 	"\robject_labels\x10\x01\x12\x16\n" +

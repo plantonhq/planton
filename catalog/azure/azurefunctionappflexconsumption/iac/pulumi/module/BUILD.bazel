@@ -1,8 +1,9 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "module",
     srcs = [
+        "app_settings.go",
         "locals.go",
         "main.go",
         "outputs.go",
@@ -13,10 +14,22 @@ go_library(
         "//catalog/azure/azurefunctionappflexconsumption/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/azure/azuretagkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/azure/pulumiazureprovider",
+        "//pkg/iac/stagedassets/stagedpath",
         "//shared/catalogkind",
         "//shared/foreignkey/v1:foreignkey",
         "@com_github_pkg_errors//:errors",
         "@com_github_pulumi_pulumi_azure_sdk_v6//go/azure/appservice",
+        "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
+    ],
+)
+
+go_test(
+    name = "module_test",
+    srcs = ["app_settings_test.go"],
+    embed = [":module"],
+    deps = [
+        "//catalog/azure/azurefunctionappflexconsumption/v1alpha1",
+        "//shared/foreignkey/v1:foreignkey",
         "@com_github_pulumi_pulumi_sdk_v3//go/pulumi",
     ],
 )

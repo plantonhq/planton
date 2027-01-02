@@ -45,9 +45,18 @@ spec:
     - name: Storage Blob Data Contributor
       id: ba92f5b4-2d11-453d-a403-e96b0029c9fe
       sentence: Read and write blobs in a storage account.
+    - name: Storage Blob Data Owner
+      id: b7e6dc6d-f1e8-4753-8033-0f276bb0955b
+      sentence: Own the blobs in a storage account, such as a function app's host storage and its leases.
     - name: Storage Blob Data Reader
       id: 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1
       sentence: Read blobs in a storage account.
+    - name: Storage Queue Data Contributor
+      id: 974c5e8b-45b9-4653-ba55-5f855dd0fb88
+      sentence: Read, write and delete messages in a storage account's queues, such as the ones a function app's blob triggers use.
+    - name: Storage Table Data Contributor
+      id: 0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3
+      sentence: Read, write and delete entities in a storage account's tables, such as a function app's diagnostic events.
   aws:
     - name: AmazonEBSCSIDriverPolicy
       id: arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy

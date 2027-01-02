@@ -22,6 +22,7 @@ This preset deploys a Node.js function app on the Flex Consumption plan with one
 | `<your-resource-group>` | The Planton name of your `AzureResourceGroup` resource | Planton console |
 | `<your-flex-service-plan>` | The Planton name of your FC1-SKU `AzureServicePlan` | Planton console |
 | `<your-storage-account>` | The Planton name of the `AzureStorageAccount` holding the deployment container | Planton console |
+| `<your-deployment-container>` | The Planton name of the `AzureStorageContainer` holding the code package | Planton console |
 
 ## Related Presets
 

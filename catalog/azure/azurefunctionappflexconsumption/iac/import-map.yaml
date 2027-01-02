@@ -6,7 +6,7 @@ spec:
   # The app's identity is its full ARM site resource ID. NOTE for import
   # round-trips: the write-only class does not round-trip -- the storage
   # access key (returned only inside the AzureWebJobsStorage app setting
-  # in connection-string mode), zip_deploy_file (never returned), and
+  # in connection-string mode), package (never returned; the next apply that names one publishes it), and
   # app_service_logs (update-only, never read) must be re-supplied in the
   # manifest; their absence after import is expected, not drift.
   values:

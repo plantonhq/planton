@@ -1,0 +1,89 @@
+# The three roles Microsoft lists for a Function App's host storage by
+# identity, given to the scenario's user-assigned identity on the storage
+# account before the app exists.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureRoleAssignment
+metadata:
+  name: planton-oss-e2e-flex-idauth-blob-owner
+  id: planton-oss-e2e-flex-idauth-blob-owner
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azureroleassignment
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  # Storage Blob Data Owner: the host's blobs and leases, and the package it publishes.
+  scope:
+    valueFrom:
+      kind: AzureStorageAccount
+      name: planton-oss-e2e-flex-idauth-account
+      fieldPath: status.outputs.storage_account_id
+  roleDefinitionName: Storage Blob Data Owner
+  principalId:
+    valueFrom:
+      kind: AzureUserAssignedIdentity
+      name: planton-oss-e2e-flex-idauth-identity
+      fieldPath: status.outputs.principal_id
+  principalType: SERVICE_PRINCIPAL
+---
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureRoleAssignment
+metadata:
+  name: planton-oss-e2e-flex-idauth-queue-contributor
+  id: planton-oss-e2e-flex-idauth-queue-contributor
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azureroleassignment
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  # Storage Queue Data Contributor: the queues blob triggers use.
+  scope:
+    valueFrom:
+      kind: AzureStorageAccount
+      name: planton-oss-e2e-flex-idauth-account
+      fieldPath: status.outputs.storage_account_id
+  roleDefinitionName: Storage Queue Data Contributor
+  principalId:
+    valueFrom:
+      kind: AzureUserAssignedIdentity
+      name: planton-oss-e2e-flex-idauth-identity
+      fieldPath: status.outputs.principal_id
+  principalType: SERVICE_PRINCIPAL
+---
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureRoleAssignment
+metadata:
+  name: planton-oss-e2e-flex-idauth-table-contributor
+  id: planton-oss-e2e-flex-idauth-table-contributor
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azureroleassignment
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  # Storage Table Data Contributor: the host's diagnostic events.
+  scope:
+    valueFrom:
+      kind: AzureStorageAccount
+      name: planton-oss-e2e-flex-idauth-account
+      fieldPath: status.outputs.storage_account_id
+  roleDefinitionName: Storage Table Data Contributor
+  principalId:
+    valueFrom:
+      kind: AzureUserAssignedIdentity
+      name: planton-oss-e2e-flex-idauth-identity
+      fieldPath: status.outputs.principal_id
+  principalType: SERVICE_PRINCIPAL

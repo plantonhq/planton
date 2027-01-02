@@ -1,4 +1,4 @@
-# AWS EKS Addon
+# AWS EKS Add-on
 
 Installs an EKS managed add-on — cluster software like vpc-cni, CoreDNS, kube-proxy, or the EBS/EFS CSI drivers whose install, upgrades, configuration, and removal AWS manages through the EKS control plane instead of Helm charts you operate yourself. The add-on composes onto its neighbors by reference: the cluster attaches through an AWS EKS Cluster's name output, and IAM identity is wired to referenced AWS IAM Role resources through EKS Pod Identity or IRSA.
 
@@ -27,7 +27,7 @@ When you deploy this Infra Component, the IaC module provisions:
 
 ### Console
 
-Open the deployment store, find **AWS EKS Addon**, and click **Deploy**. The creation wizard walks you through preset selection, environment and connection configuration, and spec fields. Start from the **Core Networking Add-on** preset in the [Presets](#presets) tab to adopt a bootstrapped cluster's networking add-ons.
+Open the deployment store, find **AWS EKS Add-on**, and click **Deploy**. The creation wizard walks you through preset selection, environment and connection configuration, and spec fields. Start from the **Core Networking Add-on** preset in the [Presets](#presets) tab to adopt a bootstrapped cluster's networking add-ons.
 
 ### CLI
 

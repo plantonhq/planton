@@ -9,6 +9,7 @@ package azurefunctionappflexconsumptionv1alpha1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	v11 "github.com/plantonhq/planton/shared/ocipackage/v1"
 	_ "github.com/plantonhq/planton/shared/options"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -24,23 +25,26 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// How the app authenticates to its deployment storage container.
+// How the app authenticates to its storage account.
 type AzureFunctionAppFlexConsumptionStorageAuthenticationType int32
 
 const (
 	// Not specified -- invalid; pick an explicit authentication method.
 	AzureFunctionAppFlexConsumptionStorageAuthenticationType_azure_function_app_flex_consumption_storage_authentication_type_unspecified AzureFunctionAppFlexConsumptionStorageAuthenticationType = 0
 	// Authenticate with the storage account's access key (requires
-	// storage_access_key). Azure derives the connection string and
-	// manages it as the DEPLOYMENT_STORAGE_CONNECTION_STRING app setting.
+	// storage_access_key). Azure derives the connection string and writes
+	// it as the DEPLOYMENT_STORAGE_CONNECTION_STRING and AzureWebJobsStorage
+	// app settings.
 	AzureFunctionAppFlexConsumptionStorageAuthenticationType_STORAGE_ACCOUNT_CONNECTION_STRING AzureFunctionAppFlexConsumptionStorageAuthenticationType = 1
 	// Authenticate as the app's system-assigned managed identity
-	// (credential-free; grant it "Storage Blob Data Contributor" on the
-	// storage account).
+	// (credential-free; grant it the storage roles named on
+	// storage_authentication_type). The module writes the host's storage
+	// connection by this identity.
 	AzureFunctionAppFlexConsumptionStorageAuthenticationType_SYSTEM_ASSIGNED_IDENTITY AzureFunctionAppFlexConsumptionStorageAuthenticationType = 2
 	// Authenticate as a user-assigned managed identity (requires
 	// storage_user_assigned_identity_id; attach the same identity via
-	// identity.identity_ids).
+	// identity.identity_ids). The module writes the host's storage
+	// connection by this identity.
 	AzureFunctionAppFlexConsumptionStorageAuthenticationType_USER_ASSIGNED_IDENTITY AzureFunctionAppFlexConsumptionStorageAuthenticationType = 3
 )
 
@@ -767,11 +771,13 @@ func (AzureFunctionAppFlexConsumptionCookieExpirationConvention) EnumDescriptor(
 // three ways, and each shapes this spec:
 //
 //  1. **Deployment storage is explicit.** The app's code package lives in
-//     a blob container YOU provide (`storage_container_endpoint`), and the
-//     app authenticates to it by connection string, system-assigned
-//     identity, or user-assigned identity
-//     (`storage_authentication_type`). There is no platform-managed
-//     content share.
+//     a blob container YOU provide (`storage_blob_endpoint` plus
+//     `storage_container_name`), and the app authenticates to it by
+//     connection string, system-assigned identity, or user-assigned
+//     identity (`storage_authentication_type`). The same storage account
+//     is the app's host storage (the Functions runtime's leases, timers
+//     and blob-trigger receipts). There is no platform-managed content
+//     share.
 //  2. **Scale is per-instance and configurable.** Instances have a chosen
 //     memory size (`instance_memory_in_mb`), a scale-out ceiling
 //     (`maximum_instance_count`), optional per-instance HTTP concurrency
@@ -836,27 +842,52 @@ type AzureFunctionAppFlexConsumptionSpec struct {
 	//
 	// **ForceNew**: Changing this destroys and recreates the function app.
 	ServicePlanId *v1.StringValueOrRef `protobuf:"bytes,4,opt,name=service_plan_id,json=servicePlanId,proto3" json:"service_plan_id,omitempty"`
-	// The HTTPS endpoint of the blob CONTAINER holding the app's code
-	// package -- Flex Consumption's deployment storage. Format:
-	// https://{storage-account}.blob.core.windows.net/{container}
+	// The blob endpoint of the storage account holding the app's
+	// deployment container, e.g. https://acmeordersflexsa.blob.core.windows.net/
+	// -- taken from the account itself (an AzureStorageAccount's
+	// primary_blob_endpoint output), because only the account knows its real
+	// endpoint: an account with partitioned DNS answers on a different
+	// hostname than the classic shared one. The module joins it with
+	// storage_container_name into the container URL Flex Consumption
+	// deploys from.
 	//
-	// Compose it from an AzureStorageAccount's `primary_blob_endpoint`
-	// output plus an AzureStorageContainer's name (the container kind
-	// deliberately exports no URL -- the endpoint is account-level).
-	// The container must exist before the app is created; the platform
-	// uploads the deployment package into it.
-	StorageContainerEndpoint string `protobuf:"bytes,5,opt,name=storage_container_endpoint,json=storageContainerEndpoint,proto3" json:"storage_container_endpoint,omitempty"`
-	// How the app authenticates to the deployment storage container.
+	// The same account is the app's host storage: with an identity-based
+	// storage_authentication_type, the module points the Functions host at
+	// this account's blob, queue and table services by identity (see
+	// storage_authentication_type).
+	StorageBlobEndpoint *v1.StringValueOrRef `protobuf:"bytes,5,opt,name=storage_blob_endpoint,json=storageBlobEndpoint,proto3" json:"storage_blob_endpoint,omitempty"`
+	// The blob container, inside the storage_blob_endpoint account, that
+	// holds the app's code package -- Flex Consumption's deployment storage
+	// (an AzureStorageContainer's container_name output). The container must
+	// exist before the app is created; each deploy publishes the package into
+	// it.
+	StorageContainerName *v1.StringValueOrRef `protobuf:"bytes,6,opt,name=storage_container_name,json=storageContainerName,proto3" json:"storage_container_name,omitempty"`
+	// How the app authenticates to its storage account: the deployment
+	// container, and the Functions host's own storage in the same account.
 	//
 	// STORAGE_ACCOUNT_CONNECTION_STRING requires storage_access_key;
 	// USER_ASSIGNED_IDENTITY requires storage_user_assigned_identity_id
 	// (both enforced here, exactly as Azure enforces them at apply time);
-	// SYSTEM_ASSIGNED_IDENTITY needs neither -- grant the app's
-	// system-assigned identity "Storage Blob Data Contributor" on the
-	// storage account instead. Live-proven: ARM does NOT check that
-	// grant at app create -- the site object succeeds without it. The
-	// grant is still required before a package deploy (day-2).
-	StorageAuthenticationType AzureFunctionAppFlexConsumptionStorageAuthenticationType `protobuf:"varint,6,opt,name=storage_authentication_type,json=storageAuthenticationType,proto3,enum=dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStorageAuthenticationType" json:"storage_authentication_type,omitempty"`
+	// SYSTEM_ASSIGNED_IDENTITY needs neither.
+	//
+	// With a connection string, Azure writes the host's AzureWebJobsStorage
+	// setting from the key. With an identity, the module writes the host's
+	// storage connection by identity, as Azure's portal does:
+	// AzureWebJobsStorage__blobServiceUri, __queueServiceUri and
+	// __tableServiceUri (the account's services, taken from
+	// storage_blob_endpoint's host), AzureWebJobsStorage__credential =
+	// managedidentity, and, for a user-assigned identity,
+	// AzureWebJobsStorage__managedIdentityResourceId. Without them the host
+	// has no storage, and every trigger but HTTP fails.
+	//
+	// An identity needs these roles on the storage account: "Storage Blob
+	// Data Owner" (the host's blobs and leases; it also covers deploying the
+	// package), "Storage Queue Data Contributor" (blob triggers), and
+	// "Storage Table Data Contributor" (the host's diagnostic events). ARM
+	// does NOT check them at app create -- the site object succeeds without
+	// them -- so grant them in the same deployment (an AzureRoleAssignment
+	// per role on the account, for the identity's principal).
+	StorageAuthenticationType AzureFunctionAppFlexConsumptionStorageAuthenticationType `protobuf:"varint,7,opt,name=storage_authentication_type,json=storageAuthenticationType,proto3,enum=dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStorageAuthenticationType" json:"storage_authentication_type,omitempty"`
 	// The storage account access key, required when
 	// storage_authentication_type is STORAGE_ACCOUNT_CONNECTION_STRING.
 	// Defaults to referencing an AzureStorageAccount's primary_access_key
@@ -867,25 +898,25 @@ type AzureFunctionAppFlexConsumptionSpec struct {
 	// wire field is not marked so upstream). Prefer an identity-based
 	// storage_authentication_type where the workload supports it -- keys
 	// are static credential material.
-	StorageAccessKey *v1.StringValueOrRef `protobuf:"bytes,7,opt,name=storage_access_key,json=storageAccessKey,proto3" json:"storage_access_key,omitempty"`
-	// The user-assigned managed identity that accesses the deployment
-	// storage, required when storage_authentication_type is
-	// USER_ASSIGNED_IDENTITY. The identity needs "Storage Blob Data
-	// Contributor" on the storage account, and must also be attached to
-	// the app via identity.identity_ids.
-	StorageUserAssignedIdentityId *v1.StringValueOrRef `protobuf:"bytes,8,opt,name=storage_user_assigned_identity_id,json=storageUserAssignedIdentityId,proto3" json:"storage_user_assigned_identity_id,omitempty"`
+	StorageAccessKey *v1.StringValueOrRef `protobuf:"bytes,8,opt,name=storage_access_key,json=storageAccessKey,proto3" json:"storage_access_key,omitempty"`
+	// The user-assigned managed identity that accesses the storage account
+	// (the deployment container and the host's storage), required when
+	// storage_authentication_type is USER_ASSIGNED_IDENTITY. The identity
+	// needs the storage roles named on storage_authentication_type, and must
+	// also be attached to the app via identity.identity_ids.
+	StorageUserAssignedIdentityId *v1.StringValueOrRef `protobuf:"bytes,9,opt,name=storage_user_assigned_identity_id,json=storageUserAssignedIdentityId,proto3" json:"storage_user_assigned_identity_id,omitempty"`
 	// The language runtime the app's functions run on.
-	RuntimeName AzureFunctionAppFlexConsumptionRuntimeName `protobuf:"varint,9,opt,name=runtime_name,json=runtimeName,proto3,enum=dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionRuntimeName" json:"runtime_name,omitempty"`
+	RuntimeName AzureFunctionAppFlexConsumptionRuntimeName `protobuf:"varint,10,opt,name=runtime_name,json=runtimeName,proto3,enum=dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionRuntimeName" json:"runtime_name,omitempty"`
 	// The runtime version, as Azure spells it for the chosen runtime.
 	// Azure evolves the supported set continuously, so any non-empty value
 	// is accepted here and validated by Azure at apply time. Current
 	// examples: node "20"/"22", python "3.11"/"3.12", java "11"/"17"/"21",
 	// dotnet-isolated "8.0"/"9.0", powershell "7.4".
-	RuntimeVersion string `protobuf:"bytes,10,opt,name=runtime_version,json=runtimeVersion,proto3" json:"runtime_version,omitempty"`
+	RuntimeVersion string `protobuf:"bytes,11,opt,name=runtime_version,json=runtimeVersion,proto3" json:"runtime_version,omitempty"`
 	// Memory available to EACH instance, in MB. Azure offers fixed sizes
 	// (currently 512, 2048, and 4096); the accepted set is validated by
 	// Azure at apply time. Unset deploys 2048.
-	InstanceMemoryInMb *int32 `protobuf:"varint,11,opt,name=instance_memory_in_mb,json=instanceMemoryInMb,proto3,oneof" json:"instance_memory_in_mb,omitempty"`
+	InstanceMemoryInMb *int32 `protobuf:"varint,12,opt,name=instance_memory_in_mb,json=instanceMemoryInMb,proto3,oneof" json:"instance_memory_in_mb,omitempty"`
 	// The scale-out ceiling -- the maximum number of instances the app can
 	// fan out to. Range 1-1000. Unset deploys 100.
 	//
@@ -893,112 +924,134 @@ type AzureFunctionAppFlexConsumptionSpec struct {
 	// ceiling (Azure enforces it at apply time with "the total number of
 	// always-ready instances should not exceed the maximum scale out
 	// limit" -- a sum constraint manifest validation cannot express).
-	MaximumInstanceCount *int32 `protobuf:"varint,12,opt,name=maximum_instance_count,json=maximumInstanceCount,proto3,oneof" json:"maximum_instance_count,omitempty"`
+	MaximumInstanceCount *int32 `protobuf:"varint,13,opt,name=maximum_instance_count,json=maximumInstanceCount,proto3,oneof" json:"maximum_instance_count,omitempty"`
 	// Concurrent HTTP requests each instance handles before Azure scales
 	// out further. Range 1-1000. Unset lets Azure pick the runtime's
 	// default concurrency for the chosen instance memory size.
-	HttpConcurrency *int32 `protobuf:"varint,13,opt,name=http_concurrency,json=httpConcurrency,proto3,oneof" json:"http_concurrency,omitempty"`
+	HttpConcurrency *int32 `protobuf:"varint,14,opt,name=http_concurrency,json=httpConcurrency,proto3,oneof" json:"http_concurrency,omitempty"`
 	// Named pools of pre-warmed instances that never scale to zero --
 	// Flex Consumption's cold-start eliminator. Each entry names a scope
 	// ("http", "durable", "blob", or "function:{functionName}") and how
 	// many instances stay warm for it. Always-ready instances bill for
 	// their uptime (the app's only idle cost).
-	AlwaysReady []*AzureFunctionAppFlexConsumptionAlwaysReady `protobuf:"bytes,14,rep,name=always_ready,json=alwaysReady,proto3" json:"always_ready,omitempty"`
+	AlwaysReady []*AzureFunctionAppFlexConsumptionAlwaysReady `protobuf:"bytes,15,rep,name=always_ready,json=alwaysReady,proto3" json:"always_ready,omitempty"`
 	// Site-level configuration: App Insights wiring, access restrictions,
 	// TLS floors, CORS, health checks, and operational toggles.
-	SiteConfig *AzureFunctionAppFlexConsumptionSiteConfig `protobuf:"bytes,15,opt,name=site_config,json=siteConfig,proto3" json:"site_config,omitempty"`
-	// Application settings (environment variables) for the Function App.
-	// Key-value pairs available to functions at runtime.
+	SiteConfig *AzureFunctionAppFlexConsumptionSiteConfig `protobuf:"bytes,16,opt,name=site_config,json=siteConfig,proto3" json:"site_config,omitempty"`
+	// Application settings: the environment variables the app's functions
+	// read, each a name with one source -- a literal value, a secret_value,
+	// or a Key Vault secret the app reads itself (value_from_key_vault).
+	// Auth provider secrets that auth_settings_v2 references by setting name
+	// live here too.
 	//
-	// Azure automatically manages several settings (AzureWebJobsStorage,
-	// DEPLOYMENT_STORAGE_CONNECTION_STRING, the App Insights keys) --
-	// user-provided settings are merged with these system settings. Auth
-	// provider secrets referenced by auth_settings_v2 setting names also
-	// live here.
-	AppSettings map[string]string `protobuf:"bytes,16,rep,name=app_settings,json=appSettings,proto3" json:"app_settings,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The host's own storage settings (AzureWebJobsStorage and its
+	// AzureWebJobsStorage__* connection) and DEPLOYMENT_STORAGE_CONNECTION_STRING
+	// come from storage_authentication_type, never from here; the App
+	// Insights connection is site_config's.
+	AppSettings []*AzureFunctionAppFlexConsumptionSetting `protobuf:"bytes,17,rep,name=app_settings,json=appSettings,proto3" json:"app_settings,omitempty"`
 	// Named connection strings for database and service connections.
 	// Each connection string has a name, type, and value. The type
 	// determines how Azure exposes the connection in the runtime
 	// environment.
-	ConnectionStrings []*AzureFunctionAppFlexConsumptionConnectionString `protobuf:"bytes,17,rep,name=connection_strings,json=connectionStrings,proto3" json:"connection_strings,omitempty"`
+	ConnectionStrings []*AzureFunctionAppFlexConsumptionConnectionString `protobuf:"bytes,18,rep,name=connection_strings,json=connectionStrings,proto3" json:"connection_strings,omitempty"`
 	// Settings pinned to the production slot during slot swaps.
 	// Named app settings and connection strings listed here do NOT move
 	// with the app content when a staging slot is swapped into production.
-	StickySettings *AzureFunctionAppFlexConsumptionStickySettings `protobuf:"bytes,18,opt,name=sticky_settings,json=stickySettings,proto3" json:"sticky_settings,omitempty"`
+	StickySettings *AzureFunctionAppFlexConsumptionStickySettings `protobuf:"bytes,19,opt,name=sticky_settings,json=stickySettings,proto3" json:"sticky_settings,omitempty"`
 	// Application Insights connection string for APM telemetry.
 	// When provided, Azure automatically configures the Function App to
 	// send telemetry (requests, dependencies, exceptions, traces) to
 	// Application Insights. This is the recommended way to monitor
 	// Function Apps (the legacy instrumentation key lives in site_config).
-	ApplicationInsightsConnectionString *v1.StringValueOrRef `protobuf:"bytes,19,opt,name=application_insights_connection_string,json=applicationInsightsConnectionString,proto3" json:"application_insights_connection_string,omitempty"`
+	ApplicationInsightsConnectionString *v1.StringValueOrRef `protobuf:"bytes,20,opt,name=application_insights_connection_string,json=applicationInsightsConnectionString,proto3" json:"application_insights_connection_string,omitempty"`
 	// Enforce HTTPS-only access to the Function App.
 	// When true, all HTTP requests are redirected to HTTPS.
 	//
 	// Default: true (secure by default, unlike the Azure API default of false)
-	HttpsOnly *bool `protobuf:"varint,20,opt,name=https_only,json=httpsOnly,proto3,oneof" json:"https_only,omitempty"`
+	HttpsOnly *bool `protobuf:"varint,21,opt,name=https_only,json=httpsOnly,proto3,oneof" json:"https_only,omitempty"`
 	// Enable or disable public network access to the Function App.
 	// When false, the Function App is only accessible via Private
 	// Endpoints.
 	//
 	// Default: true
-	PublicNetworkAccessEnabled *bool `protobuf:"varint,21,opt,name=public_network_access_enabled,json=publicNetworkAccessEnabled,proto3,oneof" json:"public_network_access_enabled,omitempty"`
+	PublicNetworkAccessEnabled *bool `protobuf:"varint,22,opt,name=public_network_access_enabled,json=publicNetworkAccessEnabled,proto3,oneof" json:"public_network_access_enabled,omitempty"`
 	// Enable or disable the Function App.
 	// When false, the app is stopped and does not run functions, but the
 	// resource still exists. Useful for temporarily disabling an app
 	// without deleting it.
 	//
 	// Default: true
-	Enabled *bool `protobuf:"varint,22,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
+	Enabled *bool `protobuf:"varint,23,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	// Enable client certificate authentication (mutual TLS).
 	// When true, clients must present a valid certificate to access the
 	// app (subject to client_certificate_mode).
 	//
 	// Default: false
-	ClientCertificateEnabled *bool `protobuf:"varint,23,opt,name=client_certificate_enabled,json=clientCertificateEnabled,proto3,oneof" json:"client_certificate_enabled,omitempty"`
+	ClientCertificateEnabled *bool `protobuf:"varint,24,opt,name=client_certificate_enabled,json=clientCertificateEnabled,proto3,oneof" json:"client_certificate_enabled,omitempty"`
 	// Client certificate mode -- how strictly client certificates are
 	// enforced when client_certificate_enabled is true. Unset deploys
 	// OPTIONAL (certificate requested but not required).
-	ClientCertificateMode AzureFunctionAppFlexConsumptionClientCertificateMode `protobuf:"varint,24,opt,name=client_certificate_mode,json=clientCertificateMode,proto3,enum=dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionClientCertificateMode" json:"client_certificate_mode,omitempty"`
+	ClientCertificateMode AzureFunctionAppFlexConsumptionClientCertificateMode `protobuf:"varint,25,opt,name=client_certificate_mode,json=clientCertificateMode,proto3,enum=dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionClientCertificateMode" json:"client_certificate_mode,omitempty"`
 	// Paths excluded from client certificate validation.
 	// Semicolon-separated list of paths where client certificates are not
 	// required. Example: "/api/health;/api/status"
-	ClientCertificateExclusionPaths string `protobuf:"bytes,25,opt,name=client_certificate_exclusion_paths,json=clientCertificateExclusionPaths,proto3" json:"client_certificate_exclusion_paths,omitempty"`
+	ClientCertificateExclusionPaths string `protobuf:"bytes,26,opt,name=client_certificate_exclusion_paths,json=clientCertificateExclusionPaths,proto3" json:"client_certificate_exclusion_paths,omitempty"`
 	// The subnet ID for VNet integration. When provided, the Function
 	// App's outbound traffic routes through this subnet, enabling access
 	// to VNet-connected resources (databases, Redis, etc.) without public
 	// endpoints. The subnet must be delegated to Microsoft.App/environments
 	// for Flex Consumption apps.
-	VirtualNetworkSubnetId *v1.StringValueOrRef `protobuf:"bytes,26,opt,name=virtual_network_subnet_id,json=virtualNetworkSubnetId,proto3" json:"virtual_network_subnet_id,omitempty"`
+	VirtualNetworkSubnetId *v1.StringValueOrRef `protobuf:"bytes,27,opt,name=virtual_network_subnet_id,json=virtualNetworkSubnetId,proto3" json:"virtual_network_subnet_id,omitempty"`
 	// Managed identity configuration for the Function App.
 	// Enables the app to authenticate with Azure services (Key Vault,
 	// Storage, ACR, etc.) without managing credentials. Identity-based
-	// deployment storage authentication also rides on this block.
-	Identity *AzureFunctionAppFlexConsumptionIdentity `protobuf:"bytes,27,opt,name=identity,proto3" json:"identity,omitempty"`
+	// storage authentication also rides on this block.
+	//
+	// A Flex app reads every Key Vault reference in its settings with its
+	// SYSTEM-ASSIGNED identity (its provider can't point the reads at
+	// another identity), so when any app setting reads Key Vault
+	// (value_from_key_vault), the module turns that identity on: no block
+	// becomes SYSTEM_ASSIGNED, and USER_ASSIGNED becomes
+	// SYSTEM_AND_USER_ASSIGNED with the same identity_ids.
+	Identity *AzureFunctionAppFlexConsumptionIdentity `protobuf:"bytes,28,opt,name=identity,proto3" json:"identity,omitempty"`
 	// Allow basic-auth (username/password) publishing over Web Deploy
 	// (msdeploy). Disabling it closes the classic credential-based
 	// deployment path and forces identity-based deployment (recommended
 	// posture for locked-down environments).
 	//
 	// Default: true (Azure's own default; flip to false to harden)
-	WebdeployPublishBasicAuthenticationEnabled *bool `protobuf:"varint,28,opt,name=webdeploy_publish_basic_authentication_enabled,json=webdeployPublishBasicAuthenticationEnabled,proto3,oneof" json:"webdeploy_publish_basic_authentication_enabled,omitempty"`
-	// Path to a local ZIP package to deploy on create/update (one-shot
-	// zip deploy through the publishing endpoint). Primarily useful for
-	// simple pipelines that produce a build artifact next to the manifest;
-	// most production deployments push code through CI/CD instead.
-	// Write-only: Azure never returns it, so imports cannot recover it.
-	ZipDeployFile string `protobuf:"bytes,29,opt,name=zip_deploy_file,json=zipDeployFile,proto3" json:"zip_deploy_file,omitempty"`
+	WebdeployPublishBasicAuthenticationEnabled *bool `protobuf:"varint,29,opt,name=webdeploy_publish_basic_authentication_enabled,json=webdeployPublishBasicAuthenticationEnabled,proto3,oneof" json:"webdeploy_publish_basic_authentication_enabled,omitempty"`
+	// The app's code package as a zip stored in an OCI registry, named by
+	// repository and digest: the zip a build pushed once, deployed as the
+	// same bytes to every environment. Push it with any OCI client as a
+	// single-layer artifact, e.g. `oras push
+	// northmere.azurecr.io/claims-fnol:1.4.0 app.zip`, and copy the digest
+	// the push prints. Lay the zip out as Azure Functions runs it: host.json
+	// at the root, with the language's dependencies already installed for
+	// Linux (Flex Consumption runs no build of its own).
+	//
+	// Before the engine runs, the deploy machine pulls it with its own
+	// registry credentials (`docker login` or a credential helper; on the
+	// platform, the service's registry connection), and the module publishes
+	// it to the app through the publishing endpoint (zip deploy), which
+	// places it in the deployment container. A new digest publishes again;
+	// the same digest plans no change. Flex has no deployment slots: the
+	// package is live as soon as it is published. Azure never returns it,
+	// so an import leaves it unset, and the next apply that names one
+	// publishes it.
+	Package *v11.OciPackage `protobuf:"bytes,30,opt,name=package,proto3" json:"package,omitempty"`
 	// App Service built-in authentication (Easy Auth v2). When enabled,
 	// Azure authenticates requests at the platform layer -- before they
 	// reach function code -- against any of the configured identity
 	// providers. Provider client secrets are referenced by APP SETTING
 	// NAME (set the actual secret value in app_settings or via a Key
 	// Vault reference), never inline in this block.
-	AuthSettingsV2 *AzureFunctionAppFlexConsumptionAuthSettingsV2 `protobuf:"bytes,30,opt,name=auth_settings_v2,json=authSettingsV2,proto3" json:"auth_settings_v2,omitempty"`
+	AuthSettingsV2 *AzureFunctionAppFlexConsumptionAuthSettingsV2 `protobuf:"bytes,31,opt,name=auth_settings_v2,json=authSettingsV2,proto3" json:"auth_settings_v2,omitempty"`
 	// Free-form Azure resource tags applied to the Function App, merged with the
 	// platform's metadata-derived tags (Planton's identity keys win on key
 	// collision) -- the hooks for cost allocation, chargeback reports, and Azure
 	// Policy governance rules that filter or group by them. Updatable in place.
-	Tags          map[string]string `protobuf:"bytes,31,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Tags          map[string]string `protobuf:"bytes,32,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1061,11 +1114,18 @@ func (x *AzureFunctionAppFlexConsumptionSpec) GetServicePlanId() *v1.StringValue
 	return nil
 }
 
-func (x *AzureFunctionAppFlexConsumptionSpec) GetStorageContainerEndpoint() string {
+func (x *AzureFunctionAppFlexConsumptionSpec) GetStorageBlobEndpoint() *v1.StringValueOrRef {
 	if x != nil {
-		return x.StorageContainerEndpoint
+		return x.StorageBlobEndpoint
 	}
-	return ""
+	return nil
+}
+
+func (x *AzureFunctionAppFlexConsumptionSpec) GetStorageContainerName() *v1.StringValueOrRef {
+	if x != nil {
+		return x.StorageContainerName
+	}
+	return nil
 }
 
 func (x *AzureFunctionAppFlexConsumptionSpec) GetStorageAuthenticationType() AzureFunctionAppFlexConsumptionStorageAuthenticationType {
@@ -1138,7 +1198,7 @@ func (x *AzureFunctionAppFlexConsumptionSpec) GetSiteConfig() *AzureFunctionAppF
 	return nil
 }
 
-func (x *AzureFunctionAppFlexConsumptionSpec) GetAppSettings() map[string]string {
+func (x *AzureFunctionAppFlexConsumptionSpec) GetAppSettings() []*AzureFunctionAppFlexConsumptionSetting {
 	if x != nil {
 		return x.AppSettings
 	}
@@ -1229,11 +1289,11 @@ func (x *AzureFunctionAppFlexConsumptionSpec) GetWebdeployPublishBasicAuthentica
 	return false
 }
 
-func (x *AzureFunctionAppFlexConsumptionSpec) GetZipDeployFile() string {
+func (x *AzureFunctionAppFlexConsumptionSpec) GetPackage() *v11.OciPackage {
 	if x != nil {
-		return x.ZipDeployFile
+		return x.Package
 	}
-	return ""
+	return nil
 }
 
 func (x *AzureFunctionAppFlexConsumptionSpec) GetAuthSettingsV2() *AzureFunctionAppFlexConsumptionAuthSettingsV2 {
@@ -1248,6 +1308,149 @@ func (x *AzureFunctionAppFlexConsumptionSpec) GetTags() map[string]string {
 		return x.Tags
 	}
 	return nil
+}
+
+// AzureFunctionAppFlexConsumptionSetting is one application setting: a name
+// and exactly one source for its value.
+type AzureFunctionAppFlexConsumptionSetting struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The setting's name: the environment variable the app reads.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// A literal value. Fine for configuration; never a credential -- a
+	// credential goes in secret_value or value_from_key_vault.
+	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// A secret value this component writes as the setting's value. App
+	// Service encrypts it at rest with the app's other settings, and anyone
+	// allowed to list the app's settings reads it; the engines keep it out of
+	// their plans and output. A secret kept in Azure Key Vault can be read by
+	// the app itself instead (value_from_key_vault), so nothing but the
+	// reference is written here; the app's own system-assigned identity reads
+	// it.
+	SecretValue string `protobuf:"bytes,3,opt,name=secret_value,json=secretValue,proto3" json:"secret_value,omitempty"`
+	// A Key Vault secret the app reads itself: the module writes the setting
+	// as an App Service Key Vault reference,
+	// `@Microsoft.KeyVault(SecretUri=<key_vault_secret_id>)`, and turns on the
+	// app's system-assigned identity, which is the identity a Flex app reads
+	// every reference with. That identity needs Key Vault Secrets User on the
+	// vault. It exists only once the app does, so it is granted after the app
+	// is created, and App Service reads the reference again when the app
+	// restarts. With a versionless URI, a new version reaches the app within
+	// 24 hours, and at once on any change to the app's configuration. A
+	// reference App Service cannot resolve reaches the app as the literal
+	// reference string.
+	ValueFromKeyVault *AzureFunctionAppFlexConsumptionKeyVaultReference `protobuf:"bytes,4,opt,name=value_from_key_vault,json=valueFromKeyVault,proto3" json:"value_from_key_vault,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AzureFunctionAppFlexConsumptionSetting) Reset() {
+	*x = AzureFunctionAppFlexConsumptionSetting{}
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AzureFunctionAppFlexConsumptionSetting) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AzureFunctionAppFlexConsumptionSetting) ProtoMessage() {}
+
+func (x *AzureFunctionAppFlexConsumptionSetting) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AzureFunctionAppFlexConsumptionSetting.ProtoReflect.Descriptor instead.
+func (*AzureFunctionAppFlexConsumptionSetting) Descriptor() ([]byte, []int) {
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AzureFunctionAppFlexConsumptionSetting) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AzureFunctionAppFlexConsumptionSetting) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *AzureFunctionAppFlexConsumptionSetting) GetSecretValue() string {
+	if x != nil {
+		return x.SecretValue
+	}
+	return ""
+}
+
+func (x *AzureFunctionAppFlexConsumptionSetting) GetValueFromKeyVault() *AzureFunctionAppFlexConsumptionKeyVaultReference {
+	if x != nil {
+		return x.ValueFromKeyVault
+	}
+	return nil
+}
+
+// AzureFunctionAppFlexConsumptionKeyVaultReference points an app setting at
+// a Key Vault secret. The app reads every reference with its system-assigned
+// identity, which needs read access to the secret (Key Vault Secrets User on
+// the vault, in a vault that uses Azure RBAC).
+type AzureFunctionAppFlexConsumptionKeyVaultReference struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Key Vault secret URI:
+	// https://{vault-name}.vault.azure.net/secrets/{secret-name}
+	// (versionless -- tracks the latest version) or with an explicit version:
+	// https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+	KeyVaultSecretId string `protobuf:"bytes,1,opt,name=key_vault_secret_id,json=keyVaultSecretId,proto3" json:"key_vault_secret_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AzureFunctionAppFlexConsumptionKeyVaultReference) Reset() {
+	*x = AzureFunctionAppFlexConsumptionKeyVaultReference{}
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AzureFunctionAppFlexConsumptionKeyVaultReference) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AzureFunctionAppFlexConsumptionKeyVaultReference) ProtoMessage() {}
+
+func (x *AzureFunctionAppFlexConsumptionKeyVaultReference) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AzureFunctionAppFlexConsumptionKeyVaultReference.ProtoReflect.Descriptor instead.
+func (*AzureFunctionAppFlexConsumptionKeyVaultReference) Descriptor() ([]byte, []int) {
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *AzureFunctionAppFlexConsumptionKeyVaultReference) GetKeyVaultSecretId() string {
+	if x != nil {
+		return x.KeyVaultSecretId
+	}
+	return ""
 }
 
 // A named pool of pre-warmed (always-ready) instances.
@@ -1268,7 +1471,7 @@ type AzureFunctionAppFlexConsumptionAlwaysReady struct {
 
 func (x *AzureFunctionAppFlexConsumptionAlwaysReady) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAlwaysReady{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1280,7 +1483,7 @@ func (x *AzureFunctionAppFlexConsumptionAlwaysReady) String() string {
 func (*AzureFunctionAppFlexConsumptionAlwaysReady) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAlwaysReady) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[1]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1293,7 +1496,7 @@ func (x *AzureFunctionAppFlexConsumptionAlwaysReady) ProtoReflect() protoreflect
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAlwaysReady.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAlwaysReady) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{1}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAlwaysReady) GetName() string {
@@ -1441,7 +1644,7 @@ type AzureFunctionAppFlexConsumptionSiteConfig struct {
 
 func (x *AzureFunctionAppFlexConsumptionSiteConfig) Reset() {
 	*x = AzureFunctionAppFlexConsumptionSiteConfig{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1453,7 +1656,7 @@ func (x *AzureFunctionAppFlexConsumptionSiteConfig) String() string {
 func (*AzureFunctionAppFlexConsumptionSiteConfig) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionSiteConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[2]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1466,7 +1669,7 @@ func (x *AzureFunctionAppFlexConsumptionSiteConfig) ProtoReflect() protoreflect.
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionSiteConfig.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionSiteConfig) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{2}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *AzureFunctionAppFlexConsumptionSiteConfig) GetApiManagementApiId() string {
@@ -1675,7 +1878,7 @@ type AzureFunctionAppFlexConsumptionAppServiceLogs struct {
 
 func (x *AzureFunctionAppFlexConsumptionAppServiceLogs) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAppServiceLogs{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1687,7 +1890,7 @@ func (x *AzureFunctionAppFlexConsumptionAppServiceLogs) String() string {
 func (*AzureFunctionAppFlexConsumptionAppServiceLogs) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAppServiceLogs) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[3]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1700,7 +1903,7 @@ func (x *AzureFunctionAppFlexConsumptionAppServiceLogs) ProtoReflect() protorefl
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAppServiceLogs.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAppServiceLogs) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{3}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAppServiceLogs) GetDiskQuotaMb() int32 {
@@ -1755,7 +1958,7 @@ type AzureFunctionAppFlexConsumptionIpRestriction struct {
 
 func (x *AzureFunctionAppFlexConsumptionIpRestriction) Reset() {
 	*x = AzureFunctionAppFlexConsumptionIpRestriction{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1767,7 +1970,7 @@ func (x *AzureFunctionAppFlexConsumptionIpRestriction) String() string {
 func (*AzureFunctionAppFlexConsumptionIpRestriction) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionIpRestriction) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[4]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1780,7 +1983,7 @@ func (x *AzureFunctionAppFlexConsumptionIpRestriction) ProtoReflect() protorefle
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionIpRestriction.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionIpRestriction) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{4}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *AzureFunctionAppFlexConsumptionIpRestriction) GetName() string {
@@ -1869,7 +2072,7 @@ type AzureFunctionAppFlexConsumptionIpRestrictionHeaders struct {
 
 func (x *AzureFunctionAppFlexConsumptionIpRestrictionHeaders) Reset() {
 	*x = AzureFunctionAppFlexConsumptionIpRestrictionHeaders{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1881,7 +2084,7 @@ func (x *AzureFunctionAppFlexConsumptionIpRestrictionHeaders) String() string {
 func (*AzureFunctionAppFlexConsumptionIpRestrictionHeaders) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionIpRestrictionHeaders) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[5]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +2097,7 @@ func (x *AzureFunctionAppFlexConsumptionIpRestrictionHeaders) ProtoReflect() pro
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionIpRestrictionHeaders.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionIpRestrictionHeaders) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{5}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *AzureFunctionAppFlexConsumptionIpRestrictionHeaders) GetXForwardedFor() []string {
@@ -1945,7 +2148,7 @@ type AzureFunctionAppFlexConsumptionCorsSettings struct {
 
 func (x *AzureFunctionAppFlexConsumptionCorsSettings) Reset() {
 	*x = AzureFunctionAppFlexConsumptionCorsSettings{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1957,7 +2160,7 @@ func (x *AzureFunctionAppFlexConsumptionCorsSettings) String() string {
 func (*AzureFunctionAppFlexConsumptionCorsSettings) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionCorsSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[6]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1970,7 +2173,7 @@ func (x *AzureFunctionAppFlexConsumptionCorsSettings) ProtoReflect() protoreflec
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionCorsSettings.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionCorsSettings) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{6}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *AzureFunctionAppFlexConsumptionCorsSettings) GetAllowedOrigins() []string {
@@ -2010,7 +2213,7 @@ type AzureFunctionAppFlexConsumptionIdentity struct {
 
 func (x *AzureFunctionAppFlexConsumptionIdentity) Reset() {
 	*x = AzureFunctionAppFlexConsumptionIdentity{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2022,7 +2225,7 @@ func (x *AzureFunctionAppFlexConsumptionIdentity) String() string {
 func (*AzureFunctionAppFlexConsumptionIdentity) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[7]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2035,7 +2238,7 @@ func (x *AzureFunctionAppFlexConsumptionIdentity) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionIdentity.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionIdentity) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{7}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *AzureFunctionAppFlexConsumptionIdentity) GetType() AzureFunctionAppFlexConsumptionIdentityType {
@@ -2073,7 +2276,7 @@ type AzureFunctionAppFlexConsumptionConnectionString struct {
 
 func (x *AzureFunctionAppFlexConsumptionConnectionString) Reset() {
 	*x = AzureFunctionAppFlexConsumptionConnectionString{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2085,7 +2288,7 @@ func (x *AzureFunctionAppFlexConsumptionConnectionString) String() string {
 func (*AzureFunctionAppFlexConsumptionConnectionString) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionConnectionString) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[8]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2098,7 +2301,7 @@ func (x *AzureFunctionAppFlexConsumptionConnectionString) ProtoReflect() protore
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionConnectionString.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionConnectionString) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{8}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AzureFunctionAppFlexConsumptionConnectionString) GetName() string {
@@ -2138,7 +2341,7 @@ type AzureFunctionAppFlexConsumptionStickySettings struct {
 
 func (x *AzureFunctionAppFlexConsumptionStickySettings) Reset() {
 	*x = AzureFunctionAppFlexConsumptionStickySettings{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2150,7 +2353,7 @@ func (x *AzureFunctionAppFlexConsumptionStickySettings) String() string {
 func (*AzureFunctionAppFlexConsumptionStickySettings) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionStickySettings) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[9]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2163,7 +2366,7 @@ func (x *AzureFunctionAppFlexConsumptionStickySettings) ProtoReflect() protorefl
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionStickySettings.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionStickySettings) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{9}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AzureFunctionAppFlexConsumptionStickySettings) GetAppSettingNames() []string {
@@ -2260,7 +2463,7 @@ type AzureFunctionAppFlexConsumptionAuthSettingsV2 struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthSettingsV2) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthSettingsV2{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2272,7 +2475,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthSettingsV2) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthSettingsV2) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthSettingsV2) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[10]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2285,7 +2488,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthSettingsV2) ProtoReflect() protorefl
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthSettingsV2.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthSettingsV2) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{10}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthSettingsV2) GetAuthEnabled() bool {
@@ -2490,7 +2693,7 @@ type AzureFunctionAppFlexConsumptionAuthV2Login struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Login) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2Login{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2502,7 +2705,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Login) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2Login) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Login) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[11]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2515,7 +2718,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Login) ProtoReflect() protoreflect
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2Login.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2Login) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{11}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Login) GetLogoutEndpoint() string {
@@ -2609,7 +2812,7 @@ type AzureFunctionAppFlexConsumptionAuthV2Apple struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Apple) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2Apple{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2621,7 +2824,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Apple) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2Apple) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Apple) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[12]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2634,7 +2837,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Apple) ProtoReflect() protoreflect
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2Apple.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2Apple) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{12}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Apple) GetClientId() string {
@@ -2690,7 +2893,7 @@ type AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2702,7 +2905,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[13]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2715,7 +2918,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory) ProtoReflect() pr
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{13}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory) GetClientId() string {
@@ -2813,7 +3016,7 @@ type AzureFunctionAppFlexConsumptionAuthV2StaticWebApp struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2StaticWebApp) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2StaticWebApp{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2825,7 +3028,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2StaticWebApp) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2StaticWebApp) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2StaticWebApp) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[14]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2838,7 +3041,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2StaticWebApp) ProtoReflect() proto
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2StaticWebApp.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2StaticWebApp) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2StaticWebApp) GetClientId() string {
@@ -2872,7 +3075,7 @@ type AzureFunctionAppFlexConsumptionAuthV2CustomOidc struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2CustomOidc) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2CustomOidc{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2884,7 +3087,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2CustomOidc) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2CustomOidc) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2CustomOidc) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[15]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2897,7 +3100,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2CustomOidc) ProtoReflect() protore
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2CustomOidc.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2CustomOidc) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2CustomOidc) GetName() string {
@@ -2953,7 +3156,7 @@ type AzureFunctionAppFlexConsumptionAuthV2Facebook struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Facebook) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2Facebook{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2965,7 +3168,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Facebook) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2Facebook) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Facebook) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[16]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2978,7 +3181,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Facebook) ProtoReflect() protorefl
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2Facebook.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2Facebook) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{16}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Facebook) GetAppId() string {
@@ -3025,7 +3228,7 @@ type AzureFunctionAppFlexConsumptionAuthV2Github struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Github) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2Github{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3037,7 +3240,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Github) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2Github) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Github) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[17]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3050,7 +3253,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Github) ProtoReflect() protoreflec
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2Github.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2Github) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{17}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Github) GetClientId() string {
@@ -3092,7 +3295,7 @@ type AzureFunctionAppFlexConsumptionAuthV2Google struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Google) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2Google{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3104,7 +3307,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Google) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2Google) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Google) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[18]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3117,7 +3320,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Google) ProtoReflect() protoreflec
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2Google.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2Google) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{18}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Google) GetClientId() string {
@@ -3166,7 +3369,7 @@ type AzureFunctionAppFlexConsumptionAuthV2Microsoft struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Microsoft) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2Microsoft{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3178,7 +3381,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Microsoft) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2Microsoft) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Microsoft) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[19]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3191,7 +3394,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Microsoft) ProtoReflect() protoref
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2Microsoft.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2Microsoft) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{19}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Microsoft) GetClientId() string {
@@ -3236,7 +3439,7 @@ type AzureFunctionAppFlexConsumptionAuthV2Twitter struct {
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Twitter) Reset() {
 	*x = AzureFunctionAppFlexConsumptionAuthV2Twitter{}
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3248,7 +3451,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Twitter) String() string {
 func (*AzureFunctionAppFlexConsumptionAuthV2Twitter) ProtoMessage() {}
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Twitter) ProtoReflect() protoreflect.Message {
-	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[20]
+	mi := &file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3261,7 +3464,7 @@ func (x *AzureFunctionAppFlexConsumptionAuthV2Twitter) ProtoReflect() protorefle
 
 // Deprecated: Use AzureFunctionAppFlexConsumptionAuthV2Twitter.ProtoReflect.Descriptor instead.
 func (*AzureFunctionAppFlexConsumptionAuthV2Twitter) Descriptor() ([]byte, []int) {
-	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{20}
+	return file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AzureFunctionAppFlexConsumptionAuthV2Twitter) GetConsumerKey() string {
@@ -3282,53 +3485,52 @@ var File_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto proto
 
 const file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	"Acatalog/azure/azurefunctionappflexconsumption/v1alpha1/spec.proto\x12:dev.planton.azure.azurefunctionappflexconsumption.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xdc(\n" +
+	"Acatalog/azure/azurefunctionappflexconsumption/v1alpha1/spec.proto\x12:dev.planton.azure.azurefunctionappflexconsumption.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a&shared/ocipackage/v1/oci_package.proto\x1a\x1cshared/options/options.proto\"\xf8,\n" +
 	"#AzureFunctionAppFlexConsumptionSpec\x12\"\n" +
 	"\x06region\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x06region\x12\x8c\x01\n" +
 	"\x0eresource_group\x18\x02 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB1\xbaH\x03\xc8\x01\x01\x88\xd4a\xd0\x0f\x92\xd4a\"status.outputs.resource_group_nameR\rresourceGroup\x12\xe3\x01\n" +
 	"\x11function_app_name\x18\x03 \x01(\tB\xb6\x01\xbaH\xb2\x01\xba\x01\xab\x01\n" +
 	"\x18function_app_name_format\x12ifunction_app_name may only contain alphanumeric characters and dashes and must be 1 to 60 characters long\x1a$this.matches('^[0-9a-zA-Z-]{1,60}$')\xc8\x01\x01R\x0ffunctionAppName\x12\x89\x01\n" +
-	"\x0fservice_plan_id\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB-\xbaH\x03\xc8\x01\x01\x88\xd4a\xfa\x0f\x92\xd4a\x1estatus.outputs.service_plan_idR\rservicePlanId\x12\x90\x02\n" +
-	"\x1astorage_container_endpoint\x18\x05 \x01(\tB\xd1\x01\xbaH\xcd\x01\xba\x01\xc6\x01\n" +
-	"!storage_container_endpoint_format\x12tstorage_container_endpoint must be an https blob container URL (https://{account}.blob.core.windows.net/{container})\x1a+this.matches('^https://[^/.]+\\\\.[^/]+/.+$')\xc8\x01\x01R\x18storageContainerEndpoint\x12\xc1\x01\n" +
-	"\x1bstorage_authentication_type\x18\x06 \x01(\x0e2t.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStorageAuthenticationTypeB\v\xbaH\b\xc8\x01\x01\x82\x01\x02\x10\x01R\x19storageAuthenticationType\x12\x94\x01\n" +
-	"\x12storage_access_key\x18\a \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB2\xa0\xa6\x1d\x01\x88\xd4a\xd9\x0f\x92\xd4a!status.outputs.primary_access_key\x98\xd4a\x01R\x10storageAccessKey\x12\xa1\x01\n" +
-	"!storage_user_assigned_identity_id\x18\b \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\x8c\x10\x92\xd4a\x1astatus.outputs.identity_idR\x1dstorageUserAssignedIdentityId\x12\x96\x01\n" +
-	"\fruntime_name\x18\t \x01(\x0e2f.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionRuntimeNameB\v\xbaH\b\xc8\x01\x01\x82\x01\x02\x10\x01R\vruntimeName\x123\n" +
-	"\x0fruntime_version\x18\n" +
-	" \x01(\tB\n" +
+	"\x0fservice_plan_id\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB-\xbaH\x03\xc8\x01\x01\x88\xd4a\xfa\x0f\x92\xd4a\x1estatus.outputs.service_plan_idR\rservicePlanId\x12\xf9\x03\n" +
+	"\x15storage_blob_endpoint\x18\x05 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x90\x03\xbaH\xdb\x02\xba\x01\xd4\x02\n" +
+	"\x1cstorage_blob_endpoint_format\x12\xda\x01storage_blob_endpoint must be a storage account's https blob endpoint (https://{account}.blob.core.windows.net/, or a partitioned-DNS account's https://{account}.{zone}.blob.storage.azure.net/), with no container in it\x1aW!has(this.value) || this.value.matches('^https://[^/.]+\\\\.([^/.]+\\\\.)?blob\\\\.[^/]+/?$')\xc8\x01\x01\x88\xd4a\xd9\x0f\x92\xd4a$status.outputs.primary_blob_endpoint\x98\xd4a\x01R\x13storageBlobEndpoint\x12\x9a\x01\n" +
+	"\x16storage_container_name\x18\x06 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB0\xbaH\x03\xc8\x01\x01\x88\xd4a\xaa\x10\x92\xd4a\x1dstatus.outputs.container_name\x98\xd4a\x01R\x14storageContainerName\x12\xc1\x01\n" +
+	"\x1bstorage_authentication_type\x18\a \x01(\x0e2t.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStorageAuthenticationTypeB\v\xbaH\b\xc8\x01\x01\x82\x01\x02\x10\x01R\x19storageAuthenticationType\x12\x94\x01\n" +
+	"\x12storage_access_key\x18\b \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB2\xa0\xa6\x1d\x01\x88\xd4a\xd9\x0f\x92\xd4a!status.outputs.primary_access_key\x98\xd4a\x01R\x10storageAccessKey\x12\xa1\x01\n" +
+	"!storage_user_assigned_identity_id\x18\t \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB#\x88\xd4a\x8c\x10\x92\xd4a\x1astatus.outputs.identity_idR\x1dstorageUserAssignedIdentityId\x12\x96\x01\n" +
+	"\fruntime_name\x18\n" +
+	" \x01(\x0e2f.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionRuntimeNameB\v\xbaH\b\xc8\x01\x01\x82\x01\x02\x10\x01R\vruntimeName\x123\n" +
+	"\x0fruntime_version\x18\v \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x0eruntimeVersion\x12@\n" +
-	"\x15instance_memory_in_mb\x18\v \x01(\x05B\b\x8a\xa6\x1d\x042048H\x00R\x12instanceMemoryInMb\x88\x01\x01\x12L\n" +
-	"\x16maximum_instance_count\x18\f \x01(\x05B\x11\xbaH\a\x1a\x05\x18\xe8\a(\x01\x8a\xa6\x1d\x03100H\x01R\x14maximumInstanceCount\x88\x01\x01\x12:\n" +
-	"\x10http_concurrency\x18\r \x01(\x05B\n" +
+	"\x15instance_memory_in_mb\x18\f \x01(\x05B\b\x8a\xa6\x1d\x042048H\x00R\x12instanceMemoryInMb\x88\x01\x01\x12L\n" +
+	"\x16maximum_instance_count\x18\r \x01(\x05B\x11\xbaH\a\x1a\x05\x18\xe8\a(\x01\x8a\xa6\x1d\x03100H\x01R\x14maximumInstanceCount\x88\x01\x01\x12:\n" +
+	"\x10http_concurrency\x18\x0e \x01(\x05B\n" +
 	"\xbaH\a\x1a\x05\x18\xe8\a(\x01H\x02R\x0fhttpConcurrency\x88\x01\x01\x12\x89\x01\n" +
-	"\falways_ready\x18\x0e \x03(\v2f.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAlwaysReadyR\valwaysReady\x12\x8e\x01\n" +
-	"\vsite_config\x18\x0f \x01(\v2e.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfigB\x06\xbaH\x03\xc8\x01\x01R\n" +
-	"siteConfig\x12\x93\x01\n" +
-	"\fapp_settings\x18\x10 \x03(\v2p.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.AppSettingsEntryR\vappSettings\x12\x9a\x01\n" +
-	"\x12connection_strings\x18\x11 \x03(\v2k.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionStringR\x11connectionStrings\x12\x92\x01\n" +
-	"\x0fsticky_settings\x18\x12 \x01(\v2i.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStickySettingsR\x0estickySettings\x12\xd8\x02\n" +
-	"&application_insights_connection_string\x18\x13 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xce\x01\xaa\xa6\x1d\xa0\x01Foreign-key reference to an AzureApplicationInsights output (the connection string is sourced from the referenced resource, not a user-supplied secret literal).\x88\xd4a\x83\x10\x92\xd4a status.outputs.connection_stringR#applicationInsightsConnectionString\x12,\n" +
+	"\falways_ready\x18\x0f \x03(\v2f.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAlwaysReadyR\valwaysReady\x12\x8e\x01\n" +
+	"\vsite_config\x18\x10 \x01(\v2e.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfigB\x06\xbaH\x03\xc8\x01\x01R\n" +
+	"siteConfig\x12\x85\x01\n" +
+	"\fapp_settings\x18\x11 \x03(\v2b.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSettingR\vappSettings\x12\x9a\x01\n" +
+	"\x12connection_strings\x18\x12 \x03(\v2k.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionStringR\x11connectionStrings\x12\x92\x01\n" +
+	"\x0fsticky_settings\x18\x13 \x01(\v2i.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStickySettingsR\x0estickySettings\x12\xd8\x02\n" +
+	"&application_insights_connection_string\x18\x14 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\xce\x01\xaa\xa6\x1d\xa0\x01Foreign-key reference to an AzureApplicationInsights output (the connection string is sourced from the referenced resource, not a user-supplied secret literal).\x88\xd4a\x83\x10\x92\xd4a status.outputs.connection_stringR#applicationInsightsConnectionString\x12,\n" +
 	"\n" +
-	"https_only\x18\x14 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x03R\thttpsOnly\x88\x01\x01\x12P\n" +
-	"\x1dpublic_network_access_enabled\x18\x15 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x04R\x1apublicNetworkAccessEnabled\x88\x01\x01\x12'\n" +
-	"\aenabled\x18\x16 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x05R\aenabled\x88\x01\x01\x12L\n" +
-	"\x1aclient_certificate_enabled\x18\x17 \x01(\bB\t\x8a\xa6\x1d\x05falseH\x06R\x18clientCertificateEnabled\x88\x01\x01\x12\xb2\x01\n" +
-	"\x17client_certificate_mode\x18\x18 \x01(\x0e2p.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionClientCertificateModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\x15clientCertificateMode\x12K\n" +
-	"\"client_certificate_exclusion_paths\x18\x19 \x01(\tR\x1fclientCertificateExclusionPaths\x12\x94\x01\n" +
-	"\x19virtual_network_subnet_id\x18\x1a \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB%\x88\xd4a\xdb\x0f\x92\xd4a\x18status.outputs.subnet_id\x98\xd4a\x01R\x16virtualNetworkSubnetId\x12\x7f\n" +
-	"\bidentity\x18\x1b \x01(\v2c.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentityR\bidentity\x12q\n" +
-	".webdeploy_publish_basic_authentication_enabled\x18\x1c \x01(\bB\b\x8a\xa6\x1d\x04trueH\aR*webdeployPublishBasicAuthenticationEnabled\x88\x01\x01\x12&\n" +
-	"\x0fzip_deploy_file\x18\x1d \x01(\tR\rzipDeployFile\x12\x93\x01\n" +
-	"\x10auth_settings_v2\x18\x1e \x01(\v2i.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2R\x0eauthSettingsV2\x12}\n" +
-	"\x04tags\x18\x1f \x03(\v2i.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.TagsEntryR\x04tags\x1a>\n" +
-	"\x10AppSettingsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a7\n" +
+	"https_only\x18\x15 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x03R\thttpsOnly\x88\x01\x01\x12P\n" +
+	"\x1dpublic_network_access_enabled\x18\x16 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x04R\x1apublicNetworkAccessEnabled\x88\x01\x01\x12'\n" +
+	"\aenabled\x18\x17 \x01(\bB\b\x8a\xa6\x1d\x04trueH\x05R\aenabled\x88\x01\x01\x12L\n" +
+	"\x1aclient_certificate_enabled\x18\x18 \x01(\bB\t\x8a\xa6\x1d\x05falseH\x06R\x18clientCertificateEnabled\x88\x01\x01\x12\xb2\x01\n" +
+	"\x17client_certificate_mode\x18\x19 \x01(\x0e2p.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionClientCertificateModeB\b\xbaH\x05\x82\x01\x02\x10\x01R\x15clientCertificateMode\x12K\n" +
+	"\"client_certificate_exclusion_paths\x18\x1a \x01(\tR\x1fclientCertificateExclusionPaths\x12\x94\x01\n" +
+	"\x19virtual_network_subnet_id\x18\x1b \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB%\x88\xd4a\xdb\x0f\x92\xd4a\x18status.outputs.subnet_id\x98\xd4a\x01R\x16virtualNetworkSubnetId\x12\x7f\n" +
+	"\bidentity\x18\x1c \x01(\v2c.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentityR\bidentity\x12q\n" +
+	".webdeploy_publish_basic_authentication_enabled\x18\x1d \x01(\bB\b\x8a\xa6\x1d\x04trueH\aR*webdeployPublishBasicAuthenticationEnabled\x88\x01\x01\x12F\n" +
+	"\apackage\x18\x1e \x01(\v2,.dev.planton.shared.ocipackage.v1.OciPackageR\apackage\x12\x93\x01\n" +
+	"\x10auth_settings_v2\x18\x1f \x01(\v2i.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2R\x0eauthSettingsV2\x12}\n" +
+	"\x04tags\x18  \x03(\v2i.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.TagsEntryR\x04tags\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x90\x06\xbaH\x8c\x06\x1a\xde\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xd4\a\xbaH\xd0\a\x1a\xc1\x01\n" +
+	"\x19flex_setting_names_unique\x12Oapp_settings names must be unique: App Service keeps one value per setting name\x1aSthis.app_settings.all(s, this.app_settings.filter(o, o.name == s.name).size() == 1)\x1a\xde\x01\n" +
 	"/flex_storage_key_required_for_connection_string\x12dstorage_access_key is required when storage_authentication_type is STORAGE_ACCOUNT_CONNECTION_STRING\x1aEthis.storage_authentication_type != 1 || has(this.storage_access_key)\x1a\xee\x01\n" +
 	",flex_storage_uami_required_for_user_assigned\x12hstorage_user_assigned_identity_id is required when storage_authentication_type is USER_ASSIGNED_IDENTITY\x1aTthis.storage_authentication_type != 3 || has(this.storage_user_assigned_identity_id)\x1a\xb7\x02\n" +
 	"#flex_vnet_route_all_requires_subnet\x12ssite_config.vnet_route_all_enabled requires virtual_network_subnet_id (there is no VNet to route through otherwise)\x1a\x9a\x01!(has(this.site_config) && has(this.site_config.vnet_route_all_enabled) && this.site_config.vnet_route_all_enabled) || has(this.virtual_network_subnet_id)B\x18\n" +
@@ -3340,7 +3542,19 @@ const file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_raw
 	"\n" +
 	"\b_enabledB\x1d\n" +
 	"\x1b_client_certificate_enabledB1\n" +
-	"/_webdeploy_publish_basic_authentication_enabled\"\x97\x01\n" +
+	"/_webdeploy_publish_basic_authentication_enabled\"\xa0\a\n" +
+	"&AzureFunctionAppFlexConsumptionSetting\x12\x1e\n" +
+	"\x04name\x18\x01 \x01(\tB\n" +
+	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x04name\x12&\n" +
+	"\x05value\x18\x02 \x01(\tB\x10Ҧ\x1d\fsecret_valueR\x05value\x12T\n" +
+	"\fsecret_value\x18\x03 \x01(\tB1\xa0\xa6\x1d\x01\x82\xa7\x1d)\n" +
+	"\x14value_from_key_vault\x10\x02\"\x0ffunction_app_idR\vsecretValue\x12\x9d\x01\n" +
+	"\x14value_from_key_vault\x18\x04 \x01(\v2l.dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionKeyVaultReferenceR\x11valueFromKeyVault:\xb7\x04\xbaH\xb3\x04\x1a\xe9\x01\n" +
+	"\x17flex_setting_one_source\x12^an app setting takes exactly one of a literal value, a secret_value, or a value_from_key_vault\x1an(this.value != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1\x1a\xc4\x02\n" +
+	"\x1dflex_setting_not_host_storage\x12\xc3\x01AzureWebJobsStorage, its AzureWebJobsStorage__* connection, and DEPLOYMENT_STORAGE_CONNECTION_STRING come from storage_authentication_type (the module or Azure writes them), not from app_settings\x1a]!this.name.matches('(?i)^(AzureWebJobsStorage(__.*)?|DEPLOYMENT_STORAGE_CONNECTION_STRING)$')\"m\n" +
+	"0AzureFunctionAppFlexConsumptionKeyVaultReference\x129\n" +
+	"\x13key_vault_secret_id\x18\x01 \x01(\tB\n" +
+	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x10keyVaultSecretId\"\x97\x01\n" +
 	"*AzureFunctionAppFlexConsumptionAlwaysReady\x12\x1e\n" +
 	"\x04name\x18\x01 \x01(\tB\n" +
 	"\xbaH\a\xc8\x01\x01r\x02\x10\x01R\x04name\x126\n" +
@@ -3656,7 +3870,7 @@ func file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawD
 }
 
 var file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
-var file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_goTypes = []any{
 	(AzureFunctionAppFlexConsumptionStorageAuthenticationType)(0),  // 0: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStorageAuthenticationType
 	(AzureFunctionAppFlexConsumptionRuntimeName)(0),                // 1: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionRuntimeName
@@ -3671,86 +3885,92 @@ var file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_goTyp
 	(AzureFunctionAppFlexConsumptionForwardProxyConvention)(0),     // 10: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionForwardProxyConvention
 	(AzureFunctionAppFlexConsumptionCookieExpirationConvention)(0), // 11: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionCookieExpirationConvention
 	(*AzureFunctionAppFlexConsumptionSpec)(nil),                    // 12: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec
-	(*AzureFunctionAppFlexConsumptionAlwaysReady)(nil),             // 13: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAlwaysReady
-	(*AzureFunctionAppFlexConsumptionSiteConfig)(nil),              // 14: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig
-	(*AzureFunctionAppFlexConsumptionAppServiceLogs)(nil),          // 15: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAppServiceLogs
-	(*AzureFunctionAppFlexConsumptionIpRestriction)(nil),           // 16: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction
-	(*AzureFunctionAppFlexConsumptionIpRestrictionHeaders)(nil),    // 17: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionHeaders
-	(*AzureFunctionAppFlexConsumptionCorsSettings)(nil),            // 18: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionCorsSettings
-	(*AzureFunctionAppFlexConsumptionIdentity)(nil),                // 19: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentity
-	(*AzureFunctionAppFlexConsumptionConnectionString)(nil),        // 20: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionString
-	(*AzureFunctionAppFlexConsumptionStickySettings)(nil),          // 21: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStickySettings
-	(*AzureFunctionAppFlexConsumptionAuthSettingsV2)(nil),          // 22: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2
-	(*AzureFunctionAppFlexConsumptionAuthV2Login)(nil),             // 23: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Login
-	(*AzureFunctionAppFlexConsumptionAuthV2Apple)(nil),             // 24: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Apple
-	(*AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory)(nil),   // 25: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory
-	(*AzureFunctionAppFlexConsumptionAuthV2StaticWebApp)(nil),      // 26: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2StaticWebApp
-	(*AzureFunctionAppFlexConsumptionAuthV2CustomOidc)(nil),        // 27: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2CustomOidc
-	(*AzureFunctionAppFlexConsumptionAuthV2Facebook)(nil),          // 28: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Facebook
-	(*AzureFunctionAppFlexConsumptionAuthV2Github)(nil),            // 29: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Github
-	(*AzureFunctionAppFlexConsumptionAuthV2Google)(nil),            // 30: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Google
-	(*AzureFunctionAppFlexConsumptionAuthV2Microsoft)(nil),         // 31: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Microsoft
-	(*AzureFunctionAppFlexConsumptionAuthV2Twitter)(nil),           // 32: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Twitter
-	nil,                         // 33: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.AppSettingsEntry
-	nil,                         // 34: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.TagsEntry
-	nil,                         // 35: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory.LoginParametersEntry
-	(*v1.StringValueOrRef)(nil), // 36: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*AzureFunctionAppFlexConsumptionSetting)(nil),                 // 13: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSetting
+	(*AzureFunctionAppFlexConsumptionKeyVaultReference)(nil),       // 14: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionKeyVaultReference
+	(*AzureFunctionAppFlexConsumptionAlwaysReady)(nil),             // 15: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAlwaysReady
+	(*AzureFunctionAppFlexConsumptionSiteConfig)(nil),              // 16: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig
+	(*AzureFunctionAppFlexConsumptionAppServiceLogs)(nil),          // 17: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAppServiceLogs
+	(*AzureFunctionAppFlexConsumptionIpRestriction)(nil),           // 18: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction
+	(*AzureFunctionAppFlexConsumptionIpRestrictionHeaders)(nil),    // 19: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionHeaders
+	(*AzureFunctionAppFlexConsumptionCorsSettings)(nil),            // 20: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionCorsSettings
+	(*AzureFunctionAppFlexConsumptionIdentity)(nil),                // 21: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentity
+	(*AzureFunctionAppFlexConsumptionConnectionString)(nil),        // 22: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionString
+	(*AzureFunctionAppFlexConsumptionStickySettings)(nil),          // 23: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStickySettings
+	(*AzureFunctionAppFlexConsumptionAuthSettingsV2)(nil),          // 24: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2
+	(*AzureFunctionAppFlexConsumptionAuthV2Login)(nil),             // 25: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Login
+	(*AzureFunctionAppFlexConsumptionAuthV2Apple)(nil),             // 26: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Apple
+	(*AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory)(nil),   // 27: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory
+	(*AzureFunctionAppFlexConsumptionAuthV2StaticWebApp)(nil),      // 28: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2StaticWebApp
+	(*AzureFunctionAppFlexConsumptionAuthV2CustomOidc)(nil),        // 29: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2CustomOidc
+	(*AzureFunctionAppFlexConsumptionAuthV2Facebook)(nil),          // 30: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Facebook
+	(*AzureFunctionAppFlexConsumptionAuthV2Github)(nil),            // 31: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Github
+	(*AzureFunctionAppFlexConsumptionAuthV2Google)(nil),            // 32: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Google
+	(*AzureFunctionAppFlexConsumptionAuthV2Microsoft)(nil),         // 33: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Microsoft
+	(*AzureFunctionAppFlexConsumptionAuthV2Twitter)(nil),           // 34: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Twitter
+	nil,                         // 35: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.TagsEntry
+	nil,                         // 36: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory.LoginParametersEntry
+	(*v1.StringValueOrRef)(nil), // 37: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*v11.OciPackage)(nil),      // 38: dev.planton.shared.ocipackage.v1.OciPackage
 }
 var file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_depIdxs = []int32{
-	36, // 0: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.resource_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	36, // 1: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.service_plan_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	0,  // 2: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.storage_authentication_type:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStorageAuthenticationType
-	36, // 3: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.storage_access_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	36, // 4: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.storage_user_assigned_identity_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1,  // 5: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.runtime_name:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionRuntimeName
-	13, // 6: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.always_ready:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAlwaysReady
-	14, // 7: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.site_config:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig
-	33, // 8: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.app_settings:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.AppSettingsEntry
-	20, // 9: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.connection_strings:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionString
-	21, // 10: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.sticky_settings:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStickySettings
-	36, // 11: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.application_insights_connection_string:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	5,  // 12: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.client_certificate_mode:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionClientCertificateMode
-	36, // 13: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.virtual_network_subnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	19, // 14: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.identity:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentity
-	22, // 15: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.auth_settings_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2
-	34, // 16: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.tags:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.TagsEntry
-	15, // 17: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.app_service_logs:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAppServiceLogs
-	16, // 18: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.ip_restrictions:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction
-	2,  // 19: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.ip_restriction_default_action:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionAction
-	16, // 20: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.scm_ip_restrictions:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction
-	2,  // 21: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.scm_ip_restriction_default_action:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionAction
-	7,  // 22: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.load_balancing_mode:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionLoadBalancingMode
-	8,  // 23: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.managed_pipeline_mode:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionManagedPipelineMode
-	6,  // 24: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.minimum_tls_version:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionTlsVersion
-	6,  // 25: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.scm_minimum_tls_version:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionTlsVersion
-	18, // 26: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.cors:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionCorsSettings
-	2,  // 27: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction.action:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionAction
-	36, // 28: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction.virtual_network_subnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	17, // 29: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction.headers:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionHeaders
-	36, // 30: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionHeaders.x_azure_fdid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	3,  // 31: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentity.type:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentityType
-	36, // 32: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentity.identity_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	4,  // 33: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionString.type:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionStringType
-	36, // 34: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionString.value:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	9,  // 35: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.unauthenticated_action:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionUnauthenticatedAction
-	10, // 36: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.forward_proxy_convention:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionForwardProxyConvention
-	23, // 37: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.login:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Login
-	24, // 38: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.apple_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Apple
-	25, // 39: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.active_directory_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory
-	26, // 40: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.azure_static_web_app_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2StaticWebApp
-	27, // 41: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.custom_oidc_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2CustomOidc
-	28, // 42: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.facebook_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Facebook
-	29, // 43: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.github_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Github
-	30, // 44: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.google_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Google
-	31, // 45: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.microsoft_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Microsoft
-	32, // 46: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.twitter_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Twitter
-	11, // 47: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Login.cookie_expiration_convention:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionCookieExpirationConvention
-	35, // 48: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory.login_parameters:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory.LoginParametersEntry
-	49, // [49:49] is the sub-list for method output_type
-	49, // [49:49] is the sub-list for method input_type
-	49, // [49:49] is the sub-list for extension type_name
-	49, // [49:49] is the sub-list for extension extendee
-	0,  // [0:49] is the sub-list for field type_name
+	37, // 0: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.resource_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	37, // 1: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.service_plan_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	37, // 2: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.storage_blob_endpoint:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	37, // 3: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.storage_container_name:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	0,  // 4: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.storage_authentication_type:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStorageAuthenticationType
+	37, // 5: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.storage_access_key:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	37, // 6: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.storage_user_assigned_identity_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1,  // 7: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.runtime_name:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionRuntimeName
+	15, // 8: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.always_ready:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAlwaysReady
+	16, // 9: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.site_config:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig
+	13, // 10: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.app_settings:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSetting
+	22, // 11: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.connection_strings:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionString
+	23, // 12: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.sticky_settings:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionStickySettings
+	37, // 13: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.application_insights_connection_string:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	5,  // 14: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.client_certificate_mode:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionClientCertificateMode
+	37, // 15: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.virtual_network_subnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	21, // 16: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.identity:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentity
+	38, // 17: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.package:type_name -> dev.planton.shared.ocipackage.v1.OciPackage
+	24, // 18: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.auth_settings_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2
+	35, // 19: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.tags:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSpec.TagsEntry
+	14, // 20: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSetting.value_from_key_vault:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionKeyVaultReference
+	17, // 21: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.app_service_logs:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAppServiceLogs
+	18, // 22: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.ip_restrictions:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction
+	2,  // 23: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.ip_restriction_default_action:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionAction
+	18, // 24: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.scm_ip_restrictions:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction
+	2,  // 25: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.scm_ip_restriction_default_action:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionAction
+	7,  // 26: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.load_balancing_mode:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionLoadBalancingMode
+	8,  // 27: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.managed_pipeline_mode:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionManagedPipelineMode
+	6,  // 28: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.minimum_tls_version:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionTlsVersion
+	6,  // 29: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.scm_minimum_tls_version:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionTlsVersion
+	20, // 30: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionSiteConfig.cors:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionCorsSettings
+	2,  // 31: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction.action:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionAction
+	37, // 32: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction.virtual_network_subnet_id:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	19, // 33: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestriction.headers:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionHeaders
+	37, // 34: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIpRestrictionHeaders.x_azure_fdid:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	3,  // 35: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentity.type:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentityType
+	37, // 36: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionIdentity.identity_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	4,  // 37: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionString.type:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionStringType
+	37, // 38: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionConnectionString.value:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	9,  // 39: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.unauthenticated_action:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionUnauthenticatedAction
+	10, // 40: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.forward_proxy_convention:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionForwardProxyConvention
+	25, // 41: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.login:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Login
+	26, // 42: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.apple_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Apple
+	27, // 43: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.active_directory_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory
+	28, // 44: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.azure_static_web_app_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2StaticWebApp
+	29, // 45: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.custom_oidc_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2CustomOidc
+	30, // 46: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.facebook_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Facebook
+	31, // 47: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.github_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Github
+	32, // 48: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.google_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Google
+	33, // 49: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.microsoft_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Microsoft
+	34, // 50: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthSettingsV2.twitter_v2:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Twitter
+	11, // 51: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2Login.cookie_expiration_convention:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionCookieExpirationConvention
+	36, // 52: dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory.login_parameters:type_name -> dev.planton.azure.azurefunctionappflexconsumption.v1alpha1.AzureFunctionAppFlexConsumptionAuthV2ActiveDirectory.LoginParametersEntry
+	53, // [53:53] is the sub-list for method output_type
+	53, // [53:53] is the sub-list for method input_type
+	53, // [53:53] is the sub-list for extension type_name
+	53, // [53:53] is the sub-list for extension extendee
+	0,  // [0:53] is the sub-list for field type_name
 }
 
 func init() { file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_init() }
@@ -3759,21 +3979,21 @@ func file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_init
 		return
 	}
 	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
-	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[1].OneofWrappers = []any{}
-	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[2].OneofWrappers = []any{}
 	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[3].OneofWrappers = []any{}
 	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[4].OneofWrappers = []any{}
+	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{}
 	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[6].OneofWrappers = []any{}
-	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[10].OneofWrappers = []any{}
-	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[11].OneofWrappers = []any{}
+	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[8].OneofWrappers = []any{}
+	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[12].OneofWrappers = []any{}
 	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[13].OneofWrappers = []any{}
+	file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDesc), len(file_catalog_azure_azurefunctionappflexconsumption_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      12,
-			NumMessages:   24,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

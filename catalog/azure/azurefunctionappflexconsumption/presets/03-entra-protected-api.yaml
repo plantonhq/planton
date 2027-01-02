@@ -11,7 +11,12 @@ spec:
   servicePlanId:
     valueFrom:
       name: <your-flex-service-plan>
-  storageContainerEndpoint: https://<your-storage-account>.blob.core.windows.net/deployments
+  storageBlobEndpoint:
+    valueFrom:
+      name: <your-storage-account>
+  storageContainerName:
+    valueFrom:
+      name: <your-deployment-container>
   storageAuthenticationType: STORAGE_ACCOUNT_CONNECTION_STRING
   storageAccessKey:
     valueFrom:
@@ -30,8 +35,9 @@ spec:
       name: <your-application-insights>
   # Easy Auth v2: Azure validates Entra ID tokens at the platform layer
   # before requests reach function code. The client secret lives in
-  # appSettings under the name the block references -- ideally as a
-  # Key Vault reference.
+  # appSettings under the name the block references, as a Key Vault
+  # reference the app reads with its own system-assigned identity (the
+  # module turns it on; grant it Key Vault Secrets User on the vault).
   authSettingsV2:
     authEnabled: true
     requireAuthentication: true
@@ -43,7 +49,9 @@ spec:
       tenantAuthEndpoint: https://login.microsoftonline.com/v2.0/<your-tenant-id>/
       clientSecretSettingName: AAD_CLIENT_SECRET
   appSettings:
-    AAD_CLIENT_SECRET: "@Microsoft.KeyVault(SecretUri=<your-secret-uri>)"
+    - name: AAD_CLIENT_SECRET
+      valueFromKeyVault:
+        keyVaultSecretId: https://<your-key-vault>.vault.azure.net/secrets/<your-secret>
   siteConfig:
     minimumTlsVersion: TLS_1_2
     healthCheckPath: /api/health

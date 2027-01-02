@@ -1,0 +1,24 @@
+# The user-assigned identity the identity-auth scenario's app reaches its
+# storage account with: the deployment container and the Functions host's
+# own storage (blobs, queues, tables). It exists before the app, so its
+# storage roles (idauth-grants.yaml) are in place when the app is created.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureUserAssignedIdentity
+metadata:
+  name: planton-oss-e2e-flex-idauth-identity
+  id: planton-oss-e2e-flex-idauth-identity
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azureuserassignedidentity
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: centralus
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  name: planton-oss-e2e-flex-idauth-identity

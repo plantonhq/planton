@@ -1,11 +1,14 @@
 # Identity-auth AzureFunctionAppFlexConsumption scenario: the
-# credential-free deployment-storage posture -- the app authenticates
-# to its blob container as its own system-assigned identity, so no
-# storage key travels anywhere. The lane proves the identity-mode wire
-# contract (create/read/import/destroy) and the identity outputs; the
-# "Storage Blob Data Contributor" grant the identity needs before a
-# real package deployment is day-2 RBAC (the identity exists only
-# after the app does), documented in the GUIDE.
+# credential-free storage posture -- the app reaches its storage account
+# (the deployment container and the Functions host's own storage) as a
+# user-assigned identity that holds the three storage roles before the app
+# exists, so no storage key travels anywhere. The module writes the host's
+# AzureWebJobsStorage__* connection by that identity. One app setting reads
+# Key Vault, so the module also turns on the app's system-assigned identity
+# (the one a Flex app reads Key Vault references with): the lane proves the
+# identity model becomes SystemAssigned, UserAssigned and the principal
+# output fills. The reference itself resolves only once that identity may
+# read the vault, which a platform grants after the apply.
 apiVersion: azure.planton.dev/v1alpha1
 kind: AzureFunctionAppFlexConsumption
 metadata:
@@ -18,7 +21,7 @@ metadata:
     e2e-catalog-kind: azurefunctionappflexconsumption
   annotations:
     planton.dev/e2e: "true"
-    planton.dev/e2e-prerequisites: "catalog/azure/azurefunctionappflexconsumption/e2e/idauth-plan.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/idauth-account.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/idauth-container.yaml"
+    planton.dev/e2e-prerequisites: "catalog/azure/azurefunctionappflexconsumption/e2e/idauth-plan.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/idauth-account.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/idauth-container.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/idauth-identity.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/idauth-grants.yaml"
   tags:
     - planton-e2e
 spec:
@@ -30,12 +33,29 @@ spec:
   servicePlanId:
     valueFrom:
       name: planton-oss-e2e-flex-plan-idauth
-  storageContainerEndpoint: https://pltnosse2eflexsb.blob.core.windows.net/deployments
-  storageAuthenticationType: SYSTEM_ASSIGNED_IDENTITY
+  storageBlobEndpoint:
+    valueFrom:
+      name: planton-oss-e2e-flex-idauth-account
+  storageContainerName:
+    valueFrom:
+      name: planton-oss-e2e-flex-idauth-container
+  storageAuthenticationType: USER_ASSIGNED_IDENTITY
+  storageUserAssignedIdentityId:
+    valueFrom:
+      name: planton-oss-e2e-flex-idauth-identity
   runtimeName: PYTHON
   runtimeVersion: "3.12"
   identity:
-    type: SYSTEM_ASSIGNED
+    type: USER_ASSIGNED
+    identityIds:
+      - valueFrom:
+          name: planton-oss-e2e-flex-idauth-identity
+  appSettings:
+    - name: CLAIMS_REGION
+      value: centralus
+    - name: DB_PASSWORD
+      valueFromKeyVault:
+        keyVaultSecretId: https://pltn-oss-e2e-kv.vault.azure.net/secrets/db-password
   # Hardened posture: identity-based deployment only (the basic-auth
   # publishing path is closed).
   webdeployPublishBasicAuthenticationEnabled: false

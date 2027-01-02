@@ -35,10 +35,14 @@ spec:
   servicePlanId:
     valueFrom:
       name: planton-oss-e2e-flex-plan-min
-  # The deployment-storage endpoint composes the scenario account's
-  # blob endpoint with the scenario container's name; the account name
-  # is fixed (globally unique), so the literal is exact.
-  storageContainerEndpoint: https://pltnosse2eflexsa.blob.core.windows.net/deployments
+  # The deployment container: the scenario account's own blob endpoint
+  # and the scenario container's name, composed by the module.
+  storageBlobEndpoint:
+    valueFrom:
+      name: planton-oss-e2e-flex-fixture-account
+  storageContainerName:
+    valueFrom:
+      name: planton-oss-e2e-flex-fixture-container
   storageAuthenticationType: STORAGE_ACCOUNT_CONNECTION_STRING
   storageAccessKey:
     valueFrom:

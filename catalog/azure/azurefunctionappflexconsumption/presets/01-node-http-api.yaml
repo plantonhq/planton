@@ -14,9 +14,14 @@ spec:
   servicePlanId:
     valueFrom:
       name: <your-flex-service-plan>
-  # The blob container holding the deployment package:
-  # {account blob endpoint}/{container}.
-  storageContainerEndpoint: https://<your-storage-account>.blob.core.windows.net/deployments
+  # The blob container holding the deployment package: the account's own
+  # blob endpoint and the container's name, both references.
+  storageBlobEndpoint:
+    valueFrom:
+      name: <your-storage-account>
+  storageContainerName:
+    valueFrom:
+      name: <your-deployment-container>
   storageAuthenticationType: STORAGE_ACCOUNT_CONNECTION_STRING
   # References the storage account's primary key output by default.
   storageAccessKey:

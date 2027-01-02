@@ -18,9 +18,10 @@ When you deploy this Infra Component, the IaC module provisions:
 ### Azure Subscription
 
 - **An FC1 service plan** — an Azure Service Plan with `skuName: FLEX_CONSUMPTION_FC1`; Azure rejects flex apps on any other tier, and the check runs against the LIVE plan. One FC1 plan hosts many flex apps and has no idle compute cost.
-- **A blob container for deployment storage** — an Azure Storage Account plus an Azure Storage Container; `storageContainerEndpoint` composes the account's blob endpoint with the container name, and the container must exist before the app is created.
+- **A blob container for deployment storage** — an Azure Storage Account plus an Azure Storage Container; `storageBlobEndpoint` references the account's blob endpoint and `storageContainerName` the container, and the container must exist before the app is created. The same account is the Functions host's storage.
 - **Regional availability** — Flex Consumption is not offered in every region; the plan and app must share a region where it is, and region is ForceNew.
-- **A "Storage Blob Data Contributor" grant** (only for identity-based storage auth) — required before package deployments work; ARM does NOT check it at app create, so a green create is not proof the package path works.
+- **Storage roles for the identity** (only for identity-based storage auth) — "Storage Blob Data Owner", "Storage Queue Data Contributor" and "Storage Table Data Contributor" on the storage account, required before packages publish and non-HTTP triggers run; ARM does NOT check them at app create, so a green create is not proof the package path works.
+- **Key Vault Secrets User for the app's system-assigned identity** (only for settings read from Key Vault) — a Flex app reads Key Vault references with that identity; the platform grants it after each apply.
 
 ## Deploy
 
@@ -115,15 +116,19 @@ These are the most important decisions when configuring a flex app. Explore the 
 
 **The plan tier is a hard gate** — Azure rejects app creation on any plan whose SKU is not FC1, and the check runs against the LIVE plan, so a plan re-tiered after the reference was wired still fails. Keep flex apps on dedicated FC1 plans. `functionAppName` (globally unique — it forms `{name}.azurewebsites.net`), `region`, `resourceGroup`, and `servicePlanId` are all ForceNew.
 
-**Deployment storage: pick storageAuthenticationType deliberately** — `STORAGE_ACCOUNT_CONNECTION_STRING` is the simplest (Azure derives the connection string from your `storageAccessKey` and manages it as a hidden app setting; a rotated key must be updated in the manifest). `SYSTEM_ASSIGNED_IDENTITY` is credential-free, but the grant is day-2 by construction — the identity exists only after the app does, and package deployments fail until "Storage Blob Data Contributor" lands on the storage account. `USER_ASSIGNED_IDENTITY` lets you pre-grant before the app exists; the same identity must be attached via `identity.identityIds` AND named in `storageUserAssignedIdentityId`.
+**Storage: pick storageAuthenticationType deliberately** — `STORAGE_ACCOUNT_CONNECTION_STRING` is the simplest (Azure derives the connection string from your `storageAccessKey` and writes it as hidden app settings; a rotated key must be updated in the manifest). `USER_ASSIGNED_IDENTITY` is credential-free and lets you grant the identity's three storage roles before the app exists; the same identity must be attached via `identity.identityIds` AND named in `storageUserAssignedIdentityId`. `SYSTEM_ASSIGNED_IDENTITY` is credential-free, but its grants are day-2 by construction — the identity exists only after the app does. In both identity modes the module writes the host's `AzureWebJobsStorage__*` connection by identity, which Azure's provider leaves out.
+
+**Secrets: a value, a copy, or a Key Vault reference** — each app setting has one source: `value`, `secretValue`, or `valueFromKeyVault`, which the module writes as a Key Vault reference the app reads itself. A Flex app reads Key Vault with its system-assigned identity, so a Key Vault setting turns that identity on; give it Key Vault Secrets User on the vault (the platform does this after each apply, and restarts the app until its references resolve).
+
+**Shipping code** — `package` names a zip in an OCI registry by repository and digest; the deploy machine pulls it and the module publishes it. A new digest publishes again, and Flex has no slots: a published package is live at once.
 
 **Always-ready pools are the only idle cost — and the only cold-start cure** — everything else bills per execution. Each `alwaysReady` entry keeps N instances warm for a scope (`http`, `durable`, `blob`, or `function:{name}`) and bills for their uptime. The counts' sum must stay within `maximumInstanceCount` (Azure enforces this at apply time — a sum rule manifest validation cannot express). Azure lower-cases pool names on save.
 
 **The scale dials are the cost levers** — `instanceMemoryInMb` picks the per-instance size (512, 2048, or 4096; default 2048), `maximumInstanceCount` (default 100, up to 1000) caps the fan-out bill on traffic spikes, and `httpConcurrency` sets how many requests each instance absorbs before Azure scales out further.
 
-**The write-only class: what imports cannot recover** — Azure never returns `storageAccessKey`, `zipDeployFile`, or `siteConfig.appServiceLogs` on reads; re-supplying them in the manifest is expected, not drift. `siteConfig.elasticInstanceMinimum` is accepted on the wire but never returned on this hosting model — `alwaysReady` is the flex-native warm-instance mechanism, prefer it.
+**The write-only class: what imports cannot recover** — Azure never returns `storageAccessKey`, `package`, or `siteConfig.appServiceLogs` on reads; re-supplying them in the manifest is expected, not drift. `siteConfig.elasticInstanceMinimum` is accepted on the wire but never returned on this hosting model — `alwaysReady` is the flex-native warm-instance mechanism, prefer it.
 
-**Easy Auth secrets live in app settings, never in the auth block** — every `authSettingsV2` identity provider references its client secret by APP SETTING NAME (`clientSecretSettingName`); put the actual value in `appSettings`, ideally as a Key Vault reference (`@Microsoft.KeyVault(SecretUri=...)`), and pin it with `stickySettings` if you use deployment slots. For APIs, set `unauthenticatedAction: RETURN_401`; the login-redirect default suits browser-facing apps only.
+**Easy Auth secrets live in app settings, never in the auth block** — every `authSettingsV2` identity provider references its client secret by APP SETTING NAME (`clientSecretSettingName`); put the actual value in `appSettings`, ideally as a setting read from Key Vault (`valueFromKeyVault`), and pin it with `stickySettings` if you use deployment slots. For APIs, set `unauthenticatedAction: RETURN_401`; the login-redirect default suits browser-facing apps only.
 
 **Hardening the deployment surface** — `webdeployPublishBasicAuthenticationEnabled: false` closes the classic username/password publishing path and forces identity-based deployment. While basic auth IS enabled, the `site_credential_password` output is a working deploy credential — treat it like an admin password.
 
@@ -152,7 +157,7 @@ After provisioning, `status.outputs` contains values consumed by users, DNS conf
 | Output | Description | Common Downstream Use |
 |--------|-------------|----------------------|
 | `default_hostname` | The app's FQDN (`{name}.azurewebsites.net`) | DNS records, upstream proxies, client configuration |
-| `identity_principal_id` | The system-assigned identity's principal ID | RBAC grants: "Storage Blob Data Contributor" for identity-based deployment storage, "Key Vault Secrets User" |
+| `identity_principal_id` | The system-assigned identity's principal ID | RBAC grants: "Key Vault Secrets User" for settings read from Key Vault, and the storage roles for system-assigned storage auth |
 | `possible_outbound_ip_addresses` | Every outbound IP the platform could ever route through (superset of the active set) | Downstream firewall allowlists that must survive scale events |
 | `custom_domain_verification_id` | The domain-ownership token | The TXT record at `asuid.{custom-domain}` when binding custom domains |
 | `site_credential_password` | The Kudu/SCM basic-auth deploy credential (secret-bearing) | CI/CD publishing while basic auth is enabled — revoke by disabling the toggle |

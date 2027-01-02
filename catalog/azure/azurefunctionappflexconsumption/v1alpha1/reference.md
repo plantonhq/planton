@@ -17,11 +17,13 @@ Flex Consumption differs from the classic Consumption/Premium models in
 three ways, and each shapes this spec:
 
   1. **Deployment storage is explicit.** The app's code package lives in
-     a blob container YOU provide (`storage_container_endpoint`), and the
-     app authenticates to it by connection string, system-assigned
-     identity, or user-assigned identity
-     (`storage_authentication_type`). There is no platform-managed
-     content share.
+     a blob container YOU provide (`storage_blob_endpoint` plus
+     `storage_container_name`), and the app authenticates to it by
+     connection string, system-assigned identity, or user-assigned
+     identity (`storage_authentication_type`). The same storage account
+     is the app's host storage (the Functions runtime's leases, timers
+     and blob-trigger receipts). There is no platform-managed content
+     share.
   2. **Scale is per-instance and configurable.** Instances have a chosen
      memory size (`instance_memory_in_mb`), a scale-out ceiling
      (`maximum_instance_count`), optional per-instance HTTP concurrency
@@ -59,8 +61,9 @@ by v2 and deliberately not modeled.
 # Maximal offline-validation manifest for
 # AzureFunctionAppFlexConsumption: every configurable arm populated
 # with literal values -- the user-assigned-identity deployment-storage
-# mode (the two live lanes prove the connection-string and
-# system-assigned modes), all scale dials with multiple always-ready
+# mode with its host-storage connection, settings of every source (a
+# value, a secret, a Key Vault reference), a registry package, all scale
+# dials with multiple always-ready
 # pools, the full site_config surface, Easy Auth v2 with EVERY identity
 # provider plus a custom OIDC entry, connection strings, sticky
 # settings, and the combined identity model. Drives validate-manifest
@@ -79,7 +82,10 @@ spec:
   functionAppName: acme-orders-flex
   servicePlanId:
     value: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.Web/serverFarms/flex-plan
-  storageContainerEndpoint: https://acmeordersflexsa.blob.core.windows.net/deployments
+  storageBlobEndpoint:
+    value: https://acmeordersflexsa.blob.core.windows.net/
+  storageContainerName:
+    value: deployments
   storageAuthenticationType: USER_ASSIGNED_IDENTITY
   storageUserAssignedIdentityId:
     value: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/orders-mi
@@ -158,9 +164,16 @@ spec:
       supportCredentials: true
     vnetRouteAllEnabled: true
   appSettings:
-    ENVIRONMENT: production
-    AAD_CLIENT_SECRET: set-me-via-key-vault-reference
-    GITHUB_CLIENT_SECRET: set-me-via-key-vault-reference
+    - name: ENVIRONMENT
+      value: production
+    - name: AAD_CLIENT_SECRET
+      valueFromKeyVault:
+        keyVaultSecretId: https://acme-orders-kv.vault.azure.net/secrets/aad-client-secret
+    - name: GITHUB_CLIENT_SECRET
+      secretValue: github-oauth-client-secret
+  package:
+    repository: acmeorders.azurecr.io/orders-functions
+    digest: sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
   connectionStrings:
     - name: orders-db
       type: SQL_AZURE
@@ -259,7 +272,8 @@ spec:
 | `spec.resourceGroup` | `string \| valueFrom` | yes |  | AzureResourceGroup (`status.outputs.resource_group_name`) |
 | `spec.functionAppName` | `string` | yes |  |  |
 | `spec.servicePlanId` | `string \| valueFrom` | yes |  | AzureServicePlan (`status.outputs.service_plan_id`) |
-| `spec.storageContainerEndpoint` | `string` | yes |  |  |
+| `spec.storageBlobEndpoint` | `string \| valueFrom` | yes |  | AzureStorageAccount (`status.outputs.primary_blob_endpoint`) |
+| `spec.storageContainerName` | `string \| valueFrom` | yes |  | AzureStorageContainer (`status.outputs.container_name`) |
 | `spec.storageAuthenticationType` | `enum` | yes |  |  |
 | `spec.storageAccessKey` | `string \| valueFrom` (sensitive) |  |  | AzureStorageAccount (`status.outputs.primary_access_key`) |
 | `spec.storageUserAssignedIdentityId` | `string \| valueFrom` |  |  | AzureUserAssignedIdentity (`status.outputs.identity_id`) |
@@ -327,7 +341,12 @@ spec:
 | `spec.siteConfig.cors.allowedOrigins` | `[]string` | yes |  |  |
 | `spec.siteConfig.cors.supportCredentials` | `bool` |  | `false` |  |
 | `spec.siteConfig.vnetRouteAllEnabled` | `bool` |  | `false` |  |
-| `spec.appSettings` | `map<string, string>` |  |  |  |
+| `spec.appSettings` | `[]AzureFunctionAppFlexConsumptionSetting` |  |  |  |
+| `spec.appSettings[].name` | `string` | yes |  |  |
+| `spec.appSettings[].value` | `string` (no secrets: use `secretValue`) |  |  |  |
+| `spec.appSettings[].secretValue` | `string` (sensitive) (by name: `valueFromKeyVault`) |  |  |  |
+| `spec.appSettings[].valueFromKeyVault` | `AzureFunctionAppFlexConsumptionKeyVaultReference` |  |  |  |
+| `spec.appSettings[].valueFromKeyVault.keyVaultSecretId` | `string` | yes |  |  |
 | `spec.connectionStrings` | `[]AzureFunctionAppFlexConsumptionConnectionString` |  |  |  |
 | `spec.connectionStrings[].name` | `string` | yes |  |  |
 | `spec.connectionStrings[].type` | `enum` | yes |  |  |
@@ -347,7 +366,7 @@ spec:
 | `spec.identity.type` | `enum` | yes |  |  |
 | `spec.identity.identityIds` | `[]string \| valueFrom` |  |  | AzureUserAssignedIdentity (`status.outputs.identity_id`) |
 | `spec.webdeployPublishBasicAuthenticationEnabled` | `bool` |  | `true` |  |
-| `spec.zipDeployFile` | `string` |  |  |  |
+| `spec.package` | [`OciPackage`](../../../_docs/types/dev.planton.shared.ocipackage.v1.OciPackage.md) |  |  |  |
 | `spec.authSettingsV2` | `AzureFunctionAppFlexConsumptionAuthSettingsV2` |  |  |  |
 | `spec.authSettingsV2.authEnabled` | `bool` |  | `false` |  |
 | `spec.authSettingsV2.runtimeVersion` | `string` |  | `~1` |  |
@@ -484,46 +503,81 @@ always-ready instances).
 - rule: {"required":true}
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureServicePlan, name: <that resource's name>, fieldPath: status.outputs.service_plan_id}}
 
-### spec.storageContainerEndpoint
+### spec.storageBlobEndpoint
 
-`string` · required
+`string | valueFrom` · required
 
-The HTTPS endpoint of the blob CONTAINER holding the app's code
-package -- Flex Consumption's deployment storage. Format:
-https://{storage-account}.blob.core.windows.net/{container}
+The blob endpoint of the storage account holding the app's
+deployment container, e.g. https://acmeordersflexsa.blob.core.windows.net/
+-- taken from the account itself (an AzureStorageAccount's
+primary_blob_endpoint output), because only the account knows its real
+endpoint: an account with partitioned DNS answers on a different
+hostname than the classic shared one. The module joins it with
+storage_container_name into the container URL Flex Consumption
+deploys from.
 
-Compose it from an AzureStorageAccount's `primary_blob_endpoint`
-output plus an AzureStorageContainer's name (the container kind
-deliberately exports no URL -- the endpoint is account-level).
-The container must exist before the app is created; the platform
-uploads the deployment package into it.
+The same account is the app's host storage: with an identity-based
+storage_authentication_type, the module points the Functions host at
+this account's blob, queue and table services by identity (see
+storage_authentication_type).
 
-- rule: storage_container_endpoint must be an https blob container URL (https://{account}.blob.core.windows.net/{container})
+- references: AzureStorageAccount (`status.outputs.primary_blob_endpoint`)
+- rule: storage_blob_endpoint must be a storage account's https blob endpoint (https://{account}.blob.core.windows.net/, or a partitioned-DNS account's https://{account}.{zone}.blob.storage.azure.net/), with no container in it
 - rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageAccount, name: <that resource's name>, fieldPath: status.outputs.primary_blob_endpoint}}
+
+### spec.storageContainerName
+
+`string | valueFrom` · required
+
+The blob container, inside the storage_blob_endpoint account, that
+holds the app's code package -- Flex Consumption's deployment storage
+(an AzureStorageContainer's container_name output). The container must
+exist before the app is created; each deploy publishes the package into
+it.
+
+- references: AzureStorageContainer (`status.outputs.container_name`)
+- rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureStorageContainer, name: <that resource's name>, fieldPath: status.outputs.container_name}}
 
 ### spec.storageAuthenticationType
 
 `enum` · required
 
-How the app authenticates to the deployment storage container.
+How the app authenticates to its storage account: the deployment
+container, and the Functions host's own storage in the same account.
 
 STORAGE_ACCOUNT_CONNECTION_STRING requires storage_access_key;
 USER_ASSIGNED_IDENTITY requires storage_user_assigned_identity_id
 (both enforced here, exactly as Azure enforces them at apply time);
-SYSTEM_ASSIGNED_IDENTITY needs neither -- grant the app's
-system-assigned identity "Storage Blob Data Contributor" on the
-storage account instead. Live-proven: ARM does NOT check that
-grant at app create -- the site object succeeds without it. The
-grant is still required before a package deploy (day-2).
+SYSTEM_ASSIGNED_IDENTITY needs neither.
+
+With a connection string, Azure writes the host's AzureWebJobsStorage
+setting from the key. With an identity, the module writes the host's
+storage connection by identity, as Azure's portal does:
+AzureWebJobsStorage__blobServiceUri, __queueServiceUri and
+__tableServiceUri (the account's services, taken from
+storage_blob_endpoint's host), AzureWebJobsStorage__credential =
+managedidentity, and, for a user-assigned identity,
+AzureWebJobsStorage__managedIdentityResourceId. Without them the host
+has no storage, and every trigger but HTTP fails.
+
+An identity needs these roles on the storage account: "Storage Blob
+Data Owner" (the host's blobs and leases; it also covers deploying the
+package), "Storage Queue Data Contributor" (blob triggers), and
+"Storage Table Data Contributor" (the host's diagnostic events). ARM
+does NOT check them at app create -- the site object succeeds without
+them -- so grant them in the same deployment (an AzureRoleAssignment
+per role on the account, for the identity's principal).
 
 - rule: {"required":true,"enum":{"definedOnly":true}}
 
 Allowed values (use exactly as shown):
 
 - `azure_function_app_flex_consumption_storage_authentication_type_unspecified` -- Not specified -- invalid; pick an explicit authentication method.
-- `STORAGE_ACCOUNT_CONNECTION_STRING` -- Authenticate with the storage account's access key (requires storage_access_key). Azure derives the connection string and manages it as the DEPLOYMENT_STORAGE_CONNECTION_STRING app setting.
-- `SYSTEM_ASSIGNED_IDENTITY` -- Authenticate as the app's system-assigned managed identity (credential-free; grant it "Storage Blob Data Contributor" on the storage account).
-- `USER_ASSIGNED_IDENTITY` -- Authenticate as a user-assigned managed identity (requires storage_user_assigned_identity_id; attach the same identity via identity.identity_ids).
+- `STORAGE_ACCOUNT_CONNECTION_STRING` -- Authenticate with the storage account's access key (requires storage_access_key). Azure derives the connection string and writes it as the DEPLOYMENT_STORAGE_CONNECTION_STRING and AzureWebJobsStorage app settings.
+- `SYSTEM_ASSIGNED_IDENTITY` -- Authenticate as the app's system-assigned managed identity (credential-free; grant it the storage roles named on storage_authentication_type). The module writes the host's storage connection by this identity.
+- `USER_ASSIGNED_IDENTITY` -- Authenticate as a user-assigned managed identity (requires storage_user_assigned_identity_id; attach the same identity via identity.identity_ids). The module writes the host's storage connection by this identity.
 
 ### spec.storageAccessKey
 
@@ -547,11 +601,11 @@ are static credential material.
 
 `string | valueFrom`
 
-The user-assigned managed identity that accesses the deployment
-storage, required when storage_authentication_type is
-USER_ASSIGNED_IDENTITY. The identity needs "Storage Blob Data
-Contributor" on the storage account, and must also be attached to
-the app via identity.identity_ids.
+The user-assigned managed identity that accesses the storage account
+(the deployment container and the host's storage), required when
+storage_authentication_type is USER_ASSIGNED_IDENTITY. The identity
+needs the storage roles named on storage_authentication_type, and must
+also be attached to the app via identity.identity_ids.
 
 - references: AzureUserAssignedIdentity (`status.outputs.identity_id`)
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AzureUserAssignedIdentity, name: <that resource's name>, fieldPath: status.outputs.identity_id}}
@@ -1229,16 +1283,77 @@ Default: false
 
 ### spec.appSettings
 
-`map<string, string>`
+`[]AzureFunctionAppFlexConsumptionSetting`
 
-Application settings (environment variables) for the Function App.
-Key-value pairs available to functions at runtime.
+Application settings: the environment variables the app's functions
+read, each a name with one source -- a literal value, a secret_value,
+or a Key Vault secret the app reads itself (value_from_key_vault).
+Auth provider secrets that auth_settings_v2 references by setting name
+live here too.
 
-Azure automatically manages several settings (AzureWebJobsStorage,
-DEPLOYMENT_STORAGE_CONNECTION_STRING, the App Insights keys) --
-user-provided settings are merged with these system settings. Auth
-provider secrets referenced by auth_settings_v2 setting names also
-live here.
+The host's own storage settings (AzureWebJobsStorage and its
+AzureWebJobsStorage__* connection) and DEPLOYMENT_STORAGE_CONNECTION_STRING
+come from storage_authentication_type, never from here; the App
+Insights connection is site_config's.
+
+- rule: an app setting takes exactly one of a literal value, a secret_value, or a value_from_key_vault
+- rule: AzureWebJobsStorage, its AzureWebJobsStorage__* connection, and DEPLOYMENT_STORAGE_CONNECTION_STRING come from storage_authentication_type (the module or Azure writes them), not from app_settings
+
+### spec.appSettings[].name
+
+`string` · required
+
+The setting's name: the environment variable the app reads.
+
+- rule: {"required":true,"string":{"minLen":"1"}}
+
+### spec.appSettings[].value
+
+`string` · no secrets
+
+A literal value. Fine for configuration; never a credential -- a
+credential goes in secret_value or value_from_key_vault.
+
+- secrets: this value is stored where anyone who can view the resource reads it, so a secret reference (`$secret/...`) here is refused -- put a secret in `secretValue`, which keeps it in a secret store the workload reads by reference
+### spec.appSettings[].secretValue
+
+`string` · sensitive
+
+A secret value this component writes as the setting's value. App
+Service encrypts it at rest with the app's other settings, and anyone
+allowed to list the app's settings reads it; the engines keep it out of
+their plans and output. A secret kept in Azure Key Vault can be read by
+the app itself instead (value_from_key_vault), so nothing but the
+reference is written here; the app's own system-assigned identity reads
+it.
+
+- by name: when the secret a reference names already lives in the organization's own Azure Key Vault and `` names exactly one user-assigned identity, a platform may put the secret's Key Vault URI in `valueFromKeyVault` instead, which that identity reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
+### spec.appSettings[].valueFromKeyVault
+
+`AzureFunctionAppFlexConsumptionKeyVaultReference`
+
+A Key Vault secret the app reads itself: the module writes the setting
+as an App Service Key Vault reference,
+`@Microsoft.KeyVault(SecretUri=<key_vault_secret_id>)`, and turns on the
+app's system-assigned identity, which is the identity a Flex app reads
+every reference with. That identity needs Key Vault Secrets User on the
+vault. It exists only once the app does, so it is granted after the app
+is created, and App Service reads the reference again when the app
+restarts. With a versionless URI, a new version reaches the app within
+24 hours, and at once on any change to the app's configuration. A
+reference App Service cannot resolve reaches the app as the literal
+reference string.
+
+### spec.appSettings[].valueFromKeyVault.keyVaultSecretId
+
+`string` · required
+
+Key Vault secret URI:
+https://{vault-name}.vault.azure.net/secrets/{secret-name}
+(versionless -- tracks the latest version) or with an explicit version:
+https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+
+- rule: {"required":true,"string":{"minLen":"1"}}
 
 ### spec.connectionStrings
 
@@ -1426,7 +1541,14 @@ for Flex Consumption apps.
 Managed identity configuration for the Function App.
 Enables the app to authenticate with Azure services (Key Vault,
 Storage, ACR, etc.) without managing credentials. Identity-based
-deployment storage authentication also rides on this block.
+storage authentication also rides on this block.
+
+A Flex app reads every Key Vault reference in its settings with its
+SYSTEM-ASSIGNED identity (its provider can't point the reads at
+another identity), so when any app setting reads Key Vault
+(value_from_key_vault), the module turns that identity on: no block
+becomes SYSTEM_ASSIGNED, and USER_ASSIGNED becomes
+SYSTEM_AND_USER_ASSIGNED with the same identity_ids.
 
 - rule: identity_ids is required when type includes USER_ASSIGNED, and must be empty for SYSTEM_ASSIGNED
 
@@ -1472,15 +1594,30 @@ Default: true (Azure's own default; flip to false to harden)
 
 - default: `true`
 
-### spec.zipDeployFile
+### spec.package
 
-`string`
+[`OciPackage`](../../../_docs/types/dev.planton.shared.ocipackage.v1.OciPackage.md)
 
-Path to a local ZIP package to deploy on create/update (one-shot
-zip deploy through the publishing endpoint). Primarily useful for
-simple pipelines that produce a build artifact next to the manifest;
-most production deployments push code through CI/CD instead.
-Write-only: Azure never returns it, so imports cannot recover it.
+The app's code package as a zip stored in an OCI registry, named by
+repository and digest: the zip a build pushed once, deployed as the
+same bytes to every environment. Push it with any OCI client as a
+single-layer artifact, e.g. `oras push
+northmere.azurecr.io/claims-fnol:1.4.0 app.zip`, and copy the digest
+the push prints. Lay the zip out as Azure Functions runs it: host.json
+at the root, with the language's dependencies already installed for
+Linux (Flex Consumption runs no build of its own).
+
+Before the engine runs, the deploy machine pulls it with its own
+registry credentials (`docker login` or a credential helper; on the
+platform, the service's registry connection), and the module publishes
+it to the app through the publishing endpoint (zip deploy), which
+places it in the deployment container. A new digest publishes again;
+the same digest plans no change. Flex has no deployment slots: the
+package is live as soon as it is published. Azure never returns it,
+so an import leaves it unset, and the next apply that names one
+publishes it.
+
+Its fields are described once, on the [OciPackage](../../../_docs/types/dev.planton.shared.ocipackage.v1.OciPackage.md) page.
 
 ### spec.authSettingsV2
 
@@ -2075,6 +2212,7 @@ Policy governance rules that filter or group by them. Updatable in place.
 
 ## Validation Rules
 
+- `flex_setting_names_unique`: app_settings names must be unique: App Service keeps one value per setting name
 - `flex_storage_key_required_for_connection_string`: storage_access_key is required when storage_authentication_type is STORAGE_ACCOUNT_CONNECTION_STRING
 - `flex_storage_uami_required_for_user_assigned`: storage_user_assigned_identity_id is required when storage_authentication_type is USER_ASSIGNED_IDENTITY
 - `flex_vnet_route_all_requires_subnet`: site_config.vnet_route_all_enabled requires virtual_network_subnet_id (there is no VNet to route through otherwise)
@@ -2104,6 +2242,8 @@ Fields that can point at another resource's outputs:
 |---|---|---|
 | `spec.resourceGroup` | AzureResourceGroup | `status.outputs.resource_group_name` |
 | `spec.servicePlanId` | AzureServicePlan | `status.outputs.service_plan_id` |
+| `spec.storageBlobEndpoint` | AzureStorageAccount | `status.outputs.primary_blob_endpoint` |
+| `spec.storageContainerName` | AzureStorageContainer | `status.outputs.container_name` |
 | `spec.storageAccessKey` | AzureStorageAccount | `status.outputs.primary_access_key` |
 | `spec.storageUserAssignedIdentityId` | AzureUserAssignedIdentity | `status.outputs.identity_id` |
 | `spec.siteConfig.ipRestrictions[].virtualNetworkSubnetId` | AzureSubnet | `status.outputs.subnet_id` |

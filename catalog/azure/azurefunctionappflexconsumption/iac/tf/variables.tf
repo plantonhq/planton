@@ -18,7 +18,8 @@ variable "spec" {
     resource_group                    = string
     function_app_name                 = string
     service_plan_id                   = string
-    storage_container_endpoint        = string
+    storage_blob_endpoint             = string
+    storage_container_name            = string
     storage_authentication_type       = string
     storage_access_key                = optional(string, "")
     storage_user_assigned_identity_id = optional(string, "")
@@ -94,7 +95,14 @@ variable "spec" {
       }))
       vnet_route_all_enabled = optional(bool)
     })
-    app_settings = optional(map(string), {})
+    app_settings = optional(list(object({
+      name         = string
+      value        = optional(string)
+      secret_value = optional(string)
+      value_from_key_vault = optional(object({
+        key_vault_secret_id = string
+      }))
+    })), [])
     connection_strings = optional(list(object({
       name  = string
       type  = string
@@ -117,7 +125,10 @@ variable "spec" {
       identity_ids = optional(list(string), [])
     }))
     webdeploy_publish_basic_authentication_enabled = optional(bool)
-    zip_deploy_file                                = optional(string, "")
+    package = optional(object({
+      repository = string
+      digest     = string
+    }))
     auth_settings_v2 = optional(object({
       auth_enabled                            = optional(bool)
       runtime_version                         = optional(string)

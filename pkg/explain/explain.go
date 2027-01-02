@@ -133,6 +133,14 @@ type Field struct {
 	// e.g. "keyVaultReferenceIdentityId"); empty for a store whose grant
 	// rides in the sibling.
 	SecretByNameReader string `json:"secretByNameReader,omitempty"`
+	// SecretByNameReaderSystemIdentityOf is set instead of
+	// SecretByNameReader when the workload's own system-assigned identity
+	// reads a by-name secret (the mark's reader_system_identity_of): the
+	// output, as its JSON name on status.outputs, holding the workload's
+	// resource id (e.g. "functionAppId"). A platform grants that identity
+	// read access right after each apply, since it exists only once the
+	// workload does.
+	SecretByNameReaderSystemIdentityOf string `json:"secretByNameReaderSystemIdentityOf,omitempty"`
 	// SecretByNameSiblingNamesIdentity is whether the sibling itself names
 	// the identity that reads the secret (a Container App's Key Vault
 	// reference names it per secret; an App Service setting's does not, the

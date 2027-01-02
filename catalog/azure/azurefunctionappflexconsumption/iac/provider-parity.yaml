@@ -23,16 +23,24 @@ resources:
         arg: site_config.ip_restriction
       - spec: spec.site_config.scm_ip_restrictions
         arg: site_config.scm_ip_restriction
-      # headers is an ATTRIBUTE-mode argument in the provider: one schema
-      # argument carrying the four x_* filter lists. The spec's
-      # x_forwarded_for leaf maps onto it; the three sibling leaves are
-      # recorded under specExclusions (one judgment per argument -- the
-      # exposed_port fan-in precedent, pending the upstream fan-in
-      # grammar).
+      # The four header filters under each restriction's headers, matched
+      # leaf by leaf through the plural list renames above.
       - spec: spec.site_config.ip_restrictions.headers.x_forwarded_for
-        arg: site_config.ip_restriction.headers
+        arg: site_config.ip_restriction.headers.x_forwarded_for
+      - spec: spec.site_config.ip_restrictions.headers.x_forwarded_host
+        arg: site_config.ip_restriction.headers.x_forwarded_host
+      - spec: spec.site_config.ip_restrictions.headers.x_azure_fdid
+        arg: site_config.ip_restriction.headers.x_azure_fdid
+      - spec: spec.site_config.ip_restrictions.headers.x_fd_health_probe
+        arg: site_config.ip_restriction.headers.x_fd_health_probe
       - spec: spec.site_config.scm_ip_restrictions.headers.x_forwarded_for
-        arg: site_config.scm_ip_restriction.headers
+        arg: site_config.scm_ip_restriction.headers.x_forwarded_for
+      - spec: spec.site_config.scm_ip_restrictions.headers.x_forwarded_host
+        arg: site_config.scm_ip_restriction.headers.x_forwarded_host
+      - spec: spec.site_config.scm_ip_restrictions.headers.x_azure_fdid
+        arg: site_config.scm_ip_restriction.headers.x_azure_fdid
+      - spec: spec.site_config.scm_ip_restrictions.headers.x_fd_health_probe
+        arg: site_config.scm_ip_restriction.headers.x_fd_health_probe
       - spec: spec.connection_strings
         arg: connection_string
       # The App Insights connection string is a top-level typed reference
@@ -41,6 +49,31 @@ resources:
       # travel as app settings on the wire.
       - spec: spec.application_insights_connection_string
         arg: site_config.application_insights_connection_string
+      # The deployment container's URL is joined by the module from the
+      # account's own blob endpoint and the container's name, two typed
+      # references (only the account knows its real endpoint).
+      - spec: spec.storage_blob_endpoint
+        arg: storage_container_endpoint
+      - spec: spec.storage_container_name
+        arg: storage_container_endpoint
+      # The package staged from its OCI registry is the local zip the
+      # provider publishes, at the path the staging step writes
+      # (pkg/iac/stagedassets), named by its digest.
+      - spec: spec.package.repository
+        arg: zip_deploy_file
+      - spec: spec.package.digest
+        arg: zip_deploy_file
+      # Each setting is a name with one source; the module renders the map
+      # App Service takes (a Key Vault source as an App Service Key Vault
+      # reference, a secret as a sensitive value).
+      - spec: spec.app_settings.name
+        arg: app_settings
+      - spec: spec.app_settings.value
+        arg: app_settings
+      - spec: spec.app_settings.secret_value
+        arg: app_settings
+      - spec: spec.app_settings.value_from_key_vault.key_vault_secret_id
+        arg: app_settings
     exclusions:
       # Single legal value ("blobContainer" is the vocabulary's only
       # token) -- the spec omits the choice that isn't one; both engines
@@ -63,31 +96,3 @@ resources:
       - arg: site_config.container_registry_managed_identity_client_id
         reason: dead write on this resource -- the flex expand never sends it; the ACR managed-identity toggle is modeled
 
-# Spec leaves that render into an attribute-mode provider argument
-# alongside a mapped sibling (the exposed_port fan-in precedent: one
-# judgment per argument until the manifest grammar grows a fan-in form).
-specExclusions:
-  - field: spec.site_config.ip_restrictions.headers.x_forwarded_host
-    reason: >-
-      Renders into the attribute-mode headers argument alongside its
-      mapped x_forwarded_for sibling.
-  - field: spec.site_config.ip_restrictions.headers.x_azure_fdid
-    reason: >-
-      Renders into the attribute-mode headers argument alongside its
-      mapped x_forwarded_for sibling.
-  - field: spec.site_config.ip_restrictions.headers.x_fd_health_probe
-    reason: >-
-      Renders into the attribute-mode headers argument alongside its
-      mapped x_forwarded_for sibling.
-  - field: spec.site_config.scm_ip_restrictions.headers.x_forwarded_host
-    reason: >-
-      Renders into the attribute-mode headers argument alongside its
-      mapped x_forwarded_for sibling.
-  - field: spec.site_config.scm_ip_restrictions.headers.x_azure_fdid
-    reason: >-
-      Renders into the attribute-mode headers argument alongside its
-      mapped x_forwarded_for sibling.
-  - field: spec.site_config.scm_ip_restrictions.headers.x_fd_health_probe
-    reason: >-
-      Renders into the attribute-mode headers argument alongside its
-      mapped x_forwarded_for sibling.

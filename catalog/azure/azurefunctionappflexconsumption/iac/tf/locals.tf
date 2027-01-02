@@ -36,6 +36,69 @@ locals {
   }
   storage_authentication_type = local.storage_authentication_type_map[var.spec.storage_authentication_type]
 
+  # The deployment container's URL, joined from the account's own blob
+  # endpoint and the container's name (the container kind exports no URL:
+  # only the account knows its real endpoint).
+  storage_blob_endpoint      = trimsuffix(var.spec.storage_blob_endpoint, "/")
+  storage_container_endpoint = "${local.storage_blob_endpoint}/${var.spec.storage_container_name}"
+
+  # The Functions host's own storage. With a connection string the provider
+  # writes AzureWebJobsStorage from the key; with an identity it writes
+  # nothing, so the module writes the host's connection by identity, as
+  # Azure's portal does: the account's blob, queue and table services (the
+  # blob endpoint's host with its service swapped, which holds for
+  # partitioned-DNS and sovereign accounts too), the managed-identity
+  # credential, and the user-assigned identity when it is one. The provider
+  # reads these back as ordinary settings, so a refresh stays clean.
+  storage_uses_identity = var.spec.storage_authentication_type != "STORAGE_ACCOUNT_CONNECTION_STRING"
+  host_storage_settings = local.storage_uses_identity ? merge(
+    {
+      "AzureWebJobsStorage__blobServiceUri"  = local.storage_blob_endpoint
+      "AzureWebJobsStorage__queueServiceUri" = replace(local.storage_blob_endpoint, ".blob.", ".queue.")
+      "AzureWebJobsStorage__tableServiceUri" = replace(local.storage_blob_endpoint, ".blob.", ".table.")
+      "AzureWebJobsStorage__credential"      = "managedidentity"
+    },
+    var.spec.storage_authentication_type == "USER_ASSIGNED_IDENTITY" ? {
+      "AzureWebJobsStorage__managedIdentityResourceId" = var.spec.storage_user_assigned_identity_id
+    } : {},
+  ) : {}
+
+  # Each app setting takes one source. A value_from_key_vault becomes an App
+  # Service Key Vault reference, which a Flex app resolves with its
+  # system-assigned identity; a secret_value is written as the setting's
+  # value and marked sensitive, which hides the whole settings map in the
+  # plan (App Service takes the settings as one map); a value is written as
+  # is. The host's storage settings join last (the spec refuses their
+  # names).
+  authored_app_settings = {
+    for setting in var.spec.app_settings : setting.name => (
+      setting.value_from_key_vault != null
+      ? "@Microsoft.KeyVault(SecretUri=${setting.value_from_key_vault.key_vault_secret_id})"
+      : (setting.secret_value != null && setting.secret_value != ""
+        ? sensitive(setting.secret_value)
+      : coalesce(setting.value, ""))
+    )
+  }
+  merged_app_settings = merge(local.authored_app_settings, local.host_storage_settings)
+
+  # A Flex app reads every Key Vault reference with its system-assigned
+  # identity (the provider can't point the reads at another one), so a
+  # setting that reads Key Vault turns that identity on: no identity block
+  # becomes SystemAssigned, and UserAssigned gains it.
+  reads_key_vault = anytrue([for setting in var.spec.app_settings : setting.value_from_key_vault != null])
+  identity_type = (
+    var.spec.identity == null
+    ? (local.reads_key_vault ? "SYSTEM_ASSIGNED" : null)
+    : (local.reads_key_vault && var.spec.identity.type == "USER_ASSIGNED" ? "SYSTEM_AND_USER_ASSIGNED" : var.spec.identity.type)
+  )
+  identity_ids = var.spec.identity != null ? var.spec.identity.identity_ids : []
+
+  # The code package: the zip the deploy machine staged from its OCI
+  # registry before the engine ran, at the path stagedpath.PackagePath
+  # spells. The digest is in the name, so a new package is a new path, and
+  # the provider publishes exactly when zip_deploy_file's value changes.
+  package_path = var.spec.package != null ? "./.planton-assets/package-${trimprefix(var.spec.package.digest, "sha256:")}.zip" : null
+
   runtime_name_map = {
     "NODE"            = "node"
     "DOTNET_ISOLATED" = "dotnet-isolated"

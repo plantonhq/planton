@@ -4,6 +4,7 @@ import (
 	"github.com/pkg/errors"
 	azurefunctionappflexconsumptionv1alpha1 "github.com/plantonhq/planton/catalog/azure/azurefunctionappflexconsumption/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/azure/pulumiazureprovider"
+	"github.com/plantonhq/planton/pkg/iac/stagedassets/stagedpath"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	"github.com/pulumi/pulumi-azure/sdk/v6/go/azure/appservice"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -35,7 +36,7 @@ func Resources(ctx *pulumi.Context, iacInput *azurefunctionappflexconsumptionv1a
 		// single legal value, so the spec omits it and the module sends
 		// the constant.
 		StorageContainerType:     pulumi.String("blobContainer"),
-		StorageContainerEndpoint: pulumi.String(spec.StorageContainerEndpoint),
+		StorageContainerEndpoint: pulumi.String(storageContainerEndpoint(spec)),
 
 		// The per-mode requiredness (key with connection-string auth,
 		// identity id with user-assigned auth) is spec-enforced,
@@ -146,14 +147,21 @@ func Resources(ctx *pulumi.Context, iacInput *azurefunctionappflexconsumptionv1a
 	}
 	functionAppArgs.WebdeployPublishBasicAuthenticationEnabled = pulumi.BoolPtr(webdeployBasicAuth)
 
-	if spec.ZipDeployFile != "" {
-		functionAppArgs.ZipDeployFile = pulumi.StringPtr(spec.ZipDeployFile)
+	// The code package: the zip the deploy machine staged from its OCI
+	// registry before the program ran, at the path stagedpath.PackagePath
+	// names. The digest is in the path, so a new package is a new path, and
+	// the provider publishes exactly when zip_deploy_file's value changes.
+	// The program only names the path; the provider reads the file when it
+	// publishes, never on a destroy. Mirrors the OpenTofu module's
+	// package_path local.
+	if spec.Package != nil {
+		functionAppArgs.ZipDeployFile = pulumi.StringPtr(stagedpath.PackagePath(spec.Package.GetDigest()))
 	}
 
-	// App settings; auth provider secrets referenced by setting name land
-	// here too.
-	if len(spec.AppSettings) > 0 {
-		functionAppArgs.AppSettings = pulumi.ToStringMap(spec.AppSettings)
+	// App settings (auth provider secrets referenced by setting name land
+	// here too), and the host's storage connection in identity modes.
+	if settings := appSettingsMap(spec); len(settings) > 0 {
+		functionAppArgs.AppSettings = settings
 	}
 
 	if len(spec.ConnectionStrings) > 0 {
@@ -172,8 +180,8 @@ func Resources(ctx *pulumi.Context, iacInput *azurefunctionappflexconsumptionv1a
 		functionAppArgs.StickySettings = stickyArgs
 	}
 
-	if spec.Identity != nil {
-		functionAppArgs.Identity = buildIdentity(spec.Identity)
+	if identity, ok := identityType(spec); ok {
+		functionAppArgs.Identity = buildIdentity(identity, spec.Identity.GetIdentityIds())
 	}
 
 	if spec.AuthSettingsV2 != nil {
@@ -399,14 +407,14 @@ func buildSiteConfig(spec *azurefunctionappflexconsumptionv1alpha1.AzureFunction
 // Identity
 // ---------------------------------------------------------------------------
 
-func buildIdentity(spec *azurefunctionappflexconsumptionv1alpha1.AzureFunctionAppFlexConsumptionIdentity) *appservice.AppFlexConsumptionIdentityArgs {
+func buildIdentity(identityType azurefunctionappflexconsumptionv1alpha1.AzureFunctionAppFlexConsumptionIdentityType, identityIds []*foreignkeyv1.StringValueOrRef) *appservice.AppFlexConsumptionIdentityArgs {
 	identity := &appservice.AppFlexConsumptionIdentityArgs{
-		Type: pulumi.String(identityTypeStrings[spec.Type]),
+		Type: pulumi.String(identityTypeStrings[identityType]),
 	}
 
-	if len(spec.IdentityIds) > 0 {
-		ids := make(pulumi.StringArray, 0, len(spec.IdentityIds))
-		for _, ref := range spec.IdentityIds {
+	if len(identityIds) > 0 {
+		ids := make(pulumi.StringArray, 0, len(identityIds))
+		for _, ref := range identityIds {
 			ids = append(ids, pulumi.String(ref.GetValue()))
 		}
 		identity.IdentityIds = ids

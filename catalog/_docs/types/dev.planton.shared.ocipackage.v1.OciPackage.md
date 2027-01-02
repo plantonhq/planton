@@ -61,3 +61,4 @@ Example: "sha256:9f2c6b0e8d1a4f3e7b5c2a9d8e6f4a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1
 ## Used By
 
 - AwsLambda
+- AzureFunctionAppFlexConsumption

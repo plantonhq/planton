@@ -4,6 +4,7 @@ package dev.planton.azure.azurefunctionappflexconsumption.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/ocipackage/v1/oci_package.proto";
 import "shared/options/options.proto";
 
 // **AzureFunctionAppFlexConsumptionSpec** defines the configuration for
@@ -15,11 +16,13 @@ import "shared/options/options.proto";
 // three ways, and each shapes this spec:
 //
 //   1. **Deployment storage is explicit.** The app's code package lives in
-//      a blob container YOU provide (`storage_container_endpoint`), and the
-//      app authenticates to it by connection string, system-assigned
-//      identity, or user-assigned identity
-//      (`storage_authentication_type`). There is no platform-managed
-//      content share.
+//      a blob container YOU provide (`storage_blob_endpoint` plus
+//      `storage_container_name`), and the app authenticates to it by
+//      connection string, system-assigned identity, or user-assigned
+//      identity (`storage_authentication_type`). The same storage account
+//      is the app's host storage (the Functions runtime's leases, timers
+//      and blob-trigger receipts). There is no platform-managed content
+//      share.
 //   2. **Scale is per-instance and configurable.** Instances have a chosen
 //      memory size (`instance_memory_in_mb`), a scale-out ceiling
 //      (`maximum_instance_count`), optional per-instance HTTP concurrency
@@ -105,35 +108,69 @@ message AzureFunctionAppFlexConsumptionSpec {
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.service_plan_id"
   ];
 
-  // The HTTPS endpoint of the blob CONTAINER holding the app's code
-  // package -- Flex Consumption's deployment storage. Format:
-  // https://{storage-account}.blob.core.windows.net/{container}
+  // The blob endpoint of the storage account holding the app's
+  // deployment container, e.g. https://acmeordersflexsa.blob.core.windows.net/
+  // -- taken from the account itself (an AzureStorageAccount's
+  // primary_blob_endpoint output), because only the account knows its real
+  // endpoint: an account with partitioned DNS answers on a different
+  // hostname than the classic shared one. The module joins it with
+  // storage_container_name into the container URL Flex Consumption
+  // deploys from.
   //
-  // Compose it from an AzureStorageAccount's `primary_blob_endpoint`
-  // output plus an AzureStorageContainer's name (the container kind
-  // deliberately exports no URL -- the endpoint is account-level).
-  // The container must exist before the app is created; the platform
-  // uploads the deployment package into it.
-  string storage_container_endpoint = 5 [
+  // The same account is the app's host storage: with an identity-based
+  // storage_authentication_type, the module points the Functions host at
+  // this account's blob, queue and table services by identity (see
+  // storage_authentication_type).
+  dev.planton.shared.foreignkey.v1.StringValueOrRef storage_blob_endpoint = 5 [
     (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = AzureStorageAccount,
+    (dev.planton.shared.foreignkey.v1.containment_exempt) = true,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.primary_blob_endpoint",
     (buf.validate.field).cel = {
-      id: "storage_container_endpoint_format"
-      message: "storage_container_endpoint must be an https blob container URL (https://{account}.blob.core.windows.net/{container})"
-      expression: "this.matches('^https://[^/.]+\\\\.[^/]+/.+$')"
+      id: "storage_blob_endpoint_format"
+      message: "storage_blob_endpoint must be a storage account's https blob endpoint (https://{account}.blob.core.windows.net/, or a partitioned-DNS account's https://{account}.{zone}.blob.storage.azure.net/), with no container in it"
+      expression: "!has(this.value) || this.value.matches('^https://[^/.]+\\\\.([^/.]+\\\\.)?blob\\\\.[^/]+/?$')"
     }
   ];
 
-  // How the app authenticates to the deployment storage container.
+  // The blob container, inside the storage_blob_endpoint account, that
+  // holds the app's code package -- Flex Consumption's deployment storage
+  // (an AzureStorageContainer's container_name output). The container must
+  // exist before the app is created; each deploy publishes the package into
+  // it.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef storage_container_name = 6 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = AzureStorageContainer,
+    (dev.planton.shared.foreignkey.v1.containment_exempt) = true,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.container_name"
+  ];
+
+  // How the app authenticates to its storage account: the deployment
+  // container, and the Functions host's own storage in the same account.
   //
   // STORAGE_ACCOUNT_CONNECTION_STRING requires storage_access_key;
   // USER_ASSIGNED_IDENTITY requires storage_user_assigned_identity_id
   // (both enforced here, exactly as Azure enforces them at apply time);
-  // SYSTEM_ASSIGNED_IDENTITY needs neither -- grant the app's
-  // system-assigned identity "Storage Blob Data Contributor" on the
-  // storage account instead. Live-proven: ARM does NOT check that
-  // grant at app create -- the site object succeeds without it. The
-  // grant is still required before a package deploy (day-2).
-  AzureFunctionAppFlexConsumptionStorageAuthenticationType storage_authentication_type = 6 [
+  // SYSTEM_ASSIGNED_IDENTITY needs neither.
+  //
+  // With a connection string, Azure writes the host's AzureWebJobsStorage
+  // setting from the key. With an identity, the module writes the host's
+  // storage connection by identity, as Azure's portal does:
+  // AzureWebJobsStorage__blobServiceUri, __queueServiceUri and
+  // __tableServiceUri (the account's services, taken from
+  // storage_blob_endpoint's host), AzureWebJobsStorage__credential =
+  // managedidentity, and, for a user-assigned identity,
+  // AzureWebJobsStorage__managedIdentityResourceId. Without them the host
+  // has no storage, and every trigger but HTTP fails.
+  //
+  // An identity needs these roles on the storage account: "Storage Blob
+  // Data Owner" (the host's blobs and leases; it also covers deploying the
+  // package), "Storage Queue Data Contributor" (blob triggers), and
+  // "Storage Table Data Contributor" (the host's diagnostic events). ARM
+  // does NOT check them at app create -- the site object succeeds without
+  // them -- so grant them in the same deployment (an AzureRoleAssignment
+  // per role on the account, for the identity's principal).
+  AzureFunctionAppFlexConsumptionStorageAuthenticationType storage_authentication_type = 7 [
     (buf.validate.field).required = true,
     (buf.validate.field).enum.defined_only = true
   ];
@@ -148,25 +185,25 @@ message AzureFunctionAppFlexConsumptionSpec {
   // wire field is not marked so upstream). Prefer an identity-based
   // storage_authentication_type where the workload supports it -- keys
   // are static credential material.
-  dev.planton.shared.foreignkey.v1.StringValueOrRef storage_access_key = 7 [
+  dev.planton.shared.foreignkey.v1.StringValueOrRef storage_access_key = 8 [
     (dev.planton.shared.options.sensitive) = true,
     (dev.planton.shared.foreignkey.v1.default_kind) = AzureStorageAccount,
     (dev.planton.shared.foreignkey.v1.containment_exempt) = true,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.primary_access_key"
   ];
 
-  // The user-assigned managed identity that accesses the deployment
-  // storage, required when storage_authentication_type is
-  // USER_ASSIGNED_IDENTITY. The identity needs "Storage Blob Data
-  // Contributor" on the storage account, and must also be attached to
-  // the app via identity.identity_ids.
-  dev.planton.shared.foreignkey.v1.StringValueOrRef storage_user_assigned_identity_id = 8 [
+  // The user-assigned managed identity that accesses the storage account
+  // (the deployment container and the host's storage), required when
+  // storage_authentication_type is USER_ASSIGNED_IDENTITY. The identity
+  // needs the storage roles named on storage_authentication_type, and must
+  // also be attached to the app via identity.identity_ids.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef storage_user_assigned_identity_id = 9 [
     (dev.planton.shared.foreignkey.v1.default_kind) = AzureUserAssignedIdentity,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.identity_id"
   ];
 
   // The language runtime the app's functions run on.
-  AzureFunctionAppFlexConsumptionRuntimeName runtime_name = 9 [
+  AzureFunctionAppFlexConsumptionRuntimeName runtime_name = 10 [
     (buf.validate.field).required = true,
     (buf.validate.field).enum.defined_only = true
   ];
@@ -176,7 +213,7 @@ message AzureFunctionAppFlexConsumptionSpec {
   // is accepted here and validated by Azure at apply time. Current
   // examples: node "20"/"22", python "3.11"/"3.12", java "11"/"17"/"21",
   // dotnet-isolated "8.0"/"9.0", powershell "7.4".
-  string runtime_version = 10 [
+  string runtime_version = 11 [
     (buf.validate.field).required = true,
     (buf.validate.field).string.min_len = 1
   ];
@@ -184,7 +221,7 @@ message AzureFunctionAppFlexConsumptionSpec {
   // Memory available to EACH instance, in MB. Azure offers fixed sizes
   // (currently 512, 2048, and 4096); the accepted set is validated by
   // Azure at apply time. Unset deploys 2048.
-  optional int32 instance_memory_in_mb = 11 [(dev.planton.shared.options.default) = "2048"];
+  optional int32 instance_memory_in_mb = 12 [(dev.planton.shared.options.default) = "2048"];
 
   // The scale-out ceiling -- the maximum number of instances the app can
   // fan out to. Range 1-1000. Unset deploys 100.
@@ -193,7 +230,7 @@ message AzureFunctionAppFlexConsumptionSpec {
   // ceiling (Azure enforces it at apply time with "the total number of
   // always-ready instances should not exceed the maximum scale out
   // limit" -- a sum constraint manifest validation cannot express).
-  optional int32 maximum_instance_count = 12 [
+  optional int32 maximum_instance_count = 13 [
     (dev.planton.shared.options.default) = "100",
     (buf.validate.field).int32 = {
       gte: 1
@@ -204,7 +241,7 @@ message AzureFunctionAppFlexConsumptionSpec {
   // Concurrent HTTP requests each instance handles before Azure scales
   // out further. Range 1-1000. Unset lets Azure pick the runtime's
   // default concurrency for the chosen instance memory size.
-  optional int32 http_concurrency = 13 [(buf.validate.field).int32 = {
+  optional int32 http_concurrency = 14 [(buf.validate.field).int32 = {
     gte: 1
     lte: 1000
   }];
@@ -214,39 +251,41 @@ message AzureFunctionAppFlexConsumptionSpec {
   // ("http", "durable", "blob", or "function:{functionName}") and how
   // many instances stay warm for it. Always-ready instances bill for
   // their uptime (the app's only idle cost).
-  repeated AzureFunctionAppFlexConsumptionAlwaysReady always_ready = 14;
+  repeated AzureFunctionAppFlexConsumptionAlwaysReady always_ready = 15;
 
   // Site-level configuration: App Insights wiring, access restrictions,
   // TLS floors, CORS, health checks, and operational toggles.
-  AzureFunctionAppFlexConsumptionSiteConfig site_config = 15 [(buf.validate.field).required = true];
+  AzureFunctionAppFlexConsumptionSiteConfig site_config = 16 [(buf.validate.field).required = true];
 
-  // Application settings (environment variables) for the Function App.
-  // Key-value pairs available to functions at runtime.
+  // Application settings: the environment variables the app's functions
+  // read, each a name with one source -- a literal value, a secret_value,
+  // or a Key Vault secret the app reads itself (value_from_key_vault).
+  // Auth provider secrets that auth_settings_v2 references by setting name
+  // live here too.
   //
-  // Azure automatically manages several settings (AzureWebJobsStorage,
-  // DEPLOYMENT_STORAGE_CONNECTION_STRING, the App Insights keys) --
-  // user-provided settings are merged with these system settings. Auth
-  // provider secrets referenced by auth_settings_v2 setting names also
-  // live here.
-  map<string, string> app_settings = 16;
+  // The host's own storage settings (AzureWebJobsStorage and its
+  // AzureWebJobsStorage__* connection) and DEPLOYMENT_STORAGE_CONNECTION_STRING
+  // come from storage_authentication_type, never from here; the App
+  // Insights connection is site_config's.
+  repeated AzureFunctionAppFlexConsumptionSetting app_settings = 17;
 
   // Named connection strings for database and service connections.
   // Each connection string has a name, type, and value. The type
   // determines how Azure exposes the connection in the runtime
   // environment.
-  repeated AzureFunctionAppFlexConsumptionConnectionString connection_strings = 17;
+  repeated AzureFunctionAppFlexConsumptionConnectionString connection_strings = 18;
 
   // Settings pinned to the production slot during slot swaps.
   // Named app settings and connection strings listed here do NOT move
   // with the app content when a staging slot is swapped into production.
-  AzureFunctionAppFlexConsumptionStickySettings sticky_settings = 18;
+  AzureFunctionAppFlexConsumptionStickySettings sticky_settings = 19;
 
   // Application Insights connection string for APM telemetry.
   // When provided, Azure automatically configures the Function App to
   // send telemetry (requests, dependencies, exceptions, traces) to
   // Application Insights. This is the recommended way to monitor
   // Function Apps (the legacy instrumentation key lives in site_config).
-  dev.planton.shared.foreignkey.v1.StringValueOrRef application_insights_connection_string = 19 [
+  dev.planton.shared.foreignkey.v1.StringValueOrRef application_insights_connection_string = 20 [
     (dev.planton.shared.options.sensitive_exempt_reason) = "Foreign-key reference to an AzureApplicationInsights output (the connection string is sourced from the referenced resource, not a user-supplied secret literal).",
     (dev.planton.shared.foreignkey.v1.default_kind) = AzureApplicationInsights,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.connection_string"
@@ -256,14 +295,14 @@ message AzureFunctionAppFlexConsumptionSpec {
   // When true, all HTTP requests are redirected to HTTPS.
   //
   // Default: true (secure by default, unlike the Azure API default of false)
-  optional bool https_only = 20 [(dev.planton.shared.options.default) = "true"];
+  optional bool https_only = 21 [(dev.planton.shared.options.default) = "true"];
 
   // Enable or disable public network access to the Function App.
   // When false, the Function App is only accessible via Private
   // Endpoints.
   //
   // Default: true
-  optional bool public_network_access_enabled = 21 [(dev.planton.shared.options.default) = "true"];
+  optional bool public_network_access_enabled = 22 [(dev.planton.shared.options.default) = "true"];
 
   // Enable or disable the Function App.
   // When false, the app is stopped and does not run functions, but the
@@ -271,31 +310,31 @@ message AzureFunctionAppFlexConsumptionSpec {
   // without deleting it.
   //
   // Default: true
-  optional bool enabled = 22 [(dev.planton.shared.options.default) = "true"];
+  optional bool enabled = 23 [(dev.planton.shared.options.default) = "true"];
 
   // Enable client certificate authentication (mutual TLS).
   // When true, clients must present a valid certificate to access the
   // app (subject to client_certificate_mode).
   //
   // Default: false
-  optional bool client_certificate_enabled = 23 [(dev.planton.shared.options.default) = "false"];
+  optional bool client_certificate_enabled = 24 [(dev.planton.shared.options.default) = "false"];
 
   // Client certificate mode -- how strictly client certificates are
   // enforced when client_certificate_enabled is true. Unset deploys
   // OPTIONAL (certificate requested but not required).
-  AzureFunctionAppFlexConsumptionClientCertificateMode client_certificate_mode = 24 [(buf.validate.field).enum.defined_only = true];
+  AzureFunctionAppFlexConsumptionClientCertificateMode client_certificate_mode = 25 [(buf.validate.field).enum.defined_only = true];
 
   // Paths excluded from client certificate validation.
   // Semicolon-separated list of paths where client certificates are not
   // required. Example: "/api/health;/api/status"
-  string client_certificate_exclusion_paths = 25;
+  string client_certificate_exclusion_paths = 26;
 
   // The subnet ID for VNet integration. When provided, the Function
   // App's outbound traffic routes through this subnet, enabling access
   // to VNet-connected resources (databases, Redis, etc.) without public
   // endpoints. The subnet must be delegated to Microsoft.App/environments
   // for Flex Consumption apps.
-  dev.planton.shared.foreignkey.v1.StringValueOrRef virtual_network_subnet_id = 26 [
+  dev.planton.shared.foreignkey.v1.StringValueOrRef virtual_network_subnet_id = 27 [
     (dev.planton.shared.foreignkey.v1.default_kind) = AzureSubnet,
     (dev.planton.shared.foreignkey.v1.containment_exempt) = true,
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.subnet_id"
@@ -304,8 +343,15 @@ message AzureFunctionAppFlexConsumptionSpec {
   // Managed identity configuration for the Function App.
   // Enables the app to authenticate with Azure services (Key Vault,
   // Storage, ACR, etc.) without managing credentials. Identity-based
-  // deployment storage authentication also rides on this block.
-  AzureFunctionAppFlexConsumptionIdentity identity = 27;
+  // storage authentication also rides on this block.
+  //
+  // A Flex app reads every Key Vault reference in its settings with its
+  // SYSTEM-ASSIGNED identity (its provider can't point the reads at
+  // another identity), so when any app setting reads Key Vault
+  // (value_from_key_vault), the module turns that identity on: no block
+  // becomes SYSTEM_ASSIGNED, and USER_ASSIGNED becomes
+  // SYSTEM_AND_USER_ASSIGNED with the same identity_ids.
+  AzureFunctionAppFlexConsumptionIdentity identity = 28;
 
   // Allow basic-auth (username/password) publishing over Web Deploy
   // (msdeploy). Disabling it closes the classic credential-based
@@ -313,14 +359,27 @@ message AzureFunctionAppFlexConsumptionSpec {
   // posture for locked-down environments).
   //
   // Default: true (Azure's own default; flip to false to harden)
-  optional bool webdeploy_publish_basic_authentication_enabled = 28 [(dev.planton.shared.options.default) = "true"];
+  optional bool webdeploy_publish_basic_authentication_enabled = 29 [(dev.planton.shared.options.default) = "true"];
 
-  // Path to a local ZIP package to deploy on create/update (one-shot
-  // zip deploy through the publishing endpoint). Primarily useful for
-  // simple pipelines that produce a build artifact next to the manifest;
-  // most production deployments push code through CI/CD instead.
-  // Write-only: Azure never returns it, so imports cannot recover it.
-  string zip_deploy_file = 29;
+  // The app's code package as a zip stored in an OCI registry, named by
+  // repository and digest: the zip a build pushed once, deployed as the
+  // same bytes to every environment. Push it with any OCI client as a
+  // single-layer artifact, e.g. `oras push
+  // northmere.azurecr.io/claims-fnol:1.4.0 app.zip`, and copy the digest
+  // the push prints. Lay the zip out as Azure Functions runs it: host.json
+  // at the root, with the language's dependencies already installed for
+  // Linux (Flex Consumption runs no build of its own).
+  //
+  // Before the engine runs, the deploy machine pulls it with its own
+  // registry credentials (`docker login` or a credential helper; on the
+  // platform, the service's registry connection), and the module publishes
+  // it to the app through the publishing endpoint (zip deploy), which
+  // places it in the deployment container. A new digest publishes again;
+  // the same digest plans no change. Flex has no deployment slots: the
+  // package is live as soon as it is published. Azure never returns it,
+  // so an import leaves it unset, and the next apply that names one
+  // publishes it.
+  dev.planton.shared.ocipackage.v1.OciPackage package = 30;
 
   // App Service built-in authentication (Easy Auth v2). When enabled,
   // Azure authenticates requests at the platform layer -- before they
@@ -328,14 +387,19 @@ message AzureFunctionAppFlexConsumptionSpec {
   // providers. Provider client secrets are referenced by APP SETTING
   // NAME (set the actual secret value in app_settings or via a Key
   // Vault reference), never inline in this block.
-  AzureFunctionAppFlexConsumptionAuthSettingsV2 auth_settings_v2 = 30;
+  AzureFunctionAppFlexConsumptionAuthSettingsV2 auth_settings_v2 = 31;
 
   // Free-form Azure resource tags applied to the Function App, merged with the
   // platform's metadata-derived tags (Planton's identity keys win on key
   // collision) -- the hooks for cost allocation, chargeback reports, and Azure
   // Policy governance rules that filter or group by them. Updatable in place.
-  map<string, string> tags = 31;
+  map<string, string> tags = 32;
 
+  option (buf.validate.message).cel = {
+    id: "flex_setting_names_unique"
+    message: "app_settings names must be unique: App Service keeps one value per setting name"
+    expression: "this.app_settings.all(s, this.app_settings.filter(o, o.name == s.name).size() == 1)"
+  };
   option (buf.validate.message).cel = {
     id: "flex_storage_key_required_for_connection_string"
     message: "storage_access_key is required when storage_authentication_type is STORAGE_ACCOUNT_CONNECTION_STRING"
@@ -353,24 +417,96 @@ message AzureFunctionAppFlexConsumptionSpec {
   };
 }
 
-// How the app authenticates to its deployment storage container.
+// AzureFunctionAppFlexConsumptionSetting is one application setting: a name
+// and exactly one source for its value.
+message AzureFunctionAppFlexConsumptionSetting {
+  option (buf.validate.message).cel = {
+    id: "flex_setting_one_source"
+    message: "an app setting takes exactly one of a literal value, a secret_value, or a value_from_key_vault"
+    expression: "(this.value != '' ? 1 : 0) + (this.secret_value != '' ? 1 : 0) + (has(this.value_from_key_vault) ? 1 : 0) <= 1"
+  };
+  option (buf.validate.message).cel = {
+    id: "flex_setting_not_host_storage"
+    message: "AzureWebJobsStorage, its AzureWebJobsStorage__* connection, and DEPLOYMENT_STORAGE_CONNECTION_STRING come from storage_authentication_type (the module or Azure writes them), not from app_settings"
+    expression: "!this.name.matches('(?i)^(AzureWebJobsStorage(__.*)?|DEPLOYMENT_STORAGE_CONNECTION_STRING)$')"
+  };
+
+  // The setting's name: the environment variable the app reads.
+  string name = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // A literal value. Fine for configuration; never a credential -- a
+  // credential goes in secret_value or value_from_key_vault.
+  string value = 2 [(dev.planton.shared.options.secret_home) = "secret_value"];
+
+  // A secret value this component writes as the setting's value. App
+  // Service encrypts it at rest with the app's other settings, and anyone
+  // allowed to list the app's settings reads it; the engines keep it out of
+  // their plans and output. A secret kept in Azure Key Vault can be read by
+  // the app itself instead (value_from_key_vault), so nothing but the
+  // reference is written here; the app's own system-assigned identity reads
+  // it.
+  string secret_value = 3 [
+    (dev.planton.shared.options.sensitive) = true,
+    (dev.planton.shared.options.secret_by_name) = {
+      sibling: "value_from_key_vault"
+      store: azure_key_vault
+      reader_system_identity_of: "function_app_id"
+    }
+  ];
+
+  // A Key Vault secret the app reads itself: the module writes the setting
+  // as an App Service Key Vault reference,
+  // `@Microsoft.KeyVault(SecretUri=<key_vault_secret_id>)`, and turns on the
+  // app's system-assigned identity, which is the identity a Flex app reads
+  // every reference with. That identity needs Key Vault Secrets User on the
+  // vault. It exists only once the app does, so it is granted after the app
+  // is created, and App Service reads the reference again when the app
+  // restarts. With a versionless URI, a new version reaches the app within
+  // 24 hours, and at once on any change to the app's configuration. A
+  // reference App Service cannot resolve reaches the app as the literal
+  // reference string.
+  AzureFunctionAppFlexConsumptionKeyVaultReference value_from_key_vault = 4;
+}
+
+// AzureFunctionAppFlexConsumptionKeyVaultReference points an app setting at
+// a Key Vault secret. The app reads every reference with its system-assigned
+// identity, which needs read access to the secret (Key Vault Secrets User on
+// the vault, in a vault that uses Azure RBAC).
+message AzureFunctionAppFlexConsumptionKeyVaultReference {
+  // Key Vault secret URI:
+  // https://{vault-name}.vault.azure.net/secrets/{secret-name}
+  // (versionless -- tracks the latest version) or with an explicit version:
+  // https://{vault-name}.vault.azure.net/secrets/{secret-name}/{version}
+  string key_vault_secret_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+
+// How the app authenticates to its storage account.
 enum AzureFunctionAppFlexConsumptionStorageAuthenticationType {
   // Not specified -- invalid; pick an explicit authentication method.
   azure_function_app_flex_consumption_storage_authentication_type_unspecified = 0;
 
   // Authenticate with the storage account's access key (requires
-  // storage_access_key). Azure derives the connection string and
-  // manages it as the DEPLOYMENT_STORAGE_CONNECTION_STRING app setting.
+  // storage_access_key). Azure derives the connection string and writes
+  // it as the DEPLOYMENT_STORAGE_CONNECTION_STRING and AzureWebJobsStorage
+  // app settings.
   STORAGE_ACCOUNT_CONNECTION_STRING = 1;
 
   // Authenticate as the app's system-assigned managed identity
-  // (credential-free; grant it "Storage Blob Data Contributor" on the
-  // storage account).
+  // (credential-free; grant it the storage roles named on
+  // storage_authentication_type). The module writes the host's storage
+  // connection by this identity.
   SYSTEM_ASSIGNED_IDENTITY = 2;
 
   // Authenticate as a user-assigned managed identity (requires
   // storage_user_assigned_identity_id; attach the same identity via
-  // identity.identity_ids).
+  // identity.identity_ids). The module writes the host's storage
+  // connection by this identity.
   USER_ASSIGNED_IDENTITY = 3;
 }
 

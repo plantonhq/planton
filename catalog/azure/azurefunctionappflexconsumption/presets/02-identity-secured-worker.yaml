@@ -11,12 +11,22 @@ spec:
   servicePlanId:
     valueFrom:
       name: <your-flex-service-plan>
-  storageContainerEndpoint: https://<your-storage-account>.blob.core.windows.net/deployments
-  # Credential-free deployment storage: the app authenticates to its
-  # container as its own system-assigned identity. Grant that identity
-  # "Storage Blob Data Contributor" on the storage account after the
-  # first deploy (the identity exists only once the app does).
-  storageAuthenticationType: SYSTEM_ASSIGNED_IDENTITY
+  storageBlobEndpoint:
+    valueFrom:
+      name: <your-storage-account>
+  storageContainerName:
+    valueFrom:
+      name: <your-deployment-container>
+  # Credential-free storage: the app reaches its deployment container and
+  # the Functions host's own storage as a user-assigned identity, so no
+  # key travels anywhere (the module writes the host's
+  # AzureWebJobsStorage__* connection by it). Give that identity "Storage
+  # Blob Data Owner", "Storage Queue Data Contributor" and "Storage Table
+  # Data Contributor" on the storage account before the app exists.
+  storageAuthenticationType: USER_ASSIGNED_IDENTITY
+  storageUserAssignedIdentityId:
+    valueFrom:
+      name: <your-user-assigned-identity>
   runtimeName: PYTHON
   runtimeVersion: "3.12"
   # Bigger instances for the processing workload; no warm pool -- a
@@ -24,7 +34,10 @@ spec:
   instanceMemoryInMb: 4096
   maximumInstanceCount: 50
   identity:
-    type: SYSTEM_ASSIGNED
+    type: USER_ASSIGNED
+    identityIds:
+      - valueFrom:
+          name: <your-user-assigned-identity>
   # Close the username/password publishing path: deployments happen
   # through identity-based CI/CD only.
   webdeployPublishBasicAuthenticationEnabled: false

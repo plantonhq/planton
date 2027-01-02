@@ -10,7 +10,7 @@ provider: azure
 services:
   - prefix: Microsoft.App
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.App?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - agentSessions/delete
       - agentSessions/deprovision/action
@@ -30,12 +30,14 @@ services:
       - agentspaces/read
       - agentspaces/write
       - artifactApps/delete
+      - artifactApps/listSecrets/action
       - artifactApps/read
       - artifactApps/replicas/read
       - artifactApps/start/action
       - artifactApps/stop/action
       - artifactApps/write
       - artifacts/delete
+      - artifacts/listSecrets/action
       - artifacts/read
       - artifacts/versions/cancel/action
       - artifacts/versions/disable/action
@@ -251,9 +253,7 @@ services:
       - agents/threads/read
       - agents/threads/write
       - artifactApps/exec/action
-      - artifactApps/listSecrets/action
       - artifactApps/logstream/action
-      - artifacts/listSecrets/action
       - artifacts/versions/pull/read
       - containerApps/debug/action
       - containerApps/exec/action
@@ -281,6 +281,10 @@ services:
       - sandboxGroups/ingressLabels/delete
       - sandboxGroups/ingressLabels/read
       - sandboxGroups/ingressLabels/write
+      - sandboxGroups/instancePools/delete
+      - sandboxGroups/instancePools/instances/recycle/action
+      - sandboxGroups/instancePools/read
+      - sandboxGroups/instancePools/write
       - sandboxGroups/sandboxes/batch/write
       - sandboxGroups/sandboxes/commit/action
       - sandboxGroups/sandboxes/connections/write
@@ -300,7 +304,6 @@ services:
       - sandboxGroups/sandboxes/files/write
       - sandboxGroups/sandboxes/lifecycle/write
       - sandboxGroups/sandboxes/logstream/action
-      - sandboxGroups/sandboxes/pod-volumes/write
       - sandboxGroups/sandboxes/podVolumes/write
       - sandboxGroups/sandboxes/portforward/stream/action
       - sandboxGroups/sandboxes/ports/delete
@@ -321,6 +324,7 @@ services:
       - sandboxGroups/snapshots/count/read
       - sandboxGroups/snapshots/delete
       - sandboxGroups/snapshots/read
+      - sandboxGroups/snapshots/write
       - sandboxGroups/volumes/count/read
       - sandboxGroups/volumes/delete
       - sandboxGroups/volumes/files/delete
@@ -337,7 +341,7 @@ services:
       - sessionPools/sessions/write
   - prefix: Microsoft.Authorization
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Authorization?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - acquirePolicyToken/read
       - denyAssignments/delete
@@ -416,7 +420,7 @@ services:
       - roleManagementPolicyAssignments/read
   - prefix: Microsoft.Cache
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Cache?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - checknameavailability/action
       - locations/asyncOperations/read
@@ -511,7 +515,7 @@ services:
       - unregister/action
   - prefix: Microsoft.Cdn
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Cdn?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - CanMigrate/action
       - CheckNameAvailability/action
@@ -696,7 +700,7 @@ services:
       - unregister/action
   - prefix: Microsoft.CognitiveServices
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.CognitiveServices?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - Operations/read
       - accounts/adapterDeployments/delete
@@ -855,6 +859,9 @@ services:
       - locations/resourceGroups/deletedAccounts/read
       - locations/usages/read
       - managedComputeCapacities/read
+      - managedComputeCapacityReservations/delete
+      - managedComputeCapacityReservations/read
+      - managedComputeCapacityReservations/write
       - modelCapacities/delete
       - modelCapacities/read
       - modelCapacities/write
@@ -1407,6 +1414,7 @@ services:
       - accounts/Face/findsimilars/action
       - accounts/Face/group/action
       - accounts/Face/identify/action
+      - accounts/Face/issuelimitedaccesstoken/action
       - accounts/Face/largefacelists/delete
       - accounts/Face/largefacelists/persistedfaces/delete
       - accounts/Face/largefacelists/persistedfaces/read
@@ -2056,9 +2064,6 @@ services:
       - accounts/MultiModalIntelligence/analyzers:analyzebinary/action
       - accounts/MultiModalIntelligence/analyzers:copy/action
       - accounts/MultiModalIntelligence/analyzers:grantCopyAuthorization/action
-      - accounts/MultiModalIntelligence/batchAnalysisJobs/delete
-      - accounts/MultiModalIntelligence/batchAnalysisJobs/read
-      - accounts/MultiModalIntelligence/batchAnalysisJobs/write
       - accounts/MultiModalIntelligence/classifierresults/read
       - accounts/MultiModalIntelligence/classifiers/delete
       - accounts/MultiModalIntelligence/classifiers/operations/read
@@ -2066,10 +2071,11 @@ services:
       - accounts/MultiModalIntelligence/classifiers/write
       - accounts/MultiModalIntelligence/classifiers:classify/action
       - accounts/MultiModalIntelligence/classifiers:classifybinary/action
+      - accounts/MultiModalIntelligence/copilot/conversations/delete
+      - accounts/MultiModalIntelligence/copilot/conversations/read
+      - accounts/MultiModalIntelligence/copilot/conversations/write
       - accounts/MultiModalIntelligence/defaults/read
       - accounts/MultiModalIntelligence/defaults/write
-      - accounts/MultiModalIntelligence/faces:compare/action
-      - accounts/MultiModalIntelligence/faces:detect/action
       - accounts/MultiModalIntelligence/labelingProjects/datasets/files/read
       - accounts/MultiModalIntelligence/labelingProjects/delete
       - accounts/MultiModalIntelligence/labelingProjects/labels/delete
@@ -2096,21 +2102,10 @@ services:
       - accounts/MultiModalIntelligence/labelingProjects/test/files/operations/read
       - accounts/MultiModalIntelligence/labelingProjects/test/files/read
       - accounts/MultiModalIntelligence/labelingProjects/test/files/write
+      - accounts/MultiModalIntelligence/labelingProjects/test/files:analyze/action
       - accounts/MultiModalIntelligence/labelingProjects/test/files:hitl/action
       - accounts/MultiModalIntelligence/labelingProjects/write
       - accounts/MultiModalIntelligence/labelingProjects:migrate/action
-      - accounts/MultiModalIntelligence/persondirectories/delete
-      - accounts/MultiModalIntelligence/persondirectories/faces/delete
-      - accounts/MultiModalIntelligence/persondirectories/faces/read
-      - accounts/MultiModalIntelligence/persondirectories/faces/write
-      - accounts/MultiModalIntelligence/persondirectories/faces:find/action
-      - accounts/MultiModalIntelligence/persondirectories/persons/delete
-      - accounts/MultiModalIntelligence/persondirectories/persons/read
-      - accounts/MultiModalIntelligence/persondirectories/persons/write
-      - accounts/MultiModalIntelligence/persondirectories/persons:identify/action
-      - accounts/MultiModalIntelligence/persondirectories/persons:verify/action
-      - accounts/MultiModalIntelligence/persondirectories/read
-      - accounts/MultiModalIntelligence/persondirectories/write
       - accounts/NewsSearch/categorysearch/action
       - accounts/NewsSearch/search/action
       - accounts/NewsSearch/trendingtopics/action
@@ -2345,6 +2340,7 @@ services:
       - accounts/SpeechServices/unified-speech/probes/action
       - accounts/SpeechServices/voiceagent/realtime/action
       - accounts/SpeechServices/voicelive/capabilities/read
+      - accounts/SpeechServices/voicelive/live/action
       - accounts/SpeechServices/voicelive/realtime/action
       - accounts/SpeechServices/voicelive/sip/action
       - accounts/SpeechServices/voicelive/sip/delete
@@ -2483,7 +2479,7 @@ services:
       - accounts/WebSearch/search/action
   - prefix: Microsoft.Compute
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Compute?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - availabilitySets/delete
       - availabilitySets/read
@@ -2831,7 +2827,7 @@ services:
       - virtualMachines/loginAsAdmin/action
   - prefix: Microsoft.ContainerInstance
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.ContainerInstance?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - containerGroupProfiles/delete
       - containerGroupProfiles/read
@@ -2874,12 +2870,13 @@ services:
       - serviceassociationlinks/delete
   - prefix: Microsoft.ContainerRegistry
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.ContainerRegistry?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - checkNameAvailability/read
-      - deletedWorkflowFactories/purge/action
       - deletedWorkflowFactories/read
       - locations/deleteVirtualNetworkOrSubnets/action
+      - locations/deletedWorkflowFactories/purge/action
+      - locations/deletedWorkflowFactories/read
       - locations/operationResults/read
       - operations/read
       - register/action
@@ -2953,6 +2950,7 @@ services:
       - registries/push/write
       - registries/quarantine/read
       - registries/quarantine/write
+      - registries/rateLimits/read
       - registries/read
       - registries/regenerateCredential/action
       - registries/replications/delete
@@ -3041,7 +3039,7 @@ services:
       - registries/trustedCollections/write
   - prefix: Microsoft.ContainerService
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.ContainerService?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - aiManagers/customAIModels/calculateCost/action
       - aiManagers/customAIModels/delete
@@ -4644,7 +4642,7 @@ services:
       - managedClusters/version/read
   - prefix: Microsoft.DBforMySQL
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.DBforMySQL?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - acceleratedLogsFeatureSwitches/read
       - checkNameAvailability/action
@@ -4791,7 +4789,7 @@ services:
       - servers/write
   - prefix: Microsoft.DBforPostgreSQL
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.DBforPostgreSQL?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - assessForMigration/action
       - checkNameAvailability/action
@@ -4918,7 +4916,7 @@ services:
       - flexibleServers/dbAgent/tasks/read
   - prefix: Microsoft.DataFactory
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.DataFactory?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - checkazuredatafactorynameavailability/read
       - datafactories/activitywindows/read
@@ -5095,7 +5093,7 @@ services:
       - factories/credentials/useSecrets/action
   - prefix: Microsoft.DataProtection
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.DataProtection?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - backupVaults/backupInstances/backup/action
       - backupVaults/backupInstances/delete
@@ -5164,7 +5162,7 @@ services:
       - unregister/action
   - prefix: Microsoft.DocumentDB
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.DocumentDB?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - cassandraClusters/dataCenters/delete
       - cassandraClusters/dataCenters/read
@@ -5714,7 +5712,7 @@ services:
       - garnetClusters/acl/zunionstore/write
   - prefix: Microsoft.EventGrid
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.EventGrid?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - domains/PrivateEndpointConnectionsApproval/action
       - domains/delete
@@ -5920,7 +5918,7 @@ services:
       - topicSpaces/subscribe/action
   - prefix: Microsoft.EventHub
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.EventHub?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - availableClusterRegions/read
       - checkNameAvailability/action
@@ -6027,7 +6025,7 @@ services:
       - namespaces/schemas/write
   - prefix: Microsoft.Fabric
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Fabric?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - capacities/delete
       - capacities/read
@@ -6052,7 +6050,7 @@ services:
       - skus/read
   - prefix: Microsoft.Insights
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Insights?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - ActionGroups/Delete
       - ActionGroups/Read
@@ -6554,7 +6552,7 @@ services:
       - logs/data/read
   - prefix: Microsoft.KeyVault
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.KeyVault?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - checkNameAvailability/read
       - deletedManagedHsms/read
@@ -6682,7 +6680,7 @@ services:
       - vaults/storageaccounts/set/action
   - prefix: Microsoft.MachineLearningServices
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.MachineLearningServices?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - locations/availableQuota/default/read
       - locations/availableQuota/read
@@ -7010,7 +7008,7 @@ services:
       - workspaces/write
   - prefix: Microsoft.ManagedIdentity
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.ManagedIdentity?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - identities/read
       - operations/read
@@ -7026,7 +7024,7 @@ services:
       - userAssignedIdentities/write
   - prefix: Microsoft.Network
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Network?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - ApplicationGatewayWebApplicationFirewallPolicies/attachWafPolicyToAgc/action
       - ApplicationGatewayWebApplicationFirewallPolicies/delete
@@ -8199,7 +8197,7 @@ services:
       - vpnsites/write
   - prefix: Microsoft.OperationalInsights
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.OperationalInsights?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - clusters/delete
       - clusters/operationresults/read
@@ -8993,6 +8991,7 @@ services:
       - workspaces/query/NetworkAccessTraffic/read
       - workspaces/query/NetworkMonitoring/read
       - workspaces/query/NetworkSessions/read
+      - workspaces/query/NeuroShieldFindings/read
       - workspaces/query/NginxUpstreamUpdateLogs/read
       - workspaces/query/OAuthAppInfo/read
       - workspaces/query/ODSPFiles/read
@@ -9138,6 +9137,7 @@ services:
       - workspaces/query/SynapseSqlPoolRequestSteps/read
       - workspaces/query/SynapseSqlPoolSqlRequests/read
       - workspaces/query/SynapseSqlPoolWaits/read
+      - workspaces/query/SyntheticMediaDetectionEvents/read
       - workspaces/query/Syslog/read
       - workspaces/query/TOUserAudits/read
       - workspaces/query/TOUserDiagnostics/read
@@ -9273,7 +9273,7 @@ services:
       - workspaces/tables/data/read
   - prefix: Microsoft.OperationsManagement
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.OperationsManagement?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - managementassociations/delete
       - managementassociations/read
@@ -9288,7 +9288,7 @@ services:
       - unregister/action
   - prefix: Microsoft.RecoveryServices
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.RecoveryServices?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - Locations/backupAadProperties/read
       - Locations/backupCrossRegionRestore/action
@@ -9306,6 +9306,8 @@ services:
       - Locations/backupValidateFeatures/action
       - Vaults/PrivateEndpointConnectionsApproval/action
       - Vaults/backupCrossTenantVaultMappingStatus/action
+      - Vaults/backupCrossTenantVaultMappings/backupFabrics/fetchRecoveryPoints/action
+      - Vaults/backupCrossTenantVaultMappings/backupFabrics/fetchRecoveryPointsOperationResults/read
       - Vaults/backupCrossTenantVaultMappings/backupFabrics/getRecoveryPoints/action
       - Vaults/backupCrossTenantVaultMappings/backupFabrics/operationsStatus/read
       - Vaults/backupCrossTenantVaultMappings/backupFabrics/preCheckRestore/action
@@ -9337,6 +9339,8 @@ services:
       - Vaults/backupFabrics/backupProtectionIntent/delete
       - Vaults/backupFabrics/backupProtectionIntent/read
       - Vaults/backupFabrics/backupProtectionIntent/write
+      - Vaults/backupFabrics/fetchRecoveryPoints/action
+      - Vaults/backupFabrics/fetchRecoveryPointsOperationResults/read
       - Vaults/backupFabrics/getRPExtendedInfo/action
       - Vaults/backupFabrics/getRPExtendedInfoOperationResult/read
       - Vaults/backupFabrics/getRecoveryPoints/action
@@ -9586,7 +9590,7 @@ services:
       - vaults/usages/read
   - prefix: Microsoft.Resources
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Resources?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - calculateTemplateHash/action
       - changes/read
@@ -9594,6 +9598,15 @@ services:
       - checkResourceName/action
       - checkZonePeers/action
       - dataBoundaries/write
+      - deleteOptions/delete
+      - deleteOptions/read
+      - deleteOptions/write
+      - deletedResourceGroups/purge/action
+      - deletedResourceGroups/read
+      - deletedResourceGroups/undelete/action
+      - deletedResources/purge/action
+      - deletedResources/read
+      - deletedResources/undelete/action
       - deploymentScripts/delete
       - deploymentScripts/logs/read
       - deploymentScripts/read
@@ -9663,7 +9676,7 @@ services:
       - tenants/read
   - prefix: Microsoft.Search
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Search?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - checkNameAvailability/action
       - fetchOfferings/action
@@ -9763,7 +9776,7 @@ services:
       - searchServices/knowledgeSources/retrieve/action
   - prefix: Microsoft.ServiceBus
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.ServiceBus?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - checkNameAvailability/action
       - checkNamespaceAvailability/action
@@ -9871,7 +9884,7 @@ services:
       - namespaces/revokeUserDelegationKeys/action
   - prefix: Microsoft.Sql
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Sql?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - checkNameAvailability/action
       - instancePools/delete
@@ -10262,6 +10275,7 @@ services:
       - servers/databases/queryStore/read
       - servers/databases/queryStore/write
       - servers/databases/read
+      - servers/databases/readerEndpoints/read
       - servers/databases/recommendedSensitivityLabels/read
       - servers/databases/recommendedSensitivityLabels/write
       - servers/databases/replicationLinks/delete
@@ -10453,6 +10467,9 @@ services:
       - servers/privateLinkResources/read
       - servers/providers/Microsoft.Insights/metricDefinitions/read
       - servers/read
+      - servers/readerEndpoints/delete
+      - servers/readerEndpoints/read
+      - servers/readerEndpoints/write
       - servers/recommendedElasticPools/databases/read
       - servers/recommendedElasticPools/metrics/read
       - servers/recommendedElasticPools/read
@@ -10498,7 +10515,7 @@ services:
       - virtualClusters/write
   - prefix: Microsoft.Storage
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Storage?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - checknameavailability/read
       - contextCacheCheckNameAvailability/read
@@ -10522,6 +10539,13 @@ services:
       - locations/usages/read
       - operations/read
       - providerPermissions/read
+      - quotaManagementGroups/delete
+      - quotaManagementGroups/read
+      - quotaManagementGroups/write
+      - quotaManagementPolicies/delete
+      - quotaManagementPolicies/join/action
+      - quotaManagementPolicies/read
+      - quotaManagementPolicies/write
       - register/action
       - resilienciesProgressions/read
       - resourceTypes/read
@@ -10537,6 +10561,10 @@ services:
       - storageAccounts/advancedPlatformMetrics/delete
       - storageAccounts/advancedPlatformMetrics/read
       - storageAccounts/advancedPlatformMetrics/write
+      - storageAccounts/blobAccessPointConfigurations/delete
+      - storageAccounts/blobAccessPointConfigurations/read
+      - storageAccounts/blobAccessPointConfigurations/testExistingConnection/action
+      - storageAccounts/blobAccessPointConfigurations/write
       - storageAccounts/blobServices/containers/clearLegalHold/action
       - storageAccounts/blobServices/containers/delete
       - storageAccounts/blobServices/containers/getAcl/action
@@ -10545,6 +10573,7 @@ services:
       - storageAccounts/blobServices/containers/immutabilityPolicies/lock/action
       - storageAccounts/blobServices/containers/immutabilityPolicies/read
       - storageAccounts/blobServices/containers/immutabilityPolicies/write
+      - storageAccounts/blobServices/containers/joinQuotaManagementGroups/action
       - storageAccounts/blobServices/containers/lease/action
       - storageAccounts/blobServices/containers/migrate/action
       - storageAccounts/blobServices/containers/read
@@ -10601,6 +10630,7 @@ services:
       - storageAccounts/inventoryPolicies/read
       - storageAccounts/inventoryPolicies/write
       - storageAccounts/joinPerimeter/action
+      - storageAccounts/joinQuotaManagementGroups/action
       - storageAccounts/listAccountSas/action
       - storageAccounts/listServiceSas/action
       - storageAccounts/listkeys/action
@@ -10677,6 +10707,7 @@ services:
       - storageAccounts/tableServices/tables/setAcl/action
       - storageAccounts/tableServices/tables/write
       - storageAccounts/tableServices/write
+      - storageAccounts/testBlobAccessPointConfigurationProposedConnection/action
       - storageAccounts/updateAccountContainerHoldingPeriod/action
       - storageAccounts/updateAutoRotateUserKeys/action
       - storageAccounts/updateInternalProperties/action
@@ -10729,7 +10760,7 @@ services:
       - storageAccounts/tableServices/tables/entities/write
   - prefix: Microsoft.Web
     source_url: https://management.azure.com/providers/Microsoft.Authorization/providerOperations/Microsoft.Web?api-version=2022-04-01&$expand=resourceTypes
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - Sites/joinPerimeter/action
       - Sites/networkSecurityPerimeterAssociationProxies/delete
@@ -11036,6 +11067,9 @@ services:
       - sites/domainownershipidentifiers/delete
       - sites/domainownershipidentifiers/read
       - sites/domainownershipidentifiers/write
+      - sites/errorpages/Delete
+      - sites/errorpages/Read
+      - sites/errorpages/Write
       - sites/eventGridFilters/delete
       - sites/eventGridFilters/read
       - sites/eventGridFilters/write
@@ -11223,6 +11257,9 @@ services:
       - sites/slots/domainownershipidentifiers/delete
       - sites/slots/domainownershipidentifiers/read
       - sites/slots/domainownershipidentifiers/write
+      - sites/slots/errorpages/Delete
+      - sites/slots/errorpages/Read
+      - sites/slots/errorpages/Write
       - sites/slots/extensions/api/action
       - sites/slots/extensions/read
       - sites/slots/extensions/write
@@ -11424,10 +11461,24 @@ services:
       - workerApps/read
       - workerApps/write
 assignable_roles:
+  - id: 0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3
+    name: Storage Table Data Contributor
+    source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3?api-version=2022-04-01
+    retrieved_on: "2027-01-02"
+    actions:
+      - Microsoft.Storage/storageAccounts/tableServices/tables/delete
+      - Microsoft.Storage/storageAccounts/tableServices/tables/read
+      - Microsoft.Storage/storageAccounts/tableServices/tables/write
+    data_actions:
+      - Microsoft.Storage/storageAccounts/tableServices/tables/entities/add/action
+      - Microsoft.Storage/storageAccounts/tableServices/tables/entities/delete
+      - Microsoft.Storage/storageAccounts/tableServices/tables/entities/read
+      - Microsoft.Storage/storageAccounts/tableServices/tables/entities/update/action
+      - Microsoft.Storage/storageAccounts/tableServices/tables/entities/write
   - id: 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1
     name: Storage Blob Data Reader
     source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/2a2b9908-6ea1-4ae2-8e65-a410df84e7d1?api-version=2022-04-01
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - Microsoft.Storage/storageAccounts/blobServices/containers/read
       - Microsoft.Storage/storageAccounts/blobServices/generateUserDelegationKey/action
@@ -11436,7 +11487,7 @@ assignable_roles:
   - id: 3913510d-42f4-4e42-8a64-420c390055eb
     name: Monitoring Metrics Publisher
     source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/3913510d-42f4-4e42-8a64-420c390055eb?api-version=2022-04-01
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - Microsoft.Insights/Register/Action
       - Microsoft.Resources/subscriptions/resourceGroups/read
@@ -11447,14 +11498,14 @@ assignable_roles:
   - id: 4633458b-17de-408a-b874-0445c86b69e6
     name: Key Vault Secrets User
     source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/4633458b-17de-408a-b874-0445c86b69e6?api-version=2022-04-01
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     data_actions:
       - Microsoft.KeyVault/vaults/secrets/getSecret/action
       - Microsoft.KeyVault/vaults/secrets/readMetadata/action
   - id: 4d97b98b-1d4f-4787-a291-c67834d212e7
     name: Network Contributor
     source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7?api-version=2022-04-01
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - Microsoft.Authorization/*/read
       - Microsoft.Insights/alertRules/*
@@ -11466,13 +11517,35 @@ assignable_roles:
   - id: 7f951dda-4ed3-4680-a7ca-43fe172d538d
     name: AcrPull
     source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/7f951dda-4ed3-4680-a7ca-43fe172d538d?api-version=2022-04-01
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - Microsoft.ContainerRegistry/registries/pull/read
+  - id: 974c5e8b-45b9-4653-ba55-5f855dd0fb88
+    name: Storage Queue Data Contributor
+    source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/974c5e8b-45b9-4653-ba55-5f855dd0fb88?api-version=2022-04-01
+    retrieved_on: "2027-01-02"
+    actions:
+      - Microsoft.Storage/storageAccounts/queueServices/queues/delete
+      - Microsoft.Storage/storageAccounts/queueServices/queues/read
+      - Microsoft.Storage/storageAccounts/queueServices/queues/write
+    data_actions:
+      - Microsoft.Storage/storageAccounts/queueServices/queues/messages/delete
+      - Microsoft.Storage/storageAccounts/queueServices/queues/messages/process/action
+      - Microsoft.Storage/storageAccounts/queueServices/queues/messages/read
+      - Microsoft.Storage/storageAccounts/queueServices/queues/messages/write
+  - id: b7e6dc6d-f1e8-4753-8033-0f276bb0955b
+    name: Storage Blob Data Owner
+    source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/b7e6dc6d-f1e8-4753-8033-0f276bb0955b?api-version=2022-04-01
+    retrieved_on: "2027-01-02"
+    actions:
+      - Microsoft.Storage/storageAccounts/blobServices/containers/*
+      - Microsoft.Storage/storageAccounts/blobServices/generateUserDelegationKey/action
+    data_actions:
+      - Microsoft.Storage/storageAccounts/blobServices/containers/blobs/*
   - id: ba92f5b4-2d11-453d-a403-e96b0029c9fe
     name: Storage Blob Data Contributor
     source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/ba92f5b4-2d11-453d-a403-e96b0029c9fe?api-version=2022-04-01
-    retrieved_on: "2026-12-05"
+    retrieved_on: "2027-01-02"
     actions:
       - Microsoft.Storage/storageAccounts/blobServices/containers/delete
       - Microsoft.Storage/storageAccounts/blobServices/containers/read
@@ -11487,7 +11560,7 @@ assignable_roles:
   - id: befefa01-2a29-4197-83a8-272ff33ce314
     name: DNS Zone Contributor
     source_url: https://management.azure.com/providers/Microsoft.Authorization/roleDefinitions/befefa01-2a29-4197-83a8-272ff33ce314?api-version=2022-04-01
-    retrieved_on: "2026-12-26"
+    retrieved_on: "2027-01-02"
     actions:
       - Microsoft.Authorization/*/read
       - Microsoft.Insights/alertRules/*

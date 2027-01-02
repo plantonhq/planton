@@ -1,8 +1,9 @@
 # Maximal offline-validation manifest for
 # AzureFunctionAppFlexConsumption: every configurable arm populated
 # with literal values -- the user-assigned-identity deployment-storage
-# mode (the two live lanes prove the connection-string and
-# system-assigned modes), all scale dials with multiple always-ready
+# mode with its host-storage connection, settings of every source (a
+# value, a secret, a Key Vault reference), a registry package, all scale
+# dials with multiple always-ready
 # pools, the full site_config surface, Easy Auth v2 with EVERY identity
 # provider plus a custom OIDC entry, connection strings, sticky
 # settings, and the combined identity model. Drives validate-manifest
@@ -21,7 +22,10 @@ spec:
   functionAppName: acme-orders-flex
   servicePlanId:
     value: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.Web/serverFarms/flex-plan
-  storageContainerEndpoint: https://acmeordersflexsa.blob.core.windows.net/deployments
+  storageBlobEndpoint:
+    value: https://acmeordersflexsa.blob.core.windows.net/
+  storageContainerName:
+    value: deployments
   storageAuthenticationType: USER_ASSIGNED_IDENTITY
   storageUserAssignedIdentityId:
     value: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/orders-mi
@@ -100,9 +104,16 @@ spec:
       supportCredentials: true
     vnetRouteAllEnabled: true
   appSettings:
-    ENVIRONMENT: production
-    AAD_CLIENT_SECRET: set-me-via-key-vault-reference
-    GITHUB_CLIENT_SECRET: set-me-via-key-vault-reference
+    - name: ENVIRONMENT
+      value: production
+    - name: AAD_CLIENT_SECRET
+      valueFromKeyVault:
+        keyVaultSecretId: https://acme-orders-kv.vault.azure.net/secrets/aad-client-secret
+    - name: GITHUB_CLIENT_SECRET
+      secretValue: github-oauth-client-secret
+  package:
+    repository: acmeorders.azurecr.io/orders-functions
+    digest: sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
   connectionStrings:
     - name: orders-db
       type: SQL_AZURE

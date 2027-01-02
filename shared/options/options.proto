@@ -276,8 +276,9 @@ extend google.protobuf.FieldOptions {
   // they put the reference in the marked field, and where the secret lives
   // decides the delivery. A store the workload reads with an identity of its
   // own (Azure Key Vault) is read by name only where the field at the mark's
-  // reader_field names exactly one identity; elsewhere the module keeps the
-  // copy.
+  // reader_field names exactly one identity, or where the mark's
+  // reader_system_identity_of says the workload's own identity reads it;
+  // elsewhere the module keeps the copy.
   //
   // The value names the sibling and the store whose by-name contract the
   // sibling follows (SecretByName). A catalog test proves every mark names a
@@ -347,6 +348,24 @@ message SecretByName {
   // Secrets User on the vault on Azure). Empty for Google, whose grant rides
   // in the sibling.
   string reader_field = 3;
+  // For a store read by the workload's OWN system-assigned identity, which
+  // the cloud creates with the workload and no spec field can name (a Flex
+  // Consumption Function App reads every Key Vault reference with it, and
+  // its provider can't point the reads at another identity): the name of
+  // the output field, on the kind's status.outputs, holding the workload's
+  // resource id ("function_app_id"). The reader is that resource's
+  // system-assigned identity, whose own resource id is
+  // `<the output's value>/providers/Microsoft.ManagedIdentity/identities/default`.
+  //
+  // That identity exists only once the workload does, so a platform that
+  // keeps the secret gives it read access right AFTER each apply (Key Vault
+  // Secrets User on the vault), then makes sure the workload has read the
+  // secret: App Service reads a Key Vault reference when the app starts, so
+  // an app whose references didn't resolve is restarted until its cloud
+  // reports them resolved. The module turns the system-assigned identity on
+  // whenever the sibling is set. A mark names exactly one reader: this or
+  // reader_field.
+  string reader_system_identity_of = 4;
 }
 
 // A secret store a workload reads a secret from by name, and the shape of the

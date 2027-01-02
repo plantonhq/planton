@@ -8,6 +8,7 @@ import (
 	"github.com/onsi/gomega"
 	"github.com/plantonhq/planton/shared"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	ocipackagev1 "github.com/plantonhq/planton/shared/ocipackage/v1"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -27,7 +28,9 @@ const (
 	testPlanId     = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.Web/serverFarms/flex-plan"
 	testSubnetId   = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.Network/virtualNetworks/app-vnet/subnets/flex-subnet"
 	testIdentityId = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/app-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/app-mi"
-	testEndpoint   = "https://appstorage.blob.core.windows.net/deployments"
+	testEndpoint   = "https://appstorage.blob.core.windows.net/"
+	testSecretUri  = "https://acme-kv.vault.azure.net/secrets/db-password"
+	testDigest     = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 )
 
 // validResource returns a minimal valid flex consumption app that
@@ -44,7 +47,8 @@ func validResource() *AzureFunctionAppFlexConsumption {
 			ResourceGroup:             literal("app-rg"),
 			FunctionAppName:           "acme-flex-app",
 			ServicePlanId:             literal(testPlanId),
-			StorageContainerEndpoint:  testEndpoint,
+			StorageBlobEndpoint:       literal(testEndpoint),
+			StorageContainerName:      literal("deployments"),
 			StorageAuthenticationType: AzureFunctionAppFlexConsumptionStorageAuthenticationType_STORAGE_ACCOUNT_CONNECTION_STRING,
 			StorageAccessKey:          literal("c3VwZXItc2VjcmV0LWtleQ=="),
 			RuntimeName:               AzureFunctionAppFlexConsumptionRuntimeName_NODE,
@@ -61,6 +65,23 @@ var _ = ginkgo.Describe("AzureFunctionAppFlexConsumptionSpec Validation Tests", 
 
 			ginkgo.It("should not return a validation error for the minimal shape", func() {
 				gomega.Expect(protovalidate.Validate(validResource())).To(gomega.BeNil())
+			})
+
+			ginkgo.It("should accept app settings of every source", func() {
+				input := validResource()
+				input.Spec.AppSettings = []*AzureFunctionAppFlexConsumptionSetting{
+					{Name: "REGION", Value: "eastus"},
+					{Name: "API_TOKEN", SecretValue: "hunter2"},
+					{Name: "DB_PASSWORD", ValueFromKeyVault: &AzureFunctionAppFlexConsumptionKeyVaultReference{KeyVaultSecretId: testSecretUri}},
+					{Name: "EMPTY"},
+				}
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+			})
+
+			ginkgo.It("should accept a package named by repository and digest", func() {
+				input := validResource()
+				input.Spec.Package = &ocipackagev1.OciPackage{Repository: "acme.azurecr.io/claims-fnol", Digest: testDigest}
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
 			})
 
 			ginkgo.It("should accept every runtime", func() {
@@ -292,17 +313,50 @@ var _ = ginkgo.Describe("AzureFunctionAppFlexConsumptionSpec Validation Tests", 
 
 		ginkgo.Context("deployment storage", func() {
 
-			ginkgo.It("should reject a non-https or container-less endpoint", func() {
+			ginkgo.It("should reject a blob endpoint that is not an account's https blob endpoint", func() {
+				for _, endpoint := range []string{
+					"http://appstorage.blob.core.windows.net/",
+					"https://appstorage.blob.core.windows.net/deployments",
+					"https://appstorage.queue.core.windows.net/",
+					"https://appstorage/",
+				} {
+					input := validResource()
+					input.Spec.StorageBlobEndpoint = literal(endpoint)
+					gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil(), endpoint)
+				}
+			})
+
+			ginkgo.It("should accept classic and partitioned-DNS blob endpoints, with or without the slash", func() {
+				for _, endpoint := range []string{
+					"https://appstorage.blob.core.windows.net",
+					"https://appstorage.blob.core.windows.net/",
+					"https://appstorage.z12.blob.storage.azure.net/",
+					"https://appstorage.blob.core.usgovcloudapi.net/",
+				} {
+					input := validResource()
+					input.Spec.StorageBlobEndpoint = literal(endpoint)
+					gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil(), endpoint)
+				}
+			})
+
+			ginkgo.It("should accept the endpoint and the container as references", func() {
 				input := validResource()
-				input.Spec.StorageContainerEndpoint = "http://appstorage.blob.core.windows.net/deployments"
+				input.Spec.StorageBlobEndpoint = &foreignkeyv1.StringValueOrRef{
+					LiteralOrRef: &foreignkeyv1.StringValueOrRef_ValueFrom{ValueFrom: &foreignkeyv1.ValueFromRef{Name: "app-storage"}},
+				}
+				input.Spec.StorageContainerName = &foreignkeyv1.StringValueOrRef{
+					LiteralOrRef: &foreignkeyv1.StringValueOrRef_ValueFrom{ValueFrom: &foreignkeyv1.ValueFromRef{Name: "deployments"}},
+				}
+				gomega.Expect(protovalidate.Validate(input)).To(gomega.BeNil())
+			})
+
+			ginkgo.It("should reject a missing blob endpoint or container", func() {
+				input := validResource()
+				input.Spec.StorageBlobEndpoint = nil
 				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 
 				input = validResource()
-				input.Spec.StorageContainerEndpoint = "https://appstorage.blob.core.windows.net"
-				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
-
-				input = validResource()
-				input.Spec.StorageContainerEndpoint = "https://appstorage/deployments"
+				input.Spec.StorageContainerName = nil
 				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
 			})
 
@@ -536,6 +590,54 @@ var _ = ginkgo.Describe("AzureFunctionAppFlexConsumptionSpec Validation Tests", 
 		})
 
 		ginkgo.Context("api envelope", func() {
+
+			ginkgo.It("should reject an app setting with more than one source", func() {
+				input := validResource()
+				input.Spec.AppSettings = []*AzureFunctionAppFlexConsumptionSetting{{
+					Name:              "DB_PASSWORD",
+					SecretValue:       "hunter2",
+					ValueFromKeyVault: &AzureFunctionAppFlexConsumptionKeyVaultReference{KeyVaultSecretId: testSecretUri},
+				}}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			})
+
+			ginkgo.It("should reject two app settings with one name", func() {
+				input := validResource()
+				input.Spec.AppSettings = []*AzureFunctionAppFlexConsumptionSetting{
+					{Name: "REGION", Value: "eastus"},
+					{Name: "REGION", Value: "westus"},
+				}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			})
+
+			ginkgo.It("should reject the host storage and deployment storage settings as app settings", func() {
+				for _, name := range []string{
+					"AzureWebJobsStorage",
+					"azurewebjobsstorage",
+					"AzureWebJobsStorage__accountName",
+					"AzureWebJobsStorage__credential",
+					"DEPLOYMENT_STORAGE_CONNECTION_STRING",
+				} {
+					input := validResource()
+					input.Spec.AppSettings = []*AzureFunctionAppFlexConsumptionSetting{{Name: name, Value: "x"}}
+					gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil(), name)
+				}
+			})
+
+			ginkgo.It("should reject a Key Vault reference without a secret URI", func() {
+				input := validResource()
+				input.Spec.AppSettings = []*AzureFunctionAppFlexConsumptionSetting{{
+					Name:              "DB_PASSWORD",
+					ValueFromKeyVault: &AzureFunctionAppFlexConsumptionKeyVaultReference{},
+				}}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			})
+
+			ginkgo.It("should reject a package without a sha256 digest", func() {
+				input := validResource()
+				input.Spec.Package = &ocipackagev1.OciPackage{Repository: "acme.azurecr.io/claims-fnol", Digest: "latest"}
+				gomega.Expect(protovalidate.Validate(input)).NotTo(gomega.BeNil())
+			})
 
 			ginkgo.It("should reject a wrong kind or api version", func() {
 				input := validResource()

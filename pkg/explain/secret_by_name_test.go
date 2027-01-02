@@ -13,8 +13,10 @@
 // secret's ARN -- and the JSON key to read where the workload can read one
 // key of a key-value secret (an ECS task can; a Lambda function reads a
 // secret whole) -- and a reader_field naming, from the spec's root, the role
-// field whose role reads it. A store with no contract
-// here fails the law.
+// field whose role reads it. An Azure Key Vault mark may instead name the
+// workload's own system-assigned identity (reader_system_identity_of), by the
+// output holding the workload's resource id; a mark names exactly one reader.
+// A store with no contract here fails the law.
 package explain
 
 import (
@@ -30,9 +32,10 @@ import (
 // byNameFieldsFloor is the number of secret_by_name fields the catalog
 // carries (the secret_value of a Cloud Run service, worker pool and job, of a
 // Container App's variables, of an ECS Express service's variables, of a
-// Linux Web App's app settings, and of a Lambda function's secret
-// variables); the walk must find at least that many.
-const byNameFieldsFloor = 7
+// Linux Web App's and a Flex Consumption Function App's app settings, and of
+// a Lambda function's secret variables); the walk must find at least that
+// many.
+const byNameFieldsFloor = 8
 
 // byNameShapes is each store's sibling contract: the fields the sibling
 // message must carry, and their kinds. A message-kind field is a typed
@@ -78,7 +81,7 @@ var readerFieldStores = map[options.SecretByNameStore]bool{
 func TestEverySecretByNameNamesASiblingOfItsStoresShape(t *testing.T) {
 	visited := map[protoreflect.FullName]bool{}
 	marked := 0
-	var spec protoreflect.MessageDescriptor
+	var spec, outputs protoreflect.MessageDescriptor
 	var walk func(protoreflect.MessageDescriptor)
 	walk = func(message protoreflect.MessageDescriptor) {
 		if visited[message.FullName()] {
@@ -91,7 +94,7 @@ func TestEverySecretByNameNamesASiblingOfItsStoresShape(t *testing.T) {
 			if byName := secretByNameOf(field); byName != nil {
 				marked++
 				checkSecretByName(t, message, field, byName)
-				checkReaderField(t, spec, field, byName)
+				checkReaderField(t, spec, outputs, field, byName)
 			}
 			if next := field.Message(); next != nil {
 				walk(next)
@@ -109,6 +112,7 @@ func TestEverySecretByNameNamesASiblingOfItsStoresShape(t *testing.T) {
 			continue
 		}
 		spec = specField.Message()
+		outputs = outputsOf(message.ProtoReflect().Descriptor())
 		walk(spec)
 	}
 	if marked < byNameFieldsFloor {
@@ -149,15 +153,42 @@ func checkSecretByName(t *testing.T, message protoreflect.MessageDescriptor, fie
 	}
 }
 
-// checkReaderField holds reader_field to its store: required, and resolving
-// from the spec's root through singular messages to the reader's field, for a
-// store read by an identity named elsewhere; empty for every other store. The
-// reader's field is singular, or a list read as its one element (a Container
-// App attaches its user-assigned identities as a list, and a secret is
-// delivered by name only when it attaches exactly one).
-func checkReaderField(t *testing.T, spec protoreflect.MessageDescriptor, field protoreflect.FieldDescriptor, byName *options.SecretByName) {
+// systemIdentityStores are the stores a workload's own system-assigned
+// identity can read (Azure Key Vault, for an app whose provider can't name
+// another reading identity); only their marks may name
+// reader_system_identity_of.
+var systemIdentityStores = map[options.SecretByNameStore]bool{
+	options.SecretByNameStore_azure_key_vault: true,
+}
+
+// checkReaderField holds a mark's reader to its store: for a store read by an
+// identity named elsewhere, exactly one of reader_field (resolving from the
+// spec's root through singular messages to the reader's field) and, where the
+// store allows it, reader_system_identity_of (naming a singular string field
+// of the kind's status.outputs, the workload's resource id); neither for
+// every other store. The reader's field is singular, or a list read as its
+// one element (a Container App attaches its user-assigned identities as a
+// list, and a secret is delivered by name only when it attaches exactly one).
+func checkReaderField(t *testing.T, spec, outputs protoreflect.MessageDescriptor, field protoreflect.FieldDescriptor, byName *options.SecretByName) {
 	t.Helper()
 	path := byName.GetReaderField()
+	own := byName.GetReaderSystemIdentityOf()
+	if own != "" {
+		switch {
+		case !systemIdentityStores[byName.GetStore()]:
+			t.Errorf("%s names reader_system_identity_of %q, which store %s does not take", field.FullName(), own, byName.GetStore())
+		case path != "":
+			t.Errorf("%s names both reader_field %q and reader_system_identity_of %q; a mark names exactly one reader", field.FullName(), path, own)
+		case outputs == nil:
+			t.Errorf("%s names reader_system_identity_of %q, but its kind has no status.outputs", field.FullName(), own)
+		default:
+			output := outputs.Fields().ByName(protoreflect.Name(own))
+			if output == nil || output.Kind() != protoreflect.StringKind || output.IsList() || output.IsMap() {
+				t.Errorf("%s names reader_system_identity_of %q, which is not a singular string field of %s", field.FullName(), own, outputs.FullName())
+			}
+		}
+		return
+	}
 	if !readerFieldStores[byName.GetStore()] {
 		if path != "" {
 			t.Errorf("%s names reader_field %q, which store %s does not take", field.FullName(), path, byName.GetStore())
@@ -165,7 +196,7 @@ func checkReaderField(t *testing.T, spec protoreflect.MessageDescriptor, field p
 		return
 	}
 	if path == "" {
-		t.Errorf("%s's store %s is read by an identity named in the spec, so its mark must name that identity's field (reader_field)", field.FullName(), byName.GetStore())
+		t.Errorf("%s's store %s is read by an identity named in the spec, so its mark must name that identity's field (reader_field) or, for the workload's own identity, the output holding its resource id (reader_system_identity_of)", field.FullName(), byName.GetStore())
 		return
 	}
 	message := spec
@@ -186,6 +217,19 @@ func checkReaderField(t *testing.T, spec protoreflect.MessageDescriptor, field p
 	if reader == nil || reader.IsMap() {
 		t.Errorf("%s names reader_field %q, which does not reach a singular or list field of %s through singular messages", field.FullName(), path, spec.FullName())
 	}
+}
+
+// outputsOf is a kind's status.outputs message, or nil when it has none.
+func outputsOf(kind protoreflect.MessageDescriptor) protoreflect.MessageDescriptor {
+	status := kind.Fields().ByName("status")
+	if status == nil || status.Message() == nil {
+		return nil
+	}
+	outputs := status.Message().Fields().ByName("outputs")
+	if outputs == nil {
+		return nil
+	}
+	return outputs.Message()
 }
 
 func secretByNameOf(field protoreflect.FieldDescriptor) *options.SecretByName {
