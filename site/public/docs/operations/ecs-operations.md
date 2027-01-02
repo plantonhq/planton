@@ -14,7 +14,7 @@ tags:
 
 # ECS Operations
 
-Your team works in the Amazon ECS services Planton deployed from Planton instead of the AWS console. Nobody needs an AWS login to see a service's tasks, read its logs, start a new deployment or open a shell. Each person and each coding agent sees and does only what their role allows in the service's environment, and every act is written down before AWS is asked. The console and the `planton ecs` commands do the same things.
+Your team works in the Amazon ECS services Planton deployed from Planton instead of the AWS console. Nobody needs an AWS login to see a service's tasks, read its logs, start a new deployment or open a shell. Each person and each coding agent sees and does only what their role allows in the service's environment, and every act is written down before AWS is asked. The console and the `planton aws ecs` commands do the same things.
 
 ```mermaid
 flowchart LR
@@ -39,15 +39,15 @@ Planton deploys two kinds of ECS service, and each has its own page:
 
 | Kind | What it is | Its address |
 |---|---|---|
-| A standard ECS service (`AwsEcsService`) | A service on a cluster you can see, behind your own load balancer | `/acme/ecs/standard/staging/checkout-staging` |
-| An Express Mode service (`AwsEcsExpressGatewayService`) | A service Amazon ECS Express Mode runs for you, with its cluster, load balancer and certificate managed by Express | `/acme/ecs/express/staging/pricing-staging` |
+| A standard ECS service (`AwsEcsService`) | A service on a cluster you can see, behind your own load balancer | `/acme/aws/ecs/standard/staging/checkout-staging` |
+| An Express Mode service (`AwsEcsExpressGatewayService`) | A service Amazon ECS Express Mode runs for you, with its cluster, load balancer and certificate managed by Express | `/acme/aws/ecs/express/staging/pricing-staging` |
 
 The header names the service, its cluster and region ("Amazon ECS service · cluster acme-staging · us-west-2"; an Express service's says "Amazon ECS Express Mode" and never names a cluster), and the Planton component or service that manages it. It holds **AWS Console ↗**, which leaves Planton for the same service in AWS, then **Access Log** and, in the web console, **Access** ([below](#grant-a-role)), then **Force New Deployment** ([below](#change-what-runs)).
 
 The tabs are the ones the AWS console uses: **Overview**, **Tasks**, **Deployments**, **Events**, **Logs** and **Shell**, and for an Express service, **Resources**: what Express created and manages for it. The page asks ECS again every five seconds while you look at it, so a rollout moves as ECS moves it. The address follows what you open, so a link opens on the tab, task and container its sender saw.
 
 <!-- SCREENSHOT: An ECS service's page
-  Page: /{org}/ecs/standard/{env}/{slug}
+  Page: /{org}/aws/ecs/standard/{env}/{slug}
   Action: Show the Overview of a healthy service with three running tasks
   Focus: The header's facts and doors, the tabs, and the four facts on top
   Alt: An Amazon ECS service's page in Planton: its header with AWS Console, Access Log, Access and Force New Deployment, the tabs, and the service's status, tasks, task definition and deployment
@@ -70,13 +70,13 @@ From the command line:
 
 ```bash
 # Did the latest deployment finish, and does it still hold?
-planton ecs status checkout --env staging
+planton aws ecs status checkout --env staging
 
 # By the infra component that deploys it
-planton ecs status -r staging/AwsEcsService/checkout-staging
+planton aws ecs status -r staging/AwsEcsService/checkout-staging
 
 # An Express service, with the resources Express manages for it
-planton ecs describe -r staging/AwsEcsExpressGatewayService/pricing-staging
+planton aws ecs describe -r staging/AwsEcsExpressGatewayService/pricing-staging
 ```
 
 `status` adds the newest stopped task's last log line beside its exit code, when you may read logs. Each release names the Planton run that made it.
@@ -88,9 +88,9 @@ planton ecs describe -r staging/AwsEcsExpressGatewayService/pricing-staging
 - **Events** shows ECS's events word for word, newest first, each under the Planton run it belongs to: the release it names, the task it names, or the deployment under way then. An event none of these place stands under **Run Unknown**.
 
 ```bash
-planton ecs tasks checkout --env staging --stopped
-planton ecs tasks checkout --env staging 5f164108
-planton ecs events checkout --env staging
+planton aws ecs tasks checkout --env staging --stopped
+planton aws ecs tasks checkout --env staging 5f164108
+planton aws ecs events checkout --env staging
 ```
 
 ### Seven Days of History
@@ -113,7 +113,7 @@ When the live read fails (the runner is down, or AWS refuses), Tasks and Events 
 Only lines the service's own tasks wrote are shown, even from a log group other services share. A container whose logs go somewhere other than CloudWatch says where. Planton stores no logs.
 
 <!-- SCREENSHOT: An ECS service's Logs tab
-  Page: /{org}/ecs/standard/{env}/{slug}?view=logs
+  Page: /{org}/aws/ecs/standard/{env}/{slug}?view=logs
   Action: Show lines from two tasks, with one task's stop line visible
   Focus: The Task, Container and Range pickers, the lines, and the stop line
   Alt: The Logs tab of an ECS service, showing lines from two tasks in time order and a line saying how one task stopped
@@ -123,13 +123,13 @@ Only lines the service's own tasks wrote are shown, even from a log group other 
 
 ```bash
 # The last 30 minutes
-planton ecs logs checkout --env staging --since 30m
+planton aws ecs logs checkout --env staging --since 30m
 
 # One task's app container, only errors
-planton ecs logs checkout --env staging --task 5f164108 --container app --grep 'ERROR|panic'
+planton aws ecs logs checkout --env staging --task 5f164108 --container app --grep 'ERROR|panic'
 
 # Keep printing new lines
-planton ecs logs checkout --env staging -f
+planton aws ecs logs checkout --env staging -f
 ```
 
 | Flag | Default | Description |
@@ -151,10 +151,10 @@ Reading logs is its own permission, separate from looking, because logs hold wha
 **Open Metrics**, on the Overview, charts **CPU Utilization** and **Memory Utilization** against what a task reserves (for example "% of 0.25 vCPU"), and for an Express service **Requests** and **Target Response Time** from its load balancer. Pick **Last Hour**, **Last 6 Hours**, **Last Day** or **Last 7 Days**; **Back to Overview** returns. The charts are read live from CloudWatch; Planton keeps no metrics.
 
 ```bash
-planton ecs metrics checkout --env production --range 1d
+planton aws ecs metrics checkout --env production --range 1d
 ```
 
-`--range` takes `1h` (the default), `6h`, `1d` or `7d`, and the command prints each chart's newest reading and the range's peak; `-o json` gives every point. Through MCP, the tool is `get_ecs_metrics`.
+`--range` takes `1h` (the default), `6h`, `1d` or `7d`, and the command prints each chart's newest reading and the range's peak; `-o json` gives every point. Through MCP, the tool is `get_aws_ecs_metrics`.
 
 ## Change What Runs
 
@@ -174,20 +174,20 @@ The image and the task size are the service's configuration: change them in the 
 
 ```bash
 # A new deployment of the release that runs now
-planton ecs force-new-deployment checkout --env staging
+planton aws ecs force-new-deployment checkout --env staging
 
 # Stop one task; ECS starts a replacement
-planton ecs stop-task checkout --env staging --task 5f164108
+planton aws ecs stop-task checkout --env staging --task 5f164108
 
 # Keep three to six tasks running: see the change first, then make it
-planton ecs scale checkout --env staging --min 3 --max 6 --dry-run
-planton ecs scale checkout --env staging --min 3 --max 6
+planton aws ecs scale checkout --env staging --min 3 --max 6 --dry-run
+planton aws ecs scale checkout --env staging --min 3 --max 6
 
 # Undo a bad release
 planton service rollback checkout --env staging
 ```
 
-Each asks before it acts (`--yes` answers ahead of time, for a script). Coding agents get Force New Deployment and the task count through MCP (`force_ecs_new_deployment`, `scale_ecs_service`); Stop Task has no MCP tool, so an agent stops a task with `planton ecs stop-task`.
+Each asks before it acts (`--yes` answers ahead of time, for a script). Coding agents get Force New Deployment and the task count through MCP (`force_aws_ecs_new_deployment`, `scale_aws_ecs_service`); Stop Task has no MCP tool, so an agent stops a task with `planton aws ecs stop-task`.
 
 ## Open a Shell
 
@@ -203,7 +203,7 @@ Open **Shell**, pick the **Task** and **Container**, and click **Open Shell**. O
 When a shell can't open, the tab says why: its headline names the piece that's off, such as "Shell Access Is Off for checkout in staging", a picture and a checklist mark each piece ECS Exec needs, and one line gives the step that turns it on ([What ECS Exec Needs](#what-ecs-exec-needs)).
 
 <!-- SCREENSHOT: An ECS service's Shell tab
-  Page: /{org}/ecs/standard/{env}/{slug}?view=shell
+  Page: /{org}/aws/ecs/standard/{env}/{slug}?view=shell
   Action: Show an open shell in a running task's app container
   Focus: The Task and Container pickers and the terminal
   Alt: The Shell tab of an ECS service in Planton, with a terminal open in one task's app container
@@ -213,10 +213,10 @@ When a shell can't open, the tab says why: its headline names the piece that's o
 
 ```bash
 # A shell in the newest running task that started with ECS Exec
-planton ecs exec checkout --env staging
+planton aws ecs exec checkout --env staging
 
 # One task and container, in a protected environment, which asks why
-planton ecs exec checkout --env production --task 5f164108 -c app --reason "reading the mounted config"
+planton aws ecs exec checkout --env production --task 5f164108 -c app --reason "reading the mounted config"
 ```
 
 | Flag | Description |
@@ -226,7 +226,7 @@ planton ecs exec checkout --env production --task 5f164108 -c app --reason "read
 | `--reason` | Why you're opening it; a protected environment asks for it |
 | `-- <command>` | Run this instead of the shell |
 
-`planton ecs exec` always opens a terminal, because ECS Exec runs only interactively. From a script, a pipe or a coding agent it opens nothing, and says to read the logs instead.
+`planton aws ecs exec` always opens a terminal, because ECS Exec runs only interactively. From a script, a pipe or a coding agent it opens nothing, and says to read the logs instead.
 
 ### What Is Recorded
 
@@ -235,7 +235,7 @@ Opening a shell is its own permission ([who holds it](#who-may-do-what)). A key 
 Every session is a line in the [Access Log](#who-did-what-the-access-log): who, which task and container, when it started and ended. What the terminal showed is recorded too, never your keystrokes: what you type appears only where the terminal echoed it back. If Planton can't save the recording, it closes the shell. Organization Owners can replay a session: open its line in the Access Log and click **Replay**, or from the command line:
 
 ```bash
-planton ecs access-log replay ace_01kd9x7g2mf3n4p5q6r7s8t9v0 --speed 2
+planton aws ecs access-log replay ace_01kd9x7g2mf3n4p5q6r7s8t9v0 --speed 2
 ```
 
 `--speed` plays it faster or slower, and `-o cast` writes it as a file any asciinema player reads. Every replay is a line of its own.
@@ -260,7 +260,7 @@ flowchart LR
 An **Express Mode** service has no setting for ECS Exec. Where it's off, its Shell tab offers **Turn On Shell**: ECS turns ECS Exec on for the service Express runs and starts a new deployment as Express's canary, and its new tasks can be shelled into once the canary finishes. It is a change, recorded like the others, and it's shut while a deployment is in flight. ECS Exec needs a task role, so turn **Shell Access** on in Edit Configuration and ship a release first: until the service runs with that role, Turn On Shell is shut and says so. From the command line:
 
 ```bash
-planton ecs turn-on-shell pricing --env staging
+planton aws ecs turn-on-shell pricing --env staging
 ```
 
 Planton turns Shell Access on only when it may create the task role. When it can't, the setting is shut and says why, with the way to fix it:
@@ -281,9 +281,9 @@ Each act on an ECS service is its own permission, held in an environment: **Look
 | Role | Look | Logs | Change | Shell |
 |------|------|------|--------|-------|
 | Organization Owner (a protected environment needs a grant there) | Yes | Yes | Yes | Yes |
-| ECS Operator | Yes | Yes | Yes | Yes |
+| AWS ECS Operator | Yes | Yes | Yes | Yes |
 | Developer | Yes | Yes | Yes | Yes |
-| ECS Viewer | Yes | Yes | | |
+| AWS ECS Viewer | Yes | Yes | | |
 | Infrastructure Admin, Auditor, Release Approver | Yes | | | |
 
 - **Where.** A role granted on one environment reaches the ECS services Planton deployed there. A role granted on the organization reaches every environment, except that Change and Shell stop at a [protected environment](/docs/ci-cd/deployment-targets#approval-gates) unless the role is granted there too. Look and Logs still hold there. Organization Owners are stopped the same way. A protected environment also asks why before a change or a shell.
@@ -296,12 +296,12 @@ In the web console, **Access** in the service's header opens the service's Acces
 
 - **A protected environment** says who its deployments wait on, and the organization's group says once what it holds back and that it needs a grant there: "Organization-wide grants reach every environment, but Change and Shell in production need a grant there."
 - **Under the table**, one note gives the rule a coding agent's key follows, and another says who changes what the columns leave out: "Whoever may deploy checkout in production changes checkout-production's image, task definition, size and task count."
-- **Grant Access**, beside **Back to Overview**, opens with ECS Viewer chosen.
+- **Grant Access**, beside **Back to Overview**, opens with AWS ECS Viewer chosen.
 - **If your role can't grant access in that environment**, the view is read-only: one line says the role you hold and what granting takes, with **Request Access** for a role in that environment.
 - **If your role can't read who has access in that environment**, its group says so and asks for that environment by name ("Request Access to production"), while the organization's grants still show.
 
 <!-- SCREENSHOT: An ECS service's Access view
-  Page: /{org}/ecs/standard/{env}/{slug}?view=access
+  Page: /{org}/aws/ecs/standard/{env}/{slug}?view=access
   Action: Show Who Can Do What for a protected production environment with three holders
   Focus: The Granted on production and Granted on Acme groups, the Look, Logs, Change and Shell columns, the organization group's line on what production holds back, and Grant Access
   Alt: The Access view of an ECS service in Planton, listing who can look, read logs, change and open a shell in production, with Grant Access
@@ -311,13 +311,13 @@ From the command line:
 
 ```bash
 # Look and read logs in staging
-planton grant ecs-viewer --to priya@acme.com --env staging
+planton grant aws-ecs-viewer --to priya@acme.com --env staging
 
 # Run the services in production, for a whole team
-planton grant ecs-operator --to team/checkout --env production
+planton grant aws-ecs-operator --to team/checkout --env production
 
 # What a role allows
-planton role get ecs-operator
+planton role get aws-ecs-operator
 ```
 
 `--to` takes an email, `team/<slug>` or a principal id. Without `--env`, the grant covers the whole organization. `grant` shows the role's rules and asks before it saves. Granting takes the right to manage access: an Access Admin or an Organization Owner.
@@ -340,35 +340,35 @@ From the command line:
 
 ```bash
 # Every shell opened in an ECS service this week
-planton ecs access-log --act shell --since 168h
+planton aws ecs access-log --act shell --since 168h
 
 # One person's acts on one service
-planton ecs access-log -r production/AwsEcsService/checkout-production --person kofi@acme.example
+planton aws ecs access-log -r production/AwsEcsService/checkout-production --person kofi@acme.example
 ```
 
-`--act` takes `look`, `logs`, `change`, `shell` or `replay`; `--since` and `--until` take a duration ago, such as `2h`, or a date, such as `2026-12-22`. Through MCP, the tool is `list_ecs_access_entries`.
+`--act` takes `look`, `logs`, `change`, `shell` or `replay`; `--since` and `--until` take a duration ago, such as `2h`, or a date, such as `2026-12-22`. Through MCP, the tool is `list_aws_ecs_access_entries`.
 
 ## CLI Reference
 
-Every `planton ecs` command names the service one of two ways: by its Planton service and `--env`, or by the infra component that deploys it with `-r` (`org/env/Kind/slug`, `env/Kind/slug`, `Kind/slug`, or its id, where the kind is `AwsEcsService` or `AwsEcsExpressGatewayService`). An environment left out is found among those the service lives in.
+Every `planton aws ecs` command names the service one of two ways: by its Planton service and `--env`, or by the infra component that deploys it with `-r` (`org/env/Kind/slug`, `env/Kind/slug`, `Kind/slug`, or its id, where the kind is `AwsEcsService` or `AwsEcsExpressGatewayService`). An environment left out is found among those the service lives in.
 
 | Command | Description |
 |---------|-------------|
-| `ecs status` | Whether the latest deployment finished and still holds |
-| `ecs tasks` | The tasks, running and stopped, or one task with why it stopped |
-| `ecs events` | ECS's events, word for word |
-| `ecs describe` | Everything the service holds in one view |
-| `ecs metrics` | CPU and memory, and an Express service's requests and response time |
-| `ecs logs` | The service's logs, by task and container |
-| `ecs force-new-deployment` | Start a new deployment of the release that runs now |
-| `ecs stop-task` | Stop one task so ECS starts a replacement |
-| `ecs scale` | Change how many tasks the service runs, through the service that deploys it |
-| `ecs turn-on-shell` | Turn ECS Exec on for an Express service, with a new deployment |
-| `ecs exec` | Open a shell in a running task's container |
-| `ecs access-log` | Who did what to your ECS services through Planton |
-| `ecs access-log replay` | Play a shell session's recording |
+| `aws ecs status` | Whether the latest deployment finished and still holds |
+| `aws ecs tasks` | The tasks, running and stopped, or one task with why it stopped |
+| `aws ecs events` | ECS's events, word for word |
+| `aws ecs describe` | Everything the service holds in one view |
+| `aws ecs metrics` | CPU and memory, and an Express service's requests and response time |
+| `aws ecs logs` | The service's logs, by task and container |
+| `aws ecs force-new-deployment` | Start a new deployment of the release that runs now |
+| `aws ecs stop-task` | Stop one task so ECS starts a replacement |
+| `aws ecs scale` | Change how many tasks the service runs, through the service that deploys it |
+| `aws ecs turn-on-shell` | Turn ECS Exec on for an Express service, with a new deployment |
+| `aws ecs exec` | Open a shell in a running task's container |
+| `aws ecs access-log` | Who did what to your ECS services through Planton |
+| `aws ecs access-log replay` | Play a shell session's recording |
 
-Coding agents read the same answers through MCP: `find_ecs_services`, `get_ecs_service`, `list_ecs_tasks`, `get_ecs_task`, `read_ecs_logs`, `get_ecs_metrics` and `list_ecs_access_entries`, and act with `force_ecs_new_deployment` and `scale_ecs_service`.
+Coding agents read the same answers through MCP: `find_aws_ecs_services`, `get_aws_ecs_service`, `list_aws_ecs_tasks`, `get_aws_ecs_task`, `read_aws_ecs_logs`, `get_aws_ecs_metrics` and `list_aws_ecs_access_entries`, and act with `force_aws_ecs_new_deployment` and `scale_aws_ecs_service`.
 
 ## When AWS Refuses
 

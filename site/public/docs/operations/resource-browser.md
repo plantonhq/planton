@@ -35,26 +35,26 @@ Cloud Ops collapses this into a single CLI interface. The credentials stay in cu
 An EC2 instance or Auto Scaling group Planton deployed opens from the **More** menu of its component's page with **Open in Amazon EC2**, and from the terminal:
 
 ```bash
-planton ec2 status ledger-sync --env staging
-planton ec2 system-log ledger-sync --env staging
-planton ec2 reboot ledger-sync --env staging
+planton aws ec2 status ledger-sync --env staging
+planton aws ec2 system-log ledger-sync --env staging
+planton aws ec2 reboot ledger-sync --env staging
 # An Auto Scaling group's scaling activity, with AWS's cause
-planton ec2 activity -r AwsAutoScalingGroup/ledger-workers --env staging --cause
+planton aws ec2 activity -r AwsAutoScalingGroup/ledger-workers --env staging --cause
 ```
 
-Looking at an instance or a group, and reading an instance's system log, take EC2 Viewer or more. Stopping, starting, rebooting and opening a shell take EC2 Operator. Both are granted in the environment of the component that deploys it. Each act is recorded in your organization's Access Log before it runs. See [EC2 Operations](/docs/operations/ec2-operations) for the full reference.
+Looking at an instance or a group, and reading an instance's system log, take AWS EC2 Viewer or more. Stopping, starting, rebooting and opening a shell take AWS EC2 Operator. Both are granted in the environment of the component that deploys it. Each act is recorded in your organization's Access Log before it runs. See [EC2 Operations](/docs/operations/ec2-operations) for the full reference.
 
 ### Amazon S3 Buckets
 
 A bucket Planton deployed opens from its component's page with **Open in Amazon S3**, and from the terminal:
 
 ```bash
-planton s3 ls s3://acme-logs-dev/invocations/
-planton s3 cp s3://acme-logs-dev/invocations/log.json.gz ./log.json.gz
-planton s3 rm s3://acme-logs-dev/fixtures/sample.json
+planton aws s3 ls s3://acme-logs-dev/invocations/
+planton aws s3 cp s3://acme-logs-dev/invocations/log.json.gz ./log.json.gz
+planton aws s3 rm s3://acme-logs-dev/fixtures/sample.json
 ```
 
-Looking at a bucket needs S3 Viewer; reading an object needs S3 Reader; uploading and deleting need S3 Editor, in the bucket's environment. Each act is recorded in your organization's Access Log before it runs. An account's other buckets are listed with the account inventory.
+Looking at a bucket needs AWS S3 Viewer; reading an object needs AWS S3 Reader; uploading and deleting need AWS S3 Editor, in the bucket's environment. Each act is recorded in your organization's Access Log before it runs. An account's other buckets are listed with the account inventory.
 
 ## GCP Operations
 
@@ -96,14 +96,14 @@ planton gcp compute instances ls --connection gcp-prod --project my-project \
 A bucket Planton deployed opens from its component's page with **Open in Cloud Storage**, and from the terminal:
 
 ```bash
-planton gcs ls gs://acme-uploads-staging/price-lists/
-planton gcs cp gs://acme-uploads-staging/price-lists/menu.pdf ./menu.pdf
-planton gcs rm gs://acme-uploads-staging/drafts/old-menu.pdf
-planton gcs restore gs://acme-uploads-staging/drafts/old-menu.pdf#1766812345678901
-planton gcs access gs://acme-uploads-staging
+planton gcp gcs ls gs://acme-uploads-staging/price-lists/
+planton gcp gcs cp gs://acme-uploads-staging/price-lists/menu.pdf ./menu.pdf
+planton gcp gcs rm gs://acme-uploads-staging/drafts/old-menu.pdf
+planton gcp gcs restore gs://acme-uploads-staging/drafts/old-menu.pdf#1766812345678901
+planton gcp gcs access gs://acme-uploads-staging
 ```
 
-Looking at a bucket needs Cloud Storage Viewer; reading an object needs Cloud Storage Reader; uploading, deleting and restoring need Cloud Storage Editor, in the bucket's environment. Each act is recorded in your organization's Access Log before it runs. Buckets Planton didn't deploy aren't listed.
+Looking at a bucket needs GCP Cloud Storage Viewer; reading an object needs GCP Cloud Storage Reader; uploading, deleting and restoring need GCP Cloud Storage Editor, in the bucket's environment. Each act is recorded in your organization's Access Log before it runs. Buckets Planton didn't deploy aren't listed.
 
 ## Azure Operations
 
@@ -114,12 +114,12 @@ The Azure commands use `planton azure` (or the alias `planton az`).
 A virtual machine or scale set Planton deployed opens from its component's page with **Open in Virtual Machines**, and from the terminal:
 
 ```bash
-planton azure-vm show invoice-renderer --env staging
-planton azure-vm boot-log invoice-renderer --env staging --follow
-planton azure-vm ssh invoice-renderer --env staging
-planton azure-vm deallocate invoice-renderer --env staging
-planton azure-vm instances invoice-workers --env staging
-planton azure-vm activity invoice-workers --env staging
+planton azure vm show invoice-renderer --env staging
+planton azure vm boot-log invoice-renderer --env staging --follow
+planton azure vm ssh invoice-renderer --env staging
+planton azure vm deallocate invoice-renderer --env staging
+planton azure vm instances invoice-workers --env staging
+planton azure vm activity invoice-workers --env staging
 ```
 
 Looking at a VM or a scale set, or reading a VM's boot diagnostics, needs Azure VM Viewer; starting, restarting and stopping a VM and opening a shell on it need Azure VM Operator, in the component's environment. Each act is recorded in your organization's Access Log before Azure is asked. Nobody needs an Azure login. A shell goes through the Azure Bastion host that serves the VM's network. To list every VM in a subscription, Planton deployed or not, use `planton azure vm list` below. See [Azure Virtual Machines](/docs/operations/azure-vm-operations) for the full reference.
@@ -147,15 +147,15 @@ The `list` command (also aliased as `ls`) accepts the following flags:
 A storage account Planton deployed opens from its component's page with **Open in Blob Storage**, and from the terminal:
 
 ```bash
-planton blob list https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/
-planton blob download https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/Q-1001/quote.pdf ./quote.pdf
-planton blob upload ./quote.pdf https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/Q-1001/quote.pdf
-planton blob delete https://acmequotesdev.blob.core.windows.net/quote-documents/drafts/old-quote.pdf
-planton blob undelete https://acmequotesdev.blob.core.windows.net/quote-documents/drafts/old-quote.pdf
-planton blob access https://acmequotesdev.blob.core.windows.net
+planton azure blob list https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/
+planton azure blob download https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/Q-1001/quote.pdf ./quote.pdf
+planton azure blob upload ./quote.pdf https://acmequotesdev.blob.core.windows.net/quote-documents/2026/12/Q-1001/quote.pdf
+planton azure blob delete https://acmequotesdev.blob.core.windows.net/quote-documents/drafts/old-quote.pdf
+planton azure blob undelete https://acmequotesdev.blob.core.windows.net/quote-documents/drafts/old-quote.pdf
+planton azure blob access https://acmequotesdev.blob.core.windows.net
 ```
 
-Looking at an account needs Blob Storage Viewer; reading a blob needs Blob Storage Reader; uploading, deleting and undeleting need Blob Storage Editor, in the account's environment. Each act is recorded in your organization's Access Log before it runs. Planton reads with Microsoft Entra ID and never uses the account's keys. Storage accounts Planton didn't deploy aren't listed.
+Looking at an account needs Azure Blob Storage Viewer; reading a blob needs Azure Blob Storage Reader; uploading, deleting and undeleting need Azure Blob Storage Editor, in the account's environment. Each act is recorded in your organization's Access Log before it runs. Planton reads with Microsoft Entra ID and never uses the account's keys. Storage accounts Planton didn't deploy aren't listed.
 
 ## Connection Resolution
 

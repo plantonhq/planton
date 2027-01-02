@@ -118,7 +118,7 @@ The Cloud Run services, jobs and worker pools Planton deployed open from the ser
 - **Logs** — Cloud Logging, live, for a service, a revision, an instance, or a job's execution, task and attempt
 - **Traffic and instances** — Moved through the service's own environment, so every later deploy keeps the move
 - **Jobs** — Each execution's tasks and attempts, and Execute, as declared or with its own task count and timeout
-- **Who may do what** — Cloud Run Observer and Cloud Run Operator by environment, and every act in the Access Log
+- **Who may do what** — GCP Cloud Run Observer and GCP Cloud Run Operator by environment, and every act in the Access Log
 
 See [Cloud Run Operations](/docs/operations/cloud-run-operations) for the full reference.
 
@@ -131,7 +131,7 @@ The Compute Engine VMs and managed instance groups Planton deployed open from th
 - **A shell** — In the browser or the terminal through Identity-Aware Proxy, signed in with OS Login, each thing it needs checked first
 - **Power** — Start, Stop, Suspend, Resume and Reset as the console's buttons; the machine type and a group's size change through the component
 - **A group's VMs** — Each VM with what Compute Engine is doing to it and its health, and the errors Compute Engine kept
-- **Who may do what** — Compute Engine Observer and Compute Engine Operator by environment, and every act in the Access Log
+- **Who may do what** — GCP Compute Engine Observer and GCP Compute Engine Operator by environment, and every act in the Access Log
 
 See [Compute Engine Operations](/docs/operations/compute-engine-operations) for the full reference.
 
@@ -144,7 +144,7 @@ The EC2 instances and Auto Scaling groups Planton deployed open from the compone
 - **A shell** — On a Linux instance, in the browser or the terminal through Session Manager, with no SSH key or open port. Planton checks everything the shell needs before it opens
 - **Power** — Stop, Start and Reboot from **Instance State**; the instance type and a group's capacity change through the component
 - **A group** — Whether it is at its desired capacity, its instances with AWS's lifecycle and health, and its scaling activity with AWS's cause
-- **Who may do what** — EC2 Viewer and EC2 Operator by environment, and every act in the Access Log
+- **Who may do what** — AWS EC2 Viewer and AWS EC2 Operator by environment, and every act in the Access Log
 
 See [EC2 Operations](/docs/operations/ec2-operations) for the full reference.
 
@@ -156,7 +156,7 @@ The Azure container apps and Container Apps jobs Planton deployed open from the 
 - **Logs and console** — Live or from Log Analytics for an app, a revision, a replica or a container, and a shell in a replica's container
 - **Traffic** — Send all traffic to a revision or split it, through the service's own environment, so every later deploy keeps the move
 - **Jobs** — Each execution with Azure's status and why it failed, Run Now and Stop Execution
-- **Who may do what** — Container Apps Viewer and Container Apps Responder by environment, and every act in the Access Log
+- **Who may do what** — Azure Container Apps Viewer and Azure Container Apps Responder by environment, and every act in the Access Log
 
 See [Container Apps Operations](/docs/operations/container-apps-operations) for the full reference.
 
@@ -168,7 +168,7 @@ The Azure App Service web apps Planton deployed open from the service or compone
 - **Logs** — What App Service records and what your app writes, live from each instance or a range from Log Analytics, every setting's value masked
 - **Console** — A shell in the app's container on one instance, recorded, and a plain answer when the image has no shell
 - **Restart, stop, start and wake** — The portal's toolbar acts, and the one request App Service waits for after failed starts
-- **Who may do what** — Web App Viewer and Web App Operator by environment, and every act in the Access Log
+- **Who may do what** — Azure Web App Viewer and Azure Web App Operator by environment, and every act in the Access Log
 
 See [Web Apps Operations](/docs/operations/web-apps-operations) for the full reference.
 
@@ -193,7 +193,7 @@ The S3 buckets Planton deployed open from the component that deploys them, with 
 - **Files** — Download, upload and delete, a whole folder included, on links that go straight between your machine and S3
 - **Who can reach it** — S3's own answer to whether the bucket is public, its policy in plain words, and each setting beside what Planton applied
 - **Size over time** — S3's daily size and object count, and the largest folders
-- **Who may do what** — S3 Viewer, S3 Reader and S3 Editor by environment, and every act in the Access Log
+- **Who may do what** — AWS S3 Viewer, AWS S3 Reader and AWS S3 Editor by environment, and every act in the Access Log
 
 See [Amazon S3 Buckets](/docs/operations/s3-operations) for the full reference.
 
@@ -205,7 +205,7 @@ The DynamoDB tables Planton deployed open from the component that deploys them, 
 - **Read items** — A query or a scan Planton builds, in `aws dynamodb`'s own flags, up to 50 items a page with DynamoDB's cost line
 - **Change items safely** — Create, edit and delete an item, each shown as a diff first and landing only if the item is still as it was read
 - **Backups and restore** — The point-in-time window, Back Up Now, and Restore to a New Table, which declares the source's keys and indexes
-- **Who may do what** — DynamoDB Viewer, DynamoDB Reader and DynamoDB Editor by environment, and every act in the Access Log
+- **Who may do what** — AWS DynamoDB Viewer, AWS DynamoDB Reader and AWS DynamoDB Editor by environment, and every act in the Access Log
 
 See [Amazon DynamoDB Tables](/docs/operations/dynamodb-operations) for the full reference.
 
@@ -218,7 +218,7 @@ The Amazon SES account Planton's identities send from opens from any SES compone
 - **Why didn't they get my email** — Check a Recipient: whether the account can reach the address, whether it is suppressed and why, where its events go
 - **The suppression list** — Look up, browse and remove an address, asked in every environment that shares the list
 - **Test emails** — A Planton-written test email to the mailbox simulator or an address identity SES verified
-- **Who may do what** — SES Viewer, SES Reader and SES Operator by environment, and every act in the Access Log
+- **Who may do what** — AWS SES Viewer, AWS SES Reader and AWS SES Operator by environment, and every act in the Access Log
 
 See [Amazon SES](/docs/operations/ses-operations) for the full reference.
 
@@ -230,7 +230,7 @@ Each Amazon RDS DB instance, Aurora cluster and Multi-AZ DB cluster Planton depl
 - **What Is Slow** — Database Insights: what the load waited on and the statements behind it, their values shown only to someone with **Read SQL Text**
 - **Logs and Events** — The logs it exports to CloudWatch Logs, live or over a range, and RDS's events grouped by what caused them
 - **Reboot, Fail Over, Snapshot and Restore** — Reboot, fail over and snapshot each ask first; a restore always makes a new database
-- **Who May Do What** — RDS Viewer and RDS Operator by environment, and every look, read and act in the Access Log
+- **Who May Do What** — AWS RDS Viewer and AWS RDS Operator by environment, and every look, read and act in the Access Log
 
 See [Amazon RDS Databases](/docs/operations/rds-operations) for the full reference.
 
@@ -254,7 +254,7 @@ The EventBridge buses, rules and schedules Planton deployed open from the compon
 - **Why an event didn't arrive** — Each rule's pattern beside its targets, and whether each target accepts the rule's events, read from its policy and key before the first event fails
 - **When a schedule runs next** — Next runs in the schedule's own time zone, and whether its role can deliver to its target
 - **Test and send** — Test Pattern checks a sample event without sending it; Send Test Event names every target an event reaches before one is sent
-- **Who may do what** — EventBridge Viewer, EventBridge Reader and EventBridge Editor by environment, and every act in the Access Log
+- **Who may do what** — AWS EventBridge Viewer, AWS EventBridge Reader and AWS EventBridge Editor by environment, and every act in the Access Log
 
 See [Amazon EventBridge](/docs/operations/eventbridge-operations) for the full reference.
 
@@ -266,7 +266,7 @@ The SNS topics Planton deployed open from the topic's component, or from any of 
 - **Test and publish** — A sample message tested against every filter policy, then published as a real message, with a protected subscriber's environment asking why
 - **Why a delivery failed** — SNS's delivery status logs in AWS's own words, and whether the topic's logging can write at all
 - **Who AWS lets publish** — The topic's access policy in plain sentences beside Planton's record, and what its KMS key lets each AWS service do
-- **Who may do what** — SNS Viewer, SNS Reader and SNS Editor by environment, and every act in the Access Log
+- **Who may do what** — AWS SNS Viewer, AWS SNS Reader and AWS SNS Editor by environment, and every act in the Access Log
 
 See [Amazon SNS Topics](/docs/operations/sns-operations) for the full reference.
 
@@ -278,7 +278,7 @@ The Cloud Tasks queues Planton deployed open from the component that deploys the
 - **Why tasks fail** — Each task's last response in one form, what a 403, a 404 or a timeout means, and the handler's refused calls
 - **Where a task went** — The queue's own log, a task's attempts even after it is gone, and a task's body and headers as a recorded read, a credential only as its fingerprint
 - **Run, delete and purge** — Run a task now even on a paused queue, delete tasks, or purge the queue, each asking why in a protected environment
-- **Who may do what** — Cloud Tasks Observer, Reader and Editor by environment, and every read and act in the Access Log
+- **Who may do what** — GCP Cloud Tasks Observer, Reader and Editor by environment, and every read and act in the Access Log
 
 See [Cloud Tasks Queues](/docs/operations/cloud-tasks-operations) for the full reference.
 
@@ -290,7 +290,7 @@ The SQS queues Planton deployed open from the queue's component, a dead-letter q
 - **Who reads it and who sends to it** — Lambda triggers checked against AWS's recommendations, EventBridge pipes, and the Planton components that send to it with whether the queue's policy and key let each in
 - **Read messages** — Inspect reads a queue nothing consumes and gives every message back; Poll holds up to 10 for 60 seconds to return or delete one, with each receive's cost toward the redrive limit said first
 - **Send, purge and redrive** — A test message, a purge, and a redrive from a dead-letter queue always to one named queue Planton deployed, judged at both, with its history and Cancel
-- **Who may do what** — SQS Viewer, SQS Reader and SQS Editor by environment, a protected environment asking why, and every act in the Access Log
+- **Who may do what** — AWS SQS Viewer, AWS SQS Reader and AWS SQS Editor by environment, a protected environment asking why, and every act in the Access Log
 
 See [Amazon SQS Queues](/docs/operations/sqs-operations) for the full reference.
 
@@ -302,7 +302,7 @@ The users of an app whose sign-in Planton deployed open from the GcpIdentityPlat
 - **Why a sign-in failed** — Identity Platform's request logs, live or over a range, with `INVALID_LOGIN_CREDENTIALS` explained
 - **Act on a user** — Disable (which also signs them out everywhere), Enable, Sign Out Everywhere and Delete, each asking why in a protected environment
 - **Sign-in method and usage** — The providers, domains and tenants as Google holds them, and this month's active users and SMS
-- **Who may do what** — Firebase Authentication Viewer, Reader and Editor by environment, and every read and act in the Access Log
+- **Who may do what** — GCP Firebase Authentication Viewer, Reader and Editor by environment, and every read and act in the Access Log
 
 See [Firebase Authentication](/docs/operations/firebase-auth-operations) for the full reference.
 
@@ -313,7 +313,7 @@ The Pub/Sub topics and subscriptions Planton deployed open from their components
 - **Is my subscriber keeping up** — One verdict, worst first, from the backlog, the oldest message's age and Pub/Sub's own count of dead-letter moves it couldn't make, each reading with how old it is
 - **Look at messages, and what that does** — Pull holds up to 10 for a minute with each one's delivery attempt said first; Inspect reads a dead-letter topic's messages and gives every one back
 - **Publish, purge and replay** — Publish says which subscriptions get a message, skip it by their filter or keep retrying it; Purge says whether a replay can bring the messages back; Replay goes back to a time or a snapshot and says what it acknowledges
-- **Who may do what** — Pub/Sub Observer, Reader and Editor by environment, and every look and act in the Access Log
+- **Who may do what** — GCP Pub/Sub Observer, Reader and Editor by environment, and every look and act in the Access Log
 
 See [Pub/Sub Topics and Subscriptions](/docs/operations/pubsub-operations) for the full reference.
 
@@ -338,7 +338,7 @@ The D1 databases Planton deployed open from the component that deploys them, wit
 - **What is slow** — Each statement by its shape, sorted by rows read, slowest or most run, with D1's index recommendations
 - **What it holds** — Each table's columns, keys and indexes, and its rows a page at a time
 - **Time Travel** — How far back D1 keeps the database, Restore to a minute, and Undo of the newest restore
-- **Who may do what** — D1 Viewer, D1 Reader and D1 Editor by environment, and every act in the Access Log
+- **Who may do what** — Cloudflare D1 Viewer, Cloudflare D1 Reader and Cloudflare D1 Editor by environment, and every act in the Access Log
 
 See [Cloudflare D1 Databases](/docs/operations/d1-operations) for the full reference.
 
@@ -350,7 +350,7 @@ The Workers KV namespaces Planton deployed open from the component that deploys 
 - **A value** — Show Value or Download, each a recorded read; text and JSON drawn on the page
 - **Change** — Add, edit and delete keys; a key a component declares changes only through that component
 - **Metrics** — Reads, writes, deletes and lists over time, read latency, and the account's day against Workers Free's limits
-- **Who may do what** — KV Viewer, KV Reader and KV Editor by environment, and every act in the Access Log
+- **Who may do what** — Cloudflare KV Viewer, Cloudflare KV Reader and Cloudflare KV Editor by environment, and every act in the Access Log
 
 See [Cloudflare Workers KV Namespaces](/docs/operations/kv-operations) for the full reference.
 
@@ -362,7 +362,7 @@ The R2 buckets Planton deployed open from the component that deploys them, or fr
 - **Files** — Download, upload and delete, a whole folder included (a folder downloads from the terminal), on links that go straight between your machine and R2
 - **Metrics** — Storage; Class A and Class B operations, each split by operation; errors by what failed; and how much of Cloudflare's free monthly operations the account has used
 - **Who can reach it** — Cloudflare's answer to whether the bucket is public, its custom domains and Public Development URL, and each setting beside Planton's record, with Reconcile to put back changes made outside Planton
-- **Who may do what** — R2 Viewer, R2 Reader and R2 Editor by environment, and every act in the Access Log
+- **Who may do what** — Cloudflare R2 Viewer, Cloudflare R2 Reader and Cloudflare R2 Editor by environment, and every act in the Access Log
 
 See [Cloudflare R2 Buckets](/docs/operations/r2-operations) for the full reference.
 

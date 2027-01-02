@@ -1,27 +1,27 @@
 ---
 title: Working in a DynamoDB Table Through Planton
-description: An Amazon DynamoDB table Planton deployed (an AwsDynamodb), read without an AWS login. Covers whether it is healthy and why not (throttling by cause and place), its settings, capacity and indexes, its CloudWatch charts, reading its items (a query or a scan Planton builds, one item, counting items now), changing items safely (put-item, update-item, delete-item: the diff, the conflict, consent, the reason), its backups and how far back it can be restored, taking a backup, restoring to a new table, its replicas, who may do what (DynamoDB Viewer, DynamoDB Reader, DynamoDB Editor, Developer, the protected edge, the agent rule), the Access Log, the MCP tools, and what to tell a wary person. Read when someone asks whether a table is throttled and why, what is in it, whether an item was written, to create, fix or delete an item, how many items it holds, whether it can be restored and to when, to back it up, where its replicas are, who read it, who changed an item, or who may do what on it.
+description: An Amazon DynamoDB table Planton deployed (an AwsDynamodb), read without an AWS login. Covers whether it is healthy and why not (throttling by cause and place), its settings, capacity and indexes, its CloudWatch charts, reading its items (a query or a scan Planton builds, one item, counting items now), changing items safely (put-item, update-item, delete-item: the diff, the conflict, consent, the reason), its backups and how far back it can be restored, taking a backup, restoring to a new table, its replicas, who may do what (AWS DynamoDB Viewer, AWS DynamoDB Reader, AWS DynamoDB Editor, Developer, the protected edge, the agent rule), the Access Log, the MCP tools, and what to tell a wary person. Read when someone asks whether a table is throttled and why, what is in it, whether an item was written, to create, fix or delete an item, how many items it holds, whether it can be restored and to when, to back it up, where its replicas are, who read it, who changed an item, or who may do what on it.
 ---
 
 # Working in a DynamoDB Table Through Planton
 
-A person asks whether a table is healthy, why it throttles, what is in it, whether an item was written, to fix an item, how far back it can be restored, to back it up, or who read or changed it. Planton answers without an AWS login: through `planton dynamodb` on the CLI arm, through the platform's DynamoDB tools on the platform-tools arm. Each look, read, change and backup is judged in the environment of the component that deploys the table, and written to the organization's Access Log before AWS is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every act here obeys.
+A person asks whether a table is healthy, why it throttles, what is in it, whether an item was written, to fix an item, how far back it can be restored, to back it up, or who read or changed it. Planton answers without an AWS login: through `planton aws dynamodb` on the CLI arm, through the platform's DynamoDB tools on the platform-tools arm. Each look, read, change and backup is judged in the environment of the component that deploys the table, and written to the organization's Access Log before AWS is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every act here obeys.
 
 ## Name the table once
 
 A table is named by the infra component that deploys it:
 
 - `-r AwsDynamodb/<slug> --env <env>`, or the whole `-r <org>/<env>/AwsDynamodb/<slug>`, or the component's id. In a script, write the whole form.
-- Its slug or its ARN as the first argument (`planton dynamodb describe-table orders --env prod`, or `arn:aws:dynamodb:us-east-1:123456789012:table/orders`).
+- Its slug or its ARN as the first argument (`planton aws dynamodb describe-table orders --env prod`, or `arn:aws:dynamodb:us-east-1:123456789012:table/orders`).
 
-On the platform-tools arm, `find_dynamodb_tables` lists the tables; `get_dynamodb_table` takes `org`, `env` and `slug`. A component not deployed yet, torn down, or whose table was deleted or recreated outside Planton is said so, and nothing in AWS is read for it.
+On the platform-tools arm, `find_aws_dynamodb_tables` lists the tables; `get_aws_dynamodb_table` takes `org`, `env` and `slug`. A component not deployed yet, torn down, or whose table was deleted or recreated outside Planton is said so, and nothing in AWS is read for it.
 
 ## Look: is it healthy?
 
 ```bash
-planton dynamodb ls
-planton dynamodb describe-table orders --env prod
-planton dynamodb metrics -r AwsDynamodb/orders --env prod --range 3h
+planton aws dynamodb ls
+planton aws dynamodb describe-table orders --env prod
+planton aws dynamodb metrics -r AwsDynamodb/orders --env prod --range 3h
 ```
 
 - `describe-table` leads with the health line over the last hour: Healthy, Throttled, System Errors, Not Active, or Last Hour Unknown when CloudWatch couldn't be read (never called healthy). Throttling is counted in throttle events, at the place with the most (the table or a global index, which throttles the table's writes too), with DynamoDB's own cause: provisioned capacity, a hot partition, the on-demand maximum, or the account's limit. The cause decides the fix: a hot partition isn't fixed by more capacity.
@@ -34,15 +34,15 @@ planton dynamodb metrics -r AwsDynamodb/orders --env prod --range 3h
 Reading items is its own permission, Read Items, because a table's items are its data. Planton builds every read: there is no PartiQL and no free text. The flags are `aws dynamodb`'s own, so a command the person already has works as written.
 
 ```bash
-planton dynamodb query orders --env prod \
+planton aws dynamodb query orders --env prod \
   --key-condition-expression "customerId = :c AND begins_with(orderDate, :d)" \
   --expression-attribute-values '{":c":{"S":"c-77"},":d":{"S":"2026-12"}}'
-planton dynamodb query orders --env prod --index-name GSI1 \
+planton aws dynamodb query orders --env prod --index-name GSI1 \
   --key-condition-expression "#s = :s" --expression-attribute-names '{"#s":"status"}' \
   --expression-attribute-values '{":s":{"S":"SHIPPED"}}' --no-scan-index-forward
-planton dynamodb get-item orders --env prod --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2026-12-30#o-1042"}}'
-planton dynamodb scan orders --env prod --filter-expression "attribute_exists(refund)"
-planton dynamodb count orders --env prod
+planton aws dynamodb get-item orders --env prod --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2026-12-30#o-1042"}}'
+planton aws dynamodb scan orders --env prod --filter-expression "attribute_exists(refund)"
+planton aws dynamodb count orders --env prod
 ```
 
 - **Query first.** A query reads one partition key value (always `=`) and at most one sort key condition (`=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `begins_with`). A scan reads the whole table or index in no order, up to 1 MB a page, and consumes capacity for everything it passes. Say so before you scan a provisioned table: it competes with the person's app.
@@ -57,13 +57,13 @@ planton dynamodb count orders --env prod
 Creating, editing and deleting an item is its own permission, Change Items, and always a person's act. A coding agent is refused every write ("Coding agents don't change a table's items or take its backups; a person with access can."): prepare the command, explain it, and hand it to the person to run. Never look for another way in, and never write the item with `aws dynamodb` instead.
 
 ```bash
-planton dynamodb put-item orders --env staging \
+planton aws dynamodb put-item orders --env staging \
   --item '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"},"status":{"S":"NEW"}}'
-planton dynamodb update-item orders --env staging \
+planton aws dynamodb update-item orders --env staging \
   --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"}}' \
   --update-expression "SET #s = :s REMOVE note" \
   --expression-attribute-names '{"#s":"status"}' --expression-attribute-values '{":s":{"S":"SHIPPED"}}'
-planton dynamodb delete-item orders --env staging \
+planton aws dynamodb delete-item orders --env staging \
   --key '{"customerId":{"S":"c-77"},"orderDate":{"S":"2027-01-02#o-1100"}}'
 ```
 
@@ -80,8 +80,8 @@ planton dynamodb delete-item orders --env staging \
 ## Backups and restoring to a new table
 
 ```bash
-planton dynamodb list-backups orders --env prod
-planton dynamodb create-backup orders --env prod --backup-name orders-before-v2-migration --reason "Before the v2 migration"
+planton aws dynamodb list-backups orders --env prod
+planton aws dynamodb create-backup orders --env prod --backup-name orders-before-v2-migration --reason "Before the v2 migration"
 ```
 
 - `describe-table` shows point-in-time recovery and its window: how far back a restore can reach now. `list-backups` lists the table's backups (on-demand, system and AWS Backup's), newest first, with their size once DynamoDB measures it.
@@ -99,9 +99,9 @@ Each act on a DynamoDB table is its own permission, held in an environment: **Lo
 
 | Role | Look | Read Items | Change Items | Back Up |
 |---|---|---|---|---|
-| DynamoDB Viewer | Yes | | | |
-| DynamoDB Reader | Yes | Yes | | |
-| DynamoDB Editor | Yes | Yes | Yes | Yes |
+| AWS DynamoDB Viewer | Yes | | | |
+| AWS DynamoDB Reader | Yes | Yes | | |
+| AWS DynamoDB Editor | Yes | Yes | Yes | Yes |
 | Developer | Yes | Yes | Yes | Yes |
 | Organization Owner | Yes | Yes | Yes | Yes |
 | Infrastructure Admin, Auditor, Release Approver | Yes | | | |
@@ -112,17 +112,17 @@ Each act on a DynamoDB table is its own permission, held in an environment: **Lo
 - **Granting a role** is the person's (an Access Admin or an Organization Owner):
 
   ```bash
-  planton grant dynamodb-reader --to team/support --env staging
-  planton grant dynamodb-editor --to maya@acme.example --env staging
+  planton grant aws-dynamodb-reader --to team/support --env staging
+  planton grant aws-dynamodb-editor --to maya@acme.example --env staging
   ```
 
-  `planton grant` prints what the role allows and asks before granting. Granted on an environment, DynamoDB Editor changes items there even when it is protected; granted on the organization, it stops at protected environments.
+  `planton grant` prints what the role allows and asks before granting. Granted on an environment, AWS DynamoDB Editor changes items there even when it is protected; granted on the organization, it stops at protected environments.
 
 ## Who did what: the Access Log
 
 ```bash
-planton dynamodb access-log orders --env prod --since 168h
-planton dynamodb access-log --act read-items --person maya@acme.example
+planton aws dynamodb access-log orders --env prod --since 168h
+planton aws dynamodb access-log --act read-items --person maya@acme.example
 ```
 
 Planton writes each look, read, change and backup as an Access Log line before AWS is asked, and an act whose line can't be written doesn't happen. A Read Items line names the question (query or scan, the index, the key and filter attribute names with their operators, the page), never a key's value or an item: a partition key is often a customer. The same person asking the same page of the same question within ten minutes adds to one line. A Change Items or Delete Items line names the operation, the key's attribute names and the changed attributes' names, never their values, and the reason when one was asked; a change refused because the item had changed is its own line. A Back Up line names the backup and the reason. Changes and backups DynamoDB made also appear as cards in Organization Activity for the people who read every line. `--act` takes `look`, `read-items`, `change-items`, `delete-items` or `back-up`. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own.
@@ -131,9 +131,9 @@ Planton writes each look, read, change and backup as an Access Log line before A
 
 | Tool | What it answers |
 |---|---|
-| `find_dynamodb_tables` | The organization's DynamoDB tables Planton deploys |
-| `get_dynamodb_table` | `part`: settings, indexes, metrics, backups or global-tables |
-| `list_dynamodb_access_entries` | The Access Log's DynamoDB lines |
+| `find_aws_dynamodb_tables` | The organization's DynamoDB tables Planton deploys |
+| `get_aws_dynamodb_table` | `part`: settings, indexes, metrics, backups or global-tables |
+| `list_aws_dynamodb_access_entries` | The Access Log's DynamoDB lines |
 
 Every tool only looks. Items are read through the CLI, never an MCP tool; no tool changes an item or takes a backup, which a person does through the CLI or the console.
 

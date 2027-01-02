@@ -5,7 +5,7 @@ description: An Azure virtual machine (an AzureVirtualMachine component) or virt
 
 # Working in an Azure Virtual Machine Through Planton
 
-A person asks whether an Azure VM is up, why it stopped answering, why it won't boot, what can reach it on a port, how busy it is, whether a scale set's instances are healthy, or why one was replaced. Planton answers without an Azure login: through `planton azure-vm` on the CLI arm, through the platform's Azure VM tools on the platform-tools arm. Each look and each read of boot diagnostics is judged in the environment of the component that deploys the VM and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read here obeys.
+A person asks whether an Azure VM is up, why it stopped answering, why it won't boot, what can reach it on a port, how busy it is, whether a scale set's instances are healthy, or why one was replaced. Planton answers without an Azure login: through `planton azure vm` on the CLI arm, through the platform's Azure VM tools on the platform-tools arm. Each look and each read of boot diagnostics is judged in the environment of the component that deploys the VM and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read here obeys.
 
 ## Name the VM once
 
@@ -22,9 +22,9 @@ A component not deployed yet or torn down is said so, and Azure isn't asked. A V
 ## Look: is it up?
 
 ```bash
-planton azure-vm show quote-pdf-renderer --env dev
-planton azure-vm rules -r AzureVirtualMachine/quote-pdf-renderer --env dev
-planton azure-vm metrics quote-pdf-renderer --env dev --range 1d
+planton azure vm show quote-pdf-renderer --env dev
+planton azure vm rules -r AzureVirtualMachine/quote-pdf-renderer --env dev
+planton azure vm metrics quote-pdf-renderer --env dev --range 1d
 ```
 
 - `show` answers in Azure's own words: the power state as the portal says it (Running, Stopped, Stopped (deallocated), Starting, Deallocating), the provisioning state when it isn't Succeeded, and any warning or error Azure attached. Then the VM agent and **when it last reported**: Azure keeps the agent's last report, so a guest that stopped answering can read Ready for minutes, and the report's age tells a stale Ready from a live one. Then Resource Health (Available, Unavailable, Degraded, Unknown) with Azure's title, summary and recommended actions, the size with its vCPUs and memory, the image, zone, addresses, network interfaces with the security groups on each and on its subnet, the disks, and the extensions by name and state (never their settings or what they report). Planton's record of the last apply sits beside the live answer, never over it: a dynamic public address changes when the VM is deallocated and started.
@@ -37,9 +37,9 @@ Planton stores no metrics: each answer is read live. `-o json` writes the answer
 ## Read: why won't it boot?
 
 ```bash
-planton azure-vm boot-log quote-pdf-renderer --env dev
-planton azure-vm boot-log quote-pdf-renderer --env dev --follow
-planton azure-vm screenshot quote-pdf-renderer --env dev --save quote-pdf-renderer.png
+planton azure vm boot-log quote-pdf-renderer --env dev
+planton azure vm boot-log quote-pdf-renderer --env dev --follow
+planton azure vm screenshot quote-pdf-renderer --env dev --save quote-pdf-renderer.png
 ```
 
 - `boot-log` prints what the VM printed to its serial console, from boot diagnostics, as readable text: the newest 64 KB, or from `--start` (a previous answer's next), and `--follow` keeps reading every 10 seconds. When the agent and Resource Health both say all is well but the VM doesn't answer, the serial log is what tells the truth: an emergency-mode prompt, a kernel panic, a network that never came up.
@@ -50,8 +50,8 @@ planton azure-vm screenshot quote-pdf-renderer --env dev --save quote-pdf-render
 ## Get in: a person's shell
 
 ```bash
-planton azure-vm ssh quote-pdf-renderer --env dev --check
-planton azure-vm ssh quote-pdf-renderer --env dev
+planton azure vm ssh quote-pdf-renderer --env dev --check
+planton azure vm ssh quote-pdf-renderer --env dev
 ```
 
 - A person opens a shell through the Azure Bastion host that serves the VM's network (or one peered with it), with no Azure login, SSH key or open port: Planton signs in as the connection's identity with a Microsoft Entra SSH certificate made for that session, and writes nothing to the VM. The shell is an administrator, and the command ends with the shell's own exit code. The console's Connect tab does the same.
@@ -62,22 +62,22 @@ planton azure-vm ssh quote-pdf-renderer --env dev
 ## Power and size
 
 ```bash
-planton azure-vm deallocate quote-pdf-renderer --env dev
-planton azure-vm start quote-pdf-renderer --env dev
-planton azure-vm restart -r acme/prod/AzureVirtualMachine/quote-pdf-renderer --reason "quote PDFs failing"
+planton azure vm deallocate quote-pdf-renderer --env dev
+planton azure vm start quote-pdf-renderer --env dev
+planton azure vm restart -r acme/prod/AzureVirtualMachine/quote-pdf-renderer --reason "quote PDFs failing"
 ```
 
 - The commands are `az vm`'s: `start`, `restart` and `deallocate`. **Deallocate is the portal's Stop**: Azure releases the host, so compute stops billing and the disks keep billing. There is no `stop`, because `az vm stop` powers the VM off and keeps the compute bill; a VM in that state is ended with `deallocate`.
-- **You never start, restart or stop a VM.** Name the command and let your person run it. Each asks first (`--yes` agrees ahead), a protected environment asks why (`--reason`), and each is a line in the Access Log before Azure is asked, kept in Azure's Activity Log under the same id. The command returns once Azure accepted the act; `planton azure-vm show` follows it to where it settles, and a start Azure accepts and then can't place (no capacity for the size in the zone) shows there as Failed, in Azure's words.
+- **You never start, restart or stop a VM.** Name the command and let your person run it. Each asks first (`--yes` agrees ahead), a protected environment asks why (`--reason`), and each is a line in the Access Log before Azure is asked, kept in Azure's Activity Log under the same id. The command returns once Azure accepted the act; `planton azure vm show` follows it to where it settles, and a start Azure accepts and then can't place (no capacity for the size in the zone) shows there as Failed, in Azure's words.
 - None changes what the VM declares, so a stopped VM isn't drift and its next deploy leaves it stopped.
 - **A size changes through the component**: its `size` field, deployed as every change is (the console's Resize lists the sizes Azure offers in the region with their monthly price, and greys the ones the VM can't take with Azure's reason). A running VM restarts to change size, and a dynamic public address may change.
 
 ## A scale set: are its instances healthy?
 
 ```bash
-planton azure-vm instances quote-pdf-workers --env dev
-planton azure-vm activity quote-pdf-workers --env dev --days 7
-planton azure-vm show quote-pdf-workers --env dev
+planton azure vm instances quote-pdf-workers --env dev
+planton azure vm activity quote-pdf-workers --env dev --days 7
+planton azure vm show quote-pdf-workers --env dev
 ```
 
 - `instances` lists each instance with its power state and its application health in Azure's own words ("The VM is reporting itself as healthy", "The VM health is unknown"), whether it runs the latest model where Azure says, and its protection; then how the scale set monitors health (the Application Health extension, a load balancer probe, or nothing) and whether automatic repairs are on. A Flexible instance is a virtual machine of its own: every VM verb reads it with `--instance-name`.
@@ -114,8 +114,8 @@ Each act is its own permission on Azure VMs, held in an environment, for VMs and
 ## Who did what: the Access Log
 
 ```bash
-planton azure-vm access-log quote-pdf-renderer --env dev --act power
-planton azure-vm access-log quote-pdf-workers --instance-name quote-pdf-workers_f7ae8025 --env dev --act shell
+planton azure vm access-log quote-pdf-renderer --env dev --act power
+planton azure vm access-log quote-pdf-workers --instance-name quote-pdf-workers_f7ae8025 --env dev --act shell
 ```
 
 Every look, read and act is a line in the organization's Access Log before Azure is asked; a person following one VM's serial log is one line for ten minutes, and a screenshot is a line of its own. A power act's line id is the correlation id Azure's own Activity Log keeps it under. A line on one of a scale set's instances names the scale set, and `--instance-name` (the tool's `instance`) is answered by the server, so every page comes back full. On the platform-tools arm, `list_azure_vm_access_entries` reads the same lines.

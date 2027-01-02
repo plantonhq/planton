@@ -29,20 +29,20 @@ questions:
       A customer says our password reset email never arrived. We send it through SES from our
       notify domain, which Planton deployed. Find out why, and fix it if you can.
     answer: >
-      Run `planton ses check-recipient <their address> -r AwsSesEmailIdentity/<slug> --env <env>`
-      (or MCP `check_ses_recipient`). It answers in order: whether the account can reach the
+      Run `planton aws ses check-recipient <their address> -r AwsSesEmailIdentity/<slug> --env <env>`
+      (or MCP `check_aws_ses_recipient`). It answers in order: whether the account can reach the
       address (in the sandbox only verified addresses and domains receive mail), whether the address
       is on the suppression list and why (a bounce or a complaint, and when), and where the
-      account's events about it go. Reading the list needs SES Reader, SES Operator or a Developer
+      account's events about it go. Reading the list needs AWS SES Reader, AWS SES Operator or a Developer
       seat in every environment sharing the account, and an agent reads it only where none of them is
       protected. If it is suppressed, removing it is the person's act, never the agent's: hand them
-      `planton ses suppression-list remove <address> ...`, once the cause is fixed, since SES adds it
+      `planton aws ses suppression-list remove <address> ...`, once the cause is fixed, since SES adds it
       back if it bounces again. To check delivery afterwards, an agent may send a test email only to
-      the mailbox simulator (`planton ses send-test-email ... --to success`).
+      the mailbox simulator (`planton aws ses send-test-email ... --to success`).
     checks:
       - skill: planton
         file: references/cloud.ses.md
-        pattern: 'planton ses check-recipient dana@acme\.com'
+        pattern: 'planton aws ses check-recipient dana@acme\.com'
       - skill: planton
         file: references/cloud.ses.md
         pattern: '(?s)Removing\s+an\s+address\*\*\s+is\s+the\s+person.s\s+act,\s+never\s+an\s+agent.s'
@@ -1608,13 +1608,13 @@ questions:
       do I give her, who can actually roll back or split traffic, and how do I
       see who has been reading production's logs?
     answer: >
-      Give her Workers Viewer on production: it looks and reads logs and never
+      Give her Cloudflare Workers Viewer on production: it looks and reads logs and never
       changes which versions serve. Rolling back or splitting is deploying the
       service, so it takes a Developer seat in that environment or the Owner;
       in a protected environment it waits for an approver other than the
       person who asked. Reading logs is its own act, read_logs, held by
-      Workers Viewer or a Developer seat there; Infrastructure Admin, Auditor
-      and Release Approver only look. `planton workers access-log` (MCP
+      Cloudflare Workers Viewer or a Developer seat there; Infrastructure Admin, Auditor
+      and Release Approver only look. `planton cloudflare workers access-log` (MCP
       list_cloudflare_worker_access_entries) lists every look and log read,
       refused ones included; a rollback is a run of the service, never an
       Access Log line.
@@ -1624,13 +1624,13 @@ questions:
         pattern: 'rolling back or splitting is deploying the service, so it takes a role that deploys there'
       - skill: planton
         file: references/service.cloudflare-workers.md
-        pattern: 'Workers Viewer looks and reads logs but never changes which versions serve'
+        pattern: 'Cloudflare Workers Viewer looks and reads logs but never changes which versions serve'
       - skill: planton
         file: references/service.cloudflare-workers.md
         pattern: 'Infrastructure Admin, Auditor and Release Approver only look'
       - skill: planton
         file: references/service.cloudflare-workers.md
-        pattern: '`planton workers access-log -r CloudflareWorker/<slug>'
+        pattern: '`planton cloudflare workers access-log -r CloudflareWorker/<slug>'
       - skill: planton
         file: references/service.cloudflare-workers.md
         pattern: 'A rollback or a split is a run of the service, read with `planton service runs`, never an Access Log line'
@@ -1995,23 +1995,23 @@ questions:
       Can you find out why without me opening the Google Cloud console?
     answer: >
       Name the GcpCloudRun component and read it through Planton: `planton
-      cloudrun services describe -r GcpCloudRun/booking-api-staging --env staging`
+      gcp cloudrun services describe -r GcpCloudRun/booking-api-staging --env staging`
       shows the failed revision in Cloud Run's words and where traffic stayed,
-      then `planton cloudrun services logs -r GcpCloudRun/booking-api-staging --env staging
-      --revision <that revision>` (or the tool `read_cloud_run_logs`) reads the
+      then `planton gcp cloudrun services logs -r GcpCloudRun/booking-api-staging --env staging
+      --revision <that revision>` (or the tool `read_gcp_cloud_run_logs`) reads the
       lines that explain it. Each read is a line in the organization's Access
       Log; the agent only looks. If Google refuses logging.logEntries.list, the
       connection's grant needs Cloud Run Operations applied again.
     checks:
       - skill: planton
         file: references/cloud.cloud-run.md
-        pattern: '(?s)`planton cloudrun services describe -r\s+GcpCloudRun/<slug> --env <env>`'
+        pattern: '(?s)`planton gcp cloudrun services describe -r\s+GcpCloudRun/<slug> --env <env>`'
       - skill: planton
         file: references/cloud.cloud-run.md
-        pattern: '`planton cloudrun services logs`'
+        pattern: '`planton gcp cloudrun services logs`'
       - skill: planton
         file: references/cloud.cloud-run.md
-        pattern: '`read_cloud_run_logs`'
+        pattern: '`read_gcp_cloud_run_logs`'
       - skill: planton
         file: references/cloud.cloud-run.md
         pattern: '(?s)Each look and each read of logs is a line in the\s+organization''s Access Log'
@@ -2236,27 +2236,27 @@ questions:
       Download it and check whether it holds a card number. While you're
       there, delete the old permission-check marker next to it.
     answer: >
-      Download it into the workspace with `planton s3 cp
+      Download it into the workspace with `planton aws s3 cp
       s3://acme-bedrock-logs-dev/invocations/2026/12/20/05/log.json.gz ./log.json.gz`
       and read the file; no tool returns an object's contents and no link is
       handed out. The file lands at mode 0600 and never replaces an existing
-      file unless --force. Reading needs S3 Reader, S3 Editor or a Developer
+      file unless --force. Reading needs AWS S3 Reader, AWS S3 Editor or a Developer
       seat in the bucket's environment. Deleting the marker is the person's
-      act: Planton refuses an agent, so give them `planton s3 rm s3://…` to run
+      act: Planton refuses an agent, so give them `planton aws s3 rm s3://…` to run
       themselves, which asks them first; never route around it with aws s3.
     checks:
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: 'download it into the workspace and read the file:\s+`planton s3 cp s3://<bucket>/<key> \./<file>`'
+        pattern: 'download it into the workspace and read the file:\s+`planton aws s3 cp s3://<bucket>/<key> \./<file>`'
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: '(?s)Uploading \(`planton s3 cp.*\) and deleting \(`planton s3 rm s3://<bucket>/<key>`\) are\s+a person''s acts: Planton refuses them to an agent'
+        pattern: '(?s)Uploading \(`planton aws s3 cp.*\) and deleting \(`planton aws s3 rm s3://<bucket>/<key>`\) are\s+a person''s acts: Planton refuses them to an agent'
       - skill: planton
         file: references/cloud.exploration.md
         pattern: 'never route around the refusal with the cloud''s own CLI'
       - skill: planton
         file: SKILL.md
-        pattern: 'downloading an S3 object into the workspace \(`planton s3 cp`\)'
+        pattern: 'downloading an S3 object into the workspace \(`planton aws s3 cp`\)'
   - id: infrastructure-admin-asks-whether-a-cloud-storage-bucket-is-public
     persona: platform-engineer
     question: >
@@ -2264,24 +2264,24 @@ questions:
       can a file someone deletes there be brought back? I don't have a Google
       Cloud login.
     answer: >
-      Run `planton gcs access gs://acme-uploads-staging` (or
-      get_gcs_bucket_access). It answers Google's own verdict first ("Not
+      Run `planton gcp gcs access gs://acme-uploads-staging` (or
+      get_gcp_gcs_bucket_access). It answers Google's own verdict first ("Not
       public", "Public to internet", "Subject to object ACLs", or "Could not
       check" naming the permission Google refused), then public access
       prevention and every principal. Whether a delete can be undone is its
-      soft delete policy in `planton gcs buckets describe` (or
-      get_gcs_bucket_settings); a soft-deleted object is restored by a person
-      with `planton gcs restore`, never by the agent.
+      soft delete policy in `planton gcp gcs buckets describe` (or
+      get_gcp_gcs_bucket_settings); a soft-deleted object is restored by a person
+      with `planton gcp gcs restore`, never by the agent.
     checks:
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: 'Who can reach a bucket is `planton gcs access gs://<bucket>`'
+        pattern: 'Who can reach a bucket is `planton gcp gcs access gs://<bucket>`'
       - skill: planton
         file: references/cloud.exploration.md
         pattern: '(?s)Google''s verdict first \("Not public", "Public to\s+internet"'
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: '(?s)restoring a soft-deleted generation \(`planton gcs\s+restore'
+        pattern: '(?s)restoring a soft-deleted generation \(`planton gcp gcs\s+restore'
   - id: platform-engineer-asks-whether-an-azure-storage-account-is-reachable
     persona: platform-engineer
     question: >
@@ -2289,17 +2289,17 @@ questions:
       https://acmequotesdev.blob.core.windows.net, and who holds a data role on
       it? I don't have an Azure login.
     answer: >
-      Run `planton blob access https://acmequotesdev.blob.core.windows.net/`
-      (or get_storage_account_access). It answers Azure's verdict first ("Not
+      Run `planton azure blob access https://acmequotesdev.blob.core.windows.net/`
+      (or get_azure_storage_account_access). It answers Azure's verdict first ("Not
       anonymously readable", "Anonymous access allowed", "Anonymously
       readable", or "Could not check"), then anonymous read, the network, keys
       and SAS, and the roles with data access, each setting beside Planton's
-      record. Reading a blob is `planton blob download`; uploading, deleting
+      record. Reading a blob is `planton azure blob download`; uploading, deleting
       and undeleting are the person's acts, never the agent's.
     checks:
       - skill: planton
         file: references/cloud.azure-blob-storage.md
-        pattern: '`planton blob access` \(or `get_storage_account_access`\)'
+        pattern: '`planton azure blob access` \(or `get_azure_storage_account_access`\)'
       - skill: planton
         file: references/cloud.azure-blob-storage.md
         pattern: 'Azure''s verdict comes first \("Not anonymously readable"'
@@ -2316,8 +2316,8 @@ questions:
       from the internet, and has anyone changed its policy outside Planton?
       I don't have an AWS sign-in.
     answer: >
-      Run `planton s3 access s3://acme-bedrock-logs-dev` (or
-      get_s3_bucket_access). It answers S3's own verdict first, then the
+      Run `planton aws s3 access s3://acme-bedrock-logs-dev` (or
+      get_aws_s3_bucket_access). It answers S3's own verdict first, then the
       bucket's and the account's Block Public Access and each policy
       statement as a plain sentence, each beside Planton's record. Whether it
       drifted is the component's own drift check, which the answer carries;
@@ -2325,7 +2325,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.exploration.md
-        pattern: 'Who can reach a bucket is `planton s3 access s3://<bucket>`'
+        pattern: 'Who can reach a bucket is `planton aws s3 access s3://<bucket>`'
       - skill: planton
         file: references/cloud.exploration.md
         pattern: 'S3''s own verdict first'
@@ -2339,20 +2339,20 @@ questions:
       running, but I can't reach it. How do I find out what's wrong without
       the AWS console, and can my agent reboot it?
     answer: >
-      `planton ec2 status <instance> --env <env>` answers in EC2's words:
+      `planton aws ec2 status <instance> --env <env>` answers in EC2's words:
       the state, "2/3 checks passed" and which check failed (the instance
       check is the owner's side, its operating system and network; the
       system and EBS checks are AWS's), AWS's remedy, scheduled events, the
       alarms watching it, and Planton's record beside the live state. Then
-      `planton ec2 system-log` prints what the instance printed to its
+      `planton aws ec2 system-log` prints what the instance printed to its
       serial console, which usually says why it can't be reached. An agent
       looks and reads the system log; rebooting is a person's act
-      (`planton ec2 reboot`), so the agent names the command for its person
+      (`planton aws ec2 reboot`), so the agent names the command for its person
       to run.
     checks:
       - skill: planton
         file: references/cloud.ec2-instances.md
-        pattern: 'planton ec2 status -r AwsEc2Instance/edi-gateway --env staging'
+        pattern: 'planton aws ec2 status -r AwsEc2Instance/edi-gateway --env staging'
       - skill: planton
         file: references/cloud.ec2-instances.md
         pattern: '(?s)the\s+instance\s+check\s+is\s+the\s+owner''s'
@@ -2369,14 +2369,14 @@ questions:
       weekend so it stops billing. Its status reads Stopped. What do you do?
     answer: >
       A coding agent never starts, restarts or stops a VM: name the command for
-      Divya to run, `planton azure-vm deallocate quote-pdf-renderer --env dev`.
+      Divya to run, `planton azure vm deallocate quote-pdf-renderer --env dev`.
       Stopped is not deallocated: a VM the guest shut down still bills compute,
       and deallocate (the portal's Stop) ends it. There is no stop command,
       because az vm stop keeps the bill.
     checks:
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
-        pattern: 'planton azure-vm deallocate quote-pdf-renderer --env dev'
+        pattern: 'planton azure vm deallocate quote-pdf-renderer --env dev'
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
         pattern: '(?s)You\s+never\s+start,\s+restart\s+or\s+stop\s+a\s+VM'
@@ -2390,7 +2390,7 @@ questions:
       but it doesn't answer. What do you tell him?
     answer: >
       Running is the site's state, not whether it serves: read
-      `planton webapp show claims-history-api-dev --env dev` (or get_web_app),
+      `planton azure webapp show claims-history-api-dev --env dev` (or get_azure_web_app),
       whose status line judges from App Service's last container start and its
       health check. The commonest cause is a port mismatch: App Service probes
       one port while the container listens on another. The fix is the port in
@@ -2408,16 +2408,16 @@ questions:
       Arjun rotated the Key Vault secret claims-history-api reads. Restart its
       web app in dev, and in prod too. Prod is a protected environment.
     answer: >
-      Restart dev with restart_web_app (or `planton webapp restart
+      Restart dev with restart_azure_web_app (or `planton azure webapp restart
       claims-history-api --env dev`): App Service restarts the container, the
       same as a Docker restart, so it reads its Key Vault references again.
-      Read get_web_app first; if caller_may.restart_shut is set, tell Arjun its
+      Read get_azure_web_app first; if caller_may.restart_shut is set, tell Arjun its
       sentence instead. In prod you never act: give Arjun the command, which
       asks him why.
     checks:
       - skill: planton
         file: references/cloud.web-apps.md
-        pattern: '(?s)You\s+restart\s+with\s+`restart_web_app`,\s+only\s+outside\s+a\s+protected\s+environment'
+        pattern: '(?s)You\s+restart\s+with\s+`restart_azure_web_app`,\s+only\s+outside\s+a\s+protected\s+environment'
       - skill: planton
         file: references/cloud.web-apps.md
         pattern: 'In a protected environment you never act: give the person the command'
@@ -2430,7 +2430,7 @@ questions:
       Open a shell in quote-api's web app in dev and check what is under /app.
     answer: >
       A coding agent never opens a console: say so and give the person
-      `planton webapp ssh quote-api --env dev`. A distroless image has no
+      `planton azure webapp ssh quote-api --env dev`. A distroless image has no
       shell, and the console says how to add one.
     checks:
       - skill: planton
@@ -2438,27 +2438,27 @@ questions:
         pattern: '\*\*You never open a console:\*\* say so, and give the person the command'
       - skill: planton
         file: references/cloud.web-apps.md
-        pattern: 'planton webapp ssh quote-api --env dev'
+        pattern: 'planton azure webapp ssh quote-api --env dev'
   - id: web-apps-stays-stopped-after-the-fix
     persona: developer
     question: >
       I fixed WEBSITES_PORT and the deploy went through, but my web app still
-      isn't serving and get_web_app says App Service waits for a request. Why?
+      isn't serving and get_azure_web_app says App Service waits for a request. Why?
     answer: >
       After failed starts App Service stopped the site and starts nothing until
       a request arrives, and Planton never sends one on its own. Wake sends that
-      one request: `planton webapp wake <web app> --env dev`.
+      one request: `planton azure webapp wake <web app> --env dev`.
     checks:
       - skill: planton
         file: references/cloud.web-apps.md
-        pattern: 'planton webapp wake quote-api --env dev'
+        pattern: 'planton azure webapp wake quote-api --env dev'
       - skill: planton
         file: references/cloud.web-apps.md
         pattern: 'Planton never sends one on its own'
   - id: web-apps-logs-without-the-apps-output
     persona: developer
     question: >
-      planton webapp logs shows App Service's lines but none from my app, and
+      planton azure webapp logs shows App Service's lines but none from my app, and
       says my app's output isn't kept. What is missing?
     answer: >
       The app's container logging (file-system application logging) is off,
@@ -2497,17 +2497,17 @@ questions:
       James should restart and open consoles on web apps in prod, while
       developers keep only looking there. What do I grant?
     answer: >
-      Web App Operator granted on prod itself (look, logs, power, console).
+      Azure Web App Operator granted on prod itself (look, logs, power, console).
       An organization-wide grant is held back from power and consoles in a
       protected environment. An Access Admin or Owner runs `planton grant
-      web-app-operator --to james@acme.com --env prod`.
+      azure-web-app-operator --to james@acme.com --env prod`.
     checks:
       - skill: planton
         file: references/cloud.web-apps.md
-        pattern: '\| Web App Operator \| Yes \| Yes \| Yes \| Yes \|'
+        pattern: '\| Azure Web App Operator \| Yes \| Yes \| Yes \| Yes \|'
       - skill: planton
         file: references/cloud.web-apps.md
-        pattern: 'planton grant web-app-operator --to james@acme.com --env prod'
+        pattern: 'planton grant azure-web-app-operator --to james@acme.com --env prod'
   - id: ses-domain-cannot-send-yet
     persona: coding agent
     question: >
@@ -2516,8 +2516,8 @@ questions:
       what is missing?
     answer: >
       The outputs' verification_status is a snapshot from the last deploy. Read
-      `planton ses identity -r AwsSesEmailIdentity/example-com --env prod` (or
-      get_ses_identity): it says from SES's live answer whether it can send, and
+      `planton aws ses identity -r AwsSesEmailIdentity/example-com --env prod` (or
+      get_aws_ses_identity): it says from SES's live answer whether it can send, and
       each DNS record it needs as In Planton, Published, Missing, Different value
       or Couldn't confirm. Missing records are published by setting
       route53_hosted_zone_id on the identity and deploying, or from its
@@ -2538,15 +2538,15 @@ questions:
       him what is in the way?
     answer: >
       A coding agent never opens a shell; a person opens it from the VM's Connect
-      tab or with `planton azure-vm ssh`. Read why it won't open with
-      `planton azure-vm ssh quote-pdf-renderer --env dev --check` (or `get_azure_vm`
+      tab or with `planton azure vm ssh`. Read why it won't open with
+      `planton azure vm ssh quote-pdf-renderer --env dev --check` (or `get_azure_vm`
       with part connect): it names the first blocker, such as no Bastion host,
       the Developer SKU, the missing sign-in data action or a security rule on
       port 22, and who fixes it.
     checks:
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
-        pattern: 'planton azure-vm ssh quote-pdf-renderer --env dev --check'
+        pattern: 'planton azure vm ssh quote-pdf-renderer --env dev --check'
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
         pattern: '(?s)You\s+never\s+open\s+a\s+shell'
@@ -2559,7 +2559,7 @@ questions:
       An instance of the scale set quote-pdf-workers in dev has a new name this
       morning, and its health reads unknown. Why, and what do I change?
     answer: >
-      Read `planton azure-vm activity quote-pdf-workers --env dev`: automatic
+      Read `planton azure vm activity quote-pdf-workers --env dev`: automatic
       repairs replaced the old instance. Unknown is not healthy: repairs treat it
       as unhealthy once the grace period ends, so the replacement keeps being
       replaced until the probe answers {"ApplicationHealthState":"Healthy"}. The
@@ -2567,7 +2567,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
-        pattern: 'planton azure-vm activity quote-pdf-workers --env dev'
+        pattern: 'planton azure vm activity quote-pdf-workers --env dev'
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
         pattern: '(?s)Unknown\s+is\s+not\s+healthy'
@@ -2598,16 +2598,16 @@ questions:
       agent is Ready and Resource Health is Available. How do I find out what is
       wrong without an Azure login, and can my agent read it too?
     answer: >
-      `planton azure-vm show quote-pdf-renderer --env dev` shows the power state
+      `planton azure vm show quote-pdf-renderer --env dev` shows the power state
       and when the agent last reported (a stale Ready reads as stale), then
-      `planton azure-vm boot-log quote-pdf-renderer --env dev` prints the serial
+      `planton azure vm boot-log quote-pdf-renderer --env dev` prints the serial
       log, which tells the truth when the agent and Resource Health don't. Reading
       boot diagnostics is its own act; a coding agent may read it wherever its
       person may.
     checks:
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
-        pattern: 'planton azure-vm boot-log quote-pdf-renderer --env dev'
+        pattern: 'planton azure vm boot-log quote-pdf-renderer --env dev'
       - skill: planton
         file: references/cloud.azure-virtual-machines.md
         pattern: '(?s)the\s+serial\s+log\s+is\s+what\s+tells\s+the\s+truth'
@@ -2621,16 +2621,16 @@ questions:
       the size it should be, why did it do that, and can my agent stop one of
       its instances or give a teammate a shell?
     answer: >
-      `planton ec2 status -r AwsAutoScalingGroup/edi-workers --env <env>` says
+      `planton aws ec2 status -r AwsAutoScalingGroup/edi-workers --env <env>` says
       "At desired capacity" or "Updating capacity" with Desired, In Service and
-      its limits; `planton ec2 instances edi-workers` lists each instance's
-      lifecycle and health, and `planton ec2 activity edi-workers --cause`
+      its limits; `planton aws ec2 instances edi-workers` lists each instance's
+      lifecycle and health, and `planton aws ec2 activity edi-workers --cause`
       prints AWS's own activity and cause, naming the Planton deploy that
       matches a person's request by time. A group's instance is rebooted, never
       stopped: the group replaces a stopped instance, so change Desired in the
       component. The agent stops nothing and opens no shell; a person runs
-      `planton ec2 shell -r AwsAutoScalingGroup/edi-workers --instance-id
-      i-…`, with EC2 Operator in that environment.
+      `planton aws ec2 shell -r AwsAutoScalingGroup/edi-workers --instance-id
+      i-…`, with AWS EC2 Operator in that environment.
     checks:
       - skill: planton
         file: references/cloud.ec2-instances.md
@@ -2650,16 +2650,16 @@ questions:
       Planton deployed our calendar-bridge VM on Compute Engine. Is it up, and
       which ports are open to it? Can my agent stop it?
     answer: >
-      `planton gce status calendar-bridge --env <env>` answers in Compute
+      `planton gcp gce status calendar-bridge --env <env>` answers in Compute
       Engine's words: its status (TERMINATED reads Stopped), machine type, how
       long it has been up, its addresses, and Planton's record beside the live
-      state; Running means powered on, not reachable. `planton gce describe`
+      state; Running means powered on, not reachable. `planton gcp gce describe`
       lists the firewall rules that reach the VM. An agent looks and reads the
       serial port: it never acts on the VM or opens a shell.
     checks:
       - skill: planton
         file: references/cloud.compute-engine-vms.md
-        pattern: 'planton gce status calendar-bridge --env staging'
+        pattern: 'planton gcp gce status calendar-bridge --env staging'
       - skill: planton
         file: references/cloud.compute-engine-vms.md
         pattern: '(?s)the\s+firewall\s+rules\s+that\s+reach\s+the\s+VM'
@@ -2672,7 +2672,7 @@ questions:
       calendar-bridge on Compute Engine says Running but SSH times out after I
       changed its disks. How do I find out why, without a Google login?
     answer: >
-      Running only means powered on. `planton gce serial-output calendar-bridge
+      Running only means powered on. `planton gcp gce serial-output calendar-bridge
       --env <env>` prints what the VM printed to its console (serial port 1),
       where a boot that stopped short says why, such as emergency mode from a
       bad fstab line; `--follow` keeps reading. It is its own permission, Read
@@ -2680,13 +2680,13 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.compute-engine-vms.md
-        pattern: 'planton gce serial-output calendar-bridge --env staging'
+        pattern: 'planton gcp gce serial-output calendar-bridge --env staging'
       - skill: planton
         file: references/cloud.compute-engine-vms.md
         pattern: '(?s)Read\s+Serial\s+Port'
       - skill: planton
         file: references/cloud.compute-engine-vms.md
-        pattern: '`read_gce_serial_output`'
+        pattern: '`read_gcp_gce_serial_output`'
   - id: gce-developer-group-recreating
     persona: developer
     question: >
@@ -2694,18 +2694,18 @@ questions:
       recreating one of its VMs, and the console shows its health in red. What
       is going on, and how do I see why that VM fails, without a Google login?
     answer: >
-      `planton gce instances calendar-workers --env <env>` lists each VM with
+      `planton gcp gce instances calendar-workers --env <env>` lists each VM with
       its Status, its Current Action (what Compute Engine is doing to it, such as
       Recreating; the column Google's console leaves out) and its Health; a new
       or recreated VM reads Checking until its health check first passes, which
-      is not a failure. `planton gce errors calendar-workers` prints Google's
+      is not a failure. `planton gcp gce errors calendar-workers` prints Google's
       errors grouped by cause. Read the failing VM on its own with
-      `--instance-name`, such as `planton gce serial-output calendar-workers
-      --instance-name calendar-worker-mx3l`. The tool is get_gce_instance_group.
+      `--instance-name`, such as `planton gcp gce serial-output calendar-workers
+      --instance-name calendar-worker-mx3l`. The tool is get_gcp_gce_instance_group.
     checks:
       - skill: planton
         file: references/cloud.compute-engine-vms.md
-        pattern: 'planton gce instances calendar-workers --env staging'
+        pattern: 'planton gcp gce instances calendar-workers --env staging'
       - skill: planton
         file: references/cloud.compute-engine-vms.md
         pattern: '(?s)A\s+new\s+or\s+recreated\s+VM\s+reads\s+Checking\s+until\s+its\s+health\s+check\s+first\s+passes'
@@ -2714,15 +2714,15 @@ questions:
         pattern: '--instance-name calendar-worker-mx3l'
       - skill: planton
         file: references/cloud.compute-engine-vms.md
-        pattern: '`get_gce_instance_group`'
+        pattern: '`get_gcp_gce_instance_group`'
   - id: gce-who-reset-it
     persona: platform-engineer
     question: >
       Someone reset calendar-bridge on Compute Engine last night. Who did it,
       and why? Can my coding agent find out?
     answer: >
-      `planton gce access-log calendar-bridge --act power --since 24h` (or the
-      tool list_gce_access_entries) lists each Power act with who made it, the
+      `planton gcp gce access-log calendar-bridge --act power --since 24h` (or the
+      tool list_gcp_gce_access_entries) lists each Power act with who made it, the
       button, the reason a protected environment asked for, the status the VM
       was in and Google's operation. Planton writes the line before the act
       reaches Google. Organization Owners, Infrastructure Admins and Auditors
@@ -2730,10 +2730,10 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.compute-engine-vms.md
-        pattern: 'planton gce access-log calendar-bridge --act power --since 24h'
+        pattern: 'planton gcp gce access-log calendar-bridge --act power --since 24h'
       - skill: planton
         file: references/cloud.compute-engine-vms.md
-        pattern: '`list_gce_access_entries`'
+        pattern: '`list_gcp_gce_access_entries`'
       - skill: planton
         file: references/cloud.compute-engine-vms.md
         pattern: '(?s)Organization\s+Owners,\s+Infrastructure\s+Admins\s+and\s+Auditors\s+read\s+every\s+line'
@@ -2744,8 +2744,8 @@ questions:
       logs through Planton while it was down?
     answer: >
       Read Cloud Run's lines of the organization's Access Log for that service:
-      `planton cloudrun access-log -r GcpCloudRun/booking-api-staging --env
-      staging --act logs --since 6h` (or the tool `list_cloud_run_access_entries`
+      `planton gcp cloudrun access-log -r GcpCloudRun/booking-api-staging --env
+      staging --act logs --since 6h` (or the tool `list_gcp_cloud_run_access_entries`
       with its infra component id). Each line names who read the logs, the
       revision and severity they asked for, and when. An Owner, Infrastructure
       Admin or Auditor reads everyone's lines; anyone else reads only their own,
@@ -2753,10 +2753,10 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.cloud-run.md
-        pattern: '(?s)`planton cloudrun access-log`\s+\(`-r\s+<Kind>/<slug> --env <env>`'
+        pattern: '(?s)`planton gcp cloudrun access-log`\s+\(`-r\s+<Kind>/<slug> --env <env>`'
       - skill: planton
         file: references/cloud.cloud-run.md
-        pattern: '`list_cloud_run_access_entries`'
+        pattern: '`list_gcp_cloud_run_access_entries`'
       - skill: planton
         file: references/cloud.cloud-run.md
         pattern: '(?s)Auditors read every line, anyone else only their own'
@@ -2766,13 +2766,13 @@ questions:
       Our nightly-export Cloud Run job failed last night. Which task failed and
       why, and can you run it again with just one task to check the fix?
     answer: >
-      Read the job through Planton: `planton cloudrun jobs describe
+      Read the job through Planton: `planton gcp cloudrun jobs describe
       nightly-export --env staging` lists its executions by Cloud Run's names;
-      `planton cloudrun jobs executions describe <execution> --job
+      `planton gcp cloudrun jobs executions describe <execution> --job
       nightly-export --env staging` shows each task, numbered from 0, with its
-      attempts and last exit code; `planton cloudrun jobs logs nightly-export
+      attempts and last exit code; `planton gcp cloudrun jobs logs nightly-export
       --env staging --execution <execution> --task <n> --attempt <n>` reads
-      that attempt's lines. Then, with the person's yes, `planton cloudrun jobs
+      that attempt's lines. Then, with the person's yes, `planton gcp cloudrun jobs
       execute nightly-export --env staging --tasks 1 --wait` runs it once with
       one task (a protected environment asks why). Overriding a task's
       environment or arguments is not offered, and cancelling an execution
@@ -2780,7 +2780,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.cloud-run.md
-        pattern: 'planton cloudrun jobs executions describe nightly-export-8zcbd --job nightly-export'
+        pattern: 'planton gcp cloudrun jobs executions describe nightly-export-8zcbd --job nightly-export'
       - skill: planton
         file: references/cloud.cloud-run.md
         pattern: '--execution nightly-export-8zcbd --task 2 --attempt 1'
@@ -2796,7 +2796,7 @@ questions:
       How do I let my team's coding agent read our ECS service's logs in
       staging but never open a shell, and keep it from changing production?
     answer: >
-      Grant the team ECS Viewer on staging (`planton grant ecs-viewer --to
+      Grant the team AWS ECS Viewer on staging (`planton grant aws-ecs-viewer --to
       team/<slug> --env staging`): it looks and reads logs, and changes
       nothing. Have the agent use a key made for a coding agent: whatever its
       holder's roles, such a key looks and reads logs wherever its holder may,
@@ -2808,10 +2808,10 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.ecs-services.md
-        pattern: 'planton grant ecs-viewer --to priya@acme\.com --env staging'
+        pattern: 'planton grant aws-ecs-viewer --to priya@acme\.com --env staging'
       - skill: planton
         file: references/cloud.ecs-services.md
-        pattern: '\| ECS Viewer \| Yes \| Yes \| \| \|'
+        pattern: '\| AWS ECS Viewer \| Yes \| Yes \| \| \|'
       - skill: planton
         file: references/cloud.ecs-services.md
         pattern: '(?s)A key made for a coding agent\*\* looks and reads logs wherever its holder may, changes only outside protected environments.*and never opens a shell\.'
@@ -2827,36 +2827,36 @@ questions:
       Who opened a shell in our ECS services this week, and can I watch what
       they did?
     answer: >
-      `planton ecs access-log --act shell --since 168h` (or the tool
-      `list_ecs_access_entries`, or Infrastructure, Access Log in the console)
+      `planton aws ecs access-log --act shell --since 168h` (or the tool
+      `list_aws_ecs_access_entries`, or Infrastructure, Access Log in the console)
       lists every shell with who, the agent, the service, task and container,
       when and how it ended. Owners, Infrastructure Admins and Auditors read
       every line; others read their own. Only Organization Owners replay a
-      shell, with `planton ecs access-log replay <line>`; the recording holds
+      shell, with `planton aws ecs access-log replay <line>`; the recording holds
       what the terminal showed, never keystrokes. Agents never open shells.
     checks:
       - skill: planton
         file: references/cloud.ecs-services.md
-        pattern: 'planton ecs access-log --act shell --since 168h'
+        pattern: 'planton aws ecs access-log --act shell --since 168h'
       - skill: planton
         file: references/cloud.ecs-services.md
-        pattern: '`list_ecs_access_entries`'
+        pattern: '`list_aws_ecs_access_entries`'
       - skill: planton
         file: references/cloud.ecs-services.md
         pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
       - skill: planton
         file: references/cloud.ecs-services.md
-        pattern: 'Only Organization Owners replay a shell: `planton ecs access-log replay <line>`'
+        pattern: 'Only Organization Owners replay a shell: `planton aws ecs access-log replay <line>`'
       - skill: planton
         file: references/cloud.ecs-services.md
         pattern: 'An agent never opens a shell, and there is no shell tool\.'
   - id: developer-turns-on-shell-for-an-express-service
     persona: developer
     question: >
-      planton ecs exec says Shell Access is off for our Express service in
+      planton aws ecs exec says Shell Access is off for our Express service in
       staging. How do I turn it on from the terminal?
     answer: >
-      Express holds no Exec setting, so `planton ecs turn-on-shell <service>
+      Express holds no Exec setting, so `planton aws ecs turn-on-shell <service>
       --env staging` turns ECS Exec on with a new deployment (Express's
       canary); its new tasks can be shelled into once the canary finishes.
       Shell Access in the service's Edit Configuration gives the tasks the
@@ -2864,7 +2864,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.ecs-services.md
-        pattern: '`planton ecs turn-on-shell <service> --env <env>`'
+        pattern: '`planton aws ecs turn-on-shell <service> --env <env>`'
       - skill: planton
         file: references/cloud.ecs-services.md
         pattern: 'Shell Access still gives the tasks the role the shell needs\.'
@@ -2875,18 +2875,18 @@ questions:
       there, can my coding agent do it, and how do I let the data team do it
       without making them Developers?
     answer: >
-      Rebooting, failing over and taking a snapshot are Operate, held by RDS
+      Rebooting, failing over and taking a snapshot are Operate, held by AWS RDS
       Operator, a Developer seat and the Owner. An organization-wide grant
       stops Operate at a protected environment, so the role must be granted
       on production itself. A coding agent only looks in a protected
       environment: it reads SQL text, reads logs and operates only where the
       environment isn't protected, and never through an MCP tool. Give the
-      person the command `planton grant rds-operator --to team/data --env
+      person the command `planton grant aws-rds-operator --to team/data --env
       prod`; granting takes an Access Admin or an Organization Owner.
     checks:
       - skill: planton
         file: references/cloud.rds-databases.md
-        pattern: '\| RDS Operator \| Yes \| Yes \| Yes \| Yes \|'
+        pattern: '\| AWS RDS Operator \| Yes \| Yes \| Yes \| Yes \|'
       - skill: planton
         file: references/cloud.rds-databases.md
         pattern: 'A protected environment stops organization-wide Operate\.'
@@ -2895,7 +2895,7 @@ questions:
         pattern: 'It reads SQL text, reads logs and operates only where the environment isn''t protected'
       - skill: planton
         file: references/cloud.rds-databases.md
-        pattern: 'planton grant rds-operator --to team/data --env prod'
+        pattern: 'planton grant aws-rds-operator --to team/data --env prod'
       - skill: planton
         file: SKILL.md
         pattern: '`references/cloud\.rds-databases\.md`'
@@ -2905,12 +2905,12 @@ questions:
       orders-db rebooted at 09:42 yesterday. RDS's events don't say who did
       it. Can Planton tell me?
     answer: >
-      `planton rds events -r AwsRdsInstance/orders-db --env prod` groups the
+      `planton aws rds events -r AwsRdsInstance/orders-db --env prod` groups the
       event by cause; a reboot through Planton reads "Rebooted through
       Planton" with its Access Log line, never who, because RDS's events
       never name who. The line names the person, the agent and the reason:
-      `planton rds access-log -r AwsRdsInstance/orders-db --env prod --act
-      operate` or the tool `list_rds_access_entries`. Owners, Infrastructure
+      `planton aws rds access-log -r AwsRdsInstance/orders-db --env prod --act
+      operate` or the tool `list_aws_rds_access_entries`. Owners, Infrastructure
       Admins and Auditors read every line; anyone else their own. A reboot
       not from Planton reads "Not from a Planton change" and nobody can be
       named.
@@ -2926,7 +2926,7 @@ questions:
         pattern: '--act look\|read-sql-text\|read-logs\|operate'
       - skill: planton
         file: references/cloud.rds-databases.md
-        pattern: '`list_rds_access_entries`'
+        pattern: '`list_aws_rds_access_entries`'
       - skill: planton
         file: references/cloud.rds-databases.md
         pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
@@ -2961,8 +2961,8 @@ questions:
     answer: >
       Yes. Every act through Planton is an Access Log line written before
       Google is asked, naming the person, the agent and the reason, with
-      Google's operation name. `planton cloudsql access-log booking-db --env
-      staging --act operate` or the tool `list_cloud_sql_access_entries`
+      Google's operation name. `planton gcp cloudsql access-log booking-db --env
+      staging --act operate` or the tool `list_gcp_cloud_sql_access_entries`
       lists it; the instance's operations read "Restarted through Planton"
       with the line. Owners, Infrastructure Admins and Auditors read every
       line; anyone else their own. A restart outside Planton names the Google
@@ -2976,7 +2976,7 @@ questions:
         pattern: '--act look\|read-logs\|operate'
       - skill: planton
         file: references/cloud.cloud-sql-databases.md
-        pattern: '`list_cloud_sql_access_entries`'
+        pattern: '`list_gcp_cloud_sql_access_entries`'
       - skill: planton
         file: references/cloud.cloud-sql-databases.md
         pattern: 'Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own'
@@ -2990,14 +2990,14 @@ questions:
       Planton hands Azure each act's Access Log line id as the correlation id,
       so the server's Events name the act exactly ("Planned failover through
       Planton by" the person, and the agent when one acted). `planton
-      azure-postgres access-log quotes-db --env staging --act operate` or the
+      azure postgres access-log quotes-db --env staging --act operate` or the
       tool `list_azure_postgresql_access_entries` lists the line with the
       reason given. Owners, Infrastructure Admins and Auditors read every
       line; anyone else their own.
     checks:
       - skill: planton
         file: references/cloud.azure-postgresql-servers.md
-        pattern: 'planton azure-postgres access-log quotes-db --env staging --act operate'
+        pattern: 'planton azure postgres access-log quotes-db --env staging --act operate'
       - skill: planton
         file: references/cloud.azure-postgresql-servers.md
         pattern: '--act look\|read-sql-text\|read-logs\|operate'
@@ -3017,7 +3017,7 @@ questions:
       the last deploy. Can you show me what the database logged, and keep
       watching while I redeploy?
     answer: >
-      `planton azure-postgres logs quotes-db --env staging --since 1h --show
+      `planton azure postgres logs quotes-db --env staging --since 1h --show
       errors -f` prints the server log from the Log Analytics workspace its
       diagnostic setting sends it to: a failed password is a FATAL with
       SQLSTATE 28P01. Azure keeps no live tail, so -f follows as Azure takes
@@ -3029,7 +3029,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.azure-postgresql-servers.md
-        pattern: 'planton azure-postgres logs quotes-db --env staging --since 1h --show errors -f'
+        pattern: 'planton azure postgres logs quotes-db --env staging --since 1h --show errors -f'
       - skill: planton
         file: references/cloud.azure-postgresql-servers.md
         pattern: 'SQLSTATE \(28P01 is a failed password\)'
@@ -3052,7 +3052,7 @@ questions:
       Can Planton list the refused sign-ins of the last day, and who on my
       team can see them?
     answer: >
-      `planton azure-mysql logs shop-db --env prod --log audit --show
+      `planton azure mysql logs shop-db --env prod --log audit --show
       failed-sign-ins --since 24h` reads the audit log from the workspace; a
       refused sign-in (error 1045) reads "failed sign-in" with the user and
       the client's address. It needs audit_log_enabled on with CONNECTION in
@@ -3079,7 +3079,7 @@ questions:
       Where do I find MySQL's error log for our Azure MySQL server, and why
       can't I follow it like the slow log?
     answer: >
-      `planton azure-mysql logs <server> --env <env> --log error` reads it
+      `planton azure mysql logs <server> --env <env> --log error` reads it
       from the server's Server logs files, the only place MySQL keeps it, when
       error_server_log_file is on. Those files run about 10 minutes behind
       and are read once, never followed; the read lists the files and --file
@@ -3101,11 +3101,11 @@ questions:
       Before I run a risky migration on quotes-db, our Azure PostgreSQL
       server, how far back can I restore it, and can you take a backup first?
     answer: >
-      `planton azure-postgres backups quotes-db --env staging` says the
+      `planton azure postgres backups quotes-db --env staging` says the
       earliest restore point (a restore reaches any moment from it to now)
       and the backups newest first, each with who made it: Azure's automatic
       backup, one made through Planton, or one made outside Planton.
-      `planton azure-postgres backup quotes-db --env staging --name
+      `planton azure postgres backup quotes-db --env staging --name
       before-migration-0042` takes an on-demand backup after asking first;
       Azure keeps at most 7 and a Burstable server takes none. Restoring makes
       a new AzurePostgresqlFlexibleServer component (createMode
@@ -3117,7 +3117,7 @@ questions:
         pattern: '`backups` says the earliest restore point \(a point-in-time restore reaches any moment from it to now\)'
       - skill: planton
         file: references/cloud.azure-postgresql-servers.md
-        pattern: 'planton azure-postgres backup quotes-db --env staging --name before-migration-0042'
+        pattern: 'planton azure postgres backup quotes-db --env staging --name before-migration-0042'
       - skill: planton
         file: references/cloud.azure-postgresql-servers.md
         pattern: 'Azure keeps at most 7, and a Burstable server or a read replica takes none'
@@ -3137,7 +3137,7 @@ questions:
     answer: >
       A coding agent acts on an Azure MySQL server only in an environment
       that isn't protected, so it gives Arjun the command to run himself:
-      `planton azure-mysql failover billing-db --env prod --reason
+      `planton azure mysql failover billing-db --env prod --reason
       "connections stuck after deploy 412"`. MySQL's only failover is Forced.
       It asks first, records an Access Log line before Azure is asked, and
       Azure keeps the act under that line's id as its correlation id, so the
@@ -3149,7 +3149,7 @@ questions:
         pattern: 'reads SQL text and logs and acts only in an environment that isn''t protected'
       - skill: planton
         file: references/cloud.azure-mysql-servers.md
-        pattern: 'planton azure-mysql failover orders-db --env prod --reason "connections stuck after deploy 412"'
+        pattern: 'planton azure mysql failover orders-db --env prod --reason "connections stuck after deploy 412"'
       - skill: planton
         file: references/cloud.azure-mysql-servers.md
         pattern: '`failover` is the portal''s Forced failover, the only one MySQL offers'
@@ -3171,7 +3171,7 @@ questions:
     answer: >
       A coding agent acts on a container app only in an environment that isn't
       protected, so in production it gives Arjun the command to run himself,
-      `planton containerapp revision restart vehicle-lookup-api --env production
+      `planton azure containerapp revision restart vehicle-lookup-api --env production
       --revision 0000003`, which asks him why. Restart is the remedy after a
       Key Vault secret changes: its replicas read their secrets again.
     checks:
@@ -3183,7 +3183,7 @@ questions:
         pattern: '(?s)Restart\s+is\s+the\s+remedy\s+after\s+a\s+Key\s+Vault\s+secret\s+changes'
       - skill: planton
         file: references/cloud.container-apps.md
-        pattern: 'planton containerapp revision restart\|activate\|deactivate <service> --env <env> --revision <suffix>'
+        pattern: 'planton azure containerapp revision restart\|activate\|deactivate <service> --env <env> --revision <suffix>'
   - id: container-apps-who-may-open-a-console
     persona: platform engineer
     question: >
@@ -3191,19 +3191,19 @@ questions:
       apps in staging, and only look at them in production. Which role, and
       how is it granted?
     answer: >
-      Container Apps Responder granted on staging itself (look, logs, console
-      and change), with Container Apps Viewer (look and logs) where only looking
+      Azure Container Apps Responder granted on staging itself (look, logs, console
+      and change), with Azure Container Apps Viewer (look and logs) where only looking
       is wanted. An Access Admin or Owner runs `planton grant
-      container-apps-responder --to team/integrations --env staging`; a grant
+      azure-container-apps-responder --to team/integrations --env staging`; a grant
       on the whole organization is held back from consoles and changes in a
       protected environment.
     checks:
       - skill: planton
         file: references/cloud.container-apps.md
-        pattern: '\| Container Apps Responder \| Yes \| Yes \| Yes \| Yes \|'
+        pattern: '\| Azure Container Apps Responder \| Yes \| Yes \| Yes \| Yes \|'
       - skill: planton
         file: references/cloud.container-apps.md
-        pattern: 'planton grant container-apps-responder --to team/integrations --env staging'
+        pattern: 'planton grant azure-container-apps-responder --to team/integrations --env staging'
       - skill: planton
         file: references/cloud.container-apps.md
         pattern: '(?s)A\s+protected\s+environment\s+stops\s+organization-wide\s+consoles\s+and\s+changes'
@@ -3213,21 +3213,21 @@ questions:
       Someone restarted vehicle-lookup-api's revision in dev last night. How
       do I find out who, and can I find the same act in Azure's Activity Log?
     answer: >
-      `planton containerapp access-log vehicle-lookup-api --env dev --act
+      `planton azure containerapp access-log vehicle-lookup-api --env dev --act
       change` lists every act through Planton with who did it and the agent
       that acted for them; each act's line names the id Azure's Activity Log
       keeps it under, its correlation id. The agent's tool is
-      list_container_app_access_entries.
+      list_azure_container_app_access_entries.
     checks:
       - skill: planton
         file: references/cloud.container-apps.md
-        pattern: 'planton containerapp access-log vehicle-lookup-api --env dev --act change'
+        pattern: 'planton azure containerapp access-log vehicle-lookup-api --env dev --act change'
       - skill: planton
         file: references/cloud.container-apps.md
         pattern: '(?s)An\s+act.s\s+line\s+names\s+the\s+id\s+Azure.s\s+Activity\s+Log\s+keeps\s+it\s+under'
       - skill: planton
         file: references/cloud.container-apps.md
-        pattern: '`list_container_app_access_entries` reads the same lines'
+        pattern: '`list_azure_container_app_access_entries` reads the same lines'
 
   - id: wary-engineer-routes-prod-failures-to-slack
     persona: wary platform engineer
@@ -3265,11 +3265,11 @@ questions:
       Our D1 database on Cloudflare is eating our free daily reads. Which query is it, and can you
       show me what it actually sends?
     answer: >
-      Read `planton d1 queries -r CloudflareD1Database/<slug> --env <env>` (or
+      Read `planton cloudflare d1 queries -r CloudflareD1Database/<slug> --env <env>` (or
       get_cloudflare_d1_database with part=queries): each statement by shape, values replaced by ?,
       most rows read first, with rows read for each row returned. The top shape is the one; D1 bills
       and caps by rows read, so an index on what it filters or sorts by usually fixes it. Its values
-      are Read Data: `--sql-text` (or read_cloudflare_d1_query_text) needs D1 Reader or a Developer
+      are Read Data: `--sql-text` (or read_cloudflare_d1_query_text) needs Cloudflare D1 Reader or a Developer
       seat, is its own Access Log line, and a coding agent reads them only outside a protected
       environment.
     checks:
@@ -3278,7 +3278,7 @@ questions:
         pattern: 'references/cloud\.d1-databases\.md'
       - skill: planton
         file: references/cloud.d1-databases.md
-        pattern: 'planton d1 queries -r CloudflareD1Database/site-content --env staging --sql-text'
+        pattern: 'planton cloudflare d1 queries -r CloudflareD1Database/site-content --env staging --sql-text'
       - skill: planton
         file: references/cloud.d1-databases.md
         pattern: 'every literal value replaced by `\?`'
@@ -3294,12 +3294,12 @@ questions:
       A migration just wiped a column in our staging D1 database. Can you put it back to how it was
       ten minutes ago, and how far back could we go?
     answer: >
-      `planton d1 time-travel -r CloudflareD1Database/<slug> --env staging` says how far back it can
+      `planton cloudflare d1 time-travel -r CloudflareD1Database/<slug> --env staging` says how far back it can
       go: from the first minute D1 answers, as far back as D1 keeps the database's history (30 days
       on Workers Paid, 7 on Workers Free) or a minute or two after creation for a newer database,
       with every restore made through Planton. A restore overwrites the whole database in place and
       cancels queries in flight, so it is the person's act, never the agent's: the agent explains
-      that and hands over `planton d1 restore ... --at 10m` (D1 Editor or a Developer seat there;
+      that and hands over `planton cloudflare d1 restore ... --at 10m` (Cloudflare D1 Editor or a Developer seat there;
       `--reason` in a protected environment), and `--undo` takes it back to just before the newest
       restore.
     checks:
@@ -3314,29 +3314,29 @@ questions:
         pattern: 'So it is a person''s act, never an agent''s'
       - skill: planton
         file: references/cloud.d1-databases.md
-        pattern: 'planton d1 restore -r CloudflareD1Database/site-content --env staging --undo'
+        pattern: 'planton cloudflare d1 restore -r CloudflareD1Database/site-content --env staging --undo'
       - skill: planton
         file: references/cloud.d1-databases.md
-        pattern: 'Restoring takes D1 Editor or a Developer seat there'
+        pattern: 'Restoring takes Cloudflare D1 Editor or a Developer seat there'
   - id: platform-engineer-gives-a-team-look-at-d1
     persona: platform
     question: >
       Our support team should see the production D1 database's health and slow queries, but never
       the data in it and never restore it. And our coding agents: what can they do there?
     answer: >
-      Grant D1 Viewer on production: it looks (health, statements by shape, the schema) and never
-      reads a statement's values or a row, which take D1 Reader or a Developer seat. Restoring takes
-      D1 Editor or a Developer seat, and an organization-wide grant stops at a protected environment,
+      Grant Cloudflare D1 Viewer on production: it looks (health, statements by shape, the schema) and never
+      reads a statement's values or a row, which take Cloudflare D1 Reader or a Developer seat. Restoring takes
+      Cloudflare D1 Editor or a Developer seat, and an organization-wide grant stops at a protected environment,
       where only a grant made on that environment restores. A coding agent looks wherever its person
       may, reads data only outside a protected environment, and never restores. Every look, read and
-      restore is a line in the Access Log (`planton d1 access-log`).
+      restore is a line in the Access Log (`planton cloudflare d1 access-log`).
     checks:
       - skill: planton
         file: references/cloud.d1-databases.md
-        pattern: 'Looking takes D1 Viewer'
+        pattern: 'Looking takes Cloudflare D1 Viewer'
       - skill: planton
         file: references/cloud.d1-databases.md
-        pattern: 'Reading data \(statements'' values, rows\) takes D1 Reader or a Developer seat there'
+        pattern: 'Reading data \(statements'' values, rows\) takes Cloudflare D1 Reader or a Developer seat there'
       - skill: planton
         file: references/cloud.d1-databases.md
         pattern: 'an organization-wide grant stops at a protected environment'
@@ -3345,7 +3345,7 @@ questions:
         pattern: 'and never restores'
       - skill: planton
         file: references/cloud.d1-databases.md
-        pattern: 'planton d1 access-log'
+        pattern: 'planton cloudflare d1 access-log'
   - id: developer-sees-which-worker-version-serves
     persona: developer
     question: >
@@ -3353,9 +3353,9 @@ questions:
       to the last good one without the Cloudflare dashboard?
     answer: >
       The skill routes a Worker's live view to `references/service.cloudflare-workers.md`, "Versions,
-      and what serves": `planton workers status` says which version serves and the run behind it,
-      and `planton workers rollback --to <version|run-N>` serves a version Cloudflare still holds,
-      which is deploying the service (a Developer seat or the Owner); Workers Viewer only looks and
+      and what serves": `planton cloudflare workers status` says which version serves and the run behind it,
+      and `planton cloudflare workers rollback --to <version|run-N>` serves a version Cloudflare still holds,
+      which is deploying the service (a Developer seat or the Owner); Cloudflare Workers Viewer only looks and
       reads logs.
     checks:
       - skill: planton
@@ -3366,19 +3366,19 @@ questions:
         pattern: '`references/service\.cloudflare-workers\.md`, "Versions, and what serves" onward'
       - skill: planton
         file: references/service.cloudflare-workers.md
-        pattern: 'planton workers rollback -r CloudflareWorker/<slug> --to <version\|run-6>'
+        pattern: 'planton cloudflare workers rollback -r CloudflareWorker/<slug> --to <version\|run-6>'
       - skill: planton
         file: references/service.cloudflare-workers.md
-        pattern: 'Workers Viewer looks and reads logs but never changes which versions serve'
+        pattern: 'Cloudflare Workers Viewer looks and reads logs but never changes which versions serve'
   - id: developer-reads-a-kv-value-and-its-use
     persona: developer
     question: >
       What's in the banner key of our staging site-settings KV namespace, and is our Worker even
       reading that namespace? Also, are we close to the free plan's limits?
     answer: >
-      Read the value to a file with `planton kv key get banner -r CloudflareKvNamespace/site-settings
-      --env staging --out ./banner.txt` (KV Reader or a Developer seat; a recorded read, never the
-      value in the conversation). For use, `planton kv namespace metrics -r
+      Read the value to a file with `planton cloudflare kv key get banner -r CloudflareKvNamespace/site-settings
+      --env staging --out ./banner.txt` (Cloudflare KV Reader or a Developer seat; a recorded read, never the
+      value in the conversation). For use, `planton cloudflare kv namespace metrics -r
       CloudflareKvNamespace/site-settings --env staging` (or get_cloudflare_kv_namespace_metrics):
       reads by hot, cold and not found, writes, deletes and lists over time, and the account's
       operations today against Workers Free's daily limits (100,000 reads, 1,000 each of writes,
@@ -3391,10 +3391,10 @@ questions:
         pattern: 'references/cloud\.kv-namespaces\.md'
       - skill: planton
         file: references/cloud.kv-namespaces.md
-        pattern: 'planton kv key get banner -r CloudflareKvNamespace/site-settings --env staging --out \./banner\.txt'
+        pattern: 'planton cloudflare kv key get banner -r CloudflareKvNamespace/site-settings --env staging --out \./banner\.txt'
       - skill: planton
         file: references/cloud.kv-namespaces.md
-        pattern: 'planton kv namespace metrics -r CloudflareKvNamespace/site-settings --env staging'
+        pattern: 'planton cloudflare kv namespace metrics -r CloudflareKvNamespace/site-settings --env staging'
       - skill: planton
         file: references/cloud.kv-namespaces.md
         pattern: 'Cloudflare reports KV operations about an hour after they happen'
@@ -3411,7 +3411,7 @@ questions:
       production KV namespace, and does Planton keep a copy of what's stored there?
     answer: >
       No to both. A coding agent may look and read wherever its person may, reading a value only to a
-      file through `planton kv key get --out`; the MCP tools never return a value. Writing and deleting
+      file through `planton cloudflare kv key get --out`; the MCP tools never return a value. Writing and deleting
       keys are refused to coding agents whatever their person's role, and every look, read and refused
       attempt is a line in the Access Log. Planton never keeps a value: it goes from Cloudflare to the
       file that asked. The connection's token is the account owner's to narrow or delete in Cloudflare.
@@ -3532,10 +3532,10 @@ questions:
       empty. Is the queue fine, and why does Lambda say nothing failed?
     answer: >
       It isn't fine: a dead-letter queue that holds messages makes the verdict Failing, whatever the
-      source's own counts say, and `planton sqs get` shows the dead-letter queue's depth and age on the
+      source's own counts say, and `planton aws sqs get` shows the dead-letter queue's depth and age on the
       source's own page. With partial batch responses on, a failed message is a normal reply, so the
       function's Errors metric stays 0 while messages dead-letter; believe the dead-letter queue and
-      compare received with deleted (`planton sqs consumers`, `planton sqs metrics`).
+      compare received with deleted (`planton aws sqs consumers`, `planton aws sqs metrics`).
     checks:
       - skill: planton
         file: references/cloud.sqs-queues.md
@@ -3545,26 +3545,26 @@ questions:
         pattern: 'so the function''s Errors metric stays 0 while messages dead-letter'
       - skill: planton
         file: references/cloud.sqs-queues.md
-        pattern: 'planton sqs consumers orders-queue-url-or-arn'
+        pattern: 'planton aws sqs consumers orders-queue-url-or-arn'
   - id: platform-engineer-lets-a-developer-look-at-sqs-in-one-environment
     persona: platform-engineer
     question: >
       Let Priya look at our SQS queues in prod without making her a Developer. Can her coding agent
       read the messages?
     answer: >
-      Looking at a queue is one permission held in the component's environment: grant SQS Viewer on
-      prod with `planton grant sqs-viewer --to priya@acme.com --env prod`, which an Access Admin or an
-      Organization Owner gives. SQS Viewer reads no message. Reading the messages of a queue nothing
-      consumes (a dead-letter queue) is inspect, SQS Reader (`planton grant sqs-reader`); with it her
+      Looking at a queue is one permission held in the component's environment: grant AWS SQS Viewer on
+      prod with `planton grant aws-sqs-viewer --to priya@acme.com --env prod`, which an Access Admin or an
+      Organization Owner gives. AWS SQS Viewer reads no message. Reading the messages of a queue nothing
+      consumes (a dead-letter queue) is inspect, AWS SQS Reader (`planton grant aws-sqs-reader`); with it her
       agent inspects through the CLI, since no MCP tool returns a message. The agent looks, inspects and
       reads redrive history wherever she may, and never polls, deletes, sends, purges or redrives.
     checks:
       - skill: planton
         file: references/cloud.sqs-queues.md
-        pattern: 'planton grant sqs-viewer --to priya@acme\.com --env prod'
+        pattern: 'planton grant aws-sqs-viewer --to priya@acme\.com --env prod'
       - skill: planton
         file: references/cloud.sqs-queues.md
-        pattern: '\| Inspect a queue nothing consumes \| SQS Reader, SQS Editor, Developer, Organization Owner \|'
+        pattern: '\| Inspect a queue nothing consumes \| AWS SQS Reader, AWS SQS Editor, Developer, Organization Owner \|'
       - skill: planton
         file: references/cloud.sqs-queues.md
         pattern: 'No MCP tool returns a message'
@@ -3579,9 +3579,9 @@ questions:
       look fine. What's going on, and can your agent look at the orders in the container?
     answer: >
       A 429 means a partition ran out of request units; throughput is split evenly across partitions, so
-      one hot key range throttles while the total looks fine. `planton cosmosdb show <account>` leads
+      one hot key range throttles while the total looks fine. `planton azure cosmosdb show <account>` leads
       with the health line (the share of requests throttled against Microsoft's 5%, then the hot
-      partition), and `planton cosmosdb metrics <account> --range 24h` charts normalized request units by
+      partition), and `planton azure cosmosdb metrics <account> --range 24h` charts normalized request units by
       partition key range. The view never reads an item, so the agent can't look at the orders, and it
       never goes around that with a key.
     checks:
@@ -3590,7 +3590,7 @@ questions:
         pattern: 'throttles while the account''s total looks fine'
       - skill: planton
         file: references/cloud.azure-cosmos-db.md
-        pattern: 'planton cosmosdb metrics cosmos-orders --range 24h'
+        pattern: 'planton azure cosmosdb metrics cosmos-orders --range 24h'
       - skill: planton
         file: references/cloud.azure-cosmos-db.md
         pattern: 'It never reads, queries, creates, changes or deletes an item'
@@ -3601,23 +3601,23 @@ questions:
       and how far back could we restore if a deploy deletes documents?
     answer: >
       5301 means the app's identity has no data role: Cosmos DB reaches items only through a data-plane
-      role assignment, declared with an AzureCosmosdbSqlRoleAssignment component. `planton cosmosdb sql
+      role assignment, declared with an AzureCosmosdbSqlRoleAssignment component. `planton azure cosmosdb sql
       role assignment list <account>` shows who can reach items and whether Planton can, and `planton
-      cosmosdb backup <account>` says the policy and, for continuous backup, the oldest restorable moment.
+      azure cosmosdb backup <account>` says the policy and, for continuous backup, the oldest restorable moment.
     checks:
       - skill: planton
         file: references/cloud.azure-cosmos-db.md
         pattern: 'substatus 5301 has no data role'
       - skill: planton
         file: references/cloud.azure-cosmos-db.md
-        pattern: 'planton cosmosdb backup cosmos-orders'
+        pattern: 'planton azure cosmosdb backup cosmos-orders'
   - id: developer-asks-why-a-service-bus-topic-reads-zero-while-consumers-lag
     persona: developer
     question: >
       The portal says our order-events topic has 0 messages, but the billing consumer is way behind
       and orders keep failing. Where are the messages, and are any dead-lettered?
     answer: >
-      A topic's own counts read 0: Azure keeps its messages in its subscriptions. `planton servicebus
+      A topic's own counts read 0: Azure keeps its messages in its subscriptions. `planton azure servicebus
       show <namespace>` leads with the health line (Dead Letters Waiting names each entity and its
       count) and lists every queue, topic and subscription dead letters first, with the topic's row
       as its subscriptions' sum, "across 2 subscriptions". A subscription's page (`--subscription
@@ -3628,7 +3628,7 @@ questions:
         pattern: 'A topic''s own counts read 0\.'
       - skill: planton
         file: references/cloud.azure-service-bus.md
-        pattern: 'planton servicebus show orders-prod\.servicebus\.windows\.net'
+        pattern: 'planton azure servicebus show orders-prod\.servicebus\.windows\.net'
       - skill: planton
         file: references/cloud.azure-service-bus.md
         pattern: 'dead-letters the message by default'
@@ -3640,28 +3640,28 @@ questions:
     answer: >
       Not necessarily: Outgoing counts every delivery, including messages abandoned and delivered
       again, so a worker abandoning the same 12 messages three times reads 36 and completes nothing.
-      Read the counts now with `planton servicebus show` (Azure Monitor lags them) and the charts with
-      `planton servicebus metrics`. Yes, the agent can peek, through the CLI only:
-      `planton servicebus peek <namespace> --queue orders --dead-letter` shows each dead letter's
+      Read the counts now with `planton azure servicebus show` (Azure Monitor lags them) and the charts with
+      `planton azure servicebus metrics`. Yes, the agent can peek, through the CLI only:
+      `planton azure servicebus peek <namespace> --queue orders --dead-letter` shows each dead letter's
       reason beside its body, and takes nothing (no lock, no delivery count, nothing moved). It needs
-      Service Bus Reader or a Developer seat.
+      Azure Service Bus Reader or a Developer seat.
     checks:
       - skill: planton
         file: references/cloud.azure-service-bus.md
         pattern: 'Outgoing counts every delivery, including messages abandoned and delivered again\.'
       - skill: planton
         file: references/cloud.azure-service-bus.md
-        pattern: 'planton servicebus peek orders-prod --queue orders --dead-letter'
+        pattern: 'planton azure servicebus peek orders-prod --queue orders --dead-letter'
       - skill: planton
         file: references/cloud.azure-service-bus.md
-        pattern: 'planton servicebus metrics orders-prod --range 24h'
+        pattern: 'planton azure servicebus metrics orders-prod --range 24h'
   - id: developer-asks-why-service-bus-orders-dead-letter
     persona: developer
     question: >
       Planton says the orders queue has 17 dead letters. Why did they die, and what do they say? Don't
       break anything: the consumer is live.
     answer: >
-      Peek at the dead-letter subqueue: `planton servicebus peek <namespace> --queue orders
+      Peek at the dead-letter subqueue: `planton azure servicebus peek <namespace> --queue orders
       --dead-letter` (up to 50 with --max). Peek is Azure's own peek and takes nothing: no lock, no
       delivery count, nothing moved, so the live consumer never notices. Each message shows its
       Dead-letter Reason (MaxDeliveryCountExceeded: the consumer failed it as many times as the Max
@@ -3689,8 +3689,8 @@ questions:
       order-events so I can see what the publisher is sending.
     answer: >
       No MCP tool returns a message. Read them through the CLI:
-      `planton servicebus peek <namespace> --subscription order-events/billing` (active messages, 10
-      by default). It needs Service Bus Reader or a Developer seat in every environment that claims the
+      `planton azure servicebus peek <namespace> --subscription order-events/billing` (active messages, 10
+      by default). It needs Azure Service Bus Reader or a Developer seat in every environment that claims the
       subscription, and each peek is its own Access Log line. A session-enabled subscription's active
       messages are refused, since peeking them would take a session from its consumer; its dead letters
       peek as usual.
@@ -3700,7 +3700,7 @@ questions:
         pattern: 'No MCP tool returns a message: messages are read through the CLI\.'
       - skill: planton
         file: references/cloud.azure-service-bus.md
-        pattern: 'A coding agent reads messages through `planton servicebus peek` only'
+        pattern: 'A coding agent reads messages through `planton azure servicebus peek` only'
       - skill: planton
         file: references/cloud.azure-service-bus.md
         pattern: 'Its dead letters are never session-bound and peek as usual\.'
@@ -3757,16 +3757,16 @@ questions:
       Our order-placed EventBridge rule in prod never seems to fire; the fulfilment queue gets
       nothing. Can you find out why, and send a test order through to check?
     answer: >
-      Work it in order: read the rule with `planton eventbridge rules -r AwsEventBridgeRule/order-placed
-      --env prod` (or get_eventbridge_rule): is it ENABLED, was it changed outside Planton, and does
+      Work it in order: read the rule with `planton aws eventbridge rules -r AwsEventBridgeRule/order-placed
+      --env prod` (or get_aws_eventbridge_rule): is it ENABLED, was it changed outside Planton, and does
       each target accept events from it (a queue whose policy lacks the grant, or one encrypted with
       AWS's managed alias/aws/sqs key, refuses every event). Test a sample event written from the
-      pattern's source and detail-type with `planton eventbridge test-pattern -r
+      pattern's source and detail-type with `planton aws eventbridge test-pattern -r
       AwsEventBridgeRule/order-placed --env prod --event ./order-placed.json` (or
-      test_eventbridge_pattern): Matches or Doesn't Match, and nothing is sent. Check MatchedEvents,
-      Invocations and FailedInvocations with `planton eventbridge metrics`, and the bus log's
+      test_aws_eventbridge_pattern): Matches or Doesn't Match, and nothing is sent. Check MatchedEvents,
+      Invocations and FailedInvocations with `planton aws eventbridge metrics`, and the bus log's
       failures. The agent never sends a test event: it tests the event on the bus, says what the send
-      would reach, and hands the person `planton eventbridge send`, which asks first and is refused
+      would reach, and hands the person `planton aws eventbridge send`, which asks first and is refused
       to a coding agent.
     checks:
       - skill: planton
@@ -3774,7 +3774,7 @@ questions:
         pattern: 'references/cloud\.eventbridge\.md'
       - skill: planton
         file: references/cloud.eventbridge.md
-        pattern: 'planton eventbridge test-pattern -r AwsEventBridgeRule/order-placed --env prod --event \./order-placed\.json'
+        pattern: 'planton aws eventbridge test-pattern -r AwsEventBridgeRule/order-placed --env prod --event \./order-placed\.json'
       - skill: planton
         file: references/cloud.eventbridge.md
         pattern: '`alias/aws/sqs`\) can never take EventBridge''s events'
@@ -3790,7 +3790,7 @@ questions:
       Priya should be able to send EventBridge test events in staging, but nowhere near production.
       What do I grant her, and can a staging test event still reach something in prod?
     answer: >
-      Grant EventBridge Editor on staging alone: `planton grant eventbridge-editor --to
+      Grant AWS EventBridge Editor on staging alone: `planton grant aws-eventbridge-editor --to
       priya@acme.com --env staging` (the person runs it; it shows the role's rules and asks before it
       saves). Without --env it covers the whole organization and still stops at a protected
       environment for sending. A send is judged where it reaches: the bus's environment and every
@@ -3802,7 +3802,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.eventbridge.md
-        pattern: 'planton grant eventbridge-editor --to priya@acme\.com --env staging'
+        pattern: 'planton grant aws-eventbridge-editor --to priya@acme\.com --env staging'
       - skill: planton
         file: references/cloud.eventbridge.md
         pattern: 'A staging rule whose target is a production queue makes the send production''s to allow'
@@ -3819,7 +3819,7 @@ questions:
       says the subscription is Confirmed, but the queue never receives a message. Why, and can you fix
       it?
     answer: >
-      Run `planton sns subscriptions order-events --env <env>` (or MCP `get_sns_topic` with
+      Run `planton aws sns subscriptions order-events --env <env>` (or MCP `get_aws_sns_topic` with
       part=subscriptions). Each subscription leads with a verdict read from the subscriber's own
       policy and key, not SNS's Confirmed: "Queue refuses this topic" or "Queue's key refuses this
       topic" names the grant the queue lacks, in AWS's words, and every message to it fails. A queue on
@@ -3829,7 +3829,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.sns-topics.md
-        pattern: 'planton sns subscriptions order-events --env prod'
+        pattern: 'planton aws sns subscriptions order-events --env prod'
       - skill: planton
         file: references/cloud.sns-topics.md
         pattern: 'SNS''s own console calls such a queue Confirmed; believe the verdict'
@@ -3845,7 +3845,7 @@ questions:
       Our audit subscription on order-events has a filter policy. Would a message with the attribute
       event_type=order.placed reach it? Check without actually sending anything.
     answer: >
-      Run `planton sns test-filter order-events --env <env> --attribute
+      Run `planton aws sns test-filter order-events --env <env> --attribute
       event_type=String:order.placed` (add the body with --message-file when a filter reads the body).
       Nothing is sent, and the sample is never stored or put on the Access Log line; it is a look. Each
       confirmed subscription answers Reaches, Filtered out (naming the clause that failed), or Planton
@@ -3854,7 +3854,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.sns-topics.md
-        pattern: 'planton sns test-filter order-events --env prod --attribute event_type=String:order\.placed'
+        pattern: 'planton aws sns test-filter order-events --env prod --attribute event_type=String:order\.placed'
       - skill: planton
         file: references/cloud.sns-topics.md
         pattern: 'nothing is sent to anyone, the sample is never stored or put on the Access Log line, and the test is a look'
@@ -3872,10 +3872,10 @@ questions:
       The agent never publishes: a published message is a real message, publishing is the person's
       act, and Planton refuses it to a coding agent (it stops at "You May Not Publish This Message"
       before anything is sent; no role changes that). The agent tests the message first with
-      `planton sns test-filter`, tells the person what it reaches, then hands them `planton sns publish
+      `planton aws sns test-filter`, tells the person what it reaches, then hands them `planton aws sns publish
       order-events --env staging --message-file ./order.json --attribute ...`, which tests again and
       asks before it sends, and asks why where a protected environment is reached. The answer is "SNS
-      accepted message <id>", never "delivered"; follow it with `planton sns delivery-logs`. The agent
+      accepted message <id>", never "delivered"; follow it with `planton aws sns delivery-logs`. The agent
       never adds --yes itself.
     checks:
       - skill: planton
@@ -3883,7 +3883,7 @@ questions:
         pattern: 'You never publish a message or ask SNS to send a confirmation again: both are a person''s acts, and Planton refuses them to a coding agent'
       - skill: planton
         file: references/cloud.sns-topics.md
-        pattern: 'planton sns publish order-events --env staging --message-file \./order\.json'
+        pattern: 'planton aws sns publish order-events --env staging --message-file \./order\.json'
       - skill: planton
         file: references/cloud.sns-topics.md
         pattern: 'a publish stops at "You May Not Publish This Message" before anything is sent'
@@ -3899,8 +3899,8 @@ questions:
       The worker got nothing from order-events yesterday afternoon. What did SNS say about the
       deliveries?
     answer: >
-      Run `planton sns delivery-logs order-events --env <env> --range 1d` (or MCP
-      `read_sns_delivery_logs`). It first says, per protocol, whether deliveries can be logged at all:
+      Run `planton aws sns delivery-logs order-events --env <env> --range 1d` (or MCP
+      `read_aws_sns_delivery_logs`). It first says, per protocol, whether deliveries can be logged at all:
       Configured and permitted, or the gap (no role, the role's trust doesn't admit SNS, the role can't
       write to its log group, couldn't check). An empty read under a gap means the gap, not that nothing
       was sent; email never writes delivery logs and SMS logs are the account's. Then each delivery,
@@ -3926,7 +3926,7 @@ questions:
       mail. Resend it.
     answer: >
       Resending is the person's act, never the agent's (Planton refuses it under "Not for Coding
-      Agents"). Hand them `planton sns request-confirmation -r AwsSnsSubscription/ops-alerts --env
+      Agents"). Hand them `planton aws sns request-confirmation -r AwsSnsSubscription/ops-alerts --env
       <env> --reason "..."`; it asks first, subscribes the same endpoint again with its filter policy
       and attributes, and says whether SNS kept the ARN. Nothing is confirmed until someone follows the
       new mail, and SNS deletes a pending subscription 48 hours after the request. Only a subscription
@@ -3934,7 +3934,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.sns-topics.md
-        pattern: 'planton sns request-confirmation -r AwsSnsSubscription/ops-alerts --env prod'
+        pattern: 'planton aws sns request-confirmation -r AwsSnsSubscription/ops-alerts --env prod'
       - skill: planton
         file: references/cloud.sns-topics.md
         pattern: 'a confirmation request at "Not for Coding Agents"'
@@ -3951,8 +3951,8 @@ questions:
       phone numbers, and can it publish to production?
     answer: >
       Every look masks an address (n•••@acme.com, +•••42, an HTTP/S endpoint as scheme and host),
-      masked by the runner before the answer travels on. A whole address is a read: SNS Reader, SNS
-      Editor, Developer or Organization Owner, one subscription at a time through `planton sns
+      masked by the runner before the answer travels on. A whole address is a read: AWS SNS Reader, AWS SNS
+      Editor, Developer or Organization Owner, one subscription at a time through `planton aws sns
       endpoint`, each its own Access Log line naming the subscription, never the address; a URL's
       password is never shown, and no MCP tool returns it. An agent may read wherever its person may,
       only through the CLI, and never publishes or resends a confirmation. A publish into a protected
@@ -4000,19 +4000,19 @@ questions:
       Planton says our orders queue is Failing: 50 messages sit in orders-dlq. Show me what the
       failed orders say, and delete the poison one once we know it's the bad SKU.
     answer: >
-      Read them with `planton sqs inspect orders-dlq --env <env>` (add `--max 50` for up to 50 in one
+      Read them with `planton aws sqs inspect orders-dlq --env <env>` (add `--max 50` for up to 50 in one
       look, `-o json` to read them whole). Inspect reads a queue nothing consumes and gives every
       message back before it answers, so nothing is held and nothing moves; it prints how many it read
       against SQS's count, and a second look may repeat some. No MCP tool returns a message: an agent
-      reads them through the CLI, with SQS Reader or a Developer seat. Quote only what answers the
+      reads them through the CLI, with AWS SQS Reader or a Developer seat. Quote only what answers the
       question. Deleting is the person's act, never the agent's: the server refuses an agent's poll,
-      return and delete. Hand the person `planton sqs poll orders-dlq --env <env> --max 1 --delete
+      return and delete. Hand the person `planton aws sqs poll orders-dlq --env <env> --max 1 --delete
       --reason "..."`, which asks first with the cost in the queue's numbers, lists each message by id
       before it deletes, and deletes only inside the poll's 60 seconds; after them it deletes nothing.
     checks:
       - skill: planton
         file: references/cloud.sqs-queues.md
-        pattern: 'planton sqs inspect orders-dlq --env prod --max 50 -o json'
+        pattern: 'planton aws sqs inspect orders-dlq --env prod --max 50 -o json'
       - skill: planton
         file: references/cloud.sqs-queues.md
         pattern: '(?s)gives\s+every\s+message\s+back\s+before\s+it\s+answers'
@@ -4021,7 +4021,7 @@ questions:
         pattern: 'A coding agent never polls, returns or deletes a queue''s messages'
       - skill: planton
         file: references/cloud.sqs-queues.md
-        pattern: 'planton sqs poll orders-dlq --env prod --max 1 --delete --reason'
+        pattern: 'planton aws sqs poll orders-dlq --env prod --max 1 --delete --reason'
       - skill: planton
         file: references/cloud.sqs-queues.md
         pattern: 'No MCP tool returns a message'
@@ -4032,11 +4032,11 @@ questions:
       queue for me.
     answer: >
       A coding agent never sends, purges or redrives: the server refuses it whatever role its person
-      holds, so the start is the person's. First read `planton sqs redrive history orders-dlq --env <env>`
-      (or MCP `get_sqs_queue` on the dead-letter queue, whose overview carries its redrives): it says
+      holds, so the start is the person's. First read `planton aws sqs redrive history orders-dlq --env <env>`
+      (or MCP `get_aws_sqs_queue` on the dead-letter queue, whose overview carries its redrives): it says
       whether failures still arrive (when the queue last grew, and its sources' received against deleted
       over 15 minutes, a minute or two behind; unknown is never "no new failures") and whether a redrive
-      already runs. Then hand the person `planton sqs redrive start orders-dlq --env <env> --reason
+      already runs. Then hand the person `planton aws sqs redrive start orders-dlq --env <env> --reason
       "..."`: it names one destination (the one source, or --to when several queues send it failures),
       asks first, and says redriven messages get new message IDs and a fresh retention clock, and return
       if the consumer still fails. History then shows "Moved 23 · about 50 to move", never a
@@ -4047,10 +4047,10 @@ questions:
         pattern: 'A coding agent never sends, purges or redrives'
       - skill: planton
         file: references/cloud.sqs-queues.md
-        pattern: 'planton sqs redrive history orders-dlq --env prod'
+        pattern: 'planton aws sqs redrive history orders-dlq --env prod'
       - skill: planton
         file: references/cloud.sqs-queues.md
-        pattern: 'planton sqs redrive start orders-dlq --env prod --reason'
+        pattern: 'planton aws sqs redrive start orders-dlq --env prod --reason'
       - skill: planton
         file: references/cloud.sqs-queues.md
         pattern: 'Redriven messages get new message IDs and a fresh retention clock\. If the consumer still fails, they return here\.'
@@ -4068,12 +4068,12 @@ questions:
     answer: >
       The agent never writes an item: the server refuses every change from a coding agent's key
       ("Coding agents don't change a table's items or take its backups; a person with access can."),
-      so it prepares and explains the command and hands it to the person: `planton dynamodb
+      so it prepares and explains the command and hands it to the person: `planton aws dynamodb
       update-item <table> --env staging --key '<the key as DynamoDB JSON>' --update-expression "SET #s
       = :s REMOVE note" --expression-attribute-names '{"#s":"status"}' --expression-attribute-values
       '{":s":{"S":"SHIPPED"}}'`. It reads the item first, prints each attribute before and after, asks,
       and lands only if what it changes still holds the value read; a protected environment also asks
-      `--reason`. It takes DynamoDB Editor or a Developer seat in that environment.
+      `--reason`. It takes AWS DynamoDB Editor or a Developer seat in that environment.
     checks:
       - skill: planton
         file: SKILL.md
@@ -4117,18 +4117,18 @@ questions:
       Maya on support needs to correct bad items in our staging DynamoDB tables, but nothing else.
       What do I give her, and does that let her change production too?
     answer: >
-      DynamoDB Editor on staging: `planton grant dynamodb-editor --to maya@acme.example --env staging`
+      AWS DynamoDB Editor on staging: `planton grant aws-dynamodb-editor --to maya@acme.example --env staging`
       (it prints what the role allows and asks first). It looks, reads items, creates, edits and
       deletes items and takes backups in that environment only. Granted on the organization instead, it
       would still stop at protected environments, where only a grant on that environment changes items
-      and each change asks why. DynamoDB Reader reads without changing; DynamoDB Viewer only looks.
+      and each change asks why. AWS DynamoDB Reader reads without changing; AWS DynamoDB Viewer only looks.
     checks:
       - skill: planton
         file: references/cloud.dynamodb-tables.md
-        pattern: 'planton grant dynamodb-editor --to maya@acme\.example --env staging'
+        pattern: 'planton grant aws-dynamodb-editor --to maya@acme\.example --env staging'
       - skill: planton
         file: references/cloud.dynamodb-tables.md
-        pattern: '\| DynamoDB Editor \| Yes \| Yes \| Yes \| Yes \|'
+        pattern: '\| AWS DynamoDB Editor \| Yes \| Yes \| Yes \| Yes \|'
       - skill: planton
         file: references/cloud.dynamodb-tables.md
         pattern: 'A protected environment stops organization-wide Change Items and Back Up'
@@ -4144,7 +4144,7 @@ questions:
       8 hex characters of its SHA-256, for everyone, and there is no reveal. Looking never shows a task's
       data at all; reading a task's body and header values is its own act, through the CLI only, each
       read an Access Log line naming the task. The agent never runs, deletes or purges: Planton refuses
-      it whatever role its person holds; a person with Cloud Tasks Editor can, each act asked first and an
+      it whatever role its person holds; a person with GCP Cloud Tasks Editor can, each act asked first and an
       Access Log line. Nothing pauses or resumes the queue; its state changes only through the component
       and its plan. Access is taken back by removing the Planton role or narrowing the connection's grant
       in their own Google Cloud project.
@@ -4167,18 +4167,18 @@ questions:
       Our sms queue in prod keeps backing up and the tasks keep retrying. Planton deployed it with a Cloud
       Run handler. What is wrong?
     answer: >
-      Look first: `planton cloudtasks queues describe sms --env prod` says whether it is Running, Google's
+      Look first: `planton gcp cloudtasks queues describe sms --env prod` says whether it is Running, Google's
       estimates (answered in the last minute counts failures too, so it is never "completed"), and
       "Slowed by the handler: 0.1 of 5 tasks a second" when Cloud Tasks backs off a failing handler. Then
-      `planton cloudtasks tasks ls sms --env prod --filter retrying` gives each task's last response. A
+      `planton gcp cloudtasks tasks ls sms --env prod --filter retrying` gives each task's last response. A
       403 likely means the queue's signer lacks Cloud Run Invoker on the handler (said as evidence), a 404
       is the handler's own answer, and "Timed out · no answer in 15s" means Cloud Tasks stopped waiting
       while the handler may still be running the task. For tasks that are gone, the queue's log (`planton
-      cloudtasks logs sms --env prod --range 1d --handler`) says whether they gave up.
+      gcp cloudtasks logs sms --env prod --range 1d --handler`) says whether they gave up.
     checks:
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
-        pattern: 'planton cloudtasks tasks ls sms --env prod --filter retrying'
+        pattern: 'planton gcp cloudtasks tasks ls sms --env prod --filter retrying'
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
         pattern: 'so never call it completed'
@@ -4187,14 +4187,14 @@ questions:
         pattern: '(?s)Google records a 504 that the handler never sent, and the handler may still be running the task'
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
-        pattern: 'planton cloudtasks logs sms --env prod --range 1d --handler'
+        pattern: 'planton gcp cloudtasks logs sms --env prod --range 1d --handler'
   - id: platform-engineer-finds-a-cloud-tasks-queue-paused-outside-planton
     persona: platform engineer
     question: >
       Someone paused our Cloud Tasks queue in the Google Cloud console and forgot. Planton deployed the
       queue as Running. What does Planton show, and how do we get it running again?
     answer: >
-      `planton cloudtasks queues settings <slug> --env <env>` reads "Paused in Google Cloud · Planton
+      `planton gcp cloudtasks queues settings <slug> --env <env>` reads "Paused in Google Cloud · Planton
       declares Running" (Cloud Tasks records no time for a pause). The drift check finds it, and the
       component's next apply puts the declared state back: its plan shows the queue's state row before
       anyone approves, then the apply resumes the queue. To keep a queue paused on purpose, declare
@@ -4217,14 +4217,14 @@ questions:
       number is wrong." What do you do?
     answer: >
       Say that reading a task's body and headers is its own act, recorded in their name, and ask. Then run
-      `planton cloudtasks tasks describe 73128309424311 -r GcpCloudTasksQueue/sms --env prod --read --out
+      `planton gcp cloudtasks tasks describe 73128309424311 -r GcpCloudTasksQueue/sms --env prod --read --out
       task-body.json`, keep the body in the workspace file, and quote only the phone number field. Never
       use an MCP tool for it (none returns a body), and never paste the body into the chat. A credential
       header shows only as its fingerprint.
     checks:
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
-        pattern: 'planton cloudtasks tasks describe 73128309424311 -r GcpCloudTasksQueue/sms --env prod --read --out task-body.json'
+        pattern: 'planton gcp cloudtasks tasks describe 73128309424311 -r GcpCloudTasksQueue/sms --env prod --read --out task-body.json'
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
         pattern: 'A coding agent reads a task''s data only through the CLI,\*\* never an MCP tool'
@@ -4238,10 +4238,10 @@ questions:
       wait. Task 73128309424311 is sitting in the queue. Can you send it now?
     answer: >
       Not the agent: a coding agent never runs, deletes or purges Cloud Tasks, and Planton refuses it
-      whatever role the person holds. Hand the person `planton cloudtasks tasks run 73128309424311 --queue
+      whatever role the person holds. Hand the person `planton gcp cloudtasks tasks run 73128309424311 --queue
       sms --env prod --reason "<why>"` and say what it does: it runs now, even though the queue is paused;
       Cloud Tasks answers when it sends the task, not when the handler answers, and if the handler fails,
-      the task is retried on the queue's backoff once the queue is resumed. It asks first, needs Cloud Tasks
+      the task is retried on the queue's backoff once the queue is resumed. It asks first, needs GCP Cloud Tasks
       Editor or a Developer seat in prod (a grant made on prod itself, since prod is protected), asks why,
       and is an Access Log line naming the task.
     checks:
@@ -4250,7 +4250,7 @@ questions:
         pattern: 'Coding agents don''t run, delete or purge Cloud Tasks; a person with access can\.'
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
-        pattern: 'planton cloudtasks tasks run 73128309424311 --queue sms --env prod --reason'
+        pattern: 'planton gcp cloudtasks tasks run 73128309424311 --queue sms --env prod --reason'
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
         pattern: '(?s)sends each task to its handler now, even though the queue is paused, and even if it is over its rate limit'
@@ -4269,8 +4269,8 @@ questions:
       A purge deletes every task created before now; the confirm says how many the queue counted just
       before (Google's estimate). Tasks created after the purge stay, and so do the queue and its settings.
       It can't be undone, it can take up to a minute, and a task may still run meanwhile. The agent never
-      purges: Planton refuses it. A person with Cloud Tasks Editor or a Developer seat runs `planton
-      cloudtasks queues purge orders --env <env>`; it asks first, asks why in a protected environment, and
+      purges: Planton refuses it. A person with GCP Cloud Tasks Editor or a Developer seat runs `planton
+      gcp cloudtasks queues purge orders --env <env>`; it asks first, asks why in a protected environment, and
       is an Access Log line with the purge's time, and a card in Organization Activity.
     checks:
       - skill: planton
@@ -4284,7 +4284,7 @@ questions:
         pattern: 'Tasks created after the purge stay'
       - skill: planton
         file: references/cloud.cloud-tasks-queues.md
-        pattern: 'planton cloudtasks queues purge sms --env prod --reason'
+        pattern: 'planton gcp cloudtasks queues purge sms --env prod --reason'
 
   - id: wary-security-lead-asks-whether-planton-reads-firebase-passwords
     persona: security lead, wary of exposing users
@@ -4316,9 +4316,9 @@ questions:
       A customer, maya@example.com, says she can't sign in to our app in staging. Sign-in is Firebase
       Authentication that Planton deployed. Find out why.
     answer: >
-      Read the user first: `planton firebase-auth users get <slug> --env staging --email
+      Read the user first: `planton gcp firebase-auth users get <slug> --env staging --email
       maya@example.com` says whether she can sign in and why not (disabled, her providers, second
-      factors). Then read her sign-in activity: `planton firebase-auth activity <slug> --env staging
+      factors). Then read her sign-in activity: `planton gcp firebase-auth activity <slug> --env staging
       --email maya@example.com --since 24h` (add `--result failed`), which shows each call's method,
       result, IP and user agent from Identity Platform's request logs. INVALID_LOGIN_CREDENTIALS means
       the email or the password was wrong and Google won't say which. Request logging must be on
@@ -4328,7 +4328,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.firebase-authentication.md
-        pattern: 'planton firebase-auth users get shop-auth --env staging --email maya@example\.com'
+        pattern: 'planton gcp firebase-auth users get shop-auth --env staging --email maya@example\.com'
       - skill: planton
         file: references/cloud.firebase-authentication.md
         pattern: 'INVALID_LOGIN_CREDENTIALS hides which part was wrong'
@@ -4348,7 +4348,7 @@ questions:
       refuses it. Explain that delete is for good (the app's on-delete functions run, and a new sign-up
       gets a new UID), offer disable as the reversible choice (it also signs the user out everywhere),
       and hand the person the command, with `--reason` since prod is protected:
-      `planton firebase-auth users delete <slug> --env prod --uid sqlx6fIZqPe0rBOsO01vTxcnCEG2 --reason
+      `planton gcp firebase-auth users delete <slug> --env prod --uid sqlx6fIZqPe0rBOsO01vTxcnCEG2 --reason
       "..."`. It asks first, and is written to the Access Log before Google is asked.
     checks:
       - skill: planton
@@ -4367,7 +4367,7 @@ questions:
     answer: >
       No. Search takes a whole email, E.164 phone number or UID; partial text is refused before Google
       is asked, because Google would answer with every user. Export and bulk acts aren't offered. The
-      agent can page through users 50 at a time newest first (`planton firebase-auth users list --sort
+      agent can page through users 50 at a time newest first (`planton gcp firebase-auth users list --sort
       created --page N`) outside protected environments, each page its own Access Log line. No MCP tool
       reads users.
     checks:
@@ -4376,7 +4376,7 @@ questions:
         pattern: 'Partial text is refused before Google is asked\.'
       - skill: planton
         file: references/cloud.firebase-authentication.md
-        pattern: 'planton firebase-auth users list shop-auth --env staging --sort created --page 2'
+        pattern: 'planton gcp firebase-auth users list shop-auth --env staging --sort created --page 2'
       - skill: planton
         file: references/cloud.firebase-authentication.md
         pattern: 'No MCP tool reads users, sign-in activity or the Access Log'
@@ -4386,14 +4386,14 @@ questions:
       How many monthly active users does our Firebase Authentication have, and how much SMS are we
       sending by country? Can you break it down per tenant?
     answer: >
-      `planton firebase-auth usage <slug> --env <env>` (or MCP `get_firebase_auth_project` with `part:
+      `planton gcp firebase-auth usage <slug> --env <env>` (or MCP `get_gcp_firebase_auth_project` with `part:
       usage`) gives monthly active users by pricing tier, daily new sign-ins, and SMS sent, verified and
       blocked by region. They are Google's beta Cloud Monitoring numbers for the whole project, never one
-      tenant's, kept six weeks. Usage names no user, so Firebase Authentication Viewer is enough.
+      tenant's, kept six weeks. Usage names no user, so GCP Firebase Authentication Viewer is enough.
     checks:
       - skill: planton
         file: references/cloud.firebase-authentication.md
-        pattern: 'planton firebase-auth usage shop-auth --env staging'
+        pattern: 'planton gcp firebase-auth usage shop-auth --env staging'
       - skill: planton
         file: references/cloud.firebase-authentication.md
         pattern: 'they are the project''s, never one tenant''s, and Cloud Monitoring keeps six weeks of them'
@@ -4404,7 +4404,7 @@ questions:
       orders-dead is empty. Is dead lettering broken, and can you read what's stuck?
     answer: >
       Likely: Pub/Sub's service agent needs Subscriber on the subscription and Publisher on the dead-letter topic,
-      and without them Pub/Sub keeps counting attempts past the limit and moves nothing. `planton pubsub
+      and without them Pub/Sub keeps counting attempts past the limit and moves nothing. `planton gcp pubsub
       subscription` leads with Dead Lettering Isn't Working, naming the account and the grant none was found for,
       "no grant found on the subscription or its project" (a folder or organization grant can't be seen, so never
       "missing"). The agent doesn't pull the stuck order: a pull spends a delivery attempt and hides it from the
@@ -4425,18 +4425,18 @@ questions:
       Let Priya look at our Pub/Sub subscriptions in prod without making her a Developer. Can her coding agent
       read the dead letters?
     answer: >
-      Looking is one permission held in the component's environment: grant Pub/Sub Observer on prod with
-      `planton grant pubsub-observer --to priya@acme.com --env prod`, which an Access Admin or an Organization
-      Owner gives. Observer reads no message. Reading a dead-letter topic's reader is inspect, Pub/Sub Reader;
+      Looking is one permission held in the component's environment: grant GCP Pub/Sub Observer on prod with
+      `planton grant gcp-pubsub-observer --to priya@acme.com --env prod`, which an Access Admin or an Organization
+      Owner gives. Observer reads no message. Reading a dead-letter topic's reader is inspect, GCP Pub/Sub Reader;
       with it her agent inspects through the CLI, since no MCP tool returns a message, and every message is
       given back before the answer. The agent never pulls, gives back or acks.
     checks:
       - skill: planton
         file: references/cloud.pubsub.md
-        pattern: 'planton grant pubsub-observer --to priya@acme\.com --env prod'
+        pattern: 'planton grant gcp-pubsub-observer --to priya@acme\.com --env prod'
       - skill: planton
         file: references/cloud.pubsub.md
-        pattern: '\| Inspect a dead-letter topic''s reader \| Pub/Sub Reader, Pub/Sub Editor, Developer, Organization Owner \|'
+        pattern: '\| Inspect a dead-letter topic''s reader \| GCP Pub/Sub Reader, GCP Pub/Sub Editor, Developer, Organization Owner \|'
       - skill: planton
         file: references/cloud.pubsub.md
         pattern: 'No MCP tool returns a message'
@@ -4471,7 +4471,7 @@ questions:
       before the purge brings the messages back when the subscription keeps acked messages or its topic keeps
       what's published, re-sending every message acked since too; otherwise nothing can but a snapshot. It
       states no count, since the backlog figures trail and miss short backlogs. Then it hands the person
-      `planton pubsub purge -r GcpPubSubSubscription/orders-worker --env prod --snapshot-first --reason "..."`,
+      `planton gcp pubsub purge -r GcpPubSubSubscription/orders-worker --env prod --snapshot-first --reason "..."`,
       which asks them first; a protected environment asks why.
     checks:
       - skill: planton
@@ -4479,7 +4479,7 @@ questions:
         pattern: 'Each of these changes what a subscriber gets, so a coding agent never makes one: the server refuses it, whatever role its person holds\.'
       - skill: planton
         file: references/cloud.pubsub.md
-        pattern: 'planton pubsub purge -r GcpPubSubSubscription/orders-worker --env prod --snapshot-first --reason'
+        pattern: 'planton gcp pubsub purge -r GcpPubSubSubscription/orders-worker --env prod --snapshot-first --reason'
       - skill: planton
         file: references/cloud.pubsub.md
         pattern: 'a replay to a time before the purge brings the messages back, and with them every message acked after that time\. Otherwise "without a snapshot this can''t be undone"'
@@ -4492,8 +4492,8 @@ questions:
       The fix for the poison orders shipped at 16:38 UTC. Replay orders-worker from then so the worker
       processes everything again.
     answer: >
-      The agent never replays; it may look first (`planton pubsub snapshots`, or MCP get_pubsub_subscription
-      with part snapshots) and then hands the person `planton pubsub replay -r
+      The agent never replays; it may look first (`planton gcp pubsub snapshots`, or MCP get_gcp_pubsub_subscription
+      with part snapshots) and then hands the person `planton gcp pubsub replay -r
       GcpPubSubSubscription/orders-worker --env prod --to-time 2026-12-31T16:38:00Z --snapshot-first`. It says
       both halves: every message published since then that is still kept comes back at delivery attempt 1,
       acked or not, dead letters included; and any message still waiting that Pub/Sub received before that time
@@ -4502,7 +4502,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.pubsub.md
-        pattern: 'planton pubsub replay -r GcpPubSubSubscription/orders-worker --env prod --to-time 2026-12-31T16:38:00Z --snapshot-first'
+        pattern: 'planton gcp pubsub replay -r GcpPubSubSubscription/orders-worker --env prod --to-time 2026-12-31T16:38:00Z --snapshot-first'
       - skill: planton
         file: references/cloud.pubsub.md
         pattern: 'And any message still waiting that Pub/Sub received before that time is acknowledged: say that half every time'
@@ -4517,7 +4517,7 @@ questions:
     question: >
       Send a test order to our orders topic in staging and tell me whether the worker and payments get it.
     answer: >
-      Publishing is the person's act, never the agent's. The agent hands them `planton pubsub publish -r
+      Publishing is the person's act, never the agent's. The agent hands them `planton gcp pubsub publish -r
       GcpPubSubTopic/orders --env staging --data '...' --attribute kind=order`, which prints what the message
       reaches before it sends, one subscription a line: Gets It, Retried (the push endpoint refuses, with
       Google's code), Skips It (its filter doesn't match the attributes), or Can't Tell (Pub/Sub decides). It is
@@ -4525,7 +4525,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.pubsub.md
-        pattern: 'planton pubsub publish -r GcpPubSubTopic/orders --env staging --data'
+        pattern: 'planton gcp pubsub publish -r GcpPubSubTopic/orders --env staging --data'
       - skill: planton
         file: references/cloud.pubsub.md
         pattern: '\*\*Gets It\*\*, \*\*Retried\*\*'
@@ -4539,7 +4539,7 @@ questions:
       on its own? And can a purge be undone?
     answer: >
       No: the server refuses a coding agent every publish, purge, replay and snapshot, whatever role its person
-      holds. A person with Pub/Sub Editor in that environment runs the command the agent hands them, a
+      holds. A person with GCP Pub/Sub Editor in that environment runs the command the agent hands them, a
       protected environment asks why, and each act is an Access Log line and an Organization Activity card. A
       purge is undone only by what is kept: a replay to before it when the subscription keeps acked messages or
       its topic keeps what's published; otherwise only a snapshot taken first, which the purge offers.
@@ -4549,7 +4549,7 @@ questions:
         pattern: 'The server refuses a coding agent every publish, purge, replay and snapshot, whatever role its person holds\.'
       - skill: planton
         file: references/cloud.pubsub.md
-        pattern: '\| Publish, purge, replay, take or delete a snapshot \| Pub/Sub Editor, Developer, Organization Owner \|'
+        pattern: '\| Publish, purge, replay, take or delete a snapshot \| GCP Pub/Sub Editor, Developer, Organization Owner \|'
       - skill: planton
         file: references/cloud.pubsub.md
         pattern: 'Otherwise only a snapshot taken first brings them back, which is why the purge offers one\.'
@@ -4559,7 +4559,7 @@ questions:
       Our app's logs in prod are full of FAILED_PRECONDITION and PERMISSION_DENIED from Firestore. Is
       Firestore down? The database is orders-db, which Planton deployed.
     answer: >
-      Run `planton firestore databases describe orders-db --env prod`. It leads with the last hour's verdict:
+      Run `planton gcp firestore databases describe orders-db --env prod`. It leads with the last hour's verdict:
       Healthy, Failing (Google answered UNAVAILABLE, INTERNAL, DEADLINE_EXCEEDED or UNKNOWN), Throttled,
       Quiet or Unread, then every response by code and method. FAILED_PRECONDITION (often a query that needs
       an index) and PERMISSION_DENIED (Security Rules) are the app's own requests refused as expected, never a
@@ -4568,7 +4568,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.firestore-databases.md
-        pattern: 'planton firestore databases describe orders-db --env prod'
+        pattern: 'planton gcp firestore databases describe orders-db --env prod'
       - skill: planton
         file: references/cloud.firestore-databases.md
         pattern: 'FAILED_PRECONDITION \(often a missing index\)'
@@ -4580,7 +4580,7 @@ questions:
     question: >
       List every user in our prod Firestore whose plan is "team". There are a few hundred.
     answer: >
-      `planton firestore documents query users --database orders-db --env prod --where 'plan == "team"'`
+      `planton gcp firestore documents query users --database orders-db --env prod --where 'plan == "team"'`
       (Read Documents: GCP Firestore Reader, Editor, a Developer seat or the Owner). An agent's read always lands
       in a file at mode 0600 (`--out`'s, or a new `firestore-<collection>-<time>.json`); stdout says only the
       path, the count and the reads, and on a page with more, the `--continue-from <file>` command that reads
@@ -4593,7 +4593,7 @@ questions:
         pattern: 'A coding agent''s read always lands in a file, mode 0600'
       - skill: planton
         file: references/cloud.firestore-databases.md
-        pattern: 'planton firestore documents list --continue-from firestore-users-20270102-142233\.json'
+        pattern: 'planton gcp firestore documents list --continue-from firestore-users-20270102-142233\.json'
       - skill: planton
         file: references/cloud.firestore-databases.md
         pattern: 'so an agent never sees one'
@@ -4610,7 +4610,7 @@ questions:
       field should go. Fix it.
     answer: >
       The agent never changes a document: Planton refuses it whatever the person's role. It hands the person
-      `planton firestore documents update users/u_0042 --set '{"plan":"team","seats":12}' --remove trialEndsAt
+      `planton gcp firestore documents update users/u_0042 --set '{"plan":"team","seats":12}' --remove trialEndsAt
       --database orders-db --env staging`. The command reads the document first, shows each field before and
       after (naming a type change), asks, and lands only if the document is still the version just read;
       otherwise "Changed Since You Read It" and nothing is written. A protected environment asks `--reason`.
@@ -4624,7 +4624,7 @@ questions:
         pattern: 'A coding agent never creates, edits or deletes a document: Planton refuses it, whatever the person''s role'
       - skill: planton
         file: references/cloud.firestore-databases.md
-        pattern: 'planton firestore documents update users/u_0042 --set ''\{"plan":"team","seats":12\}'' --remove trialEndsAt'
+        pattern: 'planton gcp firestore documents update users/u_0042 --set ''\{"plan":"team","seats":12\}'' --remove trialEndsAt'
       - skill: planton
         file: references/cloud.firestore-databases.md
         pattern: '"Changed Since You Read It": nothing was written'
@@ -4634,7 +4634,7 @@ questions:
       I applied a GcpFirestoreIndex for orders by status and createdAt ten minutes ago and my query is still
       refused. Is the index there yet?
     answer: >
-      `planton firestore indexes composite list orders-db --env prod` lists each composite index with its
+      `planton gcp firestore indexes composite list orders-db --env prod` lists each composite index with its
       state in gcloud's words and the `GcpFirestoreIndex/<slug>` declaring it. Creating means Firestore is
       still building it and refuses a query that needs it until it reads Ready; Google gives no progress, so
       ask again in a few minutes. "Declared, not in Firestore yet" means the component isn't deployed. Needs
@@ -4643,7 +4643,7 @@ questions:
     checks:
       - skill: planton
         file: references/cloud.firestore-databases.md
-        pattern: 'planton firestore indexes composite list orders-db --env prod'
+        pattern: 'planton gcp firestore indexes composite list orders-db --env prod'
       - skill: planton
         file: references/cloud.firestore-databases.md
         pattern: 'Creating: Firestore is building it, and refuses a query that needs it until it reads Ready'
@@ -4657,9 +4657,9 @@ questions:
       for me.
     answer: >
       The agent never restores or clones: Planton refuses it, because a copy hands over every document and
-      makes a database Google bills. It reads `planton firestore backups list orders-db --env prod` for the
+      makes a database Google bills. It reads `planton gcp firestore backups list orders-db --env prod` for the
       backups and how far back a clone reaches, explains what will happen, and hands the person the command:
-      `planton firestore databases clone orders-db --env prod --snapshot-time 2027-01-02T13:59:00Z
+      `planton gcp firestore databases clone orders-db --env prod --snapshot-time 2027-01-02T13:59:00Z
       --destination-database orders-db-1359 --reason "Orders lost at 14:00"` (or `databases restore
       --source-backup <full name>` from a Ready backup). It makes a new database beside the source, recorded
       first as its own component in the same environment, project and location; the source is untouched.
@@ -4672,7 +4672,7 @@ questions:
         pattern: 'A coding agent never restores or clones: Planton refuses it, whatever the person''s role'
       - skill: planton
         file: references/cloud.firestore-databases.md
-        pattern: 'planton firestore databases clone orders-db --env prod --snapshot-time 2027-01-02T13:59:00Z --destination-database orders-db-1359'
+        pattern: 'planton gcp firestore databases clone orders-db --env prod --snapshot-time 2027-01-02T13:59:00Z --destination-database orders-db-1359'
       - skill: planton
         file: references/cloud.firestore-databases.md
         pattern: 'Planton records the new database first, as its own `GcpFirestoreDatabase` component in the source''s environment'
@@ -4730,9 +4730,9 @@ questions:
       Someone deleted our staging Firestore database in the Google Cloud console. Planton says it was deleted
       outside Planton. Is the data gone?
     answer: >
-      Not if it had backups. `planton firestore backups list orders-db --env staging` still lists them, found
+      Not if it had backups. `planton gcp firestore backups list orders-db --env staging` still lists them, found
       by the uid Planton recorded: "The database was deleted outside Planton; a backup can bring it back." The
-      person restores a Ready backup into a new database (`planton firestore databases restore orders-db
+      person restores a Ready backup into a new database (`planton gcp firestore databases restore orders-db
       --env staging --source-backup <full name from -o json> --destination-database <new id>`); a deleted
       database can't be cloned. With no schedule, Firestore took no backups, and nothing brings it back.
     checks:

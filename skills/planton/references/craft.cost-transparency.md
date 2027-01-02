@@ -45,7 +45,7 @@ and are re-verified by machine.
   the monthly picture — the total order of magnitude and the two or three
   resources that dominate it, from the kinds' estimate documents. (The
   catalog-availability disclosure, when there is one, rides this same block
-  — `catalog-availability.md`.) One
+  — `catalog.availability.md`.) One
   short block, not a rate card:
 
   > Rough monthly cost: ~$150 at published prices. The EKS control plane and the

@@ -13,7 +13,7 @@ tags:
 
 # Azure Virtual Machines
 
-From inside Planton, instead of the Azure portal, your team works with the Azure virtual machines and virtual machine scale sets Planton deployed. Nobody needs an Azure login. Each person and each coding agent sees and does only what their role allows in their environments, and every act is written down before Azure is asked. The `planton azure-vm` commands do the same things in a terminal. A VM's size and a scale set's instance count change through the infra component that deploys it.
+From inside Planton, instead of the Azure portal, your team works with the Azure virtual machines and virtual machine scale sets Planton deployed. Nobody needs an Azure login. Each person and each coding agent sees and does only what their role allows in their environments, and every act is written down before Azure is asked. The `planton azure vm` commands do the same things in a terminal. A VM's size and a scale set's instance count change through the infra component that deploys it.
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ While the page is open, it reads Azure again every 10 seconds, so you see a star
 Planton reads Azure through the connection the component deploys with. That connection's grant is the set of Azure permissions you gave it ([What Planton May Deploy](/docs/connections/cloud-providers#what-planton-may-deploy)). Besides what Planton may deploy, a grant holds Planton's own uses: groups of Azure actions that Planton's own features need. This page needs the **Virtual Machines Operations** use, whose actions are listed in [What Planton Can Do in Your Azure Subscription](#what-planton-can-do-in-your-azure-subscription). A connection granted before that use existed gets **Update the Grant** ([When Azure Refuses](#when-azure-refuses)).
 
 <!-- SCREENSHOT: An Azure VM's Overview
-  Page: /{org}/virtual-machines/vm/{env}/{slug}
+  Page: /{org}/azure/virtual-machines/vm/{env}/{slug}
   Action: Open a running VM
   Focus: The power state, uptime and monthly compute in the header; the Power and Billing, Resource Health, VM Agent and Boot rows; Details
   Alt: An Azure virtual machine in Planton: Running, how long it has been up and what its compute costs a month, with Resource Health, the VM agent's last report and how far its newest boot got
@@ -73,9 +73,9 @@ The **Overview** holds the same eight facts in every state:
 The commands name a VM by the slug of the AzureVirtualMachine component that deploys it, and a scale set by its AzureVirtualMachineScaleSet component's slug. `-r` takes the whole component instead, such as `acme/staging/AzureVirtualMachine/invoice-renderer`.
 
 ```bash
-planton azure-vm show invoice-renderer --env staging
-planton azure-vm rules invoice-renderer --env staging
-planton azure-vm metrics invoice-renderer --env staging --range 1d
+planton azure vm show invoice-renderer --env staging
+planton azure vm rules invoice-renderer --env staging
+planton azure vm metrics invoice-renderer --env staging --range 1d
 ```
 
 `--range` takes `1h`, `6h`, `12h`, `1d`, `7d` or `30d`, and `-o json` prints the full answer as JSON.
@@ -96,9 +96,9 @@ When boot diagnostics is off, the tab says **Boot Diagnostics Is Off for This VM
 Reading boot diagnostics is its own permission, because what a machine prints can hold sensitive data. Permission to look at a VM doesn't include it: an Infrastructure Admin, an Auditor or a Release Approver can look at a VM but not read its boot diagnostics.
 
 ```bash
-planton azure-vm boot-log invoice-renderer --env staging
-planton azure-vm boot-log invoice-renderer --env staging --follow
-planton azure-vm screenshot invoice-renderer --env staging --save invoice-renderer.png
+planton azure vm boot-log invoice-renderer --env staging
+planton azure vm boot-log invoice-renderer --env staging --follow
+planton azure vm screenshot invoice-renderer --env staging --save invoice-renderer.png
 ```
 
 `boot-log` prints the newest 64 KB, or from the byte position `--start` names, and `--follow` keeps reading every 10 seconds. `screenshot` writes the image to the file `--save` names, and never replaces a file unless you add `--force`.
@@ -122,9 +122,9 @@ Before anyone tries, Connect checks each thing the shell needs, names the first 
 When every check passes, Connect reads **Ready to Connect**, names the Bastion host, and offers **Open Shell**. A [protected environment](/docs/security/authentication-and-authorization#resource-hierarchy) asks why first. Azure publishes no VM's host key, so the first shell records the key the VM presents. A later shell that meets a different key is refused until you choose **Trust the New Key**, and the Access Log keeps that choice. What the terminal showed is recorded, never your keystrokes, and an Organization Owner can replay it from the Access Log. When the shell ends, Connect shows its exit code.
 
 ```bash
-planton azure-vm ssh invoice-renderer --env staging --check
-planton azure-vm ssh invoice-renderer --env staging
-planton azure-vm ssh invoice-renderer --env production --reason "renderer stuck on a lock file"
+planton azure vm ssh invoice-renderer --env staging --check
+planton azure vm ssh invoice-renderer --env staging
+planton azure vm ssh invoice-renderer --env production --reason "renderer stuck on a lock file"
 ```
 
 `--check` runs the same checks without opening a shell, except two: the VM agent and the security rules. It exits 1 when one fails. When a shell is asked for and the VM doesn't answer on port 22, Planton reads the security rules then, and names the rule in the way or says the guest didn't answer. When a host key changes, the refusal names `--trust-host-key`, which trusts the new key. In a protected environment, `--reason` gives the reason it asks for. The command ends with the shell's own exit code.
@@ -154,12 +154,12 @@ stateDiagram-v2
 None of the three changes what the component declares for the VM. Planton declares no power state, so a stopped VM isn't drift, and the next deploy leaves it as you set it. Planton never powers a VM off without deallocating it, because a powered-off VM still bills compute.
 
 ```bash
-planton azure-vm deallocate invoice-renderer --env staging
-planton azure-vm start invoice-renderer --env staging
-planton azure-vm restart invoice-renderer --env production --reason "renderer hung"
+planton azure vm deallocate invoice-renderer --env staging
+planton azure vm start invoice-renderer --env staging
+planton azure vm restart invoice-renderer --env production --reason "renderer hung"
 ```
 
-The commands use `az vm`'s names: `deallocate` is the portal's Stop, and there is no `stop`. Each asks before it acts (`--yes` agrees ahead of time) and returns once Azure accepts the act. Run `planton azure-vm show` to see where it settles.
+The commands use `az vm`'s names: `deallocate` is the portal's Stop, and there is no `stop`. Each asks before it acts (`--yes` agrees ahead of time) and returns once Azure accepts the act. Run `planton azure vm show` to see where it settles.
 
 ## Resize Through the Component
 
@@ -185,17 +185,17 @@ While automatic repairs are on, one of the scale set's instances can be restarte
 **Scale…**, a button in the scale set's header, changes the instance count through the component, so the next deploy doesn't undo it. It shows the count now and after, with what the instances' compute costs a month from Planton's cost estimate, and saving opens the deploy it starts. If an instance isn't Healthy when you lower the count, Planton first warns you that Azure, not Planton, picks which instance goes, and Azure doesn't prefer an unhealthy one. **Edit the Health Probe First** sits beside the warning. When an Infra Stack or a service declares the scale set, **Scale…** opens that owner's configuration instead.
 
 ```bash
-planton azure-vm show invoice-workers --env staging
-planton azure-vm instances invoice-workers --env staging
-planton azure-vm activity invoice-workers --env staging --days 30
-planton azure-vm restart invoice-workers --env staging --instance-name invoice-workers_3f9a1c2e
+planton azure vm show invoice-workers --env staging
+planton azure vm instances invoice-workers --env staging
+planton azure vm activity invoice-workers --env staging --days 30
+planton azure vm restart invoice-workers --env staging --instance-name invoice-workers_3f9a1c2e
 ```
 
 `activity` reads the last 7 days unless `--days` says otherwise, up to the 90 Azure keeps. `--instance-name` names one of a Flexible scale set's instances on `show`, `metrics`, `rules`, `boot-log`, `screenshot`, `ssh`, `start`, `restart`, `deallocate` and `access-log`.
 
 ## What Planton Never Shows
 
-Planton never asks Azure for a VM's custom data or user data. Azure's answer for a VM's extensions carries their settings, and what an extension reports can carry a script's output; Planton leaves both out of every answer, so they never appear in Planton. `planton azure-vm show` lists extensions by name and state alone. A scale set's health probe is shown as its component declares it, never from Azure's copy of the extension's settings. The short-lived links Azure hands back for boot diagnostics are used once inside the read, and never shown or stored.
+Planton never asks Azure for a VM's custom data or user data. Azure's answer for a VM's extensions carries their settings, and what an extension reports can carry a script's output; Planton leaves both out of every answer, so they never appear in Planton. `planton azure vm show` lists extensions by name and state alone. A scale set's health probe is shown as its component declares it, never from Azure's copy of the extension's settings. The short-lived links Azure hands back for boot diagnostics are used once inside the read, and never shown or stored.
 
 ## Who May Do What
 
@@ -218,7 +218,7 @@ planton grant azure-vm-operator --to team/billing --env production
 
 When you make a key for a coding agent on the **API Keys** page, choose **A Coding Agent** under "Who will use this key?". From the terminal, pass `--for-agent` to `planton api-key new`, or to `planton sa key create` for a service account's key. On Azure virtual machines and scale sets, such a key can look and read boot diagnostics wherever its holder may. It never starts, restarts or stops a VM, and never opens a shell, whatever its holder's role; the refusal says a person with access can.
 
-A coding agent works through the same `planton azure-vm` commands, or through Planton's MCP tools: `find_azure_vms`, `get_azure_vm`, `get_azure_vm_metrics`, `read_azure_vm_boot_log`, `get_azure_vm_scale_set` and `list_azure_vm_access_entries`. All of them only read. When a shell won't open, `get_azure_vm` with `part` set to `connect` tells the agent why, the security rules included, so it can tell you. For a power act or a shell, the agent gives you the command to run.
+A coding agent works through the same `planton azure vm` commands, or through Planton's MCP tools: `find_azure_vms`, `get_azure_vm`, `get_azure_vm_metrics`, `read_azure_vm_boot_log`, `get_azure_vm_scale_set` and `list_azure_vm_access_entries`. All of them only read. When a shell won't open, `get_azure_vm` with `part` set to `connect` tells the agent why, the security rules included, so it can tell you. For a power act or a shell, the agent gives you the command to run.
 
 ## Who Did What: the Access Log
 
@@ -227,8 +227,8 @@ Every look, boot diagnostics read, shell and power act you or a coding agent mak
 Open **Access Log** in a VM's or a scale set's header for its lines, or **Infrastructure → Access Log** for the whole organization's. Shells and power acts also appear as cards in your organization's activity, for those who read every line.
 
 ```bash
-planton azure-vm access-log invoice-renderer --env staging --act power
-planton azure-vm access-log invoice-workers --env staging --instance-name invoice-workers_3f9a1c2e --act shell --since 168h
+planton azure vm access-log invoice-renderer --env staging --act power
+planton azure vm access-log invoice-workers --env staging --instance-name invoice-workers_3f9a1c2e --act shell --since 168h
 ```
 
 `--act` takes `look`, `read-boot-diagnostics`, `shell`, `replay` or `power`. An Organization Owner, an Infrastructure Admin or an Auditor reads every line; anyone else reads their own.

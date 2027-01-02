@@ -21,9 +21,10 @@ are read-only and fast (see `craft.planton-cli.md` for exact commands):
   built, and did it succeed?
 - Available provider connections (which clouds, which Kubernetes clusters).
 - Environments in the org.
-- The organization's catalog availability — which kinds its catalog policy
-  disables (`catalog-availability.md`: check here, design complete anyway,
-  disclose before deploy).
+- The organization's catalog availability — which providers it turned off
+  in Settings › Providers and which kinds its catalog policy blocks
+  (`catalog.availability.md`: check here, design complete anyway, disclose
+  before deploy).
 
 What you find shapes the BUILD, not a question: an existing green cluster is
 something to build on, not duplicate; a connection to exactly one cloud

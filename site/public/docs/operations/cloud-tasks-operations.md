@@ -146,7 +146,7 @@ Each command asks first; `--yes` is your yes ahead of time, and with no terminal
 Each role holds the ones above it, and the built-in Developer role holds all three. Infrastructure Admins, Auditors and Release Approvers only look. Counting the handler's refused calls also needs Read Logs on its Cloud Run service. A role granted on the whole organization looks and reads in a protected environment, but runs, deletes and purges there only when granted on that environment itself. **Access**, in the queue's header, shows who can look, read and act, and where each grant was made; **Grant Access** starts there.
 
 ```bash
-planton grant cloud-tasks-editor --to leo@acme.com --env staging
+planton grant gcp-cloud-tasks-editor --to leo@acme.com --env staging
 ```
 
 A coding agent works through the same `planton gcp cloudtasks` commands, or through Planton's MCP tools: `find_gcp_cloud_tasks_queues`, `get_gcp_cloud_tasks_queue` and `list_gcp_cloud_tasks_access_entries`. Planton knows a coding agent by the key made for it, or when the CLI or MCP call comes from a coding agent's session. An agent looks wherever its person may, and reads a task's data only through the CLI, writing the body to a file in its workspace with `--out`; no MCP tool returns a body, a header's value or a query value. It never runs, deletes or purges: Planton refuses it ("Coding agents don't run, delete or purge Cloud Tasks; a person with access can."), whatever its person may do, and the agent hands the command to its person.

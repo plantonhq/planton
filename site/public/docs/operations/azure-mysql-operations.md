@@ -12,7 +12,7 @@ tags:
 
 # Azure Database for MySQL
 
-From Planton, instead of the Azure portal, your team works with the Azure Database for MySQL flexible servers Planton deployed. Nobody needs an Azure login. Each person and each coding agent sees and does only what their role allows in the server's environment. Every look at a server, every read of SQL text or logs, and every act (a restart, a failover, a backup) is written down before Azure is asked. The console and the `planton azure-mysql` commands do the same things, and Planton Desktop opens the same server pages.
+From Planton, instead of the Azure portal, your team works with the Azure Database for MySQL flexible servers Planton deployed. Nobody needs an Azure login. Each person and each coding agent sees and does only what their role allows in the server's environment. Every look at a server, every read of SQL text or logs, and every act (a restart, a failover, a backup) is written down before Azure is asked. The console and the `planton azure mysql` commands do the same things, and Planton Desktop opens the same server pages.
 
 Planton never connects to a database and never reads a password. It reads what Azure says about the server, and acts as the portal's buttons do.
 
@@ -41,7 +41,7 @@ The header leads with the server's name in Azure. Under it: Azure's state word f
 The tabs are **Overview**, **Monitoring**, **Events**, **Slow Queries**, **Logs** and **Backups & Maintenance**.
 
 <!-- SCREENSHOT: An Azure MySQL server's Slow Queries
-  Page: /{org}/azure-mysql/server/{env}/{slug}?view=slow-queries
+  Page: /{org}/azure/mysql/server/{env}/{slug}?view=slow-queries
   Action: Open a server whose slow query log is on and sent to a workspace, on Since Created
   Focus: The chart of slow queries a minute, the statements grouped by shape with Times Logged and Longest, and Show SQL Text
   Alt: An Azure MySQL flexible server's Slow Queries in Planton: Azure Monitor's slow queries a minute, then the slow statements grouped by shape and ranked by how often MySQL logged them, each by its number until its text is read
@@ -50,8 +50,8 @@ The tabs are **Overview**, **Monitoring**, **Events**, **Slow Queries**, **Logs*
 From the terminal, name a server by its component's slug, or by the component's full path with `-r`. If you leave out `--env` and the component lives in one environment, Planton uses it. If it lives in several, Planton asks you to choose; a script or a coding agent is refused with the command to run with `--env`.
 
 ```bash
-planton azure-mysql show billing-db --env staging
-planton azure-mysql show -r acme/staging/AzureMysqlFlexibleServer/billing-db
+planton azure mysql show billing-db --env staging
+planton azure mysql show -r acme/staging/AzureMysqlFlexibleServer/billing-db
 ```
 
 ## Is It Healthy?
@@ -69,7 +69,7 @@ Below them:
 **Monitoring** reads one range at a time, from the last hour to the last 30 days, and no chart starts before the server was created. It opens with the range's peaks: host CPU, connections, memory, storage, and the slow queries MySQL counted. Then come Azure Monitor's charts, grouped by the question they answer: **Compute and Memory**, **Connections**, **Storage and IO**, and, where it applies, **Replication and HA**. Planton reads Azure Monitor live and stores none of it. **Azure Portal** opens the metrics this page doesn't chart.
 
 ```bash
-planton azure-mysql metrics billing-db --env staging --range 7d
+planton azure mysql metrics billing-db --env staging --range 7d
 ```
 
 ## What Azure Did, and Who Caused It
@@ -83,7 +83,7 @@ planton azure-mysql metrics billing-db --env staging --range 7d
 The filter above the list names that last cause **Azure**: **All**, **Through Planton**, **Outside Planton** or **Azure**. Azure logs a failover as "Restart MySQL Server", the same entry as a restart. An act made through Planton reads as what it was ("Forced Failover"). Planton gives Azure the act's Access Log line id as the request's correlation id.
 
 ```bash
-planton azure-mysql events billing-db --env staging --range 7d
+planton azure mysql events billing-db --env staging --range 7d
 ```
 
 ## What Is Slow: Slow Queries
@@ -104,8 +104,8 @@ spec:
 When no diagnostic setting sends the slow log to a workspace, **Add a Diagnostic Setting** opens Planton's create wizard for an AzureMonitorDiagnosticSetting infra component, already pointed at this server. The setting is then deployed through Planton like any component. Planton never turns on the slow log or a diagnostic setting for you.
 
 ```bash
-planton azure-mysql slow-queries billing-db --env staging --range 24h
-planton azure-mysql slow-queries billing-db --env staging --sql-text
+planton azure mysql slow-queries billing-db --env staging --range 24h
+planton azure mysql slow-queries billing-db --env staging --sql-text
 ```
 
 ## Logs
@@ -125,12 +125,12 @@ Entries from Azure's activity log (a restart, a failover or a backup, with who c
 
 When MySQL doesn't write a log (`slow_query_log`, `audit_log_enabled` or `error_server_log_file` is off), the tab names the parameter and offers **Change in Component**. When the slow or audit log goes to no workspace, the tab names the setting and offers **Add a Diagnostic Setting** and, when the server keeps them, **Read the Error Log**. A log holds failed sign-ins and statements with their values, so reading it takes its own permission, Read Logs, and every read is a line in the Access Log.
 
-Without `--log`, `planton azure-mysql logs` reads the slow log:
+Without `--log`, `planton azure mysql logs` reads the slow log:
 
 ```bash
-planton azure-mysql logs billing-db --env staging
-planton azure-mysql logs billing-db --env staging --log audit --show failed-sign-ins --since 1h -f
-planton azure-mysql logs billing-db --env staging --log error --grep "Aborted connection"
+planton azure mysql logs billing-db --env staging
+planton azure mysql logs billing-db --env staging --log audit --show failed-sign-ins --since 1h -f
+planton azure mysql logs billing-db --env staging --log error --grep "Aborted connection"
 ```
 
 ## Backups and Maintenance
@@ -144,8 +144,8 @@ planton azure-mysql logs billing-db --env staging --log error --grep "Aborted co
 A read replica has no backups of its own. The tab says so and links its source.
 
 ```bash
-planton azure-mysql backups billing-db --env staging
-planton azure-mysql maintenance billing-db --env staging
+planton azure mysql backups billing-db --env staging
+planton azure mysql maintenance billing-db --env staging
 ```
 
 ## Restore to a New Server
@@ -179,7 +179,7 @@ spec:
   pointInTimeRestoreTimeInUtc: "2027-01-01T08:30:00Z"
 ```
 
-`pointInTimeRestoreTimeInUtc` takes one moment in UTC. `planton azure-mysql backups` prints the earliest restore point, and a restore reaches any moment from it to a few minutes ago, so the latest restore point is a few minutes before now. Then deploy the new component:
+`pointInTimeRestoreTimeInUtc` takes one moment in UTC. `planton azure mysql backups` prints the earliest restore point, and a restore reaches any moment from it to a few minutes ago, so the latest restore point is a few minutes before now. Then deploy the new component:
 
 ```bash
 planton apply -f billing-db-restored.yaml
@@ -197,15 +197,15 @@ Each act says what Azure will do before you confirm. None changes what the serve
 
 In a [protected environment](/docs/security/authentication-and-authorization) every act asks why. When Azure refuses an act in the server's state, the refusal is in Azure's words.
 
-From the terminal, a maintenance is named by the name `planton azure-mysql maintenance` lists, after the server:
+From the terminal, a maintenance is named by the name `planton azure mysql maintenance` lists, after the server:
 
 ```bash
-planton azure-mysql restart billing-db --env staging
-planton azure-mysql failover billing-db --env production --reason "connections stuck after deploy 412"
-planton azure-mysql stop billing-db --env dev
-planton azure-mysql start billing-db --env dev
-planton azure-mysql backup billing-db --env staging --name before-migration-0042
-planton azure-mysql reschedule-maintenance billing-db _T9Q-P8Z --env staging --to 2027-01-14T02:00:00Z
+planton azure mysql restart billing-db --env staging
+planton azure mysql failover billing-db --env production --reason "connections stuck after deploy 412"
+planton azure mysql stop billing-db --env dev
+planton azure mysql start billing-db --env dev
+planton azure mysql backup billing-db --env staging --name before-migration-0042
+planton azure mysql reschedule-maintenance billing-db _T9Q-P8Z --env staging --to 2027-01-14T02:00:00Z
 ```
 
 Each command asks you to confirm; `--yes` confirms ahead of time.
@@ -231,7 +231,7 @@ planton grant azure-mysql-operator --to team/billing --env production
 
 A coding agent looks wherever its person may. It reads SQL text and logs, and restarts, fails over, stops, starts, backs up or moves maintenance, only in an environment nothing protects. This holds whatever roles its person has, both for an agent that says it is one and for an agent that holds a key made for a coding agent.
 
-An agent works through the same `planton azure-mysql` commands, or through Planton's MCP tools: `find_azure_mysql_servers`, `get_azure_mysql_server`, `read_azure_mysql_sql_text`, `read_azure_mysql_logs` and `list_azure_mysql_access_entries`. `read_azure_mysql_logs` reads a range of up to 500 lines and never follows. No MCP tool acts on a server: an agent acts through the CLI.
+An agent works through the same `planton azure mysql` commands, or through Planton's MCP tools: `find_azure_mysql_servers`, `get_azure_mysql_server`, `read_azure_mysql_sql_text`, `read_azure_mysql_logs` and `list_azure_mysql_access_entries`. `read_azure_mysql_logs` reads a range of up to 500 lines and never follows. No MCP tool acts on a server: an agent acts through the CLI.
 
 ## Who Did What: the Access Log
 
@@ -242,8 +242,8 @@ Every look, read of SQL text or logs, and act made through Planton is a line, wr
 `--since` takes a duration in hours, such as `168h`, or a date:
 
 ```bash
-planton azure-mysql access-log billing-db --env staging --act operate --since 168h
-planton azure-mysql access-log --env production --act read-logs
+planton azure mysql access-log billing-db --env staging --act operate --since 168h
+planton azure mysql access-log --env production --act read-logs
 ```
 
 ## What Planton Can Do in Azure

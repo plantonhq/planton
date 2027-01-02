@@ -1,11 +1,11 @@
 ---
 title: Working in an RDS Database Through Planton
-description: An Amazon RDS database Planton deployed (an AwsRdsInstance, or an AwsRdsCluster for Aurora or a Multi-AZ DB cluster), read and run without an AWS login. Covers its status, metrics, what is slow (Database Insights and SQL text), its logs, what changed (events), backups and maintenance, the acts (reboot, failover, snapshot), restoring to a new database, who may do what (RDS Viewer, RDS Operator, Developer, the protected edge, the agent rule, granting a role), the Access Log, the MCP tools, and what to tell a wary person. Read when someone asks how a database is doing, what is slow, what it logged, who changed it, whether it can be restored, to reboot, fail over or snapshot it, who did what to it, or who may do what on it.
+description: An Amazon RDS database Planton deployed (an AwsRdsInstance, or an AwsRdsCluster for Aurora or a Multi-AZ DB cluster), read and run without an AWS login. Covers its status, metrics, what is slow (Database Insights and SQL text), its logs, what changed (events), backups and maintenance, the acts (reboot, failover, snapshot), restoring to a new database, who may do what (AWS RDS Viewer, AWS RDS Operator, Developer, the protected edge, the agent rule, granting a role), the Access Log, the MCP tools, and what to tell a wary person. Read when someone asks how a database is doing, what is slow, what it logged, who changed it, whether it can be restored, to reboot, fail over or snapshot it, who did what to it, or who may do what on it.
 ---
 
 # Working in an RDS Database Through Planton
 
-A person asks how a database is doing, what is slow, what it logged, who changed it, whether it can be restored and to when, to reboot it, fail it over or snapshot it, or who did what to it in production. Planton answers all of it without an AWS login: through `planton rds` on the CLI arm, through the platform's RDS tools on the platform-tools arm. Each look, read and act is judged in the environment of the component that deploys the database, and written to the organization's Access Log before AWS is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every act here obeys.
+A person asks how a database is doing, what is slow, what it logged, who changed it, whether it can be restored and to when, to reboot it, fail it over or snapshot it, or who did what to it in production. Planton answers all of it without an AWS login: through `planton aws rds` on the CLI arm, through the platform's RDS tools on the platform-tools arm. Each look, read and act is judged in the environment of the component that deploys the database, and written to the organization's Access Log before AWS is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every act here obeys.
 
 ## Name the database once
 
@@ -15,16 +15,16 @@ A database is named only by the infra component that deploys it, with `-r`. Ther
 - `-r AwsRdsCluster/<slug> --env <env>` for an Aurora or Multi-AZ DB cluster.
 - The whole `-r <org>/<env>/<Kind>/<slug>`, or the component's id. In a script, write the whole form.
 
-An environment left out is found among those the component lives in. On the platform-tools arm, `find_rds_databases` lists the databases; every other tool takes `org`, `env`, `kind` and `slug`.
+An environment left out is found among those the component lives in. On the platform-tools arm, `find_aws_rds_databases` lists the databases; every other tool takes `org`, `env`, `kind` and `slug`.
 
 A component not deployed yet, torn down, or whose database was deleted or recreated outside Planton is said so, and nothing in AWS is read for it.
 
 ## Look: is it healthy?
 
 ```bash
-planton rds status -r AwsRdsInstance/orders-db --env prod
-planton rds status -r acme/prod/AwsRdsCluster/orders-db
-planton rds metrics -r AwsRdsCluster/orders-db --env prod --range 1d
+planton aws rds status -r AwsRdsInstance/orders-db --env prod
+planton aws rds status -r acme/prod/AwsRdsCluster/orders-db
+planton aws rds metrics -r AwsRdsCluster/orders-db --env prod --range 1d
 ```
 
 - `status` answers in RDS's own words whether the database is healthy: its status, and the one thing near a limit with the figure that proves it (CPU saturated, with active sessions on its vCPUs; an Aurora Serverless v2 instance at its ACU maximum; storage nearly full). Then its engine and version, its class with its vCPUs and memory ("limit unknown" for a class with no EC2 twin), Multi-AZ and zones, storage, the endpoint, the master username and the Secrets Manager secret's ARN (never the password), read replicas, and RDS's newest events.
@@ -34,9 +34,9 @@ planton rds metrics -r AwsRdsCluster/orders-db --env prod --range 1d
 ## What is slow: Database Insights and SQL text
 
 ```bash
-planton rds insights -r AwsRdsInstance/orders-db --env prod --range 3h
-planton rds insights -r AwsRdsCluster/orders-db --env prod --db-instance orders-db-2
-planton rds sql-text -r AwsRdsInstance/orders-db --env prod B50FB5FEA94888AE772EF8B5F2EB5A3E636C3D40 --db-instance orders-db
+planton aws rds insights -r AwsRdsInstance/orders-db --env prod --range 3h
+planton aws rds insights -r AwsRdsCluster/orders-db --env prod --db-instance orders-db-2
+planton aws rds sql-text -r AwsRdsInstance/orders-db --env prod B50FB5FEA94888AE772EF8B5F2EB5A3E636C3D40 --db-instance orders-db
 ```
 
 - `insights` (`--range 15m|1h|3h|12h`, 1h by default; on a cluster `--db-instance`, the writer now by default) reads Database Insights: the load against the instance's vCPUs, what it waited on (CPU, `Lock:relation`, `IO:DataFileRead`), and the statements, client hosts and database users behind it.
@@ -49,17 +49,17 @@ Reading SQL text is its own permission, Read SQL Text, because values can be any
 ## What it logged
 
 ```bash
-planton rds logs -r AwsRdsInstance/orders-db --env staging
-planton rds logs -r AwsRdsInstance/orders-db --env staging --since 1h --grep 'duration|still waiting' -f
-planton rds logs -r acme/staging/AwsRdsCluster/orders-db --db-instance orders-db-2
-planton rds logs -r AwsRdsInstance/shop-db --env staging --type slowquery --since-time 2026-12-26T09:00:00Z --until 2026-12-26T10:00:00Z
+planton aws rds logs -r AwsRdsInstance/orders-db --env staging
+planton aws rds logs -r AwsRdsInstance/orders-db --env staging --since 1h --grep 'duration|still waiting' -f
+planton aws rds logs -r acme/staging/AwsRdsCluster/orders-db --db-instance orders-db-2
+planton aws rds logs -r AwsRdsInstance/shop-db --env staging --type slowquery --since-time 2026-12-26T09:00:00Z --until 2026-12-26T10:00:00Z
 ```
 
-`planton rds logs` prints a log RDS exports to CloudWatch Logs, word for word, PostgreSQL's or MySQL's line prefix included.
+`planton aws rds logs` prints a log RDS exports to CloudWatch Logs, word for word, PostgreSQL's or MySQL's line prefix included.
 
 - `--type` names the log by RDS's export name: postgresql, error, slowquery, general, audit, upgrade. Without it, the engine's main log: postgresql for PostgreSQL, error for MySQL and MariaDB.
 - `--db-instance` reads one of a cluster's instances; otherwise each line names its instance.
-- `--since`, `--since-time`, `--until`, `--tail` (the newest lines, 500 by default, up to 5,000) and `--grep` (RE2, over the whole range; `(?i)` for any case) work as `planton ecs logs` takes them. `-f` keeps reading live. `-o json` writes one object per line.
+- `--since`, `--since-time`, `--until`, `--tail` (the newest lines, 500 by default, up to 5,000) and `--grep` (RE2, over the whole range; `(?i)` for any case) work as `planton aws ecs logs` takes them. `-f` keeps reading live. `-o json` writes one object per line.
 - **A log the database doesn't export is said,** with the logs it does export and the component field that turns the export on (`spec.enabledCloudwatchLogsExports`), never as "no lines".
 - A slow statement's `duration:` line and a lock wait are in the postgresql log only when the database's parameters log them (`log_min_duration_statement`, `log_lock_waits`).
 
@@ -68,7 +68,7 @@ Reading a log is its own permission, Read Logs, because a log holds statements w
 ## What changed: events
 
 ```bash
-planton rds events -r AwsRdsInstance/orders-db --env prod --since 7d
+planton aws rds events -r AwsRdsInstance/orders-db --env prod --since 7d
 ```
 
 `events` (`--since 1h|12h|1d|7d|14d`, 1d by default; RDS keeps 14 days) prints RDS's events newest first, in RDS's words, grouped by what Planton knows of their cause:
@@ -83,8 +83,8 @@ planton rds events -r AwsRdsInstance/orders-db --env prod --since 7d
 ## Backups and maintenance
 
 ```bash
-planton rds backups -r AwsRdsInstance/orders-db --env prod
-planton rds maintenance -r AwsRdsInstance/orders-db --env prod
+planton aws rds backups -r AwsRdsInstance/orders-db --env prod
+planton aws rds maintenance -r AwsRdsInstance/orders-db --env prod
 ```
 
 - `backups` prints the span a point-in-time restore can reach, how long RDS keeps automated backups and when it takes them, and the database's own snapshots (automated and manual), newest first. Only the live database's snapshots are shown, never those of a database deleted earlier under the same name.
@@ -96,11 +96,11 @@ planton rds maintenance -r AwsRdsInstance/orders-db --env prod
 Each act changes what runs in the person's AWS account. Before: say what the act will do and what it won't (nothing the database declares changes), then ask. During: say which command you are running. After: say what RDS answered (the status it moved to, the snapshot it started). `cloud.exploration.md` has the consent rules.
 
 ```bash
-planton rds reboot -r AwsRdsInstance/orders-db --env staging
-planton rds reboot -r AwsRdsInstance/orders-db --env staging --fail-over
-planton rds reboot -r AwsRdsCluster/orders-db --env prod --db-instance orders-db-reader --reason "Clear the stuck lock"
-planton rds failover -r AwsRdsCluster/orders-db --env staging
-planton rds snapshot -r AwsRdsInstance/orders-db --env prod --name orders-db-before-migration --reason "Before Friday's migration"
+planton aws rds reboot -r AwsRdsInstance/orders-db --env staging
+planton aws rds reboot -r AwsRdsInstance/orders-db --env staging --fail-over
+planton aws rds reboot -r AwsRdsCluster/orders-db --env prod --db-instance orders-db-reader --reason "Clear the stuck lock"
+planton aws rds failover -r AwsRdsCluster/orders-db --env staging
+planton aws rds snapshot -r AwsRdsInstance/orders-db --env prod --name orders-db-before-migration --reason "Before Friday's migration"
 ```
 
 - **Reboot.** `reboot` restarts a DB instance, or one of a cluster's instances. On a cluster `--db-instance` is required (a cluster reboots one instance at a time; `status` lists them). `--fail-over` fails a Multi-AZ DB instance over to its standby as it reboots. The instance is unavailable while it restarts, usually about a minute.
@@ -117,7 +117,7 @@ planton rds snapshot -r AwsRdsInstance/orders-db --env prod --name orders-db-bef
 
 A restore makes a new database. It never changes the source.
 
-1. Read `planton rds backups` for the restore window and the snapshots. Ask which time zone the person means; restore times are UTC.
+1. Read `planton aws rds backups` for the restore window and the snapshots. Ask which time zone the person means; restore times are UTC.
 2. Start from the source component's own manifest (`planton get AwsRdsInstance orders-db`, or `AwsRdsCluster`): copy its spec, so the new database keeps the source's network, class and parameter groups wired as they are (`valueFrom`, never pasted ids). Name it anew.
 3. Give it one restore source:
    - **A point in time:** `spec.restoreToPointInTime`. On an instance, the source is `sourceDbiResourceId`, the source component's `resource_id` output (`status.outputs.resource_id` in the same manifest), with `useLatestRestorableTime: true` or a `restoreTime` inside the window, in RFC 3339 UTC (`2026-12-26T08:30:00Z`). On a cluster, the source is `sourceClusterResourceId`, with `useLatestRestorableTime: true` or a `restoreToTime`.
@@ -152,8 +152,8 @@ Each act on an RDS database is its own permission, held in an environment: **Loo
 
 | Role | Look | Read SQL Text | Read Logs | Operate |
 |---|---|---|---|---|
-| RDS Viewer | Yes | Yes | Yes | |
-| RDS Operator | Yes | Yes | Yes | Yes |
+| AWS RDS Viewer | Yes | Yes | Yes | |
+| AWS RDS Operator | Yes | Yes | Yes | Yes |
 | Developer | Yes | Yes | Yes | Yes |
 | Organization Owner | Yes | Yes | Yes | Yes |
 | Infrastructure Admin, Auditor, Release Approver | Yes | | | |
@@ -165,23 +165,23 @@ Each act on an RDS database is its own permission, held in an environment: **Loo
 - **Granting a role.** Granting is the person's: it takes the right to manage access (an Access Admin or an Organization Owner). Give them the command, which shows the role's rules and asks before it saves:
 
   ```bash
-  planton grant rds-viewer --to priya@acme.com --env staging
-  planton grant rds-operator --to team/data --env prod
+  planton grant aws-rds-viewer --to priya@acme.com --env staging
+  planton grant aws-rds-operator --to team/data --env prod
   ```
 
-  `--to` takes an email, `team/<slug>` or a principal id. Without `--env` the grant covers the whole organization, which a protected environment stops for Operate. `--until 30d --reason "<why>"` makes it expire. `planton role get rds-operator` shows a role's rules. In the console, a person grants from the database's Access view, or from Grant Access on the environment's Access tab or on a member's page.
+  `--to` takes an email, `team/<slug>` or a principal id. Without `--env` the grant covers the whole organization, which a protected environment stops for Operate. `--until 30d --reason "<why>"` makes it expire. `planton role get aws-rds-operator` shows a role's rules. In the console, a person grants from the database's Access view, or from Grant Access on the environment's Access tab or on a member's page.
 
 ## Who did what: the Access Log
 
 ```bash
-planton rds access-log --act operate --since 168h
-planton rds access-log -r AwsRdsInstance/orders-db --env prod --person kofi@acme.example
-planton rds access-log --env prod --act read-sql-text --since 2026-12-01
+planton aws rds access-log --act operate --since 168h
+planton aws rds access-log -r AwsRdsInstance/orders-db --env prod --person kofi@acme.example
+planton aws rds access-log --env prod --act read-sql-text --since 2026-12-01
 ```
 
 Planton writes each look, read of SQL text, read of a log and act as an Access Log line before AWS is asked, and an act whose line can't be written doesn't happen. Refusals are lines too. Each line says who acted and with which agent, the act, the database and instance, when, how it ended, and for an act the reason given. A Read SQL Text line names the digest and instance read, never the statement; a Read Logs line names the log, the instance and the range, never a line.
 
-`planton rds access-log` lists the RDS lines, newest first. It narrows by database (`-r`, as every `planton rds` verb names it, or nothing for every database), act (`--act look|read-sql-text|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_rds_access_entries`.
+`planton aws rds access-log` lists the RDS lines, newest first. It narrows by database (`-r`, as every `planton aws rds` verb names it, or nothing for every database), act (`--act look|read-sql-text|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_aws_rds_access_entries`.
 
 Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the database page's header has **Access Log**, narrowed to that database.
 
@@ -191,11 +191,11 @@ This is the answer to "who rebooted it?": RDS's events say an act came through P
 
 | Tool | What it answers |
 |---|---|
-| `find_rds_databases` | The organization's RDS databases Planton deploys |
-| `get_rds_database` | `kind` AwsRdsInstance or AwsRdsCluster; `part`: overview, metrics, insights, events, backups or maintenance, with `range`, and `instance` for insights. An event's `made_by` is the Planton change, one of Planton's acts (`planton_act`), RDS's window, or unset |
-| `read_rds_sql_text` | The statements behind one digest with their values (`instance`, `digest_id`, `range`) |
-| `read_rds_logs` | The bounded log read (`log_type`, `instance_identifier`, `since`, `until`, `grep`, `max_lines`); history only, never live |
-| `list_rds_access_entries` | The Access Log's RDS lines |
+| `find_aws_rds_databases` | The organization's RDS databases Planton deploys |
+| `get_aws_rds_database` | `kind` AwsRdsInstance or AwsRdsCluster; `part`: overview, metrics, insights, events, backups or maintenance, with `range`, and `instance` for insights. An event's `made_by` is the Planton change, one of Planton's acts (`planton_act`), RDS's window, or unset |
+| `read_aws_rds_sql_text` | The statements behind one digest with their values (`instance`, `digest_id`, `range`) |
+| `read_aws_rds_logs` | The bounded log read (`log_type`, `instance_identifier`, `since`, `until`, `grep`, `max_lines`); history only, never live |
+| `list_aws_rds_access_entries` | The Access Log's RDS lines |
 
 Every tool only reads. Reboot, failover and snapshot have no tool: they run through the CLI, after the person's yes.
 

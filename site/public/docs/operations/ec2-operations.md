@@ -13,7 +13,7 @@ tags:
 
 # EC2 Operations
 
-Your team works with the EC2 instances and Auto Scaling groups Planton deployed from Planton, instead of the AWS console. Nobody needs an AWS login. Each person and each coding agent sees and does only what their role allows in their environments, and every act is written down before AWS is asked. The `planton ec2` commands read and act as the console does. The two changes that go through the component, **Change Instance Type** and **Edit Capacity**, are in the console.
+Your team works with the EC2 instances and Auto Scaling groups Planton deployed from Planton, instead of the AWS console. Nobody needs an AWS login. Each person and each coding agent sees and does only what their role allows in their environments, and every act is written down before AWS is asked. The `planton aws ec2` commands read and act as the console does. The two changes that go through the component, **Change Instance Type** and **Edit Capacity**, are in the console.
 
 ```mermaid
 flowchart LR
@@ -31,12 +31,12 @@ Planton reads through the same AWS connection the component deploys with. That c
 In the terminal, a slug names an instance's component. `-r` with the group's kind, as in `-r AwsAutoScalingGroup/ledger-workers`, names a group on every command. (On `instances` and `activity`, which read only groups, a slug alone names the group.)
 
 ```bash
-planton ec2 status ledger-sync --env staging
-planton ec2 status -r AwsAutoScalingGroup/ledger-workers --env staging
+planton aws ec2 status ledger-sync --env staging
+planton aws ec2 status -r AwsAutoScalingGroup/ledger-workers --env staging
 ```
 
 <!-- SCREENSHOT: An EC2 instance's Status and Alarms
-  Page: /{org}/ec2/instance/{env}/{slug}?view=status-and-alarms
+  Page: /{org}/aws/ec2/instance/{env}/{slug}?view=status-and-alarms
   Action: Open a running instance whose three status checks pass, on its Status and Alarms tab
   Focus: Running and "3/3 checks passed" in the header, the Status Checks table with whose side each check covers, and Planton's Record beside it
   Alt: An EC2 instance in Planton: Running, 3/3 checks passed, each status check with whose side it covers, the CloudWatch alarms that watch it, and what Planton recorded at its last deploy
@@ -58,9 +58,9 @@ When something needs you, it is said above every tab, with the remedy as a butto
 **Monitoring** shows CloudWatch's CPU, network and EBS charts, and CPU credits on a burstable type. It covers anything from the last hour to the last week, with Planton's deploys marked on the charts. It doesn't chart memory or disk space: those need the CloudWatch agent on the instance, and the tab links AWS's page on what the agent adds.
 
 ```bash
-planton ec2 status ledger-sync --env staging
-planton ec2 describe ledger-sync --env staging
-planton ec2 metrics ledger-sync --env staging --range 1d
+planton aws ec2 status ledger-sync --env staging
+planton aws ec2 describe ledger-sync --env staging
+planton aws ec2 metrics ledger-sync --env staging --range 1d
 ```
 
 `--range` takes `1h`, `3h`, `12h`, `1d`, `3d` or `1w`.
@@ -72,8 +72,8 @@ When an instance fails its instance status check, what it printed while it boote
 Reading either one is a separate act, **Read System Log**, because what a machine prints can hold data. Opening the **System Log** tab reads both, and **Refresh** reads again; nothing is read before you open the tab. Each read is a line in the Access Log: the log and the screenshot each get their own, and the same person's reads of one instance within ten minutes share a line.
 
 ```bash
-planton ec2 system-log ledger-sync --env staging
-planton ec2 screenshot ledger-sync --env staging --save ledger-sync.jpg
+planton aws ec2 system-log ledger-sync --env staging
+planton aws ec2 screenshot ledger-sync --env staging --save ledger-sync.jpg
 ```
 
 The CLI prints the log alone on stdout, so it pipes to `grep`. EC2 keeps the newest 64 KB. `--save` never overwrites an existing file unless you pass `--force`.
@@ -109,8 +109,8 @@ One case shows only once you press **Open Shell**: when the account's Session Ma
 Only a person can use **Open Shell**; a coding agent can't ([below](#give-a-coding-agent-its-own-key)). In a [protected environment](/docs/security/authentication-and-authorization#resource-hierarchy) it asks why. What the terminal showed is recorded and can be replayed; your keystrokes are not. A dropped connection reconnects by itself, and the shell keeps running for five minutes without you. If a session ends before the shell itself exits, everything the shell started is ended on the instance, whether you ended it or nobody came back within those five minutes. If your access to open shells there is taken away, the open shell closes.
 
 ```bash
-planton ec2 shell ledger-sync --env staging
-planton ec2 shell ledger-sync --env production --reason "disk full alarm"
+planton aws ec2 shell ledger-sync --env staging
+planton aws ec2 shell ledger-sync --env production --reason "disk full alarm"
 ```
 
 The CLI's shell is interactive only: it opens a terminal, and every key goes to the instance.
@@ -128,9 +128,9 @@ A protected environment asks why. A stop isn't drift: nothing the instance decla
 **Instance State** doesn't change the instance type. **More → Change Instance Type…** lists the types EC2 offers in the instance's Availability Zone for its architecture, each with its vCPUs and memory. Choosing one saves the component. Its deploy stops the instance, changes its type and starts it again, and the dialog says so before you save. Saving starts that deploy and opens it; a component whose deploys wait for someone to start them says so first. A protected environment asks for a reason, which its approver reads. When an [Infra Stack](/docs/infrastructure/infra-stacks) or a service declares the component, the menu item opens that stack or service instead, where the type is declared. Changing the type takes permission to change the component in its environment, not an EC2 role.
 
 ```bash
-planton ec2 stop ledger-sync --env staging
-planton ec2 start ledger-sync --env staging
-planton ec2 reboot ledger-sync --env production --reason "instance check failed"
+planton aws ec2 stop ledger-sync --env staging
+planton aws ec2 start ledger-sync --env staging
+planton aws ec2 reboot ledger-sync --env production --reason "instance check failed"
 ```
 
 Each command asks you to confirm. `--yes` confirms ahead of time, for a script.
@@ -151,16 +151,16 @@ An instance in a group is judged as its group: who may act on it is who may act 
 **Edit Capacity** changes the group's Minimum, Desired and Maximum in its component, so the next deploy keeps the new numbers. Desired is either pinned at a number, which every deploy sets, or left to the group's scaling policies and scheduled actions. A pinned count resets what they set on every deploy. The dialog warns you when the component declares them. A protected environment asks for a reason, which its approver reads. Saving starts a deploy and opens it.
 
 ```bash
-planton ec2 status -r AwsAutoScalingGroup/ledger-workers --env staging
-planton ec2 instances -r AwsAutoScalingGroup/ledger-workers --env staging
-planton ec2 activity -r AwsAutoScalingGroup/ledger-workers --env staging --cause
-planton ec2 reboot -r AwsAutoScalingGroup/ledger-workers --env staging --instance-id i-0a1b2c3d4e5f67890
+planton aws ec2 status -r AwsAutoScalingGroup/ledger-workers --env staging
+planton aws ec2 instances -r AwsAutoScalingGroup/ledger-workers --env staging
+planton aws ec2 activity -r AwsAutoScalingGroup/ledger-workers --env staging --cause
+planton aws ec2 reboot -r AwsAutoScalingGroup/ledger-workers --env staging --instance-id i-0a1b2c3d4e5f67890
 ```
 
 `activity` reads the newest page of results AWS returns; `--all` reads every page of the six weeks, and `--cause` adds AWS's Cause under each activity, cut into its steps. `--instance-id` names one of the group's instances on the commands that read or act on an instance.
 
 <!-- SCREENSHOT: An Auto Scaling group's page
-  Page: /{org}/ec2/auto-scaling-group/{env}/{slug}
+  Page: /{org}/aws/ec2/auto-scaling-group/{env}/{slug}
   Action: Open a group at its desired capacity, on its Instances tab
   Focus: At Desired Capacity and the Desired, In Service and Limits strip in the header, Edit Capacity, and the Instances table
   Alt: An Auto Scaling group in Planton: At Desired Capacity, its Desired, In Service and Limits, and each instance with its Lifecycle, Health Status and Availability Zone
@@ -170,17 +170,17 @@ planton ec2 reboot -r AwsAutoScalingGroup/ledger-workers --env staging --instanc
 
 | Act | Who |
 |---|---|
-| Look at an instance or a group | EC2 Viewer, EC2 Operator, Developer, Organization Owner, Infrastructure Admin, Auditor and Release Approver |
-| Read the system log and screenshot | EC2 Viewer, EC2 Operator, Developer and Organization Owner, in protected environments too |
-| Stop, start, reboot and open a shell | EC2 Operator, Developer and Organization Owner, in an unprotected environment; in a protected one, only when the role is granted on that environment itself |
+| Look at an instance or a group | AWS EC2 Viewer, AWS EC2 Operator, Developer, Organization Owner, Infrastructure Admin, Auditor and Release Approver |
+| Read the system log and screenshot | AWS EC2 Viewer, AWS EC2 Operator, Developer and Organization Owner, in protected environments too |
+| Stop, start, reboot and open a shell | AWS EC2 Operator, Developer and Organization Owner, in an unprotected environment; in a protected one, only when the role is granted on that environment itself |
 | Change the instance type or a group's capacity | Whoever may change the component in its environment |
 | Replay a shell's recording | Organization Owner, by default |
 
 Each act is judged in the environment of the component that deploys the instance or the group. Grant a role by environment from the environment's **Access** tab, or from the command line:
 
 ```bash
-planton grant ec2-viewer --to priya@acme.com --env staging
-planton grant ec2-operator --to team/integrations --env production
+planton grant aws-ec2-viewer --to priya@acme.com --env staging
+planton grant aws-ec2-operator --to team/integrations --env production
 ```
 
 **Access** in an instance's or a group's header shows who holds Look, Read System Log, Power and Shell there, with **Grant Access** for someone who may grant. An instance in a group shows its group's access.
@@ -189,7 +189,7 @@ planton grant ec2-operator --to team/integrations --env production
 
 When you make a key for a coding agent, choose **A Coding Agent** under "Who will use this key?" (or pass `--for-agent` to `planton api-key new`). On EC2, such a key looks, and reads the system log and screenshot, wherever the key's owner may. It never stops, starts or reboots an instance, and never opens a shell, whatever the owner's roles. Instead, it hands back the command for a person to run.
 
-A coding agent works through the same `planton ec2` commands, or through Planton's MCP tools: `find_ec2_instances`, `get_ec2_instance`, `get_ec2_metrics`, `read_ec2_system_log`, `get_ec2_auto_scaling_group` and `list_ec2_access_entries`. There is no power or shell tool.
+A coding agent works through the same `planton aws ec2` commands, or through Planton's MCP tools: `find_aws_ec2_instances`, `get_aws_ec2_instance`, `get_aws_ec2_metrics`, `read_aws_ec2_system_log`, `get_aws_ec2_auto_scaling_group` and `list_aws_ec2_access_entries`. There is no power or shell tool.
 
 ## Who Did What: the Access Log
 
@@ -198,9 +198,9 @@ Every look, system log read, power act and shell you or a coding agent make thro
 Open **Access Log** in an instance's or a group's header for its lines (a group's cover its instances), or **Infrastructure → Access Log** for the organization's whole Access Log. Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own. A shell's line, opened, has **Replay Shell**. Each stop, start or reboot made through Planton that EC2 carried out, and every shell, also appears as a card in your organization's activity, for the people who read every line.
 
 ```bash
-planton ec2 access-log ledger-sync --env staging --act power
-planton ec2 access-log -r AwsAutoScalingGroup/ledger-workers --env staging --act shell --since 168h
-planton ec2 access-log replay ace_01jq8m4v2k7x9t3n5r6w0yb1cd
+planton aws ec2 access-log ledger-sync --env staging --act power
+planton aws ec2 access-log -r AwsAutoScalingGroup/ledger-workers --env staging --act shell --since 168h
+planton aws ec2 access-log replay ace_01jq8m4v2k7x9t3n5r6w0yb1cd
 ```
 
 `--act` takes `look`, `read-system-log`, `power`, `shell` or `replay`. `replay` plays a shell's recording by the id in its line's Line column. Opening a recording is for Organization Owners by default, and each replay is a line of its own.

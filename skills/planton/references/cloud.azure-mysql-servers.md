@@ -5,7 +5,7 @@ description: An Azure Database for MySQL flexible server Planton deployed (an Az
 
 # Working in an Azure MySQL Flexible Server Through Planton
 
-A person asks how an Azure MySQL database is doing, whether it failed over and which zone serves it now, whether a replica keeps up, who restarted it, or how far back it can be restored; or asks to restart, fail over, stop, start or back it up. Planton answers and acts without an Azure login: through `planton azure-mysql` on the CLI arm, through the platform's Azure MySQL tools on the platform-tools arm. Each look and act is judged in the environment of the component that deploys the server and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read and act here obeys.
+A person asks how an Azure MySQL database is doing, whether it failed over and which zone serves it now, whether a replica keeps up, who restarted it, or how far back it can be restored; or asks to restart, fail over, stop, start or back it up. Planton answers and acts without an Azure login: through `planton azure mysql` on the CLI arm, through the platform's Azure MySQL tools on the platform-tools arm. Each look and act is judged in the environment of the component that deploys the server and written to the organization's Access Log before Azure is asked. This reference is the craft; `cloud.exploration.md` holds the read-only and consent rules every read and act here obeys.
 
 ## Name the server once
 
@@ -21,9 +21,9 @@ A component not deployed yet or torn down is said so, and Azure isn't asked. A s
 ## Look: is it healthy?
 
 ```bash
-planton azure-mysql show orders-db --env staging
-planton azure-mysql metrics -r AzureMysqlFlexibleServer/orders-db --env staging --range 1d
-planton azure-mysql events -r acme/staging/AzureMysqlFlexibleServer/orders-db --range 7d
+planton azure mysql show orders-db --env staging
+planton azure mysql metrics -r AzureMysqlFlexibleServer/orders-db --env staging --range 1d
+planton azure mysql events -r acme/staging/AzureMysqlFlexibleServer/orders-db --range 7d
 ```
 
 - `show` (the verb `az mysql flexible-server show` uses) answers in Azure's own words, every value as Azure writes it: its state (Ready, Updating, Restarting, Stopped and the rest), then the one thing that matters now with the figure that proves it: restarting, failing over, a standby being created, stopped with the day Azure starts it again (30 days after it stopped), host CPU pinned, or storage nearly full. Then high availability with the zones serving now (after a failover, the former standby's zone, whatever the component declares, and that is not drift), the compute, the version as declared beside the one Azure runs (8.0.21 running 8.0.46), storage with its redundancy, auto-growth, auto IO scaling and Accelerated Logs, connections against the server's live max_connections, how to connect (the endpoint and port, the administrator login, never a password), its read replicas, and its newest events.
@@ -37,8 +37,8 @@ Planton stores no metrics or events: each answer is read live. `-o json` writes 
 ## What is slow: the slow query log
 
 ```bash
-planton azure-mysql slow-queries quotes --env staging
-planton azure-mysql slow-queries quotes --env staging --range 24h --sql-text
+planton azure mysql slow-queries quotes --env staging
+planton azure mysql slow-queries quotes --env staging --range 24h --sql-text
 ```
 
 - `slow-queries` reads MySQL's slow query log as the server's diagnostic setting sends it to Log Analytics (`MySqlSlowLogs`), since the server was created by default (`--range since-created|1h|24h|7d`), with Azure's Slow Queries metric above it. Planton never opens a database connection.
@@ -50,12 +50,12 @@ planton azure-mysql slow-queries quotes --env staging --range 24h --sql-text
 ## What it logged
 
 ```bash
-planton azure-mysql logs quotes --env staging
-planton azure-mysql logs quotes --env staging --log audit --show failed-sign-ins --since 1h -f
-planton azure-mysql logs -r AzureMysqlFlexibleServer/quotes --env staging --log error --grep "Aborted connection"
+planton azure mysql logs quotes --env staging
+planton azure mysql logs quotes --env staging --log audit --show failed-sign-ins --since 1h -f
+planton azure mysql logs -r AzureMysqlFlexibleServer/quotes --env staging --log error --grep "Aborted connection"
 ```
 
-`planton azure-mysql logs` prints one of the server's logs line by line. Planton never opens a database connection.
+`planton azure mysql logs` prints one of the server's logs line by line. Planton never opens a database connection.
 
 - `--log slow` (the default) and `--log audit` read the slow query log and the audit log from the Log Analytics workspace the server's diagnostic settings send them to (`MySqlSlowLogs`, `MySqlAuditLogs`, in the shared AzureDiagnostics table). A slow line is the statement with how long it ran, its rows, its database and who ran it from where; an audit line is the event (CONNECT, QUIT, QUERY, READ and the rest) with the user and the client's address. A sign-in MySQL refused (error 1045) reads "failed sign-in".
 - `--log error` reads MySQL's error log from the server's Server logs files, the only place MySQL keeps it, when `error_server_log_file` is on: about 10 minutes behind, read once, never followed. It reads the newest file and lists the others; `--file <key>` reads another.
@@ -70,8 +70,8 @@ Reading a log is its own permission, Read Logs, because a log holds failed sign-
 ## Backups, maintenance and restoring
 
 ```bash
-planton azure-mysql backups orders-db --env staging
-planton azure-mysql maintenance orders-db --env staging
+planton azure mysql backups orders-db --env staging
+planton azure mysql maintenance orders-db --env staging
 ```
 
 - `backups` says the earliest restore point (a point-in-time restore reaches any moment from it to a few minutes ago), the retention, how often Azure takes a full backup and geo-redundancy, and plainly what survives deleting the server: nothing, its backups go with it (Azure can restore a deleted server for 5 days, outside Planton). Then its backups newest first in Azure's words (FULL; Automatic, Customer), each with who made it: Azure's automatic backup, one made through Planton (with its Access Log line), or one made outside Planton. After a forced or automatic failover Azure may list fewer, as its portal warns.
@@ -85,12 +85,12 @@ On the platform-tools arm, `get_azure_mysql_server` with `part: backups` returns
 ## Restart, fail over, stop, start, back up, move maintenance
 
 ```bash
-planton azure-mysql restart orders-db --env staging
-planton azure-mysql failover orders-db --env prod --reason "connections stuck after deploy 412"
-planton azure-mysql stop orders-db --env dev
-planton azure-mysql start orders-db --env dev
-planton azure-mysql backup orders-db --env staging --name before-migration-0042
-planton azure-mysql reschedule-maintenance orders-db _T9Q-P8Z --env staging --to 2027-01-14T02:00:00Z
+planton azure mysql restart orders-db --env staging
+planton azure mysql failover orders-db --env prod --reason "connections stuck after deploy 412"
+planton azure mysql stop orders-db --env dev
+planton azure mysql start orders-db --env dev
+planton azure mysql backup orders-db --env staging --name before-migration-0042
+planton azure mysql reschedule-maintenance orders-db _T9Q-P8Z --env staging --to 2027-01-14T02:00:00Z
 ```
 
 - `restart` restarts MySQL; every connection drops until it is back, usually within a minute. `failover` is the portal's Forced failover, the only one MySQL offers: a highly available server's standby becomes the primary at once, in the standby's zone. Azure refuses a failover with no standby (high availability off, a read replica) or while the standby isn't healthy.
@@ -114,14 +114,14 @@ planton azure-mysql reschedule-maintenance orders-db _T9Q-P8Z --env staging --to
 ## Who did what: the Access Log
 
 ```bash
-planton azure-mysql access-log orders-db --env staging --act operate --since 168h
-planton azure-mysql access-log -r AzureMysqlFlexibleServer/orders-db --env staging --person arjun@acme.example
-planton azure-mysql access-log --env prod --act read-sql-text --since 2026-12-01
+planton azure mysql access-log orders-db --env staging --act operate --since 168h
+planton azure mysql access-log -r AzureMysqlFlexibleServer/orders-db --env staging --person arjun@acme.example
+planton azure mysql access-log --env prod --act read-sql-text --since 2026-12-01
 ```
 
 Planton writes each look, SQL text read, log read and act as an Access Log line before Azure is asked, and an act whose line can't be written doesn't happen. Refusals are lines too. Each line says who acted and with which agent, the act (Restart, Failover, Stop, Start, Take Backup or Reschedule Maintenance for an Operate), the server and its resource group, when, how it ended, and for an act the reason given and the correlation id Azure's activity log keeps it under (a backup also its name). A Read SQL Text line names the slow-log range read, and a Read Logs line the log, the kinds of line, the range and the search, never a statement or a line.
 
-`planton azure-mysql access-log` lists the lines, newest first. It narrows by server (its slug with `--env`, or `-r`, as every `planton azure-mysql` verb names it, or nothing for every server), act (`--act look|read-sql-text|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_azure_mysql_access_entries`.
+`planton azure mysql access-log` lists the lines, newest first. It narrows by server (its slug with `--env`, or `-r`, as every `planton azure mysql` verb names it, or nothing for every server), act (`--act look|read-sql-text|read-logs|operate`), person (`--person`), environment (`--env`) and time (`--since`, `--until`: a duration such as `24h` or a date). The tool is `list_azure_mysql_access_entries`.
 
 Organization Owners, Infrastructure Admins and Auditors read every line; anyone else reads their own, and the answer says so. In the console, every runtime's lines are under Infrastructure, Access Log, and the server page's header has **Access Log**, narrowed to that server.
 
