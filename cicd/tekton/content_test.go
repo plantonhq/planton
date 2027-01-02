@@ -294,7 +294,7 @@ func TestContent_lightTasksSizeThemselvesAndBuildTasksTakeTheBuildsSize(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	takesTheBuildsSize := map[string]bool{"android-build": true, "azure-functions-package": true, "buildkit": true, "buildpacks": true, "wrangler-bundle": true}
+	takesTheBuildsSize := map[string]bool{"android-build": true, "azure-functions-package": true, "buildkit": true, "buildpacks": true, "lambda-package": true, "wrangler-bundle": true}
 	type resources struct {
 		Requests map[string]string `json:"requests"`
 		Limits   map[string]string `json:"limits"`
@@ -510,7 +510,7 @@ func TestContent_everyStepCanBePinned(t *testing.T) {
 var imageTracks = []string{"buildpacks", "dockerfile", "google-function"}
 
 func TestContent_tracksAndTasksArePresent(t *testing.T) {
-	wantTracks := []string{"android", "azure-functions", "buildpacks", "dockerfile", "google-function", "wrangler"}
+	wantTracks := []string{"android", "azure-functions", "buildpacks", "dockerfile", "google-function", "lambda", "wrangler"}
 	if got := Tracks(); !reflect.DeepEqual(got, wantTracks) {
 		t.Fatalf("expected exactly the service build tracks %v, got %v", wantTracks, got)
 	}
@@ -519,7 +519,7 @@ func TestContent_tracksAndTasksArePresent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, stem := range []string{"git-clone", "kustomize-build", "buildkit", "buildpacks", "wrangler-bundle", "wrangler-render", "r2-upload",
-		"android-build", "android-sign", "android-check", "app-upload", "azure-functions-package", "package-push"} {
+		"android-build", "android-sign", "android-check", "app-upload", "azure-functions-package", "lambda-package", "package-push"} {
 		if _, ok := tasks[stem]; !ok {
 			t.Fatalf("embedded task %s.yaml is missing", stem)
 		}
@@ -738,9 +738,76 @@ func TestContent_onlyTheUploadHoldsTheR2Key(t *testing.T) {
 // install, its build command), so only package-push, which runs Planton's own
 // script over the finished zip, may hold the registry sign-in.
 func TestContent_onlyThePushHoldsTheRegistryKey(t *testing.T) {
-	raw, ok := Track("azure-functions")
+	// Each package track and the task of it that runs the team's code.
+	packageTracks := map[string]string{"azure-functions": "azure-functions-package", "lambda": "lambda-package"}
+	tasks, err := TaskFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for track, packageTask := range packageTracks {
+		raw, ok := Track(track)
+		if !ok {
+			t.Fatalf("there is no %s track", track)
+		}
+		var pipeline struct {
+			Spec struct {
+				Tasks []struct {
+					Name    string `json:"name"`
+					TaskRef struct {
+						Name string `json:"name"`
+					} `json:"taskRef"`
+					Workspaces []struct {
+						Name      string `json:"name"`
+						Workspace string `json:"workspace"`
+					} `json:"workspaces"`
+				} `json:"tasks"`
+			} `json:"spec"`
+		}
+		if err := yaml.Unmarshal(raw, &pipeline); err != nil {
+			t.Fatalf("parsing the %s track: %v", track, err)
+		}
+		pushes := 0
+		for _, task := range pipeline.Spec.Tasks {
+			for _, ws := range task.Workspaces {
+				if ws.Workspace != "registry-credentials" {
+					continue
+				}
+				if task.TaskRef.Name != "package-push" {
+					t.Errorf("the %s track hands the registry key to task %s; only package-push may hold it", track, task.Name)
+				}
+				pushes++
+			}
+		}
+		if pushes != 1 {
+			t.Errorf("the %s track binds the registry key %d times; exactly one task, package-push, pushes the package", track, pushes)
+		}
+		var task struct {
+			Spec struct {
+				Workspaces []struct {
+					Name string `json:"name"`
+				} `json:"workspaces"`
+			} `json:"spec"`
+		}
+		if err := yaml.Unmarshal(tasks[packageTask], &task); err != nil {
+			t.Fatalf("parsing task %s: %v", packageTask, err)
+		}
+		for _, ws := range task.Spec.Workspaces {
+			if ws.Name != "source" {
+				t.Errorf("task %s, which runs the team's code, declares workspace %s; it may declare the source alone", packageTask, ws.Name)
+			}
+		}
+	}
+}
+
+// Every Lambda runtime the track builds is built by exactly one arm: each arm
+// is gated on lambda-runtime alone, with "in" and one runtime, and no runtime
+// is named twice. The platform's service validation offers exactly these
+// runtimes, so a run always builds one package; a runtime no arm names would
+// end with package-push saying nothing was built.
+func TestContent_eachLambdaRuntimeIsBuiltByOneArm(t *testing.T) {
+	raw, ok := Track("lambda")
 	if !ok {
-		t.Fatal("there is no azure-functions track")
+		t.Fatal("there is no lambda track")
 	}
 	var pipeline struct {
 		Spec struct {
@@ -749,49 +816,43 @@ func TestContent_onlyThePushHoldsTheRegistryKey(t *testing.T) {
 				TaskRef struct {
 					Name string `json:"name"`
 				} `json:"taskRef"`
-				Workspaces []struct {
-					Name      string `json:"name"`
-					Workspace string `json:"workspace"`
-				} `json:"workspaces"`
+				When []struct {
+					Input    string   `json:"input"`
+					Operator string   `json:"operator"`
+					Values   []string `json:"values"`
+				} `json:"when"`
+				Params []struct {
+					Name  string `json:"name"`
+					Value string `json:"value"`
+				} `json:"params"`
 			} `json:"tasks"`
 		} `json:"spec"`
 	}
 	if err := yaml.Unmarshal(raw, &pipeline); err != nil {
-		t.Fatalf("parsing the azure-functions track: %v", err)
+		t.Fatalf("parsing the lambda track: %v", err)
 	}
-	pushes := 0
+	builtBy := map[string]string{}
 	for _, task := range pipeline.Spec.Tasks {
-		for _, ws := range task.Workspaces {
-			if ws.Workspace != "registry-credentials" {
-				continue
+		if task.TaskRef.Name != "lambda-package" {
+			continue
+		}
+		if len(task.When) != 1 || task.When[0].Input != "$(params.lambda-runtime)" || task.When[0].Operator != "in" || len(task.When[0].Values) != 1 {
+			t.Errorf("arm %s must be gated on lambda-runtime alone, with in and one runtime: %+v", task.Name, task.When)
+			continue
+		}
+		runtime := task.When[0].Values[0]
+		if other, taken := builtBy[runtime]; taken {
+			t.Errorf("runtime %s is built by both %s and %s", runtime, other, task.Name)
+		}
+		builtBy[runtime] = task.Name
+		for _, param := range task.Params {
+			if param.Name == "build-image" && !strings.Contains(param.Value, "public.ecr.aws/sam/build-"+runtime+":") {
+				t.Errorf("arm %s builds %s from %s, not AWS's SAM build image for it", task.Name, runtime, param.Value)
 			}
-			if task.TaskRef.Name != "package-push" {
-				t.Errorf("the azure-functions track hands the registry key to task %s; only package-push may hold it", task.Name)
-			}
-			pushes++
 		}
 	}
-	if pushes != 1 {
-		t.Errorf("the registry key is bound %d times; exactly one task, package-push, pushes the package", pushes)
-	}
-	tasks, err := TaskFiles()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var task struct {
-		Spec struct {
-			Workspaces []struct {
-				Name string `json:"name"`
-			} `json:"workspaces"`
-		} `json:"spec"`
-	}
-	if err := yaml.Unmarshal(tasks["azure-functions-package"], &task); err != nil {
-		t.Fatalf("parsing task azure-functions-package: %v", err)
-	}
-	for _, ws := range task.Spec.Workspaces {
-		if ws.Name != "source" {
-			t.Errorf("task azure-functions-package, which runs the team's code, declares workspace %s; it may declare the source alone", ws.Name)
-		}
+	if len(builtBy) == 0 {
+		t.Fatal("the lambda track builds no runtime")
 	}
 }
 
@@ -1125,6 +1186,27 @@ func TestImages_matchTheRecordedSet(t *testing.T) {
 		"node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214",
 		"oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a35309fd0c879fe00aaa",
 		"paketobuildpacks/builder-jammy-base:latest@sha256:f93da4e8abc73ab3555793d3a992b724ba7d0baafffeddb1219cf5c433fcf3b2",
+		"public.ecr.aws/sam/build-dotnet10:1.176.0-20261223040809@sha256:1d1f4a1c2c31fec7cb1a9006c360d3e4e5ff5519d85d68e3389233e449d22e09",
+		"public.ecr.aws/sam/build-java11.al2023:1.176.0-20261223041724@sha256:085fb09d8eadab7fcb0a5a32cc0e6ee6d63af688a4540859e940f23d930bd2d2",
+		"public.ecr.aws/sam/build-java11:1.176.0-20261223040757@sha256:cd1e69995847dfc0209df9d122d6ace24247e22b8b2afe72e281001c07e54cac",
+		"public.ecr.aws/sam/build-java17.al2023:1.176.0-20261223041735@sha256:dcf48fd7c9154855d4642f0aedf59e54e01f422cfdffaddc0888fd8696da1b6f",
+		"public.ecr.aws/sam/build-java17:1.176.0-20261223040802@sha256:b127ebb41648a1f78273ffb6929a682a3b8cb0a7b46aedb7b8d7004b8279d0a9",
+		"public.ecr.aws/sam/build-java21:1.176.0-20261223040810@sha256:056eb2453b8e9a127f5c29f5d89b1a1cf859c2ef9908a59a56422644e56dcda3",
+		"public.ecr.aws/sam/build-java25:1.176.0-20261223040806@sha256:19eb0bf91e319557d4f07a2424953570863d1a048ff764b875a3e302a6eb8d03",
+		"public.ecr.aws/sam/build-java8.al2023:1.176.0-20261223041721@sha256:065e60c9a25150c980a2979b474cbc25cc087471e9270d11a49c4aa44d243f65",
+		"public.ecr.aws/sam/build-java8.al2:1.176.0-20261223040803@sha256:e7a17d9a1c2e454e524513faf8a77e0bfdf5ba9adbdc70115912704699025056",
+		"public.ecr.aws/sam/build-nodejs22.x:1.176.0-20261223041301@sha256:091310d37f6c4eef182f3449dcf3dc618c7b142c920dc16356087447d60d8250",
+		"public.ecr.aws/sam/build-nodejs24.x:1.176.0-20261223041320@sha256:134b0be8d78f1e91599621baae91d7cfd9fece322009b8051b19c1c1dfec427b",
+		"public.ecr.aws/sam/build-nodejs26.x:1.176.0-20261223041322@sha256:76501448df5fb98dead773b9af105f2d6cdca999a1e757d343e572417f4f7e15",
+		"public.ecr.aws/sam/build-provided.al2023:1.176.0-20261223041318@sha256:953f04f2b1b705af0b1297f5fbe565cd556388177fd73b0fdb3b778f83537261",
+		"public.ecr.aws/sam/build-python3.11:1.176.0-20261223041735@sha256:2cf6026d8e3ef3712e20029e0bec7fbc908fb2539da2d3f188e8c6ed07fb9d11",
+		"public.ecr.aws/sam/build-python3.12:1.176.0-20261223041730@sha256:7056db4658f19c7fc351af9a6c977af7abeaf702af0ffdb8c765b899af7a4398",
+		"public.ecr.aws/sam/build-python3.13:1.176.0-20261223041745@sha256:b12be150999316e8611cdfd6b5b54bf8824581abf152e45ad690e6e249b9b50f",
+		"public.ecr.aws/sam/build-python3.14:1.176.0-20261223041736@sha256:3bbfc3e0f4ff47cf7465561a37c458e6b6d7353b98b0bd9e8f56f5971123f569",
+		"public.ecr.aws/sam/build-python3.15:1.176.0-20261223041734@sha256:d2ffb0489b8fd0dcc30c467a65a0ffa68c643e130c0861c7527609c568d55cd1",
+		"public.ecr.aws/sam/build-ruby3.3:1.176.0-20261223041730@sha256:4b8e180b39520a2f69b66528d3e0c346bcba31482b8ebd86fc4a3e110ddc24d6",
+		"public.ecr.aws/sam/build-ruby3.4:1.176.0-20261223041736@sha256:9d9fee7fe6d3c13f772c35dd3e6aded1c18e5b7f3803aad50f63e631f39c2189",
+		"public.ecr.aws/sam/build-ruby4.0:1.176.0-20261223041722@sha256:45f3767ffb29b35ccfee24df0e4950f8494c3db9b203fbf29c640f029c16d210",
 		"us-central1-docker.pkg.dev/serverless-runtimes/google-22-full/builder/universal:latest@sha256:cb442fcbd48ad61af133b7b18fb945ca4e4a85fb664064fcfdcbed5dee4b0c4d",
 		"us-central1-docker.pkg.dev/serverless-runtimes/google-24-full/builder/universal:latest@sha256:1d36b16561900381f202994167d543b88c3238c2ba767dce428fdfec0b953112",
 	}
@@ -1164,6 +1246,7 @@ var reviewedLedger = []string{
 	"v24 087aaa01abc14cd0d9bc98ba6c36eae170628f769cb0fd7c53d9249450693e5c",
 	"v25 f1080ecf0ae6307c2959c0a0336e7d137a3b778caecaf900c406aac70be03e69",
 	"v26 df28e074e35a7a61fc043288d45eddecbdaca7018617261be3c2fd0f35da4d68",
+	"v27 7ad03cd3e270f5685d39d36522fb73fe3c64fca0b9edab62910a3983636eb271",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {

@@ -22,6 +22,11 @@ import (
 // Y). A reference that resolves to nothing (the image being BUILT, supplied
 // at dispatch) is not a pulled image and is skipped. Inline taskSpecs inside
 // pipelines resolve the same way.
+//
+// A task whose step pulls an image itself (a BuildKit step building FROM an
+// image a param names) declares those params in its
+// services.planton.dev/pulled-image-params annotation, comma-separated, and
+// each resolves exactly as a step's image param does.
 func Images() ([]string, error) {
 	tasks, err := loadTaskDocs()
 	if err != nil {
@@ -88,10 +93,15 @@ func Images() ([]string, error) {
 	return images, nil
 }
 
-// taskDoc is one parsed Task (or inline taskSpec): its params with defaults
-// and its steps' image fields.
+// PulledImageParamsAnnotation names, comma-separated, the params of a task
+// that carry an image one of its steps pulls itself rather than runs.
+const PulledImageParamsAnnotation = "services.planton.dev/pulled-image-params"
+
+// taskDoc is one parsed Task (or inline taskSpec): its params with defaults,
+// its steps' image fields, and the params naming images it pulls itself.
 type taskDoc struct {
-	spec map[string]any
+	spec   map[string]any
+	pulled []string
 }
 
 // loadTaskDocs parses every embedded task, keyed by its Tekton metadata.name
@@ -113,15 +123,30 @@ func loadTaskDocs() (map[string]*taskDoc, error) {
 			return nil, fmt.Errorf("task %s declares no metadata.name", stem)
 		}
 		spec, _ := doc["spec"].(map[string]any)
-		out[name] = &taskDoc{spec: spec}
+		annotations, _ := metadata["annotations"].(map[string]any)
+		declared, _ := annotations[PulledImageParamsAnnotation].(string)
+		var pulled []string
+		for _, param := range strings.Split(declared, ",") {
+			if param = strings.TrimSpace(param); param != "" {
+				pulled = append(pulled, param)
+			}
+		}
+		out[name] = &taskDoc{spec: spec, pulled: pulled}
 	}
 	return out, nil
 }
 
-// resolveImages returns the literal images this task's steps run, given the
-// params a caller passes (which win over the task's own defaults).
+// resolveImages returns the literal images this task's steps run or pull,
+// given the params a caller passes (which win over the task's own defaults).
 func (t *taskDoc) resolveImages(passed map[string]string) []string {
 	defaults := paramDefaults(t.spec)
+	resolve := func(param string) (string, bool) {
+		if value, ok := passed[param]; ok {
+			return value, true
+		}
+		value, ok := defaults[param]
+		return value, ok
+	}
 	var images []string
 	steps, _ := t.spec["steps"].([]any)
 	for _, entry := range steps {
@@ -131,15 +156,18 @@ func (t *taskDoc) resolveImages(passed map[string]string) []string {
 			continue
 		}
 		if param, isRef := paramRef(image); isRef {
-			if value, ok := passed[param]; ok {
-				image = value
-			} else if value, ok := defaults[param]; ok {
-				image = value
-			} else {
+			value, ok := resolve(param)
+			if !ok {
 				continue // supplied at dispatch: not an image this content pulls
 			}
+			image = value
 		}
 		images = append(images, image)
+	}
+	for _, param := range t.pulled {
+		if value, ok := resolve(param); ok && value != "" {
+			images = append(images, value)
+		}
 	}
 	return images
 }

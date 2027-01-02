@@ -1,0 +1,452 @@
+# The lambda track's package task: a Lambda function laid out the way
+# `sam build` lays it out, for the function's runtime and CPU, and zipped.
+# It runs the team's code (its dependency install, its build command) and
+# holds no credential: the registry key the zip is pushed with is bound to
+# the package-push task alone.
+#
+# The install runs inside AWS's own SAM build image for the runtime (the
+# image `sam build --use-container` uses), through rootless BuildKit, so the
+# function's CPU is a platform BuildKit builds for rather than the machine
+# the pod landed on:
+#   node, python, ruby   install at the function's CPU ($TARGETPLATFORM),
+#                        because npm, pip and bundler compile native code
+#                        for the CPU that runs them. On a machine of the
+#                        other CPU BuildKit emulates the install, as the
+#                        dockerfile track builds for target_platforms.
+#   java, dotnet,        build on the machine's own CPU ($BUILDPLATFORM) and
+#   provided             cross-compile: a JVM build is CPU-neutral, dotnet
+#                        publishes for linux-x64 or linux-arm64, and a
+#                        provided runtime's build command reads TARGETARCH
+#                        (GOARCH=$TARGETARCH go build -o bootstrap). Microsoft
+#                        doesn't support the .NET SDK under emulation, so it
+#                        never runs emulated.
+# The layout is sam build's:
+#   node      install from the lockfile, the build command else the
+#             package's own "build" script, then production dependencies only
+#   python    pip install -r requirements.txt into the function's root
+#   ruby      bundle install into vendor/bundle, as the Ruby runtime loads it
+#   java      Gradle (the project's wrapper) or Maven: classes at the root
+#             and every runtime dependency under lib/
+#   dotnet    dotnet publish for the function's CPU; the publish output is
+#             the function
+#   provided  the build command, which leaves an executable bootstrap
+# The service's build command, when set, runs in the project root after the
+# install for every runtime.
+#
+# The zip holds the function's files at its root with each file's mode kept
+# (a provided runtime's bootstrap stays executable). Left out: .git,
+# .aws-sam, samconfig.toml, .env files and events/ (SAM's local test events,
+# which can hold real payloads). It is written to .planton-package/app.zip in
+# the workspace for package-push. Refused by name: a function over the
+# 250 MB Lambda unzips to, a provided package with no executable bootstrap.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: lambda-package
+  annotations:
+    # BuildKit pulls the SAM build image itself, not as a step, so the
+    # content's image set (Images) learns it from the param that names it.
+    services.planton.dev/pulled-image-params: build-image
+spec:
+  description: >-
+    Install a Lambda function's dependencies for its runtime and CPU inside
+    AWS's SAM build image, run its build, and zip it the way sam build does.
+  params:
+    - name: project-root
+      type: string
+      description: Relative path to the function's root (its package.json, requirements.txt, Gemfile, build file or project file) inside the cloned repo.
+      default: "."
+    - name: runtime
+      type: string
+      description: The function's runtime, as Lambda names it (nodejs24.x, python3.13, java21, dotnet10, ruby3.4, provided.al2023).
+    - name: architecture
+      type: string
+      description: The function's CPU, as Lambda names it (x86_64 or arm64).
+    - name: build-command
+      type: string
+      description: A command run in the project root after the dependency install; empty runs the runtime's own build, if any. A provided runtime's command must leave an executable bootstrap.
+      default: ""
+    - name: build-image
+      type: string
+      description: AWS's SAM build image for the runtime, chosen by the pipeline and pinned by its multi-arch digest.
+    - name: buildkitImage
+      type: string
+      default: "moby/buildkit:v0.23.2-rootless@sha256:cab936745de5d673465948f1e93ff4d6e372bbe33f218afd3314eba45a6f85a9"
+  workspaces:
+    - name: source
+      description: The cloned repository.
+  results:
+    - name: build-node-architecture
+      description: >-
+        The architecture of the machine this build ran on (amd64, arm64), as
+        the pod itself saw it. Read beside the function's CPU, it says
+        whether the install ran native or emulated.
+  steps:
+    # Planton's own script, in Planton's own image: it checks the project
+    # root and writes the build BuildKit runs, and the folders BuildKit's
+    # unprivileged user writes into.
+    - name: prepare
+      image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim@sha256:531f855bda2c73cd6ef67d56b733b357cea384185b3022bd09f05e002cd144ca
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: LAMBDA_RUNTIME
+          value: "$(params.runtime)"
+        - name: LAMBDA_ARCHITECTURE
+          value: "$(params.architecture)"
+      script: |
+        #!/usr/bin/env python3
+        import os, sys
+
+        repo = os.path.realpath(os.environ["SOURCE_PATH"])
+        project = os.path.realpath(os.path.join(repo, os.environ["PROJECT_ROOT"]))
+        if project != repo and not project.startswith(repo + os.sep):
+            sys.exit("The project root '%s' resolves outside the repository." % os.environ["PROJECT_ROOT"])
+        if not os.path.isdir(project):
+            sys.exit("The project root '%s' is not a folder of the repository." % os.environ["PROJECT_ROOT"])
+
+        runtime = os.environ["LAMBDA_RUNTIME"]
+        families = {"nodejs": "node", "python": "python", "ruby": "ruby", "java": "java", "dotnet": "dotnet", "provided": "provided"}
+        family = next((f for prefix, f in families.items() if runtime.startswith(prefix)), "")
+        if not family:
+            sys.exit("Lambda has no runtime named '%s' (nodejs24.x, python3.13, java21, dotnet10, ruby3.4, provided.al2023)." % runtime)
+        platforms = {"x86_64": "linux/amd64", "arm64": "linux/arm64"}
+        if os.environ["LAMBDA_ARCHITECTURE"] not in platforms:
+            sys.exit("Lambda runs a function on x86_64 or arm64, not '%s'." % os.environ["LAMBDA_ARCHITECTURE"])
+
+        # Where the install runs: at the function's CPU when the install
+        # compiles native code for the CPU it runs on, else on the machine's
+        # own CPU, cross-compiling.
+        platform = "$TARGETPLATFORM" if family in ("node", "python", "ruby") else "$BUILDPLATFORM"
+
+        out = os.path.join(repo, ".planton-package")
+        build = os.path.join(out, "build")
+        os.makedirs(build, exist_ok=True)
+        os.makedirs(os.path.join(out, "function"), exist_ok=True)
+        with open(os.path.join(build, "Dockerfile"), "w") as f:
+            f.write("""ARG BUILD_IMAGE
+        FROM --platform=%s ${BUILD_IMAGE} AS build
+        ARG TARGETARCH
+        ARG PROJECT_ROOT
+        ARG LAMBDA_RUNTIME
+        ARG LAMBDA_BUILD_COMMAND
+        RUN --mount=type=bind,target=/src,rw --mount=type=bind,from=planton,target=/planton \\
+            LAMBDA_FAMILY=%s bash /planton/install.sh
+        FROM scratch
+        COPY --from=build /out/ /
+        """ % (platform, family))
+        # The build context is the repository, as the team committed it: a
+        # .dockerignore the team wrote for its own Dockerfile never applies.
+        with open(os.path.join(build, "Dockerfile.dockerignore"), "w") as f:
+            f.write(".git\n.planton-package\n")
+        # BuildKit runs as an unprivileged user: it reads the checkout and
+        # writes the function here.
+        for root, dirs, files in os.walk(repo):
+            for name in dirs + files:
+                path = os.path.join(root, name)
+                if not os.path.islink(path):
+                    mode = os.stat(path).st_mode
+                    os.chmod(path, mode | 0o444 | (0o111 if os.path.isdir(path) else 0))
+        for folder in (out, build, os.path.join(out, "function")):
+            os.chmod(folder, 0o777)
+        print("Building %s for %s (%s)" % (runtime, os.environ["LAMBDA_ARCHITECTURE"], "at its CPU" if platform == "$TARGETPLATFORM" else "cross-compiled"))
+
+    # The install script the build runs inside the SAM image: the team's
+    # code, in AWS's image, with no credential in reach.
+    - name: write-install
+      image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim@sha256:531f855bda2c73cd6ef67d56b733b357cea384185b3022bd09f05e002cd144ca
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        cat > "$SOURCE_PATH/.planton-package/build/install.sh" <<'INSTALL'
+        #!/usr/bin/env bash
+        set -euo pipefail
+        export CI=true COREPACK_ENABLE_DOWNLOAD_PROMPT=0 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+        repo=/src
+        project="$(cd "$repo/$PROJECT_ROOT" && pwd -P)"
+        out=/out
+        mkdir -p "$out"
+        function="$project"
+
+        build_command() {
+          [[ -z "$LAMBDA_BUILD_COMMAND" ]] && return 0
+          echo "Running the build command: $LAMBDA_BUILD_COMMAND"
+          (cd "$project" && bash -c "$LAMBDA_BUILD_COMMAND")
+        }
+
+        case "$LAMBDA_FAMILY" in
+          node)
+            dir="$project"
+            lock=""
+            while [[ -z "$lock" ]]; do
+              for candidate in package-lock.json pnpm-lock.yaml yarn.lock; do
+                if [[ -f "$dir/$candidate" ]]; then lock="$candidate"; break; fi
+              done
+              [[ -n "$lock" || "$dir" == "$repo" ]] && break
+              dir="$(dirname "$dir")"
+            done
+            if [[ -z "$lock" ]]; then
+              echo "No lockfile (package-lock.json, pnpm-lock.yaml, yarn.lock) between the project root '$PROJECT_ROOT' and the repository root. Planton installs exactly what the function locked: commit the lockfile your package manager writes." >&2
+              exit 1
+            fi
+            cd "$dir"
+            echo "Installing from ${dir#"$repo"}/$lock"
+            case "$lock" in
+              package-lock.json) npm ci --no-audit --no-fund ;;
+              pnpm-lock.yaml) corepack pnpm install --frozen-lockfile ;;
+              yarn.lock)
+                if grep -q '^__metadata:' yarn.lock; then corepack yarn install --immutable; else corepack yarn install --frozen-lockfile; fi ;;
+            esac
+            cd "$project"
+            if [[ -n "$LAMBDA_BUILD_COMMAND" ]]; then
+              build_command
+            elif node -e 'process.exit(require("./package.json").scripts?.build ? 0 : 1)' 2>/dev/null; then
+              echo "Running the package's build script"
+              case "$lock" in
+                pnpm-lock.yaml) corepack pnpm run build ;;
+                yarn.lock) corepack yarn run build ;;
+                *) npm run build ;;
+              esac
+            fi
+            # The function ships its production dependencies only.
+            cd "$dir"
+            case "$lock" in
+              package-lock.json) npm prune --omit=dev --no-audit --no-fund ;;
+              pnpm-lock.yaml) corepack pnpm prune --prod ;;
+              yarn.lock)
+                if grep -q '^__metadata:' yarn.lock; then
+                  echo "Yarn 2 and later keep development dependencies in the package: it has no prune."
+                else
+                  corepack yarn install --frozen-lockfile --production
+                fi ;;
+            esac
+            ;;
+          python)
+            if [[ -f "$project/requirements.txt" ]]; then
+              echo "Installing requirements.txt for $LAMBDA_RUNTIME on $(uname -m)"
+              pip install --no-cache-dir --disable-pip-version-check --target "$project" --requirement "$project/requirements.txt"
+            else
+              echo "No requirements.txt: the function installs no dependencies."
+            fi
+            build_command
+            ;;
+          ruby)
+            if [[ -f "$project/Gemfile" ]]; then
+              cd "$project"
+              bundle config set --local path vendor/bundle
+              bundle config set --local without 'development test'
+              [[ -f Gemfile.lock ]] && bundle config set --local deployment true
+              bundle install
+            else
+              echo "No Gemfile: the function installs no gems."
+            fi
+            build_command
+            ;;
+          java)
+            cd "$project"
+            stage=/tmp/planton-java
+            if [[ -f build.gradle || -f build.gradle.kts ]]; then
+              if [[ ! -x ./gradlew ]]; then
+                echo "A Gradle function builds with its own wrapper: commit gradlew and gradle/wrapper." >&2
+                exit 1
+              fi
+              build_command
+              # SAM's own Gradle build: the runtime classpath copied beside the
+              # compiled classes, through an init script the project never sees.
+              cat > /tmp/planton-lambda.gradle <<'GRADLE'
+        allprojects {
+          afterEvaluate { project ->
+            if (project.plugins.hasPlugin('java')) {
+              project.tasks.register('plantonLambdaLayout', Copy) {
+                dependsOn project.tasks.named('classes')
+                into(System.getenv('PLANTON_LAMBDA_STAGE'))
+                from(project.sourceSets.main.output)
+                into('lib') { from(project.configurations.runtimeClasspath) }
+              }
+            }
+          }
+        }
+        GRADLE
+              PLANTON_LAMBDA_STAGE="$stage" ./gradlew --no-daemon --init-script /tmp/planton-lambda.gradle plantonLambdaLayout
+            elif [[ -f pom.xml ]]; then
+              build_command
+              mvn --batch-mode --no-transfer-progress -DskipTests package
+              mvn --batch-mode --no-transfer-progress dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory="$stage/lib"
+              cp -R target/classes/. "$stage/"
+            else
+              echo "The project root '$PROJECT_ROOT' holds no build.gradle or pom.xml: a Java function builds with Gradle or Maven." >&2
+              exit 1
+            fi
+            if [[ -z "$(ls -A "$stage" 2>/dev/null)" ]]; then
+              echo "The build left no classes: check that the project compiles its handler." >&2
+              exit 1
+            fi
+            function="$stage"
+            ;;
+          dotnet)
+            shopt -s nullglob
+            projects=("$project"/*.csproj "$project"/*.fsproj)
+            if [[ ${#projects[@]} -ne 1 ]]; then
+              echo "The project root '$PROJECT_ROOT' must hold exactly one .csproj or .fsproj, the function's own; it holds ${#projects[@]}." >&2
+              exit 1
+            fi
+            build_command
+            rid="linux-x64"; [[ "$TARGETARCH" == "arm64" ]] && rid="linux-arm64"
+            dotnet publish "${projects[0]}" --configuration Release --runtime "$rid" --self-contained false --output /tmp/planton-publish
+            function=/tmp/planton-publish
+            ;;
+          provided)
+            if [[ -z "$LAMBDA_BUILD_COMMAND" ]]; then
+              echo "An OS-only runtime names the build command that compiles its bootstrap (for example: GOOS=linux GOARCH=\$TARGETARCH CGO_ENABLED=0 go build -o bootstrap)." >&2
+              exit 1
+            fi
+            build_command
+            ;;
+        esac
+
+        # The function's files, at the export's root: they become the zip's.
+        (cd "$function" && tar --exclude=./.planton-package --exclude=./.git -cf - .) | (cd "$out" && tar -xpf -)
+        INSTALL
+        chmod a+r "$SOURCE_PATH/.planton-package/build/install.sh"
+
+    # BuildKit's own unprivileged shape, as the buildkit task runs it:
+    # rootless BuildKit as its image's user, with no extra privilege.
+    - name: build
+      image: "$(params.buildkitImage)"
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: Unconfined
+        appArmorProfile:
+          type: Unconfined
+      volumeMounts:
+        - name: layers-dir
+          mountPath: /home/user/.local/share/buildkit
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: LAMBDA_RUNTIME
+          value: "$(params.runtime)"
+        - name: LAMBDA_ARCHITECTURE
+          value: "$(params.architecture)"
+        - name: LAMBDA_BUILD_COMMAND
+          value: "$(params.build-command)"
+        - name: BUILD_IMAGE
+          value: "$(params.build-image)"
+        # buildctl-daemonless.sh polls the daemon's socket; 70 tries is about
+        # 57 seconds, which a busy node or a cold image needs (the buildkit
+        # task says why).
+        - name: BUILDCTL_CONNECT_RETRIES_MAX
+          value: "70"
+        - name: BUILDKITD_FLAGS
+          value: "--oci-worker-snapshotter=overlayfs --oci-worker-no-process-sandbox"
+      script: |
+        #!/usr/bin/env sh
+        set -eu
+
+        # This step's own image is multi-arch, so it runs on the node's real
+        # architecture even when the install it starts is emulated.
+        case "$(uname -m)" in
+          x86_64) node_arch=amd64 ;;
+          aarch64|arm64) node_arch=arm64 ;;
+          *) node_arch="$(uname -m)" ;;
+        esac
+        printf '%s' "$node_arch" > "$(results.build-node-architecture.path)"
+        case "$LAMBDA_ARCHITECTURE" in
+          arm64) platform=linux/arm64 ;;
+          *) platform=linux/amd64 ;;
+        esac
+
+        layers="$HOME/.local/share/buildkit/root"
+        mkdir -p "$layers"
+        chgrp "$(id -g)" "$layers"
+        chmod g-s "$layers"
+        export BUILDKITD_FLAGS="${BUILDKITD_FLAGS:-} --root $layers"
+
+        out="$SOURCE_PATH/.planton-package"
+        # The built-in Dockerfile frontend, so nothing is pulled from Docker
+        # Hub beyond what the content's image set names.
+        buildctl-daemonless.sh build \
+          --frontend=dockerfile.v0 \
+          --local context="$SOURCE_PATH" \
+          --local dockerfile="$out/build" \
+          --local planton="$out/build" \
+          --opt context:planton=local:planton \
+          --opt platform="$platform" \
+          --opt build-arg:BUILD_IMAGE="$BUILD_IMAGE" \
+          --opt build-arg:PROJECT_ROOT="$PROJECT_ROOT" \
+          --opt build-arg:LAMBDA_RUNTIME="$LAMBDA_RUNTIME" \
+          --opt build-arg:LAMBDA_BUILD_COMMAND="$LAMBDA_BUILD_COMMAND" \
+          --output type=local,dest="$out/function" \
+          --progress=plain
+
+    # Zip the function. Planton's own script, in Planton's own image: it
+    # reads the folder the build left and writes nothing but the zip.
+    - name: zip
+      image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim@sha256:531f855bda2c73cd6ef67d56b733b357cea384185b3022bd09f05e002cd144ca
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: LAMBDA_RUNTIME
+          value: "$(params.runtime)"
+      script: |
+        #!/usr/bin/env python3
+        import fnmatch, os, stat, sys, zipfile
+
+        repo = os.path.realpath(os.environ["SOURCE_PATH"])
+        out = os.path.join(repo, ".planton-package")
+        function = os.path.join(out, "function")
+        if not os.path.isdir(function):
+            sys.exit("The build left no function folder: its log above says why.")
+
+        ignored = [".git", ".aws-sam", "samconfig.toml", ".env", ".env.*", "events", ".planton-package"]
+
+        def left_out(rel):
+            parts = rel.split("/")
+            return any(fnmatch.fnmatch(part, p) for part in parts for p in ignored)
+
+        if os.environ["LAMBDA_RUNTIME"].startswith("provided"):
+            bootstrap = os.path.join(function, "bootstrap")
+            if not os.path.isfile(bootstrap) or not os.stat(bootstrap).st_mode & 0o111:
+                sys.exit("The build left no executable bootstrap at the function's root, which an OS-only "
+                         "runtime starts: the build command must write it (go build -o bootstrap).")
+
+        target = os.path.join(out, "app.zip")
+        count, unzipped = 0, 0
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+            for root, dirs, files in os.walk(function):
+                dirs.sort()
+                for name in sorted(files):
+                    path = os.path.join(root, name)
+                    rel = os.path.relpath(path, function).replace(os.sep, "/")
+                    if left_out(rel) or not os.path.isfile(path):
+                        continue
+                    info = zipfile.ZipInfo.from_file(path, rel)
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    info.external_attr = (stat.S_IMODE(os.stat(path).st_mode) | stat.S_IFREG) << 16
+                    with open(path, "rb") as src:
+                        data = src.read()
+                    archive.writestr(info, data)
+                    count += 1
+                    unzipped += len(data)
+        if count == 0:
+            sys.exit("The package holds no files.")
+        if unzipped > 250 * 1024 * 1024:
+            sys.exit("The function unzips to %.1f MB, over the 250 MB Lambda unzips a package to. Ship its "
+                     "largest dependencies as a Lambda layer, or drop what the function never loads." % (unzipped / 1048576))
+        print("Packaged %d files, %.1f MB zipped, %.1f MB unzipped" % (count, os.path.getsize(target) / 1e6, unzipped / 1e6))
+
+  volumes:
+    # BuildKit's layer store, on the node's real filesystem (the kernel
+    # refuses an overlay on an overlay), capped as every build's disk is.
+    - name: layers-dir
+      emptyDir:
+        sizeLimit: 20Gi
