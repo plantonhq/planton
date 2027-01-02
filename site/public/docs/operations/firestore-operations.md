@@ -152,7 +152,7 @@ planton gcp firestore backups schedules list orders-db --env prod
 
 A restore or a clone always makes a new database. It never touches the one you copy from. Restore brings back a backup; clone brings back any minute inside the point-in-time recovery window, so it reaches moments no backup holds.
 
-Google makes the new database in the same Google Cloud project and location as the source; it allows no other. Planton records it first as its own GcpFirestoreDatabase component in the same environment, saved without deploying, because Google makes the database, not a deploy. Google copies every document and the index definitions. Backup schedules, TTL policies and the source's index components stay with the source.
+Google makes the new database in the same Google Cloud project and location as the source; it allows no other. Planton records it first as its own GcpFirestoreDatabase component in the same environment, saved without deploying, because Google makes the database, not a deploy. Google copies every document and the composite index definitions. Single-field index exemptions, TTL policies, backup schedules and the source's index components stay with the source; declare the ones the copy needs through its own components once it's imported.
 
 ```mermaid
 flowchart LR
@@ -170,7 +170,7 @@ flowchart LR
 3. When Google is done, the page reads **Ready to Import**, and the component holds the new database's settings as Google made them. A copy comes up with its own settings, not the source's: a clone can come up with point-in-time recovery and delete protection off. **Import Existing State** opens the [import](/docs/infrastructure/importing-resources), which brings the database Google made under its component: it plans first, then imports exactly what the plan showed, and in a protected environment it waits for an approver. Then the database is managed like any other component, and its settings, such as point-in-time recovery and delete protection, change through it.
 4. If Google's restore or clone fails, the page says so in Google's words. Planton removes the component, and nothing was made.
 
-Before the import, the copy can't be deleted from its page: import it first, then **Destroy** it from its component, because Planton deletes only a database it manages. Google bills a restore by the backup's size, then the new database as its own.
+Before the import, the copy can't be deleted from its page: import it first, then **Destroy** it from its component, because Planton deletes only a database it manages. The import records the component's own deletion policy, so the destroy deletes the copy from Google. Google bills a restore by the backup's size, then the new database as its own.
 
 From the terminal, the commands take `gcloud firestore databases restore` and `clone`'s flags:
 

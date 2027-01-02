@@ -31,7 +31,7 @@ Planton works the IDs out on your runner, from your configuration, your connecti
 The import itself runs as an [Infra Job](/docs/infrastructure/infra-jobs) with four stages:
 
 1. **Initialize** — Set up the IaC module, download providers, and configure the state backend. This is the same initialization step that runs for every Infra Job.
-2. **Import** — Read the resource from the cloud provider using the identifiers you provide and write it into the IaC state file. Each resource is imported individually. If any import fails, the operation stops — no partial state corruption occurs.
+2. **Import** — Read the resource from the cloud provider using the identifiers you provide and write it into the IaC state file. Each resource is imported individually. If any import fails, the operation stops — no partial state corruption occurs. A few settings live only in the state and never in the cloud, such as a Google resource's deletion policy; a provider's importer fills them with its own default, so the import records your configuration's value instead. That way a later destroy does what your configuration says, and nothing changes in the cloud.
 3. **Refresh** — Synchronize the state file with the resource's current configuration on the provider. This confirms that the imported state accurately reflects what exists in the cloud.
 4. **Preview** — Compare the imported resource with your configuration and show what a deploy would change. Nothing is applied.
 

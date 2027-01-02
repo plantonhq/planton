@@ -52,6 +52,8 @@ Infra Components support five primary operations:
 
 The distinction between destroy and purge matters for compliance and auditing. Destroy leaves a record of what existed and when it was torn down. Purge removes all traces.
 
+A resource whose own delete policy keeps it, such as a Google resource with `deletion_policy: ABANDON`, is left running in the cloud by a destroy or a purge. Planton leaves it out of the state and names it as left running, never as destroyed.
+
 A destroy reads only what it destroys. A `$secret/` or `$var/` reference the resource was deployed with that has since been deleted does not stop the destroy: the job names the references it could not read and tears the resource down. And a destroy that leaves the IaC state empty removes that state -- the state object in your bucket, or a Pulumi stack with its backups -- and the job says so (`state removed: <key>`); a Terraform Cloud workspace or a Pulumi Cloud stack is kept, holding its history, and a backend that refuses the delete keeps the state, with its reason.
 
 A resource annotated `planton.dev/prevent-destroy: "true"` is never torn down through the platform: its destroy and purge are refused, as is creating, rerunning or resuming a destroy job for it, and the undeploy or purge of a stack that owns it, or the deletion of a service that deployed it. Remove the annotation to lift the protection. Adding or removing it runs no job.

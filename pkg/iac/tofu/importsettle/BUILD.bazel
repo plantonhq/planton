@@ -20,6 +20,7 @@ go_library(
 go_test(
     name = "importsettle_test",
     srcs = [
+        "firestoredatabase_test.go",
         "importsettle_test.go",
         "keypair_test.go",
         "pfx_test.go",

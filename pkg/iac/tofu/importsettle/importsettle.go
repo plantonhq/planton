@@ -153,7 +153,9 @@ var confirmedValues = map[string]confirmed{
 // recorded from the planned configuration whenever the importer's mark is on
 // the imported attributes; its document attributes (the desired document
 // first, then those the provider derives from it) only when liveHolds says
-// the imported live object holds everything the planned document sets.
+// the imported live object holds everything the planned document sets. An
+// importer that stands in only for settings declares no document and no
+// liveHolds.
 type standIn struct {
 	importerWrote func(imported map[string]any) bool
 	settings      []string
@@ -177,6 +179,18 @@ var standIns = map[string]standIn{
 		settings:      kubectlManifestSettings,
 		document:      []string{"yaml_body", "yaml_body_parsed"},
 		liveHolds:     kubectlLiveHoldsManifest,
+	},
+	// Google's importer records a Firestore database's deletion_policy, a
+	// setting with no cloud side, as its schema default ABANDON (google
+	// 8.7.0, services/firestore). The provider's Delete reads it from the
+	// state: with ABANDON it removes the database from the state and deletes
+	// nothing, so a destroy of an imported database would report it gone
+	// while Google keeps it, and bills it. A database Planton applied, or
+	// one whose configuration chose ABANDON, already holds its configured
+	// value and is left as it is.
+	"google_firestore_database": {
+		importerWrote: func(imported map[string]any) bool { return imported["deletion_policy"] == "ABANDON" },
+		settings:      []string{"deletion_policy"},
 	},
 }
 
@@ -297,6 +311,9 @@ func settleStandIns(entry standIn, planned, imported map[string]any, record func
 		if value := planned[name]; value != nil && !sameValue(value, imported[name]) {
 			record(name, value, StandInReplaced)
 		}
+	}
+	if len(entry.document) == 0 {
+		return
 	}
 	for _, name := range entry.document {
 		if planned[name] == nil {

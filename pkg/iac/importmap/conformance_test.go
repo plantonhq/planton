@@ -20,6 +20,7 @@ import (
 
 	kindv1 "github.com/plantonhq/planton/iac/catalogkindimportmap/v1"
 	"github.com/plantonhq/planton/pkg/catalogkindreflect"
+	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumiimportsettle"
 	"github.com/plantonhq/planton/pkg/iac/tofu/importsettle"
 )
 
@@ -69,6 +70,60 @@ var cloudControlTypeNamePattern = regexp.MustCompile(`^[A-Za-z0-9]{2,64}::[A-Za-
 // wizard while dodging this guard. (Whether a map is LIVE-proven is a
 // separate, human-readable ledger in this package's README; the round-trip
 // lane is its only honest enforcement.)
+// Both engines settle the same stand-ins: a setting an importer fills with a
+// stand-in on OpenTofu (importsettle) is filled the same way on Pulumi, whose
+// bridged providers run the same importers, so pulumiimportsettle records the
+// same settings, by their Pulumi names, for the row's pulumi_type; and every
+// Pulumi entry is the twin of an OpenTofu one.
+func TestEachEngineSettlesTheSameStandIns(t *testing.T) {
+	root := repoRoot(t)
+	mappedKinds, err := DiscoverCatalogKindImportMaps(root)
+	if err != nil {
+		t.Fatalf("discovering catalog kind import maps: %v", err)
+	}
+	twinned := map[string]bool{}
+	for provider := range mappedKinds {
+		catalog, err := LoadProviderCatalog(root, provider)
+		if err != nil {
+			t.Fatalf("provider catalog for %s: %v", provider, err)
+		}
+		for _, rt := range catalog.GetSpec().GetResourceTypes() {
+			tofu, pulumiType := importsettle.StandInSettings(rt.GetTerraformType()), rt.GetPulumiType()
+			if pulumiType == "" {
+				continue
+			}
+			want := make([]string, 0, len(tofu))
+			for _, setting := range tofu {
+				want = append(want, lowerCamel(setting))
+			}
+			got := pulumiimportsettle.StandInSettings(pulumiType)
+			if len(want) > 0 || len(got) > 0 {
+				twinned[pulumiType] = true
+				if !slices.Equal(slices.Sorted(slices.Values(want)), slices.Sorted(slices.Values(got))) {
+					t.Errorf("%s catalog: %s settles %v on OpenTofu, but its Pulumi twin %s settles %v (pkg/iac/pulumi/pulumiimportsettle)",
+						provider, rt.GetTerraformType(), tofu, pulumiType, got)
+				}
+			}
+		}
+	}
+	for _, pulumiType := range pulumiimportsettle.Types() {
+		if !twinned[pulumiType] {
+			t.Errorf("pulumiimportsettle settles %s, which no catalog row names as the pulumi_type of an OpenTofu stand-in", pulumiType)
+		}
+	}
+}
+
+// lowerCamel is a Terraform attribute's name as a bridged Pulumi provider spells it.
+func lowerCamel(snake string) string {
+	parts := strings.Split(snake, "_")
+	for i := 1; i < len(parts); i++ {
+		if parts[i] != "" {
+			parts[i] = strings.ToUpper(parts[i][:1]) + parts[i][1:]
+		}
+	}
+	return strings.Join(parts, "")
+}
+
 func TestImportMapConformance(t *testing.T) {
 	root := repoRoot(t)
 

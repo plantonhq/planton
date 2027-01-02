@@ -1,0 +1,15 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "pulumiimportsettle",
+    srcs = ["pulumiimportsettle.go"],
+    importpath = "github.com/plantonhq/planton/pkg/iac/pulumi/pulumiimportsettle",
+    visibility = ["//visibility:public"],
+    deps = ["@com_github_pkg_errors//:errors"],
+)
+
+go_test(
+    name = "pulumiimportsettle_test",
+    srcs = ["pulumiimportsettle_test.go"],
+    embed = [":pulumiimportsettle"],
+)
