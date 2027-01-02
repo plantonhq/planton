@@ -111,15 +111,19 @@ func cloudSchedulerJob(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Pro
 			httpArgs.OauthToken = oauthArgs
 		}
 
-		// OIDC token (mutually exclusive with OAuth).
+		// OIDC token (mutually exclusive with OAuth). An unset audience is
+		// sent as the target's URI: Google fills the same default in itself
+		// and stores it, so sending nothing would read as a change on every
+		// update after the create.
 		if spec.HttpTarget.OidcToken != nil {
-			oidcArgs := &cloudscheduler.JobHttpTargetOidcTokenArgs{
+			audience := spec.HttpTarget.OidcToken.Audience
+			if audience == "" {
+				audience = spec.HttpTarget.Uri.GetValue()
+			}
+			httpArgs.OidcToken = &cloudscheduler.JobHttpTargetOidcTokenArgs{
 				ServiceAccountEmail: pulumi.String(spec.HttpTarget.OidcToken.ServiceAccountEmail.GetValue()),
+				Audience:            pulumi.StringPtr(audience),
 			}
-			if spec.HttpTarget.OidcToken.Audience != "" {
-				oidcArgs.Audience = pulumi.StringPtr(spec.HttpTarget.OidcToken.Audience)
-			}
-			httpArgs.OidcToken = oidcArgs
 		}
 
 		args.HttpTarget = httpArgs

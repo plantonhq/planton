@@ -54,11 +54,14 @@ resource "google_cloud_scheduler_job" "this" {
         }
       }
 
+      # An unset audience is sent as the target's URI. Google fills the same
+      # default in itself and stores it, so sending nothing would read as a
+      # change on every plan after the apply.
       dynamic "oidc_token" {
         for_each = http_target.value.oidc_token != null ? [http_target.value.oidc_token] : []
         content {
           service_account_email = oidc_token.value.service_account_email
-          audience              = oidc_token.value.audience != "" ? oidc_token.value.audience : null
+          audience              = oidc_token.value.audience != "" ? oidc_token.value.audience : http_target.value.uri
         }
       }
     }
