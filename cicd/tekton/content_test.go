@@ -294,7 +294,7 @@ func TestContent_lightTasksSizeThemselvesAndBuildTasksTakeTheBuildsSize(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	takesTheBuildsSize := map[string]bool{"android-build": true, "buildkit": true, "buildpacks": true, "wrangler-bundle": true}
+	takesTheBuildsSize := map[string]bool{"android-build": true, "azure-functions-package": true, "buildkit": true, "buildpacks": true, "wrangler-bundle": true}
 	type resources struct {
 		Requests map[string]string `json:"requests"`
 		Limits   map[string]string `json:"limits"`
@@ -510,7 +510,7 @@ func TestContent_everyStepCanBePinned(t *testing.T) {
 var imageTracks = []string{"buildpacks", "dockerfile", "google-function"}
 
 func TestContent_tracksAndTasksArePresent(t *testing.T) {
-	wantTracks := []string{"android", "buildpacks", "dockerfile", "google-function", "wrangler"}
+	wantTracks := []string{"android", "azure-functions", "buildpacks", "dockerfile", "google-function", "wrangler"}
 	if got := Tracks(); !reflect.DeepEqual(got, wantTracks) {
 		t.Fatalf("expected exactly the service build tracks %v, got %v", wantTracks, got)
 	}
@@ -519,7 +519,7 @@ func TestContent_tracksAndTasksArePresent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, stem := range []string{"git-clone", "kustomize-build", "buildkit", "buildpacks", "wrangler-bundle", "wrangler-render", "r2-upload",
-		"android-build", "android-sign", "android-check", "app-upload"} {
+		"android-build", "android-sign", "android-check", "app-upload", "azure-functions-package", "package-push"} {
 		if _, ok := tasks[stem]; !ok {
 			t.Fatalf("embedded task %s.yaml is missing", stem)
 		}
@@ -730,6 +730,67 @@ func TestContent_onlyTheUploadHoldsTheR2Key(t *testing.T) {
 			if ws.Name != "source" {
 				t.Errorf("task %s, which runs the team's code, declares workspace %s; it may declare the source alone", stem, ws.Name)
 			}
+		}
+	}
+}
+
+// The azure-functions track's package arms run the team's code (its dependency
+// install, its build command), so only package-push, which runs Planton's own
+// script over the finished zip, may hold the registry sign-in.
+func TestContent_onlyThePushHoldsTheRegistryKey(t *testing.T) {
+	raw, ok := Track("azure-functions")
+	if !ok {
+		t.Fatal("there is no azure-functions track")
+	}
+	var pipeline struct {
+		Spec struct {
+			Tasks []struct {
+				Name    string `json:"name"`
+				TaskRef struct {
+					Name string `json:"name"`
+				} `json:"taskRef"`
+				Workspaces []struct {
+					Name      string `json:"name"`
+					Workspace string `json:"workspace"`
+				} `json:"workspaces"`
+			} `json:"tasks"`
+		} `json:"spec"`
+	}
+	if err := yaml.Unmarshal(raw, &pipeline); err != nil {
+		t.Fatalf("parsing the azure-functions track: %v", err)
+	}
+	pushes := 0
+	for _, task := range pipeline.Spec.Tasks {
+		for _, ws := range task.Workspaces {
+			if ws.Workspace != "registry-credentials" {
+				continue
+			}
+			if task.TaskRef.Name != "package-push" {
+				t.Errorf("the azure-functions track hands the registry key to task %s; only package-push may hold it", task.Name)
+			}
+			pushes++
+		}
+	}
+	if pushes != 1 {
+		t.Errorf("the registry key is bound %d times; exactly one task, package-push, pushes the package", pushes)
+	}
+	tasks, err := TaskFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var task struct {
+		Spec struct {
+			Workspaces []struct {
+				Name string `json:"name"`
+			} `json:"workspaces"`
+		} `json:"spec"`
+	}
+	if err := yaml.Unmarshal(tasks["azure-functions-package"], &task); err != nil {
+		t.Fatalf("parsing task azure-functions-package: %v", err)
+	}
+	for _, ws := range task.Spec.Workspaces {
+		if ws.Name != "source" {
+			t.Errorf("task azure-functions-package, which runs the team's code, declares workspace %s; it may declare the source alone", ws.Name)
 		}
 	}
 }
@@ -1051,10 +1112,17 @@ func TestImages_matchTheRecordedSet(t *testing.T) {
 		"cimg/android:2026.12.1-node@sha256:4a6556065fdf43424887fc76a056223b7d931610e01d7032d1d24b52d6197082",
 		"docker.io/library/bash:5.1.4@sha256:c523c636b722339f41b6a431b44588ab2f762c5de5ec3bd7964420ff982fb1d9",
 		"docker.io/library/busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d",
+		"ghcr.io/astral-sh/uv:python3.13-bookworm-slim@sha256:531f855bda2c73cd6ef67d56b733b357cea384185b3022bd09f05e002cd144ca",
+		"ghcr.io/oras-project/oras:v1.2.3@sha256:63266a046d1cf5ebebb1461733ed7548148f122e0d422096e177cfa70b521cb1",
 		"ghcr.io/tektoncd-catalog/git-clone:v1.1.0@sha256:b7fe6c370322586feb555c807f3fae7ca5d62c20ebbcca987114e69366151957",
 		"ghcr.io/tektoncd/github.com/tektoncd/pipeline/cmd/git-init:v0.45.0@sha256:8ab0f58d8381b0b71f5b2bae1f63522989d739e3154d8cab1bacfa0ef5317214",
+		"golang:1.25-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437",
+		"maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976",
+		"mcr.microsoft.com/dotnet/sdk:11.0@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831",
 		"moby/buildkit:v0.23.2-rootless@sha256:cab936745de5d673465948f1e93ff4d6e372bbe33f218afd3314eba45a6f85a9",
+		"node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e",
 		"node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+		"node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214",
 		"oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a35309fd0c879fe00aaa",
 		"paketobuildpacks/builder-jammy-base:latest@sha256:f93da4e8abc73ab3555793d3a992b724ba7d0baafffeddb1219cf5c433fcf3b2",
 		"us-central1-docker.pkg.dev/serverless-runtimes/google-22-full/builder/universal:latest@sha256:cb442fcbd48ad61af133b7b18fb945ca4e4a85fb664064fcfdcbed5dee4b0c4d",
@@ -1095,6 +1163,7 @@ var reviewedLedger = []string{
 	"v23 73156eca4f2d84dd58ea76fbb7f54dbafdb02d7cbf2c264dc7747c8b120acea5",
 	"v24 087aaa01abc14cd0d9bc98ba6c36eae170628f769cb0fd7c53d9249450693e5c",
 	"v25 f1080ecf0ae6307c2959c0a0336e7d137a3b778caecaf900c406aac70be03e69",
+	"v26 df28e074e35a7a61fc043288d45eddecbdaca7018617261be3c2fd0f35da4d68",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {

@@ -150,6 +150,7 @@ func bindManifest(tc *provider.KindTestContext, manifestPath string) error {
 	if err != nil {
 		return errors.Wrap(err, "provider configuration for the lane")
 	}
+	tc.BoundManifestPath = manifestPath
 	switch tc.Engine {
 	case "pulumi":
 		iacInputPath, err := BuildIacInput(manifestPath, providerConfig)

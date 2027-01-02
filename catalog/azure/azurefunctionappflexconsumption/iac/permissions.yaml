@@ -36,6 +36,16 @@ spec:
         condition:
           spec_field_set: app_settings.value_from_key_vault
         notes: "Not called by either engine: a platform that gives the app's system-assigned identity read access to a vault right after the apply restarts the app when App Service reports a Key Vault reference unresolved, since App Service reads references when the app starts. The status it reads (config/configreferences/appsettings) rides sites/config/Read. Present in the committed inventory (Microsoft.Web/sites/restart/Action)."
+      - purpose: PublishPackage
+        actions:
+          - Microsoft.Web/sites/publish/Action
+          - Microsoft.Web/sites/deployments/read
+          - Microsoft.Web/sites/deployments/log/read
+        provenance: derived
+        privilege: ordinary
+        condition:
+          spec_field_set: package
+        notes: "Not called by either engine: right after the apply, the deploy publishes spec.package through Azure's OneDeploy API (POST https://<app>.scm.azurewebsites.net/api/publish, signed in with an Entra token, which Azure authorizes as sites/publish/Action), follows the deployment it starts (sites/deployments/read, and sites/deployments/log/read for Azure's own words when it fails), and first reads the app's deployments to skip a package the app already runs (pkg/iac/packagepublish). The app's deployment host comes from the site itself (sites/Read, above). Present in the committed inventory."
       - purpose: ValidateServicePlanSku
         actions:
           - Microsoft.Web/serverfarms/Read

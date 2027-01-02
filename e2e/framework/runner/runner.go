@@ -648,15 +648,23 @@ func runDeploy(tc *provider.KindTestContext) error {
 		if err != nil {
 			return err
 		}
-		_, err = PulumiDeploy(tc.ModuleDir, tc.StackName, tc.BackendURL, tc.IacInputFilePath, laneEnv...)
-		return err
+		if _, err = PulumiDeploy(tc.ModuleDir, tc.StackName, tc.BackendURL, tc.IacInputFilePath, laneEnv...); err != nil {
+			return err
+		}
+		return publishPackage(tc, laneEnv)
 	case "terraform":
 		opts, ok := tc.TerraformOpts.(*tt.Options)
 		if !ok || opts == nil {
 			return errors.New("terraform options not initialized (runValidate must run first)")
 		}
-		_, err := TerraformDeploy(tc.T, opts)
-		return err
+		if _, err := TerraformDeploy(tc.T, opts); err != nil {
+			return err
+		}
+		env := make([]string, 0, len(opts.EnvVars))
+		for key, value := range opts.EnvVars {
+			env = append(env, key+"="+value)
+		}
+		return publishPackage(tc, env)
 	default:
 		return errors.Errorf("unsupported engine: %s", tc.Engine)
 	}

@@ -93,11 +93,6 @@ locals {
   )
   identity_ids = var.spec.identity != null ? var.spec.identity.identity_ids : []
 
-  # The code package: the zip the deploy machine staged from its OCI
-  # registry before the engine ran, at the path stagedpath.PackagePath
-  # spells. The digest is in the name, so a new package is a new path, and
-  # the provider publishes exactly when zip_deploy_file's value changes.
-  package_path = var.spec.package != null ? "./.planton-assets/package-${trimprefix(var.spec.package.digest, "sha256:")}.zip" : null
 
   runtime_name_map = {
     "NODE"            = "node"

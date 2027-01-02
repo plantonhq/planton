@@ -1,0 +1,24 @@
+# The package scenario's registry: a private ECR repository in the harness's
+# AWS account that the scenario's setup script pushes the function app's zip
+# into (as a single-layer artifact), so the deploy stages it from a registry
+# the way a Service Hub build's package arrives. forceDelete lets teardown
+# remove the pushed artifacts with the repository. The name carries the
+# lane's run id so both engine lanes can hold a repository at once.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcrRepo
+metadata:
+  name: planton-oss-e2e-flex-package-repo
+  id: planton-oss-e2e-flex-package-repo
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsecrrepo
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  repositoryName: planton-oss-e2e/azflex-${E2E_RUN_ID}
+  forceDelete: true

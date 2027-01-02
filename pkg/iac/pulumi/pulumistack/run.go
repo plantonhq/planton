@@ -20,6 +20,7 @@ import (
 	"github.com/plantonhq/planton/pkg/iac/pulumi/backendconfig"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule"
 	pulumimoduleiacinput "github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/iacinput"
+	"github.com/plantonhq/planton/pkg/iac/packagepublish"
 	"github.com/plantonhq/planton/pkg/iac/stagedassets"
 	"github.com/plantonhq/planton/pkg/kubernetes/execcredential"
 	"github.com/plantonhq/planton/pkg/kubernetes/kubeconfig"
@@ -237,6 +238,15 @@ func Run(moduleDir, stackFqdn, targetManifestPath string, pulumiOperation pulumi
 
 	if err := pulumiCmd.Run(); err != nil {
 		return failure.Annotate(errors.Wrapf(err, "failed to execute pulumi command %s", op), output.String())
+	}
+
+	// A kind whose provider can't upload its package (a Flex Consumption
+	// Function App) has it published right after a real update, signed in as
+	// the program was (see packagepublish).
+	if pulumiOperation == pulumi.PulumiOperationType_update && !isUpdatePreview {
+		if err := packagepublish.PublishIacInput(context.Background(), iacInputYaml, pulumiModuleRepoPath); err != nil {
+			return err
+		}
 	}
 
 	// Capture must run here, before the deferred workspace cleanup fires:

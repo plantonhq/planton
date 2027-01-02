@@ -57,6 +57,9 @@ type KindTestContext struct {
 
 	// IacInputFilePath is the path to the generated iac-input YAML.
 	IacInputFilePath string
+	// BoundManifestPath is the manifest the engine is bound to now: the
+	// scenario, or its second act while the upgrade runs.
+	BoundManifestPath string
 
 	// Outputs holds raw outputs after deployment (map[string]interface{}).
 	Outputs map[string]interface{}

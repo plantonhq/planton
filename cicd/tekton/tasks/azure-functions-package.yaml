@@ -1,0 +1,269 @@
+# The azure-functions track's package task: an Azure Functions app laid out
+# the way Flex Consumption runs it without a remote build, and zipped. It runs
+# the team's code (its dependency install, its build command) and holds no
+# credential: the registry key the zip is pushed with is bound to the
+# package-push task alone.
+#
+# Flex runs every app on Linux x64, so dependencies are installed for Linux
+# x64 in the runtime's own layout, from the image the pipeline passes for the
+# runtime (and, for Node, its major version):
+#   node        install from the lockfile, the build (the service's command,
+#               else the package's own "build" script), then production
+#               dependencies only
+#   python      Linux x64 wheels for the app's Python version into
+#               .python_packages/lib/site-packages, binary only (the layout
+#               the Python worker reads); runs on any machine
+#   dotnet-isolated
+#               dotnet publish for linux-x64; the publish output is the app
+#   java        the Azure Functions Maven or Gradle plugin's staging folder
+#   powershell  the app as it is, with the modules the team bundled under
+#               Modules (Flex has no managed dependencies)
+#   custom      the service's build command, then the project folder
+# The service's build command, when set, runs in the project root after the
+# install for every runtime.
+#
+# The zip holds the app's files at its root, host.json among them, with each
+# file's mode kept (a custom handler's binary stays executable). Left out:
+# .git, local.settings.json (a developer's local secrets), .vscode, this
+# task's own output folder, and whatever the app's .funcignore names, as
+# Azure's own packager leaves them out. It is written to
+# .planton-package/app.zip in the workspace for package-push.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: azure-functions-package
+spec:
+  description: >-
+    Install an Azure Functions app's dependencies for Linux x64 in its
+    runtime's layout, run its build, and zip it for Flex Consumption.
+  params:
+    - name: project-root
+      type: string
+      description: Relative path to the app's root (where host.json lives, or its project file) inside the cloned repo.
+      default: "."
+    - name: runtime
+      type: string
+      description: The app's runtime, in Azure's words (node, python, dotnet-isolated, java, powershell, custom).
+    - name: runtime-version
+      type: string
+      description: The runtime version, as Azure spells it (22, 3.12, 8.0, 21, 7.4).
+    - name: build-command
+      type: string
+      description: A command run in the project root after the dependency install; empty runs the runtime's own build, if any.
+      default: ""
+    - name: build-image
+      type: string
+      description: The image the install and build run in, chosen by the pipeline for the runtime and pinned by digest.
+  workspaces:
+    - name: source
+      description: The cloned repository.
+
+  steps:
+    - name: install
+      image: "$(params.build-image)"
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: FUNCTIONS_RUNTIME
+          value: "$(params.runtime)"
+        - name: FUNCTIONS_RUNTIME_VERSION
+          value: "$(params.runtime-version)"
+        - name: FUNCTIONS_BUILD_COMMAND
+          value: "$(params.build-command)"
+        - name: CI
+          value: "true"
+        - name: COREPACK_ENABLE_DOWNLOAD_PROMPT
+          value: "0"
+        - name: DOTNET_CLI_TELEMETRY_OPTOUT
+          value: "1"
+        - name: DOTNET_NOLOGO
+          value: "1"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+
+        repo="$(cd "$SOURCE_PATH" && pwd -P)"
+        project="$(cd "$SOURCE_PATH/$PROJECT_ROOT" && pwd -P)"
+        case "$project/" in
+          "$repo"/*) ;;
+          *) echo "The project root '$PROJECT_ROOT' resolves outside the repository." >&2; exit 1 ;;
+        esac
+        out="$repo/.planton-package"
+        rm -rf "$out"
+        mkdir -p "$out"
+        app="$project"
+
+        build_command() {
+          [[ -z "$FUNCTIONS_BUILD_COMMAND" ]] && return 0
+          echo "Running the build command: $FUNCTIONS_BUILD_COMMAND"
+          (cd "$project" && bash -c "$FUNCTIONS_BUILD_COMMAND")
+        }
+
+        case "$FUNCTIONS_RUNTIME" in
+          node)
+            dir="$project"
+            lock=""
+            while [[ -z "$lock" ]]; do
+              for candidate in package-lock.json pnpm-lock.yaml yarn.lock; do
+                if [[ -f "$dir/$candidate" ]]; then lock="$candidate"; break; fi
+              done
+              [[ -n "$lock" || "$dir" == "$repo" ]] && break
+              dir="$(dirname "$dir")"
+            done
+            if [[ -z "$lock" ]]; then
+              echo "No lockfile (package-lock.json, pnpm-lock.yaml, yarn.lock) between the project root '$PROJECT_ROOT' and the repository root. Planton installs exactly what the app locked: commit the lockfile your package manager writes." >&2
+              exit 1
+            fi
+            cd "$dir"
+            echo "Installing from ${dir#"$repo"}/$lock"
+            case "$lock" in
+              package-lock.json) npm ci --no-audit --no-fund ;;
+              pnpm-lock.yaml) corepack pnpm install --frozen-lockfile ;;
+              yarn.lock)
+                if grep -q '^__metadata:' yarn.lock; then corepack yarn install --immutable; else corepack yarn install --frozen-lockfile; fi ;;
+            esac
+            cd "$project"
+            if [[ -n "$FUNCTIONS_BUILD_COMMAND" ]]; then
+              build_command
+            elif node -e 'process.exit(require("./package.json").scripts?.build ? 0 : 1)' 2>/dev/null; then
+              echo "Running the package's build script"
+              case "$lock" in
+                pnpm-lock.yaml) corepack pnpm run build ;;
+                yarn.lock) corepack yarn run build ;;
+                *) npm run build ;;
+              esac
+            fi
+            # The app ships its production dependencies only.
+            cd "$dir"
+            case "$lock" in
+              package-lock.json) npm prune --omit=dev --no-audit --no-fund ;;
+              pnpm-lock.yaml) corepack pnpm prune --prod ;;
+              yarn.lock)
+                if grep -q '^__metadata:' yarn.lock; then
+                  echo "Yarn 2 and later keep development dependencies in the package: it has no prune."
+                else
+                  corepack yarn install --frozen-lockfile --production
+                fi ;;
+            esac
+            ;;
+          python)
+            if [[ -f "$project/requirements.txt" ]]; then
+              echo "Installing Linux x64 wheels for Python $FUNCTIONS_RUNTIME_VERSION from requirements.txt"
+              uv pip install \
+                --target "$project/.python_packages/lib/site-packages" \
+                --python-version "$FUNCTIONS_RUNTIME_VERSION" \
+                --python-platform x86_64-manylinux_2_28 \
+                --only-binary :all: \
+                --requirement "$project/requirements.txt" || {
+                  echo "A requirement has no Linux x64 wheel for Python $FUNCTIONS_RUNTIME_VERSION (above). Flex runs only what the package holds, so every dependency must install as a published wheel: pin a version that publishes one." >&2
+                  exit 1
+                }
+            else
+              echo "No requirements.txt: the app installs no dependencies."
+            fi
+            build_command
+            ;;
+          dotnet-isolated)
+            shopt -s nullglob
+            projects=("$project"/*.csproj "$project"/*.fsproj)
+            if [[ ${#projects[@]} -ne 1 ]]; then
+              echo "The project root '$PROJECT_ROOT' must hold exactly one .csproj or .fsproj, the function app's own; it holds ${#projects[@]}." >&2
+              exit 1
+            fi
+            build_command
+            dotnet publish "${projects[0]}" --configuration Release --runtime linux-x64 --self-contained false --output "$out/publish"
+            app="$out/publish"
+            ;;
+          java)
+            cd "$project"
+            if [[ -f pom.xml ]]; then
+              build_command
+              mvn --batch-mode --no-transfer-progress -DskipTests package
+              staging=(target/azure-functions/*/)
+            elif [[ -f build.gradle || -f build.gradle.kts ]]; then
+              if [[ ! -x ./gradlew ]]; then
+                echo "A Gradle app builds with its own wrapper: commit gradlew and gradle/wrapper." >&2
+                exit 1
+              fi
+              build_command
+              ./gradlew --no-daemon azureFunctionsPackage
+              staging=(build/azure-functions/*/)
+            else
+              echo "The project root '$PROJECT_ROOT' holds no pom.xml or build.gradle: a Java function app builds with the Azure Functions Maven or Gradle plugin." >&2
+              exit 1
+            fi
+            if [[ ${#staging[@]} -ne 1 || ! -d "${staging[0]}" ]]; then
+              echo "The build left no single Azure Functions staging folder (target/azure-functions/<app>/ or build/azure-functions/<app>/): configure the azure-functions plugin's package step." >&2
+              exit 1
+            fi
+            app="$project/${staging[0]%/}"
+            ;;
+          powershell)
+            build_command
+            ;;
+          custom)
+            if [[ -z "$FUNCTIONS_BUILD_COMMAND" ]]; then
+              echo "A custom handler names the build command that compiles its handler (for example: GOOS=linux GOARCH=amd64 go build -o handler)." >&2
+              exit 1
+            fi
+            build_command
+            ;;
+          *)
+            echo "Azure Functions has no runtime named '$FUNCTIONS_RUNTIME' on Flex Consumption (node, python, dotnet-isolated, java, powershell, custom)." >&2
+            exit 1
+            ;;
+        esac
+
+        printf '%s' "$app" > "$out/app-root"
+
+    # Zip the app. Planton's own script, in Planton's own image: it reads
+    # the folder the install left and writes nothing but the zip.
+    - name: zip
+      image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim@sha256:531f855bda2c73cd6ef67d56b733b357cea384185b3022bd09f05e002cd144ca
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+      script: |
+        #!/usr/bin/env python3
+        import fnmatch, os, stat, sys, zipfile
+
+        repo = os.path.realpath(os.environ["SOURCE_PATH"])
+        out = os.path.join(repo, ".planton-package")
+        with open(os.path.join(out, "app-root")) as f:
+            app = f.read()
+
+        if not os.path.isfile(os.path.join(app, "host.json")):
+            sys.exit("The app has no host.json at its root (%s): Azure Functions reads the app's "
+                     "configuration from it, and Flex refuses a package without it." % os.path.relpath(app, repo))
+
+        ignored = [".git", ".vscode", "local.settings.json", ".planton-package", ".funcignore"]
+        funcignore = os.path.join(app, ".funcignore")
+        if os.path.isfile(funcignore):
+            with open(funcignore) as f:
+                ignored += [line.strip().rstrip("/") for line in f if line.strip() and not line.startswith("#")]
+
+        def left_out(rel):
+            parts = rel.split("/")
+            return any(fnmatch.fnmatch(rel, p) or fnmatch.fnmatch(parts[0], p) or p in parts for p in ignored)
+
+        target = os.path.join(out, "app.zip")
+        count = 0
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+            for root, dirs, files in os.walk(app):
+                dirs.sort()
+                for name in sorted(files):
+                    path = os.path.join(root, name)
+                    rel = os.path.relpath(path, app).replace(os.sep, "/")
+                    if left_out(rel) or not os.path.isfile(path):
+                        continue
+                    info = zipfile.ZipInfo.from_file(path, rel)
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    info.external_attr = (stat.S_IMODE(os.stat(path).st_mode) | stat.S_IFREG) << 16
+                    with open(path, "rb") as src:
+                        archive.writestr(info, src.read())
+                    count += 1
+        if count == 0:
+            sys.exit("The package holds no files.")
+        print("Packaged %d files, %.1f MB, from %s" % (count, os.path.getsize(target) / 1e6, os.path.relpath(app, repo) or "."))

@@ -16,6 +16,7 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
+	awse2e "github.com/plantonhq/planton/catalog/aws/aa_e2e"
 	azuree2e "github.com/plantonhq/planton/catalog/azure/aa_e2e"
 	"github.com/plantonhq/planton/e2e/framework/discovery"
 	"github.com/plantonhq/planton/e2e/framework/provider"
@@ -77,8 +78,18 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 
+	// A Function App's package scenario stages its zip from a registry, a
+	// private ECR repository in the harness's AWS account: the runner deploys
+	// that prerequisite from the AWS catalog and verifies it with this
+	// harness, set up (the ambient AWS credentials, AWS_PROFILE) only when a
+	// scenario that composes it runs.
+	runner.RegisterDependencyHarness("aws", awse2e.NewHarness())
+
 	code := m.Run()
 
+	if err := runner.TeardownDependencyHarnesses(ctx); err != nil {
+		fmt.Fprintf(os.Stderr, "warning: failed to teardown dependency harnesses: %v\n", err)
+	}
 	if err := testHarness.Teardown(ctx); err != nil {
 		fmt.Fprintf(os.Stderr, "warning: failed to teardown Azure harness: %v\n", err)
 	}

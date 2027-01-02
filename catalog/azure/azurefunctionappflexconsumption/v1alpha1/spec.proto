@@ -372,13 +372,15 @@ message AzureFunctionAppFlexConsumptionSpec {
   //
   // Before the engine runs, the deploy machine pulls it with its own
   // registry credentials (`docker login` or a credential helper; on the
-  // platform, the service's registry connection), and the module publishes
-  // it to the app through the publishing endpoint (zip deploy), which
-  // places it in the deployment container. A new digest publishes again;
-  // the same digest plans no change. Flex has no deployment slots: the
-  // package is live as soon as it is published. Azure never returns it,
-  // so an import leaves it unset, and the next apply that names one
-  // publishes it.
+  // platform, the service's registry connection). Right after the apply,
+  // the deploy publishes it to the app through Azure's deployment API
+  // (OneDeploy), signed in as the identity the apply used, so basic-auth
+  // publishing can stay off. Azure's deployment record names the digest:
+  // a publish finds the app already running it and sends nothing, so only
+  // a new digest deploys. Flex has no deployment slots: the package is
+  // live once Azure reports the deployment succeeded. Azure never returns
+  // the package, so an import leaves it unset, and the next apply that
+  // names one publishes it.
   dev.planton.shared.ocipackage.v1.OciPackage package = 30;
 
   // App Service built-in authentication (Easy Auth v2). When enabled,

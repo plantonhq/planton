@@ -29,6 +29,7 @@ go_test(
     deps = [
         "//shared",
         "//shared/foreignkey/v1:foreignkey",
+        "//shared/ocipackage/v1:ocipackage",
         "@build_buf_go_protovalidate//:protovalidate",
         "@com_github_onsi_ginkgo_v2//:ginkgo",
         "@com_github_onsi_gomega//:gomega",

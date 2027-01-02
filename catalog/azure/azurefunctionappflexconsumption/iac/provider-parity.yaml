@@ -56,13 +56,6 @@ resources:
         arg: storage_container_endpoint
       - spec: spec.storage_container_name
         arg: storage_container_endpoint
-      # The package staged from its OCI registry is the local zip the
-      # provider publishes, at the path the staging step writes
-      # (pkg/iac/stagedassets), named by its digest.
-      - spec: spec.package.repository
-        arg: zip_deploy_file
-      - spec: spec.package.digest
-        arg: zip_deploy_file
       # Each setting is a name with one source; the module renders the map
       # App Service takes (a Key Vault source as an App Service Key Vault
       # reference, a secret as a sensitive value).
@@ -75,6 +68,12 @@ resources:
       - spec: spec.app_settings.value_from_key_vault.key_vault_secret_id
         arg: app_settings
     exclusions:
+      # The provider's zip deploy posts to Azure's older zip deploy endpoint,
+      # which Flex refuses ("waiting for deployment service to be ready:
+      # 404 Not Found", proven live); spec.package is published through
+      # OneDeploy after the apply instead (pkg/iac/packagepublish).
+      - arg: zip_deploy_file
+        reason: Flex refuses the provider's zip deploy; spec.package is published through OneDeploy after the apply by the deploy step (pkg/iac/packagepublish)
       # Single legal value ("blobContainer" is the vocabulary's only
       # token) -- the spec omits the choice that isn't one; both engines
       # send the constant.
@@ -95,4 +94,10 @@ resources:
       # (only the flatten could read a value some other client set).
       - arg: site_config.container_registry_managed_identity_client_id
         reason: dead write on this resource -- the flex expand never sends it; the ACR managed-identity toggle is modeled
-
+specExclusions:
+  # The code package reaches the app through Azure's OneDeploy API right after
+  # the apply (pkg/iac/packagepublish), not through a provider argument.
+  - field: spec.package.repository
+    reason: published after the apply through OneDeploy by the deploy step (pkg/iac/packagepublish); no provider argument carries it
+  - field: spec.package.digest
+    reason: published after the apply through OneDeploy by the deploy step (pkg/iac/packagepublish); no provider argument carries it

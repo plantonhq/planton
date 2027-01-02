@@ -25,6 +25,7 @@ func main() {
 	dir := flag.String("dir", "", "the folder to package as one zip")
 	tag := flag.String("tag", "e2e", "the tag to push under")
 	output := flag.String("output", "", "the setup output file to append PACKAGE_REPOSITORY and PACKAGE_DIGEST to")
+	suffix := flag.String("variable-suffix", "", "appended to both variable names, so one setup script can publish a second package (PACKAGE_DIGEST_V2)")
 	flag.Parse()
 	if *region == "" || *repositoryName == "" || *dir == "" || *output == "" {
 		fmt.Fprintln(os.Stderr, "ocipush: --region, --repository-name, --dir and --output are required")
@@ -45,7 +46,7 @@ func main() {
 		fail(err)
 	}
 	defer f.Close()
-	if _, err := fmt.Fprintf(f, "PACKAGE_REPOSITORY=%s\nPACKAGE_DIGEST=%s\n", repository, digest); err != nil {
+	if _, err := fmt.Fprintf(f, "PACKAGE_REPOSITORY%[3]s=%[1]s\nPACKAGE_DIGEST%[3]s=%[2]s\n", repository, digest, *suffix); err != nil {
 		fail(err)
 	}
 	fmt.Printf("[setup] pushed %s@%s\n", repository, digest)

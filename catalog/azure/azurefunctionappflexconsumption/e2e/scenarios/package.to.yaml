@@ -1,0 +1,53 @@
+# The package scenario's second act: a different digest of the same app (one
+# file added), with basic-auth publishing turned off. The zip deploy must
+# republish on the new path the digest names, and the act shows whether it
+# can publish without basic auth.
+apiVersion: azure.planton.dev/v1alpha1
+kind: AzureFunctionAppFlexConsumption
+metadata:
+  name: planton-oss-e2e-azurefunctionappflexconsumption-package
+  id: planton-oss-e2e-azurefunctionappflexconsumption-package
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: azurefunctionappflexconsumption
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-prerequisites: "catalog/azure/azurefunctionappflexconsumption/e2e/minimal-plan.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/minimal-account.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/minimal-container.yaml,catalog/azure/azurefunctionappflexconsumption/e2e/package-repo.yaml"
+    planton.dev/e2e-second-act: package.yaml
+    planton.dev/e2e-expect-upgrade: in-place
+  tags:
+    - planton-e2e
+spec:
+  region: centralus
+  resourceGroup:
+    valueFrom:
+      name: planton-oss-e2e-azure-fixture-rg
+  functionAppName: pltn-oss-e2e-azflex-pkg
+  servicePlanId:
+    valueFrom:
+      name: planton-oss-e2e-flex-plan-min
+  storageBlobEndpoint:
+    valueFrom:
+      name: planton-oss-e2e-flex-fixture-account
+  storageContainerName:
+    valueFrom:
+      name: planton-oss-e2e-flex-fixture-container
+  storageAuthenticationType: STORAGE_ACCOUNT_CONNECTION_STRING
+  storageAccessKey:
+    valueFrom:
+      name: planton-oss-e2e-flex-fixture-account
+  runtimeName: NODE
+  runtimeVersion: "22"
+  instanceMemoryInMb: 2048
+  maximumInstanceCount: 40
+  package:
+    repository: ${E2E_SETUP:PACKAGE_REPOSITORY}
+    digest: ${E2E_SETUP:PACKAGE_DIGEST_V2}
+  webdeployPublishBasicAuthenticationEnabled: false
+  httpsOnly: true
+  siteConfig:
+    minimumTlsVersion: TLS_1_2
+  tags:
+    e2e-suite: azure

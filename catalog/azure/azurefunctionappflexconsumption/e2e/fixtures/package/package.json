@@ -1,0 +1,9 @@
+{
+  "name": "planton-e2e-flex-package",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/functions/*.js",
+  "dependencies": {
+    "@azure/functions": "^4.7.0"
+  }
+}

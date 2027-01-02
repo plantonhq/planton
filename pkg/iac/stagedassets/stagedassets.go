@@ -3,10 +3,11 @@
 //
 // Some provider arguments take a local path and upload what is there: a
 // Cloudflare Worker's static assets are read from assets.directory during plan
-// and apply, a Lambda function's zip from filename, a Function App's
-// deployment zip from zip_deploy_file. A build that ran somewhere else (a CI
-// job, a Service Hub pipeline) cannot hand the engine a file on the deploy
-// machine, so the kind's spec names where the files live instead, and this
+// and apply, a Lambda function's zip from filename. (A Flex Consumption
+// Function App's package is staged here too, and published after the apply by
+// pkg/iac/packagepublish, because its provider can't upload it.) A build that
+// ran somewhere else (a CI job, a Service Hub pipeline) cannot hand the engine
+// a file on the deploy machine, so the kind's spec names where the files live instead, and this
 // package puts them in place. Two sources exist:
 //
 //   - An object storage folder (CloudflareWorker spec.assets.r2), downloaded

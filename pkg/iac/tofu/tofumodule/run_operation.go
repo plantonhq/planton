@@ -10,6 +10,7 @@ import (
 
 	"github.com/pkg/errors"
 	"github.com/plantonhq/planton/pkg/failure"
+	"github.com/plantonhq/planton/pkg/iac/packagepublish"
 	"github.com/plantonhq/planton/pkg/iac/stagedassets"
 	"github.com/plantonhq/planton/pkg/iac/tofu/generators"
 	"github.com/plantonhq/planton/pkg/iac/tofu/tofuprocess"
@@ -106,17 +107,28 @@ func RunOperation(
 	// the engine raises before its JSON stream starts exists only on stderr,
 	// so a failed command carries that text too.
 	if isJsonOutput {
-		err := streamCommandJSONOutput(binaryName, cmd, jsonLogEventsChan)
-		return failure.Annotate(withStderr(err, diagnostics.String()), diagnostics.String())
+		if err := streamCommandJSONOutput(binaryName, cmd, jsonLogEventsChan); err != nil {
+			return failure.Annotate(withStderr(err, diagnostics.String()), diagnostics.String())
+		}
+	} else {
+		// Otherwise stream stdout directly to the console.
+		cmd.Stdout = os.Stdout
+		if err := cmd.Run(); err != nil {
+			return failure.Annotate(
+				errors.Wrapf(err, "failed to execute %s command %s", binaryName, cmd.String()),
+				diagnostics.String())
+		}
 	}
 
-	// Otherwise stream stdout directly to the console.
-	cmd.Stdout = os.Stdout
-	if err := cmd.Run(); err != nil {
-		return failure.Annotate(
-			errors.Wrapf(err, "failed to execute %s command %s", binaryName, cmd.String()),
-			diagnostics.String())
+	// A kind whose provider can't upload its package (a Flex Consumption
+	// Function App) has it published right after a successful apply, signed
+	// in as the engine was (see packagepublish).
+	if terraformOperation == terraform.TerraformOperationType_apply && !isDestroyPlan {
+		return packagepublish.Publish(ctx, packagepublish.Request{
+			Target:  manifestObject,
+			WorkDir: modulePath,
+			Azure:   packagepublish.AzureSignInFromEnv(providerConfigEnvVars),
+		})
 	}
-
 	return nil
 }

@@ -15,8 +15,13 @@ spec:
   # on both scenarios, including the write-only class (storage key,
   # zip_deploy_file, app_service_logs). Always-ready pool billed only
   # for lane minutes; both engines ~8-10 min/scenario, effectively $0.
-  # Offline-proven with reasons: user-assigned storage-auth, auth v2
-  # IdP arms, zip_deploy_file, VNet integration.
+  # Offline-proven with reasons: auth v2 IdP arms, VNet integration.
+  # THIRD scenario `package` (2027-01-02): a Node app zip pushed to a
+  # fixture ECR repository, staged, and published right after the apply
+  # through OneDeploy (pkg/iac/packagepublish: azurerm's zip_deploy_file
+  # fails on Flex, "404 Not Found" from the deployment service); the
+  # verifier waits for Azure to register the app's function. Its second
+  # act publishes a new digest with basic-auth publishing turned off.
   tier: 1
   status: green
   validated_provisioners: [pulumi, terraform]

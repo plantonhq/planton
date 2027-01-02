@@ -4,7 +4,6 @@ import (
 	"github.com/pkg/errors"
 	azurefunctionappflexconsumptionv1alpha1 "github.com/plantonhq/planton/catalog/azure/azurefunctionappflexconsumption/v1alpha1"
 	"github.com/plantonhq/planton/pkg/iac/pulumi/pulumimodule/provider/azure/pulumiazureprovider"
-	"github.com/plantonhq/planton/pkg/iac/stagedassets/stagedpath"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
 	"github.com/pulumi/pulumi-azure/sdk/v6/go/azure/appservice"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -147,16 +146,6 @@ func Resources(ctx *pulumi.Context, iacInput *azurefunctionappflexconsumptionv1a
 	}
 	functionAppArgs.WebdeployPublishBasicAuthenticationEnabled = pulumi.BoolPtr(webdeployBasicAuth)
 
-	// The code package: the zip the deploy machine staged from its OCI
-	// registry before the program ran, at the path stagedpath.PackagePath
-	// names. The digest is in the path, so a new package is a new path, and
-	// the provider publishes exactly when zip_deploy_file's value changes.
-	// The program only names the path; the provider reads the file when it
-	// publishes, never on a destroy. Mirrors the OpenTofu module's
-	// package_path local.
-	if spec.Package != nil {
-		functionAppArgs.ZipDeployFile = pulumi.StringPtr(stagedpath.PackagePath(spec.Package.GetDigest()))
-	}
 
 	// App settings (auth provider secrets referenced by setting name land
 	// here too), and the host's storage connection in identity modes.

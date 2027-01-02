@@ -1,0 +1,41 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "packagepublish",
+    srcs = [
+        "azure_clients.go",
+        "azure_flex.go",
+        "azure_signin.go",
+        "iacinput.go",
+        "packagepublish.go",
+    ],
+    importpath = "github.com/plantonhq/planton/pkg/iac/packagepublish",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//catalog/azure",
+        "//catalog/azure/azurefunctionappflexconsumption/v1alpha1",
+        "//pkg/iac/stagedassets/stagedpath",
+        "//pkg/protobufyaml",
+        "@com_github_azure_azure_sdk_for_go_sdk_azcore//:azcore",
+        "@com_github_azure_azure_sdk_for_go_sdk_azcore//arm",
+        "@com_github_azure_azure_sdk_for_go_sdk_azcore//policy",
+        "@com_github_azure_azure_sdk_for_go_sdk_azcore//runtime",
+        "@com_github_azure_azure_sdk_for_go_sdk_azidentity//:azidentity",
+        "@com_github_pkg_errors//:errors",
+        "@in_gopkg_yaml_v3//:yaml_v3",
+        "@org_golang_google_protobuf//encoding/protojson",
+        "@org_golang_google_protobuf//proto",
+    ],
+)
+
+go_test(
+    name = "packagepublish_test",
+    srcs = ["azure_flex_test.go"],
+    embed = [":packagepublish"],
+    deps = [
+        "//catalog/azure/azurefunctionappflexconsumption/v1alpha1",
+        "//pkg/iac/stagedassets/stagedpath",
+        "//shared/foreignkey/v1:foreignkey",
+        "//shared/ocipackage/v1:ocipackage",
+    ],
+)

@@ -152,7 +152,7 @@ These are the most important decisions when configuring a flex app. Explore the 
 
 **Secrets: a value, a copy, or a Key Vault reference** — each app setting has one source: `value`, `secretValue`, or `valueFromKeyVault`, which the module writes as a Key Vault reference the app reads itself. A Flex app reads Key Vault with its system-assigned identity, so a Key Vault setting turns that identity on; give it Key Vault Secrets User on the vault (the platform does this after each apply, and restarts the app until its references resolve).
 
-**Shipping code** — `package` names a zip in an OCI registry by repository and digest; the deploy machine pulls it and the module publishes it. A new digest publishes again, and Flex has no slots: a published package is live at once.
+**Shipping code** — `package` names a zip in an OCI registry by repository and digest; the deploy machine pulls it, and right after the apply the deploy publishes it through Azure's deployment API (OneDeploy), signed in as the apply was, so basic-auth publishing can stay off. Azure's deployment record names the digest, so only a new digest publishes. Flex has no deployment slots: the package is live once Azure reports its deployment succeeded.
 
 **Always-ready pools are the only idle cost — and the only cold-start cure** — everything else bills per execution. Each `alwaysReady` entry keeps N instances warm for a scope (`http`, `durable`, `blob`, or `function:{name}`) and bills for their uptime. The counts' sum must stay within `maximumInstanceCount` (Azure enforces this at apply time — a sum rule manifest validation cannot express). Azure lower-cases pool names on save.
 

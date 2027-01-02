@@ -59,10 +59,6 @@ resource "azurerm_function_app_flex_consumption" "main" {
   # deployment.
   webdeploy_publish_basic_authentication_enabled = var.spec.webdeploy_publish_basic_authentication_enabled
 
-  # The staged package, published through the publishing endpoint on
-  # create and whenever the path (its digest) changes.
-  zip_deploy_file = local.package_path
-
   app_settings = local.merged_app_settings
 
   tags = local.final_tags

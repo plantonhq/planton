@@ -14,7 +14,6 @@ go_library(
         "//catalog/azure/azurefunctionappflexconsumption/v1alpha1",
         "//pkg/iac/pulumi/pulumimodule/provider/azure/azuretagkeys",
         "//pkg/iac/pulumi/pulumimodule/provider/azure/pulumiazureprovider",
-        "//pkg/iac/stagedassets/stagedpath",
         "//shared/catalogkind",
         "//shared/foreignkey/v1:foreignkey",
         "@com_github_pkg_errors//:errors",

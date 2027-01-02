@@ -1,0 +1,73 @@
+# The package-push task: a code package pushed to the service's registry as
+# an OCI artifact, the one task of a package track that holds the registry
+# credential. It runs only Planton's own script over the zip an earlier task
+# left at .planton-package/app.zip, never the team's code.
+#
+# What it pushes is the shape every deploy stages (the open-source
+# pkg/iac/stagedassets): an OCI image manifest with an artifact type, the
+# empty config (exactly "{}", which Amazon ECR insists on), and one layer,
+# the zip. It is pushed to the reference the platform passes (the service's
+# repository, tagged with the commit), and the results name it by its
+# manifest's digest, which is what a deploy pins, so pushing the tag again
+# never changes what runs.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: package-push
+spec:
+  description: >-
+    Push the zip an earlier task built to the service's registry as a
+    single-layer OCI artifact, and return its digest.
+  params:
+    - name: reference
+      type: string
+      description: Where to push, repository and tag (registry/repository:commit), as the platform names the service's build output.
+  workspaces:
+    - name: source
+      description: The workspace holding .planton-package/app.zip.
+    - name: registry-credentials
+      description: The registry sign-in, a Docker config file named .dockerconfigjson. Bound to this task alone.
+  results:
+    - name: package-digest
+      description: The pushed artifact's manifest digest (sha256:...), what a deploy names the package by.
+    - name: package-sha256
+      description: The zip's own sha256, hex.
+    - name: package-size
+      description: The zip's size in bytes.
+  stepTemplate:
+    computeResources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+  steps:
+    - name: push
+      image: ghcr.io/oras-project/oras:v1.2.3@sha256:63266a046d1cf5ebebb1461733ed7548148f122e0d422096e177cfa70b521cb1
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: REGISTRY_CONFIG
+          value: "$(workspaces.registry-credentials.path)/.dockerconfigjson"
+        - name: PACKAGE_REFERENCE
+          value: "$(params.reference)"
+      script: |
+        #!/bin/sh
+        set -eu
+        cd "$SOURCE_PATH/.planton-package"
+        if [ ! -f app.zip ]; then
+          echo "No package was built for this runtime and version, so there is nothing to push: the service's runtime has no build on this track." >&2
+          exit 1
+        fi
+        if [ -z "$PACKAGE_REFERENCE" ]; then
+          echo "The service names no registry, so the package has nowhere to go: set build.registry." >&2
+          exit 1
+        fi
+        digest="$(oras push --registry-config "$REGISTRY_CONFIG" \
+          "$PACKAGE_REFERENCE" app.zip:application/zip \
+          --format go-template='{{.digest}}')"
+        printf '%s' "$digest" > "$(results.package-digest.path)"
+        sha256sum app.zip | cut -d' ' -f1 | tr -d '\n' > "$(results.package-sha256.path)"
+        stat -c %s app.zip | tr -d '\n' > "$(results.package-size.path)"
+        echo "Pushed $PACKAGE_REFERENCE@$digest"
