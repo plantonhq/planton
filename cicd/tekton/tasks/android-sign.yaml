@@ -1,0 +1,130 @@
+# The android track's signing task: the unsigned release bundle the build
+# left is signed with the team's upload key, the key Google Play knows the
+# app's uploads by.
+#
+# Why signing is its own task: the build runs the team's code, and the
+# team's code must never see the upload key. This is the only task bound to
+# the upload-key workspace, and it runs no customer code: only the script
+# below, over the bundle the build left, which it treats as data. Any
+# signature already in the bundle is stripped first, so what Play receives
+# is signed by the upload key alone.
+#
+# The passwords are read by keytool and jarsigner from their files
+# (-storepass:file, -keypass:file) and never pass through this script's
+# arguments or its log.
+#
+# Android builds run on amd64 machines; the runner places the track's pods.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: android-sign
+spec:
+  description: >-
+    Sign the release bundle with the team's upload key, after stripping any
+    signature it carries, and report the key's certificate fingerprints.
+  params:
+    - name: key-alias
+      type: string
+      description: The alias of the upload key inside the keystore.
+  workspaces:
+    - name: source
+      description: The cloned repository, with the build's .android-out.
+    - name: upload-key
+      description: >-
+        The upload key: files keystore, store-password and key-password
+        (optional; missing or empty means the store password, as a PKCS12
+        keystore has one password).
+  results:
+    - name: signer-sha256
+      description: The upload key certificate's SHA-256 fingerprint, colon-separated hex.
+    - name: signer-sha1
+      description: The upload key certificate's SHA-1 fingerprint, colon-separated hex.
+
+  # A light task sizes itself, so a build's size never applies to it.
+  stepTemplate:
+    computeResources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+  steps:
+    - name: sign
+      image: cimg/android:2026.12.1-node@sha256:4a6556065fdf43424887fc76a056223b7d931610e01d7032d1d24b52d6197082
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: UPLOAD_KEY_PATH
+          value: "$(workspaces.upload-key.path)"
+        - name: KEY_ALIAS
+          value: "$(params.key-alias)"
+        - name: SIGNER_SHA256_RESULT
+          value: "$(results.signer-sha256.path)"
+        - name: SIGNER_SHA1_RESULT
+          value: "$(results.signer-sha1.path)"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        out="$SOURCE_PATH/.android-out"
+        key="$UPLOAD_KEY_PATH"
+        refuse() { echo "$1" >&2; exit 1; }
+
+        [[ -f "$out/unsigned.aab" && ! -L "$out/unsigned.aab" ]] || refuse "The build left no release bundle at .android-out/unsigned.aab to sign."
+        [[ -n "$KEY_ALIAS" ]] || refuse "The service names no key alias (build.android.signing.keyAlias), so Planton does not know which key in the keystore signs the app."
+        [[ -s "$key/keystore" ]] || refuse "The upload key's keystore file is missing or empty: the File secret build.android.signing.keystore names should hold the keystore (.jks or .p12)."
+        [[ -s "$key/store-password" ]] || refuse "The upload key's store password is missing or empty: build.android.signing.storePassword should name the secret holding it."
+        keypass="$key/key-password"
+        [[ -s "$keypass" ]] || keypass="$key/store-password"
+
+        work="$(mktemp -d)"
+        trap 'rm -rf "$work"' EXIT
+
+        # The keystore opens, and holds a key under the alias.
+        if ! keytool -list -keystore "$key/keystore" -storepass:file "$key/store-password" > "$work/list" 2>&1; then
+          if grep -qiE 'password|tampered' "$work/list"; then
+            refuse "The store password does not open the upload keystore. Check the secret build.android.signing.storePassword names."
+          fi
+          refuse "keytool could not read the upload keystore ($(head -n 1 "$work/list")). The File secret should hold a JKS or PKCS12 keystore."
+        fi
+        if ! keytool -list -alias "$KEY_ALIAS" -keystore "$key/keystore" -storepass:file "$key/store-password" >/dev/null 2>&1; then
+          aliases="$(sed -n -E 's/^([^,]+), .*, (PrivateKeyEntry|trustedCertEntry),.*$/\1/p' "$work/list" | paste -sd ',' - | sed 's/,/, /g')"
+          refuse "The upload keystore holds no key named '$KEY_ALIAS'; it holds: ${aliases:-no keys}. Set build.android.signing.keyAlias to the upload key's alias."
+        fi
+
+        # The certificate Play knows the upload key by.
+        if ! keytool -exportcert -alias "$KEY_ALIAS" -keystore "$key/keystore" -storepass:file "$key/store-password" -file "$work/cert.der" > "$work/export.log" 2>&1; then
+          refuse "keytool could not read the certificate of the key '$KEY_ALIAS' ($(grep -m 1 -i error "$work/export.log" || head -n 1 "$work/export.log"))."
+        fi
+        fingerprint() { "$1" "$work/cert.der" | cut -d ' ' -f 1 | tr 'a-f' 'A-F' | sed -E 's/(..)/\1:/g; s/:$//'; }
+        sha256="$(fingerprint sha256sum)"
+        sha1="$(fingerprint sha1sum)"
+
+        # Any signature the build left is stripped, so the upload key is the
+        # bundle's one signer.
+        cp "$out/unsigned.aab" "$work/app.aab"
+        mapfile -t signatures < <(unzip -Z1 "$work/app.aab" | grep -E '^META-INF/([^/]+\.(SF|RSA|DSA|EC)|SIG-[^/]+|MANIFEST\.MF)$' || true)
+        if [[ "${#signatures[@]}" -gt 0 ]]; then
+          zip -q -d "$work/app.aab" "${signatures[@]}"
+          echo "Stripped the signature files the build left: ${signatures[*]}"
+        fi
+
+        if ! jarsigner -keystore "$key/keystore" -storepass:file "$key/store-password" -keypass:file "$keypass" \
+            -signedjar "$work/signed.aab" "$work/app.aab" "$KEY_ALIAS" > "$work/sign.log" 2>&1; then
+          if grep -qiE 'recover key|password|not a private key' "$work/sign.log"; then
+            refuse "The key password does not open the key '$KEY_ALIAS'. Check the secret build.android.signing.keyPassword names, or leave it empty when the key shares the store password."
+          fi
+          cat "$work/sign.log" >&2
+          refuse "jarsigner could not sign the bundle with the key '$KEY_ALIAS'."
+        fi
+        if ! jarsigner -verify "$work/signed.aab" > "$work/verify.log" 2>&1 || ! grep -q 'jar verified' "$work/verify.log"; then
+          cat "$work/verify.log" >&2
+          refuse "The signed bundle does not verify."
+        fi
+
+        mv "$work/signed.aab" "$out/app.aab"
+        printf '%s' "$sha256" > "$SIGNER_SHA256_RESULT"
+        printf '%s' "$sha1" > "$SIGNER_SHA1_RESULT"
+        echo "Signed with the upload key '$KEY_ALIAS'"
+        echo "  SHA-256: $sha256"
+        echo "  SHA-1:   $sha1"

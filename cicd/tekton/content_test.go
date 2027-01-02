@@ -294,7 +294,7 @@ func TestContent_lightTasksSizeThemselvesAndBuildTasksTakeTheBuildsSize(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	takesTheBuildsSize := map[string]bool{"buildkit": true, "buildpacks": true, "wrangler-bundle": true}
+	takesTheBuildsSize := map[string]bool{"android-build": true, "buildkit": true, "buildpacks": true, "wrangler-bundle": true}
 	type resources struct {
 		Requests map[string]string `json:"requests"`
 		Limits   map[string]string `json:"limits"`
@@ -388,6 +388,88 @@ func TestContent_noStepIsPrivileged(t *testing.T) {
 	}
 }
 
+// The android track runs the team's code in its build task (its Gradle, its
+// Flutter plugins, its install scripts), and the team's code must never see
+// the upload key or the storage token. So android-sign is the only task the
+// track hands the upload-key workspace, app-upload the only one it hands
+// gcs-credentials, and the build declares no workspace but the source. Only
+// app-upload names the export ConfigMap, so it alone gets the cluster token.
+// The build asks for medium, the size Gradle with Flutter's 8 GB heap needs.
+func TestContent_theAndroidTrackKeepsTheKeyAndTheTokenFromTheTeamsCode(t *testing.T) {
+	raw, ok := Track("android")
+	if !ok {
+		t.Fatal("there is no android track")
+	}
+	var pipeline struct {
+		Spec struct {
+			Tasks []struct {
+				Name    string `json:"name"`
+				TaskRef struct {
+					Name string `json:"name"`
+				} `json:"taskRef"`
+				Params []struct {
+					Name  string `json:"name"`
+					Value any    `json:"value"`
+				} `json:"params"`
+				Workspaces []struct {
+					Name      string `json:"name"`
+					Workspace string `json:"workspace"`
+				} `json:"workspaces"`
+			} `json:"tasks"`
+		} `json:"spec"`
+	}
+	if err := yaml.Unmarshal(raw, &pipeline); err != nil {
+		t.Fatalf("parsing the android track: %v", err)
+	}
+	holder := map[string]string{"upload-key": "android-sign", "gcs-credentials": "app-upload"}
+	held := map[string]bool{}
+	for _, task := range pipeline.Spec.Tasks {
+		for _, ws := range task.Workspaces {
+			if want, secret := holder[ws.Workspace]; secret {
+				if task.TaskRef.Name != want {
+					t.Errorf("the android track hands %s to task %s; only %s may hold it", ws.Workspace, task.Name, want)
+				}
+				held[ws.Workspace] = true
+			}
+		}
+		for _, p := range task.Params {
+			if value, _ := p.Value.(string); value == "$(params.android-app-binary-config-map-name)" && task.TaskRef.Name != "app-upload" {
+				t.Errorf("the android track hands the export ConfigMap to task %s; only app-upload writes it", task.Name)
+			}
+		}
+	}
+	for ws := range holder {
+		if !held[ws] {
+			t.Errorf("the android track never binds %s", ws)
+		}
+	}
+	tasks, err := TaskFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var build struct {
+		Metadata struct {
+			Annotations map[string]string `json:"annotations"`
+		} `json:"metadata"`
+		Spec struct {
+			Workspaces []struct {
+				Name string `json:"name"`
+			} `json:"workspaces"`
+		} `json:"spec"`
+	}
+	if err := yaml.Unmarshal(tasks["android-build"], &build); err != nil {
+		t.Fatalf("parsing android-build: %v", err)
+	}
+	for _, ws := range build.Spec.Workspaces {
+		if ws.Name != "source" {
+			t.Errorf("android-build, which runs the team's code, declares workspace %s; it may declare the source alone", ws.Name)
+		}
+	}
+	if got := build.Metadata.Annotations["services.planton.dev/build-size"]; got != "medium" {
+		t.Errorf("android-build asks for build size %q, want medium", got)
+	}
+}
+
 // Every catalog step can be started through the CPU pin: the compiler wraps a
 // script or a command, and a step that names neither runs its image's own
 // entrypoint, which nothing can wrap.
@@ -428,7 +510,7 @@ func TestContent_everyStepCanBePinned(t *testing.T) {
 var imageTracks = []string{"buildpacks", "dockerfile", "google-function"}
 
 func TestContent_tracksAndTasksArePresent(t *testing.T) {
-	wantTracks := []string{"buildpacks", "dockerfile", "google-function", "wrangler"}
+	wantTracks := []string{"android", "buildpacks", "dockerfile", "google-function", "wrangler"}
 	if got := Tracks(); !reflect.DeepEqual(got, wantTracks) {
 		t.Fatalf("expected exactly the service build tracks %v, got %v", wantTracks, got)
 	}
@@ -436,7 +518,8 @@ func TestContent_tracksAndTasksArePresent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, stem := range []string{"git-clone", "kustomize-build", "buildkit", "buildpacks", "wrangler-bundle", "wrangler-render", "r2-upload"} {
+	for _, stem := range []string{"git-clone", "kustomize-build", "buildkit", "buildpacks", "wrangler-bundle", "wrangler-render", "r2-upload",
+		"android-build", "android-sign", "android-check", "app-upload"} {
 		if _, ok := tasks[stem]; !ok {
 			t.Fatalf("embedded task %s.yaml is missing", stem)
 		}
@@ -965,6 +1048,7 @@ func TestImages_matchTheRecordedSet(t *testing.T) {
 	want := []string{
 		"amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7e59738bd5fccbc885d131dd2d862c704766307c25d",
 		"bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17",
+		"cimg/android:2026.12.1-node@sha256:4a6556065fdf43424887fc76a056223b7d931610e01d7032d1d24b52d6197082",
 		"docker.io/library/bash:5.1.4@sha256:c523c636b722339f41b6a431b44588ab2f762c5de5ec3bd7964420ff982fb1d9",
 		"docker.io/library/busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d",
 		"ghcr.io/tektoncd-catalog/git-clone:v1.1.0@sha256:b7fe6c370322586feb555c807f3fae7ca5d62c20ebbcca987114e69366151957",
@@ -1010,6 +1094,7 @@ var reviewedLedger = []string{
 	"v22 23ee30a3f569895bc5e2a9b7ca213b84856423bd7ac7e77b10b118f79f2285f0",
 	"v23 73156eca4f2d84dd58ea76fbb7f54dbafdb02d7cbf2c264dc7747c8b120acea5",
 	"v24 087aaa01abc14cd0d9bc98ba6c36eae170628f769cb0fd7c53d9249450693e5c",
+	"v25 f1080ecf0ae6307c2959c0a0336e7d137a3b778caecaf900c406aac70be03e69",
 }
 
 func TestContent_theLedgerNeverRewritesARecordedState(t *testing.T) {

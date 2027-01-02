@@ -1,0 +1,234 @@
+# The platform's android build track: an Android app's release bundle (.aab),
+# built from the team's own project, signed by Planton with the team's upload
+# key, checked, and kept in the team's Google Cloud Storage bucket for the
+# store release. One track takes three project shapes, detected unless the
+# service names one: Flutter (a pubspec.yaml at the project root), React
+# Native (a package.json naming react-native), else native Gradle.
+#
+# Who holds what:
+#   - android-build runs the team's code (its Gradle, its install scripts, its
+#     Flutter plugins) and holds no credential. A Gradle init script clears
+#     every signing config, so the release bundle comes out unsigned.
+#   - android-sign runs only Planton's script and is the only task bound to
+#     the upload-key workspace (the keystore and its passwords).
+#   - android-check holds nothing: it reads the signed bundle and refuses it
+#     by name when its package, version code or signer is not what the
+#     service says, or a Flutter bundle lacks its plugin registrant.
+#   - app-upload runs only Planton's script and is the only task bound to
+#     the gcs-credentials workspace, a token that can only create objects
+#     under this run's prefix. It is also the only task that names an export
+#     ConfigMap, so it alone holds the run's cluster token.
+#
+# Android builds run on amd64 machines: Google ships aapt2, which every
+# Android build runs, for Linux on x86-64 only. The runner puts this track's
+# pods on amd64 nodes; the catalog names no node.
+#
+# Task references are plain Tekton name refs resolved from the embedded task
+# catalog at compile. The ConfigMap-writing task receives
+# $(context.pipelineRun.namespace) so the compiled pipeline is target-neutral.
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: android
+spec:
+  description: >
+    Build an Android app's release bundle from the team's own project, sign
+    it with the team's upload key, check it, and keep it in the team's
+    Google Cloud Storage bucket for the store release.
+  params:
+    - name: git-url
+      type: string
+      description: "The Git URL to clone"
+    - name: git-revision
+      type: string
+      description: "Git revision to checkout"
+      default: "main"
+    - name: git-branch
+      type: string
+      description: "Git branch name"
+      default: ""
+    # Supplied only when the service's build names a container registry.
+    # This track builds no image; it declares the name so such a service is
+    # never refused, and never reads it.
+    - name: image-name
+      type: string
+      description: "Unused by this track: it builds no image"
+      default: ""
+    # Supplied to every service build. An app's environments carry a store
+    # rung instead of manifests, so this track renders none and never
+    # writes this ConfigMap.
+    - name: kustomize-manifests-config-map-name
+      type: string
+      description: "Unused by this track: an app renders no manifests"
+    - name: project-root
+      type: string
+      description: "Relative path to the project's root inside the cloned repo"
+      default: "."
+    - name: sparse-checkout-directories
+      type: string
+      description: "list of comma separated directory patterns to git-clone Task's sparseCheckoutDirectories param"
+      default: ""
+    - name: kustomize-base-directory
+      type: string
+      description: "Unused by this track: an app renders no manifests"
+      default: "_kustomize"
+    - name: owner-identifier-label-key
+      type: string
+      description: Optional owner identifier label key to add to the ConfigMap
+      default: ""
+    - name: owner-identifier-label-value
+      type: string
+      description: Optional owner identifier label value
+      default: ""
+
+    # The track's own params, supplied by the platform from the service's
+    # build.android settings, its store, and its artifacts connection.
+    - name: android-project
+      type: string
+      description: "The project's shape: flutter, react_native or gradle; empty detects it"
+      default: ""
+    - name: android-module
+      type: string
+      description: "The Gradle module that builds the app (a React Native or native Gradle project)"
+      default: "app"
+    - name: android-flavor
+      type: string
+      description: "The product flavor to build; empty builds the project without a flavor"
+      default: ""
+    - name: android-version-code
+      type: string
+      description: "The version code Planton numbered this build; the bundle must carry it"
+    - name: android-package-name
+      type: string
+      description: "The package the service releases on Google Play; the bundle must carry it"
+    - name: android-key-alias
+      type: string
+      description: "The alias of the upload key inside the keystore"
+    - name: android-artifact-bucket
+      type: string
+      description: "The Google Cloud Storage bucket the signed bundle is kept in"
+    - name: android-artifact-prefix
+      type: string
+      description: "The object prefix this build's files are written under, ending in '/'"
+    - name: android-app-binary-config-map-name
+      type: string
+      description: "Name of the config-map to store the signed bundle's record in"
+
+  workspaces:
+    - name: source
+      description: "Workspace where source code is cloned"
+    - name: upload-key
+      description: "The upload key: files keystore, store-password and (optional, empty for the store password) key-password. Bound to android-sign alone"
+    - name: gcs-credentials
+      description: "The storage token the upload writes with: file access-token, and expires-at (Unix seconds) when it expires. Bound to app-upload alone"
+
+  tasks:
+    - name: git-checkout
+      taskRef:
+        name: git-clone
+      params:
+        - name: url
+          value: "$(params.git-url)"
+        - name: revision
+          value: "$(params.git-revision)"
+        - name: deleteExisting
+          value: "true"
+        - name: sparseCheckoutDirectories
+          value: "$(params.sparse-checkout-directories)"
+        - name: gitInitImage
+          value: "ghcr.io/tektoncd/github.com/tektoncd/pipeline/cmd/git-init:v0.45.0@sha256:8ab0f58d8381b0b71f5b2bae1f63522989d739e3154d8cab1bacfa0ef5317214"
+      workspaces:
+        - name: output
+          workspace: source
+
+    - name: android-build
+      runAfter:
+        - git-checkout
+      taskRef:
+        name: android-build
+      params:
+        - name: project-root
+          value: "$(params.project-root)"
+        - name: project
+          value: "$(params.android-project)"
+        - name: module
+          value: "$(params.android-module)"
+        - name: flavor
+          value: "$(params.android-flavor)"
+        - name: version-code
+          value: "$(params.android-version-code)"
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: android-sign
+      runAfter:
+        - android-build
+      taskRef:
+        name: android-sign
+      params:
+        - name: key-alias
+          value: "$(params.android-key-alias)"
+      workspaces:
+        - name: source
+          workspace: source
+        - name: upload-key
+          workspace: upload-key
+
+    - name: android-check
+      runAfter:
+        - android-sign
+      taskRef:
+        name: android-check
+      params:
+        - name: package-name
+          value: "$(params.android-package-name)"
+        - name: version-code
+          value: "$(params.android-version-code)"
+        - name: signer-sha256
+          value: "$(tasks.android-sign.results.signer-sha256)"
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: app-upload
+      runAfter:
+        - android-check
+      taskRef:
+        name: app-upload
+      params:
+        - name: bucket
+          value: "$(params.android-artifact-bucket)"
+        - name: prefix
+          value: "$(params.android-artifact-prefix)"
+        - name: project
+          value: "$(tasks.android-build.results.project)"
+        - name: builder
+          value: "$(tasks.android-build.results.builder)"
+        - name: signer-sha256
+          value: "$(tasks.android-sign.results.signer-sha256)"
+        - name: signer-sha1
+          value: "$(tasks.android-sign.results.signer-sha1)"
+        - name: package-name
+          value: "$(tasks.android-check.results.package-name)"
+        - name: version-code
+          value: "$(tasks.android-check.results.version-code)"
+        - name: version-name
+          value: "$(tasks.android-check.results.version-name)"
+        - name: min-sdk
+          value: "$(tasks.android-check.results.min-sdk)"
+        - name: target-sdk
+          value: "$(tasks.android-check.results.target-sdk)"
+        - name: config-map-name
+          value: "$(params.android-app-binary-config-map-name)"
+        - name: config-map-namespace
+          value: "$(context.pipelineRun.namespace)"
+        - name: owner-identifier-label-key
+          value: "$(params.owner-identifier-label-key)"
+        - name: owner-identifier-label-value
+          value: "$(params.owner-identifier-label-value)"
+      workspaces:
+        - name: source
+          workspace: source
+        - name: gcs-credentials
+          workspace: gcs-credentials

@@ -1,0 +1,26 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+android {
+    namespace "ai.planton.e2e.rnapp"
+    defaultConfig {
+        applicationId "ai.planton.e2e.rnapp"
+        versionCode System.getenv("PLANTON_VERSION_CODE")?.toInteger() ?: 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        release {
+            // React Native's template signs the release with the debug key.
+            signingConfig signingConfigs.debug
+        }
+    }
+}

@@ -1,0 +1,349 @@
+# The android track's upload task: the signed, checked bundle and its R8
+# mapping file are kept in the team's own Google Cloud Storage bucket, and
+# one record of them is left for the platform, which turns it into the run's
+# app_binary artifact and releases that exact bundle to the store.
+#
+# Why the upload is separate: the build runs the team's code, and the team's
+# code must never see a storage token. This is the only task bound to the
+# gcs-credentials workspace, a token the runner minted from the artifacts
+# connection and narrowed to creating objects under this run's prefix. It
+# runs no customer code: only the scripts below, over the files the earlier
+# tasks left, which it treats as data, and every hash is computed here.
+#
+# Objects are write-once: <bucket>/<prefix>app.aab and, when R8 wrote one,
+# <prefix>mapping.txt, each written with x-goog-if-generation-match: 0, its
+# MD5 for Google to check the bytes against, and its sha256 as object
+# metadata. A rerun that finds the object with the same sha256 keeps it; an
+# object with other content fails the build naming its key, so nothing a run
+# record points at is ever overwritten.
+#
+# The record: the ConfigMap named by config-map-name, one key, app-binary, a
+# JSON object with bucket, bundle_key, bundle_sha256, bundle_size,
+# mapping_key, mapping_sha256, mapping_size (empty and 0 when there is no
+# mapping file), package_name, version_code, version_name, min_sdk,
+# target_sdk (null when the manifest names none), signer_sha256, signer_sha1,
+# project and builder.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: app-upload
+spec:
+  description: >-
+    Keep the signed app bundle and its mapping file in the team's Google
+    Cloud Storage bucket, write-once, and record them for the platform.
+  params:
+    - name: bucket
+      type: string
+      description: The Google Cloud Storage bucket the files are written to.
+    - name: prefix
+      type: string
+      description: The object prefix this build's files are written under, ending in '/'.
+    - name: project
+      type: string
+      description: The project's shape as built (flutter, react_native or gradle).
+    - name: builder
+      type: string
+      description: What built the bundle and its version, e.g. "Flutter 3.50.4".
+    - name: signer-sha256
+      type: string
+      description: The upload key certificate's SHA-256 fingerprint.
+    - name: signer-sha1
+      type: string
+      description: The upload key certificate's SHA-1 fingerprint.
+    - name: package-name
+      type: string
+      description: The bundle's package, as the check read it.
+    - name: version-code
+      type: string
+      description: The bundle's version code, as the check read it.
+    - name: version-name
+      type: string
+      description: The bundle's version name, as the check read it.
+    - name: min-sdk
+      type: string
+      description: The bundle's minimum SDK; empty when none.
+      default: ""
+    - name: target-sdk
+      type: string
+      description: The bundle's target SDK; empty when none.
+      default: ""
+    - name: config-map-name
+      type: string
+      description: The ConfigMap the record is stored in.
+    - name: config-map-namespace
+      type: string
+      description: >-
+        The namespace of that ConfigMap. Callers pass the run's own
+        namespace -- there is deliberately no default.
+    - name: owner-identifier-label-key
+      type: string
+      description: Optional owner identifier label key to apply to the ConfigMap.
+      default: ""
+    - name: owner-identifier-label-value
+      type: string
+      description: Optional owner identifier label value to apply to the ConfigMap.
+      default: ""
+  workspaces:
+    - name: source
+      description: The cloned repository, with .android-out/app.aab and mapping.txt.
+    - name: gcs-credentials
+      description: >-
+        The storage token: file access-token, and expires-at (Unix seconds)
+        when the token expires.
+
+  # A light task sizes itself, so a build's size never applies to it.
+  stepTemplate:
+    computeResources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+  steps:
+    # Check the files, hash them, and write the upload plan and the record.
+    # Planton's own script, over data.
+    - name: plan
+      image: node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: GCS_BUCKET
+          value: "$(params.bucket)"
+        - name: GCS_PREFIX
+          value: "$(params.prefix)"
+        - name: APP_PROJECT
+          value: "$(params.project)"
+        - name: APP_BUILDER
+          value: "$(params.builder)"
+        - name: APP_SIGNER_SHA256
+          value: "$(params.signer-sha256)"
+        - name: APP_SIGNER_SHA1
+          value: "$(params.signer-sha1)"
+        - name: APP_PACKAGE_NAME
+          value: "$(params.package-name)"
+        - name: APP_VERSION_CODE
+          value: "$(params.version-code)"
+        - name: APP_VERSION_NAME
+          value: "$(params.version-name)"
+        - name: APP_MIN_SDK
+          value: "$(params.min-sdk)"
+        - name: APP_TARGET_SDK
+          value: "$(params.target-sdk)"
+      script: |
+        #!/usr/bin/env node
+        "use strict";
+        const fs = require("node:fs");
+        const path = require("node:path");
+        const crypto = require("node:crypto");
+
+        class Refusal extends Error {}
+        const refuse = (message) => { throw new Refusal(message); };
+
+        function hashes(file) {
+          const sha256 = crypto.createHash("sha256");
+          const md5 = crypto.createHash("md5");
+          const fd = fs.openSync(file, "r");
+          const chunk = Buffer.alloc(1024 * 1024);
+          let size = 0;
+          for (let n; (n = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0; size += n) {
+            sha256.update(chunk.subarray(0, n));
+            md5.update(chunk.subarray(0, n));
+          }
+          fs.closeSync(fd);
+          return { sha256: sha256.digest("hex"), md5: md5.digest("base64"), size };
+        }
+
+        // A file the earlier tasks left: a regular file, never a link.
+        function regularFile(file) {
+          const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+          return Boolean(stat && stat.isFile());
+        }
+
+        const sdk = (value) => (/^[0-9]+$/.test(value || "") ? Number(value) : null);
+
+        function main() {
+          const out = path.join(process.env.SOURCE_PATH, ".android-out");
+          const bucket = process.env.GCS_BUCKET || "";
+          const prefix = process.env.GCS_PREFIX || "";
+          if (!/^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/.test(bucket)) refuse(`"${bucket}" is not a Google Cloud Storage bucket name.`);
+          if (!prefix.endsWith("/") || prefix.startsWith("/") || prefix.split("/").some((s, i, all) => (s === "" && i < all.length - 1) || s === "." || s === "..") || /[\r\n#?]/.test(prefix)) {
+            refuse(`The artifact prefix "${prefix}" must be a relative object prefix ending in '/'.`);
+          }
+          if (!regularFile(path.join(out, "app.aab"))) refuse("There is no signed bundle at .android-out/app.aab to upload.");
+          const code = process.env.APP_VERSION_CODE || "";
+          if (!/^[1-9][0-9]{0,9}$/.test(code)) refuse(`The check reported version code "${code}", which is not one.`);
+
+          const plan = [];
+          const bundle = hashes(path.join(out, "app.aab"));
+          plan.push({ key: `${prefix}app.aab`, file: path.join(out, "app.aab"), content_type: "application/octet-stream", ...bundle });
+          let mapping = { key: "", sha256: "", size: 0 };
+          if (regularFile(path.join(out, "mapping.txt"))) {
+            const hashed = hashes(path.join(out, "mapping.txt"));
+            mapping = { key: `${prefix}mapping.txt`, ...hashed };
+            plan.push({ key: mapping.key, file: path.join(out, "mapping.txt"), content_type: "text/plain", ...hashed });
+          }
+
+          const record = {
+            bucket,
+            bundle_key: plan[0].key,
+            bundle_sha256: bundle.sha256,
+            bundle_size: bundle.size,
+            mapping_key: mapping.key,
+            mapping_sha256: mapping.sha256,
+            mapping_size: mapping.size,
+            package_name: process.env.APP_PACKAGE_NAME || "",
+            version_code: Number(code),
+            version_name: process.env.APP_VERSION_NAME || "",
+            min_sdk: sdk(process.env.APP_MIN_SDK),
+            target_sdk: sdk(process.env.APP_TARGET_SDK),
+            signer_sha256: process.env.APP_SIGNER_SHA256 || "",
+            signer_sha1: process.env.APP_SIGNER_SHA1 || "",
+            project: process.env.APP_PROJECT || "",
+            builder: process.env.APP_BUILDER || "",
+          };
+          fs.writeFileSync(path.join(out, "upload.json"), JSON.stringify(plan, null, 2) + "\n");
+          fs.writeFileSync(path.join(out, "app-binary.json"), JSON.stringify(record) + "\n");
+          console.log(`${record.package_name} ${record.version_name} (${record.version_code}): ${bundle.size} bytes, sha256 ${bundle.sha256}${mapping.key ? ", with its mapping file" : ""}`);
+        }
+
+        try {
+          main();
+        } catch (error) {
+          if (!(error instanceof Refusal)) throw error;
+          console.error(error.message);
+          process.exit(1);
+        }
+
+    # Write what the plan lists through Cloud Storage's XML API, write-once.
+    # The token is read from the workspace file here and never echoed.
+    - name: upload
+      image: node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: GCS_CREDENTIALS_PATH
+          value: "$(workspaces.gcs-credentials.path)"
+        - name: GCS_BUCKET
+          value: "$(params.bucket)"
+      script: |
+        #!/usr/bin/env node
+        "use strict";
+        const fs = require("node:fs");
+        const path = require("node:path");
+        const { Readable } = require("node:stream");
+
+        class Refusal extends Error {}
+        const refuse = (message) => { throw new Refusal(message); };
+        const STORAGE = "https://storage.googleapis.com";
+
+        let token = "";
+        let expiresAt = 0;
+        const expired = () => expiresAt > 0 && Date.now() / 1000 >= expiresAt;
+        const expiredSentence = () => `The storage sign-in for this build expired at ${new Date(expiresAt * 1000).toISOString()}, before the upload finished. Run the build again; a new run gets a new sign-in.`;
+
+        const bucket = process.env.GCS_BUCKET;
+        const objectUrl = (key) => `${STORAGE}/${encodeURIComponent(bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`;
+        const where = (key) => `gs://${bucket}/${key}`;
+
+        async function bodyText(response) {
+          try { return (await response.text()).slice(0, 600); } catch { return ""; }
+        }
+
+        // One write, retried on Google's own transient answers.
+        async function put(object) {
+          for (let attempt = 1; ; attempt++) {
+            const response = await fetch(objectUrl(object.key), {
+              method: "PUT",
+              headers: {
+                authorization: `Bearer ${token}`,
+                "content-type": object.content_type,
+                "content-length": String(object.size),
+                "content-md5": object.md5,
+                "x-goog-if-generation-match": "0",
+                "x-goog-meta-sha256": object.sha256,
+              },
+              body: Readable.toWeb(fs.createReadStream(object.file)),
+              duplex: "half",
+            });
+            if ((response.status === 429 || response.status >= 500) && attempt < 4) {
+              await bodyText(response);
+              await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+              continue;
+            }
+            return response;
+          }
+        }
+
+        // The sha256 the object already at key carries.
+        async function storedSha(key) {
+          const response = await fetch(objectUrl(key), { method: "HEAD", headers: { authorization: `Bearer ${token}` } });
+          if (response.status === 200) return response.headers.get("x-goog-meta-sha256") || "(none)";
+          refuse(`Google Cloud Storage already holds ${where(key)}, and this build's sign-in cannot read it to compare (HTTP ${response.status}). Objects are written once: build a new revision, or remove the object if it was never released.`);
+        }
+
+        async function main() {
+          const credentials = process.env.GCS_CREDENTIALS_PATH;
+          const tokenFile = path.join(credentials, "access-token");
+          token = fs.existsSync(tokenFile) ? fs.readFileSync(tokenFile, "utf8").trim() : "";
+          if (!token) refuse("The storage token for this build is missing or empty (gcs-credentials/access-token).");
+          const expiresFile = path.join(credentials, "expires-at");
+          expiresAt = fs.existsSync(expiresFile) ? Number(fs.readFileSync(expiresFile, "utf8").trim()) || 0 : 0;
+          if (expired()) refuse(expiredSentence());
+          const plan = JSON.parse(fs.readFileSync(path.join(process.env.SOURCE_PATH, ".android-out", "upload.json"), "utf8"));
+          let uploaded = 0;
+          let kept = 0;
+          for (const object of plan) {
+            const response = await put(object);
+            if (response.status === 200) {
+              await bodyText(response);
+              uploaded++;
+              continue;
+            }
+            const detail = await bodyText(response);
+            if (response.status === 412) {
+              const existing = await storedSha(object.key);
+              if (existing !== object.sha256) {
+                refuse(`Google Cloud Storage already holds ${where(object.key)} with other content (its sha256 is ${existing}, this build's is ${object.sha256}). Objects are written once, so a run record never points at a changed bundle: build a new revision, or remove the object if it was never released.`);
+              }
+              kept++;
+              continue;
+            }
+            if ((response.status === 401 || response.status === 403) && expired()) refuse(expiredSentence());
+            if (response.status === 401 || response.status === 403) {
+              refuse(`Google Cloud Storage refused this build's write to ${where(object.key)} (HTTP ${response.status}). The artifacts connection's identity needs to create objects in the bucket ${bucket}.\n${detail}`);
+            }
+            refuse(`Google Cloud Storage could not store ${where(object.key)} (HTTP ${response.status}).\n${detail}`);
+          }
+          console.log(`${uploaded} files uploaded, ${kept} already in ${where(plan[0].key.replace(/[^/]*$/, ""))} with the same content`);
+        }
+
+        main().catch((error) => {
+          if (!(error instanceof Refusal)) throw error;
+          console.error(error.message);
+          process.exit(1);
+        });
+
+    # The record the platform reads.
+    - name: record
+      image: bitnamilegacy/kubectl:latest@sha256:cd354d5b25562b195b277125439c23e4046902d7f1abc0dc3c75aad04d298c17
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: CONFIG_MAP_NAME
+          value: "$(params.config-map-name)"
+        - name: CONFIG_MAP_NAMESPACE
+          value: "$(params.config-map-namespace)"
+        - name: OWNER_LABEL_KEY
+          value: "$(params.owner-identifier-label-key)"
+        - name: OWNER_LABEL_VALUE
+          value: "$(params.owner-identifier-label-value)"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        kubectl create configmap "$CONFIG_MAP_NAME" --namespace "$CONFIG_MAP_NAMESPACE" \
+          --from-file="app-binary=$SOURCE_PATH/.android-out/app-binary.json" --dry-run=client -o yaml | kubectl apply -f -
+        if [[ -n "$OWNER_LABEL_KEY" && -n "$OWNER_LABEL_VALUE" ]]; then
+          kubectl label configmap "$CONFIG_MAP_NAME" --namespace "$CONFIG_MAP_NAMESPACE" \
+            "$OWNER_LABEL_KEY=$OWNER_LABEL_VALUE" --overwrite
+        fi

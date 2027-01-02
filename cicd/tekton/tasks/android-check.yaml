@@ -1,0 +1,213 @@
+# The android track's check task: the signed bundle is read as Google Play
+# will read it, and refused by name before it is kept when it is not what
+# the service releases:
+#   - its package is not the service's (deploy.store.googlePlay.packageName);
+#   - its version code is not the one Planton numbered this build (the
+#     sentence shows the one Gradle line that reads PLANTON_VERSION_CODE);
+#   - it is not signed by the upload key's certificate alone, or its
+#     signature does not verify;
+#   - it is a Flutter app whose code lacks io.flutter.plugins.
+#     GeneratedPluginRegistrant, so no plugin would start on a phone.
+# Every refusal found is said at once. The manifest is read with Google's
+# bundletool, fetched at a pinned release and checked against its sha256.
+# The min and target SDK are recorded, never judged: Play's own yearly
+# target-SDK bar speaks at release when it moves.
+#
+# It holds nothing: no credential, no cluster token.
+#
+# Android builds run on amd64 machines; the runner places the track's pods.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: android-check
+spec:
+  description: >-
+    Read the signed bundle with bundletool and refuse it by name when its
+    package, version code or signer is not the service's, or a Flutter app
+    lacks its plugin registrant.
+  params:
+    - name: package-name
+      type: string
+      description: The package the service releases on Google Play.
+    - name: version-code
+      type: string
+      description: The version code Planton numbered this build.
+    - name: signer-sha256
+      type: string
+      description: The upload key certificate's SHA-256 fingerprint, as android-sign reported it.
+  workspaces:
+    - name: source
+      description: The cloned repository, with .android-out/app.aab and plan.json.
+  results:
+    - name: package-name
+      description: The bundle's package.
+    - name: version-code
+      description: The bundle's version code.
+    - name: version-name
+      description: The bundle's version name.
+    - name: min-sdk
+      description: The bundle's minimum SDK; empty when the manifest names none.
+    - name: target-sdk
+      description: The bundle's target SDK; empty when the manifest names none.
+
+  # A light task sizes itself, so a build's size never applies to it.
+  stepTemplate:
+    computeResources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    volumeMounts:
+      - name: tools
+        mountPath: /planton-tools
+  steps:
+    # Google's bundletool at a pinned release, checked against its sha256.
+    - name: bundletool
+      image: cimg/android:2026.12.1-node@sha256:4a6556065fdf43424887fc76a056223b7d931610e01d7032d1d24b52d6197082
+      env:
+        - name: BUNDLETOOL_URL
+          value: https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+        - name: BUNDLETOOL_SHA256
+          value: a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        curl -fsSL --retry 3 "$BUNDLETOOL_URL" -o /planton-tools/bundletool.jar
+        if ! echo "$BUNDLETOOL_SHA256  /planton-tools/bundletool.jar" | sha256sum -c --status -; then
+          echo "The bundletool GitHub served does not match the sha256 $BUNDLETOOL_SHA256 pinned for it, so it is not used." >&2
+          exit 1
+        fi
+
+    - name: check
+      image: cimg/android:2026.12.1-node@sha256:4a6556065fdf43424887fc76a056223b7d931610e01d7032d1d24b52d6197082
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PACKAGE_NAME
+          value: "$(params.package-name)"
+        - name: VERSION_CODE
+          value: "$(params.version-code)"
+        - name: SIGNER_SHA256
+          value: "$(params.signer-sha256)"
+        - name: BUNDLETOOL_JAR
+          value: /planton-tools/bundletool.jar
+        - name: PACKAGE_NAME_RESULT
+          value: "$(results.package-name.path)"
+        - name: VERSION_CODE_RESULT
+          value: "$(results.version-code.path)"
+        - name: VERSION_NAME_RESULT
+          value: "$(results.version-name.path)"
+        - name: MIN_SDK_RESULT
+          value: "$(results.min-sdk.path)"
+        - name: TARGET_SDK_RESULT
+          value: "$(results.target-sdk.path)"
+      script: |
+        #!/usr/bin/env node
+        "use strict";
+        const fs = require("node:fs");
+        const path = require("node:path");
+        const { spawnSync } = require("node:child_process");
+
+        class Refusal extends Error {}
+        const refuse = (message) => { throw new Refusal(message); };
+        const run = (cmd, args, options = {}) => spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, ...options });
+
+        // The manifest as bundletool prints it: the <manifest> and <uses-sdk>
+        // tags' attributes.
+        function manifestFacts(bundle) {
+          const dump = run("java", ["-jar", process.env.BUNDLETOOL_JAR, "dump", "manifest", "--bundle", bundle]);
+          if (dump.status !== 0) refuse(`bundletool could not read the bundle's manifest:\n${dump.stderr || dump.stdout}`);
+          const tag = (name) => (dump.stdout.match(new RegExp(`<${name}\\b[^>]*>`)) || [""])[0];
+          const attr = (text, name) => { const m = text.match(new RegExp(`\\s${name}="([^"]*)"`)); return m ? m[1] : ""; };
+          const manifest = tag("manifest");
+          const usesSdk = tag("uses-sdk");
+          return {
+            package_name: attr(manifest, "package"),
+            version_code: attr(manifest, "android:versionCode"),
+            version_name: attr(manifest, "android:versionName"),
+            min_sdk: attr(usesSdk, "android:minSdkVersion"),
+            target_sdk: attr(usesSdk, "android:targetSdkVersion"),
+          };
+        }
+
+        // Every signer's SHA-256 fingerprint, and whether the signature verifies.
+        function signers(bundle) {
+          const verify = run("jarsigner", ["-verify", bundle]);
+          const verified = verify.status === 0 && /jar verified/.test(verify.stdout);
+          const printed = run("keytool", ["-printcert", "-jarfile", bundle]);
+          const fingerprints = [...(printed.stdout || "").matchAll(/SHA256:\s*([0-9A-Fa-f:]+)/g)].map((m) => m[1].toUpperCase());
+          const signerCount = ((printed.stdout || "").match(/^Signer #/gm) || []).length;
+          return { verified, fingerprints, signerCount };
+        }
+
+        // Whether any of the base module's dex files names the class.
+        function dexNames(bundle, descriptor) {
+          const list = run("unzip", ["-Z1", bundle]);
+          if (list.status !== 0) refuse(`The bundle is not a zip archive unzip can read:\n${list.stderr}`);
+          const entries = list.stdout.split("\n").filter((e) => /^base\/dex\/classes[0-9]*\.dex$/.test(e));
+          for (const entry of entries) {
+            const dex = spawnSync("unzip", ["-p", bundle, entry], { maxBuffer: 1024 * 1024 * 1024 });
+            if (dex.status === 0 && dex.stdout.includes(Buffer.from(descriptor))) return true;
+          }
+          return false;
+        }
+
+        function versionCodeLine(plan) {
+          const file = path.basename(plan.module_build_file || "build.gradle.kts");
+          const kotlin = file.endsWith(".kts");
+          if (plan.project === "flutter") {
+            return `Flutter passes Planton's number as --build-number, so something in ${file} sets another: keep ${kotlin ? "versionCode = flutter.versionCode" : "versionCode flutter.versionCode"} in its defaultConfig, and set no versionCode in a flavor.`;
+          }
+          return `Read Planton's number in defaultConfig of ${file}: ${kotlin ? 'versionCode = System.getenv("PLANTON_VERSION_CODE")?.toInt() ?: 1' : 'versionCode System.getenv("PLANTON_VERSION_CODE")?.toInteger() ?: 1'}`;
+        }
+
+        function main() {
+          const out = path.join(process.env.SOURCE_PATH, ".android-out");
+          const bundle = path.join(out, "app.aab");
+          const stat = fs.lstatSync(bundle, { throwIfNoEntry: false });
+          if (!stat || !stat.isFile()) refuse("There is no signed bundle at .android-out/app.aab to check.");
+          const plan = JSON.parse(fs.readFileSync(path.join(out, "plan.json"), "utf8"));
+
+          const facts = manifestFacts(bundle);
+          const refusals = [];
+          const buildFile = path.basename(plan.module_build_file || "build.gradle");
+          if (facts.package_name !== process.env.PACKAGE_NAME) {
+            refusals.push(`The bundle's package is "${facts.package_name}", but the service releases "${process.env.PACKAGE_NAME}" on Google Play. Set applicationId to "${process.env.PACKAGE_NAME}" in ${buildFile}, or name "${facts.package_name}" as the service's package if that is the app you release.`);
+          }
+          if (facts.version_code !== String(process.env.VERSION_CODE)) {
+            refusals.push(`The bundle carries version code ${facts.version_code || "(none)"}, but Planton numbered this build ${process.env.VERSION_CODE}. ${versionCodeLine(plan)}`);
+          }
+          const signed = signers(bundle);
+          const want = String(process.env.SIGNER_SHA256 || "").toUpperCase();
+          if (!signed.verified || signed.fingerprints.length === 0) {
+            refusals.push("The bundle's signature does not verify, so Google Play would refuse it.");
+          } else if (signed.signerCount > 1 || signed.fingerprints.some((f) => f !== want)) {
+            refusals.push(`The bundle is signed by ${signed.fingerprints.join(", ")}, not by the upload key's certificate alone (${want}).`);
+          }
+          if (plan.project === "flutter" && !dexNames(bundle, "Lio/flutter/plugins/GeneratedPluginRegistrant;")) {
+            refusals.push("The bundle's code has no io.flutter.plugins.GeneratedPluginRegistrant, so no Flutter plugin would start on a phone. Flutter writes it when flutter pub get runs in the app: check the project root names the folder holding pubspec.yaml, and that no R8 or ProGuard rule removes io.flutter.plugins.");
+          }
+          if (refusals.length) refuse(refusals.join("\n"));
+
+          fs.writeFileSync(process.env.PACKAGE_NAME_RESULT, facts.package_name);
+          fs.writeFileSync(process.env.VERSION_CODE_RESULT, facts.version_code);
+          fs.writeFileSync(process.env.VERSION_NAME_RESULT, facts.version_name);
+          fs.writeFileSync(process.env.MIN_SDK_RESULT, facts.min_sdk);
+          fs.writeFileSync(process.env.TARGET_SDK_RESULT, facts.target_sdk);
+          fs.writeFileSync(path.join(out, "check.json"), JSON.stringify(facts, null, 2) + "\n");
+          console.log(`${facts.package_name} ${facts.version_name} (${facts.version_code}), min SDK ${facts.min_sdk || "unset"}, target SDK ${facts.target_sdk || "unset"}, signed by the upload key ${want}`);
+        }
+
+        try {
+          main();
+        } catch (error) {
+          if (!(error instanceof Refusal)) throw error;
+          console.error(error.message);
+          process.exit(1);
+        }
+
+  volumes:
+    - name: tools
+      emptyDir: {}

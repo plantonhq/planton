@@ -1,0 +1,12 @@
+name: groovyapp
+description: "Planton's Android track fixture: a Flutter app with the Groovy Gradle DSL, no plugins, Flutter pinned in .fvmrc, and Flutter's documented key.properties signing."
+publish_to: 'none'
+version: 2.3.0+7
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.40.0"
+
+dependencies:
+  flutter:
+    sdk: flutter

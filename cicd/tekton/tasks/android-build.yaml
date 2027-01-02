@@ -1,0 +1,537 @@
+# The android track's build task: the team's own project built into an
+# unsigned release bundle (.aab) carrying Planton's version code. It runs the
+# team's code (its Gradle build, its Flutter plugins, its install scripts)
+# and holds no credential: the upload key is bound to android-sign alone, and
+# this task names no export ConfigMap, so it runs without the run's cluster
+# token.
+#
+# Android builds run on amd64 machines: Google ships aapt2 for Linux on
+# x86-64 only. The runner puts the android track's pods on amd64 nodes; this
+# task names no node.
+#
+# The project's shape, in order: the service's android-project when it names
+# one; else Flutter when a pubspec.yaml sits at the project root; else React
+# Native when its package.json names react-native; else native Gradle.
+#
+#   - Flutter is fetched at the version the project pins: .fvmrc (found
+#     upward from the project root to the repository root), else pubspec's
+#     environment.flutter when it names one exact version, else the track's
+#     default below. A pinned version is looked up in Google's release list
+#     and its archive checked against the sha256 that list gives; the
+#     default's archive and sha256 are pinned here. Then `flutter pub get` in
+#     the app and `flutter build appbundle --release --build-number <code>`.
+#   - React Native installs from the lockfile found upward from the project
+#     root (npm, yarn or pnpm), then runs `./gradlew :<module>:bundle<Flavor>Release`
+#     in its android folder.
+#   - Native Gradle runs `./gradlew :<module>:bundle<Flavor>Release` in the
+#     project root.
+#
+# Unsigned, whatever the project says: a Gradle init script, put in the
+# build's own Gradle home, clears every signing config through AGP's public
+# androidComponents.finalizeDsl (on the default config, every product flavor
+# and every build type) of every project applying com.android.application.
+# Flutter's documented key.properties pattern and React Native's template
+# then build instead of failing on a key they cannot find. Where the
+# project's Gradle names a properties file beside its signing config
+# (key.properties, keystore.properties) that the checkout lacks, the plan
+# writes a throwaway one with a throwaway keystore it names, so a script
+# that reads the file while configuring passes. Nothing is ever signed with
+# it; android-sign signs the bundle.
+#
+# The version code is Planton's: Flutter takes it as --build-number, and
+# every build sees it as PLANTON_VERSION_CODE, which a Gradle or React
+# Native project reads in one line. android-check refuses a bundle carrying
+# another code.
+#
+# Left in the workspace for the next tasks, under .android-out/: plan.json,
+# unsigned.aab and, when R8 wrote one, mapping.txt.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: android-build
+  annotations:
+    # Gradle with an 8 GB heap, as Flutter's template sets it, runs out of
+    # memory at small.
+    services.planton.dev/build-size: medium
+spec:
+  description: >-
+    Build an Android project (Flutter, React Native or native Gradle) into an
+    unsigned release bundle carrying Planton's version code.
+  params:
+    - name: project-root
+      type: string
+      description: Relative path to the project's root inside the cloned repo.
+      default: "."
+    - name: project
+      type: string
+      description: The project's shape (flutter, react_native or gradle); empty detects it.
+      default: ""
+    - name: module
+      type: string
+      description: The Gradle module that builds the app (React Native and native Gradle).
+      default: "app"
+    - name: flavor
+      type: string
+      description: The product flavor to build; empty builds without one.
+      default: ""
+    - name: version-code
+      type: string
+      description: The version code Planton numbered this build.
+  workspaces:
+    - name: source
+      description: The cloned repository.
+  results:
+    - name: project
+      description: The project's shape as built (flutter, react_native or gradle).
+    - name: builder
+      description: What built the bundle and its version, e.g. "Flutter 3.50.4".
+
+  stepTemplate:
+    env:
+      - name: HOME
+        value: /planton-tools/home
+      - name: GRADLE_USER_HOME
+        value: /planton-tools/gradle
+      - name: PUB_CACHE
+        value: /planton-tools/pub-cache
+      - name: CI
+        value: "true"
+      # The track's Flutter when a project pins none: Google's stable
+      # release, its archive and the sha256 Google publishes for it.
+      - name: FLUTTER_DEFAULT_VERSION
+        value: "3.50.4"
+      - name: FLUTTER_DEFAULT_ARCHIVE
+        value: stable/linux/flutter_linux_3.50.4-stable.tar.xz
+      - name: FLUTTER_DEFAULT_SHA256
+        value: 42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
+      - name: FLUTTER_RELEASES
+        value: https://storage.googleapis.com/flutter_infra_release/releases
+    volumeMounts:
+      - name: tools
+        mountPath: /planton-tools
+
+  steps:
+    # Read the project before any of its code runs: its shape, the Gradle
+    # task, the Flutter version, the lockfile, and the throwaway signing
+    # files it needs. Planton's own script; its tests
+    # (testdata/android/android.test.mjs) run this very script.
+    - name: plan
+      image: cimg/android:2026.12.1-node@sha256:4a6556065fdf43424887fc76a056223b7d931610e01d7032d1d24b52d6197082
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PROJECT_ROOT
+          value: "$(params.project-root)"
+        - name: ANDROID_PROJECT
+          value: "$(params.project)"
+        - name: ANDROID_MODULE
+          value: "$(params.module)"
+        - name: ANDROID_FLAVOR
+          value: "$(params.flavor)"
+        - name: ANDROID_VERSION_CODE
+          value: "$(params.version-code)"
+        - name: PROJECT_RESULT
+          value: "$(results.project.path)"
+      script: |
+        #!/usr/bin/env node
+        "use strict";
+        const fs = require("node:fs");
+        const path = require("node:path");
+        const { spawnSync } = require("node:child_process");
+
+        class Refusal extends Error {}
+        const refuse = (message) => { throw new Refusal(message); };
+        const isFile = (file) => { const s = fs.statSync(file, { throwIfNoEntry: false }); return Boolean(s && s.isFile()); };
+        const isDir = (file) => { const s = fs.statSync(file, { throwIfNoEntry: false }); return Boolean(s && s.isDirectory()); };
+        const inside = (root, file) => file === root || file.startsWith(root + path.sep);
+
+        // Google Play takes version codes from 1 to 2100000000.
+        function versionCode(value) {
+          const text = String(value || "").trim();
+          if (!/^[1-9][0-9]{0,9}$/.test(text) || Number(text) > 2100000000) refuse(`"${text}" is not a version code Google Play takes (a whole number from 1 to 2100000000).`);
+          return Number(text);
+        }
+
+        function projectShape(given, project) {
+          if (!["", "flutter", "react_native", "gradle"].includes(given)) refuse(`"${given}" is not an Android project shape Planton builds: name flutter, react_native or gradle, or leave it empty to detect it.`);
+          const pubspec = isFile(path.join(project, "pubspec.yaml"));
+          let reactNative = false;
+          if (isFile(path.join(project, "package.json"))) {
+            let pkg;
+            try { pkg = JSON.parse(fs.readFileSync(path.join(project, "package.json"), "utf8")); } catch (error) { refuse(`The project's package.json is not valid JSON: ${error.message}`); }
+            reactNative = Boolean((pkg.dependencies && pkg.dependencies["react-native"]) || (pkg.devDependencies && pkg.devDependencies["react-native"]));
+          }
+          if (given === "flutter" && !pubspec) refuse("The service builds a Flutter project, but there is no pubspec.yaml at the project root.");
+          if (given === "react_native" && !reactNative) refuse("The service builds a React Native project, but the project root's package.json names no react-native dependency.");
+          if (given) return given;
+          if (pubspec) return "flutter";
+          if (reactNative) return "react_native";
+          return "gradle";
+        }
+
+        // The first of names found from dir upward to the repository root.
+        function upward(dir, repo, names) {
+          for (let at = dir; ; at = path.dirname(at)) {
+            for (const name of names) if (isFile(path.join(at, name))) return { dir: at, file: name };
+            if (at === repo || !inside(repo, at)) return null;
+          }
+        }
+
+        const EXACT_VERSION = /^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$/;
+
+        // environment.flutter in pubspec.yaml, read as a plain YAML scalar.
+        function pubspecFlutter(text) {
+          const lines = text.split(/\r?\n/);
+          const at = lines.findIndex((l) => /^environment:\s*(#.*)?$/.test(l));
+          if (at < 0) return "";
+          for (let i = at + 1; i < lines.length; i++) {
+            const line = lines[i];
+            if (line.trim() === "" || /^\s*#/.test(line)) continue;
+            if (!/^\s/.test(line)) break;
+            const m = line.match(/^\s+flutter:\s*(.*?)\s*(#.*)?$/);
+            if (m) return m[1].replace(/^(["'])(.*)\1$/, "$2");
+          }
+          return "";
+        }
+
+        // The Flutter a project pins, and where it says so; else the track's default.
+        function flutterVersion(project, repo, fallback) {
+          const fvm = upward(project, repo, [".fvmrc"]);
+          if (fvm) {
+            const where = path.relative(repo, path.join(fvm.dir, fvm.file)) || ".fvmrc";
+            let config;
+            try { config = JSON.parse(fs.readFileSync(path.join(fvm.dir, fvm.file), "utf8")); } catch (error) { refuse(`${where} is not valid JSON: ${error.message}`); }
+            const named = String(config.flutter || config.flutterSdkVersion || "");
+            const version = named.replace(/@(stable|beta)$/, "");
+            if (!EXACT_VERSION.test(version)) refuse(`${where} names "${named}", which is not one Flutter release. Name the release the app builds with, such as ${fallback}: a channel or a range builds with whatever is newest that day.`);
+            return { version, source: where };
+          }
+          const pubspec = path.join(project, "pubspec.yaml");
+          const named = pubspecFlutter(fs.readFileSync(pubspec, "utf8"));
+          if (EXACT_VERSION.test(named)) return { version: named, source: path.relative(repo, pubspec) || "pubspec.yaml" };
+          return { version: fallback, source: "the track's default" };
+        }
+
+        function gradleFile(dir, base) {
+          for (const name of [`${base}.gradle.kts`, `${base}.gradle`]) if (isFile(path.join(dir, name))) return path.join(dir, name);
+          return "";
+        }
+
+        // The Gradle version the project's wrapper downloads, for the record.
+        function wrapperGradle(androidRoot) {
+          const file = path.join(androidRoot, "gradle", "wrapper", "gradle-wrapper.properties");
+          if (!isFile(file)) return "";
+          const m = fs.readFileSync(file, "utf8").match(/distributionUrl=.*gradle-([0-9][0-9A-Za-z.+-]*?)-(bin|all)\.zip/);
+          return m ? m[1] : "";
+        }
+
+        // The keys a build script reads from a Properties object:
+        // props['storeFile'], props["keyAlias"], props.getProperty("storePassword").
+        function propertyKeys(text) {
+          const keys = new Set();
+          for (const m of text.matchAll(/\[\s*["']([A-Za-z0-9_.-]+)["']\s*\]/g)) keys.add(m[1]);
+          for (const m of text.matchAll(/getProperty\(\s*["']([A-Za-z0-9_.-]+)["']/g)) keys.add(m[1]);
+          return [...keys];
+        }
+
+        const STANDARD_PROPERTIES = new Set(["local.properties", "gradle.properties", "gradle-wrapper.properties"]);
+        const THROWAWAY_SECRET = "planton-throwaway";
+
+        // Every properties file a build script names that the checkout lacks
+        // (key.properties, keystore.properties), where the script resolves it:
+        // rootProject.file(...) from the Android root, else from the script's
+        // own folder.
+        function missingSigningFiles(scripts, androidRoot, repo) {
+          const missing = new Map();
+          for (const script of scripts) {
+            const text = fs.readFileSync(script, "utf8");
+            for (const m of text.matchAll(/["']([^"'\s$]+\.properties)["']/g)) {
+              if (STANDARD_PROPERTIES.has(path.basename(m[1]))) continue;
+              const before = text.slice(Math.max(0, m.index - 40), m.index);
+              const base = /rootProject\s*\.\s*(file|layout)/.test(before) ? androidRoot : path.dirname(script);
+              const file = path.resolve(base, m[1]);
+              if (!inside(repo, file) || fs.existsSync(file)) continue;
+              const keys = missing.get(file) || new Set();
+              for (const key of propertyKeys(text)) keys.add(key);
+              missing.set(file, keys);
+            }
+          }
+          return missing;
+        }
+
+        function writeThrowaway(missing, out, repo) {
+          if (missing.size === 0) return [];
+          const keystore = path.join(out, "throwaway-upload.p12");
+          const keytool = spawnSync("keytool", ["-genkeypair", "-keystore", keystore, "-storetype", "PKCS12",
+            "-storepass", THROWAWAY_SECRET, "-keypass", THROWAWAY_SECRET, "-alias", THROWAWAY_SECRET,
+            "-keyalg", "RSA", "-keysize", "2048", "-validity", "1", "-dname", "CN=Planton throwaway, O=never used"], { encoding: "utf8" });
+          if (keytool.status !== 0) throw new Error(`keytool could not make the throwaway keystore:\n${keytool.stderr || keytool.stdout}`);
+          const written = [];
+          for (const [file, found] of missing) {
+            const keys = found.size ? [...found] : ["storePassword", "keyPassword", "keyAlias", "storeFile"];
+            const lines = keys.map((key) => {
+              if (/file|path/i.test(key)) return `${key}=${keystore}`;
+              if (/alias/i.test(key)) return `${key}=${THROWAWAY_SECRET}`;
+              return `${key}=${THROWAWAY_SECRET}`;
+            });
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, "# Written by Planton's build: a throwaway so the build configures. Planton signs the bundle with your upload key in a separate task.\n" + lines.join("\n") + "\n");
+            written.push(path.relative(repo, file));
+          }
+          return written;
+        }
+
+        function main() {
+          const source = process.env.SOURCE_PATH;
+          const repo = fs.realpathSync(source);
+          const projectRoot = process.env.PROJECT_ROOT || ".";
+          if (!isDir(path.resolve(repo, projectRoot))) refuse(`The project root '${projectRoot}' is not a folder in the repository.`);
+          const project = fs.realpathSync(path.resolve(repo, projectRoot));
+          if (!inside(repo, project)) refuse(`The project root '${projectRoot}' resolves outside the repository.`);
+
+          const code = versionCode(process.env.ANDROID_VERSION_CODE);
+          const shape = projectShape(process.env.ANDROID_PROJECT || "", project);
+          const module = shape === "flutter" ? "app" : (process.env.ANDROID_MODULE || "app");
+          if (!/^[A-Za-z0-9_-]+(:[A-Za-z0-9_-]+)*$/.test(module)) refuse(`"${module}" is not a Gradle module path (names joined by ':').`);
+          const flavor = process.env.ANDROID_FLAVOR || "";
+          if (flavor && !/^[A-Za-z][A-Za-z0-9_]*$/.test(flavor)) refuse(`"${flavor}" is not a product flavor name.`);
+
+          const androidRoot = shape === "gradle" ? project : path.join(project, "android");
+          const where = (file) => path.relative(repo, file) || ".";
+          if (!gradleFile(androidRoot, "settings")) refuse(`There is no settings.gradle or settings.gradle.kts in ${where(androidRoot)}, so there is no Android project there to build.${shape === "gradle" ? " If this is a Flutter or React Native app, set the project root to the folder holding its pubspec.yaml or package.json." : ""}`);
+          const moduleDir = path.join(androidRoot, ...module.split(":"));
+          const moduleBuildFile = gradleFile(moduleDir, "build");
+          if (!moduleBuildFile) refuse(`The module '${module}' has no build.gradle or build.gradle.kts in ${where(moduleDir)}. Name the module that applies com.android.application.`);
+          if (shape !== "flutter" && !isFile(path.join(androidRoot, "gradlew"))) {
+            refuse(`There is no Gradle wrapper (gradlew) in ${where(androidRoot)}. Commit the wrapper (gradlew, gradle/wrapper/gradle-wrapper.jar and gradle-wrapper.properties), so the build runs the Gradle your project runs.`);
+          }
+
+          const capitalized = flavor ? flavor[0].toUpperCase() + flavor.slice(1) : "";
+          const plan = {
+            project: shape,
+            project_dir: project,
+            android_root: androidRoot,
+            module,
+            module_dir: moduleDir,
+            module_build_file: moduleBuildFile,
+            flavor,
+            variant: flavor ? `${flavor}Release` : "release",
+            gradle_task: `:${module}:bundle${capitalized}Release`,
+            version_code: code,
+            gradle_version: wrapperGradle(androidRoot),
+            flutter: null,
+            lockfile: null,
+            throwaway: [],
+          };
+
+          if (shape === "flutter") plan.flutter = flutterVersion(project, repo, process.env.FLUTTER_DEFAULT_VERSION);
+          if (shape === "react_native") {
+            const lock = upward(project, repo, ["package-lock.json", "yarn.lock", "pnpm-lock.yaml"]);
+            if (!lock) refuse(`No lockfile (package-lock.json, yarn.lock or pnpm-lock.yaml) between the project root '${projectRoot}' and the repository root. Planton installs exactly what the project locked: commit the lockfile your package manager writes.`);
+            plan.lockfile = { dir: lock.dir, file: lock.file };
+          }
+
+          const out = path.join(repo, ".android-out");
+          fs.rmSync(out, { recursive: true, force: true });
+          fs.mkdirSync(out, { recursive: true });
+          const scripts = [gradleFile(androidRoot, "build"), gradleFile(androidRoot, "settings"), moduleBuildFile].filter(Boolean);
+          plan.throwaway = writeThrowaway(missingSigningFiles(scripts, androidRoot, repo), out, repo);
+
+          fs.writeFileSync(path.join(out, "plan.json"), JSON.stringify(plan, null, 2) + "\n");
+          if (process.env.PROJECT_RESULT) fs.writeFileSync(process.env.PROJECT_RESULT, shape);
+
+          const label = { flutter: "Flutter", react_native: "React Native", gradle: "native Gradle" }[shape];
+          console.log(`Project: ${label}, at ${where(project)}`);
+          if (plan.flutter) console.log(`Flutter ${plan.flutter.version}, from ${plan.flutter.source}`);
+          if (plan.lockfile) console.log(`Installs from ${where(path.join(plan.lockfile.dir, plan.lockfile.file))}`);
+          console.log(shape === "flutter" ? `Builds flutter build appbundle --release${flavor ? ` --flavor ${flavor}` : ""} --build-number ${code}` : `Builds ${plan.gradle_task}, version code ${code} (PLANTON_VERSION_CODE)`);
+          for (const file of plan.throwaway) console.log(`Wrote a throwaway ${file} so the project's Gradle configures; Planton signs the bundle with your upload key in its own task, never with this one.`);
+        }
+
+        try {
+          main();
+        } catch (error) {
+          if (!(error instanceof Refusal)) throw error;
+          console.error(error.message);
+          process.exit(1);
+        }
+
+    # Flutter at the planned version, from Google's own storage, checked
+    # against the sha256 Google publishes for it (pinned here for the
+    # track's default).
+    - name: flutter-sdk
+      image: cimg/android:2026.12.1-node@sha256:4a6556065fdf43424887fc76a056223b7d931610e01d7032d1d24b52d6197082
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        plan="$SOURCE_PATH/.android-out/plan.json"
+        field() { node -e 'const v = process.argv[2].split(".").reduce((o, k) => (o == null ? o : o[k]), JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))); process.stdout.write(v == null ? "" : String(v));' "$plan" "$1"; }
+        if [[ "$(field project)" != flutter ]]; then
+          echo "Not a Flutter project: no Flutter to fetch."
+          exit 0
+        fi
+        version="$(field flutter.version)"
+        from="$(field flutter.source)"
+
+        mkdir -p "$HOME" /planton-tools/download
+        if [[ "$version" == "$FLUTTER_DEFAULT_VERSION" ]]; then
+          archive="$FLUTTER_DEFAULT_ARCHIVE"
+          sha="$FLUTTER_DEFAULT_SHA256"
+        else
+          curl -fsSL --retry 3 "$FLUTTER_RELEASES/releases_linux.json" -o /planton-tools/download/releases.json
+          # The release of that version, stable first.
+          found="$(node -e '
+            const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const rank = { stable: 0, beta: 1 };
+            const match = (list.releases || []).filter((r) => r.version === process.argv[2] && r.channel in rank)
+              .sort((a, b) => rank[a.channel] - rank[b.channel])[0];
+            if (match && /^[0-9a-f]{64}$/.test(match.sha256) && /^[A-Za-z0-9_./-]+\.tar\.xz$/.test(match.archive)) process.stdout.write(`${match.archive} ${match.sha256}`);
+          ' /planton-tools/download/releases.json "$version")"
+          if [[ -z "$found" ]]; then
+            echo "$from names Flutter $version, which Google does not publish as a stable or beta release for Linux. Name a released version (the newest stable is listed at docs.flutter.dev/release/archive)." >&2
+            exit 1
+          fi
+          archive="${found% *}"
+          sha="${found#* }"
+        fi
+
+        echo "Fetching Flutter $version ($from)"
+        curl -fsSL --retry 3 "$FLUTTER_RELEASES/$archive" -o /planton-tools/download/flutter.tar.xz
+        if ! echo "$sha  /planton-tools/download/flutter.tar.xz" | sha256sum -c --status -; then
+          echo "The Flutter $version archive Google served does not match the sha256 $sha it publishes for it, so it is not used." >&2
+          exit 1
+        fi
+        tar -xJf /planton-tools/download/flutter.tar.xz -C /planton-tools
+        rm -rf /planton-tools/download
+        git config --global --add safe.directory /planton-tools/flutter
+        /planton-tools/flutter/bin/flutter --version
+
+    # The team's build, with Planton's version code, built unsigned. The
+    # init script below is written into the build's own Gradle home, so it
+    # applies to Flutter's Gradle run as to a direct one.
+    - name: build
+      image: cimg/android:2026.12.1-node@sha256:4a6556065fdf43424887fc76a056223b7d931610e01d7032d1d24b52d6197082
+      env:
+        - name: SOURCE_PATH
+          value: "$(workspaces.source.path)"
+        - name: PLANTON_VERSION_CODE
+          value: "$(params.version-code)"
+        - name: BUILDER_RESULT
+          value: "$(results.builder.path)"
+        - name: COREPACK_ENABLE_DOWNLOAD_PROMPT
+          value: "0"
+      script: |
+        #!/usr/bin/env bash
+        set -euo pipefail
+        plan="$SOURCE_PATH/.android-out/plan.json"
+        out="$SOURCE_PATH/.android-out"
+        field() { node -e 'const v = process.argv[2].split(".").reduce((o, k) => (o == null ? o : o[k]), JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))); process.stdout.write(v == null ? "" : String(v));' "$plan" "$1"; }
+        project="$(field project)"
+        project_dir="$(field project_dir)"
+        android_root="$(field android_root)"
+        module_dir="$(field module_dir)"
+        flavor="$(field flavor)"
+        variant="$(field variant)"
+        gradle_task="$(field gradle_task)"
+        export PLANTON_VERSION_CODE
+
+        mkdir -p "$HOME" "$GRADLE_USER_HOME/init.d"
+        git config --global --add safe.directory '*'
+        cat > "$GRADLE_USER_HOME/init.d/planton-unsigned-release.gradle" <<'GRADLE'
+        // Planton builds the release unsigned: its signing task signs the
+        // bundle with the team's upload key, which this build never holds.
+        allprojects { p ->
+            p.plugins.withId("com.android.application") {
+                def components = p.extensions.findByName("androidComponents")
+                if (components == null) {
+                    p.logger.warn("Planton: ${p.path} applies com.android.application without androidComponents (AGP before 7.0), so its signing configs are left as they are.")
+                    return
+                }
+                // AGP overloads setSigningConfig three ways, so a bare null is
+                // ambiguous to Groovy, and an init script compiles before AGP's
+                // classes are on its classpath. So the public DSL's setter is
+                // picked at run time, from the class AGP itself loaded.
+                def clearSigning = { target ->
+                    def dsl = target.class.classLoader.loadClass("com.android.build.api.dsl.ApkSigningConfig")
+                    target.class.getMethod("setSigningConfig", dsl).invoke(target, [null] as Object[])
+                }
+                components.finalizeDsl({ android ->
+                    clearSigning(android.defaultConfig)
+                    android.productFlavors.each { clearSigning(it) }
+                    android.buildTypes.each { clearSigning(it) }
+                    p.logger.lifecycle("Planton: ${p.path} builds unsigned; Planton signs the bundle with your upload key.")
+                } as Action)
+            }
+        }
+        GRADLE
+
+        gradle_run() {
+          cd "$android_root"
+          chmod +x gradlew
+          ./gradlew --no-daemon "$gradle_task"
+        }
+
+        case "$project" in
+          flutter)
+            export PATH="/planton-tools/flutter/bin:$PATH"
+            builder="Flutter $(flutter --version --machine | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).frameworkVersion)')"
+            cd "$project_dir"
+            flutter pub get
+            args=(build appbundle --release --build-number "$PLANTON_VERSION_CODE")
+            [[ -z "$flavor" ]] || args+=(--flavor "$flavor")
+            flutter "${args[@]}"
+            ;;
+          react_native)
+            lock_dir="$(field lockfile.dir)"
+            lock_file="$(field lockfile.file)"
+            cd "$lock_dir"
+            echo "Installing from $lock_file"
+            case "$lock_file" in
+              package-lock.json) npm ci --no-audit --no-fund ;;
+              pnpm-lock.yaml)
+                if command -v corepack >/dev/null; then corepack pnpm install --frozen-lockfile; else pnpm install --frozen-lockfile; fi ;;
+              yarn.lock)
+                # Yarn 2 and later write a __metadata block; Yarn 1 does not.
+                yarn_cmd=(yarn)
+                if command -v corepack >/dev/null; then yarn_cmd=(corepack yarn); fi
+                if grep -q '^__metadata:' yarn.lock; then "${yarn_cmd[@]}" install --immutable; else "${yarn_cmd[@]}" install --frozen-lockfile; fi ;;
+            esac
+            rn_version="$(cd "$project_dir" && node -p 'require(require.resolve("react-native/package.json", { paths: [process.cwd()] })).version')"
+            builder="React Native $rn_version"
+            gradle_run
+            ;;
+          gradle)
+            builder="Gradle $(field gradle_version)"
+            gradle_run
+            ;;
+          *)
+            echo "The plan names no project shape this build knows ($project)." >&2
+            exit 1
+            ;;
+        esac
+
+        # The bundle and the mapping file of the variant built. Flutter moves
+        # the app's build folder to <project>/build/app.
+        bundles=()
+        for dir in "$module_dir/build/outputs/bundle/$variant" "$project_dir/build/app/outputs/bundle/$variant"; do
+          [[ -d "$dir" ]] || continue
+          while IFS= read -r -d '' file; do bundles+=("$file"); done < <(find "$dir" -maxdepth 1 -type f -name '*.aab' -print0)
+        done
+        if [[ "${#bundles[@]}" -ne 1 ]]; then
+          echo "The build finished but left ${#bundles[@]} release bundles for the $variant variant (${bundles[*]:-none}); Planton expects exactly one." >&2
+          exit 1
+        fi
+        rm -f "$out/unsigned.aab" "$out/mapping.txt"
+        cp "${bundles[0]}" "$out/unsigned.aab"
+        for dir in "$module_dir/build/outputs/mapping/$variant" "$project_dir/build/app/outputs/mapping/$variant"; do
+          if [[ -f "$dir/mapping.txt" ]]; then cp "$dir/mapping.txt" "$out/mapping.txt"; break; fi
+        done
+        printf '%s' "$builder" > "$BUILDER_RESULT"
+        echo "Built ${bundles[0]#"$SOURCE_PATH"/} ($(stat -c %s "$out/unsigned.aab") bytes) with $builder, version code $PLANTON_VERSION_CODE$([[ -f "$out/mapping.txt" ]] && echo ", with its R8 mapping file")"
+
+  volumes:
+    - name: tools
+      emptyDir: {}

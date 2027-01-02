@@ -15,6 +15,10 @@
 #   - The wrangler track's scripts (section resolution, the render's mapping
 #     and refusals, the write-once upload) pass their tests, run straight
 #     from the task YAML against fixture Worker projects.
+#   - The android track's scripts (the build's plan, the init script, the
+#     signing with the runner's keytool and jarsigner, the check's refusals
+#     and the write-once upload) pass their tests, run the same way against
+#     fixture Flutter, native Gradle and React Native projects.
 #
 # The platform compiles builds from this content through its pin of this
 # module, so a tree that passes here is a tree the platform can pin.
@@ -61,3 +65,6 @@ jobs:
 
       - name: The wrangler track's scripts
         run: node --test cicd/tekton/tasks/testdata/wrangler-render/wrangler.test.mjs
+
+      - name: The android track's scripts
+        run: node --test cicd/tekton/tasks/testdata/android/android.test.mjs

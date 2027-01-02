@@ -1,0 +1,12 @@
+name: storeapp
+description: "Planton's Android track fixture: a Flutter app with the Kotlin Gradle DSL, one plugin, and Flutter's documented key.properties signing."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.5
