@@ -259,6 +259,17 @@ The Azure Cosmos DB accounts Planton deployed open from the component that deplo
 
 See [Azure Cosmos DB Accounts](/docs/operations/azure-cosmos-db-operations) for the full reference.
 
+### Azure Service Bus
+
+The Azure Service Bus namespaces Planton deployed open from the component that deploys them, with nobody needing an Azure login or the namespace's keys:
+
+- **Where messages wait** — Dead letters waiting and where, entities near their size limit or refusing sends, and a topic shown as its subscriptions' sum, never the portal's 0
+- **Why they dead-letter** — Peek at a queue's or subscription's messages and dead letters, each reason beside its body, without locking or moving anything
+- **Send, resubmit and purge** — A test message with who receives it named first; dead letters put back and removed only once their copy is accepted; a purge that names what stays and says how many went
+- **Who may do what** — Azure Service Bus Viewer, Reader and Editor by environment, a protected environment asking why, and every act in the Access Log
+
+See [Azure Service Bus Namespaces](/docs/operations/azure-service-bus-operations) for the full reference.
+
 ### Amazon EventBridge
 
 The EventBridge buses, rules and schedules Planton deployed open from the component that deploys them, with nobody needing an AWS login:
