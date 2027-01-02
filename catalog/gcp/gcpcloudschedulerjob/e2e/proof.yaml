@@ -27,10 +27,11 @@ spec:
           import:
             recipe_digest: 3835d4c8719c305b23af5fedc0d56c5875c60fe65acfb74285ab129c97cc3bca
             result: round_tripped
-          module_digest: c6eb5e009d7bb53ef5dd7d92af884ffdaa9584bcaa58b7d8f1cda7aaf3f74bdd
-          proven_on: "2026-12-22"
+          module_digest: ab442bcc391147d21e80dd0e15ff803e3eb49a8e6b7613fc246c8e84e1b028c1
+          proven_on: "2027-01-02"
           scenarios:
+            - http-target-cloud-run-reference
             - http-target-oidc
             - pubsub-target
-          source: e2e-prove run on 2026-12-22T10:18:05Z
-          update_act: updated
+          source: e2e-prove run on 2027-01-02T10:09:11Z
+          update_act: in_place
