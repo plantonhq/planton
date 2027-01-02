@@ -7,6 +7,7 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/onsi/gomega"
 	foreignkeyv1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	ocipackagev1 "github.com/plantonhq/planton/shared/ocipackage/v1"
 )
 
 func TestAwsLambdaSpec(t *testing.T) {
@@ -21,6 +22,15 @@ func literal(value string) *foreignkeyv1.StringValueOrRef {
 }
 
 func intPtr(v int32) *int32 { return &v }
+
+const packageDigest = "sha256:9f2c6b0e8d1a4f3e7b5c2a9d8e6f4a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f"
+
+func registryPackage() *ocipackagev1.OciPackage {
+	return &ocipackagev1.OciPackage{
+		Repository: "123456789012.dkr.ecr.us-west-2.amazonaws.com/order-api",
+		Digest:     packageDigest,
+	}
+}
 
 var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 	var spec *AwsLambdaSpec
@@ -89,12 +99,12 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 		spec.Aliases = []*AwsLambdaAlias{
 			{
 				Name:                            "live",
-				FunctionVersion:                 "1",
+				Target:                          &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"},
 				ProvisionedConcurrentExecutions: intPtr(5),
 			},
 			{
 				Name:                            "canary",
-				FunctionVersion:                 "1",
+				Target:                          &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"},
 				RoutingAdditionalVersionWeights: map[string]float64{"2": 0.1},
 			},
 		}
@@ -258,15 +268,15 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 	})
 
 	ginkgo.It("rejects aliases without publish", func() {
-		spec.Aliases = []*AwsLambdaAlias{{Name: "live", FunctionVersion: "1"}}
+		spec.Aliases = []*AwsLambdaAlias{{Name: "live", Target: &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"}}}
 		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
 	})
 
 	ginkgo.It("rejects duplicate alias names", func() {
 		spec.Publish = true
 		spec.Aliases = []*AwsLambdaAlias{
-			{Name: "live", FunctionVersion: "1"},
-			{Name: "live", FunctionVersion: "2"},
+			{Name: "live", Target: &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"}},
+			{Name: "live", Target: &AwsLambdaAlias_FunctionVersion{FunctionVersion: "2"}},
 		}
 		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
 	})
@@ -275,7 +285,7 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 		spec.Publish = true
 		spec.Aliases = []*AwsLambdaAlias{{
 			Name:                            "live",
-			FunctionVersion:                 "1",
+			Target:                          &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"},
 			RoutingAdditionalVersionWeights: map[string]float64{"2": 0.1},
 			ProvisionedConcurrentExecutions: intPtr(5),
 		}}
@@ -286,7 +296,7 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 		spec.Publish = true
 		spec.Aliases = []*AwsLambdaAlias{{
 			Name:                            "live",
-			FunctionVersion:                 "1",
+			Target:                          &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"},
 			RoutingAdditionalVersionWeights: map[string]float64{"2": 0.1, "3": 0.1},
 		}}
 		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
@@ -296,7 +306,7 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 		spec.Publish = true
 		spec.Aliases = []*AwsLambdaAlias{{
 			Name:                            "live",
-			FunctionVersion:                 "1",
+			Target:                          &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"},
 			RoutingAdditionalVersionWeights: map[string]float64{"2": 1.5},
 		}}
 		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
@@ -306,7 +316,7 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 		spec.Publish = true
 		spec.Aliases = []*AwsLambdaAlias{{
 			Name:                            "dev",
-			FunctionVersion:                 "$LATEST",
+			Target:                          &AwsLambdaAlias_FunctionVersion{FunctionVersion: "$LATEST"},
 			ProvisionedConcurrentExecutions: intPtr(2),
 		}}
 		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
@@ -502,7 +512,7 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 
 	ginkgo.It("accepts a function URL qualified by a declared alias", func() {
 		spec.Publish = true
-		spec.Aliases = []*AwsLambdaAlias{{Name: "live", FunctionVersion: "1"}}
+		spec.Aliases = []*AwsLambdaAlias{{Name: "live", Target: &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"}}}
 		spec.FunctionUrl = &AwsLambdaFunctionUrl{
 			AuthorizationType: "AWS_IAM",
 			Qualifier:         "live",
@@ -512,7 +522,7 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 
 	ginkgo.It("rejects a function URL qualifier that names no alias", func() {
 		spec.Publish = true
-		spec.Aliases = []*AwsLambdaAlias{{Name: "live", FunctionVersion: "1"}}
+		spec.Aliases = []*AwsLambdaAlias{{Name: "live", Target: &AwsLambdaAlias_FunctionVersion{FunctionVersion: "1"}}}
 		spec.FunctionUrl = &AwsLambdaFunctionUrl{
 			AuthorizationType: "AWS_IAM",
 			Qualifier:         "staging",
@@ -537,5 +547,107 @@ var _ = ginkgo.Describe("AwsLambdaSpec validations", func() {
 			Qualifier:       "live",
 		}
 		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+	})
+
+	// -----------------------------------------------------------------
+	// A package from an OCI registry
+	// -----------------------------------------------------------------
+
+	ginkgo.It("accepts a zip package from a registry, uploaded directly or through a bucket", func() {
+		spec.S3 = nil
+		spec.Package = registryPackage()
+		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+		spec.PackageUploadBucket = literal("order-api-packages")
+		spec.SourceKmsKeyArn = literal("arn:aws:kms:us-west-2:123456789012:key/1234abcd")
+		spec.CodeSigningConfigArn = "arn:aws:lambda:us-west-2:123456789012:code-signing-config:csc-1"
+		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+	})
+
+	ginkgo.It("rejects a package beside another code source", func() {
+		spec.Package = registryPackage()
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+	})
+
+	ginkgo.It("rejects a package without runtime and handler", func() {
+		spec.S3 = nil
+		spec.Package = registryPackage()
+		spec.Handler = ""
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+	})
+
+	ginkgo.It("rejects an upload bucket without a package", func() {
+		spec.PackageUploadBucket = literal("order-api-packages")
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+	})
+
+	ginkgo.It("rejects a package whose digest is a tag", func() {
+		spec.S3 = nil
+		spec.Package = registryPackage()
+		spec.Package.Digest = "1.4.0"
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+	})
+
+	// -----------------------------------------------------------------
+	// An alias that follows the version each apply publishes
+	// -----------------------------------------------------------------
+
+	ginkgo.It("accepts an alias on the version this apply publishes, with a canary weight", func() {
+		spec.Publish = true
+		spec.Aliases = []*AwsLambdaAlias{{
+			Name:                            "live",
+			Target:                          &AwsLambdaAlias_Current{Current: true},
+			RoutingAdditionalVersionWeights: map[string]float64{"41": 0.9},
+		}}
+		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+	})
+
+	ginkgo.It("accepts provisioned concurrency on an alias that follows each publish", func() {
+		spec.Publish = true
+		spec.Aliases = []*AwsLambdaAlias{{
+			Name:                            "live",
+			Target:                          &AwsLambdaAlias_Current{Current: true},
+			ProvisionedConcurrentExecutions: intPtr(2),
+		}}
+		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+	})
+
+	ginkgo.It("rejects an alias that names no version", func() {
+		spec.Publish = true
+		spec.Aliases = []*AwsLambdaAlias{{Name: "live"}}
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+	})
+
+	ginkgo.It("rejects an alias on the version this apply publishes without publish", func() {
+		spec.Aliases = []*AwsLambdaAlias{{Name: "live", Target: &AwsLambdaAlias_Current{Current: true}}}
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+	})
+
+	// -----------------------------------------------------------------
+	// Secrets by reference
+	// -----------------------------------------------------------------
+
+	ginkgo.It("accepts secret variables kept by value and named by ARN", func() {
+		spec.Environment = map[string]string{"STAGE": "prod"}
+		spec.Secrets = []*AwsLambdaSecretVariable{
+			{Name: "DB_PASSWORD_SECRET_ARN", SecretValue: "$secret/quotes/db-password"},
+			{Name: "STRIPE_KEY_SECRET_ARN", ValueFromSecretsManager: &AwsLambdaSecretsManagerSource{
+				Secret: literal("arn:aws:secretsmanager:us-west-2:123456789012:secret:stripe-AbCdEf"),
+			}},
+		}
+		gomega.Expect(protovalidate.Validate(spec)).To(gomega.BeNil())
+	})
+
+	ginkgo.It("rejects a secret variable with no source", func() {
+		spec.Secrets = []*AwsLambdaSecretVariable{{Name: "DB_PASSWORD_SECRET_ARN"}}
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+	})
+
+	ginkgo.It("rejects a secret variable named like an environment variable or another secret", func() {
+		spec.Environment = map[string]string{"DB_PASSWORD_SECRET_ARN": "x"}
+		spec.Secrets = []*AwsLambdaSecretVariable{{Name: "DB_PASSWORD_SECRET_ARN", SecretValue: "v"}}
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
+		spec.Environment = nil
+		spec.Secrets = append(spec.Secrets, &AwsLambdaSecretVariable{Name: "DB_PASSWORD_SECRET_ARN", SecretValue: "w"})
+		gomega.Expect(protovalidate.Validate(spec)).NotTo(gomega.BeNil())
 	})
 })

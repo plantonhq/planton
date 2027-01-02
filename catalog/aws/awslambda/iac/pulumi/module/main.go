@@ -27,12 +27,17 @@ func Resources(ctx *pulumi.Context, iacInput *awslambdav1alpha1.AwsLambdaIacInpu
 		return errors.Wrap(err, "failed to create AWS provider")
 	}
 
-	createdFunction, err := function(ctx, locals, provider)
+	secrets, err := secretVariables(ctx, locals, provider)
+	if err != nil {
+		return errors.Wrap(err, "failed to keep the function's secret variables")
+	}
+
+	createdFunction, err := function(ctx, locals, provider, secrets)
 	if err != nil {
 		return errors.Wrap(err, "failed to create Lambda function")
 	}
 
-	aliasArns, createdFunctionUrl, err := satellites(ctx, locals, provider, createdFunction)
+	created, err := satellites(ctx, locals, provider, createdFunction)
 	if err != nil {
 		return errors.Wrap(err, "failed to create Lambda function satellites")
 	}
@@ -52,13 +57,14 @@ func Resources(ctx *pulumi.Context, iacInput *awslambdav1alpha1.AwsLambdaIacInpu
 		ctx.Export(OpVersion, pulumi.String(""))
 	}
 
-	if createdFunctionUrl != nil {
-		ctx.Export(OpFunctionUrl, createdFunctionUrl.FunctionUrl)
+	if created.functionUrl != nil {
+		ctx.Export(OpFunctionUrl, created.functionUrl.FunctionUrl)
 	} else {
 		ctx.Export(OpFunctionUrl, pulumi.String(""))
 	}
 
-	ctx.Export(OpAliasArns, aliasArns)
+	ctx.Export(OpAliasArns, created.aliasArns)
+	ctx.Export(OpAliasInvokeArns, created.aliasInvokeArns)
 	ctx.Export(OpLogGroupName, pulumi.String(locals.LogGroupName))
 
 	return nil

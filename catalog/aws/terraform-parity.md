@@ -30,7 +30,7 @@ how far that has progressed.
 | Provider schema (parity baseline) | `aws@6.69.1` |
 | Kinds in the catalog | 202 |
 | Distinct provider resources consumed | 519 |
-| Spec fields authored across all kinds | 7451 |
+| Spec fields authored across all kinds | 7458 |
 | Module pins on `aws` | `~> 6.58` × 202 |
 | Module pins on `time` | `~> 0.13` × 2 |
 
@@ -185,7 +185,7 @@ gaps. **Proven** means live end-to-end runs passed on every IaC engine the kind 
 | AwsKinesisStream | 17 | 8 | 3 | 6 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsKinesisStreamConsumer | 8 | 3 | 1 | 4 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsKmsKey | 29 | 15 | 6 | 8 | 0 | ✅ | ✅ pulumi, terraform |
-| AwsLambda | 108 | 51 | 30 | 27 | 0 | ✅ | ✅ pulumi, terraform |
+| AwsLambda | 108 | 50 | 32 | 26 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsLambdaEventSourceMapping | 45 | 11 | 31 | 3 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsLambdaLayer | 20 | 8 | 7 | 5 | 0 | ✅ | ✅ pulumi, terraform |
 | AwsLaunchTemplate | 139 | 99 | 26 | 14 | 0 | ✅ | ✅ pulumi, terraform |
@@ -732,7 +732,7 @@ rather than trusted.
 | `aws_s3_bucket_versioning` | consumed by AwsS3Bucket |
 | `aws_s3_bucket_website_configuration` | consumed by AwsS3Bucket |
 | `aws_s3_directory_bucket` | consumed by AwsS3DirectoryBucket |
-| `aws_s3_object` | consumed by AwsS3ObjectSet |
+| `aws_s3_object` | consumed by AwsLambda, AwsS3ObjectSet |
 | `aws_s3_object_copy` | consumed by AwsS3ObjectSet |
 | `aws_s3tables_namespace` | consumed by AwsS3TableBucket |
 | `aws_s3tables_table` | consumed by AwsS3TableBucket |
@@ -762,10 +762,10 @@ rather than trusted.
 | `aws_sagemaker_user_profile` | consumed by AwsSagemakerDomain |
 | `aws_scheduler_schedule` | consumed by AwsEventBridgeScheduler |
 | `aws_scheduler_schedule_group` | consumed by AwsEventBridgeScheduler |
-| `aws_secretsmanager_secret` | consumed by AwsEcsExpressGatewayService, AwsEcsTaskDefinition, AwsPlantonRunner, AwsSecretsManagerSecret |
+| `aws_secretsmanager_secret` | consumed by AwsEcsExpressGatewayService, AwsEcsTaskDefinition, AwsLambda, AwsPlantonRunner, AwsSecretsManagerSecret |
 | `aws_secretsmanager_secret_policy` | consumed by AwsSecretsManagerSecret |
 | `aws_secretsmanager_secret_rotation` | consumed by AwsSecretsManagerSecret |
-| `aws_secretsmanager_secret_version` | consumed by AwsEcsExpressGatewayService, AwsEcsTaskDefinition, AwsPlantonRunner, AwsSecretsManagerSecret |
+| `aws_secretsmanager_secret_version` | consumed by AwsEcsExpressGatewayService, AwsEcsTaskDefinition, AwsLambda, AwsPlantonRunner, AwsSecretsManagerSecret |
 | `aws_security_group` | consumed by AwsPlantonRunner, AwsSecurityGroup |
 | `aws_service_discovery_http_namespace` | consumed by AwsCloudMapNamespace |
 | `aws_service_discovery_instance` | consumed by AwsCloudMapNamespace |

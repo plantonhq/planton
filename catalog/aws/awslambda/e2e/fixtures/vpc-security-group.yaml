@@ -1,0 +1,28 @@
+# The vpc scenario's security group, in place of the shared profile: no
+# inbound rules and the default outbound, the posture a function that only
+# calls out needs. Lambda's network interfaces hold the group until they are
+# released (often 20 to 40 minutes after the function is deleted), so
+# teardown retries for up to 45 minutes.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSecurityGroup
+metadata:
+  name: planton-oss-e2e-lambda-sg
+  id: planton-oss-e2e-lambda-sg
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssecuritygroup
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-teardown-attempts: "45"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  description: Planton E2E Lambda VPC attachment; no inbound

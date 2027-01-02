@@ -13,7 +13,8 @@ import (
 // image). Everything else -- code, memory, timeout, VPC attachment,
 // layers, logging -- edits in place (code changes roll the function
 // without replacing it).
-func function(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*lambda.Function, error) {
+func function(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
+	secretVariables pulumi.StringMap) (*lambda.Function, error) {
 	spec := locals.AwsLambda.Spec
 
 	args := &lambda.FunctionArgs{
@@ -39,10 +40,16 @@ func function(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*lam
 		args.ImageUri = pulumi.String(spec.ImageUri)
 	} else {
 		args.PackageType = pulumi.String("Zip")
-		args.S3Bucket = pulumi.String(spec.S3.Bucket.GetValue())
-		args.S3Key = pulumi.String(spec.S3.Key)
-		if spec.S3.ObjectVersion != "" {
-			args.S3ObjectVersion = pulumi.String(spec.S3.ObjectVersion)
+		if spec.Package != nil {
+			if err := packageCode(ctx, locals, provider, args); err != nil {
+				return nil, err
+			}
+		} else {
+			args.S3Bucket = pulumi.String(spec.S3.Bucket.GetValue())
+			args.S3Key = pulumi.String(spec.S3.Key)
+			if spec.S3.ObjectVersion != "" {
+				args.S3ObjectVersion = pulumi.String(spec.S3.ObjectVersion)
+			}
 		}
 		// Runtime/handler drive zip execution; images carry their own
 		// (CEL keeps them empty in image mode).
@@ -52,7 +59,8 @@ func function(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*lam
 
 	// The hash is what makes code rolls declarative: a new value rolls
 	// the function even when the S3 key is rewritten in place; an
-	// unchanged value is a no-op.
+	// unchanged value is a no-op. A staged package's hash is computed
+	// from its file (packageCode) unless the spec names one.
 	if spec.SourceCodeHash != "" {
 		args.SourceCodeHash = pulumi.String(spec.SourceCodeHash)
 	}
@@ -107,9 +115,16 @@ func function(ctx *pulumi.Context, locals *Locals, provider *aws.Provider) (*lam
 		args.PublishTo = pulumi.String(spec.PublishTo)
 	}
 
-	if len(spec.Environment) > 0 {
+	// Plain variables and the secret variables (each carrying a Secrets
+	// Manager ARN, never a value) share Lambda's one variables map; CEL
+	// keeps their names apart.
+	if len(spec.Environment) > 0 || len(secretVariables) > 0 {
+		variables := pulumi.ToStringMap(spec.Environment)
+		for name, arn := range secretVariables {
+			variables[name] = arn
+		}
 		args.Environment = &lambda.FunctionEnvironmentArgs{
-			Variables: pulumi.ToStringMap(spec.Environment),
+			Variables: variables,
 		}
 	}
 

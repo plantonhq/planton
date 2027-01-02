@@ -1,0 +1,15 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+
+go_library(
+    name = "ocipush_lib",
+    srcs = ["main.go"],
+    importpath = "github.com/plantonhq/planton/e2e/framework/ociregistry/cmd/ocipush",
+    visibility = ["//visibility:private"],
+    deps = ["//e2e/framework/ociregistry"],
+)
+
+go_binary(
+    name = "ocipush",
+    embed = [":ocipush_lib"],
+    visibility = ["//visibility:public"],
+)

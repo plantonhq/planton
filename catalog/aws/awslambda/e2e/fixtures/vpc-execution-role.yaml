@@ -1,0 +1,32 @@
+# The vpc scenario's execution role, in place of the shared Lambda role
+# (which carries only basic execution): a VPC-attached function's role must
+# let Lambda create and delete network interfaces in the function's subnets,
+# which AWSLambdaVPCAccessExecutionRole grants. Lambda refuses CreateFunction
+# with a VpcConfig otherwise.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsIamRole
+metadata:
+  name: planton-oss-e2e-lambda-vpc-execution-role
+  id: planton-oss-e2e-lambda-vpc-execution-role
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsiamrole
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E Lambda execution role for a VPC-attached function
+  managedPolicyArns:
+    - value: arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+  trustPolicy:
+    Version: "2012-10-17"
+    Statement:
+      - Effect: Allow
+        Principal:
+          Service:
+            - lambda.amazonaws.com
+        Action: sts:AssumeRole

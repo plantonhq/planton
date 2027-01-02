@@ -285,7 +285,7 @@ secret already lives in this account's and region's Secrets Manager may
 instead hand the service that secret's ARN in value_from_secrets_manager,
 naming the execution role in the secret's own policy, so no copy is kept.
 
-- by name: when the secret a reference names already lives in the organization's own AWS Secrets Manager, a platform may put the secret's ARN (and the JSON key to read, if any) in `valueFromSecretsManager` instead, which the workload's execution role reads when a task starts (so it must be allowed to read the secret), so the value never passes through the platform or the module
+- by name: when the secret a reference names already lives in the organization's own AWS Secrets Manager, a platform may put the secret's ARN (and the JSON key to read, if any) in `valueFromSecretsManager` instead, which the role `executionRole` names reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
 ### spec.primaryContainer.environment[].valueFromSecretsManager
 
 `AwsEcsExpressGatewayServiceSecretsManagerSource`

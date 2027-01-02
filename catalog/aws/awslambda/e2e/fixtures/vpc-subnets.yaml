@@ -1,0 +1,55 @@
+# The vpc scenario's subnets, in place of the shared subnet profile: two
+# private subnets in two zones of the VPC prerequisite, no NAT (nothing
+# billed by the hour). Lambda releases a VPC function's network interfaces
+# well after the function is deleted (often 20 to 40 minutes), and a subnet
+# cannot be deleted while one remains, so teardown retries for up to 45
+# minutes (e2e-teardown-attempts, one attempt a minute).
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSubnet
+metadata:
+  name: planton-oss-e2e-lambda-subnet-a
+  id: planton-oss-e2e-lambda-subnet-a
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssubnet
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-teardown-attempts: "45"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  availabilityZone: us-west-2a
+  cidrBlock: 10.0.111.0/24
+---
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsSubnet
+metadata:
+  name: planton-oss-e2e-lambda-subnet-b
+  id: planton-oss-e2e-lambda-subnet-b
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awssubnet
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-teardown-attempts: "45"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  vpcId:
+    valueFrom:
+      kind: AwsVpc
+      name: planton-oss-e2e-awsvpc-prereq
+      fieldPath: status.outputs.vpc_id
+  availabilityZone: us-west-2b
+  cidrBlock: 10.0.112.0/24

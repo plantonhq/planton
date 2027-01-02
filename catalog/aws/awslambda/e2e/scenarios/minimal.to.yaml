@@ -1,5 +1,6 @@
 # The second act of minimal.yaml: the same object with one change in place:
-# the timeout, the memory and the alias's description. Not a scenario of its
+# the timeout, the memory and the alias's description, which publishes a new
+# version that the live alias (current) follows. Not a scenario of its
 # own: the second-act annotation keeps discovery from running it as a lane.
 apiVersion: aws.planton.dev/v1alpha1
 kind: AwsLambda
@@ -40,7 +41,7 @@ spec:
   publish: true
   aliases:
   - name: live
-    functionVersion: $LATEST
+    current: true
     description: Follows the unpublished head
   functionUrl:
     authorizationType: AWS_IAM

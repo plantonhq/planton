@@ -21,20 +21,27 @@ import (
 // independent AWS identity and wires OTHER resources (queues, streams)
 // into the function, so it is its own first-class kind.
 func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
-	createdFunction *lambda.Function) (pulumi.StringMap, *lambda.FunctionUrl, error) {
+	createdFunction *lambda.Function) (*createdSatellites, error) {
 	spec := locals.AwsLambda.Spec
 
 	// Named pointers to published versions -- the stable invocation
 	// targets clients reference. Materialized per-name so list edits
 	// update in place; repointing an alias ships or rolls back without
 	// touching callers.
-	aliasArns := pulumi.StringMap{}
+	created := &createdSatellites{aliasArns: pulumi.StringMap{}, aliasInvokeArns: pulumi.StringMap{}}
 	createdAliases := map[string]*lambda.Alias{}
 	for _, alias := range spec.Aliases {
 		aliasArgs := &lambda.AliasArgs{
-			Name:            pulumi.String(alias.Name),
-			FunctionName:    createdFunction.Name,
-			FunctionVersion: pulumi.String(alias.FunctionVersion),
+			Name:         pulumi.String(alias.Name),
+			FunctionName: createdFunction.Name,
+		}
+		// current follows the version this apply publishes (the
+		// function's latest published version); otherwise the alias
+		// holds the version it names.
+		if alias.GetCurrent() {
+			aliasArgs.FunctionVersion = createdFunction.Version
+		} else {
+			aliasArgs.FunctionVersion = pulumi.String(alias.GetFunctionVersion())
 		}
 		if alias.Description != "" {
 			aliasArgs.Description = pulumi.String(alias.Description)
@@ -42,20 +49,17 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 		// Canary routing: at most one additional version and its
 		// traffic fraction (AWS's own constraint).
 		if len(alias.RoutingAdditionalVersionWeights) > 0 {
-			weights := pulumi.Float64Map{}
-			for version, weight := range alias.RoutingAdditionalVersionWeights {
-				weights[version] = pulumi.Float64(weight)
-			}
 			aliasArgs.RoutingConfig = &lambda.AliasRoutingConfigArgs{
-				AdditionalVersionWeights: weights,
+				AdditionalVersionWeights: routingWeights(alias.GetCurrent(), alias.RoutingAdditionalVersionWeights, createdFunction),
 			}
 		}
 		createdAlias, err := lambda.NewAlias(ctx, fmt.Sprintf("alias-%s", alias.Name),
 			aliasArgs, pulumi.Provider(provider))
 		if err != nil {
-			return nil, nil, errors.Wrapf(err, "failed to create alias %s", alias.Name)
+			return nil, errors.Wrapf(err, "failed to create alias %s", alias.Name)
 		}
-		aliasArns[alias.Name] = createdAlias.Arn
+		created.aliasArns[alias.Name] = createdAlias.Arn
+		created.aliasInvokeArns[alias.Name] = createdAlias.InvokeArn
 		createdAliases[alias.Name] = createdAlias
 
 		// Pre-warmed execution environments keyed by the alias
@@ -69,7 +73,7 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 					Qualifier:                       createdAlias.Name,
 					ProvisionedConcurrentExecutions: pulumi.Int(int(*alias.ProvisionedConcurrentExecutions)),
 				}, pulumi.Provider(provider)); err != nil {
-				return nil, nil, errors.Wrapf(err, "failed to configure provisioned concurrency for alias %s", alias.Name)
+				return nil, errors.Wrapf(err, "failed to configure provisioned concurrency for alias %s", alias.Name)
 			}
 		}
 	}
@@ -79,7 +83,6 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 	// routes, canary weights included); with authorization_type NONE,
 	// AWS additionally requires a public invoke permission, which the
 	// provider manages on this resource.
-	var createdFunctionUrl *lambda.FunctionUrl
 	if spec.FunctionUrl != nil {
 		urlArgs := &lambda.FunctionUrlArgs{
 			FunctionName:      createdFunction.Name,
@@ -116,9 +119,9 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 			urlArgs.Cors = corsArgs
 		}
 		var err error
-		createdFunctionUrl, err = lambda.NewFunctionUrl(ctx, "function-url", urlArgs, pulumi.Provider(provider))
+		created.functionUrl, err = lambda.NewFunctionUrl(ctx, "function-url", urlArgs, pulumi.Provider(provider))
 		if err != nil {
-			return nil, nil, errors.Wrap(err, "failed to create function URL")
+			return nil, errors.Wrap(err, "failed to create function URL")
 		}
 	}
 
@@ -156,7 +159,7 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 		// Scope the grant to one qualified ARN (version or alias); the
 		// caller may then invoke only that qualifier.
 		if permission.Qualifier != "" {
-			permissionArgs.Qualifier = pulumi.String(permission.Qualifier)
+			permissionArgs.Qualifier = qualifier(permission.Qualifier, createdAliases)
 		}
 		// Alexa Skills: the token callers must present (the skill id).
 		if permission.EventSourceToken != "" {
@@ -169,7 +172,7 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 		}
 		if _, err := lambda.NewPermission(ctx, fmt.Sprintf("permission-%s", permission.StatementId),
 			permissionArgs, pulumi.Provider(provider)); err != nil {
-			return nil, nil, errors.Wrapf(err, "failed to create invoke permission %s", permission.StatementId)
+			return nil, errors.Wrapf(err, "failed to create invoke permission %s", permission.StatementId)
 		}
 	}
 
@@ -181,7 +184,7 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 			FunctionName: createdFunction.Name,
 		}
 		if async.Qualifier != "" {
-			asyncArgs.Qualifier = pulumi.String(async.Qualifier)
+			asyncArgs.Qualifier = qualifier(async.Qualifier, createdAliases)
 		}
 		if async.MaximumRetryAttempts != nil {
 			asyncArgs.MaximumRetryAttempts = pulumi.Int(int(*async.MaximumRetryAttempts))
@@ -207,7 +210,7 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 		}
 		if _, err := lambda.NewFunctionEventInvokeConfig(ctx, "async-invoke-config",
 			asyncArgs, pulumi.Provider(provider)); err != nil {
-			return nil, nil, errors.Wrap(err, "failed to configure asynchronous invocation")
+			return nil, errors.Wrap(err, "failed to configure asynchronous invocation")
 		}
 	}
 
@@ -220,7 +223,7 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 				FunctionName:  createdFunction.Name,
 				RecursiveLoop: pulumi.String(spec.RecursiveLoop),
 			}, pulumi.Provider(provider)); err != nil {
-			return nil, nil, errors.Wrap(err, "failed to configure recursion detection")
+			return nil, errors.Wrap(err, "failed to configure recursion detection")
 		}
 	}
 
@@ -233,14 +236,14 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 			UpdateRuntimeOn: pulumi.String(rm.UpdateRuntimeOn),
 		}
 		if rm.Qualifier != "" {
-			rmArgs.Qualifier = pulumi.String(rm.Qualifier)
+			rmArgs.Qualifier = qualifier(rm.Qualifier, createdAliases)
 		}
 		if rm.RuntimeVersionArn != "" {
 			rmArgs.RuntimeVersionArn = pulumi.String(rm.RuntimeVersionArn)
 		}
 		if _, err := lambda.NewRuntimeManagementConfig(ctx, "runtime-management-config",
 			rmArgs, pulumi.Provider(provider)); err != nil {
-			return nil, nil, errors.Wrap(err, "failed to configure runtime management")
+			return nil, errors.Wrap(err, "failed to configure runtime management")
 		}
 	}
 
@@ -264,9 +267,47 @@ func satellites(ctx *pulumi.Context, locals *Locals, provider *aws.Provider,
 				Qualifier:             pulumi.String(sc.Qualifier),
 				FunctionScalingConfig: boundsArgs,
 			}, pulumi.Provider(provider)); err != nil {
-			return nil, nil, errors.Wrapf(err, "failed to create scaling config for qualifier %s", sc.Qualifier)
+			return nil, errors.Wrapf(err, "failed to create scaling config for qualifier %s", sc.Qualifier)
 		}
 	}
 
-	return aliasArns, createdFunctionUrl, nil
+	return created, nil
+}
+
+// createdSatellites is what the outputs read from the satellites.
+type createdSatellites struct {
+	aliasArns       pulumi.StringMap
+	aliasInvokeArns pulumi.StringMap
+	functionUrl     *lambda.FunctionUrl
+}
+
+// qualifier scopes a satellite to a version or an alias. A qualifier naming
+// one of the spec's aliases reads that alias's Name output, so the satellite
+// waits for the alias to exist (AWS refuses a grant or config on an alias it
+// has not created yet); a version number stays a plain string.
+func qualifier(q string, aliases map[string]*lambda.Alias) pulumi.StringPtrInput {
+	if alias, ok := aliases[q]; ok {
+		return alias.Name
+	}
+	return pulumi.String(q)
+}
+
+// routingWeights is an alias's additional-version weights. On an alias that
+// follows the version this apply publishes, a weight naming that same version
+// (an apply that published nothing new, with the canary's earlier version the
+// latest) is dropped: AWS refuses an alias weighted against its own version,
+// and with one version all traffic is on it anyway.
+func routingWeights(current bool, weights map[string]float64, createdFunction *lambda.Function) pulumi.Float64MapInput {
+	if !current {
+		return pulumi.ToFloat64Map(weights)
+	}
+	return createdFunction.Version.ApplyT(func(published string) map[string]float64 {
+		kept := map[string]float64{}
+		for version, weight := range weights {
+			if version != published {
+				kept[version] = weight
+			}
+		}
+		return kept
+	}).(pulumi.Float64MapOutput)
 }

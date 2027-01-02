@@ -9,6 +9,7 @@ package awslambdav1alpha1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/plantonhq/planton/shared/foreignkey/v1"
+	v11 "github.com/plantonhq/planton/shared/ocipackage/v1"
 	_ "github.com/plantonhq/planton/shared/options"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -24,8 +25,9 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// AwsLambdaSpec defines an AWS Lambda function: its code source (an S3
-// zip archive or an ECR container image), execution environment
+// AwsLambdaSpec defines an AWS Lambda function: its code source (a zip
+// package pulled from an OCI registry, an S3 zip archive, or an ECR
+// container image), execution environment
 // (runtime, memory, timeout, ephemeral storage, environment variables),
 // VPC attachment, integrations (dead-letter queue, EFS mount, X-Ray
 // tracing, CloudWatch logging), and the function-scoped satellite
@@ -44,10 +46,13 @@ const (
 // through the separate AwsLambdaEventSourceMapping kind, which
 // references this function -- new mappings never modify the function.
 //
-// Code-source guidance: S3 zip is the right default for most services
-// (fast cold starts, per-runtime tooling); a container image is the
-// right choice for large dependency trees (up to 10 GB), custom
-// OS-level packages, or teams standardized on image pipelines.
+// Code-source guidance: a zip is the right default for most services
+// (fast cold starts, per-runtime tooling). A build that keeps its zip in
+// the team's container registry names it by digest in package, and every
+// environment deploys those exact bytes; a zip already in S3 is named by
+// s3. A container image is the right choice for large dependency trees
+// (up to 10 GB), custom OS-level packages, or teams standardized on image
+// pipelines.
 type AwsLambdaSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The AWS region the function is created in. Must match the region
@@ -66,6 +71,28 @@ type AwsLambdaSpec struct {
 	// merely references. Reference an AwsIamRole role_arn output or pass
 	// a literal role ARN.
 	RoleArn *v1.StringValueOrRef `protobuf:"bytes,3,opt,name=role_arn,json=roleArn,proto3" json:"role_arn,omitempty"`
+	// The deployment package as a zip stored in an OCI registry, named by
+	// repository and digest: the zip a build pushed once, deployed as the
+	// same bytes to every environment. Push it with any OCI client as a
+	// single-layer artifact, e.g. `oras push
+	// 123456789012.dkr.ecr.us-east-1.amazonaws.com/quote-pricer:1.4.0
+	// function.zip`, and copy the digest the push prints. Before the
+	// engine runs, the deploy machine pulls it with its own registry
+	// credentials (`docker login` or a credential helper; on the platform,
+	// the service's registry connection) and the module uploads it to
+	// Lambda: directly when it is 50 MB or less (Lambda's direct-upload
+	// limit), or through package_upload_bucket when it is larger. Lambda
+	// still caps the unzipped package at 250 MB. Requires runtime and
+	// handler. A new digest rolls the function; the same digest plans no
+	// change.
+	Package *v11.OciPackage `protobuf:"bytes,41,opt,name=package,proto3" json:"package,omitempty"`
+	// The bucket the module uploads package to before deploying it from
+	// S3, as <function-name>/<digest>.zip. Needed for a package over
+	// Lambda's 50 MB direct-upload limit; the bucket must be in the
+	// function's account and Region (Lambda reads code only from its own
+	// Region). Empty uploads the package directly. Reference an
+	// AwsS3Bucket bucket_id output or pass a literal bucket name.
+	PackageUploadBucket *v1.StringValueOrRef `protobuf:"bytes,42,opt,name=package_upload_bucket,json=packageUploadBucket,proto3" json:"package_upload_bucket,omitempty"`
 	// The deployment package as a zip archive in S3. Requires runtime
 	// and handler. Prefer a bucket in the function's own region --
 	// cross-region pulls are slower and billed.
@@ -113,8 +140,8 @@ type AwsLambdaSpec struct {
 	// The function entrypoint for zip deployments. Format is
 	// runtime-specific: "index.handler" (Node.js), "module.function"
 	// (Python), "package.Class::method" (Java), "bootstrap" (custom
-	// runtimes). Required for zip code; must stay empty for container
-	// images (the image CMD/ENTRYPOINT defines it).
+	// runtimes). Required for zip code (package or s3); must stay empty
+	// for container images (the image CMD/ENTRYPOINT defines it).
 	Handler string `protobuf:"bytes,9,opt,name=handler,proto3" json:"handler,omitempty"`
 	// The instruction-set architecture: "x86_64" or "arm64". Empty keeps
 	// the AWS default (x86_64). arm64 (Graviton) is typically ~20%
@@ -140,10 +167,21 @@ type AwsLambdaSpec struct {
 	EphemeralStorageMb int32 `protobuf:"varint,13,opt,name=ephemeral_storage_mb,json=ephemeralStorageMb,proto3" json:"ephemeral_storage_mb,omitempty"`
 	// Plain-configuration environment variables available to the code at
 	// runtime. Never put secret material here -- environment variables
-	// are visible to anyone who can read the function configuration.
-	// Give the execution role access to SSM Parameter Store or Secrets
-	// Manager and resolve secrets at runtime instead.
+	// are visible to anyone who can read the function configuration. A
+	// secret goes in secrets instead, where the variable carries the
+	// secret's Secrets Manager ARN and the execution role reads the value.
 	Environment map[string]string `protobuf:"bytes,14,rep,name=environment,proto3" json:"environment,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Environment variables that carry a secret by reference: each
+	// variable's value is the ARN of an AWS Secrets Manager secret, never
+	// the secret itself, and the function's execution role (role_arn) is
+	// the identity allowed to read it. The code reads the value at
+	// runtime with the Secrets Manager API (GetSecretValue with the
+	// variable as SecretId) or through the AWS Parameters and Secrets
+	// Lambda Extension, which caches it across invocations. A rotation in
+	// Secrets Manager reaches the function on its next read, with no
+	// deploy. Names share one namespace with environment, and all
+	// variables together count toward Lambda's 4 KB environment limit.
+	Secrets []*AwsLambdaSecretVariable `protobuf:"bytes,43,rep,name=secrets,proto3" json:"secrets,omitempty"`
 	// The customer-managed KMS key that encrypts the environment
 	// variables at rest (and SnapStart snapshots). Empty uses the
 	// AWS-managed key. Reference an AwsKmsKey key_arn output or pass a
@@ -196,7 +234,8 @@ type AwsLambdaSpec struct {
 	// Publish a new immutable version on every code or configuration
 	// change. Versions are what aliases route to -- enable this when
 	// using aliases for traffic shifting or SnapStart (which only
-	// applies to published versions).
+	// applies to published versions). An apply that changes nothing
+	// publishes nothing, so an alias on current stays where it is.
 	Publish bool `protobuf:"varint,24,opt,name=publish,proto3" json:"publish,omitempty"`
 	// Maintain the "$LATEST.PUBLISHED" head pointer: "LATEST_PUBLISHED"
 	// (the only value AWS currently accepts) keeps a moving qualifier
@@ -353,6 +392,20 @@ func (x *AwsLambdaSpec) GetRoleArn() *v1.StringValueOrRef {
 	return nil
 }
 
+func (x *AwsLambdaSpec) GetPackage() *v11.OciPackage {
+	if x != nil {
+		return x.Package
+	}
+	return nil
+}
+
+func (x *AwsLambdaSpec) GetPackageUploadBucket() *v1.StringValueOrRef {
+	if x != nil {
+		return x.PackageUploadBucket
+	}
+	return nil
+}
+
 func (x *AwsLambdaSpec) GetS3() *AwsLambdaS3Code {
 	if x != nil {
 		return x.S3
@@ -433,6 +486,13 @@ func (x *AwsLambdaSpec) GetEphemeralStorageMb() int32 {
 func (x *AwsLambdaSpec) GetEnvironment() map[string]string {
 	if x != nil {
 		return x.Environment
+	}
+	return nil
+}
+
+func (x *AwsLambdaSpec) GetSecrets() []*AwsLambdaSecretVariable {
+	if x != nil {
+		return x.Secrets
 	}
 	return nil
 }
@@ -899,20 +959,23 @@ type AwsLambdaAlias struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Free-form description of what this alias routes.
 	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	// The published version this alias points to, e.g. "1", or "$LATEST"
-	// (unpublished head -- fine for dev aliases, avoid for production).
-	// Numbering caveat (live-verified 2026-08-11): AWS never reuses
-	// version numbers for a function NAME, even across delete/recreate --
-	// a recreated function's first publish continues the old numbering,
-	// so a literal pin like "1" that worked on the first deployment 404s
-	// at CreateAlias ("Function not found ...:1") on a recreate. Pin
-	// literal numbers only against a function whose publish history you
-	// know; use "$LATEST" where the alias just needs to exist.
-	FunctionVersion string `protobuf:"bytes,3,opt,name=function_version,json=functionVersion,proto3" json:"function_version,omitempty"`
-	// Canary routing: additional version(s) receiving a fraction of this
-	// alias's traffic, as version -> weight (0.0-1.0). E.g. {"2": 0.1}
-	// sends 10% of traffic to version 2 and 90% to function_version.
-	// AWS allows at most one additional version.
+	// The version this alias points to: the version this apply
+	// publishes (current), or a version named by number.
+	//
+	// Types that are valid to be assigned to Target:
+	//
+	//	*AwsLambdaAlias_FunctionVersion
+	//	*AwsLambdaAlias_Current
+	Target isAwsLambdaAlias_Target `protobuf_oneof:"target"`
+	// Canary routing: an additional version receiving a fraction of this
+	// alias's traffic, as version -> weight (0.0-1.0); the alias's own
+	// version takes the rest. With current, {"41": 0.9} keeps 90% of
+	// traffic on version 41 and sends 10% to the version this apply
+	// publishes -- a canary of the new build; moving the weight moves the
+	// canary, and dropping the map sends everything to the new version.
+	// AWS allows at most one additional version. An apply that publishes
+	// nothing new, where the version this apply publishes is the one
+	// named here, drops the weight: one version serves all traffic.
 	RoutingAdditionalVersionWeights map[string]float64 `protobuf:"bytes,4,rep,name=routing_additional_version_weights,json=routingAdditionalVersionWeights,proto3" json:"routing_additional_version_weights,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
 	// Pre-warmed execution environments kept ready for this alias --
 	// eliminates cold starts at the cost of paying for idle warmth.
@@ -969,11 +1032,29 @@ func (x *AwsLambdaAlias) GetDescription() string {
 	return ""
 }
 
+func (x *AwsLambdaAlias) GetTarget() isAwsLambdaAlias_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
 func (x *AwsLambdaAlias) GetFunctionVersion() string {
 	if x != nil {
-		return x.FunctionVersion
+		if x, ok := x.Target.(*AwsLambdaAlias_FunctionVersion); ok {
+			return x.FunctionVersion
+		}
 	}
 	return ""
+}
+
+func (x *AwsLambdaAlias) GetCurrent() bool {
+	if x != nil {
+		if x, ok := x.Target.(*AwsLambdaAlias_Current); ok {
+			return x.Current
+		}
+	}
+	return false
 }
 
 func (x *AwsLambdaAlias) GetRoutingAdditionalVersionWeights() map[string]float64 {
@@ -989,6 +1070,36 @@ func (x *AwsLambdaAlias) GetProvisionedConcurrentExecutions() int32 {
 	}
 	return 0
 }
+
+type isAwsLambdaAlias_Target interface {
+	isAwsLambdaAlias_Target()
+}
+
+type AwsLambdaAlias_FunctionVersion struct {
+	// A version named by number, e.g. "41", or "$LATEST" (the
+	// unpublished head -- fine for dev aliases, avoid for production).
+	// Use it to hold traffic on a version you know. Numbering caveat
+	// (live-verified 2026-08-11): AWS never reuses version numbers for
+	// a function NAME, even across delete/recreate -- a recreated
+	// function's first publish continues the old numbering, so a
+	// literal pin like "1" that worked on the first deployment 404s at
+	// CreateAlias ("Function not found ...:1") on a recreate.
+	FunctionVersion string `protobuf:"bytes,3,opt,name=function_version,json=functionVersion,proto3,oneof"`
+}
+
+type AwsLambdaAlias_Current struct {
+	// The version this apply publishes: the alias moves to each new
+	// version the function's code or configuration publishes (publish
+	// must be on), and an apply that publishes nothing leaves it where
+	// it is. The usual choice for an alias like "live" that should
+	// serve each deploy. Set it to true; leave it out to name
+	// function_version.
+	Current bool `protobuf:"varint,6,opt,name=current,proto3,oneof"`
+}
+
+func (*AwsLambdaAlias_FunctionVersion) isAwsLambdaAlias_Target() {}
+
+func (*AwsLambdaAlias_Current) isAwsLambdaAlias_Target() {}
 
 // AwsLambdaFunctionUrl exposes the function through a built-in HTTPS
 // endpoint -- the zero-infrastructure alternative to an API gateway.
@@ -1689,15 +1800,145 @@ func (x *AwsLambdaScalingConfig) GetMaxExecutionEnvironments() int32 {
 	return 0
 }
 
+// AwsLambdaSecretVariable is one environment variable that carries a
+// secret by reference: the variable's value is a Secrets Manager
+// secret's ARN, and the function's execution role reads the value.
+type AwsLambdaSecretVariable struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The environment variable's name, e.g. "DB_PASSWORD_SECRET_ARN". The
+	// function reads the secret's ARN from it.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The secret's value (or a platform's reference to a secret, such as
+	// $secret/quotes/db-password). The module keeps it in a Secrets
+	// Manager secret of its own, named <function-name>/<name>, whose
+	// policy lets only the execution role read it, and the variable
+	// carries that secret's ARN. Where the referenced secret already lives
+	// in the organization's own Secrets Manager, in the function's account
+	// and Region, a platform puts its ARN in value_from_secrets_manager
+	// instead and names the role in that secret's policy, so no copy is
+	// kept. The function reads a secret whole, so one key of a key-value
+	// secret is always kept as its own copy.
+	SecretValue string `protobuf:"bytes,2,opt,name=secret_value,json=secretValue,proto3" json:"secret_value,omitempty"`
+	// A secret that already lives in Secrets Manager, in the function's
+	// account and Region: the variable carries its ARN. The execution
+	// role must be allowed to read it (secretsmanager:GetSecretValue, and
+	// kms:Decrypt for a customer-managed key) by the secret's own policy
+	// or the role's; the module grants nothing.
+	ValueFromSecretsManager *AwsLambdaSecretsManagerSource `protobuf:"bytes,3,opt,name=value_from_secrets_manager,json=valueFromSecretsManager,proto3" json:"value_from_secrets_manager,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *AwsLambdaSecretVariable) Reset() {
+	*x = AwsLambdaSecretVariable{}
+	mi := &file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AwsLambdaSecretVariable) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AwsLambdaSecretVariable) ProtoMessage() {}
+
+func (x *AwsLambdaSecretVariable) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AwsLambdaSecretVariable.ProtoReflect.Descriptor instead.
+func (*AwsLambdaSecretVariable) Descriptor() ([]byte, []int) {
+	return file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *AwsLambdaSecretVariable) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AwsLambdaSecretVariable) GetSecretValue() string {
+	if x != nil {
+		return x.SecretValue
+	}
+	return ""
+}
+
+func (x *AwsLambdaSecretVariable) GetValueFromSecretsManager() *AwsLambdaSecretsManagerSource {
+	if x != nil {
+		return x.ValueFromSecretsManager
+	}
+	return nil
+}
+
+// AwsLambdaSecretsManagerSource names a Secrets Manager secret a Lambda
+// function reads whole.
+type AwsLambdaSecretsManagerSource struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The secret's ARN. Reference an AwsSecretsManagerSecret secret_arn
+	// output or pass a literal ARN.
+	Secret        *v1.StringValueOrRef `protobuf:"bytes,1,opt,name=secret,proto3" json:"secret,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AwsLambdaSecretsManagerSource) Reset() {
+	*x = AwsLambdaSecretsManagerSource{}
+	mi := &file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AwsLambdaSecretsManagerSource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AwsLambdaSecretsManagerSource) ProtoMessage() {}
+
+func (x *AwsLambdaSecretsManagerSource) ProtoReflect() protoreflect.Message {
+	mi := &file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AwsLambdaSecretsManagerSource.ProtoReflect.Descriptor instead.
+func (*AwsLambdaSecretsManagerSource) Descriptor() ([]byte, []int) {
+	return file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *AwsLambdaSecretsManagerSource) GetSecret() *v1.StringValueOrRef {
+	if x != nil {
+		return x.Secret
+	}
+	return nil
+}
+
 var File_catalog_aws_awslambda_v1alpha1_spec_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDesc = "" +
 	"\n" +
-	")catalog/aws/awslambda/v1alpha1/spec.proto\x12\"dev.planton.aws.awslambda.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a\x1cshared/options/options.proto\"\xe4/\n" +
+	")catalog/aws/awslambda/v1alpha1/spec.proto\x12\"dev.planton.aws.awslambda.v1alpha1\x1a\x1bbuf/validate/validate.proto\x1a&shared/foreignkey/v1/foreign_key.proto\x1a&shared/ocipackage/v1/oci_package.proto\x1a\x1cshared/options/options.proto\"\xfc7\n" +
 	"\rAwsLambdaSpec\x12\x1f\n" +
 	"\x06region\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06region\x12*\n" +
 	"\vdescription\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\vdescription\x12u\n" +
-	"\brole_arn\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xbaH\x03\xc8\x01\x01\x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\aroleArn\x12C\n" +
+	"\brole_arn\x18\x03 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\xbaH\x03\xc8\x01\x01\x88\xd4a\xf0\a\x92\xd4a\x17status.outputs.role_arnR\aroleArn\x12F\n" +
+	"\apackage\x18) \x01(\v2,.dev.planton.shared.ocipackage.v1.OciPackageR\apackage\x12\x89\x01\n" +
+	"\x15package_upload_bucket\x18* \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB!\x88\xd4a\xf5\a\x92\xd4a\x18status.outputs.bucket_idR\x13packageUploadBucket\x12C\n" +
 	"\x02s3\x18\x04 \x01(\v23.dev.planton.aws.awslambda.v1alpha1.AwsLambdaS3CodeR\x02s3\x12\x1b\n" +
 	"\timage_uri\x18\x05 \x01(\tR\bimageUri\x12(\n" +
 	"\x10source_code_hash\x18\x06 \x01(\tR\x0esourceCodeHash\x12\x1f\n" +
@@ -1712,7 +1953,8 @@ const file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDesc = "" +
 	"\x0ftimeout_seconds\x18\f \x01(\x05B\r\xbaH\n" +
 	"\xd8\x01\x01\x1a\x05\x18\x84\a(\x01R\x0etimeoutSeconds\x12@\n" +
 	"\x14ephemeral_storage_mb\x18\r \x01(\x05B\x0e\xbaH\v\xd8\x01\x01\x1a\x06\x18\x80P(\x80\x04R\x12ephemeralStorageMb\x12d\n" +
-	"\venvironment\x18\x0e \x03(\v2B.dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.EnvironmentEntryR\venvironment\x12s\n" +
+	"\venvironment\x18\x0e \x03(\v2B.dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.EnvironmentEntryR\venvironment\x12\xbc\x01\n" +
+	"\asecrets\x18+ \x03(\v2;.dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretVariableBe\xaa\xa6\x1dawrapper list; the secret is the inner variable's secret_value field, which is annotated sensitiveR\asecrets\x12s\n" +
 	"\vkms_key_arn\x18\x0f \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB\x1f\x88\xd4a\xfb\a\x92\xd4a\x16status.outputs.key_arnR\tkmsKeyArn\x12x\n" +
 	"\n" +
 	"subnet_ids\x18\x10 \x03(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB%\x88\xd4a\xbc\b\x92\xd4a\x18status.outputs.subnet_id\x98\xd4a\x01R\tsubnetIds\x12\x8b\x01\n" +
@@ -1745,20 +1987,22 @@ const file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDesc = "" +
 	"\x0fscaling_configs\x18( \x03(\v2:.dev.planton.aws.awslambda.v1alpha1.AwsLambdaScalingConfigR\x0escalingConfigs\x1a>\n" +
 	"\x10EnvironmentEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x9d\x16\xbaH\x99\x16\x1a\x9e\x01\n" +
-	"\x17exactly_one_code_source\x12[provide the function code as exactly one of s3 (zip archive) or image_uri (container image)\x1a&has(this.s3) != (this.image_uri != '')\x1a\xc1\x01\n" +
-	" zip_requires_runtime_and_handler\x12`zip deployments (s3) require both runtime and handler -- they tell Lambda how to start your code\x1a;!has(this.s3) || (this.runtime != '' && this.handler != '')\x1a\xf2\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xa2\x1b\xbaH\x9e\x1b\x1a\xf6\x01\n" +
+	"\x17exactly_one_code_source\x12\x7fprovide the function code as exactly one of package (a zip in an OCI registry), s3 (a zip in S3) or image_uri (container image)\x1aZ(has(this.package) ? 1 : 0) + (has(this.s3) ? 1 : 0) + (this.image_uri != '' ? 1 : 0) == 1\x1a\xe3\x01\n" +
+	" zip_requires_runtime_and_handler\x12kzip deployments (package or s3) require both runtime and handler -- they tell Lambda how to start your code\x1aR!(has(this.package) || has(this.s3)) || (this.runtime != '' && this.handler != '')\x1a\xd0\x01\n" +
+	"&package_upload_bucket_requires_package\x12opackage_upload_bucket is where the module uploads package before deploying it from S3; set it only with package\x1a5!has(this.package_upload_bucket) || has(this.package)\x1a\xf2\x01\n" +
 	"!image_forbids_runtime_and_handler\x12\x88\x01container-image deployments must leave runtime and handler empty -- the image defines both (use image_config to override the entrypoint)\x1aBthis.image_uri == '' || (this.runtime == '' && this.handler == '')\x1a\x94\x01\n" +
-	"\x1bimage_config_requires_image\x12Dimage_config only applies to container-image deployments (image_uri)\x1a/!has(this.image_config) || this.image_uri != ''\x1a\xa6\x01\n" +
-	"\x1asource_kms_key_is_zip_only\x12Ysource_kms_key_arn encrypts the S3 deployment package and only applies to zip deployments\x1a-!has(this.source_kms_key_arn) || has(this.s3)\x1a\xb3\x01\n" +
-	"\x18code_signing_is_zip_only\x12ccode_signing_config_arn only applies to zip deployments -- container images are trusted through ECR\x1a2this.code_signing_config_arn == '' || has(this.s3)\x1a\xa8\x02\n" +
+	"\x1bimage_config_requires_image\x12Dimage_config only applies to container-image deployments (image_uri)\x1a/!has(this.image_config) || this.image_uri != ''\x1a\xc8\x01\n" +
+	"\x1asource_kms_key_is_zip_only\x12fsource_kms_key_arn encrypts the deployment package and only applies to zip deployments (package or s3)\x1aB!has(this.source_kms_key_arn) || has(this.package) || has(this.s3)\x1a\xd8\x01\n" +
+	"\x18code_signing_is_zip_only\x12scode_signing_config_arn only applies to zip deployments (package or s3) -- container images are trusted through ECR\x1aGthis.code_signing_config_arn == '' || has(this.package) || has(this.s3)\x1a\xa8\x02\n" +
 	"\x1avpc_fields_travel_together\x12~VPC attachment requires both subnet_ids and security_group_ids; ipv6_allowed_for_dual_stack only applies with a VPC attachment\x1a\x89\x01(this.subnet_ids.size() > 0) == (this.security_group_ids.size() > 0) && (!this.ipv6_allowed_for_dual_stack || this.subnet_ids.size() > 0)\x1a\xdf\x01\n" +
 	"\x18file_system_requires_vpc\x12\x85\x01mounting an EFS access point requires a VPC attachment that reaches the file system's mount targets (subnet_ids + security_group_ids)\x1a;!has(this.file_system_config) || this.subnet_ids.size() > 0\x1a\x9d\x01\n" +
 	"\x1bsnap_start_requires_publish\x12\\SnapStart only applies to published versions -- enable publish so versions exist to snapshot\x1a !this.snap_start || this.publish\x1a\x98\x01\n" +
 	"\x17aliases_require_publish\x12Saliases point at published versions -- enable publish so versions exist to route to\x1a(this.aliases.size() == 0 || this.publish\x1a\x9f\x01\n" +
 	"\x12alias_names_unique\x12>each alias name must be unique -- aliases materialize per-name\x1aIthis.aliases.all(a, this.aliases.filter(b, b.name == a.name).size() == 1)\x1a\xef\x01\n" +
 	"\x1fpermission_statement_ids_unique\x12[each invoke permission statement_id must be unique -- permissions materialize per statement\x1aothis.invoke_permissions.all(p, this.invoke_permissions.filter(q, q.statement_id == p.statement_id).size() == 1)\x1a\x8d\x02\n" +
-	"\"function_url_qualifier_names_alias\x12hfunction_url.qualifier must name one of this spec's aliases -- AWS only qualifies function URLs by alias\x1a}!has(this.function_url) || this.function_url.qualifier == '' || this.aliases.exists(a, a.name == this.function_url.qualifier)\x1a\xda\x01\n" +
+	"\"function_url_qualifier_names_alias\x12hfunction_url.qualifier must name one of this spec's aliases -- AWS only qualifies function URLs by alias\x1a}!has(this.function_url) || this.function_url.qualifier == '' || this.aliases.exists(a, a.name == this.function_url.qualifier)\x1a\xee\x01\n" +
+	"\x13secret_names_unique\x12keach secrets name must be unique and must not also be a key of environment -- they are one set of variables\x1ajthis.secrets.all(s, this.secrets.filter(t, t.name == s.name).size() == 1 && !(s.name in this.environment))\x1a\xda\x01\n" +
 	" scaling_config_qualifiers_unique\x12Qeach scaling config qualifier must be unique -- configs materialize per qualifier\x1acthis.scaling_configs.all(s, this.scaling_configs.filter(t, t.qualifier == s.qualifier).size() == 1)B!\n" +
 	"\x1f_reserved_concurrent_executions\"\xc8\x01\n" +
 	"\x0fAwsLambdaS3Code\x12s\n" +
@@ -1779,20 +2023,22 @@ const file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDesc = "" +
 	"\x15application_log_level\x18\x02 \x01(\tB0\xbaH-\xd8\x01\x01r(R\x05TRACER\x05DEBUGR\x04INFOR\x04WARNR\x05ERRORR\x05FATALR\x13applicationLogLevel\x12E\n" +
 	"\x10system_log_level\x18\x03 \x01(\tB\x1b\xbaH\x18\xd8\x01\x01r\x13R\x05DEBUGR\x04INFOR\x04WARNR\x0esystemLogLevel\x12w\n" +
 	"\tlog_group\x18\x04 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB&\x88\xd4a\xd6\b\x92\xd4a\x1dstatus.outputs.log_group_nameR\blogGroup:\xff\x01\xbaH\xfb\x01\x1a\xf8\x01\n" +
-	"\x1dlevel_filtering_requires_json\x12wapplication_log_level and system_log_level require log_format JSON -- plain-text logs carry no level field to filter on\x1a^(this.application_log_level == '' && this.system_log_level == '') || this.log_format == 'JSON'\"\xd8\v\n" +
+	"\x1dlevel_filtering_requires_json\x12wapplication_log_level and system_log_level require log_format JSON -- plain-text logs carry no level field to filter on\x1a^(this.application_log_level == '' && this.system_log_level == '') || this.log_format == 'JSON'\"\xaf\f\n" +
 	"\x0eAwsLambdaAlias\x120\n" +
 	"\x04name\x18\x01 \x01(\tB\x1c\xbaH\x19r\x17\x10\x01\x18\x80\x012\x10^[a-zA-Z0-9-_]+$R\x04name\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\x122\n" +
-	"\x10function_version\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x0ffunctionVersion\x12\xa4\x01\n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x124\n" +
+	"\x10function_version\x18\x03 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\x00R\x0ffunctionVersion\x12#\n" +
+	"\acurrent\x18\x06 \x01(\bB\a\xbaH\x04j\x02\b\x01H\x00R\acurrent\x12\xa4\x01\n" +
 	"\"routing_additional_version_weights\x18\x04 \x03(\v2W.dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias.RoutingAdditionalVersionWeightsEntryR\x1froutingAdditionalVersionWeights\x12X\n" +
-	"!provisioned_concurrent_executions\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x00R\x1fprovisionedConcurrentExecutions\x88\x01\x01\x1aR\n" +
+	"!provisioned_concurrent_executions\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x01H\x01R\x1fprovisionedConcurrentExecutions\x88\x01\x01\x1aR\n" +
 	"$RoutingAdditionalVersionWeightsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01:\xc2\a\xbaH\xbe\a\x1a\x9a\x02\n" +
+	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x01:\xe1\a\xbaH\xdd\a\x1a\x9a\x02\n" +
 	"-alias_weights_exclude_provisioned_concurrency\x12\x83\x01AWS rejects provisioned concurrency on a weighted (canary) alias -- point the alias at a single version or drop the routing weights\x1acthis.routing_additional_version_weights.size() == 0 || !has(this.provisioned_concurrent_executions)\x1a\xa3\x01\n" +
 	"$alias_at_most_one_additional_version\x12FAWS allows at most one additional version in an alias's routing config\x1a3this.routing_additional_version_weights.size() <= 1\x1a\x99\x02\n" +
-	"#alias_weights_are_traffic_fractions\x12Yrouting weights are fractions of this alias's traffic -- each must be between 0.0 and 1.0\x1a\x96\x01this.routing_additional_version_weights.all(v, this.routing_additional_version_weights[v] >= 0.0 && this.routing_additional_version_weights[v] <= 1.0)\x1a\xdc\x01\n" +
-	"-alias_latest_excludes_provisioned_concurrency\x12Wprovisioned concurrency cannot target $LATEST -- point the alias at a published version\x1aRthis.function_version != '$LATEST' || !has(this.provisioned_concurrent_executions)B$\n" +
+	"#alias_weights_are_traffic_fractions\x12Yrouting weights are fractions of this alias's traffic -- each must be between 0.0 and 1.0\x1a\x96\x01this.routing_additional_version_weights.all(v, this.routing_additional_version_weights[v] >= 0.0 && this.routing_additional_version_weights[v] <= 1.0)\x1a\xfb\x01\n" +
+	"-alias_latest_excludes_provisioned_concurrency\x12Wprovisioned concurrency cannot target $LATEST -- point the alias at a published version\x1aq!has(this.function_version) || this.function_version != '$LATEST' || !has(this.provisioned_concurrent_executions)B\x0f\n" +
+	"\x06target\x12\x05\xbaH\x02\b\x01B$\n" +
 	"\"_provisioned_concurrent_executions\"\xb0\x02\n" +
 	"\x14AwsLambdaFunctionUrl\x12F\n" +
 	"\x12authorization_type\x18\x01 \x01(\tB\x17\xbaH\x14\xc8\x01\x01r\x0fR\aAWS_IAMR\x04NONER\x11authorizationType\x12D\n" +
@@ -1847,7 +2093,15 @@ const file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDesc = "" +
 	"\x16scaling_bounds_present\x12\x82\x01set at least one of min_execution_environments or max_execution_environments -- an empty scaling config is a reset, not a resource\x1aLhas(this.min_execution_environments) || has(this.max_execution_environments)\x1a\xf1\x01\n" +
 	"\x16scaling_bounds_ordered\x12@max_execution_environments must be >= min_execution_environments\x1a\x94\x01!has(this.min_execution_environments) || !has(this.max_execution_environments) || this.max_execution_environments >= this.min_execution_environmentsB\x1d\n" +
 	"\x1b_min_execution_environmentsB\x1d\n" +
-	"\x1b_max_execution_environmentsB\xaf\x02\n" +
+	"\x1b_max_execution_environments\"\xcc\x03\n" +
+	"\x17AwsLambdaSecretVariable\x124\n" +
+	"\x04name\x18\x01 \x01(\tB \xbaH\x1dr\x1b\x10\x012\x17^[a-zA-Z][a-zA-Z0-9_]*$R\x04name\x12S\n" +
+	"\fsecret_value\x18\x02 \x01(\tB0\xa0\xa6\x1d\x01\x82\xa7\x1d(\n" +
+	"\x1avalue_from_secrets_manager\x10\x03\x1a\brole_arnR\vsecretValue\x12~\n" +
+	"\x1avalue_from_secrets_manager\x18\x03 \x01(\v2A.dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretsManagerSourceR\x17valueFromSecretsManager:\xa5\x01\xbaH\xa1\x01\x1a\x9e\x01\n" +
+	"\x1asecret_variable_one_source\x12=set exactly one of secret_value or value_from_secrets_manager\x1aA(this.secret_value != '') != has(this.value_from_secrets_manager)\"\x95\x01\n" +
+	"\x1dAwsLambdaSecretsManagerSource\x12t\n" +
+	"\x06secret\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB(\xbaH\x03\xc8\x01\x01\x88\xd4a\x9c\t\x92\xd4a\x19status.outputs.secret_arnR\x06secretB\xaf\x02\n" +
 	"&com.dev.planton.aws.awslambda.v1alpha1B\tSpecProtoP\x01ZMgithub.com/plantonhq/planton/catalog/aws/awslambda/v1alpha1;awslambdav1alpha1\xa2\x02\x04DPAA\xaa\x02\"Dev.Planton.Aws.Awslambda.V1alpha1\xca\x02\"Dev\\Planton\\Aws\\Awslambda\\V1alpha1\xe2\x02.Dev\\Planton\\Aws\\Awslambda\\V1alpha1\\GPBMetadata\xea\x02&Dev::Planton::Aws::Awslambda::V1alpha1b\x06proto3"
 
 var (
@@ -1862,59 +2116,67 @@ func file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDescGZIP() []byte {
 	return file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDescData
 }
 
-var file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_catalog_aws_awslambda_v1alpha1_spec_proto_goTypes = []any{
-	(*AwsLambdaSpec)(nil),              // 0: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec
-	(*AwsLambdaS3Code)(nil),            // 1: dev.planton.aws.awslambda.v1alpha1.AwsLambdaS3Code
-	(*AwsLambdaImageConfig)(nil),       // 2: dev.planton.aws.awslambda.v1alpha1.AwsLambdaImageConfig
-	(*AwsLambdaFileSystemConfig)(nil),  // 3: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFileSystemConfig
-	(*AwsLambdaLoggingConfig)(nil),     // 4: dev.planton.aws.awslambda.v1alpha1.AwsLambdaLoggingConfig
-	(*AwsLambdaAlias)(nil),             // 5: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias
-	(*AwsLambdaFunctionUrl)(nil),       // 6: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrl
-	(*AwsLambdaFunctionUrlCors)(nil),   // 7: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrlCors
-	(*AwsLambdaInvokePermission)(nil),  // 8: dev.planton.aws.awslambda.v1alpha1.AwsLambdaInvokePermission
-	(*AwsLambdaAsyncInvokeConfig)(nil), // 9: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAsyncInvokeConfig
-	(*AwsLambdaRuntimeManagement)(nil), // 10: dev.planton.aws.awslambda.v1alpha1.AwsLambdaRuntimeManagement
-	(*AwsLambdaManagedInstances)(nil),  // 11: dev.planton.aws.awslambda.v1alpha1.AwsLambdaManagedInstances
-	(*AwsLambdaDurableConfig)(nil),     // 12: dev.planton.aws.awslambda.v1alpha1.AwsLambdaDurableConfig
-	(*AwsLambdaScalingConfig)(nil),     // 13: dev.planton.aws.awslambda.v1alpha1.AwsLambdaScalingConfig
-	nil,                                // 14: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.EnvironmentEntry
-	nil,                                // 15: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias.RoutingAdditionalVersionWeightsEntry
-	(*v1.StringValueOrRef)(nil),        // 16: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*AwsLambdaSpec)(nil),                 // 0: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec
+	(*AwsLambdaS3Code)(nil),               // 1: dev.planton.aws.awslambda.v1alpha1.AwsLambdaS3Code
+	(*AwsLambdaImageConfig)(nil),          // 2: dev.planton.aws.awslambda.v1alpha1.AwsLambdaImageConfig
+	(*AwsLambdaFileSystemConfig)(nil),     // 3: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFileSystemConfig
+	(*AwsLambdaLoggingConfig)(nil),        // 4: dev.planton.aws.awslambda.v1alpha1.AwsLambdaLoggingConfig
+	(*AwsLambdaAlias)(nil),                // 5: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias
+	(*AwsLambdaFunctionUrl)(nil),          // 6: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrl
+	(*AwsLambdaFunctionUrlCors)(nil),      // 7: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrlCors
+	(*AwsLambdaInvokePermission)(nil),     // 8: dev.planton.aws.awslambda.v1alpha1.AwsLambdaInvokePermission
+	(*AwsLambdaAsyncInvokeConfig)(nil),    // 9: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAsyncInvokeConfig
+	(*AwsLambdaRuntimeManagement)(nil),    // 10: dev.planton.aws.awslambda.v1alpha1.AwsLambdaRuntimeManagement
+	(*AwsLambdaManagedInstances)(nil),     // 11: dev.planton.aws.awslambda.v1alpha1.AwsLambdaManagedInstances
+	(*AwsLambdaDurableConfig)(nil),        // 12: dev.planton.aws.awslambda.v1alpha1.AwsLambdaDurableConfig
+	(*AwsLambdaScalingConfig)(nil),        // 13: dev.planton.aws.awslambda.v1alpha1.AwsLambdaScalingConfig
+	(*AwsLambdaSecretVariable)(nil),       // 14: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretVariable
+	(*AwsLambdaSecretsManagerSource)(nil), // 15: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretsManagerSource
+	nil,                                   // 16: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.EnvironmentEntry
+	nil,                                   // 17: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias.RoutingAdditionalVersionWeightsEntry
+	(*v1.StringValueOrRef)(nil),           // 18: dev.planton.shared.foreignkey.v1.StringValueOrRef
+	(*v11.OciPackage)(nil),                // 19: dev.planton.shared.ocipackage.v1.OciPackage
 }
 var file_catalog_aws_awslambda_v1alpha1_spec_proto_depIdxs = []int32{
-	16, // 0: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	1,  // 1: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.s3:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaS3Code
-	16, // 2: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.source_kms_key_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	14, // 3: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.environment:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.EnvironmentEntry
-	16, // 4: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.kms_key_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	16, // 5: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.subnet_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	16, // 6: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.security_group_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	16, // 7: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.dead_letter_target_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	3,  // 8: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.file_system_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaFileSystemConfig
-	2,  // 9: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.image_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaImageConfig
-	16, // 10: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.layer_arns:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	11, // 11: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.managed_instances:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaManagedInstances
-	12, // 12: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.durable_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaDurableConfig
-	4,  // 13: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.logging_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaLoggingConfig
-	5,  // 14: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.aliases:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias
-	6,  // 15: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.function_url:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrl
-	8,  // 16: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.invoke_permissions:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaInvokePermission
-	9,  // 17: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.async_invoke_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaAsyncInvokeConfig
-	10, // 18: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.runtime_management:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaRuntimeManagement
-	13, // 19: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.scaling_configs:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaScalingConfig
-	16, // 20: dev.planton.aws.awslambda.v1alpha1.AwsLambdaS3Code.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	16, // 21: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFileSystemConfig.access_point_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	16, // 22: dev.planton.aws.awslambda.v1alpha1.AwsLambdaLoggingConfig.log_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	15, // 23: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias.routing_additional_version_weights:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias.RoutingAdditionalVersionWeightsEntry
-	7,  // 24: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrl.cors:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrlCors
-	16, // 25: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAsyncInvokeConfig.on_success_destination_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	16, // 26: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAsyncInvokeConfig.on_failure_destination_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	18, // 0: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.role_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	19, // 1: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.package:type_name -> dev.planton.shared.ocipackage.v1.OciPackage
+	18, // 2: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.package_upload_bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	1,  // 3: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.s3:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaS3Code
+	18, // 4: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.source_kms_key_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	16, // 5: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.environment:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.EnvironmentEntry
+	14, // 6: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.secrets:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretVariable
+	18, // 7: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.kms_key_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	18, // 8: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.subnet_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	18, // 9: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.security_group_ids:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	18, // 10: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.dead_letter_target_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	3,  // 11: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.file_system_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaFileSystemConfig
+	2,  // 12: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.image_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaImageConfig
+	18, // 13: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.layer_arns:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	11, // 14: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.managed_instances:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaManagedInstances
+	12, // 15: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.durable_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaDurableConfig
+	4,  // 16: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.logging_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaLoggingConfig
+	5,  // 17: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.aliases:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias
+	6,  // 18: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.function_url:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrl
+	8,  // 19: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.invoke_permissions:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaInvokePermission
+	9,  // 20: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.async_invoke_config:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaAsyncInvokeConfig
+	10, // 21: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.runtime_management:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaRuntimeManagement
+	13, // 22: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSpec.scaling_configs:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaScalingConfig
+	18, // 23: dev.planton.aws.awslambda.v1alpha1.AwsLambdaS3Code.bucket:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	18, // 24: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFileSystemConfig.access_point_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	18, // 25: dev.planton.aws.awslambda.v1alpha1.AwsLambdaLoggingConfig.log_group:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	17, // 26: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias.routing_additional_version_weights:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaAlias.RoutingAdditionalVersionWeightsEntry
+	7,  // 27: dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrl.cors:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaFunctionUrlCors
+	18, // 28: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAsyncInvokeConfig.on_success_destination_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	18, // 29: dev.planton.aws.awslambda.v1alpha1.AwsLambdaAsyncInvokeConfig.on_failure_destination_arn:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	15, // 30: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretVariable.value_from_secrets_manager:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretsManagerSource
+	18, // 31: dev.planton.aws.awslambda.v1alpha1.AwsLambdaSecretsManagerSource.secret:type_name -> dev.planton.shared.foreignkey.v1.StringValueOrRef
+	32, // [32:32] is the sub-list for method output_type
+	32, // [32:32] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_catalog_aws_awslambda_v1alpha1_spec_proto_init() }
@@ -1923,7 +2185,10 @@ func file_catalog_aws_awslambda_v1alpha1_spec_proto_init() {
 		return
 	}
 	file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[0].OneofWrappers = []any{}
-	file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{}
+	file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[5].OneofWrappers = []any{
+		(*AwsLambdaAlias_FunctionVersion)(nil),
+		(*AwsLambdaAlias_Current)(nil),
+	}
 	file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[9].OneofWrappers = []any{}
 	file_catalog_aws_awslambda_v1alpha1_spec_proto_msgTypes[13].OneofWrappers = []any{}
 	type x struct{}
@@ -1932,7 +2197,7 @@ func file_catalog_aws_awslambda_v1alpha1_spec_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDesc), len(file_catalog_aws_awslambda_v1alpha1_spec_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

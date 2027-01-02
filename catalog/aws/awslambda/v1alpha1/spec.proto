@@ -4,10 +4,12 @@ package dev.planton.aws.awslambda.v1alpha1;
 
 import "buf/validate/validate.proto";
 import "shared/foreignkey/v1/foreign_key.proto";
+import "shared/ocipackage/v1/oci_package.proto";
 import "shared/options/options.proto";
 
-// AwsLambdaSpec defines an AWS Lambda function: its code source (an S3
-// zip archive or an ECR container image), execution environment
+// AwsLambdaSpec defines an AWS Lambda function: its code source (a zip
+// package pulled from an OCI registry, an S3 zip archive, or an ECR
+// container image), execution environment
 // (runtime, memory, timeout, ephemeral storage, environment variables),
 // VPC attachment, integrations (dead-letter queue, EFS mount, X-Ray
 // tracing, CloudWatch logging), and the function-scoped satellite
@@ -26,10 +28,13 @@ import "shared/options/options.proto";
 // through the separate AwsLambdaEventSourceMapping kind, which
 // references this function -- new mappings never modify the function.
 //
-// Code-source guidance: S3 zip is the right default for most services
-// (fast cold starts, per-runtime tooling); a container image is the
-// right choice for large dependency trees (up to 10 GB), custom
-// OS-level packages, or teams standardized on image pipelines.
+// Code-source guidance: a zip is the right default for most services
+// (fast cold starts, per-runtime tooling). A build that keeps its zip in
+// the team's container registry names it by digest in package, and every
+// environment deploys those exact bytes; a zip already in S3 is named by
+// s3. A container image is the right choice for large dependency trees
+// (up to 10 GB), custom OS-level packages, or teams standardized on image
+// pipelines.
 message AwsLambdaSpec {
   // The AWS region the function is created in. Must match the region
   // of the S3 code bucket, any VPC subnets, and the EFS access point
@@ -54,7 +59,34 @@ message AwsLambdaSpec {
     (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.role_arn"
   ];
 
-  // --- Code source (exactly one of s3 or image_uri) ---
+  // --- Code source (exactly one of package, s3 or image_uri) ---
+
+  // The deployment package as a zip stored in an OCI registry, named by
+  // repository and digest: the zip a build pushed once, deployed as the
+  // same bytes to every environment. Push it with any OCI client as a
+  // single-layer artifact, e.g. `oras push
+  // 123456789012.dkr.ecr.us-east-1.amazonaws.com/quote-pricer:1.4.0
+  // function.zip`, and copy the digest the push prints. Before the
+  // engine runs, the deploy machine pulls it with its own registry
+  // credentials (`docker login` or a credential helper; on the platform,
+  // the service's registry connection) and the module uploads it to
+  // Lambda: directly when it is 50 MB or less (Lambda's direct-upload
+  // limit), or through package_upload_bucket when it is larger. Lambda
+  // still caps the unzipped package at 250 MB. Requires runtime and
+  // handler. A new digest rolls the function; the same digest plans no
+  // change.
+  dev.planton.shared.ocipackage.v1.OciPackage package = 41;
+
+  // The bucket the module uploads package to before deploying it from
+  // S3, as <function-name>/<digest>.zip. Needed for a package over
+  // Lambda's 50 MB direct-upload limit; the bucket must be in the
+  // function's account and Region (Lambda reads code only from its own
+  // Region). Empty uploads the package directly. Reference an
+  // AwsS3Bucket bucket_id output or pass a literal bucket name.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef package_upload_bucket = 42 [
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsS3Bucket,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.bucket_id"
+  ];
 
   // The deployment package as a zip archive in S3. Requires runtime
   // and handler. Prefer a bucket in the function's own region --
@@ -114,8 +146,8 @@ message AwsLambdaSpec {
   // The function entrypoint for zip deployments. Format is
   // runtime-specific: "index.handler" (Node.js), "module.function"
   // (Python), "package.Class::method" (Java), "bootstrap" (custom
-  // runtimes). Required for zip code; must stay empty for container
-  // images (the image CMD/ENTRYPOINT defines it).
+  // runtimes). Required for zip code (package or s3); must stay empty
+  // for container images (the image CMD/ENTRYPOINT defines it).
   string handler = 9 [(buf.validate.field).string.max_len = 128];
 
   // The instruction-set architecture: "x86_64" or "arm64". Empty keeps
@@ -172,10 +204,22 @@ message AwsLambdaSpec {
 
   // Plain-configuration environment variables available to the code at
   // runtime. Never put secret material here -- environment variables
-  // are visible to anyone who can read the function configuration.
-  // Give the execution role access to SSM Parameter Store or Secrets
-  // Manager and resolve secrets at runtime instead.
+  // are visible to anyone who can read the function configuration. A
+  // secret goes in secrets instead, where the variable carries the
+  // secret's Secrets Manager ARN and the execution role reads the value.
   map<string, string> environment = 14;
+
+  // Environment variables that carry a secret by reference: each
+  // variable's value is the ARN of an AWS Secrets Manager secret, never
+  // the secret itself, and the function's execution role (role_arn) is
+  // the identity allowed to read it. The code reads the value at
+  // runtime with the Secrets Manager API (GetSecretValue with the
+  // variable as SecretId) or through the AWS Parameters and Secrets
+  // Lambda Extension, which caches it across invocations. A rotation in
+  // Secrets Manager reaches the function on its next read, with no
+  // deploy. Names share one namespace with environment, and all
+  // variables together count toward Lambda's 4 KB environment limit.
+  repeated AwsLambdaSecretVariable secrets = 43 [(dev.planton.shared.options.sensitive_exempt_reason) = "wrapper list; the secret is the inner variable's secret_value field, which is annotated sensitive"];
 
   // The customer-managed KMS key that encrypts the environment
   // variables at rest (and SnapStart snapshots). Empty uses the
@@ -265,7 +309,8 @@ message AwsLambdaSpec {
   // Publish a new immutable version on every code or configuration
   // change. Versions are what aliases route to -- enable this when
   // using aliases for traffic shifting or SnapStart (which only
-  // applies to published versions).
+  // applies to published versions). An apply that changes nothing
+  // publishes nothing, so an alias on current stays where it is.
   bool publish = 24;
 
   // Maintain the "$LATEST.PUBLISHED" head pointer: "LATEST_PUBLISHED"
@@ -413,14 +458,20 @@ message AwsLambdaSpec {
 
   option (buf.validate.message).cel = {
     id: "exactly_one_code_source"
-    message: "provide the function code as exactly one of s3 (zip archive) or image_uri (container image)"
-    expression: "has(this.s3) != (this.image_uri != '')"
+    message: "provide the function code as exactly one of package (a zip in an OCI registry), s3 (a zip in S3) or image_uri (container image)"
+    expression: "(has(this.package) ? 1 : 0) + (has(this.s3) ? 1 : 0) + (this.image_uri != '' ? 1 : 0) == 1"
   };
 
   option (buf.validate.message).cel = {
     id: "zip_requires_runtime_and_handler"
-    message: "zip deployments (s3) require both runtime and handler -- they tell Lambda how to start your code"
-    expression: "!has(this.s3) || (this.runtime != '' && this.handler != '')"
+    message: "zip deployments (package or s3) require both runtime and handler -- they tell Lambda how to start your code"
+    expression: "!(has(this.package) || has(this.s3)) || (this.runtime != '' && this.handler != '')"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "package_upload_bucket_requires_package"
+    message: "package_upload_bucket is where the module uploads package before deploying it from S3; set it only with package"
+    expression: "!has(this.package_upload_bucket) || has(this.package)"
   };
 
   option (buf.validate.message).cel = {
@@ -437,14 +488,14 @@ message AwsLambdaSpec {
 
   option (buf.validate.message).cel = {
     id: "source_kms_key_is_zip_only"
-    message: "source_kms_key_arn encrypts the S3 deployment package and only applies to zip deployments"
-    expression: "!has(this.source_kms_key_arn) || has(this.s3)"
+    message: "source_kms_key_arn encrypts the deployment package and only applies to zip deployments (package or s3)"
+    expression: "!has(this.source_kms_key_arn) || has(this.package) || has(this.s3)"
   };
 
   option (buf.validate.message).cel = {
     id: "code_signing_is_zip_only"
-    message: "code_signing_config_arn only applies to zip deployments -- container images are trusted through ECR"
-    expression: "this.code_signing_config_arn == '' || has(this.s3)"
+    message: "code_signing_config_arn only applies to zip deployments (package or s3) -- container images are trusted through ECR"
+    expression: "this.code_signing_config_arn == '' || has(this.package) || has(this.s3)"
   };
 
   option (buf.validate.message).cel = {
@@ -487,6 +538,12 @@ message AwsLambdaSpec {
     id: "function_url_qualifier_names_alias"
     message: "function_url.qualifier must name one of this spec's aliases -- AWS only qualifies function URLs by alias"
     expression: "!has(this.function_url) || this.function_url.qualifier == '' || this.aliases.exists(a, a.name == this.function_url.qualifier)"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "secret_names_unique"
+    message: "each secrets name must be unique and must not also be a key of environment -- they are one set of variables"
+    expression: "this.secrets.all(s, this.secrets.filter(t, t.name == s.name).size() == 1 && !(s.name in this.environment))"
   };
 
   option (buf.validate.message).cel = {
@@ -629,21 +686,39 @@ message AwsLambdaAlias {
   // Free-form description of what this alias routes.
   string description = 2;
 
-  // The published version this alias points to, e.g. "1", or "$LATEST"
-  // (unpublished head -- fine for dev aliases, avoid for production).
-  // Numbering caveat (live-verified 2026-08-11): AWS never reuses
-  // version numbers for a function NAME, even across delete/recreate --
-  // a recreated function's first publish continues the old numbering,
-  // so a literal pin like "1" that worked on the first deployment 404s
-  // at CreateAlias ("Function not found ...:1") on a recreate. Pin
-  // literal numbers only against a function whose publish history you
-  // know; use "$LATEST" where the alias just needs to exist.
-  string function_version = 3 [(buf.validate.field).string.min_len = 1];
+  // The version this alias points to: the version this apply
+  // publishes (current), or a version named by number.
+  oneof target {
+    option (buf.validate.oneof).required = true;
 
-  // Canary routing: additional version(s) receiving a fraction of this
-  // alias's traffic, as version -> weight (0.0-1.0). E.g. {"2": 0.1}
-  // sends 10% of traffic to version 2 and 90% to function_version.
-  // AWS allows at most one additional version.
+    // A version named by number, e.g. "41", or "$LATEST" (the
+    // unpublished head -- fine for dev aliases, avoid for production).
+    // Use it to hold traffic on a version you know. Numbering caveat
+    // (live-verified 2026-08-11): AWS never reuses version numbers for
+    // a function NAME, even across delete/recreate -- a recreated
+    // function's first publish continues the old numbering, so a
+    // literal pin like "1" that worked on the first deployment 404s at
+    // CreateAlias ("Function not found ...:1") on a recreate.
+    string function_version = 3 [(buf.validate.field).string.min_len = 1];
+
+    // The version this apply publishes: the alias moves to each new
+    // version the function's code or configuration publishes (publish
+    // must be on), and an apply that publishes nothing leaves it where
+    // it is. The usual choice for an alias like "live" that should
+    // serve each deploy. Set it to true; leave it out to name
+    // function_version.
+    bool current = 6 [(buf.validate.field).bool.const = true];
+  }
+
+  // Canary routing: an additional version receiving a fraction of this
+  // alias's traffic, as version -> weight (0.0-1.0); the alias's own
+  // version takes the rest. With current, {"41": 0.9} keeps 90% of
+  // traffic on version 41 and sends 10% to the version this apply
+  // publishes -- a canary of the new build; moving the weight moves the
+  // canary, and dropping the map sends everything to the new version.
+  // AWS allows at most one additional version. An apply that publishes
+  // nothing new, where the version this apply publishes is the one
+  // named here, drops the weight: one version serves all traffic.
   map<string, double> routing_additional_version_weights = 4;
 
   // Pre-warmed execution environments kept ready for this alias --
@@ -675,7 +750,7 @@ message AwsLambdaAlias {
   option (buf.validate.message).cel = {
     id: "alias_latest_excludes_provisioned_concurrency"
     message: "provisioned concurrency cannot target $LATEST -- point the alias at a published version"
-    expression: "this.function_version != '$LATEST' || !has(this.provisioned_concurrent_executions)"
+    expression: "!has(this.function_version) || this.function_version != '$LATEST' || !has(this.provisioned_concurrent_executions)"
   };
 }
 
@@ -988,4 +1063,60 @@ message AwsLambdaScalingConfig {
     message: "max_execution_environments must be >= min_execution_environments"
     expression: "!has(this.min_execution_environments) || !has(this.max_execution_environments) || this.max_execution_environments >= this.min_execution_environments"
   };
+}
+
+// AwsLambdaSecretVariable is one environment variable that carries a
+// secret by reference: the variable's value is a Secrets Manager
+// secret's ARN, and the function's execution role reads the value.
+message AwsLambdaSecretVariable {
+  // The environment variable's name, e.g. "DB_PASSWORD_SECRET_ARN". The
+  // function reads the secret's ARN from it.
+  string name = 1 [
+    (buf.validate.field).string.min_len = 1,
+    (buf.validate.field).string.pattern = "^[a-zA-Z][a-zA-Z0-9_]*$"
+  ];
+
+  // The secret's value (or a platform's reference to a secret, such as
+  // $secret/quotes/db-password). The module keeps it in a Secrets
+  // Manager secret of its own, named <function-name>/<name>, whose
+  // policy lets only the execution role read it, and the variable
+  // carries that secret's ARN. Where the referenced secret already lives
+  // in the organization's own Secrets Manager, in the function's account
+  // and Region, a platform puts its ARN in value_from_secrets_manager
+  // instead and names the role in that secret's policy, so no copy is
+  // kept. The function reads a secret whole, so one key of a key-value
+  // secret is always kept as its own copy.
+  string secret_value = 2 [
+    (dev.planton.shared.options.sensitive) = true,
+    (dev.planton.shared.options.secret_by_name) = {
+      sibling: "value_from_secrets_manager"
+      store: aws_secrets_manager
+      reader_field: "role_arn"
+    }
+  ];
+
+  // A secret that already lives in Secrets Manager, in the function's
+  // account and Region: the variable carries its ARN. The execution
+  // role must be allowed to read it (secretsmanager:GetSecretValue, and
+  // kms:Decrypt for a customer-managed key) by the secret's own policy
+  // or the role's; the module grants nothing.
+  AwsLambdaSecretsManagerSource value_from_secrets_manager = 3;
+
+  option (buf.validate.message).cel = {
+    id: "secret_variable_one_source"
+    message: "set exactly one of secret_value or value_from_secrets_manager"
+    expression: "(this.secret_value != '') != has(this.value_from_secrets_manager)"
+  };
+}
+
+// AwsLambdaSecretsManagerSource names a Secrets Manager secret a Lambda
+// function reads whole.
+message AwsLambdaSecretsManagerSource {
+  // The secret's ARN. Reference an AwsSecretsManagerSecret secret_arn
+  // output or pass a literal ARN.
+  dev.planton.shared.foreignkey.v1.StringValueOrRef secret = 1 [
+    (buf.validate.field).required = true,
+    (dev.planton.shared.foreignkey.v1.default_kind) = AwsSecretsManagerSecret,
+    (dev.planton.shared.foreignkey.v1.default_kind_field_path) = "status.outputs.secret_arn"
+  ];
 }

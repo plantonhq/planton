@@ -1,0 +1,32 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "ociregistry",
+    srcs = ["ociregistry.go"],
+    importpath = "github.com/plantonhq/planton/e2e/framework/ociregistry",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_github_aws_aws_sdk_go_v2//aws",
+        "@com_github_aws_aws_sdk_go_v2_config//:config",
+        "@com_github_aws_aws_sdk_go_v2_service_ecr//:ecr",
+        "@com_github_aws_aws_sdk_go_v2_service_sts//:sts",
+        "@com_github_google_go_containerregistry//pkg/authn",
+        "@com_github_google_go_containerregistry//pkg/name",
+        "@com_github_google_go_containerregistry//pkg/v1/empty",
+        "@com_github_google_go_containerregistry//pkg/v1/mutate",
+        "@com_github_google_go_containerregistry//pkg/v1/remote",
+        "@com_github_google_go_containerregistry//pkg/v1/static",
+        "@com_github_google_go_containerregistry//pkg/v1/types",
+        "@com_github_pkg_errors//:errors",
+    ],
+)
+
+go_test(
+    name = "ociregistry_test",
+    srcs = ["ociregistry_test.go"],
+    embed = [":ociregistry"],
+    deps = [
+        "@com_github_google_go_containerregistry//pkg/authn",
+        "@com_github_google_go_containerregistry//pkg/registry",
+    ],
+)

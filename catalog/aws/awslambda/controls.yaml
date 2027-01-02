@@ -72,7 +72,7 @@ spec:
       notes: logging_config tunes structured log format and levels; log output requires the execution role's CloudWatch permissions.
     - control_id: backup-recovery
       status: not_applicable
-      notes: A function holds no data to back up -- code artifacts live in the referenced S3 bucket or ECR repository, and published versions are immutable snapshots recreated from IaC.
+      notes: A function holds no data to back up -- code artifacts live in the referenced OCI registry, S3 bucket or ECR repository, and published versions are immutable snapshots recreated from IaC.
     - control_id: backup-retention-policy
       status: not_applicable
       notes: No stored data means no retention policy surface; log retention is governed on the referenced CloudWatch log group.

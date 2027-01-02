@@ -1,0 +1,28 @@
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsLambda
+metadata:
+  name: my-registry-lambda
+spec:
+  region: <aws-region>
+  role_arn:
+    valueFrom:
+      kind: AwsIamRole
+      name: <execution-role-name>
+      fieldPath: status.outputs.role_arn
+  package:
+    repository: <registry-repository>
+    digest: <package-digest>
+  runtime: nodejs22.x
+  handler: index.handler
+  architecture: arm64
+  memory_size_mb: 512
+  timeout_seconds: 30
+  publish: true
+  aliases:
+    - name: live
+      current: true
+  secrets:
+    - name: DB_PASSWORD_SECRET_ARN
+      value_from_secrets_manager:
+        secret:
+          value: <secret-arn>

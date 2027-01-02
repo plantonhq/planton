@@ -375,10 +375,13 @@ enum SecretByNameStore {
   // secret's ARN, a typed reference the platform writes as a literal) and
   // `json_key` (one key of a JSON secret, empty for the whole secret
   // string). The role the mark's reader_field names (a task's execution
-  // role) reads the secret when a task starts, so the secret's own policy,
-  // or the role's, must allow it secretsmanager:GetSecretValue (and
-  // kms:Decrypt for a customer managed key); the module grants nothing for
-  // it. A role with a permissions boundary also needs those actions inside
-  // the boundary, which caps a secret policy naming the role.
+  // role, a function's execution role) reads the secret, so the secret's
+  // own policy, or the role's, must allow it secretsmanager:GetSecretValue
+  // (and kms:Decrypt for a customer managed key); the module grants nothing
+  // for it. A role with a permissions boundary also needs those actions
+  // inside the boundary, which caps a secret policy naming the role. A
+  // workload that reads a secret whole (a Lambda function's code) has a
+  // sibling with no json_key: one key of a key-value secret is then not
+  // delivered by name and stays in the marked field, which the module keeps.
   aws_secrets_manager = 3;
 }

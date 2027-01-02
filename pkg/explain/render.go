@@ -191,10 +191,14 @@ func secretByNameSentence(f Field, quote string) string {
 			" instead, which that identity reads (so it must be allowed to read the secret), so the value never " +
 			"passes through the platform or the module"
 	case options.SecretByNameStore_aws_secrets_manager.String():
+		reader := quote + f.SecretByNameReader + quote
+		what := "the secret's ARN"
+		if f.SecretByNameSiblingNamesKey {
+			what += " (and the JSON key to read, if any)"
+		}
 		return "when the secret a reference names already lives in the organization's own AWS Secrets Manager, a " +
-			"platform may put the secret's ARN (and the JSON key to read, if any) in " + sibling + " instead, which the " +
-			"workload's execution role reads when a task starts (so it must be allowed to read the secret), so the value " +
-			"never passes through the platform or the module"
+			"platform may put " + what + " in " + sibling + " instead, which the role " + reader + " names reads " +
+			"(so it must be allowed to read the secret), so the value never passes through the platform or the module"
 	default:
 		return "when the secret a reference names already lives in a store the workload reads itself, a platform may put " +
 			"the store's own name for it in " + sibling + " instead, so the value never passes through the platform or the module"

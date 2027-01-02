@@ -33,6 +33,11 @@ output "alias_arns" {
   value       = { for name, alias in aws_lambda_alias.this : name => alias.arn }
 }
 
+output "alias_invoke_arns" {
+  description = "Each alias's API Gateway invocation ARN keyed by alias name -- what a REST API integration or an HTTP API Lambda authorizer references to invoke through that alias."
+  value       = { for name, alias in aws_lambda_alias.this : name => alias.invoke_arn }
+}
+
 output "log_group_name" {
   description = "The CloudWatch log group receiving the function's logs -- the AWS default /aws/lambda/<name> or the custom group from logging_config."
   value       = local.log_group_name

@@ -34,6 +34,42 @@ variable "spec" {
     # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
     role_arn = string
 
+    # The deployment package as a zip stored in an OCI registry, named by
+    # repository and digest: the zip a build pushed once, deployed as the
+    # same bytes to every environment. Push it with any OCI client as a
+    # single-layer artifact, e.g. `oras push
+    # 123456789012.dkr.ecr.us-east-1.amazonaws.com/quote-pricer:1.4.0
+    # function.zip`, and copy the digest the push prints. Before the
+    # engine runs, the deploy machine pulls it with its own registry
+    # credentials (`docker login` or a credential helper; on the platform,
+    # the service's registry connection) and the module uploads it to
+    # Lambda: directly when it is 50 MB or less (Lambda's direct-upload
+    # limit), or through package_upload_bucket when it is larger. Lambda
+    # still caps the unzipped package at 250 MB. Requires runtime and
+    # handler. A new digest rolls the function; the same digest plans no
+    # change.
+    package = optional(object({
+      # The registry repository the package was pushed to, with no tag or
+      # digest: the registry host, then the repository path.
+      # Example: "123456789012.dkr.ecr.us-east-1.amazonaws.com/quote-pricer",
+      # "ghcr.io/acme/quote-pricer", "localhost:5000/quote-pricer".
+      repository = string
+
+      # The digest of the pushed artifact's manifest, as the push printed it:
+      # "sha256:" followed by 64 lowercase hex characters.
+      # Example: "sha256:9f2c6b0e8d1a4f3e7b5c2a9d8e6f4a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f".
+      digest = string
+    }))
+
+    # The bucket the module uploads package to before deploying it from
+    # S3, as <function-name>/<digest>.zip. Needed for a package over
+    # Lambda's 50 MB direct-upload limit; the bucket must be in the
+    # function's account and Region (Lambda reads code only from its own
+    # Region). Empty uploads the package directly. Reference an
+    # AwsS3Bucket bucket_id output or pass a literal bucket name.
+    # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
+    package_upload_bucket = optional(string, "")
+
     # The deployment package as a zip archive in S3. Requires runtime
     # and handler. Prefer a bucket in the function's own region --
     # cross-region pulls are slower and billed.
@@ -102,8 +138,8 @@ variable "spec" {
     # The function entrypoint for zip deployments. Format is
     # runtime-specific: "index.handler" (Node.js), "module.function"
     # (Python), "package.Class::method" (Java), "bootstrap" (custom
-    # runtimes). Required for zip code; must stay empty for container
-    # images (the image CMD/ENTRYPOINT defines it).
+    # runtimes). Required for zip code (package or s3); must stay empty
+    # for container images (the image CMD/ENTRYPOINT defines it).
     handler = optional(string, "")
 
     # The instruction-set architecture: "x86_64" or "arm64". Empty keeps
@@ -134,10 +170,50 @@ variable "spec" {
 
     # Plain-configuration environment variables available to the code at
     # runtime. Never put secret material here -- environment variables
-    # are visible to anyone who can read the function configuration.
-    # Give the execution role access to SSM Parameter Store or Secrets
-    # Manager and resolve secrets at runtime instead.
+    # are visible to anyone who can read the function configuration. A
+    # secret goes in secrets instead, where the variable carries the
+    # secret's Secrets Manager ARN and the execution role reads the value.
     environment = optional(map(string), {})
+
+    # Environment variables that carry a secret by reference: each
+    # variable's value is the ARN of an AWS Secrets Manager secret, never
+    # the secret itself, and the function's execution role (role_arn) is
+    # the identity allowed to read it. The code reads the value at
+    # runtime with the Secrets Manager API (GetSecretValue with the
+    # variable as SecretId) or through the AWS Parameters and Secrets
+    # Lambda Extension, which caches it across invocations. A rotation in
+    # Secrets Manager reaches the function on its next read, with no
+    # deploy. Names share one namespace with environment, and all
+    # variables together count toward Lambda's 4 KB environment limit.
+    secrets = optional(list(object({
+      # The environment variable's name, e.g. "DB_PASSWORD_SECRET_ARN". The
+      # function reads the secret's ARN from it.
+      name = string
+
+      # The secret's value (or a platform's reference to a secret, such as
+      # $secret/quotes/db-password). The module keeps it in a Secrets
+      # Manager secret of its own, named <function-name>/<name>, whose
+      # policy lets only the execution role read it, and the variable
+      # carries that secret's ARN. Where the referenced secret already lives
+      # in the organization's own Secrets Manager, in the function's account
+      # and Region, a platform puts its ARN in value_from_secrets_manager
+      # instead and names the role in that secret's policy, so no copy is
+      # kept. The function reads a secret whole, so one key of a key-value
+      # secret is always kept as its own copy.
+      secret_value = optional(string, "")
+
+      # A secret that already lives in Secrets Manager, in the function's
+      # account and Region: the variable carries its ARN. The execution
+      # role must be allowed to read it (secretsmanager:GetSecretValue, and
+      # kms:Decrypt for a customer-managed key) by the secret's own policy
+      # or the role's; the module grants nothing.
+      value_from_secrets_manager = optional(object({
+        # The secret's ARN. Reference an AwsSecretsManagerSecret secret_arn
+        # output or pass a literal ARN.
+        # Accepts a literal value or a reference in the manifest; the CLI resolves it to a plain string before the module runs.
+        secret = string
+      }))
+    })), [])
 
     # The customer-managed KMS key that encrypts the environment
     # variables at rest (and SnapStart snapshots). Empty uses the
@@ -223,7 +299,8 @@ variable "spec" {
     # Publish a new immutable version on every code or configuration
     # change. Versions are what aliases route to -- enable this when
     # using aliases for traffic shifting or SnapStart (which only
-    # applies to published versions).
+    # applies to published versions). An apply that changes nothing
+    # publishes nothing, so an alias on current stays where it is.
     publish = optional(bool, false)
 
     # Maintain the "$LATEST.PUBLISHED" head pointer: "LATEST_PUBLISHED"
@@ -359,21 +436,33 @@ variable "spec" {
       # Free-form description of what this alias routes.
       description = optional(string, "")
 
-      # The published version this alias points to, e.g. "1", or "$LATEST"
-      # (unpublished head -- fine for dev aliases, avoid for production).
-      # Numbering caveat (live-verified 2026-08-11): AWS never reuses
-      # version numbers for a function NAME, even across delete/recreate --
-      # a recreated function's first publish continues the old numbering,
-      # so a literal pin like "1" that worked on the first deployment 404s
-      # at CreateAlias ("Function not found ...:1") on a recreate. Pin
-      # literal numbers only against a function whose publish history you
-      # know; use "$LATEST" where the alias just needs to exist.
-      function_version = string
+      # A version named by number, e.g. "41", or "$LATEST" (the
+      # unpublished head -- fine for dev aliases, avoid for production).
+      # Use it to hold traffic on a version you know. Numbering caveat
+      # (live-verified 2026-08-11): AWS never reuses version numbers for
+      # a function NAME, even across delete/recreate -- a recreated
+      # function's first publish continues the old numbering, so a
+      # literal pin like "1" that worked on the first deployment 404s at
+      # CreateAlias ("Function not found ...:1") on a recreate.
+      function_version = optional(string)
 
-      # Canary routing: additional version(s) receiving a fraction of this
-      # alias's traffic, as version -> weight (0.0-1.0). E.g. {"2": 0.1}
-      # sends 10% of traffic to version 2 and 90% to function_version.
-      # AWS allows at most one additional version.
+      # The version this apply publishes: the alias moves to each new
+      # version the function's code or configuration publishes (publish
+      # must be on), and an apply that publishes nothing leaves it where
+      # it is. The usual choice for an alias like "live" that should
+      # serve each deploy. Set it to true; leave it out to name
+      # function_version.
+      current = optional(bool)
+
+      # Canary routing: an additional version receiving a fraction of this
+      # alias's traffic, as version -> weight (0.0-1.0); the alias's own
+      # version takes the rest. With current, {"41": 0.9} keeps 90% of
+      # traffic on version 41 and sends 10% to the version this apply
+      # publishes -- a canary of the new build; moving the weight moves the
+      # canary, and dropping the map sends everything to the new version.
+      # AWS allows at most one additional version. An apply that publishes
+      # nothing new, where the version this apply publishes is the one
+      # named here, drops the weight: one version serves all traffic.
       routing_additional_version_weights = optional(map(number), {})
 
       # Pre-warmed execution environments kept ready for this alias --

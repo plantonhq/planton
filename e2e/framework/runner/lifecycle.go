@@ -140,7 +140,8 @@ func readLifecycleAnnotations(manifestPath string) (lifecycleAnnotations, error)
 
 // bindManifest points the engine at a manifest: the Pulumi lane gets a fresh
 // iac-input file, the Terraform lane a regenerated terraform.tfvars (and
-// provider override) in its existing working directory. runValidate binds the
+// provider override) in its existing working directory, and either lane the
+// files the manifest's spec names, staged (stageAssets). runValidate binds the
 // first manifest this way; the lifecycle lanes rebind for the second and
 // restore the first afterwards, so destroy always runs against the inputs
 // that built what it destroys.
@@ -156,6 +157,9 @@ func bindManifest(tc *provider.KindTestContext, manifestPath string) error {
 			return errors.Wrap(err, "cannot build IaC input from manifest")
 		}
 		tc.IacInputFilePath = iacInputPath
+		if err := stageAssets(tc, manifestPath, nil); err != nil {
+			return err
+		}
 	case "terraform":
 		if tc.TerraformWorkDir == "" {
 			return errors.New("terraform working directory not prepared (runValidate must run first)")
@@ -165,6 +169,9 @@ func bindManifest(tc *provider.KindTestContext, manifestPath string) error {
 			return errors.Wrap(err, "cannot build terraform input from manifest")
 		}
 		tc.TerraformOpts = BuildTerratestOptions(tc.T, tc.TerraformWorkDir, input.TfvarsPath, input.EnvVars)
+		if err := stageAssets(tc, manifestPath, input.EnvVars); err != nil {
+			return err
+		}
 	default:
 		return errors.Errorf("unsupported engine: %s", tc.Engine)
 	}
@@ -175,13 +182,22 @@ func bindManifest(tc *provider.KindTestContext, manifestPath string) error {
 // scenario, into the manifest the upgrade deploys: its tokens expand to the
 // FIRST act's values (the same run id, scenario slug and lane clock, so a name
 // built from them names the same object and only the declared fields change),
+// its ${E2E_SETUP:NAME} tokens to the values the setup script published,
 // and its value_from refs resolve against the same deployed prerequisites.
 // Without this, a second act could only be written for a scenario that
 // carries neither tokens nor refs.
-func prepareSecondAct(path, runID, firstActScenario string, clock time.Time, depOutputs DependencyOutputs) (string, error) {
+func prepareSecondAct(path, runID, firstActScenario string, clock time.Time, depOutputs DependencyOutputs, setupValues map[string]string) (string, error) {
 	expanded, err := ExpandManifestTokens(path, runID, firstActScenario, clock)
 	if err != nil {
 		return "", errors.Wrap(err, "expanding the second act's tokens")
+	}
+	// The values the scenario's setup script published (a package's digest,
+	// the backup a seed just wrote) mean the same in the second act as in
+	// the first.
+	if len(setupValues) > 0 {
+		if expanded, err = expandSetupTokens(expanded, setupValues); err != nil {
+			return "", errors.Wrap(err, "expanding the second act's setup values")
+		}
 	}
 	resolved, err := ResolveManifestRefs(expanded, depOutputs)
 	if err != nil {

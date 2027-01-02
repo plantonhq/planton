@@ -14,14 +14,16 @@ resource "aws_lambda_function" "this" {
   package_type = local.is_image ? "Image" : "Zip"
 
   image_uri         = local.is_image ? var.spec.image_uri : null
-  s3_bucket         = local.is_image ? null : var.spec.s3.bucket
-  s3_key            = local.is_image ? null : var.spec.s3.key
-  s3_object_version = local.is_image || var.spec.s3 == null ? null : (var.spec.s3.object_version != "" ? var.spec.s3.object_version : null)
+  filename          = local.has_package && !local.package_upload ? local.package_path : null
+  s3_bucket         = local.package_upload ? aws_s3_object.package[0].bucket : (var.spec.s3 != null ? var.spec.s3.bucket : null)
+  s3_key            = local.package_upload ? aws_s3_object.package[0].key : (var.spec.s3 != null ? var.spec.s3.key : null)
+  s3_object_version = var.spec.s3 == null ? null : (var.spec.s3.object_version != "" ? var.spec.s3.object_version : null)
 
   # The hash is what makes code rolls declarative: a new value rolls
   # the function even when the S3 key is rewritten in place; an
-  # unchanged value is a no-op.
-  source_code_hash = var.spec.source_code_hash != "" ? var.spec.source_code_hash : null
+  # unchanged value is a no-op. A staged package's hash is its file's
+  # own, unless the spec names one.
+  source_code_hash = local.source_code_hash
 
   # The deploy-side digest (what GetFunction reports) -- detects and
   # rolls out-of-band code changes when only the deployed artifact's
@@ -70,10 +72,12 @@ resource "aws_lambda_function" "this" {
     }
   }
 
+  # Plain variables and the secret variables (each a Secrets Manager
+  # ARN) share Lambda's one variables map.
   dynamic "environment" {
-    for_each = length(coalesce(var.spec.environment, {})) > 0 ? [1] : []
+    for_each = length(coalesce(var.spec.environment, {})) + length(coalesce(var.spec.secrets, [])) > 0 ? [1] : []
     content {
-      variables = var.spec.environment
+      variables = local.environment_variables
     }
   }
 
@@ -176,4 +180,17 @@ resource "aws_lambda_function" "this" {
       tenant_isolation_mode = var.spec.tenant_isolation_mode
     }
   }
+}
+
+# The package, uploaded to package_upload_bucket before the function
+# reads it from S3, keyed <function-name>/<digest>.zip so a new package
+# is a new object.
+resource "aws_s3_object" "package" {
+  count = local.package_upload ? 1 : 0
+
+  bucket      = var.spec.package_upload_bucket
+  key         = "${local.function_name}/${local.package_digest_hex}.zip"
+  source      = local.package_path
+  source_hash = local.package_source_hash
+  tags        = local.aws_tags
 }

@@ -13,17 +13,25 @@
 resource "aws_lambda_alias" "this" {
   for_each = local.aliases
 
-  name             = each.value.name
-  description      = each.value.description != "" ? each.value.description : null
-  function_name    = aws_lambda_function.this.function_name
-  function_version = each.value.function_version
+  name          = each.value.name
+  description   = each.value.description != "" ? each.value.description : null
+  function_name = aws_lambda_function.this.function_name
+  # current follows the version this apply publishes (the function's
+  # latest published version); otherwise the alias holds the version it
+  # names. A oneof member renders as optional(bool) with no default, so
+  # it is null on an alias that names function_version.
+  function_version = coalesce(each.value.current, false) ? aws_lambda_function.this.version : each.value.function_version
 
   # Canary routing: at most one additional version and its traffic
-  # fraction (AWS's own constraint).
+  # fraction (AWS's own constraint). On an alias that follows the
+  # version this apply publishes, a weight naming that same version (an
+  # apply that published nothing new, with the canary's earlier version
+  # the latest) is dropped: AWS refuses an alias weighted against its own
+  # version, and with one version all traffic is on it anyway.
   dynamic "routing_config" {
-    for_each = length(coalesce(each.value.routing_additional_version_weights, {})) > 0 ? [1] : []
+    for_each = length(local.alias_weights[each.key]) > 0 ? [1] : []
     content {
-      additional_version_weights = each.value.routing_additional_version_weights
+      additional_version_weights = local.alias_weights[each.key]
     }
   }
 }
@@ -92,7 +100,7 @@ resource "aws_lambda_permission" "this" {
 
   # Scope the grant to one qualified ARN (version or alias); the caller
   # may then invoke only that qualifier.
-  qualifier = each.value.qualifier != "" ? each.value.qualifier : null
+  qualifier = each.value.qualifier != "" ? lookup(local.alias_names, each.value.qualifier, each.value.qualifier) : null
 
   # Alexa Skills: the token callers must present (the skill id).
   event_source_token = each.value.event_source_token != "" ? each.value.event_source_token : null
@@ -109,7 +117,7 @@ resource "aws_lambda_function_event_invoke_config" "this" {
   count = var.spec.async_invoke_config != null ? 1 : 0
 
   function_name = aws_lambda_function.this.function_name
-  qualifier     = var.spec.async_invoke_config.qualifier != "" ? var.spec.async_invoke_config.qualifier : null
+  qualifier     = var.spec.async_invoke_config.qualifier != "" ? lookup(local.alias_names, var.spec.async_invoke_config.qualifier, var.spec.async_invoke_config.qualifier) : null
 
   maximum_retry_attempts       = var.spec.async_invoke_config.maximum_retry_attempts
   maximum_event_age_in_seconds = var.spec.async_invoke_config.maximum_event_age_seconds != 0 ? var.spec.async_invoke_config.maximum_event_age_seconds : null
@@ -150,7 +158,7 @@ resource "aws_lambda_runtime_management_config" "this" {
   count = var.spec.runtime_management != null ? 1 : 0
 
   function_name       = aws_lambda_function.this.function_name
-  qualifier           = var.spec.runtime_management.qualifier != "" ? var.spec.runtime_management.qualifier : null
+  qualifier           = var.spec.runtime_management.qualifier != "" ? lookup(local.alias_names, var.spec.runtime_management.qualifier, var.spec.runtime_management.qualifier) : null
   update_runtime_on   = var.spec.runtime_management.update_runtime_on
   runtime_version_arn = var.spec.runtime_management.runtime_version_arn != "" ? var.spec.runtime_management.runtime_version_arn : null
 }

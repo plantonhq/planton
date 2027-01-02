@@ -24,10 +24,12 @@ const (
 // AwsLambdaOutputs captures the observable identifiers of a
 // deployed Lambda function -- the join keys other resources and
 // clients use to compose with it:
-// - API integrations (HTTP API Gateway) take `invoke_arn`
-// - event-source mappings and trigger configs take `function_arn`
-// - SDK calls and IAM policies take `function_name` or `function_arn`
-// - alias-routed clients take the alias ARN from `alias_arns`
+//   - API integrations (HTTP API Gateway) take `invoke_arn`
+//   - event-source mappings and trigger configs take `function_arn`
+//   - SDK calls and IAM policies take `function_name` or `function_arn`
+//   - alias-routed clients take the alias ARN from `alias_arns`
+//   - API Gateway integrations and authorizers that route through an
+//     alias take `alias_invoke_arns`
 type AwsLambdaOutputs struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The function ARN -- the join key for event-source mappings,
@@ -57,9 +59,15 @@ type AwsLambdaOutputs struct {
 	// The CloudWatch log group receiving the function's logs -- the
 	// AWS-default "/aws/lambda/<function-name>" or the custom group from
 	// logging_config.log_group.
-	LogGroupName  string `protobuf:"bytes,8,opt,name=log_group_name,json=logGroupName,proto3" json:"log_group_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	LogGroupName string `protobuf:"bytes,8,opt,name=log_group_name,json=logGroupName,proto3" json:"log_group_name,omitempty"`
+	// Each alias's API Gateway invocation ARN, keyed by alias name -- what a
+	// REST API integration or an HTTP API Lambda authorizer references to
+	// invoke the function through that alias, so traffic follows the
+	// alias's version.
+	// Example valueFrom: status.outputs.alias_invoke_arns.live
+	AliasInvokeArns map[string]string `protobuf:"bytes,9,rep,name=alias_invoke_arns,json=aliasInvokeArns,proto3" json:"alias_invoke_arns,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *AwsLambdaOutputs) Reset() {
@@ -148,11 +156,18 @@ func (x *AwsLambdaOutputs) GetLogGroupName() string {
 	return ""
 }
 
+func (x *AwsLambdaOutputs) GetAliasInvokeArns() map[string]string {
+	if x != nil {
+		return x.AliasInvokeArns
+	}
+	return nil
+}
+
 var File_catalog_aws_awslambda_v1alpha1_outputs_proto protoreflect.FileDescriptor
 
 const file_catalog_aws_awslambda_v1alpha1_outputs_proto_rawDesc = "" +
 	"\n" +
-	",catalog/aws/awslambda/v1alpha1/outputs.proto\x12\"dev.planton.aws.awslambda.v1alpha1\"\xa3\x03\n" +
+	",catalog/aws/awslambda/v1alpha1/outputs.proto\x12\"dev.planton.aws.awslambda.v1alpha1\"\xde\x04\n" +
 	"\x10AwsLambdaOutputs\x12!\n" +
 	"\ffunction_arn\x18\x01 \x01(\tR\vfunctionArn\x12#\n" +
 	"\rfunction_name\x18\x02 \x01(\tR\ffunctionName\x12\x1d\n" +
@@ -163,8 +178,12 @@ const file_catalog_aws_awslambda_v1alpha1_outputs_proto_rawDesc = "" +
 	"\ffunction_url\x18\x06 \x01(\tR\vfunctionUrl\x12b\n" +
 	"\n" +
 	"alias_arns\x18\a \x03(\v2C.dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs.AliasArnsEntryR\taliasArns\x12$\n" +
-	"\x0elog_group_name\x18\b \x01(\tR\flogGroupName\x1a<\n" +
+	"\x0elog_group_name\x18\b \x01(\tR\flogGroupName\x12u\n" +
+	"\x11alias_invoke_arns\x18\t \x03(\v2I.dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs.AliasInvokeArnsEntryR\x0faliasInvokeArns\x1a<\n" +
 	"\x0eAliasArnsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aB\n" +
+	"\x14AliasInvokeArnsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\xb2\x02\n" +
 	"&com.dev.planton.aws.awslambda.v1alpha1B\fOutputsProtoP\x01ZMgithub.com/plantonhq/planton/catalog/aws/awslambda/v1alpha1;awslambdav1alpha1\xa2\x02\x04DPAA\xaa\x02\"Dev.Planton.Aws.Awslambda.V1alpha1\xca\x02\"Dev\\Planton\\Aws\\Awslambda\\V1alpha1\xe2\x02.Dev\\Planton\\Aws\\Awslambda\\V1alpha1\\GPBMetadata\xea\x02&Dev::Planton::Aws::Awslambda::V1alpha1b\x06proto3"
@@ -181,18 +200,20 @@ func file_catalog_aws_awslambda_v1alpha1_outputs_proto_rawDescGZIP() []byte {
 	return file_catalog_aws_awslambda_v1alpha1_outputs_proto_rawDescData
 }
 
-var file_catalog_aws_awslambda_v1alpha1_outputs_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_catalog_aws_awslambda_v1alpha1_outputs_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_catalog_aws_awslambda_v1alpha1_outputs_proto_goTypes = []any{
 	(*AwsLambdaOutputs)(nil), // 0: dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs
 	nil,                      // 1: dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs.AliasArnsEntry
+	nil,                      // 2: dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs.AliasInvokeArnsEntry
 }
 var file_catalog_aws_awslambda_v1alpha1_outputs_proto_depIdxs = []int32{
 	1, // 0: dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs.alias_arns:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs.AliasArnsEntry
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 1: dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs.alias_invoke_arns:type_name -> dev.planton.aws.awslambda.v1alpha1.AwsLambdaOutputs.AliasInvokeArnsEntry
+	2, // [2:2] is the sub-list for method output_type
+	2, // [2:2] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_catalog_aws_awslambda_v1alpha1_outputs_proto_init() }
@@ -206,7 +227,7 @@ func file_catalog_aws_awslambda_v1alpha1_outputs_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_catalog_aws_awslambda_v1alpha1_outputs_proto_rawDesc), len(file_catalog_aws_awslambda_v1alpha1_outputs_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

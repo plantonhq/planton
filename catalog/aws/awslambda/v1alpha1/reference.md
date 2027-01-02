@@ -6,8 +6,9 @@
 
 **apiVersion**: `aws.planton.dev/v1alpha1`
 
-AwsLambdaSpec defines an AWS Lambda function: its code source (an S3
-zip archive or an ECR container image), execution environment
+AwsLambdaSpec defines an AWS Lambda function: its code source (a zip
+package pulled from an OCI registry, an S3 zip archive, or an ECR
+container image), execution environment
 (runtime, memory, timeout, ephemeral storage, environment variables),
 VPC attachment, integrations (dead-letter queue, EFS mount, X-Ray
 tracing, CloudWatch logging), and the function-scoped satellite
@@ -26,10 +27,13 @@ group. Event sources (SQS, Kinesis, DynamoDB Streams, MSK) attach
 through the separate AwsLambdaEventSourceMapping kind, which
 references this function -- new mappings never modify the function.
 
-Code-source guidance: S3 zip is the right default for most services
-(fast cold starts, per-runtime tooling); a container image is the
-right choice for large dependency trees (up to 10 GB), custom
-OS-level packages, or teams standardized on image pipelines.
+Code-source guidance: a zip is the right default for most services
+(fast cold starts, per-runtime tooling). A build that keeps its zip in
+the team's container registry names it by digest in package, and every
+environment deploys those exact bytes; a zip already in S3 is named by
+s3. A container image is the right choice for large dependency trees
+(up to 10 GB), custom OS-level packages, or teams standardized on image
+pipelines.
 
 ## Example
 
@@ -105,6 +109,8 @@ spec:
 | `spec.region` | `string` | yes |  |  |
 | `spec.description` | `string` |  |  |  |
 | `spec.roleArn` | `string \| valueFrom` | yes |  | AwsIamRole (`status.outputs.role_arn`) |
+| `spec.package` | [`OciPackage`](../../../_docs/types/dev.planton.shared.ocipackage.v1.OciPackage.md) |  |  |  |
+| `spec.packageUploadBucket` | `string \| valueFrom` |  |  | AwsS3Bucket (`status.outputs.bucket_id`) |
 | `spec.s3` | `AwsLambdaS3Code` |  |  |  |
 | `spec.s3.bucket` | `string \| valueFrom` | yes |  | AwsS3Bucket (`status.outputs.bucket_id`) |
 | `spec.s3.key` | `string` | yes |  |  |
@@ -120,6 +126,11 @@ spec:
 | `spec.timeoutSeconds` | `int32` |  |  |  |
 | `spec.ephemeralStorageMb` | `int32` |  |  |  |
 | `spec.environment` | `map<string, string>` |  |  |  |
+| `spec.secrets` | `[]AwsLambdaSecretVariable` |  |  |  |
+| `spec.secrets[].name` | `string` | yes |  |  |
+| `spec.secrets[].secretValue` | `string` (sensitive) (by name: `valueFromSecretsManager`) |  |  |  |
+| `spec.secrets[].valueFromSecretsManager` | `AwsLambdaSecretsManagerSource` |  |  |  |
+| `spec.secrets[].valueFromSecretsManager.secret` | `string \| valueFrom` | yes |  | AwsSecretsManagerSecret (`status.outputs.secret_arn`) |
 | `spec.kmsKeyArn` | `string \| valueFrom` |  |  | AwsKmsKey (`status.outputs.key_arn`) |
 | `spec.subnetIds` | `[]string \| valueFrom` |  |  | AwsSubnet (`status.outputs.subnet_id`) |
 | `spec.securityGroupIds` | `[]string \| valueFrom` |  |  | AwsSecurityGroup (`status.outputs.security_group_id`) |
@@ -156,6 +167,7 @@ spec:
 | `spec.aliases[].name` | `string` | yes |  |  |
 | `spec.aliases[].description` | `string` |  |  |  |
 | `spec.aliases[].functionVersion` | `string` | yes |  |  |
+| `spec.aliases[].current` | `bool` |  |  |  |
 | `spec.aliases[].routingAdditionalVersionWeights` | `map<string, double>` |  |  |  |
 | `spec.aliases[].provisionedConcurrentExecutions` | `int32` |  |  |  |
 | `spec.functionUrl` | `AwsLambdaFunctionUrl` |  |  |  |
@@ -233,6 +245,41 @@ a literal role ARN.
 - references: AwsIamRole (`status.outputs.role_arn`)
 - rule: {"required":true}
 - rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsIamRole, name: <that resource's name>, fieldPath: status.outputs.role_arn}}
+
+### spec.package
+
+[`OciPackage`](../../../_docs/types/dev.planton.shared.ocipackage.v1.OciPackage.md)
+
+The deployment package as a zip stored in an OCI registry, named by
+repository and digest: the zip a build pushed once, deployed as the
+same bytes to every environment. Push it with any OCI client as a
+single-layer artifact, e.g. `oras push
+123456789012.dkr.ecr.us-east-1.amazonaws.com/quote-pricer:1.4.0
+function.zip`, and copy the digest the push prints. Before the
+engine runs, the deploy machine pulls it with its own registry
+credentials (`docker login` or a credential helper; on the platform,
+the service's registry connection) and the module uploads it to
+Lambda: directly when it is 50 MB or less (Lambda's direct-upload
+limit), or through package_upload_bucket when it is larger. Lambda
+still caps the unzipped package at 250 MB. Requires runtime and
+handler. A new digest rolls the function; the same digest plans no
+change.
+
+Its fields are described once, on the [OciPackage](../../../_docs/types/dev.planton.shared.ocipackage.v1.OciPackage.md) page.
+
+### spec.packageUploadBucket
+
+`string | valueFrom`
+
+The bucket the module uploads package to before deploying it from
+S3, as <function-name>/<digest>.zip. Needed for a package over
+Lambda's 50 MB direct-upload limit; the bucket must be in the
+function's account and Region (Lambda reads code only from its own
+Region). Empty uploads the package directly. Reference an
+AwsS3Bucket bucket_id output or pass a literal bucket name.
+
+- references: AwsS3Bucket (`status.outputs.bucket_id`)
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsS3Bucket, name: <that resource's name>, fieldPath: status.outputs.bucket_id}}
 
 ### spec.s3
 
@@ -340,8 +387,8 @@ carries its own runtime).
 The function entrypoint for zip deployments. Format is
 runtime-specific: "index.handler" (Node.js), "module.function"
 (Python), "package.Class::method" (Java), "bootstrap" (custom
-runtimes). Required for zip code; must stay empty for container
-images (the image CMD/ENTRYPOINT defines it).
+runtimes). Required for zip code (package or s3); must stay empty
+for container images (the image CMD/ENTRYPOINT defines it).
 
 - rule: {"string":{"maxLen":"128"}}
 
@@ -397,9 +444,72 @@ above the free 512 MB. 0 keeps the AWS default (512 MB).
 
 Plain-configuration environment variables available to the code at
 runtime. Never put secret material here -- environment variables
-are visible to anyone who can read the function configuration.
-Give the execution role access to SSM Parameter Store or Secrets
-Manager and resolve secrets at runtime instead.
+are visible to anyone who can read the function configuration. A
+secret goes in secrets instead, where the variable carries the
+secret's Secrets Manager ARN and the execution role reads the value.
+
+### spec.secrets
+
+`[]AwsLambdaSecretVariable`
+
+Environment variables that carry a secret by reference: each
+variable's value is the ARN of an AWS Secrets Manager secret, never
+the secret itself, and the function's execution role (role_arn) is
+the identity allowed to read it. The code reads the value at
+runtime with the Secrets Manager API (GetSecretValue with the
+variable as SecretId) or through the AWS Parameters and Secrets
+Lambda Extension, which caches it across invocations. A rotation in
+Secrets Manager reaches the function on its next read, with no
+deploy. Names share one namespace with environment, and all
+variables together count toward Lambda's 4 KB environment limit.
+
+- rule: set exactly one of secret_value or value_from_secrets_manager
+
+### spec.secrets[].name
+
+`string` · required
+
+The environment variable's name, e.g. "DB_PASSWORD_SECRET_ARN". The
+function reads the secret's ARN from it.
+
+- rule: {"string":{"minLen":"1","pattern":"^[a-zA-Z][a-zA-Z0-9_]*$"}}
+
+### spec.secrets[].secretValue
+
+`string` · sensitive
+
+The secret's value (or a platform's reference to a secret, such as
+$secret/quotes/db-password). The module keeps it in a Secrets
+Manager secret of its own, named <function-name>/<name>, whose
+policy lets only the execution role read it, and the variable
+carries that secret's ARN. Where the referenced secret already lives
+in the organization's own Secrets Manager, in the function's account
+and Region, a platform puts its ARN in value_from_secrets_manager
+instead and names the role in that secret's policy, so no copy is
+kept. The function reads a secret whole, so one key of a key-value
+secret is always kept as its own copy.
+
+- by name: when the secret a reference names already lives in the organization's own AWS Secrets Manager, a platform may put the secret's ARN in `valueFromSecretsManager` instead, which the role `roleArn` names reads (so it must be allowed to read the secret), so the value never passes through the platform or the module
+### spec.secrets[].valueFromSecretsManager
+
+`AwsLambdaSecretsManagerSource`
+
+A secret that already lives in Secrets Manager, in the function's
+account and Region: the variable carries its ARN. The execution
+role must be allowed to read it (secretsmanager:GetSecretValue, and
+kms:Decrypt for a customer-managed key) by the secret's own policy
+or the role's; the module grants nothing.
+
+### spec.secrets[].valueFromSecretsManager.secret
+
+`string | valueFrom` · required
+
+The secret's ARN. Reference an AwsSecretsManagerSecret secret_arn
+output or pass a literal ARN.
+
+- references: AwsSecretsManagerSecret (`status.outputs.secret_arn`)
+- rule: {"required":true}
+- rule: write the literal as is (or as {value: <literal>}), or {valueFrom: {kind: AwsSecretsManagerSecret, name: <that resource's name>, fieldPath: status.outputs.secret_arn}}
 
 ### spec.kmsKeyArn
 
@@ -548,7 +658,8 @@ package. Pass literal layer-version ARNs, e.g.
 Publish a new immutable version on every code or configuration
 change. Versions are what aliases route to -- enable this when
 using aliases for traffic shifting or SnapStart (which only
-applies to published versions).
+applies to published versions). An apply that changes nothing
+publishes nothing, so an alias on current stays where it is.
 
 ### spec.publishTo
 
@@ -779,26 +890,43 @@ Free-form description of what this alias routes.
 
 `string` · required
 
-The published version this alias points to, e.g. "1", or "$LATEST"
-(unpublished head -- fine for dev aliases, avoid for production).
-Numbering caveat (live-verified 2026-08-11): AWS never reuses
-version numbers for a function NAME, even across delete/recreate --
-a recreated function's first publish continues the old numbering,
-so a literal pin like "1" that worked on the first deployment 404s
-at CreateAlias ("Function not found ...:1") on a recreate. Pin
-literal numbers only against a function whose publish history you
-know; use "$LATEST" where the alias just needs to exist.
+A version named by number, e.g. "41", or "$LATEST" (the
+unpublished head -- fine for dev aliases, avoid for production).
+Use it to hold traffic on a version you know. Numbering caveat
+(live-verified 2026-08-11): AWS never reuses version numbers for
+a function NAME, even across delete/recreate -- a recreated
+function's first publish continues the old numbering, so a
+literal pin like "1" that worked on the first deployment 404s at
+CreateAlias ("Function not found ...:1") on a recreate.
 
 - rule: {"string":{"minLen":"1"}}
+
+### spec.aliases[].current
+
+`bool`
+
+The version this apply publishes: the alias moves to each new
+version the function's code or configuration publishes (publish
+must be on), and an apply that publishes nothing leaves it where
+it is. The usual choice for an alias like "live" that should
+serve each deploy. Set it to true; leave it out to name
+function_version.
+
+- rule: {"bool":{"const":true}}
 
 ### spec.aliases[].routingAdditionalVersionWeights
 
 `map<string, double>`
 
-Canary routing: additional version(s) receiving a fraction of this
-alias's traffic, as version -> weight (0.0-1.0). E.g. {"2": 0.1}
-sends 10% of traffic to version 2 and 90% to function_version.
-AWS allows at most one additional version.
+Canary routing: an additional version receiving a fraction of this
+alias's traffic, as version -> weight (0.0-1.0); the alias's own
+version takes the rest. With current, {"41": 0.9} keeps 90% of
+traffic on version 41 and sends 10% to the version this apply
+publishes -- a canary of the new build; moving the weight moves the
+canary, and dropping the map sends everything to the new version.
+AWS allows at most one additional version. An apply that publishes
+nothing new, where the version this apply publishes is the one
+named here, drops the weight: one version serves all traffic.
 
 ### spec.aliases[].provisionedConcurrentExecutions
 
@@ -1157,12 +1285,13 @@ leaves the ceiling to AWS.
 
 ## Validation Rules
 
-- `exactly_one_code_source`: provide the function code as exactly one of s3 (zip archive) or image_uri (container image)
-- `zip_requires_runtime_and_handler`: zip deployments (s3) require both runtime and handler -- they tell Lambda how to start your code
+- `exactly_one_code_source`: provide the function code as exactly one of package (a zip in an OCI registry), s3 (a zip in S3) or image_uri (container image)
+- `zip_requires_runtime_and_handler`: zip deployments (package or s3) require both runtime and handler -- they tell Lambda how to start your code
+- `package_upload_bucket_requires_package`: package_upload_bucket is where the module uploads package before deploying it from S3; set it only with package
 - `image_forbids_runtime_and_handler`: container-image deployments must leave runtime and handler empty -- the image defines both (use image_config to override the entrypoint)
 - `image_config_requires_image`: image_config only applies to container-image deployments (image_uri)
-- `source_kms_key_is_zip_only`: source_kms_key_arn encrypts the S3 deployment package and only applies to zip deployments
-- `code_signing_is_zip_only`: code_signing_config_arn only applies to zip deployments -- container images are trusted through ECR
+- `source_kms_key_is_zip_only`: source_kms_key_arn encrypts the deployment package and only applies to zip deployments (package or s3)
+- `code_signing_is_zip_only`: code_signing_config_arn only applies to zip deployments (package or s3) -- container images are trusted through ECR
 - `vpc_fields_travel_together`: VPC attachment requires both subnet_ids and security_group_ids; ipv6_allowed_for_dual_stack only applies with a VPC attachment
 - `file_system_requires_vpc`: mounting an EFS access point requires a VPC attachment that reaches the file system's mount targets (subnet_ids + security_group_ids)
 - `snap_start_requires_publish`: SnapStart only applies to published versions -- enable publish so versions exist to snapshot
@@ -1170,6 +1299,7 @@ leaves the ceiling to AWS.
 - `alias_names_unique`: each alias name must be unique -- aliases materialize per-name
 - `permission_statement_ids_unique`: each invoke permission statement_id must be unique -- permissions materialize per statement
 - `function_url_qualifier_names_alias`: function_url.qualifier must name one of this spec's aliases -- AWS only qualifies function URLs by alias
+- `secret_names_unique`: each secrets name must be unique and must not also be a key of environment -- they are one set of variables
 - `scaling_config_qualifiers_unique`: each scaling config qualifier must be unique -- configs materialize per qualifier
 
 ## Outputs
@@ -1186,6 +1316,7 @@ Reference an output from another manifest as `valueFrom: {kind: AwsLambda, name:
 | `status.outputs.function_url` | `string` | The HTTPS endpoint of the function URL (empty when no function URL is configured). |
 | `status.outputs.alias_arns` | `map<string, string>` | ARNs of the function's aliases, keyed by alias name -- the stable invocation targets clients reference for traffic-shifted rollouts. Example valueFrom: status.outputs.alias_arns.live |
 | `status.outputs.log_group_name` | `string` | The CloudWatch log group receiving the function's logs -- the AWS-default "/aws/lambda/<function-name>" or the custom group from logging_config.log_group. |
+| `status.outputs.alias_invoke_arns` | `map<string, string>` | Each alias's API Gateway invocation ARN, keyed by alias name -- what a REST API integration or an HTTP API Lambda authorizer references to invoke the function through that alias, so traffic follows the alias's version. Example valueFrom: status.outputs.alias_invoke_arns.live |
 
 ## References
 
@@ -1194,8 +1325,10 @@ Fields that can point at another resource's outputs:
 | Field | Kind | Output |
 |---|---|---|
 | `spec.roleArn` | AwsIamRole | `status.outputs.role_arn` |
+| `spec.packageUploadBucket` | AwsS3Bucket | `status.outputs.bucket_id` |
 | `spec.s3.bucket` | AwsS3Bucket | `status.outputs.bucket_id` |
 | `spec.sourceKmsKeyArn` | AwsKmsKey | `status.outputs.key_arn` |
+| `spec.secrets[].valueFromSecretsManager.secret` | AwsSecretsManagerSecret | `status.outputs.secret_arn` |
 | `spec.kmsKeyArn` | AwsKmsKey | `status.outputs.key_arn` |
 | `spec.subnetIds` | AwsSubnet | `status.outputs.subnet_id` |
 | `spec.securityGroupIds` | AwsSecurityGroup | `status.outputs.security_group_id` |

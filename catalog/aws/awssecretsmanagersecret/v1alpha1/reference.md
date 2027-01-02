@@ -465,6 +465,7 @@ Fields on other kinds that can point at this resource:
 | AwsEcsExpressGatewayService | `spec.primaryContainer.environment[].valueFromSecretsManager.secret` | `status.outputs.secret_arn` |
 | AwsEcsExpressGatewayService | `spec.primaryContainer.repositoryCredentials` | `status.outputs.secret_arn` |
 | AwsFsxWindowsFileSystem | `spec.selfManagedActiveDirectory.domainJoinServiceAccountSecretArn` | `status.outputs.secret_arn` |
+| AwsLambda | `spec.secrets[].valueFromSecretsManager.secret` | `status.outputs.secret_arn` |
 | AwsRdsProxy | `spec.auth[].secretArn` | `status.outputs.secret_arn` |
 
 ## See Also

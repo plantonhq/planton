@@ -138,6 +138,10 @@ type Field struct {
 	// reference names it per secret; an App Service setting's does not, the
 	// app reads every reference with one identity).
 	SecretByNameSiblingNamesIdentity bool `json:"secretByNameSiblingNamesIdentity,omitempty"`
+	// SecretByNameSiblingNamesKey is whether the sibling names one JSON key
+	// of a key-value secret (an ECS task selects one; a Lambda function's
+	// code reads a secret whole, so its sibling has no json_key).
+	SecretByNameSiblingNamesKey bool `json:"secretByNameSiblingNamesKey,omitempty"`
 	// Essential marks a setting most engineers set (the essential option):
 	// surfaces list these first. It never changes validation or rendering.
 	Essential bool `json:"essential,omitempty"`

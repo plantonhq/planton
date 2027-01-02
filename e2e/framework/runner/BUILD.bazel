@@ -26,6 +26,7 @@ go_library(
         "runner.go",
         "schedule.go",
         "setupscript.go",
+        "stage_assets.go",
         "terraform.go",
         "terraform_input.go",
         "tokens.go",
@@ -36,6 +37,7 @@ go_library(
     visibility = ["//visibility:public"],
     deps = [
         "//e2e/framework/discovery",
+        "//e2e/framework/ociregistry",
         "//e2e/framework/provider",
         "//iac/catalogkindimportmap/v1:catalogkindimportmap",
         "//internal/manifest",
@@ -51,6 +53,7 @@ go_library(
         "//pkg/iac/iacinput/providerenvvars",
         "//pkg/iac/importmap",
         "//pkg/iac/provisioner",
+        "//pkg/iac/stagedassets",
         "//pkg/iac/pulumi/pulumimodule/iacinput",
         "//pkg/iac/tofu/generators",
         "//pkg/iac/tofu/importsettle",

@@ -76,7 +76,10 @@ spec:
         provenance: proven
         reach: target
         privilege: uses_identity
-        notes: "CreateFunction and UpdateFunctionConfiguration pass the referenced execution role (role_arn) to the Lambda service. Narrow to the actual role ARN in a hardened deployment. Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
+        fixed_boundary_actions:
+          - secretsmanager:GetSecretValue
+          - kms:Decrypt
+        notes: "CreateFunction and UpdateFunctionConfiguration pass the referenced execution role (role_arn) to the Lambda service. Narrow to the actual role ARN in a hardened deployment. The execution role reads every secret its secret variables name by ARN at runtime (the module's kept copies, a platform's secret delivered by name, the team's own), each through that secret's own policy, which AWS caps by the role's permissions boundary -- a role Planton creates under Access Granting needs secretsmanager:GetSecretValue in its boundary, and kms:Decrypt for a secret a customer-managed key encrypts (fixed_boundary_actions). Proven 2026-10-20 on dev by the least-privilege lane: an identity holding exactly the kind's rendered permissions deployed, updated and destroyed it."
       - sid: FetchCodeArtifacts
         actions:
           - s3:GetObject
@@ -101,3 +104,53 @@ spec:
         reach: target
         privilege: ordinary
         notes: Required only when kms_key_arn or source_kms_key_arn references a customer-managed key -- configuring the function encrypts environment variables and packages under it. Scope to the actual key ARN in a hardened deployment.
+      - sid: UploadPackage
+        actions:
+          - s3:PutObject
+          - s3:GetObject
+          - s3:DeleteObject
+          - s3:DeleteObjectVersion
+          - s3:PutObjectTagging
+          - s3:GetObjectTagging
+        resources:
+          - arn:aws:s3:::*/*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: package_upload_bucket
+        notes: "The package is uploaded to package_upload_bucket as <function-name>/<digest>.zip (aws_s3_object) before the function reads it from S3, and removed with the function. Tags ride PutObject and are reconciled with PutObjectTagging. Scope to the actual bucket in a hardened deployment."
+      - sid: KeepSecretValues
+        actions:
+          - secretsmanager:CreateSecret
+          - secretsmanager:DescribeSecret
+          - secretsmanager:GetSecretValue
+          - secretsmanager:PutSecretValue
+          - secretsmanager:UpdateSecret
+          - secretsmanager:DeleteSecret
+          - secretsmanager:PutResourcePolicy
+          - secretsmanager:GetResourcePolicy
+          - secretsmanager:DeleteResourcePolicy
+          - secretsmanager:TagResource
+          - secretsmanager:UntagResource
+        resources:
+          - arn:aws:secretsmanager:*:*:secret:*
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: secrets.secret_value
+        notes: "Each secret_value is kept in a Secrets Manager secret named <function-name>/<variable> (aws_secretsmanager_secret with its resource policy, aws_secretsmanager_secret_version), readable only by the execution role. GetSecretValue is the provider reading back the version it stored on refresh."
+      - sid: ReadVpcForAttachment
+        actions:
+          - ec2:DescribeSecurityGroups
+          - ec2:DescribeSubnets
+          - ec2:DescribeVpcs
+        resources:
+          - "*"
+        provenance: derived
+        reach: target
+        privilege: ordinary
+        condition:
+          spec_field_set: subnet_ids
+        notes: "CreateFunction and UpdateFunctionConfiguration with a VpcConfig check the subnets and security groups with the caller's permissions. EC2 Describe actions support no resource-level scoping, so the resource is the wildcard. The network interfaces themselves are created by Lambda with the execution role (AWSLambdaVPCAccessExecutionRole), never by this principal."

@@ -66,6 +66,8 @@ var byNameReads = map[options.SecretByNameStore][]byNameRead{
 		field: "secret",
 		why:   "puts the secret's ARN there, and a module that drops it deploys the workload without that variable's value",
 	}, {
+		// Only where the sibling carries it: a workload that reads a
+		// secret whole (a Lambda function) has no json_key.
 		field: "json_key",
 		why:   "puts one key of a key-value secret there, and a module that drops it hands the workload the whole JSON document",
 	}},
@@ -103,6 +105,13 @@ func declaredSecretByNames(kind catalogkind.CatalogKind) []secretByName {
 					found = append(found, secretByName{Marked: path})
 				}
 				for _, read := range reads {
+					// A sibling field the kind's cloud doesn't name (a
+					// Lambda function reads a secret whole, so its
+					// Secrets Manager sibling has no json_key) is never
+					// filled, so there is nothing for a module to read.
+					if !siblingHas(message, byName.GetSibling(), read.field) {
+						continue
+					}
 					found = append(found, secretByName{
 						Marked:    path,
 						ReadPath:  prefix + byName.GetSibling() + "." + read.field,
@@ -123,6 +132,15 @@ func declaredSecretByNames(kind catalogkind.CatalogKind) []secretByName {
 	walk(spec.Message(), "")
 	sort.Slice(found, func(i, j int) bool { return found[i].ReadPath < found[j].ReadPath })
 	return found
+}
+
+// siblingHas reports whether the by-name sibling in message carries field.
+func siblingHas(message protoreflect.MessageDescriptor, sibling, field string) bool {
+	fd := message.Fields().ByName(protoreflect.Name(sibling))
+	if fd == nil || fd.Message() == nil {
+		return true
+	}
+	return fd.Message().Fields().ByName(protoreflect.Name(field)) != nil
 }
 
 func secretByNameOf(field protoreflect.FieldDescriptor) *options.SecretByName {

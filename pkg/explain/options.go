@@ -45,8 +45,9 @@ func SharedOptions(fd protoreflect.FieldDescriptor, f *Field) {
 			f.SecretByNameStore = byName.GetStore().String()
 			if sibling := fd.ContainingMessage().Fields().ByName(protoreflect.Name(byName.GetSibling())); sibling != nil {
 				f.SecretByName = sibling.JSONName()
-				if message := sibling.Message(); message != nil && message.Fields().ByName("identity") != nil {
-					f.SecretByNameSiblingNamesIdentity = true
+				if message := sibling.Message(); message != nil {
+					f.SecretByNameSiblingNamesIdentity = message.Fields().ByName("identity") != nil
+					f.SecretByNameSiblingNamesKey = message.Fields().ByName("json_key") != nil
 				}
 			}
 			f.SecretByNameReader = jsonPathOf(byName.GetReaderField())

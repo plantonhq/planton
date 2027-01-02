@@ -187,6 +187,9 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		}
 	}
 
+	// setupValues are what the setup script published, for the second act.
+	var setupValues map[string]string
+
 	// SETUP: the scenario's data-plane seeding hook (see SetupScriptAnnotation).
 	// It runs after the dependency chain and reference resolution because the
 	// assets it seeds live INSIDE fixtures, and before VALIDATE because a
@@ -197,7 +200,8 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		// (${E2E_SETUP:NAME} tokens -- a restore proof's "the backup the
 		// seed just wrote"); the expanded copy is what every later phase
 		// deploys and verifies against.
-		seededPath, setupErr := runSetupScript(tc, setupScript, expandRunID)
+		seededPath, published, setupErr := runSetupScript(tc, setupScript, expandRunID)
+		setupValues = published
 		if setupErr == nil {
 			tc.ManifestPath = seededPath
 			verifyCtx = verifyContext(ctx, tc.ManifestPath, depOutputs)
@@ -256,10 +260,10 @@ func RunKindTest(ctx context.Context, tc *provider.KindTestContext, harness prov
 		lifecycleErr = requireOutOfBandEngine(tc.Engine)
 	}
 	if lifecycleErr == nil && lifecycle.upgradeManifest != "" {
-		lifecycle.upgradeManifest, lifecycleErr = prepareSecondAct(lifecycle.upgradeManifest, expandRunID, ScenarioSlug(sourceManifest), laneClock, depOutputs)
+		lifecycle.upgradeManifest, lifecycleErr = prepareSecondAct(lifecycle.upgradeManifest, expandRunID, ScenarioSlug(sourceManifest), laneClock, depOutputs, setupValues)
 	}
 	if lifecycleErr == nil && lifecycle.reinstallManifest != "" {
-		lifecycle.reinstallManifest, lifecycleErr = prepareSecondAct(lifecycle.reinstallManifest, expandRunID, ScenarioSlug(sourceManifest), laneClock, depOutputs)
+		lifecycle.reinstallManifest, lifecycleErr = prepareSecondAct(lifecycle.reinstallManifest, expandRunID, ScenarioSlug(sourceManifest), laneClock, depOutputs, setupValues)
 	}
 	if lifecycleErr != nil {
 		result.Passed = false

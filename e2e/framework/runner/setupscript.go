@@ -66,22 +66,23 @@ var setupTokenPattern = regexp.MustCompile(`\$\{E2E_SETUP:([A-Z][A-Z0-9_]*)\}`)
 // ${E2E_SETUP:NAME} tokens in the manifest under test from the values the
 // script published. It returns the manifest path to continue with: the
 // original when the manifest carries no setup tokens, else an expanded copy
-// (keeping the scenario's basename -- verifier dispatch keys off it). The
+// (keeping the scenario's basename -- verifier dispatch keys off it), and the
+// published values, which a second act expands the same way. The
 // caller resolves the annotation; an empty scriptRel is the caller's bug,
 // not a skip.
-func runSetupScript(tc *provider.KindTestContext, scriptRel, engineScopedRunID string) (string, error) {
+func runSetupScript(tc *provider.KindTestContext, scriptRel, engineScopedRunID string) (string, map[string]string, error) {
 	scriptPath := filepath.Join(tc.RepoRoot, scriptRel)
 	if _, err := os.Stat(scriptPath); err != nil {
-		return "", errors.Wrapf(err, "setup script %s (from the %s annotation) is not readable", scriptRel, SetupScriptAnnotation)
+		return "", nil, errors.Wrapf(err, "setup script %s (from the %s annotation) is not readable", scriptRel, SetupScriptAnnotation)
 	}
 
 	outputFile, err := os.CreateTemp("", "planton-e2e-setup-output-*.env")
 	if err != nil {
-		return "", errors.Wrap(err, "failed to create the setup output file")
+		return "", nil, errors.Wrap(err, "failed to create the setup output file")
 	}
 	outputPath := outputFile.Name()
 	if err := outputFile.Close(); err != nil {
-		return "", errors.Wrap(err, "failed to close the setup output file")
+		return "", nil, errors.Wrap(err, "failed to close the setup output file")
 	}
 	defer os.Remove(outputPath)
 
@@ -96,15 +97,16 @@ func runSetupScript(tc *provider.KindTestContext, scriptRel, engineScopedRunID s
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
-		return "", errors.Wrapf(err, "setup script %s failed", scriptRel)
+		return "", nil, errors.Wrapf(err, "setup script %s failed", scriptRel)
 	}
 	lanef(tc.T, "  [setup] %s completed", scriptRel)
 
 	published, err := readSetupOutputs(outputPath)
 	if err != nil {
-		return "", errors.Wrapf(err, "reading what setup script %s published to $%s", scriptRel, SetupOutputEnvVar)
+		return "", nil, errors.Wrapf(err, "reading what setup script %s published to $%s", scriptRel, SetupOutputEnvVar)
 	}
-	return expandSetupTokens(tc.ManifestPath, published)
+	expanded, err := expandSetupTokens(tc.ManifestPath, published)
+	return expanded, published, err
 }
 
 // readSetupOutputs parses the `NAME=value` lines a setup script published.

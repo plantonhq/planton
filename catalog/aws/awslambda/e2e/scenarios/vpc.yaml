@@ -1,0 +1,55 @@
+# AwsLambda vpc scenario: a function attached to two private subnets and a
+# security group of the VPC prerequisite, with no NAT (nothing billed by the
+# hour). It proves the VPC reads the deploying identity needs (the kind's
+# ReadVpcForAttachment statement, conditioned on subnet_ids) and, through its
+# own execution role, that Lambda can create the function's network
+# interfaces. Code comes from the S3 object-set fixture, as in minimal.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsLambda
+metadata:
+  name: planton-oss-e2e-lambda-vpc
+  id: planton-oss-e2e-lambda-vpc
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awslambda
+  annotations:
+    planton.dev/e2e: "true"
+    planton.dev/e2e-prerequisites: "AwsS3ObjectSet,AwsSubnet,AwsSecurityGroup"
+    planton.dev/e2e-prerequisite-install-manifest: "AwsIamRole=catalog/aws/awslambda/e2e/fixtures/vpc-execution-role.yaml,AwsSubnet=catalog/aws/awslambda/e2e/fixtures/vpc-subnets.yaml,AwsSecurityGroup=catalog/aws/awslambda/e2e/fixtures/vpc-security-group.yaml"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  description: Planton E2E VPC-attached Lambda function
+  roleArn:
+    valueFrom:
+      kind: AwsIamRole
+      name: planton-oss-e2e-lambda-vpc-execution-role
+      fieldPath: status.outputs.role_arn
+  s3:
+    bucket:
+      valueFrom:
+        kind: AwsS3Bucket
+        name: planton-oss-e2e-awss3bucket-prereq
+        fieldPath: status.outputs.bucket_id
+    key: e2e/lambda.zip
+  runtime: nodejs22.x
+  handler: index.handler
+  memorySizeMb: 128
+  timeoutSeconds: 3
+  subnetIds:
+    - valueFrom:
+        kind: AwsSubnet
+        name: planton-oss-e2e-lambda-subnet-a
+        fieldPath: status.outputs.subnet_id
+    - valueFrom:
+        kind: AwsSubnet
+        name: planton-oss-e2e-lambda-subnet-b
+        fieldPath: status.outputs.subnet_id
+  securityGroupIds:
+    - valueFrom:
+        kind: AwsSecurityGroup
+        name: planton-oss-e2e-lambda-sg
+        fieldPath: status.outputs.security_group_id

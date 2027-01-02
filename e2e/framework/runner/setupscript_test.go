@@ -39,7 +39,7 @@ func TestRunSetupScript_PassesEnvAndSucceeds(t *testing.T) {
 		RepoRoot:     repoRoot,
 		ManifestPath: manifest,
 	}
-	got, err := runSetupScript(tc, rel, "run42-p")
+	got, _, err := runSetupScript(tc, rel, "run42-p")
 	if err != nil {
 		t.Fatalf("expected success, got %v", err)
 	}
@@ -69,14 +69,14 @@ func TestRunSetupScript_FailureIsAnError(t *testing.T) {
 	rel := writeSetupScript(t, repoRoot, `echo "seeding failed" >&2; exit 3`)
 
 	tc := &provider.KindTestContext{RepoRoot: repoRoot, ManifestPath: "minimal.yaml"}
-	if _, err := runSetupScript(tc, rel, "run42-t"); err == nil {
+	if _, _, err := runSetupScript(tc, rel, "run42-t"); err == nil {
 		t.Fatal("expected a non-zero script exit to error the phase")
 	}
 }
 
 func TestRunSetupScript_MissingScriptIsAnError(t *testing.T) {
 	tc := &provider.KindTestContext{RepoRoot: t.TempDir(), ManifestPath: "minimal.yaml"}
-	if _, err := runSetupScript(tc, "does/not/exist.sh", "run42-p"); err == nil {
+	if _, _, err := runSetupScript(tc, "does/not/exist.sh", "run42-p"); err == nil {
 		t.Fatal("expected a missing script to error the phase")
 	}
 }
@@ -95,7 +95,7 @@ echo "BACKUP_NAME = seed-backup" >> "$E2E_SETUP_OUTPUT"`)
 		"kind: X\nspec:\n  destination: ${E2E_SETUP:BACKUP_DESTINATION}\n  name: ${E2E_SETUP:BACKUP_NAME}\n")
 
 	tc := &provider.KindTestContext{RepoRoot: repoRoot, ManifestPath: manifest}
-	got, err := runSetupScript(tc, rel, "run42-p")
+	got, _, err := runSetupScript(tc, rel, "run42-p")
 	if err != nil {
 		t.Fatalf("expected success, got %v", err)
 	}
@@ -117,7 +117,7 @@ func TestRunSetupScript_UnpublishedTokenIsAnError(t *testing.T) {
 	manifest := writeSetupManifest(t, repoRoot, "s.yaml", "spec:\n  destination: ${E2E_SETUP:BACKUP_DESTINATION}\n")
 
 	tc := &provider.KindTestContext{RepoRoot: repoRoot, ManifestPath: manifest}
-	if _, err := runSetupScript(tc, rel, "run42-p"); err == nil || !strings.Contains(err.Error(), "BACKUP_DESTINATION") {
+	if _, _, err := runSetupScript(tc, rel, "run42-p"); err == nil || !strings.Contains(err.Error(), "BACKUP_DESTINATION") {
 		t.Fatalf("expected the unpublished-token error naming the token, got %v", err)
 	}
 }
@@ -130,7 +130,7 @@ func TestRunSetupScript_MalformedOutputLineIsAnError(t *testing.T) {
 	manifest := writeSetupManifest(t, repoRoot, "s.yaml", "spec:\n  destination: ${E2E_SETUP:BACKUP_DESTINATION}\n")
 
 	tc := &provider.KindTestContext{RepoRoot: repoRoot, ManifestPath: manifest}
-	if _, err := runSetupScript(tc, rel, "run42-p"); err == nil || !strings.Contains(err.Error(), "malformed setup output line") {
+	if _, _, err := runSetupScript(tc, rel, "run42-p"); err == nil || !strings.Contains(err.Error(), "malformed setup output line") {
 		t.Fatalf("expected the malformed-line error, got %v", err)
 	}
 }

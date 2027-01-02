@@ -59,3 +59,23 @@ spec:
       where_to_find: >-
         The published version number, or $LATEST.PUBLISHED, that the
         scaling settings apply to.
+    - name: bucket
+      derivations:
+        - from_spec_field: package_upload_bucket.value
+      where_to_find: >-
+        The bucket package_upload_bucket names: S3 console -> Buckets,
+        or `aws s3api list-buckets` (Name).
+    - name: object_key
+      where_to_find: >-
+        The uploaded package's key, <function-name>/<digest>.zip: S3
+        console -> <bucket> -> <function-name>/, or `aws s3api
+        list-objects-v2 --bucket <bucket> --prefix <function-name>/` (Key).
+    - name: secret_arn
+      where_to_find: >-
+        The kept secret of a secret variable, named
+        <function-name>/<variable>: Secrets Manager console -> Secrets ->
+        <secret> (Secret ARN), or `aws secretsmanager list-secrets` (ARN).
+    - name: version_id
+      where_to_find: >-
+        `aws secretsmanager list-secret-version-ids --secret-id
+        <secret>` (the VersionId holding AWSCURRENT).

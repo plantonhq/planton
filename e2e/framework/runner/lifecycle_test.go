@@ -48,7 +48,7 @@ spec:
 		t.Fatalf("upgrade manifest = %q, want the file beside the authored scenario %q", la.upgradeManifest, second)
 	}
 
-	prepared, err := prepareSecondAct(la.upgradeManifest, "ab12cd34-t", ScenarioSlug(first), LaneClock(), nil)
+	prepared, err := prepareSecondAct(la.upgradeManifest, "ab12cd34-t", ScenarioSlug(first), LaneClock(), nil, nil)
 	if err != nil {
 		t.Fatalf("preparing the second act: %v", err)
 	}
@@ -148,7 +148,7 @@ func TestPrepareSecondAct_CopiesAnActThatNamesFirstActOutputs(t *testing.T) {
 	if err := os.WriteFile(act, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	prepared, err := prepareSecondAct(act, "run-1", "canary", time.Now(), nil)
+	prepared, err := prepareSecondAct(act, "run-1", "canary", time.Now(), nil, nil)
 	if err != nil {
 		t.Fatalf("prepareSecondAct: %v", err)
 	}
@@ -175,5 +175,27 @@ func TestExpandFirstActOutputs_RefusesAKeyTheFirstActDidNotOutput(t *testing.T) 
 	err := expandFirstActOutputs(act, map[string]string{"script_name": "w"})
 	if err == nil || !strings.Contains(err.Error(), "version_id") || !strings.Contains(err.Error(), "script_name") {
 		t.Fatalf("want a refusal naming the missing key and the outputs, got %v", err)
+	}
+}
+
+func TestPrepareSecondAct_ExpandsTheSetupScriptsValues(t *testing.T) {
+	act := filepath.Join(t.TempDir(), "package-secrets.to.yaml")
+	body := "spec:\n  package:\n    repository: ${E2E_SETUP:PACKAGE_REPOSITORY}\n    digest: ${E2E_SETUP:PACKAGE_DIGEST}\n"
+	if err := os.WriteFile(act, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	prepared, err := prepareSecondAct(act, "run-1", "package-secrets", time.Now(), nil, map[string]string{
+		"PACKAGE_REPOSITORY": "123456789012.dkr.ecr.us-west-2.amazonaws.com/planton-oss-e2e/lambda-run-1",
+		"PACKAGE_DIGEST":     "sha256:" + strings.Repeat("a", 64),
+	})
+	if err != nil {
+		t.Fatalf("prepareSecondAct: %v", err)
+	}
+	got, _ := os.ReadFile(prepared)
+	if strings.Contains(string(got), "${E2E_SETUP:") || !strings.Contains(string(got), "lambda-run-1") {
+		t.Errorf("the second act's setup tokens were not expanded:\n%s", got)
+	}
+	if committed, _ := os.ReadFile(act); string(committed) != body {
+		t.Error("the committed act was rewritten")
 	}
 }

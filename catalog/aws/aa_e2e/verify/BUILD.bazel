@@ -125,6 +125,7 @@ go_library(
     importpath = "github.com/plantonhq/planton/catalog/aws/aa_e2e/verify",
     visibility = ["//visibility:public"],
     deps = [
+        "//e2e/framework/provider",
         "@com_github_aws_aws_sdk_go_v2//aws",
         "@com_github_aws_aws_sdk_go_v2_service_acm//:acm",
         "@com_github_aws_aws_sdk_go_v2_service_acm//types",
@@ -265,5 +266,6 @@ go_library(
         "@com_github_aws_aws_sdk_go_v2_service_wafv2//types",
         "@com_github_aws_smithy_go//:smithy-go",
         "@com_github_pkg_errors//:errors",
+        "@in_gopkg_yaml_v3//:yaml_v3",
     ],
 )

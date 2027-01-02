@@ -10,8 +10,10 @@
 // Azure Key Vault a message holding the secret's URI -- and the identity that
 // reads it where the cloud names one per secret -- and a reader_field naming
 // the workload's identity; on AWS Secrets Manager a message holding the
-// secret's ARN and the JSON key to read, and a reader_field naming, from the
-// spec's root, the role field whose role reads it. A store with no contract
+// secret's ARN -- and the JSON key to read where the workload can read one
+// key of a key-value secret (an ECS task can; a Lambda function reads a
+// secret whole) -- and a reader_field naming, from the spec's root, the role
+// field whose role reads it. A store with no contract
 // here fails the law.
 package explain
 
@@ -27,9 +29,10 @@ import (
 
 // byNameFieldsFloor is the number of secret_by_name fields the catalog
 // carries (the secret_value of a Cloud Run service, worker pool and job, of a
-// Container App's variables, of an ECS Express service's variables, and of a
-// Linux Web App's app settings); the walk must find at least that many.
-const byNameFieldsFloor = 6
+// Container App's variables, of an ECS Express service's variables, of a
+// Linux Web App's app settings, and of a Lambda function's secret
+// variables); the walk must find at least that many.
+const byNameFieldsFloor = 7
 
 // byNameShapes is each store's sibling contract: the fields the sibling
 // message must carry, and their kinds. A message-kind field is a typed
@@ -44,19 +47,23 @@ var byNameShapes = map[options.SecretByNameStore]map[protoreflect.Name]protorefl
 		"key_vault_secret_id": protoreflect.StringKind,
 	},
 	options.SecretByNameStore_aws_secrets_manager: {
-		"secret":   protoreflect.MessageKind,
-		"json_key": protoreflect.StringKind,
+		"secret": protoreflect.MessageKind,
 	},
 }
 
 // byNameOptional is each store's sibling fields that a kind carries only
 // where its cloud names them: an Azure Key Vault reference names the identity
 // that reads it per secret on Container Apps, and not on App Service, where
-// one identity of the app reads every reference. When present, a field must
-// have the kind given here.
+// one identity of the app reads every reference; an AWS Secrets Manager
+// reference names one JSON key where the workload selects it (an ECS task's
+// valueFrom), and not on a Lambda function, whose code reads the secret
+// whole. When present, a field must have the kind given here.
 var byNameOptional = map[options.SecretByNameStore]map[protoreflect.Name]protoreflect.Kind{
 	options.SecretByNameStore_azure_key_vault: {
 		"identity": protoreflect.MessageKind,
+	},
+	options.SecretByNameStore_aws_secrets_manager: {
+		"json_key": protoreflect.StringKind,
 	},
 }
 

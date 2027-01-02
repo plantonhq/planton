@@ -9,6 +9,8 @@ package dev.planton.aws.awslambda.v1alpha1;
 // - event-source mappings and trigger configs take `function_arn`
 // - SDK calls and IAM policies take `function_name` or `function_arn`
 // - alias-routed clients take the alias ARN from `alias_arns`
+// - API Gateway integrations and authorizers that route through an
+//   alias take `alias_invoke_arns`
 message AwsLambdaOutputs {
   // The function ARN -- the join key for event-source mappings,
   // trigger configurations (Cognito, Firehose), resource policies,
@@ -45,4 +47,11 @@ message AwsLambdaOutputs {
   // AWS-default "/aws/lambda/<function-name>" or the custom group from
   // logging_config.log_group.
   string log_group_name = 8;
+
+  // Each alias's API Gateway invocation ARN, keyed by alias name -- what a
+  // REST API integration or an HTTP API Lambda authorizer references to
+  // invoke the function through that alias, so traffic follows the
+  // alias's version.
+  // Example valueFrom: status.outputs.alias_invoke_arns.live
+  map<string, string> alias_invoke_arns = 9;
 }

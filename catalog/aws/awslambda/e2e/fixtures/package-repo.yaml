@@ -1,0 +1,24 @@
+# The package-secrets scenario's registry: a private ECR repository the
+# scenario's setup script pushes the function's zip into (as a single-layer
+# artifact), so the deploy stages it from a registry the way a build's
+# package arrives. forceDelete lets teardown remove the pushed artifact with
+# the repository. The name carries the lane's run id so both engine lanes
+# can hold a repository at once.
+apiVersion: aws.planton.dev/v1alpha1
+kind: AwsEcrRepo
+metadata:
+  name: planton-oss-e2e-lambda-package-repo
+  id: planton-oss-e2e-lambda-package-repo
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: awsecrrepo
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  region: us-west-2
+  repositoryName: planton-oss-e2e/lambda-${E2E_RUN_ID}
+  forceDelete: true

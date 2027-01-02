@@ -1778,6 +1778,7 @@ Fields on other kinds that can point at this resource:
 | AwsKinesisFirehose | `spec.splunk.s3Config.bucketArn` | `status.outputs.bucket_arn` |
 | AwsKinesisFirehose | `spec.snowflake.s3Config.bucketArn` | `status.outputs.bucket_arn` |
 | AwsKinesisFirehose | `spec.iceberg.s3Config.bucketArn` | `status.outputs.bucket_arn` |
+| AwsLambda | `spec.packageUploadBucket` | `status.outputs.bucket_id` |
 | AwsLambda | `spec.s3.bucket` | `status.outputs.bucket_id` |
 | AwsLambdaLayer | `spec.code.bucket` | `status.outputs.bucket_id` |
 | AwsMskCluster | `spec.logging.s3.bucket` | `status.outputs.bucket_id` |

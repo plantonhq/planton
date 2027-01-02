@@ -71,6 +71,6 @@ spec:
     - internet data transfer out (function URL responses, external calls) bills per GB
     - a VPC-attached function's internet egress rides a NAT gateway billed on its own component
     - KMS requests for a customer-managed environment-variable key bill per call
-    - code artifacts bill where they live -- the S3 bucket or ECR repository referenced by the manifest
+    - code artifacts bill where they live -- the OCI registry, S3 bucket (package_upload_bucket included) or ECR repository referenced by the manifest
     - CloudWatch Logs storage and X-Ray traces bill on their own meters as the function runs
   notes: "An idle function with no provisioned concurrency and no scaling-config floor bills exactly nothing -- serverless's core economic promise. The committed-spend surfaces (aliases' provisioned concurrency, scaling-config minimums) are opt-in and visible in the manifest."

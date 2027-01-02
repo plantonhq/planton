@@ -57,14 +57,15 @@ spec:
   timeoutSeconds: 3
   publish: true
   aliases:
-    # $LATEST, not a literal version number: AWS never reuses version
+    # current, not a literal version number: AWS never reuses version
     # numbers for a function name, so the dual-engine recreate publishes
-    # version 1 on the first engine and version 2 on the second -- any
+    # version 1 on the first engine and version 2 on the second -- a
     # literal pin 404s at CreateAlias on the second engine (live-caught
-    # 2026-08-11). The publish arm itself is proven via the version
-    # output (the verifier retrieves the qualified function).
+    # 2026-08-11). current follows whatever this apply published, and the
+    # verifier holds live to the version output; the second act changes
+    # the configuration, publishes a new version, and live moves with it.
     - name: live
-      functionVersion: "$LATEST"
+      current: true
   functionUrl:
     authorizationType: AWS_IAM
     qualifier: live

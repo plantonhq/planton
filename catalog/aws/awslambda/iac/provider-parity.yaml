@@ -25,8 +25,17 @@ resources:
       # Single-field provider wrappers flatten to one spec field each.
       - arg: dead_letter_config.target_arn
         spec: spec.dead_letter_target_arn
+      # Plain variables and secret variables share the provider's one map:
+      # a secret variable renders as a Secrets Manager secret's ARN (a kept
+      # copy of secret_value, or the value_from_secrets_manager secret).
       - arg: environment.variables
         spec: spec.environment
+      - arg: environment.variables
+        spec: spec.secrets.name
+      - arg: environment.variables
+        spec: spec.secrets.secret_value
+      - arg: environment.variables
+        spec: spec.secrets.value_from_secrets_manager.secret
       - arg: ephemeral_storage.size
         spec: spec.ephemeral_storage_mb
       - arg: tracing_config.mode
@@ -49,6 +58,16 @@ resources:
         spec: spec.layer_arns
       - arg: role
         spec: spec.role_arn
+      # A package staged from its OCI registry (spec.package) is the local
+      # zip the provider uploads, at the path the staging step writes
+      # (pkg/iac/stagedassets); with package_upload_bucket it reaches the
+      # function through that bucket instead.
+      - arg: filename
+        spec: spec.package.repository
+      - arg: filename
+        spec: spec.package.digest
+      - arg: s3_bucket
+        spec: spec.package_upload_bucket
       # The S3 code source folds into one message.
       - arg: s3_bucket
         spec: spec.s3.bucket
@@ -70,12 +89,10 @@ resources:
       - arg: vpc_config.subnet_ids
         spec: spec.subnet_ids
     exclusions:
-      - arg: filename
-        reason: local-zip deployment path -- the platform standardizes on S3 archives and ECR images, which deploy from durable, addressable artifacts instead of files on the operator's machine
       - arg: function_name
         reason: the function name comes from metadata.name -- platform identity, never free-form spec surface
       - arg: package_type
-        reason: wired by the module from the code source (Image for image_uri, Zip for s3) -- the spec's exactly-one-code-source choice already carries the decision
+        reason: wired by the module from the code source (Image for image_uri, Zip for package or s3) -- the spec's exactly-one-code-source choice already carries the decision
       - arg: replace_security_groups_on_destroy
         reason: Terraform destroy-behavior knob (swaps ENI security groups to speed teardown) -- engine operation, not function configuration
       - arg: replacement_security_group_ids
@@ -97,6 +114,13 @@ resources:
       # spec flattens to one map.
       - arg: routing_config.additional_version_weights
         spec: spec.aliases.routing_additional_version_weights
+      # The alias's version is either the one the spec names or, with
+      # current, the function's latest published version (the version this
+      # apply publishes).
+      - arg: function_version
+        spec: spec.aliases.function_version
+      - arg: function_version
+        spec: spec.aliases.current
     exclusions:
       - arg: function_name
         reason: wired by the module to the function it creates -- an alias lives on its function, never user surface
@@ -189,3 +213,19 @@ resources:
         reason: wired by the module to the function it creates -- never user surface
       - arg: region
         reason: wired by the module to the function's region -- a function-scoped satellite lives where its function lives, never user surface
+
+  aws_s3_object:
+    internal: >-
+      created by the module only with package_upload_bucket: the staged
+      package uploaded as <function-name>/<digest>.zip so the function reads
+      it from S3 -- bucket, key, source, hash and tags are all module-shaped
+  aws_secretsmanager_secret:
+    internal: >-
+      created by the module per secrets[].secret_value -- its name
+      (<function>/<variable>), zero recovery window, resource policy naming
+      the execution role, and tags are all module-shaped
+  aws_secretsmanager_secret_version:
+    internal: >-
+      the stored value of each secrets[].secret_value; the function reads it
+      at runtime through the secret's ARN -- the value itself is the spec's
+      sensitive field

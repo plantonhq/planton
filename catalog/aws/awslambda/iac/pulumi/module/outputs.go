@@ -9,4 +9,6 @@ const (
 	OpFunctionUrl  = "function_url"
 	OpAliasArns    = "alias_arns"
 	OpLogGroupName = "log_group_name"
+
+	OpAliasInvokeArns = "alias_invoke_arns"
 )
