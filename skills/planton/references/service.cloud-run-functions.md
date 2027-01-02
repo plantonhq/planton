@@ -1,6 +1,6 @@
 ---
 title: Shipping a Google Cloud Function as a Cloud Run Function
-description: A Google Cloud function (a Functions Framework project in Node, Python, Go, Java, Ruby, PHP or .NET) as a Service Hub service, built once with Google Cloud's own buildpacks and deployed to every environment as a Cloud Run function that Google patches without a redeploy. Covers build.buildpacks.function, the GcpCloudRun manifest and what the deploy fills in, the runtimes and their stacks, the triggers (Pub/Sub push, Eventarc, Cloud Scheduler) with the grants each identity needs, and every refusal with its fix. Read when someone wants to ship a Cloud Run function or a Cloud Functions function through Planton, asks why a function image is refused, or asks how Google keeps a Planton-built function patched.
+description: A Google Cloud function (a Functions Framework project in Node, Python, Go, Java, Ruby, PHP or .NET) as a Service Hub service, built once with Google Cloud's own buildpacks and deployed to every environment as a Cloud Run function that Google patches without a redeploy. Covers what detection proposes, build.buildpacks.function, the GcpCloudRun manifest and what the deploy fills in, the runtimes and their stacks, the triggers (Pub/Sub push, Eventarc, Cloud Scheduler) with the grants each identity needs and the manifests the console writes for them, the instance ceiling and the monthly limit, the rollout check of a private function, and every refusal with its fix. Read when someone wants to ship a Cloud Run function or a Cloud Functions function through Planton, asks why a function image is refused, or asks how Google keeps a Planton-built function patched.
 ---
 
 # Shipping a Google Cloud Function as a Cloud Run Function
@@ -13,6 +13,17 @@ On Google Cloud a function is a Cloud Run service built from source with an entr
 - **Google's base under it, patched by Google.** Each environment's Cloud Run service runs the image on Google's base image for the runtime, and Google patches that base, the operating system and the runtime both, without a redeploy.
 - **A function in Google's eyes.** The service carries the function's entry point, so Google's own tools treat it as a function.
 - **Everything every Cloud Run service has.** Revisions, traffic, the rollout check, approvals on protected environments, rollback and redeploy all work as for any Cloud Run service.
+
+## What detection proposes
+
+`detect_service_from_repo` reads the project root. A language manifest that depends on Google's Functions Framework makes the proposal a function: `facts.function` names the manifest, the dependency and, where the source registers exactly one, the entry point and the file that registers it. The proposed service then builds with `build.buildpacks.function`, with the runtime the repository states (`engines.node`, `.python-version`, the `go` directive) or the newest Google offers for the language.
+
+- Node, Python and Go: the entry point comes from the start script's `--target`, or the one `functions.http` / `functions.cloudEvent`, `@functions_framework.http` / `cloud_event`, or `functions.HTTP` / `functions.CloudEvent` registration.
+- Java, .NET, Ruby and PHP: the framework is recognized and `target` is empty. Ask the person for the class or handler the framework calls.
+- Two registrations leave `target` empty too: ask which one the service is.
+- A Dockerfile at the project root wins: the proposal builds the Dockerfile, and `facts.function` still says the framework is there.
+
+The runtimes Google offers, with their names, are on the `GcpCloudRun` row of `list_service_deployment_targets` (`function_runtimes`).
 
 ## The record
 
@@ -73,7 +84,46 @@ Each trigger sits beside the function in the same environment's manifests and de
 
 The deploying identity needs `iam.serviceAccounts.actAs` on each trigger's service account (each trigger kind's `iac/permissions.yaml`).
 
-For a function that only receives events, keep `allowUnauthenticated: false`. Its URL then answers only callers the function's `iamMembers` allow.
+For a function that only receives events, keep `allowUnauthenticated: false` and `invokerIamDisabled: false`. Its URL then answers only callers the function's `iamMembers` allow.
+
+### What the console writes for a trigger
+
+The console's Trigger step writes HTTP (nothing more), a Pub/Sub topic or a schedule, in each environment, in this shape. Write the same when composing by hand:
+
+```yaml
+- kind: GcpCloudRun
+  metadata: { name: reminders-prod, env: prod }
+  spec:
+    allowUnauthenticated: false
+    invokerIamDisabled: false
+    iamMembers:
+      - role: roles/run.invoker
+        member: { valueFrom: { kind: GcpServiceAccount, name: reminders-trigger-prod, fieldPath: status.outputs.member } }
+    scaling: { maxInstanceCount: 10 }
+    # region, containers, serviceAccount (reminders-runtime-prod), traffic as for any Cloud Run service
+- kind: GcpServiceAccount
+  metadata: { name: reminders-trigger-prod, env: prod }
+  spec: { serviceAccountId: reminders-prod-trigger, projectId: { value: acme-prod } }
+- kind: GcpPubSubSubscription
+  metadata: { name: reminders-push-prod, env: prod }
+  spec:
+    subscriptionName: reminders-prod
+    topic: { value: reminders }
+    pushConfig:
+      pushEndpoint: { valueFrom: { kind: GcpCloudRun, name: reminders-prod, fieldPath: status.outputs.url } }
+      oidcToken:
+        serviceAccountEmail: { valueFrom: { kind: GcpServiceAccount, name: reminders-trigger-prod, fieldPath: status.outputs.email } }
+```
+
+A schedule replaces the subscription with a `GcpCloudSchedulerJob` (`jobName`, `location` the function's region, `schedule` in cron form, `timeZone`, and `httpTarget` with the same `uri` and `oidcToken`). The service page edits this set as one: the topic or the schedule per environment, and access stays "only its trigger".
+
+## The instance ceiling and the monthly limit
+
+Planton states what a request-billed Cloud Run service costs now and the most it can cost a month: every instance up to its maximum, busy all month. An unset maximum counts as Google's default of 100. An environment's monthly limit holds a deploy whose maximum would pass it, for a person. The console writes `scaling.maxInstanceCount: 10` for a function left at no cap; keep a deliberate ceiling when composing, or a function that costs nothing today is held in most limited environments.
+
+## The rollout check of a private function
+
+A function only its trigger may call answers the rollout's unsigned probe with HTTP 403, as it should. The endpoint check reads it as expected ("admits only callers granted the invoker role; the workload check decides"), stays unverifiable, and the workload check ("function sendReminder is online", with the Ready revision) decides the verdict. The approval says what the function is and what calls it: "Function sendReminder on Node.js 24 · called by Pub/Sub topic reminders".
 
 ## Refusals, and the way out of each
 
@@ -97,4 +147,5 @@ For a function that only receives events, keep `allowUnauthenticated: false`. It
 - Functions on the legacy Cloud Functions API (`GcpCloudFunction`) through Service Hub.
 - First-generation functions.
 - Multi-region services.
+- A Cloud Storage trigger written by the console. An Eventarc manifest covers it, and Google also needs its Cloud Storage service agent to hold `roles/pubsub.publisher` in the project, which no catalog kind grants.
 - A Pub/Sub push identity in a project whose Pub/Sub service agent predates April 2021. Google asks for `roles/iam.serviceAccountTokenCreator` for the agent there, which nothing here sets.

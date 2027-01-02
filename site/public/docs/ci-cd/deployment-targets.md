@@ -21,6 +21,7 @@ A deployment target is where a service runs in one environment. The console's gu
 | AWS | Amazon ECS (Express Mode) | One Fargate service; AWS runs the cluster, the HTTPS load balancer, its certificate and autoscaling, and the service answers at its own HTTPS address |
 | AWS | Amazon ECS | Fargate tasks on the cluster and load balancer you already run |
 | Google Cloud | Cloud Run | Serverless containers that scale with traffic and serve a URL from the first deploy |
+| Google Cloud | Cloud Run function | A function built once from your Functions Framework project, on Google's patched base, called over HTTP, by a Pub/Sub topic or on a schedule ([Cloud Run Functions](/docs/ci-cd/cloud-run-functions)) |
 | Google Cloud | Cloud Run Worker Pool | Always-on workers that pull work from a queue or stream, run at the instance count you set, and serve no URL |
 | Azure | Container Apps | An app in a Container Apps environment you already run |
 | Cloudflare | Workers | A Worker on Cloudflare's network, built and configured by your repository's Wrangler config ([Cloudflare Workers](/docs/ci-cd/cloudflare-workers)) |
