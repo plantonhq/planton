@@ -27,7 +27,7 @@ Settings → Secrets → **Create Secret** walks a short wizard:
 
 1. **Scope** — organization-wide, or pick the environment.
 2. **Destination** — which [backend](/docs/secrets/backends) stores the value (the organization default is preselected).
-3. **Data** — a single text value, or key-value pairs. Creating the container without a value is legitimate — seed the value later or out-of-band.
+3. **Data** — a single text value, key-value pairs, or a file (see [File secrets](#file-secrets)). Creating the container without a value is legitimate — seed the value later or out-of-band.
 4. **Review** — shows the logical path the secret will live under before anything is created.
 
 The success screen shows the secret's **real remote name** with a copy button, a deep link to your provider's console, and the full [integration snippet catalog](/docs/secrets/integrations).
@@ -47,6 +47,9 @@ planton secret set cloudflare r2.access-key-id=... r2.secret-access-key=...
 # A key-value secret whose one key is named value, password, token or secret says so
 planton secret set webhook --key-value token=abc123
 
+# A file (an Android keystore, a .p12) is stored byte for byte with --file
+planton secret set upload-keystore --file upload.jks
+
 # Environment-scoped secrets take the environment flag
 planton secret set db-password 'the-value' --env production
 
@@ -59,6 +62,21 @@ planton secret get db-password --reveal -o plain
 ```
 
 A secret's format (a single value, or key-value pairs) is fixed when it is created, so `secret set` never guesses it for a new secret. One pair whose key reads like a single value's name (`secret set db-password password=...`) is refused and the CLI names both commands: `--string '<value>'` for a single value, or `--key-value password=<value>` for a key-value secret with that one key. `--string` and `--key-value` together are refused. The confirmation reads **Secret Created** for a new secret and **Secret Updated** for a new version of an existing one.
+
+### File Secrets
+
+Some credentials are files, not text: an Android upload keystore, a `.p12` certificate, a licence file. A file secret keeps the file's bytes exactly, up to 64 KiB. Choose **File** in the console's Data step and pick the file, or use `planton secret set <slug> --file <path>`. A secret's format is fixed when it is created, so `--file` on an existing text or key-value secret is refused.
+
+Each backend keeps the bytes the way it keeps bytes, so your own tools read your file back:
+
+| Backend | How the file is kept |
+|---|---|
+| Google Secret Manager | the raw bytes (`gcloud secrets versions access latest --secret=<name> --out-file=<path>` returns the file) |
+| AWS Secrets Manager | the raw bytes, as `SecretBinary` |
+| Azure Key Vault | base64, tagged `file-encoding: base64` (`az keyvault secret download --encoding base64` returns the file); Azure's 25 KB value limit makes 18,750 bytes the largest file it can hold |
+| HashiCorp Vault, OpenBAO and Planton's vault | base64, in the version's `file_base64` field |
+
+Only a build reads a file secret. Name it as one of a service's build secrets, and the build finds the file, byte for byte, in its secrets folder. Its base64 is masked in the build's log. Everywhere a value must be text — an infrastructure field, a service's environment, a connection's credential — a file secret is refused with a sentence naming it. To read it back yourself, use the version's **Download** in the console, or `planton secret get <slug> --reveal --out <path>`. Both are recorded in the read-audit trail like any revealed value, and both show the file's SHA-256, so you can compare it with your own copy. `--reveal` without `--out` never prints a file's bytes to a terminal.
 
 `planton secret list` reads every page, so the list is never cut off. Without `--env` it shows the whole organization; the saved context's environment never narrows it.
 

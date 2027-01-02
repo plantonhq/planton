@@ -37,6 +37,13 @@ $secret/<name>/<key>           # key inside a key-value secret (org scope)
 $secret/@<env>/<name>/<key>    # key inside a key-value secret (env scope)
 ```
 
+A file secret (`planton secret set <slug> --file <path>`: a keystore, a
+.p12) is read only by a build: name it as one of a service's build secrets
+and the build gets the file byte for byte in its secrets folder. Any field
+that takes text refuses a file reference, naming it; never base64 a file by
+hand into a text secret to get around that, unless the field's own consumer
+expects base64.
+
 The `@` sigil as the FIRST path segment is the scope switch, and it is
 strict: an org-scoped reference never resolves an environment-scoped record
 and vice versa — there is no fallback. A secret that exists only in the
