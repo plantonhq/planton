@@ -174,7 +174,7 @@ A peek, resubmit or purge Azure refuses for `Microsoft.ServiceBus/namespaces/mes
 - **Does Planton keep the messages?** The Access Log keeps who peeked, where, the subqueue, how many and their sequence numbers; never a body or a property's value. Credential-named properties are never shown.
 - **Can my agent peek in production?** Where its person holds Azure Service Bus Reader or a Developer seat, through the CLI only, and each peek is its own Access Log line.
 - **Can my agent resubmit the dead letters for me?** No. Planton refuses a coding agent every send, resubmit and purge, whatever its person may do. The agent reads the dead letters, says why they died, and gives you the command to run.
-- **Will a resubmit lose a message or send it twice?** The original is removed only after Azure accepted its copy, and a copy Azure would silently drop as a duplicate isn't sent. Azure has no transaction, so a copy can arrive while its original's lock ran out; the answer names that one as "copied, still dead-lettered".
+- **Will a resubmit lose a message or send it twice?** The original is removed only after Azure accepted its copy, and a copy Azure would silently drop as a duplicate of its own original isn't sent (if another message reused the Message ID inside the window, Azure drops the copy as that message's repeat, without an error, and Planton can't see it). Azure has no transaction, so a copy can arrive while its original's lock ran out; the answer names that one as "copied, still dead-lettered".
 - **Does a purge keep anything?** No copy is kept. It removes only the subqueue named, up to the count it showed; scheduled and deferred messages stay.
 
 ## What this doesn't do

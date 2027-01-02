@@ -125,7 +125,7 @@ sequenceDiagram
 - **A dead letter you didn't choose stays untouched.** Its sequence number and delivery count are as they were.
 - **A queue's copy goes back to the queue.** A transfer dead letter goes back to the entity that forwards it, which forwards it again.
 - **A subscription's copy goes back through its topic,** since Azure never sends to a subscription. Before you confirm, Planton names every other subscription the copy also reaches. A subscription whose rules filter can't be resubmitted, because the copy might never come back to it: Resubmit is shut there, and its dead letters stay to be read. A message its filter refused would fail the same filter again, so the fix is the rule.
-- **Duplicate detection never loses a dead letter.** Where an entity the copy reaches drops repeated Message IDs, Azure would accept the copy without an error and then drop it. Such a dead letter stays, named with the time it can go back.
+- **Duplicate detection is checked first.** Where an entity the copy reaches drops repeated Message IDs, Azure would accept a copy of a recent dead letter without an error and then drop it, so such a dead letter stays, named with the time it can go back. Azure keeps one message per Message ID in that window: if another message used the same Message ID meanwhile, Azure drops the copy as a repeat of that message, without an error, and Planton can't see it.
 - **Azure has no transaction.** A copy can be accepted while its dead letter's lock runs out. The answer names that case, "copied, still in the dead-letter queue", so you know which to look at.
 
 ```bash
