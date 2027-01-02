@@ -28,7 +28,7 @@ locals {
   has_package         = var.spec.package != null
   package_digest_hex  = local.has_package ? trimprefix(var.spec.package.digest, "sha256:") : ""
   package_path        = local.has_package ? "./.planton-assets/package-${local.package_digest_hex}.zip" : null
-  package_upload      = local.has_package && coalesce(var.spec.package_upload_bucket, "") != ""
+  package_upload      = local.has_package && var.spec.package_upload_bucket != ""
   package_source_hash = local.has_package && fileexists(coalesce(local.package_path, "-")) ? filebase64sha256(local.package_path) : null
   source_code_hash    = var.spec.source_code_hash != "" ? var.spec.source_code_hash : local.package_source_hash
 
