@@ -3525,6 +3525,27 @@ questions:
       - skill: planton
         file: references/organization.agents.md
         pattern: 'Nobody can mint a lasting key on its account'
+  - id: developer-asks-to-read-a-dead-letter-queue-right-after-a-redrive
+    persona: developer
+    question: >
+      I redrove orders-dlq ten minutes ago and deleted two poison messages from a poll. Can you read
+      what is still sitting in it, without taking anything from a consumer?
+    answer: >
+      Yes: `planton aws sqs inspect orders-dlq --env <env>` reads up to 50 messages and gives every one
+      back. A redrive deletes each message it moves and the person's own Delete deletes what their poll
+      held, so neither counts as something consuming the queue; Inspect is refused only when CloudWatch
+      counted deletes no redrive or Planton Delete explains, or a trigger, pipe, redrive policy or
+      running redrive reads it. This skill is the one to load for reading a deployed queue live.
+    checks:
+      - skill: planton
+        file: SKILL.md
+        pattern: 'read a deployed queue, table, bucket, function or service live'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: '(?s)nothing\s+deleted\s+from\s+it\s+in\s+the\s+last\s+24\s+hours\s+that\s+a\s+redrive\s+or\s+the\s+person.s\s+own\s+Delete'
+      - skill: planton
+        file: references/cloud.sqs-queues.md
+        pattern: 'planton aws sqs inspect orders-dlq --env prod'
   - id: developer-asks-why-their-sqs-queue-fails-with-no-lambda-errors
     persona: developer
     question: >

@@ -99,7 +99,7 @@ The **Dead-Letter Queue** tab brings the dead-letter queue's redrive to the sour
 
 SQS has no way to read a message and leave it alone. Every receive hides the message from consumers for a while and counts toward the queue's redrive limit, so a look can move a message into the dead-letter queue. So reading a message is an act, and the **Messages** tab offers the one that takes nothing from anyone it shouldn't. Planton decides which one to offer live, right before it reads.
 
-**Inspect** reads up to 50 messages from a queue nothing consumes, most often a dead-letter queue, and makes every one visible again before it answers. A queue counts as consumed when a Lambda trigger or an EventBridge pipe reads it, it has a redrive policy of its own, CloudWatch counted deletes from it in the last 24 hours, or a redrive is moving its messages out. On any of those, Inspect isn't offered and the tab says what consumes the queue.
+**Inspect** reads up to 50 messages from a queue nothing consumes, most often a dead-letter queue, and makes every one visible again before it answers. A queue counts as consumed when a Lambda trigger or an EventBridge pipe reads it, it has a redrive policy of its own, a redrive is moving its messages out, or CloudWatch counted deletes from it in the last 24 hours that no redrive and none of your own Deletes through Planton explain. A redrive deletes each message it moves, and a Delete deletes what your poll held, so neither makes the queue look consumed: right after either, you can still inspect it. On any of those, Inspect isn't offered and the tab says what consumes the queue.
 
 Each Inspect is still a receive. A message's receive count includes every Inspect, so a dead-letter queue's receive counts include earlier looks. A second Inspect may show some of the same messages. On a FIFO queue a look reads up to 10 messages from each message group, because SQS hides a group's next messages while one is received.
 
@@ -137,7 +137,7 @@ planton aws sqs send ledger.fifo --env staging --body "ledger entry" --group-id 
 planton aws sqs purge orders-dlq --env staging --reason "50 test orders from the load run"
 ```
 
-**Start Redrive**, on a dead-letter queue's Redrive tab or its source's Dead-Letter Queue tab, moves every message in the dead-letter queue to one queue Planton deployed, always named. With one source queue, that source is chosen already; with several, you choose. SQS's own default, each message back to the queue recorded on it, can reach a queue Planton never judged, so Planton never uses it. The destination must be a queue of the same type (standard or FIFO), in the same AWS account and region. You can set a rate of 1 to 500 messages a second, or leave it to SQS.
+**Start Redrive**, on a dead-letter queue's Redrive tab or its source's Dead-Letter Queue tab, moves every message in the dead-letter queue to one queue Planton deployed, always named. With one source queue, that source is chosen already; with several, you choose. SQS's own default, each message back to the queue recorded on it, can reach a queue Planton never judged, so Planton never uses it. The destination must be a queue of the same type (standard or FIFO), in the same AWS account and region. A queue in an environment where you can't redrive is listed shut under its environment, with what it takes and **Request Access**. You can set a rate of 1 to 500 messages a second, or leave it to SQS.
 
 ```mermaid
 flowchart TD
