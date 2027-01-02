@@ -34,3 +34,9 @@ specExclusions:
       the provider serves only the no_wrapper arm, and a push config without
       it delivers the same wrapped envelope, so the modules render nothing
       for this choice
+  - field: spec.push_config.include_topic_in_path
+    reason: >-
+      not a Pub/Sub argument: the modules append the topic's full name to
+      push_endpoint (and keep the bare endpoint as the OIDC audience), the
+      path Google's Functions Framework reads a CloudEvent's source from;
+      the provider receives it inside push_endpoint

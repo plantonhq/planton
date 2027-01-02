@@ -82,6 +82,7 @@ spec:
 | `spec.pushConfig.noWrapper` | `GcpPubSubSubscriptionPushConfigNoWrapper` |  |  |  |
 | `spec.pushConfig.noWrapper.writeMetadata` | `bool` |  |  |  |
 | `spec.pushConfig.pubsubWrapper` | `GcpPubSubSubscriptionPushConfigPubsubWrapper` |  |  |  |
+| `spec.pushConfig.includeTopicInPath` | `bool` |  |  |  |
 | `spec.bigqueryConfig` | `GcpPubSubSubscriptionBigQueryConfig` |  |  |  |
 | `spec.bigqueryConfig.table` | `string \| valueFrom` | yes |  | GcpBigQueryTable (`status.outputs.qualified_name`) |
 | `spec.bigqueryConfig.useTopicSchema` | `bool` |  |  |  |
@@ -348,6 +349,23 @@ When true, Pub/Sub message metadata is written as HTTP headers
 `GcpPubSubSubscriptionPushConfigPubsubWrapper`
 
 The message is wrapped in the standard Pub/Sub envelope.
+
+### spec.pushConfig.includeTopicInPath
+
+`bool`
+
+When true, Pub/Sub pushes to push_endpoint followed by the topic's
+path: https://<endpoint>/projects/<project>/topics/<topic>. Google's
+Functions Framework reads a CloudEvent's source (and so the topic a
+message came from) from that path; without it a Cloud Run function
+pushed to by this subscription logs that it cannot extract the topic
+name, and event.source carries no topic. The path is the topic as
+written when it is a full name (projects/{project}/topics/{topic}, what
+a GcpPubSubTopic reference resolves to), else the topic in project_id
+(or the provider's default project when project_id is empty). The OIDC
+token's audience, when not set, stays the bare push_endpoint, so Cloud
+Run accepts the token whatever the path. Not a Pub/Sub API argument:
+the modules build the endpoint from it.
 
 ### spec.bigqueryConfig
 

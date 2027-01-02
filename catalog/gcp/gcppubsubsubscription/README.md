@@ -11,7 +11,7 @@ project. Subscriptions define how messages are delivered to consumers. This reso
 supports all four delivery methods:
 
 - **Pull** (default): Subscribers pull messages via the API or client libraries.
-- **Push**: Pub/Sub sends messages as HTTP POST requests to an HTTPS endpoint.
+- **Push**: Pub/Sub sends messages as HTTP POST requests to an HTTPS endpoint. With `include_topic_in_path`, the URL ends in the topic's full name, which Google's Functions Framework reads as a CloudEvent's source.
 - **BigQuery**: Pub/Sub writes messages directly to a BigQuery table for analytics.
 - **Cloud Storage**: Pub/Sub writes messages as objects to a Cloud Storage bucket.
 

@@ -29,6 +29,7 @@ go_library(
         "//pkg/iac/iacinput/iacinputproviderconfig",
         "//pkg/iac/iacinput/providerenvvars",
         "//pkg/iac/provisioner",
+        "//pkg/iac/packagepublish",
         "//pkg/iac/stagedassets",
         "//pkg/iac/tofu/backendconfig",
         "//pkg/iac/tofu/generators",
@@ -52,6 +53,7 @@ go_test(
         "cloudflareworker_isolated_plan_test.go",
         "engine_refusal_test.go",
         "gcpcloudrun_cpu_idle_plan_test.go",
+        "gcppubsubsubscription_topic_path_plan_test.go",
         "lock_file_args_test.go",
         "module_directory_test.go",
         "stderr_tail_test.go",
@@ -61,6 +63,7 @@ go_test(
     deps = [
         "//catalog/cloudflare/cloudflareworker/v1alpha1",
         "//catalog/gcp/gcpcloudrun/v1alpha1",
+        "//catalog/gcp/gcppubsubsubscription/v1alpha1",
         "//catalog/openfga/openfgastore/v1alpha1",
         "//internal/manifest",
         "//pkg/fileutil",

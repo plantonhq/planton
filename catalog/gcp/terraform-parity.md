@@ -31,7 +31,7 @@ how far that has progressed.
 | Supporting schema (pinned by this catalog's modules) | `google-beta@8.7.0` |
 | Kinds in the catalog | 187 |
 | Distinct provider resources consumed | 313 |
-| Spec fields authored across all kinds | 6422 |
+| Spec fields authored across all kinds | 6423 |
 | Module pins on `google` | `~> 8.3` × 187 |
 | Module pins on `google-beta` | `~> 8.3` × 8 |
 | Module pins on `random` | `~> 3.6` × 1 |

@@ -13,7 +13,13 @@ subscription-configuration incidents.
 - **Push**: Pub/Sub calls your HTTPS endpoint — the serverless pattern.
   Reference a `GcpCloudRun` service and pair with `oidcToken` (the
   service account needs `run.invoker`); unauthenticated push is for
-  public webhooks only.
+  public webhooks only. Pushing to a Cloud Run function (Google's
+  Functions Framework)? Set `pushConfig.includeTopicInPath: true`: the
+  push URL then ends in the topic's full name, which the framework reads
+  as the CloudEvent's source. Without it the function still gets every
+  message, but logs that it cannot extract the topic name and
+  `event.source` names no topic. The token's audience stays the bare
+  endpoint, so Cloud Run accepts it.
 - **BigQuery / Cloud Storage**: no consumer at all — Pub/Sub writes
   straight to the table or bucket. Analytics and archival, not
   application logic.

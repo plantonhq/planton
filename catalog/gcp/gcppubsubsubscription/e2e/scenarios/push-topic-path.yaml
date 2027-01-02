@@ -1,0 +1,36 @@
+# GcpPubSubSubscription scenario: a push subscription that appends the
+# topic's full name to its push URL (push_config.include_topic_in_path), the
+# path Google's Functions Framework reads a CloudEvent's source from. The
+# endpoint is a literal HTTPS URL: nothing is published, so nothing is
+# delivered; live delivery to a function is proven by the platform's
+# Cloud Run function promise. The topic arrives by reference (a full name),
+# so the path is the topic as written. The verifier holds Google's stored
+# endpoint to the subscription's own topic, and the refresh-clean phase
+# proves Google stored what the module planned (the planned URL itself is
+# pinned by pkg/iac/tofu/tofumodule's topic-path plan test).
+apiVersion: gcp.planton.dev/v1alpha1
+kind: GcpPubSubSubscription
+metadata:
+  name: planton-oss-e2e-gcppss-push-path
+  id: planton-oss-e2e-gcppss-push-path
+  org: planton-oss
+  env: e2e
+  labels:
+    managed-by: planton-e2e
+    e2e-catalog-kind: gcppubsubsubscription
+  annotations:
+    planton.dev/e2e: "true"
+  tags:
+    - planton-e2e
+spec:
+  subscriptionName: e2e-pss-push-${E2E_RUN_ID}
+  topic:
+    valueFrom:
+      kind: GcpPubSubTopic
+      name: planton-oss-e2e-gcppst-prereq
+      fieldPath: status.outputs.topic_id
+  pushConfig:
+    pushEndpoint:
+      value: https://example.com/
+    includeTopicInPath: true
+  deletionPolicy: DELETE

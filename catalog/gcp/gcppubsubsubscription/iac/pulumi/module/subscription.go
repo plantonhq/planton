@@ -1,8 +1,11 @@
 package module
 
 import (
+	"strings"
+
 	"github.com/pkg/errors"
 	"github.com/pulumi/pulumi-gcp/sdk/v9/go/gcp"
+	"github.com/pulumi/pulumi-gcp/sdk/v9/go/gcp/organizations"
 	"github.com/pulumi/pulumi-gcp/sdk/v9/go/gcp/projects"
 	"github.com/pulumi/pulumi-gcp/sdk/v9/go/gcp/pubsub"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -109,11 +112,20 @@ func subscription(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider
 	// Delivery mode: at most one of push/bigquery/cloud-storage (spec CEL
 	// enforces exclusivity); none set = pull.
 	if spec.PushConfig != nil {
+		// push_endpoint is a StringValueOrRef; the resolver substitutes the
+		// referenced Cloud Run service URL (or any literal HTTPS endpoint)
+		// before the module runs, so only the resolved value exists here.
+		endpoint := spec.PushConfig.PushEndpoint.GetValue()
+		pushEndpoint := endpoint
+		if spec.PushConfig.IncludeTopicInPath {
+			topicPath, err := pushTopicPath(ctx, spec.Topic.GetValue(), spec.ProjectId.GetValue(), gcpProvider)
+			if err != nil {
+				return err
+			}
+			pushEndpoint = strings.TrimSuffix(endpoint, "/") + "/" + topicPath
+		}
 		pushArgs := &pubsub.SubscriptionPushConfigArgs{
-			// push_endpoint is a StringValueOrRef; the resolver substitutes the
-			// referenced Cloud Run service URL (or any literal HTTPS endpoint)
-			// before the module runs, so only the resolved value exists here.
-			PushEndpoint: pulumi.String(spec.PushConfig.PushEndpoint.GetValue()),
+			PushEndpoint: pulumi.String(pushEndpoint),
 		}
 		if len(spec.PushConfig.Attributes) > 0 {
 			pushArgs.Attributes = pulumi.ToStringMap(spec.PushConfig.Attributes)
@@ -126,6 +138,11 @@ func subscription(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider
 			}
 			if spec.PushConfig.OidcToken.Audience != "" {
 				oidcArgs.Audience = pulumi.StringPtr(spec.PushConfig.OidcToken.Audience)
+			} else if spec.PushConfig.IncludeTopicInPath {
+				// Pub/Sub would default the audience to the full push URL;
+				// the bare endpoint keeps Cloud Run accepting the token
+				// whatever the path.
+				oidcArgs.Audience = pulumi.StringPtr(endpoint)
 			}
 			pushArgs.OidcToken = oidcArgs
 		}
@@ -264,4 +281,27 @@ func subscription(ctx *pulumi.Context, locals *Locals, gcpProvider *gcp.Provider
 	ctx.Export(OpSubscriptionName, createdSubscription.Name)
 
 	return nil
+}
+
+// pushTopicPath is the topic's full name for push_config.include_topic_in_path,
+// the path Google's Functions Framework reads a CloudEvent's source from: the
+// topic as written when it is already a full name (what a GcpPubSubTopic
+// reference resolves to), else projects/<project>/topics/<topic> in the spec's
+// project, or the provider's default project when the spec names none. The
+// Terraform module builds the same path (locals.push_topic_path).
+func pushTopicPath(ctx *pulumi.Context, topic, projectId string, gcpProvider *gcp.Provider) (string, error) {
+	if strings.HasPrefix(topic, "projects/") {
+		return topic, nil
+	}
+	if projectId == "" {
+		clientConfig, err := organizations.GetClientConfig(ctx, pulumi.Provider(gcpProvider))
+		if err != nil {
+			return "", errors.Wrap(err, "failed to read provider client config for the default project")
+		}
+		if clientConfig.Project == "" {
+			return "", errors.New("include_topic_in_path names the topic by short name, project_id is empty and the provider has no default project configured")
+		}
+		projectId = clientConfig.Project
+	}
+	return "projects/" + projectId + "/topics/" + topic, nil
 }

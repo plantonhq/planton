@@ -202,6 +202,18 @@ var _ = ginkgo.Describe("GcpPubSubSubscriptionSpec", func() {
 		gomega.Expect(validator.Validate(msg)).To(gomega.Succeed())
 	})
 
+	ginkgo.It("should accept a push to a Cloud Run function with the topic in the path", func() {
+		msg := minimal()
+		msg.Spec.PushConfig = &GcpPubSubSubscriptionPushConfig{
+			PushEndpoint:       svr("https://reminders-abc123-ew.a.run.app"),
+			IncludeTopicInPath: true,
+			OidcToken: &GcpPubSubSubscriptionPushConfigOidcToken{
+				ServiceAccountEmail: svr("reminders-trigger@my-gcp-project.iam.gserviceaccount.com"),
+			},
+		}
+		gomega.Expect(validator.Validate(msg)).To(gomega.Succeed())
+	})
+
 	ginkgo.It("should accept spec with push_config and no_wrapper", func() {
 		msg := minimal()
 		msg.Spec.PushConfig = &GcpPubSubSubscriptionPushConfig{

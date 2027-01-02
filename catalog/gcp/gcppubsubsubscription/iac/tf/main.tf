@@ -9,6 +9,13 @@ resource "google_project_service" "pubsub_api" {
   disable_on_destroy         = false
 }
 
+# The provider's default project -- read only when a topic-in-path push
+# names its topic by short name in no spec project. The count-gate keeps
+# every other configuration credential-free at plan time.
+data "google_client_config" "this" {
+  count = local.needs_default_project ? 1 : 0
+}
+
 # The Pub/Sub subscription — the named message stream from one topic to
 # one consumer. name, topic, filter, and enable_message_ordering are
 # ForceNew: changing any of them replaces the subscription (and its
@@ -59,14 +66,21 @@ resource "google_pubsub_subscription" "this" {
   dynamic "push_config" {
     for_each = var.spec.push_config != null ? [var.spec.push_config] : []
     content {
-      push_endpoint = push_config.value.push_endpoint
+      push_endpoint = local.push_endpoint
       attributes    = length(push_config.value.attributes) > 0 ? push_config.value.attributes : null
 
       dynamic "oidc_token" {
         for_each = push_config.value.oidc_token != null ? [push_config.value.oidc_token] : []
         content {
           service_account_email = oidc_token.value.service_account_email
-          audience              = oidc_token.value.audience != "" ? oidc_token.value.audience : null
+          # With the topic in the path, an unset audience stays the bare
+          # endpoint (Pub/Sub would default it to the full push URL), so
+          # Cloud Run accepts the token whatever the path.
+          audience = (
+            oidc_token.value.audience != "" ? oidc_token.value.audience
+            : local.push_topic_in_path ? local.push_endpoint_resolved
+            : null
+          )
         }
       }
 

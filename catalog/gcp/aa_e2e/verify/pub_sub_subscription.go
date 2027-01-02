@@ -2,6 +2,7 @@ package verify
 
 import (
 	"context"
+	"strings"
 
 	"github.com/pkg/errors"
 	"google.golang.org/api/googleapi"
@@ -10,8 +11,11 @@ import (
 // pubSubSubscriptionVerifier probes a Pub/Sub subscription via the
 // Pub/Sub API. The subscription_id output is the fully qualified resource
 // path (projects/{p}/subscriptions/{name}). Posture assertions confirm
-// the topic attachment resolved (the FK-composition proof) and that the
-// platform attribution labels landed (the label-parity proof).
+// the topic attachment resolved (the FK-composition proof), that the
+// platform attribution labels landed (the label-parity proof), and that a
+// push URL carrying a topic path (push_config.include_topic_in_path) names
+// this subscription's own topic while the token's audience stays the bare
+// endpoint.
 type pubSubSubscriptionVerifier struct{}
 
 func (v *pubSubSubscriptionVerifier) IDOutputKey() string { return "subscription_id" }
@@ -36,6 +40,16 @@ func (v *pubSubSubscriptionVerifier) VerifyExists(ctx context.Context, svc *Serv
 	}
 	if sub.Labels["planton_dev_kind"] == "" {
 		return errors.Errorf("pub/sub subscription %s missing the planton_dev_kind attribution label after deploy", subscriptionID)
+	}
+	if push := sub.PushConfig; push != nil && strings.Contains(push.PushEndpoint, "/topics/") {
+		if !strings.HasSuffix(push.PushEndpoint, "/"+sub.Topic) {
+			return errors.Errorf("pub/sub subscription %s pushes to %q, whose topic path is not its own topic %q",
+				subscriptionID, push.PushEndpoint, sub.Topic)
+		}
+		if push.OidcToken != nil && strings.Contains(push.OidcToken.Audience, "/topics/") {
+			return errors.Errorf("pub/sub subscription %s signs its pushes for audience %q; with the topic in the path the audience stays the bare endpoint",
+				subscriptionID, push.OidcToken.Audience)
+		}
 	}
 	return nil
 }

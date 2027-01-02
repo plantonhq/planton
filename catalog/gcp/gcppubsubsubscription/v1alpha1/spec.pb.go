@@ -380,9 +380,22 @@ type GcpPubSubSubscriptionPushConfig struct {
 	//
 	//	*GcpPubSubSubscriptionPushConfig_NoWrapper
 	//	*GcpPubSubSubscriptionPushConfig_PubsubWrapper
-	Wrapper       isGcpPubSubSubscriptionPushConfig_Wrapper `protobuf_oneof:"wrapper"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Wrapper isGcpPubSubSubscriptionPushConfig_Wrapper `protobuf_oneof:"wrapper"`
+	// When true, Pub/Sub pushes to push_endpoint followed by the topic's
+	// path: https://<endpoint>/projects/<project>/topics/<topic>. Google's
+	// Functions Framework reads a CloudEvent's source (and so the topic a
+	// message came from) from that path; without it a Cloud Run function
+	// pushed to by this subscription logs that it cannot extract the topic
+	// name, and event.source carries no topic. The path is the topic as
+	// written when it is a full name (projects/{project}/topics/{topic}, what
+	// a GcpPubSubTopic reference resolves to), else the topic in project_id
+	// (or the provider's default project when project_id is empty). The OIDC
+	// token's audience, when not set, stays the bare push_endpoint, so Cloud
+	// Run accepts the token whatever the path. Not a Pub/Sub API argument:
+	// the modules build the endpoint from it.
+	IncludeTopicInPath bool `protobuf:"varint,6,opt,name=include_topic_in_path,json=includeTopicInPath,proto3" json:"include_topic_in_path,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GcpPubSubSubscriptionPushConfig) Reset() {
@@ -459,6 +472,13 @@ func (x *GcpPubSubSubscriptionPushConfig) GetPubsubWrapper() *GcpPubSubSubscript
 		}
 	}
 	return nil
+}
+
+func (x *GcpPubSubSubscriptionPushConfig) GetIncludeTopicInPath() bool {
+	if x != nil {
+		return x.IncludeTopicInPath
+	}
+	return false
 }
 
 type isGcpPubSubSubscriptionPushConfig_Wrapper interface {
@@ -1416,7 +1436,7 @@ const file_catalog_gcp_gcppubsubsubscription_v1alpha1_spec_proto_rawDesc = "" +
 	"\baudience\x18\x02 \x01(\tR\baudience\"Q\n" +
 	"(GcpPubSubSubscriptionPushConfigNoWrapper\x12%\n" +
 	"\x0ewrite_metadata\x18\x01 \x01(\bR\rwriteMetadata\".\n" +
-	",GcpPubSubSubscriptionPushConfigPubsubWrapper\"\xe4\x05\n" +
+	",GcpPubSubSubscriptionPushConfigPubsubWrapper\"\x97\x06\n" +
 	"\x1fGcpPubSubSubscriptionPushConfig\x12z\n" +
 	"\rpush_endpoint\x18\x01 \x01(\v22.dev.planton.shared.foreignkey.v1.StringValueOrRefB!\xbaH\x03\xc8\x01\x01\x88\xd4a\xbb\x17\x92\xd4a\x12status.outputs.urlR\fpushEndpoint\x12\x7f\n" +
 	"\n" +
@@ -1426,7 +1446,8 @@ const file_catalog_gcp_gcppubsubsubscription_v1alpha1_spec_proto_rawDesc = "" +
 	"oidc_token\x18\x03 \x01(\v2X.dev.planton.gcp.gcppubsubsubscription.v1alpha1.GcpPubSubSubscriptionPushConfigOidcTokenR\toidcToken\x12y\n" +
 	"\n" +
 	"no_wrapper\x18\x04 \x01(\v2X.dev.planton.gcp.gcppubsubsubscription.v1alpha1.GcpPubSubSubscriptionPushConfigNoWrapperH\x00R\tnoWrapper\x12\x85\x01\n" +
-	"\x0epubsub_wrapper\x18\x05 \x01(\v2\\.dev.planton.gcp.gcppubsubsubscription.v1alpha1.GcpPubSubSubscriptionPushConfigPubsubWrapperH\x00R\rpubsubWrapper\x1a=\n" +
+	"\x0epubsub_wrapper\x18\x05 \x01(\v2\\.dev.planton.gcp.gcppubsubsubscription.v1alpha1.GcpPubSubSubscriptionPushConfigPubsubWrapperH\x00R\rpubsubWrapper\x121\n" +
+	"\x15include_topic_in_path\x18\x06 \x01(\bR\x12includeTopicInPath\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\t\n" +
