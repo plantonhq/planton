@@ -206,28 +206,6 @@ A workload alone — a Deployment, an ECS service, a Cloud Function without a UR
   Alt: Pipeline run detail showing the deployment stage with per-environment deployment tasks and their status
 -->
 
-## How a Deploy Is Judged by Its Traffic
-
-The rollout check answers whether a deploy came online. A deploy to Cloud Run or ECS is then judged again about 10, 20 and 60 minutes after it finished, from its real traffic: each window since the deploy is compared with a window of the same length before it, while the previous release ran.
-
-- **Healthy:** nothing is worse than before, with enough traffic to say so.
-- **Suspect:** a signal is worse than before at one checkpoint. A person should look.
-- **Regressed:** a signal is worse than before at two checkpoints in a row.
-- **Not enough traffic to judge:** fewer than 50 requests since the deploy, and no failures to count.
-- **Superseded:** a later deploy replaced it before the verdict was final.
-
-The signals are the share of requests answered with a 5xx, request latency (p95 on Cloud Run, the load balancer's average response time on ECS), tasks that failed to run on ECS, and error log lines on Cloud Run. Planton reads them as counts from your cloud's own metrics, through the same connection the deploy used, and never reads a log line to judge. The verdict is kept on the deploy's record, final after 60 minutes. On GitHub it is a later status on the environment's Deployment, red when the deploy regressed.
-
-A deploy whose rollout check failed, that changed nothing that serves, or that runs on another runtime carries no verdict.
-
-```bash
-# Each environment's health and the verdict its deploy got
-planton service status checkout-api
-
-# What the service printed since Run #42 began, across every workload it runs in prod
-planton service runtime-logs checkout-api --env prod --since-run 42
-```
-
 ## CLI Reference
 
 ```bash
