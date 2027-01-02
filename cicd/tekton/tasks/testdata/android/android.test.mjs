@@ -639,7 +639,7 @@ test("the record stores the one app-binary key in the run's ConfigMap and labels
   fs.writeFileSync(path.join(bin, "kubectl"), `#!/bin/sh\necho "$*" >> "${log}"\nif [ "$1" = create ]; then echo "kind: ConfigMap"; else cat >/dev/null; fi\n`, { mode: 0o755 });
   const run = runScript(scripts.record, {
     interpreter: "bash",
-    env: { SOURCE_PATH: repo, CONFIG_MAP_NAME: "svcpipe-x1-app-binary", CONFIG_MAP_NAMESPACE: "run-ns", OWNER_LABEL_KEY: "planton.ai/owner", OWNER_LABEL_VALUE: "svc-1", PATH: `${bin}:${process.env.PATH}` },
+    env: { SOURCE_PATH: repo, CONFIG_MAP_NAME: "svcpipe-x1-app-binary", CONFIG_MAP_NAMESPACE: "run-ns", OWNER_LABEL_KEY: "planton.dev/owner", OWNER_LABEL_VALUE: "svc-1", PATH: `${bin}:${process.env.PATH}` },
   });
   assert.equal(run.status, 0, run.out);
   // The two sides of the pipe start together, so they log in either order.
@@ -648,5 +648,5 @@ test("the record stores the one app-binary key in the run's ConfigMap and labels
     "apply -f -",
     `create configmap svcpipe-x1-app-binary --namespace run-ns --from-file=app-binary=${repo}/.android-out/app-binary.json --dry-run=client -o yaml`,
   ]);
-  assert.equal(calls[2], "label configmap svcpipe-x1-app-binary --namespace run-ns planton.ai/owner=svc-1 --overwrite");
+  assert.equal(calls[2], "label configmap svcpipe-x1-app-binary --namespace run-ns planton.dev/owner=svc-1 --overwrite");
 });
